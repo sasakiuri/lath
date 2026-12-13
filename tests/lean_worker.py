@@ -79,6 +79,15 @@ class LeanWorkerTests(unittest.TestCase):
             self.assertEqual(hit["remaining"], [])
             self.assertTrue(hit["term"])
 
+    def test_duplicate_search_targets_share_one_budget(self):
+        report = verify(
+            BOUND, search=("strict_bound", "strict_bound"), budget=1, backend=self.worker
+        )
+        self.assertTrue(report["verified"])
+        results = report["lean"]["search"]
+        self.assertEqual(list(results), ["strict_bound"])
+        self.assertEqual(results["strict_bound"]["work"], 1)
+
     def test_kernel_evidence(self):
         report = verify(DEPENDENT, expand="strict_bound", backend=self.worker)
         self.assertTrue(report["verified"])

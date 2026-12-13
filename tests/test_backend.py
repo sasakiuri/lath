@@ -39,7 +39,10 @@ def evidence():
                 "kind": "theorem",
                 "levelParams": [],
                 "dependencies": [],
-                "typeExpr": {"nodes": [{"kind": "const"}], "root": 0},
+                "typeExpr": {
+                    "nodes": [{"kind": "const", "name": "True", "levels": []}],
+                    "root": 0,
+                },
             }
         ],
         "diagnostics": [],
@@ -115,8 +118,81 @@ class BackendTests(unittest.TestCase):
         self.assertFalse(result["corePreserved"])
         self.assertFalse(result["verified"])
 
+    def test_invalid_expression_graphs_cannot_certify_a_roundtrip(self):
+        backend = Mock()
+        atom = {"kind": "const", "name": "True", "levels": []}
+        for node in (
+            {"kind": "garbage"},
+            {"kind": "const"},
+            {**atom, "levels": [{"max": ["zero"]}]},
+            {"kind": "app", "function": 0, "argument": 1},
+            {"kind": "app", "function": 2, "argument": 0},
+            {"kind": "app", "function": False, "argument": 0},
+            {"kind": "bvar", "index": -1},
+        ):
+            with self.subTest(node=node):
+                raw = evidence()
+                raw["declarations"][0]["typeExpr"] = {"root": 1, "nodes": [atom, node]}
+                backend.request.return_value = raw
+                result = roundtrip(BOUND, backend=backend)
+                self.assertEqual(result["before"]["lean"]["status"], "audit_failed")
+                self.assertIsNone(result["corePreserved"])
+                self.assertFalse(result["verified"])
+
+    def test_expansion_requires_a_valid_body_graph(self):
+        backend = Mock()
+        raw = evidence()
+        raw["expansions"] = {"strict_bound": "proof"}
+        body = raw["declarations"][0]["bodyExpr"] = {
+            "root": 1,
+            "nodes": [
+                {"kind": "const", "name": "f", "levels": [{"succ": "zero"}]},
+                {"kind": "app", "function": 0, "argument": 0},
+            ],
+        }
+        backend.request.return_value = raw
+        self.assertTrue(verify(BOUND, expand="strict_bound", backend=backend)["verified"])
+        body["nodes"][1]["argument"] = -1
+        self.assertFalse(verify(BOUND, expand="strict_bound", backend=backend)["verified"])
+
+    def test_duplicate_search_names_share_a_single_budget(self):
+        backend = Mock()
+        backend.request.return_value = evidence()
+        verify(BOUND, search=("strict_bound", "strict_bound"), backend=backend)
+        self.assertEqual(backend.request.call_args.args[1]["search"], ["strict_bound"])
+
 
 class AgentServerTests(unittest.TestCase):
+    def test_invalid_failure_evidence_cannot_break_baseline_comparison(self):
+        worker = Mock()
+        packet = json.dumps(
+            {
+                "version": 1,
+                "id": 1,
+                "method": "verify",
+                "params": {"source": BOUND, "against": BOUND},
+            }
+        )
+        diagnostic = {"severity": "error", "message": "failed", "line": 1, "column": 1}
+        for status in ("rejected", "audit_failed"):
+            for fields in (
+                {"axioms": []},
+                {"axioms": {"strict_bound": [{}]}},
+                {"diagnostics": [{**diagnostic, "line": False}]},
+            ):
+                with self.subTest(status=status, fields=fields):
+                    worker.request.return_value = {
+                        "status": status,
+                        "diagnostics": [diagnostic],
+                        **fields,
+                    }
+                    result = respond(worker, packet)["result"]
+                    self.assertFalse(result["verified"])
+                    self.assertEqual(result["lean"]["status"], "audit_failed")
+                    self.assertIsNone(result["axiomDelta"])
+            worker.request.return_value = {"status": status, "diagnostics": [diagnostic]}
+            self.assertEqual(respond(worker, packet)["result"]["lean"], worker.request.return_value)
+
     def test_error_recovery_and_open_obligation(self):
         packet = {
             "version": 1,

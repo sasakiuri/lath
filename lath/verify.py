@@ -60,7 +60,7 @@ def _run_worker(code, doc, expand, backend, search, budget):
         "code": "\n".join([code, *checks, ""]),
         "names": names,
         "expand": requested,
-        "search": list(search),
+        "search": list(dict.fromkeys(search)),
         "budget": budget,
     }
     try:

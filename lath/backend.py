@@ -174,29 +174,101 @@ class LeanWorker:
                 raise
 
 
-def _has_root(graph):
+def _valid_level(level):
+    pending = [level]
+    while pending:
+        item = pending.pop()
+        if item == "zero":
+            continue
+        if not isinstance(item, dict) or len(item) != 1:
+            return False
+        kind, value = next(iter(item.items()))
+        if kind == "succ":
+            pending.append(value)
+        elif kind in ("max", "imax") and isinstance(value, list) and len(value) == 2:
+            pending.extend(value)
+        elif kind not in ("param", "mvar") or not isinstance(value, str) or not value:
+            return False
+    return True
+
+
+def _valid_node(node, position):
+    # The adapter writes children before parents. Checking this invariant rules
+    # out cycles and dangling references without walking the unfolded tree.
+    def ref(index):
+        return type(index) is int and 0 <= index < position
+
+    match node:
+        case {"kind": "bvar", "index": i}:
+            return type(i) is int and i >= 0
+        case {"kind": "fvar" | "mvar", "id": str(name)}:
+            return bool(name)
+        case {"kind": "sort", "level": level}:
+            return _valid_level(level)
+        case {"kind": "const", "name": str(name), "levels": list(levels)}:
+            return bool(name) and all(map(_valid_level, levels))
+        case {"kind": "app", "function": fn, "argument": arg}:
+            return ref(fn) and ref(arg)
+        case {
+            "kind": "lambda" | "forall",
+            "name": str(),
+            "binderInfo": str(),
+            "domain": t,
+            "body": b,
+        }:
+            return ref(t) and ref(b)
+        case {
+            "kind": "let",
+            "name": str(),
+            "type": t,
+            "value": v,
+            "body": b,
+            "nonDependent": bool(),
+        }:
+            return ref(t) and ref(v) and ref(b)
+        case {"kind": "nat", "value": str(value)}:
+            return value.isascii() and value.isdigit()
+        case {"kind": "string", "value": str()}:
+            return True
+        case {"kind": "proj", "name": str(name), "index": i, "structure": s}:
+            return bool(name) and type(i) is int and i >= 0 and ref(s)
+    return False
+
+
+def _valid_graph(graph):
     if not isinstance(graph, dict) or not isinstance(graph.get("nodes"), list):
         return False
     root = graph.get("root")
     return (
         type(root) is int
         and 0 <= root < len(graph["nodes"])
-        and all(
-            isinstance(node, dict) and isinstance(node.get("kind"), str) for node in graph["nodes"]
-        )
+        and all(_valid_node(node, i) for i, node in enumerate(graph["nodes"]))
     )
 
 
 def checked_result(result: dict, names: list[str], expand: list[str], allowed: frozenset) -> dict:
     """Fail closed on partial results independently of the worker's status."""
-    if result.get("status") in ("rejected", "audit_failed"):
+    failure = {"status": "audit_failed", "message": "Incomplete structured Lean evidence."}
+    status = result.get("status")
+    diagnostics = result.get("diagnostics")
+    if not isinstance(diagnostics, list) or any(
+        not isinstance(d, dict)
+        or d.get("severity") not in ("warning", "information", "error")
+        or not isinstance(d.get("message"), str)
+        or any(type(d.get(key)) is not int or d[key] < 1 for key in ("line", "column"))
+        for d in diagnostics
+    ):
+        return failure
+    # Rejections and early audit failures have no evidence. A completed audit
+    # can still fail its axiom policy, in which case validate its evidence too.
+    if status in ("rejected", "audit_failed") and "axioms" not in result:
         return result
     axioms = result.get("axioms")
     declarations = result.get("declarations")
     expansions = result.get("expansions", {})
-    diagnostics = result.get("diagnostics")
     if (
-        result.get("status") != "accepted"
+        status not in ("accepted", "audit_failed")
+        or (status == "accepted" and any(d["severity"] == "error" for d in diagnostics))
         or not isinstance(axioms, dict)
         or set(axioms) != set(names)
         or not all(
@@ -214,20 +286,16 @@ def checked_result(result: dict, names: list[str], expand: list[str], allowed: f
         )
         or [d.get("name") for d in declarations] != names
         or any(
-            not _has_root(d.get("typeExpr"))
-            or (d["name"] in expand and not _has_root(d.get("bodyExpr")))
+            not _valid_graph(d.get("typeExpr"))
+            or (d["name"] in expand and "bodyExpr" not in d)
+            or ("bodyExpr" in d and not _valid_graph(d["bodyExpr"]))
             for d in declarations
-        )
-        or not isinstance(diagnostics, list)
-        or any(
-            not isinstance(d, dict) or d.get("severity") not in ("warning", "information")
-            for d in diagnostics
         )
         or not isinstance(expansions, dict)
         or set(expansions) != set(expand)
         or not all(isinstance(t, str) and t.strip() and "⋯" not in t for t in expansions.values())
     ):
-        return {"status": "audit_failed", "message": "Incomplete structured Lean evidence."}
+        return failure
     return {
         **result,
         "axioms": {name: sorted(values) for name, values in axioms.items()},

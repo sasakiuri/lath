@@ -115,7 +115,8 @@ private def audit (params : Params) : MetaM (Json × Nat) := do
     declarations := declarations.push decl
   let start ← IO.monoNanosNow
   let mut search := Json.mkObj []
-  for name in params.search?.getD #[] do
+  -- Each declaration has one budget, even when a client repeats its name.
+  for name in (params.search?.getD #[]).toList.eraseDups do
     let candidate ← searchDeclaration name.toName (params.budget?.getD 32)
     search := search.setObjVal! name candidate
   return (Json.mkObj [
