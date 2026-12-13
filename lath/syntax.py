@@ -8,8 +8,9 @@ from .model import Action, Claim, Document, ParseError, Relation, Step, Theorem
 IMPORT = "import Mathlib.Data.Real.Basic"
 ID = r"[A-Za-z][A-Za-z0-9_]*"
 TERM = rf"(?:{ID}|[01])(?: *\+ *1)?"
-REL = rf"({TERM}) *([≤<]) *({TERM})"
-REASON = rf"(?:\?{ID}|{ID}(?: +{ID})*)"
+OP = r"(?:<=|[≤<=])"
+REL = rf"({TERM}) *({OP}) *({TERM})"
+REASON = rf"(?:\?{ID}|(?:Eq\.(?:symm|trans)|{ID})(?: +{ID})*)"
 
 
 def _term(text: str) -> str:
@@ -19,9 +20,9 @@ def _term(text: str) -> str:
 def _relation(text: str, line: int, source: str) -> Relation:
     match = re.fullmatch(REL, text)
     if not match:
-        raise ParseError(line, source, "an inequality between real terms")
+        raise ParseError(line, source, "a relation between real terms")
     left, op, right = match.groups()
-    return Relation(_term(left), op, _term(right))
+    return Relation(_term(left), "≤" if op == "<=" else op, _term(right))
 
 
 def parse_step(text: str, previous: str | None, line: int, *, lean: bool = False) -> Step:
@@ -29,21 +30,28 @@ def parse_step(text: str, previous: str | None, line: int, *, lean: bool = False
     if not lean:
         text = text.strip(" \t")
     lhs = rf"({TERM}|_)" if lean else rf"({TERM})?"
-    marker = ":=" if lean else "by"
-    match = re.fullmatch(rf"{lhs} *([≤<]) *({TERM}) +{marker} +({REASON})", text)
+    marker = r":=(?: +by +exact)?" if lean else "by"
+    match = re.fullmatch(rf"{lhs} *({OP}) *({TERM}) +{marker} +({REASON})", text)
     if not match:
-        raise ParseError(line, text, f"an inequality followed by '{marker}' and a reason")
+        raise ParseError(line, text, f"a relation followed by '{marker}' and a reason")
     left, op, right, reason = match.groups()
     if left in (None, "_"):
         if previous is None:
             raise ParseError(line, text, "an explicit first left side")
         left = previous
-    return Step(Relation(_term(left), op, _term(right)), " ".join(reason.split()), line, text)
+    return Step(
+        Relation(_term(left), "≤" if op == "<=" else op, _term(right)),
+        " ".join(reason.split()),
+        line,
+        text,
+    )
 
 
 def _claim(lines: deque[tuple[int, str]], lean: bool) -> Claim:
     line, source = lines.popleft()
-    header = rf"theorem +({ID})" + (r"((?: +\([^()]+\))*) *: *(.+) +:= by" if lean else "")
+    header = rf"(?:theorem|lemma) +({ID})" + (
+        r"((?: +\([^()]+\))*) *: *(.+) +:= by" if lean else ""
+    )
     match = re.fullmatch(header, source)
     if not match:
         raise ParseError(line, source, "a theorem header")
@@ -147,9 +155,11 @@ def parse(text: str, *, lean: bool = False) -> Document:
             previous = None
             while True:
                 line, source = lines[0]
-                if lean and (not source or source.startswith("theorem ")):
+                if lean and (not source or source.startswith(("theorem ", "lemma "))):
                     break
-                if not lean and (not source or source == "end" or source.startswith("theorem ")):
+                if not lean and (
+                    not source or source == "end" or source.startswith(("theorem ", "lemma "))
+                ):
                     break
                 if lean and (not source.startswith("    ") or source[4:].startswith(" ")):
                     raise ParseError(line, source, "a calc step indented by four spaces")

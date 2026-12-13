@@ -49,3 +49,7 @@ class SyntaxTests(unittest.TestCase):
             parse(text.partition("by hab")[0])
         self.assertEqual(error.exception.line, 8)
         self.assertEqual(error.exception.parsed_claim, parse(text)[0].claim)
+
+    def test_ascii_alias_and_lemma_keyword(self):
+        text = (EXAMPLES / "strict_bound.lath").read_text()
+        self.assertEqual(parse(text), parse(text.replace("≤", "<=").replace("theorem", "lemma")))

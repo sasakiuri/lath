@@ -1,5 +1,6 @@
 """Local proof diagnostics. Passing these checks alone never certifies a theorem."""
 
+from dataclasses import dataclass
 from hashlib import sha256
 
 from .model import Claim, Document, Relation, Theorem
@@ -29,26 +30,123 @@ def free_names(rel: Relation) -> set[str]:
     return {t.split()[0] for t in (rel.left, rel.right) if not t[0].isdigit()}
 
 
-def resolve(
-    reason: str, variables: list[str], assumptions: dict[str, Relation], earlier: dict[str, Claim]
-) -> Relation | None:
-    """Resolve only explicit applications, without inventing missing premises."""
-    name, *args = reason.split()
-    if not args:
-        return assumptions.get(name)
-    if name == "lt_add_one" and len(args) == 1 and args[0] in variables:
-        return Relation(args[0], "<", f"{args[0]} + 1")
-    helper = earlier.get(name)
-    if not helper or helper.quantifiers:
+@dataclass(frozen=True)
+class Rule:
+    """The real specialization of a lemma. Only parameters are explicit terms."""
+
+    parameters: tuple[str, ...]
+    premises: tuple[Relation, ...]
+    conclusion: Relation
+    origin: str
+
+
+_ORDER = "Mathlib.Order.Defs.PartialOrder"
+_RULES = {
+    "lt_add_one": Rule(
+        ("a",), (), Relation("a", "<", "a + 1"), "Mathlib.Algebra.Order.Monoid.NatCast"
+    ),
+    "le_refl": Rule(("a",), (), Relation("a", "≤", "a"), _ORDER),
+    "le_of_lt": Rule((), (Relation("a", "<", "b"),), Relation("a", "≤", "b"), _ORDER),
+    "rfl": Rule((), (), Relation("a", "=", "a"), "Init.Prelude"),
+    "Eq.symm": Rule((), (Relation("b", "=", "a"),), Relation("a", "=", "b"), "Init.Prelude"),
+}
+for _name, _first, _second, _result in (
+    ("lt_of_le_of_lt", "≤", "<", "<"),
+    ("lt_of_lt_of_le", "<", "≤", "<"),
+    ("lt_trans", "<", "<", "<"),
+    ("le_trans", "≤", "≤", "≤"),
+    ("Eq.trans", "=", "=", "="),
+):
+    _RULES[_name] = Rule(
+        (),
+        (Relation("a", _first, "b"), Relation("b", _second, "c")),
+        Relation("a", _result, "c"),
+        "Init.Prelude" if _name == "Eq.trans" else _ORDER,
+    )
+
+
+def _rules(earlier: dict[str, Claim]) -> dict[str, Rule]:
+    return _RULES | {
+        name: Rule(
+            c.variables, tuple(rel for _, rel in c.assumptions), c.goal, "previous declaration"
+        )
+        for name, c in earlier.items()
+        if not c.quantifiers
+    }
+
+
+def _match(pattern: Relation, fact: Relation, values: dict[str, str]) -> dict[str, str] | None:
+    """Extend a single substitution, respecting constants and repeated variables."""
+    if pattern.op != fact.op:
         return None
-    n = len(helper.variables)
-    if len(args) != n + len(helper.assumptions) or not set(args[:n]) <= set(variables):
-        return None
-    values = dict(zip(helper.variables, args[:n]))
-    for (_, required), given in zip(helper.assumptions, args[n:]):
-        if assumptions.get(given) != substitute(required, values):
+    result = values.copy()
+    for term, actual in ((pattern.left, fact.left), (pattern.right, fact.right)):
+        head, _, suffix = term.partition(" ")
+        if head.isdigit():
+            if term != actual:
+                return None
+            continue
+        if suffix:
+            if not actual.endswith(" " + suffix):
+                return None
+            actual = actual.removesuffix(" " + suffix)
+        if result.setdefault(head, actual) != actual:
             return None
-    return substitute(helper.goal, values)
+    return result
+
+
+def resolve(
+    reason: str,
+    variables: list[str],
+    assumptions: dict[str, Relation],
+    earlier: dict[str, Claim],
+    *,
+    goal: Relation | None = None,
+) -> Relation | None:
+    """Check explicit applications without deriving missing premises from the goal."""
+    name, *args = reason.split()
+    if not args and name in assumptions:
+        return assumptions[name]
+    rule = _rules(earlier).get(name)
+    if rule is None:
+        return None
+    if name == "rfl":
+        return goal if not args and goal and goal.op == "=" and goal.left == goal.right else None
+    n = len(rule.parameters)
+    if len(args) != n + len(rule.premises) or not set(args[:n]) <= set(variables):
+        return None
+    values = dict(zip(rule.parameters, args[:n]))
+    for required, given in zip(rule.premises, args[n:]):
+        if given not in assumptions:
+            return None
+        match = _match(required, assumptions[given], values)
+        if match is None:
+            return None
+        values = match
+    return substitute(rule.conclusion, values)
+
+
+def _bindings(rule: Rule, goal: Relation, facts: dict[Relation, str]):
+    """Infer parameters from the goal, then learn intermediate terms from facts."""
+    start = _match(rule.conclusion, goal, {})
+    if start is None:
+        return
+    needed = set(rule.parameters)
+    for rel in rule.premises:
+        needed.update(free_names(rel))
+    # Retain a partial binding when a later premise could fix the missing term.
+    choices = [start]
+    for premise in rule.premises:
+        for current in choices.copy():
+            if free_names(premise) <= current.keys():
+                continue
+            for rel in facts:
+                extended = _match(premise, rel, current)
+                if extended is not None and extended not in choices:
+                    choices.append(extended)
+    for values in choices:
+        if needed <= values.keys():
+            yield values
 
 
 def candidates(
@@ -57,17 +155,44 @@ def candidates(
     assumptions: dict[str, Relation],
     earlier: dict[str, Claim],
 ) -> list[dict]:
-    """Small exact-match index. Try earlier declarations with the same local names."""
-    terms = {name: "assumption" for name in assumptions}
-    terms.update({f"lt_add_one {x}": "Mathlib.Algebra.Order.Monoid.NatCast" for x in variables})
-    for helper in earlier.values():
-        args = [*helper.variables, *(name for name, _ in helper.assumptions)]
-        terms[" ".join([helper.name, *args])] = "previous declaration"
-    return [
-        {"reference": term, "type": str(goal), "origin": origin, "remaining": [], "verified": False}
-        for term, origin in terms.items()
-        if resolve(term, variables, assumptions, earlier) == goal
+    """Prefer fully supplied applications. Partial ones describe unproved premises."""
+    complete = [
+        {
+            "reference": name,
+            "type": str(goal),
+            "origin": "assumption",
+            "remaining": [],
+            "bindings": {},
+            "evidence": [name],
+            "verified": False,
+        }
+        for name, rel in assumptions.items()
+        if rel == goal
     ]
+    partial = []
+    facts = {rel: name for name, rel in reversed(assumptions.items())}
+    for name, rule in _rules(earlier).items():
+        for values in _bindings(rule, goal, facts):
+            params = [values[key] for key in rule.parameters]
+            if not set(params) <= set(variables):
+                continue
+            required = [substitute(p, values) for p in rule.premises]
+            evidence = [facts[p] for p in required if p in facts]
+            remaining = [str(p) for p in required if p not in facts]
+            args = [facts.get(p, f"?p{i}") for i, p in enumerate(required, 1)]
+            matches = partial if remaining else complete
+            matches.append(
+                {
+                    "reference": " ".join([name, *params, *args]),
+                    "type": str(goal),
+                    "origin": rule.origin,
+                    "remaining": remaining,
+                    "bindings": values,
+                    "evidence": evidence,
+                    "verified": False,
+                }
+            )
+    return complete or partial
 
 
 def analyze(doc: Document, source: str) -> dict:
@@ -151,7 +276,7 @@ def _check_theorem(
     names.extend((x, claim.variables_line) for x in variables)
     names.extend((x, line) for (x, _), line in zip(claim.assumptions, claim.assumption_lines))
     names.extend((x, claim.goal_line) for _, x in claim.quantifiers)
-    taken = set(earlier) | {"lt_add_one", "sorry", "admit"}
+    taken = set(earlier) | set(_RULES) | {"sorry", "admit"}
     for name, line in names:
         if name in taken:
             issue("scope.duplicate", line, "a fresh name", name)
@@ -178,7 +303,7 @@ def _check_theorem(
 
     target = substitute(claim.goal, values)
     previous = None
-    strict = False
+    chain = "="
     for index, step in enumerate(theorem.steps, 1):
         sid = f"s{index}"
         goal, reason = step.goal, step.reason
@@ -186,7 +311,8 @@ def _check_theorem(
         if previous is not None and previous != goal.left:
             issue("proof.disconnected", step.line, previous, goal.left, step=sid)
         previous = goal.right
-        strict |= goal.op == "<"
+        if chain == "=" or goal.op == "<":
+            chain = goal.op
         context = {
             "step": sid,
             "line": step.line,
@@ -207,7 +333,7 @@ def _check_theorem(
                 dependencies.append(ref)
             if ref in incomplete:
                 issue("proof.incomplete_dependency", step.line, "complete lemma", ref, step=sid)
-        actual = resolve(reason, variables, assumptions, earlier)
+        actual = resolve(reason, variables, assumptions, earlier, goal=goal)
         if actual is None:
             issue("proof.unknown_reason", step.line, str(goal), reason, step=sid)
         elif actual != goal:
@@ -220,7 +346,7 @@ def _check_theorem(
                 suggestion={"replaceStepWith": f"{actual}  by {reason}", "verified": False},
             )
 
-    result = Relation(theorem.steps[0].goal.left, "<" if strict else "≤", previous)
+    result = Relation(theorem.steps[0].goal.left, chain, previous)
     if result != target:
         issue("proof.conclusion_mismatch", theorem.steps[-1].line, str(target), str(result))
     result = {
