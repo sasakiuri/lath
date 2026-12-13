@@ -20,7 +20,7 @@ pub(crate) fn read(_: &Path, _: &[String]) -> Result<Snapshot, Error> {
 pub(crate) use linux::read;
 
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-mod linux {
+pub(crate) mod linux {
     use super::*;
     use crate::{parser, settings};
     use std::collections::BTreeSet;
@@ -30,8 +30,8 @@ mod linux {
     use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
     use std::path::PathBuf;
 
-    const FILE_LIMIT: u64 = 4 * 1024 * 1024;
-    const TOTAL_LIMIT: usize = 32 * 1024 * 1024;
+    pub(crate) const FILE_LIMIT: u64 = 4 * 1024 * 1024;
+    pub(crate) const TOTAL_LIMIT: usize = 32 * 1024 * 1024;
     // Linux x86-64 fcntl.h. Always open one component beneath a held directory.
     // O_NONBLOCK also prevents a swapped FIFO from blocking the opener.
     const O_NONBLOCK: i32 = 0o4000;
@@ -43,7 +43,7 @@ mod linux {
         Error::new(0, format!("module.{code}: {name:?}"))
     }
 
-    fn paths(files: &[String]) -> Result<Vec<&str>, Error> {
+    pub(crate) fn paths(files: &[String]) -> Result<Vec<&str>, Error> {
         if files.is_empty() {
             return Err(error("empty", "no files"));
         }
@@ -71,7 +71,7 @@ mod linux {
         Ok(sorted)
     }
 
-    fn open(path: &Path, directory: bool, name: &str) -> Result<File, Error> {
+    pub(crate) fn open(path: &Path, directory: bool, name: &str) -> Result<File, Error> {
         // Traversal requires search permission, not a directory listing.
         let flags = O_NOFOLLOW
             | if directory {
@@ -86,14 +86,14 @@ mod linux {
             .map_err(|_| error("unsafe_path", name))
     }
 
-    fn directory_handle(directory: &File) -> PathBuf {
+    pub(crate) fn directory_handle(directory: &File) -> PathBuf {
         PathBuf::from(format!("/proc/self/fd/{}", directory.as_raw_fd()))
     }
 
     // These stat fields are transient race controls. Do not include them or the
     // absolute host path in the relocatable project fingerprint.
     #[derive(Debug, Eq, PartialEq)]
-    struct Stamp {
+    pub(crate) struct Stamp {
         device: u64,
         inode: u64,
         bytes: u64,
@@ -115,6 +115,27 @@ mod linux {
         })
     }
 
+    pub(crate) fn read_bytes(path: &Path, name: &str) -> Result<(Stamp, Vec<u8>), Error> {
+        let info = settings::inspect(path)
+            .map_err(|_| error("unsafe_path", name))?
+            .ok_or_else(|| error("missing_file", name))?;
+        let expected = stamp(info, name)?;
+        let file = open(path, false, name)?;
+        let observed = || stamp(file.metadata().map_err(|_| error("changed", name))?, name);
+        if expected != observed()? {
+            return Err(error("changed", name));
+        }
+        let mut data = Vec::new();
+        (&file)
+            .take(FILE_LIMIT + 1)
+            .read_to_end(&mut data)
+            .map_err(|_| error("changed", name))?;
+        if expected != observed()? || data.len() as u64 != expected.bytes {
+            return Err(error("changed", name));
+        }
+        Ok((expected, data))
+    }
+
     fn load(root: &File, name: &str) -> Result<(Stamp, String), Error> {
         let (missing, encoding) = if name == "lath.toml" {
             ("project", "project")
@@ -125,7 +146,7 @@ mod linux {
         let mut parts = name.split('/').peekable();
         while let Some(part) = parts.next() {
             let path = directory_handle(&parent).join(part);
-            let info = settings::inspect(&path)
+            settings::inspect(&path)
                 .map_err(|_| error("unsafe_path", name))?
                 .ok_or_else(|| error(missing, name))?;
             if parts.peek().is_some() {
@@ -141,20 +162,7 @@ mod linux {
                 }
                 continue;
             }
-            let expected = stamp(info, name)?;
-            let file = open(&path, false, name)?;
-            let observed = || stamp(file.metadata().map_err(|_| error("changed", name))?, name);
-            if expected != observed()? {
-                return Err(error("changed", name));
-            }
-            let mut data = Vec::new();
-            (&file)
-                .take(FILE_LIMIT + 1)
-                .read_to_end(&mut data)
-                .map_err(|_| error("changed", name))?;
-            if expected != observed()? || data.len() as u64 != expected.bytes {
-                return Err(error("changed", name));
-            }
+            let (expected, data) = read_bytes(&path, name)?;
             let source = String::from_utf8(data).map_err(|e| {
                 Error::new(
                     e.utf8_error().valid_up_to(),
@@ -166,7 +174,7 @@ mod linux {
         Err(error("unsafe_path", name))
     }
 
-    fn project(root: &Path) -> Result<(File, (Stamp, String)), Error> {
+    pub(crate) fn directory(root: &Path) -> Result<File, Error> {
         let path = settings::host_path(root).map_err(|_| error("unsafe_path", "root"))?;
         // host_path returns an absolute spelling. Reopen each component with
         // O_NOFOLLOW in case an ancestor was replaced since validation.
@@ -174,8 +182,14 @@ mod linux {
         for part in path.iter().skip(1) {
             dir = open(&directory_handle(&dir).join(part), true, "root")?;
         }
+        Ok(dir)
+    }
+
+    fn project(root: &Path) -> Result<(File, (Stamp, String)), Error> {
+        let dir = directory(root)?;
         let (manifest, source) = load(&dir, "lath.toml")?;
-        settings::parse(&path, source.as_bytes()).map_err(|_| error("project", "lath.toml"))?;
+        settings::parse(&directory_handle(&dir), source.as_bytes())
+            .map_err(|_| error("project", "lath.toml"))?;
         let lock = directory_handle(&dir).join("lath.lock");
         if let Some(meta) =
             settings::inspect(&lock).map_err(|_| error("unsafe_path", "lath.lock"))?

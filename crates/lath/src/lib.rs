@@ -21,6 +21,10 @@ pub mod lean_import;
 pub mod mir;
 mod module_files;
 pub mod modules;
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+mod package_environment;
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+pub mod packages;
 pub mod parser;
 pub use mir::premises;
 pub mod search;

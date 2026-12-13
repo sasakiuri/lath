@@ -97,3 +97,137 @@ malformed settings, policy suppression attempts, interrupted writes and
 single-field mutations. Require matching diagnostics across the CLI,
 language server and JSON session. Compare project and lock bytes before
 and after every read-only workflow.
+
+## Offline preview
+
+Use the provisioned Linux x86-64 GNU distribution, including its Lean
+executable on `PATH` and its approved import tree. The project directory
+must already exist. The examples use an absolute path without dot segments.
+
+```sh
+mkdir Study
+lath-preview init "$PWD/Study"
+printf 'define one : ℕ = 1\n' > Study/Base.lath
+lath-preview build "$PWD/Study"
+printf '{"target":"Study/Base.lath"}\n' | lath-preview project
+```
+
+- `init DIR [--name NAME]` validates the new package and its existing
+  manuscripts, sets version `0.1.0` and creates both metadata files. When
+  omitted, the package name is the directory name.
+- `build DIR` compiles the locked graph in memory. After deliberately
+  changing dependencies or the manifest, use `build DIR --lock` to
+  reconstruct the root lock. Validate any locked descendants first.
+- `project` reads one JSON object from stdin with a required `target` and
+  optional `root` and `budget`. It calls the shared read-only
+  `packages::resolve` service. A standalone manuscript uses its file name
+  as the relative path, a single module and null manifest and lock fields.
+  The `settings` and [`modules`](modules.md) probes expose individual stages
+  for differential tests. Neither establishes project integrity.
+
+These preview commands emit one UTF-8 JSON object with or without `--json`.
+A successful link exits 0 with `complete: true`, `proofState: "unchecked"`
+and `verified: false`.
+The ordered module records are typed compilation artifacts. No Lean
+certificate is produced. An error returns only `error`, with an offset and
+message. Invalid input, stale or missing locks (`package.lock_mismatch`),
+conflicting resolutions (`package.conflict`), interrupted or invalidated
+inputs and unsafe paths exit 2. An unavailable or changed distribution
+(`package.environment`) exits 3.
+
+### Local graph
+
+Discover all `.lath` files recursively in each package, using the
+[module path and visibility rules](modules.md). Empty packages are
+allowed. A dependency owns its whole subtree. Only declared, disjoint
+dependency directories can introduce a nested project. Require the exact
+package name and version on every edge. Reject a package name repeated
+on its own dependency path. Elsewhere accept multiple copies only with
+identical pins throughout the closure. Link one representative per name
+using its lexicographically first root-relative path.
+
+For the example manifest above, `vendor/Order/Base.lath` defines the
+module `Base` inside `Order` unless a header chooses another name. Use
+`import Order.Base` and `Order.Base.one` from `Bounds`. Inside `Order`,
+write `import Base` and `Base.one`. A short exported name like `one` must
+be unambiguous. Import only direct dependencies and reject a spelling
+that could also denote a local module. Graph identities always include
+the package, for example `Order.Base.one`. Use the same deterministic
+module schedule even for unused packages.
+
+Reject symlinks, hard links, devices, non-UTF-8 names, control characters,
+colons, backslashes and ASCII case aliases. Skip only a repository's
+top-level `.git` directory. A configured test or bibliography path cannot
+enter that excluded directory, name project metadata or cross into a
+dependency. Bound traversal to 48 directory levels,
+16,384 entries and 128 package occurrences including the root. Each
+package may have up to 4,096 manuscripts. Allow 4,096 bytes per relative
+path, 4 MiB per input, 32 MiB of manuscripts and 128 MiB of total inputs.
+Before writing, check the resulting total including the new manifest on
+initialization and substituting the proposed lock size for the old one.
+Reject unstable identities or bytes on reread through held directories.
+
+### Lock encoding and snapshot
+
+Encode canonical JSON as compact UTF-8, with sorted object keys, no
+optional escaping of Unicode and no trailing whitespace. Append a single
+LF only for the lock file. SHA-256 digests use lowercase hexadecimal.
+Reconstruct the expected bytes from declared and provisioned inputs.
+Never use a lock to discover paths or execute code. Compare every byte,
+including the final LF, before linking on a read.
+
+| Field | Encoding |
+| --- | --- |
+| `version` | Integer 1 |
+| `root` | `name`, `version`, `manifestSha256`, `settingsSha256`, `dependencies`. Hash exact TOML bytes and canonical effective settings without session overrides separately. Each edge has `name`, `path`, `version`, ordered by name. |
+| `packages` | Array ordered by package name. Use the same fields as `root`, plus sorted root-relative `paths` and a `files` map from package-relative file names to SHA-256. Include all regular files, including binary data, excluding the separately pinned manifest and declared descendant packages. A child lock is optional. If present, check it as a separate root and include its digest. |
+| `environment` | `compiler` identifies the running executable. `adapter`, `protocol`, `toolchain` and `mathlib` pin the Lean adapter sources, protocol, toolchain files, Lake files and Mathlib revision. `imports` binds the roots, module count and exact [approved inventory](../../crates/lath/package-imports.sha256), including the Lean executable and shared libraries. Validate the actual files and search paths offline. `platform`, `policy` and `options` bind the host, foundation, trust and elaboration policy. `paperTools` is empty until paper tools are integrated and pinned. |
+
+The inventory stores a digest, two ASCII spaces, a relative path and LF
+per record, sorted by path. Resolve `.lake/` entries beneath the compiler
+checkout and the remainder beneath the actual Lean installation. The
+[import reader](../../tests/package_imports.lean) enumerates the 1,945
+transitive compiled modules from `Lean`, `backends.lean.Search` and
+`Mathlib.Data.Real.Basic`. Use the reversed Lake package order, local build
+and Lean library directories. Qualification compares all modules, the
+Lean executable and the three required shared libraries against the
+approved inventory. No project command can update this approval.
+
+The receipt extends the [module graph](modules.md#result-and-failure-contract)
+with `proofState`, `origin`, effective `settings`, `settingsSha256`, `environmentSha256`,
+`lock`, `lockSha256`, `revisions` for every physical manuscript and
+`inputs` for root manuscripts and present configured case and bibliography
+files. `artifacts` records each module and the digest of its canonical
+module record. `snapshot` hashes this whole canonical receipt before adding
+the snapshot itself or the initialization-only `paths` list. Session
+overrides and manuscript edits change the snapshot. Only pinned inputs
+change the lock. No host path, timestamp or inode enters either identity.
+
+### Publication and recovery
+
+Cooperating writers hold an exclusive lock on the opened project directory.
+Stage and sync each new file there and recheck the input bytes and identities,
+old lock and directory. Require Linux `renameat2` support. Install new names
+using `RENAME_NOREPLACE`. During initialization, publish and sync the lock
+before publishing the manifest. For an explicit refresh, exchange the new
+and old locks using `RENAME_EXCHANGE`. Keep both file descriptors open.
+Sync the directory, reopen the project as a reader, compare all inputs
+and their identities with the original snapshot, and check the exact bytes
+and identities of the published metadata. Only then remove the old lock.
+
+On failure, restore the old lock by reversing the exchange or remove new
+metadata in reverse order. Check each owned inode and its bytes first.
+A later replacement or edit must survive recovery. If rollback cannot
+complete, report `package.recovery` and identify a retained original when
+available. Inspect the project and any `.lath-*.tmp` files before retrying.
+An interrupted installation can leave an orphan lock or staged metadata.
+A crash after a durable exchange can leave a redundant backup. Discovery
+rejects incomplete metadata. Ordinary readers never repair or clean up.
+
+The directory lock coordinates cooperating writers on this project root.
+It cannot serialize changes made through a different root or by unrelated
+programs. Rechecking detects changes visible during acquisition and
+publication. No sequence of filesystem checks prevents another writer
+from changing a name after the last comparison or guarantees recovery
+from a persistent storage failure. Use a fresh locked snapshot for each
+subsequent operation.

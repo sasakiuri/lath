@@ -81,7 +81,7 @@ fn run(command: &str, input: &str) -> Result<Value, Error> {
                 .collect();
             serde_json::to_value(trees?).map_err(|e| Error::new(0, e.to_string()))
         }
-        "settings" => {
+        "settings" | "project" => {
             #[derive(serde::Deserialize)]
             #[serde(deny_unknown_fields)]
             struct Request {
@@ -90,10 +90,20 @@ fn run(command: &str, input: &str) -> Result<Value, Error> {
                 budget: Option<u16>,
             }
             if !input.trim_start().starts_with('{') {
-                return Err(Error::new(0, "expected a settings request object"));
+                return Err(Error::new(0, format!("expected a {command} request object")));
             }
             let request: Request =
                 serde_json::from_str(input).map_err(|e| Error::new(0, e.to_string()))?;
+            if command == "project" {
+                #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+                return lath_preview::packages::resolve(
+                    &request.target,
+                    request.root.as_deref(),
+                    request.budget,
+                );
+                #[cfg(not(all(target_os = "linux", target_arch = "x86_64")))]
+                return Err(Error::new(0, "package.environment: unsupported platform"));
+            }
             let config = lath_preview::settings::resolve(
                 &request.target,
                 request.root.as_deref(),
@@ -123,21 +133,73 @@ fn run(command: &str, input: &str) -> Result<Value, Error> {
             0,
             concat!(
                 "expected tokens, syntax, syntax-batch, resolve, resolve-batch, ",
-                "search-batch, modules, term, batch, definition, request or settings"
+                "search-batch, modules, term, batch, definition, request, settings, project, init or build"
             ),
         )),
     }
 }
 
-fn main() -> ExitCode {
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+fn package_command(command: &str, args: &[String]) -> Result<Value, Error> {
+    let usage = || Error::new(0, "expected init DIR [--name NAME] or build DIR [--lock]");
+    let mut path = None;
+    let mut name = None;
+    let mut refresh = false;
+    let mut json = false;
+    let mut options = args.iter().map(String::as_str);
+    while let Some(arg) = options.next() {
+        match arg {
+            "--lock" if command == "build" && !refresh => refresh = true,
+            "--name" if command == "init" && name.is_none() => {
+                name = Some(options.next().ok_or_else(usage)?)
+            }
+            "--json" if !json => json = true,
+            dir if !dir.starts_with('-') && path.is_none() => {
+                path = Some(std::path::Path::new(dir))
+            }
+            _ => return Err(usage()),
+        }
+    }
+    let path = path.ok_or_else(usage)?;
+    if command == "init" {
+        lath_preview::packages::init(path, name)
+    } else {
+        lath_preview::packages::build(path, refresh)
+    }
+}
+
+fn dispatch() -> Result<Value, Error> {
+    let args = std::env::args_os()
+        .skip(1)
+        .map(|a| {
+            a.into_string()
+                .map_err(|_| Error::new(0, "expected UTF-8 arguments"))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let command = args.first().map_or("", String::as_str);
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    if matches!(command, "init" | "build") {
+        return package_command(command, &args[1..]);
+    }
+    if command == "project" && args.len() > 1 && args[1..] != ["--json"] {
+        return Err(Error::new(0, "expected project [--json]"));
+    }
     let mut input = String::new();
-    let result = io::stdin()
+    io::stdin()
         .read_to_string(&mut input)
-        .map_err(|_| Error::new(0, "expected UTF-8 input"))
-        .and_then(|_| run(&std::env::args().nth(1).unwrap_or_default(), &input))
-        .unwrap_or_else(|error| json!({"error":error}));
+        .map_err(|_| Error::new(0, "expected UTF-8 input"))?;
+    run(command, &input)
+}
+
+fn main() -> ExitCode {
+    let result = dispatch().unwrap_or_else(|error| json!({"error":error}));
     println!("{result}");
-    if result.get("error").is_some() || result.get("complete") == Some(&Value::Bool(false)) {
+    if result["error"]["message"]
+        .as_str()
+        .is_some_and(|s| s.starts_with("package.environment:"))
+    {
+        ExitCode::from(3)
+    } else if result.get("error").is_some() || result.get("complete") == Some(&Value::Bool(false)) {
         ExitCode::from(2)
     } else {
         ExitCode::SUCCESS

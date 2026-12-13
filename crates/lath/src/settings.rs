@@ -25,7 +25,7 @@ pub const ADVISORIES: &[&str] = &[
     "lint.library_names",
 ];
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Level {
     Off,
@@ -33,19 +33,19 @@ pub enum Level {
     Error,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Eq, PartialEq, Serialize)]
 pub struct Package {
     pub name: String,
     pub version: String,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Eq, PartialEq, Serialize)]
 pub struct Dependency {
     pub path: String,
     pub version: String,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Settings {
     pub schema: u8,
@@ -87,7 +87,7 @@ impl Default for Settings {
     }
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Configuration {
     pub root: PathBuf,
@@ -205,6 +205,18 @@ fn discover(target: &Path, explicit: Option<&Path>) -> Result<(PathBuf, Option<V
             if root.as_deref().is_some_and(|r| r != dir) {
                 return Err(invalid("target crosses a project boundary"));
             }
+            #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+            let bytes = {
+                use crate::module_files::linux;
+                let directory = linux::directory(dir)?;
+                let file = linux::directory_handle(&directory).join("lath.toml");
+                linux::read_bytes(&file, "lath.toml")
+                    .map_err(|e| {
+                        invalid(format!("cannot read {}: {}", manifest.display(), e.message))
+                    })?
+                    .1
+            };
+            #[cfg(not(all(target_os = "linux", target_arch = "x86_64")))]
             let bytes = fs::read(&manifest)
                 .map_err(|err| invalid(format!("cannot read {}: {err}", manifest.display())))?;
             return Ok((dir.to_owned(), Some(bytes)));
@@ -236,7 +248,7 @@ fn required<'a>(table: &'a Table, key: &str) -> Result<&'a Value, Error> {
         .ok_or_else(|| invalid(format!("missing {key}")))
 }
 
-fn identifier(name: &str) -> Result<String, Error> {
+pub(crate) fn identifier(name: &str) -> Result<String, Error> {
     if !name.starts_with(|c: char| c.is_ascii_alphabetic())
         || !name.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_')
     {
@@ -390,7 +402,15 @@ pub fn resolve(
     budget_override: Option<u16>,
 ) -> Result<Configuration, Error> {
     let (root, bytes) = discover(target, root)?;
-    let mut settings = match &bytes {
+    configure(root, bytes.as_deref(), budget_override)
+}
+
+pub(crate) fn configure(
+    root: PathBuf,
+    bytes: Option<&[u8]>,
+    budget_override: Option<u16>,
+) -> Result<Configuration, Error> {
+    let mut settings = match bytes {
         Some(raw) => parse(&root, raw)?,
         None => Settings::default(),
     };
@@ -406,7 +426,7 @@ pub fn resolve(
         } else {
             "standalone"
         },
-        manifest_sha256: bytes.as_deref().map(sha256),
+        manifest_sha256: bytes.map(sha256),
         settings_sha256: sha256(effective.to_string().as_bytes()),
         settings,
     })

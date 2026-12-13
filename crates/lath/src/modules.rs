@@ -113,11 +113,12 @@ struct Imports {
 }
 
 impl Imports {
-    fn add(&mut self, declaration: &Value) {
+    fn add(&mut self, declaration: &Value, local_prefix: &str) {
         let id = field(declaration, "id");
+        let qualified = id.strip_prefix(local_prefix).unwrap_or(id);
         let name = field(declaration, "name");
         if declaration["exported"] != true {
-            self.hidden.insert(id.to_owned());
+            self.hidden.insert(qualified.to_owned());
             self.hidden.insert(name.to_owned());
             return;
         }
@@ -125,7 +126,7 @@ impl Imports {
             format!("{EXTERNAL}{id}"),
             declaration["type"].as_str().map(str::to_owned),
         );
-        self.bindings.insert(id.to_owned(), binding.clone());
+        self.bindings.insert(qualified.to_owned(), binding.clone());
         // Qualified references stay available even when a short name is
         // ambiguous. A third import must not reintroduce the short binding.
         if self.bindings.remove(name).is_some() {
@@ -421,15 +422,82 @@ pub fn resolve(root: &Path, files: &[String]) -> Result<Value, Error> {
         }
         units.insert(unit.name.clone(), unit);
     }
+    link(units, Some(&manifest), false)
+}
+
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+pub(crate) struct Package<'a> {
+    pub path: &'a str,
+    pub sources: &'a BTreeMap<String, String>,
+    pub settings: &'a crate::settings::Settings,
+}
+
+/// Module names are local to a package. Imported dependency modules must
+/// carry the direct package key. Prefix identities only after parsing local
+/// headers and deriving the default namespace from the package-relative path.
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+pub(crate) fn link_packages(
+    packages: &[Package<'_>],
+    manifest: Option<&str>,
+) -> Result<Value, Error> {
+    let mut units = BTreeMap::new();
+    let mut scopes = BTreeMap::new();
+    for package in packages {
+        let scope = package.settings.package.as_ref().map(|p| p.name.as_str());
+        for (path, source) in package.sources {
+            let mut unit = Unit::read(path.clone(), source.clone())?;
+            if let Some(name) = scope {
+                unit.name = format!("{name}.{}", unit.name);
+                scopes.insert(unit.name.clone(), (name, &package.settings.dependencies));
+            }
+            if !package.path.is_empty() {
+                unit.path = format!("{}/{path}", package.path);
+            }
+            if units.contains_key(&unit.name) {
+                return Err(unit.error("module.duplicate", &unit.name));
+            }
+            units.insert(unit.name.clone(), unit);
+        }
+    }
+    let available: BTreeSet<_> = units.keys().cloned().collect();
+    for (name, (package, dependencies)) in scopes {
+        let unit = units.get_mut(&name).unwrap();
+        for import in &mut unit.imports {
+            let local = format!("{package}.{import}");
+            let external = import
+                .split_once('.')
+                .is_some_and(|(dep, _)| dependencies.contains_key(dep))
+                && available.contains(import);
+            match (available.contains(&local), external) {
+                (true, true) => return Err(problem("module.ambiguous", &unit.path, import)),
+                (false, false) => return Err(problem("module.missing", &unit.path, import)),
+                (true, false) => *import = local,
+                (false, true) => (),
+            }
+        }
+    }
+    link(units, manifest, manifest.is_some())
+}
+
+fn link(
+    units: BTreeMap<String, Unit>,
+    manifest: Option<&str>,
+    packaged: bool,
+) -> Result<Value, Error> {
     let order = schedule(&units)?;
     let mut linked = BTreeMap::<String, Value>::new();
     let mut closures = BTreeMap::new();
     for name in &order {
         let unit = &units[name];
+        let local_prefix = if packaged {
+            &name[..=name.find('.').expect("package namespace")]
+        } else {
+            ""
+        };
         let mut imports = Imports::default();
         for dep in &unit.imports {
             for decl in linked[dep]["declarations"].as_array().unwrap() {
-                imports.add(decl);
+                imports.add(decl, local_prefix);
             }
         }
         linked.insert(name.clone(), unit.link(imports, &mut closures)?);
