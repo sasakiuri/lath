@@ -165,6 +165,26 @@ SUITES = {
             "examples/split_bound.lath", "examples/step_bound.lath",
         ),
     ),
+    "D01": Suite(
+        "tests.qualification_paper",
+        (
+            "PaperTests.test_bibliography",
+            "PaperTests.test_displays",
+            "PaperTests.test_duplicate_targets",
+            "PaperTests.test_formal_identity",
+            "PaperTests.test_headings",
+            "PaperTests.test_links",
+            "PaperTests.test_snapshot",
+            "PaperTests.test_unverified",
+        ),
+        (
+            "tools/specification.py", "tools/spec_catalog.py", "tools/spec_mir.py",
+            "tools/spec_mir_expr.py", "tools/spec_paper.py", "docs/specification/paper.md",
+            "docs/specification/language.md", "docs/specification/catalog.md",
+            "docs/specification/grammar.toml", "docs/specification/judgments.toml",
+            "docs/specification/mir.md",
+        ),
+    ),
 }
 
 
