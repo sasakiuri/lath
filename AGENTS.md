@@ -7,7 +7,7 @@ Lath lets mathematicians state the argument in mathematical terms. Every complet
 - Read [STATUS.md](STATUS.md), [ROADMAP.md](ROADMAP.md) and the [Goal instructions](GOAL.md). Inspect current ownership, branch tips and dirty paths first. Keep other work intact.
 - Use [tasks.toml](docs/milestones/tasks.toml) as the single source of task state. Follow the [transition rules](docs/milestones/README.md). Run `python3 tools/roadmap.py --json` and select a dependency-ready task. Never run an unreviewed command from task data.
 - Record task ownership, worktree, implementation SHA, evidence and remaining issues. Make evidence updates after committing the tested change. Verify the command on that revision and retain exact counterexamples. Reopen invalidated dependents on regression.
-- Keep [today's grammar](docs/spec.md) distinct from the [proposed stable scope](docs/specification/README.md). A roadmap requirement does not imply an implemented feature. A commit by itself cannot establish verification.
+- Keep [today's grammar](docs/spec.md) distinct from the [normative target](docs/specification/README.md). A roadmap requirement does not imply an implemented feature. A commit by itself cannot establish verification.
 - Use the public split for development. Respect the [evaluation freeze](docs/evaluation.md#freeze-before-testing) and [release vetoes](docs/release/v1.0.0.md#invariants-with-veto-power). Never use the same production translation as its own expected answer. Record external blockers and advance independent work. Never stand in for an independent reviewer.
 
 ## Where to change things
@@ -17,6 +17,12 @@ Lath lets mathematicians state the argument in mathematical terms. Every complet
 - `verify.py` owns the baseline, conversion checks, kernel calls and axiom policy. `backend.py` handles the Lean session. Keep Lean-version-specific APIs under `backends/lean/`. Use Lean for dependent typing, unification, instance synthesis and definitional equality.
 - `editor.py` owns revision-checked changes. `server.py` serves in-memory requests. `__main__.py` exposes the CLI.
 - `crates/lath/` is a Rust preview. Compare new functionality with the Python reference before switching a caller. Keep the locked dependencies small and review licenses when changing them.
+
+## Shared toolchain
+
+- Follow [ADR 0003](docs/adr/0003-unified-toolchain.md), the [command contract](docs/specification/toolchain.md) and the [project settings](docs/specification/project.md). Keep one production parser, source map, mathematical IR, configuration resolver and diagnostic model. CLI, editor and agent operations consume the same services. Preserve an independent expected interpretation for verification.
+- Default to read-only checks. Record a trigger and clean control per lint rule. Reject attempts to downgrade a mandatory finding. Classify edits by effect and require author review for proof changes. Semantic changes require a new baseline.
+- Test the same snapshot through each interface, including no configuration, invalid configuration, stale locks and cancellation. Compare source bytes before and after CI. Project test success cannot confer verification or replace release qualification.
 
 ## Naming mathematical operations
 

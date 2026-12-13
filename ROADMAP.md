@@ -4,6 +4,15 @@
 
 This is a development plan. The [current implementation and restart guide](STATUS.md) and [measured reference](docs/baseline/8e7b9c5.md) describe what has actually run. The [v1 language contract](docs/specification/README.md), [architecture](docs/architecture.md), [evaluation protocol](docs/evaluation.md) and [release gates](docs/release/v1.0.0.md) describe the target.
 
+## One toolchain for research
+
+Use one `lath` installation and shared mathematical services across commands,
+editors and agent sessions. Start with a single file and defaults. Move to
+[locked local projects](docs/specification/project.md) without changing the
+language or verification rules. The [command contract](docs/specification/toolchain.md)
+specifies read-only checks, explicit writes and migration. [ADR 0003](docs/adr/0003-unified-toolchain.md)
+explains the division of responsibility and the separate independent oracle.
+
 ## How to begin
 
 Use the [Goal prompt](GOAL.md) for autonomous development. The **only editable source of task status** is [tasks.toml](docs/milestones/tasks.toml). Run `python3 tools/roadmap.py` for current eligibility and the remaining critical path. Inspect an ID with `python3 tools/roadmap.py --task S01`. The [milestone guide](docs/milestones/README.md) defines status transitions, planned commands, decisions, risks and measurable handoffs.
@@ -17,10 +26,10 @@ Use a research argument such as the [inclusion and positive image example](docs/
 | P0, required | A specified typed fragment with real and natural arithmetic, elementary sets and functions, first-order logic, declarative proofs, induction, cases, contradiction, honest claim states and authorized conditional assumptions. Preserve standard symbols and mathematical method names. |
 | P0, required | Rust host with lossless syntax, scoped mathematical nodes, deterministic diagnostics, proof construction and provenance. Lean elaboration, kernel verification, independent meaning comparison and complete transitive audit. Keep Python as a migration oracle. |
 | P0, required | Checked natural and structured bidirectional conversion within the declared subset. Preserve opaque source separately and report unsupported constructs. Support local locked packages, namespaces, visibility and status-aware LaTeX. |
-| P0, required | Offline CLI, formatter, JSON agent tools, revision-safe trials and repairs, highlighting, basic language server, conservative incremental checks, documentation, native Linux distribution and independent qualification. |
-| P1, conditional | Extensible mathematical structures, richer binders and proof methods, native macOS and Windows. Record the impact and mitigation of every deferral. |
-| P2, additional | HTML and parallel scheduling. Keep the serial verification path as the reference. |
-| Post-1.0 | Independent foundations, verified compilation, self-hosting, broader decompilation, unrestricted automation, free prose and registry operations. Preserve interfaces for future experiments. |
+| P0, required | Unified offline CLI, shared defaults, formatter, linter, mathematical test runner, read-only CI, JSON agent tools, revision-safe trials and repairs, highlighting, basic language server, conservative incremental checks, documentation, native Linux distribution and independent qualification. |
+| P1, conditional | Extensible mathematical structures, richer binders and proof methods, native macOS and Windows, project convenience commands, safe layout fixes, watch and benchmark comparison. Record the impact and mitigation of every deferral. |
+| P2, additional | HTML, interactive development previews, dependency visualization and parallel scheduling. Keep the serial verification path as the reference. |
+| Post-1.0 | Independent foundations, verified compilation, self-hosting, broader decompilation, unrestricted automation, free prose, a browser workspace, plugins, advanced repairs and registry operations. Preserve interfaces for future experiments. |
 
 A failed proof search leaves a goal open. A kernel verdict establishes acceptance of the submitted Lean declaration. Matching the intended mathematics requires the [separate comparison and mutation checks](docs/adr/0002-semantic-preservation.md). No performance target overrides the [ten invariants](docs/release/v1.0.0.md#invariants-with-veto-power).
 
@@ -36,8 +45,8 @@ These labels group work by outcome. A milestone number does not imply a publishe
 | v0.4 | R01–R04 | Rust compilation of explicit documents under differential and independent tests |
 | v0.5 | N01–N03 | Search by mathematical content, checked completion and transparent failure |
 | v0.6 | T01–T03 | Verified conversion with explicit coverage boundaries |
-| v0.7 | P01–P03, D01–D02 | Reproducible packages and a linked mathematical paper |
-| v0.8 | A01–A05 | Repair, agent and editor workflows, incremental checking and Rust distribution |
+| v0.7 | U01, P01–P03, D01–D02 | Reproducible packages and a linked mathematical paper |
+| v0.8 | A01–A05, U02–U04 | Lint, mathematical tests, CI, repair, agent and editor workflows, incremental checking and Rust distribution |
 | v0.9 | Q01–Q04 | Frozen public contracts, performance rehearsal, license and build inventory |
 | v1.0.0-rc.1 | C01–C05 | Reproduced candidate, three independent evaluation tracks and external review |
 | v1.0.0 | V01 | Evidence-backed decision for the unchanged payload |
@@ -58,8 +67,14 @@ S01 ─┘                                                      │
 | E01 runner and S01 language decisions | Share a fixture schema. Their outputs feed E02 and S02. Arrange independent custody and readers early. |
 | R01 parser, D01 paper tree, S03 scope analysis and S04 independent fixtures | Start after S02. Keep the expected Lean expressions independent of production lowering. K01 and R03 can proceed on the protocol separately. |
 | N01 indexing, T01 importer and P01 namespaces | Share resolved identities. T01 also needs K02. Generated proofs, fallback and packages join explicit checking at R04. |
-| T03 reconstruction, D02 LaTeX, A01 agent API and A03 invalidation | Work on disjoint consumers. A04 joins repair, incremental checks and paper tooling. A05 also waits for P03. |
+| T03 reconstruction, D02 LaTeX, A01 agent API and A03 invalidation | Work on disjoint consumers. A04 joins repair, incremental checks and paper tooling. U02 uses checked evidence and U03 exercises converted projects. U04 joins both with A04 before A05. |
 | Q01 contracts, Q02 profiling and Q03 reproducibility | Q04 requires all three. Only a clean public rehearsal can advance to C01. |
 | C02 correctness, C03 understanding and C04 performance | Isolate data, reviewers and runners. C05 requires all three on the identical candidate. |
+
+The unified toolchain adds four mandatory tasks. In the revised graph,
+a longest path through T03 and P03 continues through U03 and U04 before
+the distribution switch. U01 can run alongside S02 after E01 and S01.
+Recompute the live path from the ledger. The earlier diagram records
+the planning baseline only.
 
 The critical path is sensitive to the cost of independent interpretation, typed import coverage and reader recruitment. Defer optional scope before reducing evidence. The [decision packet](docs/release/v1.0.0.md#evidence-for-one-candidate) must account for every mandatory gate. A stable tag or public announcement is a separate operation.

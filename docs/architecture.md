@@ -20,6 +20,19 @@ The [protocol](protocol.md) separates trusted compiler output from the in-memory
 
 **Rust** hosts the full compiler, project manager, CLI, editor services and document generators. **Lean 4** provides mathematical elaboration, environment queries and kernel checking through a versioned local process interface. **Python** supplies the executable reference for the existing language during migration. New language features need independent specification fixtures wherever the Python oracle has no coverage. After provisioning, these paths run offline without a learned model.
 
+### Unified services
+
+[ADR 0003](adr/0003-unified-toolchain.md) assigns tool responsibilities.
+Resolve one [configuration](specification/project.md) and freeze the file
+inventory before scheduling work. Use the same revisioned query results
+for formatting, lint, inspection, project tests, CI, publication and
+interactive clients. One query computes structured findings. Human and
+JSON renderers consume them without reinterpretation. Each request has
+an explicit effect boundary and a cancellation token. A source change
+retires prior events, diagnostics and edit permissions for that revision.
+Default to a clean serial run until incremental equivalence is established.
+Keep the [command and edit contract](specification/toolchain.md) versioned.
+
 ### From a manuscript to a checked project
 
 | Boundary | Responsibility | Information that must survive |

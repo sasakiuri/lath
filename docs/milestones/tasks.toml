@@ -310,6 +310,20 @@ issues = "Do not conflate a checked low-level conversion with a natural manuscri
 weight = 5
 
 [[task]]
+id = "U01"
+title = "Resolve one project configuration for every client"
+priority = "P0"
+milestone = "v0.7"
+dependencies = ["E01", "S01"]
+status = "Pending"
+acceptance = "Load versioned lath.toml in Rust or use documented no-file defaults. Produce identical effective settings from nested paths and explicit roots. Reject every unknown key, unsafe path, malformed manifest, policy downgrade and attempt to silence a mandatory diagnostic. Never write during discovery."
+verify = "python3 tools/qualify.py run U01"
+evidence = ""
+commit = ""
+issues = "Separate project settings from trusted policy. P02 validates the transitive lock."
+weight = 3
+
+[[task]]
 id = "P01"
 title = "Resolve modules and visibility"
 priority = "P0"
@@ -328,9 +342,9 @@ id = "P02"
 title = "Build reproducible local packages"
 priority = "P0"
 milestone = "v0.7"
-dependencies = ["P01", "R04"]
+dependencies = ["P01", "R04", "U01"]
 status = "Pending"
-acceptance = "Pin transitive content, versions, compiler, Lean and Mathlib. Resolve two local packages offline with identical hashes in two roots. Fail on every missing, changed or incompatible pin."
+acceptance = "Pin transitive content, versions, compiler, Lean and Mathlib. Resolve two local packages offline with identical hashes in two roots. Fail on every missing, changed or incompatible pin. Use lath.toml and lath.lock for all consumers. Check offline initialization, explicit lock creation and no implicit lock refresh."
 verify = "python3 tools/qualify.py run P02"
 evidence = ""
 commit = ""
@@ -384,9 +398,9 @@ id = "A01"
 title = "Stabilize the machine-readable proof interface"
 priority = "P0"
 milestone = "v0.8"
-dependencies = ["N03", "R03"]
+dependencies = ["N03", "R03", "U01"]
 status = "Pending"
-acceptance = "Version CLI and JSON schemas for context, search, evidence, diagnostics, semantic comparison and trial edits. Replay all public transcripts, including migration and missing-field failures, without network or LLM access."
+acceptance = "Version CLI and JSON schemas for context, search, evidence, diagnostics, semantic comparison and trial edits. Replay all public transcripts, including migration and missing-field failures, without network or LLM access. Require matching snapshot identities and exit classifications for CLI, editor and agent services."
 verify = "python3 tools/qualify.py run A01"
 evidence = ""
 commit = ""
@@ -428,7 +442,7 @@ priority = "P0"
 milestone = "v0.8"
 dependencies = ["A02", "A03", "D02"]
 status = "Pending"
-acceptance = "Exercise open, change, close, diagnostics, goal hover, cancellation and formatting. Round-trip all public examples twice idempotently. Match byte to UTF-16 ranges and discard stale replies in every scripted session."
+acceptance = "Exercise open, change, close, diagnostics, goal hover, cancellation and formatting. Round-trip all public examples twice idempotently. Match byte to UTF-16 ranges and discard stale replies in every scripted session. Use the common parser and source maps. Require unchanged typed meaning, proof evidence, prose, comments and line endings after formatting."
 verify = "python3 tools/qualify.py run A04"
 evidence = ""
 commit = ""
@@ -436,13 +450,55 @@ issues = "Document editor installation and supported clients."
 weight = 4
 
 [[task]]
+id = "U02"
+title = "Diagnose mathematical writing and proof quality"
+priority = "P0"
+milestone = "v0.8"
+dependencies = ["A01", "K03", "P02"]
+status = "Pending"
+acceptance = "Run lath lint on the shared snapshot with positive and negative fixtures for every catalog rule. Match IDs, severity, ranges and fix classes in text and JSON. Reject every suppression of proof, scope, dependency and verification errors. Zero writes or automatic semantic edits."
+verify = "python3 tools/qualify.py run U02"
+evidence = ""
+commit = ""
+issues = "Only report unused premises and vacuity with complete supporting evidence."
+weight = 3
+
+[[task]]
+id = "U03"
+title = "Run mathematical tests with explicit evidence"
+priority = "P0"
+milestone = "v0.8"
+dependencies = ["A01", "P03"]
+status = "Pending"
+acceptance = "Run lath test offline for all nine documented classes with passing and failing controls. Match every case, seed, evidence digest, diagnostic and exit code across human and JSON reports. Reject empty, duplicate, missing and skipped cases. No proof credit from finite samples."
+verify = "python3 tools/qualify.py run U03"
+evidence = ""
+commit = ""
+issues = "The project test runner and public release qualification have different trust and scoring requirements."
+weight = 4
+
+[[task]]
+id = "U04"
+title = "Integrate the read-only CI and unified command surface"
+priority = "P0"
+milestone = "v0.8"
+dependencies = ["U02", "U03", "A04"]
+status = "Pending"
+acceptance = "Run lath ci on standalone and locked projects with all eight required stages on one snapshot. Inject one fault per stage plus cancellation, stale and missing evidence. Require zero false successes, zero source or lock writes, stable exits and consistent CLI, editor and agent diagnostics. Replay every P0 command and compatibility transcript."
+verify = "python3 tools/qualify.py run U04"
+evidence = ""
+commit = ""
+issues = "CI cannot replace candidate qualification. Use one production parser, mathematical engine and evidence service."
+weight = 3
+
+[[task]]
 id = "A05"
 title = "Switch the public CLI to the Rust distribution"
 priority = "P0"
 milestone = "v0.8"
-dependencies = ["A04", "P03"]
+dependencies = ["A04", "P03", "U04"]
 status = "Pending"
-acceptance = "Install the compiled host and pinned Lean backend with no Python runtime dependency. Reproduce all documented commands and shared behavioral tests. Archive the Python oracle revision and document incompatibilities."
+acceptance = "Install the compiled host and pinned Lean backend with no Python runtime dependency. Reproduce all documented commands and shared behavioral tests. Archive the Python oracle revision and document incompatibilities. Ship one lath entry point with offline check, lint, test, audit and ci workflows and explicit Lean and Mathlib dependencies."
 verify = "python3 tools/qualify.py run A05"
 evidence = ""
 commit = ""
@@ -498,7 +554,7 @@ priority = "P0"
 milestone = "v0.9"
 dependencies = ["Q01", "Q02", "Q03"]
 status = "Pending"
-acceptance = "Run make check-all and the entire public qualification matrix on a clean checkout. Require no missing, skipped or failed test, 0 unresolved correctness issues and a digest for every release input. Record exact RC source and payload hashes."
+acceptance = "Run make check-all and the entire public qualification matrix on a clean checkout. Require no missing, skipped or failed test, 0 unresolved correctness issues and a digest for every release input. Record exact RC source and payload hashes. Replay all unified commands and compare source and lock hashes before and after read-only workflows."
 verify = "make check-all && python3 tools/qualify.py run Q04"
 evidence = ""
 commit = ""
@@ -674,6 +730,48 @@ issues = "Serial incremental verification is sufficient for the initial targets.
 weight = 4
 
 [[task]]
+id = "O07"
+title = "Offer convenience operations for local projects and safe layout edits"
+priority = "P1"
+milestone = "v0.8"
+dependencies = ["U04"]
+status = "Deferred"
+acceptance = "Exercise new, add, remove, update, clean and fix. Require transactional project changes, revision checks, exact preservation of unrelated files and zero edits of meaning, evidence or protected paths."
+verify = "python3 tools/qualify.py run O07"
+evidence = ""
+commit = ""
+issues = "Defer until native conflict and rollback tests pass. Use init, explicit manifest edits, build --lock and format previews. Revisit at Q01."
+weight = 4
+
+[[task]]
+id = "O08"
+title = "Provide continuous checking and benchmark comparisons"
+priority = "P1"
+milestone = "v0.9"
+dependencies = ["A05"]
+status = "Deferred"
+acceptance = "Compare watch with clean checks across the full A03 fault matrix. Require byte-identical outcome inventories and no late events. Replay bench on pinned samples with exact workload, timing, memory and environment accounting."
+verify = "python3 tools/qualify.py run O08"
+evidence = ""
+commit = ""
+issues = "Use explicit checks and qualification measurements until invalidation and measurement controls pass. Revisit at Q01."
+weight = 3
+
+[[task]]
+id = "O09"
+title = "Preview live papers and dependency graphs"
+priority = "P2"
+milestone = "v0.9"
+dependencies = ["A05"]
+status = "Deferred"
+acceptance = "Run dev offline on the linked paper fixture. Match every displayed formula, status and dependency to the active snapshot through edits, cancellation and worker failure."
+verify = "python3 tools/qualify.py run O09"
+evidence = ""
+commit = ""
+issues = "Use the editor, inspect and doc until revision-safe previews are available."
+weight = 4
+
+[[task]]
 id = "F01"
 title = "Assess independent foundations and verified compilation"
 priority = "Post-1.0"
@@ -714,3 +812,17 @@ evidence = ""
 commit = ""
 issues = "Pinned local packages suffice until demand and governance justify a service."
 weight = 3
+
+[[task]]
+id = "F04"
+title = "Evaluate a browser workspace, extensions and advanced repairs"
+priority = "Post-1.0"
+milestone = "Post-1.0"
+dependencies = ["V01"]
+status = "Deferred"
+acceptance = "Review isolated plugin and MCP access, a browser research workspace and review-required proof rewrites. Require permission, evidence, baseline and rollback controls for each prototype."
+verify = "python3 tools/qualify.py run F04"
+evidence = ""
+commit = ""
+issues = "Keep a single local engine. Reconsider after the public contracts and trust boundary stabilize."
+weight = 5

@@ -33,7 +33,7 @@ The checker rejects invalid records, duplicate IDs, missing dependencies, cycles
 
 On a regression reopen the affected task and invalidate dependent claims in the same ledger change. Move affected descendants to Pending or Blocked, retaining prior evidence as dated history. Commit ledger updates separately from the tested changes to avoid self-referential SHAs.
 
-**Verification command availability.** B01–B03, the roadmap checker and the existing [repository checks](../../AGENTS.md#checking-a-change) run today. E01 and S01 add their named tests. Every later `python3 tools/qualify.py run ID` command is a required future suite, implemented with its owning task. E01 must reject unknown IDs, empty test selection, missing artifacts and skipped cases. Each suite must exercise its ledger acceptance criteria and record the command and observations, including externally signed reports for human review. The runner must have an explicit allowlist of suites and never execute a command from the ledger. A missing suite blocks verification.
+**Verification command availability.** B01–B03, the roadmap checker and the existing [repository checks](../../AGENTS.md#checking-a-change) run today. See the [E01 public evidence schema](qualification.md) for suite registration and replay. E01 and S01 have focused bootstrap commands. Every later `python3 tools/qualify.py run ID` command is a required future suite, implemented with its owning task. E01 must reject unknown IDs, empty test selection, missing artifacts and skipped cases. Each suite must exercise its ledger acceptance criteria and record the command and observations, including externally signed reports for human review. The runner must have an explicit allowlist of suites and never execute a command from the ledger. A missing suite blocks verification.
 
 ## v0.1 · Establish the reference
 
@@ -97,29 +97,29 @@ On a regression reopen the affected task and invalidate dependent claims in the 
 
 ## v0.7 · Check a project and typeset a paper
 
-**Inputs and objective.** S02 enables a document model and R02 enables module identities. P03 also requires T03. Demonstrate one usable research workflow.
+**Inputs and objective.** S02 enables a document model and R02 enables module identities. U01 can start after E01 and S01. Its shared settings feed P02 and A01. P03 also requires T03. Demonstrate one usable research workflow.
 
-**Sequence.** P01 resolves module names and access. P02 locks local packages and transitive imports. P03 checks project conversions. D01 binds sections, citations and formulas to the same nodes. D02 renders status-aware LaTeX. O05 is optional.
+**Sequence.** U01 resolves defaults and explicit project settings. P01 resolves module names and access. P02 locks local packages and transitive imports. P03 checks project conversions. D01 binds sections, citations and formulas to the same nodes. D02 renders status-aware LaTeX. O05 is optional.
 
 **Decision and risk.** Use immutable local dependencies, explicit visibility and an offline bibliography. Retain the proof state on each rendered claim. A changed dependency or stale rendering could present an unfinished claim as proven.
 
-**Exit.** Build two packages in two roots, check all public project claims over three serial runs and typeset the two-file fixture with zero broken references, altered formulas or status errors. Send the project and paper to the editor and installation suites.
+**Exit.** Prove settings agree across entry points and reject policy overrides. Build two packages in two roots, check all public project claims over three serial runs and typeset the two-file fixture with zero broken references, altered formulas or status errors. Send the project and paper to the editor and installation suites.
 
 ## v0.8 · Make editing and repair dependable
 
-**Inputs and objective.** N03 and R03 provide a common proof interface. P02 provides project identity for repairs and invalidation. A05 waits for the paper, project conversion and editor paths.
+**Inputs and objective.** N03 and R03 provide a common proof interface. P02 provides project identity for repairs and invalidation. A05 waits for the paper, project conversion, editor and unified CI paths.
 
-**Sequence.** A01 versions the CLI and JSON contracts. A02 adds revision-checked local trials. A03 compares incremental and serial outcomes. A04 ships formatting, highlighting and language server support. A05 changes the distribution default. O06 remains optional.
+**Sequence.** A01 versions the CLI and JSON contracts. A02 adds revision-checked local trials. A03 compares incremental and serial outcomes. A04 ships formatting, highlighting and language server support. U02 consumes audited declarations for lint. U03 uses P03 and A01 to test all nine mathematical test classes. U04 joins both with A04 for the read-only CI path. A05 changes the distribution default. O06–O09 remain optional. See the [command matrix](../specification/toolchain.md) for the boundaries between P0, P1 and P2.
 
 **Decision and risk.** Use conservative invalidation and full rechecking whenever an input is uncertain. Reconcile Unicode ranges, cancellation and races before trusting a write.
 
-**Exit.** Zero unauthorized edits or discrepancies across the fault matrix and 1,000 edits. Reformat twice without changes. Reproduce all CLI and editor transcripts and archived aliases. Demonstrate the release runtime without Python, network or model access after provisioning.
+**Exit.** Require negative and positive controls for every lint rule, complete test inventories and eight CI stages on one snapshot with zero false successes. Zero unauthorized edits or discrepancies across the fault matrix and 1,000 edits. Reformat twice without changes. Reproduce all CLI and editor transcripts and archived aliases. Demonstrate the release runtime without Python, network or model access after provisioning.
 
 ## v0.9 · Freeze public contracts and rehearse
 
 **Inputs and objective.** A05 supplies the release distribution. E02 supplies the frozen plan. Demonstrate all workflows on the public split before opening sealed inputs.
 
-**Sequence.** Run Q01 documentation and scope review, Q02 profiling and Q03 packaging in parallel. Decide O03 and O04 before claiming platform support. Q04 performs the clean rehearsal and records release inputs.
+**Sequence.** Run Q01 documentation and scope review, Q02 profiling and Q03 packaging in parallel. Decide O03 and O04 before claiming platform support. Review O07 and O08 with the other P1 decisions at Q01. Q04 performs the clean rehearsal and records release inputs.
 
 **Decision and risk.** Freeze public behavior, platform list, lockfiles and policy. Resolve every conditional deferral. Changes to optimize timing must preserve verification and evidence.
 
@@ -141,4 +141,4 @@ On a regression reopen the affected task and invalidate dependent claims in the 
 
 **Decision and risk.** Preserve the candidate's mathematical content, binaries and dependencies. An unreviewed rebuild creates a different candidate. The decision packet and provenance can live outside the payload.
 
-**Exit.** Require 15/15 complete gates, all P0 work Done and the independent approval record. Stop at the release-ready bundle. Publication is a separate authorized operation. F01 covers independent foundations, F02 studies broader automation and F03 assesses a registry.
+**Exit.** Require 15/15 complete gates, all P0 work Done and the independent approval record. Stop at the release-ready bundle. Publication is a separate authorized operation. F01 covers independent foundations, F02 studies broader automation and F03 assesses a registry and F04 examines a browser workspace, extensions and advanced repairs.
