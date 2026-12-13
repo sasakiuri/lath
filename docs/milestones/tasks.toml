@@ -109,8 +109,8 @@ status = "In Progress"
 acceptance = "Implement executable typing and scope fixtures for quantifiers, definitions, case and induction variables and dependency states. Check at least 10000 seeded substitutions, including shadowing and capture mutants, against a separate oracle with zero mismatches."
 verify = "python3 tools/qualify.py run S03"
 evidence = ""
-commit = ""
-issues = "Codex (scope) in /workspace/lath at 763a3ead7a44c0a6147dcdf749b456d97a52d743. Missing S03 suite. Implement typed judgment fixtures and seeded substitution oracle."
+commit = "3f35f24cce8fa2138d3606eb809c90b934cc034e"
+issues = "Codex in /workspace/lath on 3f35f24cce8fa2138d3606eb809c90b934cc034e. Recheck freshness after intervening steps and preserve membership for inclusion. See docs/evidence/S03-regressions.md. Rerun S03 after correction."
 weight = 5
 
 [[task]]
