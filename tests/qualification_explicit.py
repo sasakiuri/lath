@@ -319,7 +319,28 @@ class ExplicitTests(unittest.TestCase):
             for before, after in zip(expected[kind], actual[kind], strict=True):
                 compare_declaration(self, before, after)
 
+    def check_claim(self, before, target):
+        # Compare all copies of the proposition with the hand-authored or
+        # reference theorem. The carrier cannot establish the proposition.
+        self.assertEqual(before["kind"], "theorem")
+        for key in ("name", "levelParams", "imports"):
+            self.assertEqual(target[key], before[key])
+        expected = core(before["typeExpr"], before["instances"]["typeExpr"])
+        for field, kind in (("typeExpr", "forall"), ("bodyExpr", "lambda")):
+            graph = target[field]
+            root = graph["nodes"][graph["root"]]
+            self.assertEqual((root["kind"], root["binderInfo"]),
+                             (kind, "Lean.BinderInfo.default"))
+            for edge in ("domain", "body"):
+                if kind == "lambda" and edge == "body":
+                    self.assertEqual(graph["nodes"][root[edge]], {"kind": "bvar", "index": 0})
+                else:
+                    self.assertEqual(expected, core(dict(graph, root=root[edge]),
+                                                    target["instances"][field]))
+
     def compare_report(self, report, expected, source, unit):
+        self.assertEqual(report["baseline"]["version"], 2)
+        self.assertEqual(report["audit"]["comparison"]["version"], 2)
         self.assertIs(report["verified"], True, report["diagnostics"])
         self.assertEqual(report["state"], "verified")
         self.assertEqual(report["diagnostics"], [])
@@ -369,14 +390,11 @@ class ExplicitTests(unittest.TestCase):
                 self.compare_result(expected, result)
             else:
                 for before, target in zip(expected["declarations"], result["declarations"], strict=True):
-                    self.assertEqual(target["kind"], "def")
+                    self.assertEqual(target["kind"], before["kind"])
                     if before["kind"] == "def":
                         compare_declaration(self, before, target)
                     else:
-                        # Independent target encoders store a claim as a
-                        # definition of type Prop whose value is the theorem type.
-                        self.assertEqual(core(before["typeExpr"], before["instances"]["typeExpr"]),
-                                         core(target["bodyExpr"], target["instances"]["bodyExpr"]))
+                        self.check_claim(before, target)
         first, second = (report[key]["result"] for key in ("first", "second"))
         self.assertTrue({k: v for k, v in first.items() if k != "timingsNs"} ==
                         {k: v for k, v in second.items() if k != "timingsNs"})

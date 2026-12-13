@@ -116,9 +116,18 @@ fn classes<'a>(nodes: &'a [Value], table: &mut HashMap<Shape<'a>, usize>) -> Vec
     result
 }
 
+fn nodes(graph: &Value) -> &[Value] {
+    graph["nodes"].as_array().expect("validated Core graph")
+}
+
 fn expression(left: &Value, right: &Value, field: &str) -> Comparison {
-    let a = left["nodes"].as_array().expect("validated Core graph");
-    let b = right["nodes"].as_array().expect("validated Core graph");
+    compare_nodes(nodes(left), nodes(right), field)
+}
+
+// In a validated postorder graph every prefix ends at the root of a
+// subexpression. Its operands still have their original indices. Only the
+// selected root class matters, even if earlier nodes are shared elsewhere.
+fn compare_nodes(a: &[Value], b: &[Value], field: &str) -> Comparison {
     let mut table = HashMap::new();
     let left_classes = classes(a, &mut table);
     let right_classes = classes(b, &mut table);
@@ -152,25 +161,63 @@ fn expression(left: &Value, right: &Value, field: &str) -> Comparison {
     }
 }
 
-/// A claim is specified as a definition with type Prop. A checked theorem
-/// stores that proposition in its type, and its proof in a different graph.
+// The kernel has checked a theorem of type P → P. Check the exact carrier
+// before selecting P. Its domain is closed, so the copy under the arrow
+// cannot refer to the newly bound hypothesis. Match the lambda domain too.
+fn carrier<'a>(row: &'a Value, side: &str) -> Result<&'a [Value], Value> {
+    let ty = nodes(&row["typeExpr"]);
+    let proof = nodes(&row["bodyExpr"]);
+    let arrow = &ty[ty.len() - 1];
+    let lambda = &proof[proof.len() - 1];
+    for (node, kind, field) in [
+        (arrow, "forall", "typeExpr"),
+        (lambda, "lambda", "bodyExpr"),
+    ] {
+        for (attr, expected) in [("kind", kind), ("binderInfo", "Lean.BinderInfo.default")] {
+            if node[attr] != expected {
+                return Err(mismatch(
+                    &format!("{side}.{field}.{attr}"),
+                    &json!(expected),
+                    &node[attr],
+                ));
+            }
+        }
+    }
+    let variable = &proof[child(lambda, "body")];
+    let bound = json!({"kind":"bvar","index":0});
+    if variable != &bound {
+        return Err(mismatch(&format!("{side}.bodyExpr.body"), &bound, variable));
+    }
+    let domain = child(arrow, "domain");
+    let claim = &ty[..=domain];
+    let result = child(arrow, "body");
+    if result != domain {
+        compare_nodes(claim, &ty[..=result], &format!("{side}.typeExpr.body"))?;
+    }
+    compare_nodes(
+        claim,
+        &proof[..=child(lambda, "domain")],
+        &format!("{side}.bodyExpr.domain"),
+    )?;
+    Ok(claim)
+}
+
+/// Both independent interpretations of a claim use an identity theorem.
+/// Compare the entire carriers with each other, then compare the proposition
+/// itself to the endpoint theorem type. Keep the endpoint proof separate.
 pub(crate) fn compare(expected: &Value, actual: &Value, kind: &str, endpoint: bool) -> Comparison {
     if !matches!(kind, "def" | "theorem") {
         return Err(mismatch("kind", &json!(["def", "theorem"]), &json!(kind)));
     }
     validate(expected, "expected", false)?;
     validate(actual, "actual", false)?;
-    identity(expected, actual, "def", if endpoint { kind } else { "def" })?;
+    identity(expected, actual, kind, kind)?;
     if kind == "theorem" {
-        let typ = &expected["typeExpr"];
-        let root = &typ["nodes"][child(typ, "root")];
-        let prop = json!({"kind":"sort","level":"zero"});
-        if root != &prop {
-            return Err(mismatch("expected.typeExpr", &prop, root));
-        }
+        let claim = carrier(expected, "expected")?;
         if endpoint {
-            return expression(&expected["bodyExpr"], &actual["typeExpr"], "typeExpr");
+            return compare_nodes(claim, nodes(&actual["typeExpr"]), "typeExpr");
         }
+        carrier(actual, "actual")?;
     }
     for key in ["typeExpr", "bodyExpr"] {
         expression(&expected[key], &actual[key], key)?;
@@ -260,6 +307,15 @@ mod tests {
         record("def", vec![prop()], body)
     }
 
+    fn claim(mut proposition: Vec<Value>) -> Value {
+        let domain = proposition.len() - 1;
+        let mut ty = proposition.clone();
+        ty.push(binder("forall", "_", domain, domain));
+        proposition.push(json!({"kind":"bvar","index":0}));
+        proposition.push(binder("lambda", "h", domain, domain + 1));
+        record("theorem", ty, proposition)
+    }
+
     fn changed(result: Comparison, path: &str) -> Value {
         let issue = result.unwrap_err();
         assert_eq!(issue["code"], "correspondence.mismatch");
@@ -270,36 +326,112 @@ mod tests {
 
     #[test]
     fn claim_and_proof_positions() {
-        let claim = proxy(vec![constant("True")]);
+        let target = claim(vec![constant("True")]);
         let proof = record(
             "theorem",
             vec![constant("True")],
             vec![constant("True.intro")],
         );
-        compare(&claim, &claim, "theorem", false).unwrap();
-        compare(&claim, &proof, "theorem", true).unwrap();
-        changed(compare(&claim, &proof, "theorem", false), "kind");
-        changed(compare(&claim, &claim, "theorem", true), "kind");
-        changed(compare(&proof, &proof, "theorem", true), "kind");
-        changed(compare(&claim, &claim, "axiom", true), "kind");
+        compare(&target, &target, "theorem", false).unwrap();
+        compare(&target, &proof, "theorem", true).unwrap();
+        changed(
+            compare(&target, &proof, "theorem", false),
+            "actual.typeExpr.kind",
+        );
+        changed(compare(&target, &target, "theorem", true), "typeExpr.kind");
+        changed(
+            compare(&proof, &proof, "theorem", true),
+            "expected.typeExpr.kind",
+        );
+        changed(compare(&target, &target, "axiom", true), "kind");
 
         // Keeping the old proposition in the proof slot cannot rescue a
         // different endpoint type, even if the pretty-printed type is equal.
         let wrong = record("theorem", vec![constant("False")], vec![constant("True")]);
-        let issue = changed(compare(&claim, &wrong, "theorem", true), "typeExpr.name");
+        let issue = changed(compare(&target, &wrong, "theorem", true), "typeExpr.name");
         assert_eq!(issue["expected"], "True");
         assert_eq!(issue["actual"], "False");
-        let changed_claim = proxy(vec![constant("False")]);
+        let changed_claim = claim(vec![constant("False")]);
         changed(
-            compare(&claim, &changed_claim, "theorem", false),
-            "bodyExpr.name",
+            compare(&target, &changed_claim, "theorem", false),
+            "typeExpr.domain.name",
         );
         let not_prop = record("def", vec![constant("Nat")], vec![constant("True")]);
+        changed(compare(&not_prop, &proof, "theorem", true), "kind");
+        changed(compare(&target, &not_prop, "def", true), "kind");
         changed(
-            compare(&not_prop, &proof, "theorem", true),
-            "expected.typeExpr",
+            compare(&proxy(vec![constant("True")]), &not_prop, "def", true),
+            "typeExpr.kind",
         );
-        changed(compare(&claim, &not_prop, "def", true), "typeExpr.kind");
+    }
+
+    #[test]
+    fn malformed_claim_carriers() {
+        let good = claim(vec![constant("True")]);
+        let endpoint = record(
+            "theorem",
+            vec![constant("True")],
+            vec![constant("True.intro")],
+        );
+        // Distinct DAG nodes for the two copies of P are allowed.
+        let mut copied = record(
+            "theorem",
+            vec![
+                constant("True"),
+                constant("True"),
+                binder("forall", "a", 0, 1),
+            ],
+            vec![
+                constant("True"),
+                json!({"kind":"bvar","index":0}),
+                binder("lambda", "b", 0, 1),
+            ],
+        );
+        compare(&good, &copied, "theorem", false).unwrap();
+        compare(&copied, &endpoint, "theorem", true).unwrap();
+        let rejected = |row: &Value, field: &str| {
+            changed(
+                compare(row, &endpoint, "theorem", true),
+                &format!("expected.{field}"),
+            );
+            changed(
+                compare(&good, row, "theorem", false),
+                &format!("actual.{field}"),
+            );
+        };
+        for (part, attr, value) in [
+            ("typeExpr", "kind", "lambda"),
+            ("bodyExpr", "kind", "forall"),
+            ("typeExpr", "binderInfo", IMPLICIT),
+            ("bodyExpr", "binderInfo", INSTANCE),
+        ] {
+            let mut bad = copied.clone();
+            bad[part]["nodes"][2][attr] = json!(value);
+            rejected(&bad, &format!("{part}.{attr}"));
+        }
+        copied["typeExpr"]["nodes"][1] = constant("False");
+        copied["dependencies"] = json!(["False", "True"]);
+        rejected(&copied, "typeExpr.body.name");
+        copied["typeExpr"]["nodes"][1] = constant("True");
+        copied["bodyExpr"]["nodes"][0] = constant("False");
+        rejected(&copied, "bodyExpr.domain.name");
+        let mut captured = good.clone();
+        captured["typeExpr"] = json!({"root":2,"nodes":[constant("True"),
+            {"kind":"bvar","index":0},binder("forall","h",0,1)]});
+        rejected(&captured, "typeExpr.body.kind");
+        let mut ignored = good.clone();
+        ignored["bodyExpr"]["nodes"][1] = constant("True.intro");
+        ignored["dependencies"] = json!(["True", "True.intro"]);
+        rejected(&ignored, "bodyExpr.body");
+        let mut escaped = good.clone();
+        escaped["bodyExpr"]["nodes"][1]["index"] = json!(1);
+        assert_eq!(
+            compare(&escaped, &endpoint, "theorem", true).unwrap_err()["code"],
+            "correspondence.incomplete"
+        );
+        let legacy = proxy(vec![constant("True")]);
+        changed(compare(&legacy, &endpoint, "theorem", true), "kind");
+        changed(compare(&good, &legacy, "theorem", false), "kind");
     }
 
     #[test]
@@ -311,27 +443,27 @@ mod tests {
             binder("forall", "y", 1, 2),
             binder("forall", "x", 0, 3),
         ];
-        let original = proxy(body.clone());
+        let original = claim(body.clone());
         let mut renamed = body.clone();
         renamed[3]["name"] = json!("other");
         renamed[4]["name"] = json!("another");
-        compare(&original, &proxy(renamed.clone()), "theorem", false).unwrap();
+        compare(&original, &claim(renamed.clone()), "theorem", false).unwrap();
         renamed[2]["index"] = json!(0);
         changed(
-            compare(&original, &proxy(renamed), "theorem", false),
-            "bodyExpr.body.body.index",
+            compare(&original, &claim(renamed), "theorem", false),
+            "typeExpr.domain.body.body.index",
         );
         let mut reversed = body.clone();
         reversed.swap(0, 1);
         changed(
-            compare(&original, &proxy(reversed), "theorem", false),
-            "bodyExpr.domain.name",
+            compare(&original, &claim(reversed), "theorem", false),
+            "typeExpr.domain.domain.name",
         );
         let mut implicit = body;
         implicit[3]["binderInfo"] = json!(IMPLICIT);
         changed(
-            compare(&original, &proxy(implicit), "theorem", false),
-            "bodyExpr.body.binderInfo",
+            compare(&original, &claim(implicit), "theorem", false),
+            "typeExpr.domain.body.binderInfo",
         );
 
         let local = proxy(vec![
@@ -489,7 +621,11 @@ mod tests {
         ] {
             let mut broken = proof.clone();
             broken["bodyExpr"] = bad;
-            assert!(compare(&row, &broken, "theorem", true).is_err());
+            assert_eq!(
+                compare(&claim(vec![constant("True")]), &broken, "theorem", true).unwrap_err()
+                    ["code"],
+                "correspondence.incomplete"
+            );
         }
         let mut unsupported = row;
         unsupported["imports"] = json!(["Other"]);

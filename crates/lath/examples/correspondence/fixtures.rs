@@ -35,6 +35,14 @@ const SCALE: &str = "define scaleByTwo(x : ℝ) : ℝ = (2 : ℝ) * x";
 const SCALE_FIRST: &str = "noncomputable def scaleByTwo (x : ℝ) : ℝ := (2 : ℝ) * x";
 const SCALE_SECOND: &str = "noncomputable def scaleByTwo (t : Real) : Real := 2 * t";
 
+const DOUBLING: &str = "theorem realDoubling
+  let x ∈ ℝ
+  show 2 * x = x + x
+proof
+  by doubling
+end";
+const DOUBLING_FIRST: &str = "theorem realDoubling (x : ℝ) : 2 * x = x + x := two_mul x";
+
 const FUNCTION: &str = "theorem smallValue
   let f : ℕ → ℝ
   let n ∈ ℕ
@@ -127,6 +135,39 @@ pub fn cases() -> Vec<Case> {
             source: SCALE,
             first: SCALE_FIRST,
             second: SCALE_SECOND,
+            accepted: true,
+        },
+        // Lean can lift the proof for a real numeral out of the proposition
+        // when checking the baseline definition of the claim.
+        Case {
+            id: "real_doubling",
+            source: DOUBLING,
+            first: DOUBLING_FIRST,
+            second: "theorem realDoubling (a : Real) : (2 : Real) * a = a + a := two_mul a",
+            accepted: true,
+        },
+        Case {
+            id: "real_doubling_repeated",
+            source: "theorem realDoubleLeft
+  let x ∈ ℝ
+  assume bound : 2 * x ≤ 3
+  show 2 * x = x + x
+proof
+  by doubling
+end
+theorem realDoubleRight
+  let y ∈ ℝ
+  assume bound : y * 2 ≤ 3
+  show y * 2 = y + y
+proof
+  by doubling
+end",
+            first: "theorem realDoubleLeft (x : ℝ) (_h : 2 * x ≤ 3) : 2 * x = x + x := two_mul x
+theorem realDoubleRight (y : ℝ) (_k : y * 2 ≤ 3) : y * 2 = y + y := mul_two y",
+            second: "theorem realDoubleLeft (a : Real) (_p : (2 : Real) * a ≤ 3) :
+  2 * a = a + a := two_mul a
+theorem realDoubleRight (b : Real) (_q : b * 2 ≤ (3 : Real)) :
+  b * 2 = b + b := mul_two b",
             accepted: true,
         },
         Case {
@@ -302,6 +343,15 @@ end",
             source: SCALE,
             first: SCALE_FIRST,
             second: "noncomputable def scaleByTwo (x : ℝ) : ℝ := 3 * x",
+            accepted: false,
+        },
+        // The second theorem is true. Its left operand already differs
+        // at the numeral before comparison reaches the right operand.
+        Case {
+            id: "real_doubling_changed",
+            source: DOUBLING,
+            first: DOUBLING_FIRST,
+            second: "theorem realDoubling (x : ℝ) : 1 * x = x := one_mul x",
             accepted: false,
         },
         Case {

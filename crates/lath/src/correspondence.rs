@@ -62,9 +62,14 @@ fn submit(
         req["params"]["closure"] = json!(1);
     }
     let reply = worker
-        .verify_generated(req, true)
+        .verify_generated(req, targets.first().is_some_and(|t| t.kind == "def"))
         .map_err(|e| json!({"stage":stage,"code":e.code,"message":e.message}))?;
     validate(&reply, targets, stage)?;
+    for (i, target) in targets.iter().enumerate() {
+        if reply.result["declarations"][i]["kind"] != target.kind {
+            return Err(located(invalid(stage, "wrong target kind"), target, stage));
+        }
+    }
     Ok(reply)
 }
 
@@ -174,7 +179,7 @@ impl Frozen {
         let resolved = submit(worker, &rendered, "resolved", closure)?;
         compare_targets(&targets, &original, &resolved, "resolved", false)?;
         Ok(Self {
-            version: 1,
+            version: 2,
             unit: unit.to_owned(),
             revision: sha256(source.as_bytes()),
             environment: json!({
@@ -324,6 +329,11 @@ mod live {
                         || !diff["span"].is_array()
                     {
                         return Err(diff);
+                    }
+                    if case.id == "real_doubling_changed" {
+                        assert_eq!(diff["stage"], "second");
+                        assert_eq!(diff["declaration"], "realDoubling");
+                        assert!(diff["path"].as_str().unwrap().starts_with("typeExpr.body."));
                     }
                     Ok(json!("mismatch"))
                 }

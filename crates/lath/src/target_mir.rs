@@ -513,7 +513,10 @@ pub(crate) fn render(resolution: &Value) -> Result<Vec<Target>> {
                 Body::Definition(code) => ("def", code),
                 Body::Statement(statement) => (
                     "theorem",
-                    format!("noncomputable def «{}» : Prop := {statement}", decl.name),
+                    format!(
+                        "theorem «{}» : ({statement}) → ({statement}) := fun h => h",
+                        decl.name
+                    ),
                 ),
             };
             Target {
@@ -559,7 +562,7 @@ mod tests {
             "noncomputable def «lift» : ℕ → ℝ := (fun («n» : ℕ) => (↑(«n» + «base») : ℝ))"
         );
         assert_eq!(rows[2].kind, "theorem");
-        assert_eq!(rows[2].code,"noncomputable def «bound» : Prop := (∀ («x» : ℕ) («y» : ℕ) («h» : («x» < «y»)) («k» : («y» ≤ «base»)), ((«lift» «x») ≤ («lift» «y»)))");
+        assert_eq!(rows[2].code,"theorem «bound» : ((∀ («x» : ℕ) («y» : ℕ) («h» : («x» < «y»)) («k» : («y» ≤ «base»)), ((«lift» «x») ≤ («lift» «y»)))) → ((∀ («x» : ℕ) («y» : ℕ) («h» : («x» < «y»)) («k» : («y» ≤ «base»)), ((«lift» «x») ≤ («lift» «y»)))) := fun h => h");
     }
 
     #[test]

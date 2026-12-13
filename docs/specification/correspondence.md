@@ -26,13 +26,25 @@ repair. No external graph, signature or cached report is accepted.
    kinds. Do not splice source comments, proof commands or paper text into Lean.
 4. Submit both renderings to separate fresh Lean command states under the
    same checked import. Mathematical definitions have the actual declared
-   types and values. For a theorem with proposition `P`, check a definition
-   of type `Prop` whose value is `P`. This checks the proposition without
-   postulating or proving it. Use `noncomputable def` to avoid executable
-   compilation artifacts in the declaration inventory.
+   types and values. Use `noncomputable def` to avoid executable compilation
+   artifacts in the declaration inventory. For a theorem with proposition
+   `P`, check the identity `theorem name : (P) → (P) := fun h => h`.
+   The two copies of `P` have no open variables. This checks `P` in type
+   position without postulating it or needing a proof of it. Never use the
+   identity as evidence for the author's theorem.
 5. Compare the two checked interpretations before admitting the frozen
-   record. Version 1 records the input digest, unit, toolchain, manifest
+   record. Version 2 records the input digest, unit, toolchain, manifest
    and adapter identities, declaration origins, both exchanges and holes.
+
+Version 1 captured a proposition as the value of a definition of type
+`Prop`. Lean 4.19 can lift a proof argument from that value into a separate
+auxiliary theorem, for example the `Nat.AtLeastTwo` evidence for a real
+numeral in `2 * x = x + x`. The author's theorem keeps this term inline
+in its type. Version 2 puts the claim in type position in both independent
+renderings. This avoids a difference in elaboration while retaining the
+exact instance check. Recompute version 1 captures from source. The
+version of the comparison follows the capture. The worker protocol and
+the surrounding explicit proof report retain their own versions.
 
 ## Compare the two checked endpoints
 
@@ -44,8 +56,11 @@ records and failed checks withhold a match.
 
 Each endpoint must match the frozen original independently. A pair of
 printers making the same mistake therefore fails even when both mistaken
-proofs pass Lean. For a theorem compare the original proposition value
-with the theorem type. For a definition compare both its type and its body.
+proofs pass Lean. For each identity require an explicit function type
+`P → P`, an explicit lambda whose domain is the same `P`, and bound
+variable zero as its whole body. Compare all three propositions structurally.
+Compare the domain with each actual theorem type. For a definition compare
+both its type and its body.
 Compare the types and owners of corresponding lifted proofs. Keep each
 proof graph and its audit with the raw reply.
 

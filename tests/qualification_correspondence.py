@@ -9,13 +9,13 @@ ROOT = Path(__file__).resolve().parents[1]
 MATCHES = """
 real_order nat_addition nat_square typed_numeral typed_function set_inclusion
 set_comprehension logical_pair logical_connectives quantified natural_embedding
-dependent_definitions
+dependent_definitions real_doubling real_doubling_repeated
 """.split()
 MUTANTS = """
 strengthened_assumption weakened_assumption reordered_assumptions extra_assumption
 changed_goal swapped_binders implicit_binder wrong_bound_variable quantifier_order
 changed_domain function_codomain changed_body wrong_literal changed_dependency_body
-altered_cast foreign_cast_instance foreign_instance foreign_numeral_instance extra_universe
+altered_cast foreign_cast_instance foreign_instance foreign_numeral_instance extra_universe real_doubling_changed
 """.split()
 
 
@@ -60,7 +60,7 @@ class CorrespondenceTests(unittest.TestCase):
             "claim_and_proof_positions", "scoped_binders_and_order",
             "graph_sharing_and_numbering", "constants_instances_and_casts",
             "universes_and_metadata", "missing_and_partial_evidence",
-            "auxiliary_identity_and_type",
+            "auxiliary_identity_and_type", "malformed_claim_carriers",
         ))
 
     def test_live(self):

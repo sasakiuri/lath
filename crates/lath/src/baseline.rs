@@ -1,7 +1,7 @@
 //! Interpret mathematical declarations from the original concrete syntax.
 //! This path shares only parsing with the compiler. It has its own lexical
 //! environment, overload rules and closed mapping to Lean heads. A claim
-//! becomes a value of type Prop, never an assumption or an attempted proof.
+//! is checked in type position via the identity P → P without proving P.
 
 use crate::correspondence::Target;
 use crate::parser::{self, Syntax};
@@ -393,7 +393,7 @@ impl<'a> Interpreter<'a> {
         Ok((
             name,
             Type::Evidence,
-            format!("noncomputable def «{name}» : Prop := {goal}"),
+            format!("theorem «{name}» : ({goal}) → ({goal}) := fun h => h"),
         ))
     }
 
@@ -498,7 +498,7 @@ mod tests {
         assert_eq!(target.visibility, "private");
         assert_eq!(target.span, ["-- λ\r\n".len(), source.len()]);
         assert_eq!(target.code,
-            "noncomputable def «question» : Prop := ∀ («n» : ℕ) («m» : ℕ) («hm» : (_root_.LE.le «n» «m»)) («hn» : (_root_.Eq «n» «n»)), (∀ («k» : ℕ), ((_root_.LT.lt «m» «k») → (_root_.LT.lt «n» «k»)))");
+            "theorem «question» : (∀ («n» : ℕ) («m» : ℕ) («hm» : (_root_.LE.le «n» «m»)) («hn» : (_root_.Eq «n» «n»)), (∀ («k» : ℕ), ((_root_.LT.lt «m» «k») → (_root_.LT.lt «n» «k»)))) → (∀ («n» : ℕ) («m» : ℕ) («hm» : (_root_.LE.le «n» «m»)) («hn» : (_root_.Eq «n» «n»)), (∀ («k» : ℕ), ((_root_.LT.lt «m» «k») → (_root_.LT.lt «n» «k»)))) := fun h => h");
         let changed = source.replace("by ?hole", "by Lean Eq.symm hn");
         assert_eq!(target.code, interpret(&changed).unwrap()[0].code);
         assert_ne!(
