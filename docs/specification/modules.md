@@ -37,7 +37,8 @@ module's `exports` enter a consumer's import scope.
 
 ## File and namespace identity
 
-* Use the absolute project root without dot segments. Require a valid root manifest, strict
+* Supply a project root without dot segments. A relative root resolves
+  against the caller’s working directory. Require a valid root manifest, strict
   UTF-8 manuscripts and unique relative paths ending in `.lath`. Each path
   segment including the stem must be a [grammar](grammar.toml) `NAME`.
   Treat path components differing only by ASCII case as colliding when
