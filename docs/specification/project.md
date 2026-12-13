@@ -9,8 +9,18 @@ Resolve a file relative to its containing directory. Walk up to the nearest
 `lath.toml`. For an explicit project root require the manifest at that root
 and reject targets outside it or across nested project boundaries. An unreadable,
 malformed or unsupported manifest is a configuration error, even if a valid
-parent exists. A sibling `lath.lock` without a manifest is also an error. Reject
-symlinks on project paths, absolute manifest paths, drive or network prefixes,
+parent exists. A sibling `lath.lock` without a manifest is also an error.
+At each directory up to and including the selected root, require the exact
+lowercase names `lath.toml` and `lath.lock` for any metadata present.
+Reject ASCII case variants even when the canonical names are absent or
+there is a valid manifest above them. The Linux preview uses a
+case-sensitive filesystem. It checks at most 256 directory entries per
+level. In larger or search-only directories it probes the 510 alternative
+spellings using metadata alone. Never follow links or open unrelated files
+for this check.
+
+Reject symlinks on project paths, absolute manifest paths, drive or network
+prefixes,
 backslashes, empty components, `.` and `..`. Resolve paths relative to the
 manifest, never the caller's current directory. Recheck containment under the
 filesystem write protocol before any authorized change.

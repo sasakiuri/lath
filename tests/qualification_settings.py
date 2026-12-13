@@ -83,11 +83,25 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(reply["settings"], settings)
         self.probe(root=str(self.root), reject="missing")
         self.probe(self.root, reject="manifest")
+        for name in ("LATH.LOCK", "LaTh.lOCk", "Lath.toml", "lAtH.TOML"):
+            with self.subTest(orphan=name):
+                alias = self.file.parent / name
+                alias.write_bytes(b"orphan")
+                self.probe(reject="noncanonical metadata name")
+                alias.unlink()
         self.lock.write_bytes(b"orphan")
         self.probe(reject="missing")
         self.manifest.write_text(MINIMAL)
         settings["package"] = {"name": "Bounds", "version": "1.0.0"}
         self.assertEqual(self.probe()["settings"], settings)
+        # Discovery also works above the bounded directory scan threshold.
+        large = self.root / "many"
+        large.mkdir()
+        for index in range(256):
+            (large / f"Lath.toml.{index}").touch()
+        self.assertEqual(self.probe(large)["settings"], settings)
+        (large / "LATH.TOML").symlink_to("absent")
+        self.probe(large, reject="noncanonical metadata name")
 
     def test_discovery(self):
         manifest = (ROOT / "docs/specification/project.md").read_text().split("```toml\n")[1].split("```")[0]
@@ -105,6 +119,35 @@ class SettingsTests(unittest.TestCase):
         for target in [self.file, self.file.parent, self.root, self.file.relative_to(self.base)]:
             self.assertEqual(self.probe(target), expected)
             self.assertEqual(self.probe(target, root="study"), expected)
+        # A nearer malformed boundary must never be skipped. A marker
+        # above the selected manifest must never affect discovery.
+        (self.base / "LATH.LOCK").touch()
+        self.assertEqual(self.probe(), expected)
+        for directory in (self.root, self.root / "src"):
+            for name in ("LaTH.ToMl", "LATH.LOCK"):
+                with self.subTest(directory=directory, name=name):
+                    alias = directory / name
+                    alias.touch()
+                    self.probe(reject="noncanonical metadata name")
+                    self.probe(root="study", reject="noncanonical metadata name")
+                    alias.unlink()
+        if os.geteuid() != 0:
+            # Search permission suffices. Do not require a directory listing.
+            ancestor = self.root / "src"
+            mode = stat.S_IMODE(ancestor.stat().st_mode)
+            for mixed in (False, True):
+                alias = ancestor / "lath.locK"
+                if mixed:
+                    alias.touch()
+                try:
+                    ancestor.chmod(0o111)
+                    if mixed:
+                        self.probe(reject="noncanonical metadata name")
+                    else:
+                        self.assertEqual(self.probe(), expected)
+                finally:
+                    ancestor.chmod(mode)
+                    alias.unlink(missing_ok=True)
         self.probe(root=str(self.file.parent), reject="missing")
         outside = self.base / "other.lath"
         outside.touch()

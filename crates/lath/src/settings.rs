@@ -187,6 +187,65 @@ fn project_file(path: &Path) -> Result<bool, Error> {
     }
 }
 
+// Discovery must reject the same ASCII aliases as package traversal even
+// when neither canonical name exists. Inspect names only and stop at the
+// same boundary as the canonical lookup.
+fn check_metadata_names(dir: &Path) -> Result<(), Error> {
+    const MARKERS: [[u8; 9]; 2] = [*b"lath.toml", *b"lath.lock"];
+    let alias = || {
+        invalid(format!(
+            "package.unsafe_path: noncanonical metadata name in {}",
+            dir.display()
+        ))
+    };
+    let failed = |err| {
+        invalid(format!(
+            "cannot inspect metadata in {}: {err}",
+            dir.display()
+        ))
+    };
+    match fs::read_dir(dir) {
+        Ok(mut entries) => {
+            for _ in 0..256 {
+                let Some(entry) = entries.next() else {
+                    return Ok(());
+                };
+                let name = entry.map_err(failed)?.file_name();
+                let bytes = name.as_encoded_bytes();
+                if MARKERS
+                    .iter()
+                    .any(|canonical| bytes != canonical && bytes.eq_ignore_ascii_case(canonical))
+                {
+                    return Err(alias());
+                }
+            }
+        }
+        Err(err) if err.kind() == ErrorKind::PermissionDenied => (),
+        Err(err) => return Err(failed(err)),
+    }
+    // Large or search-only directories need no further listing. Each
+    // marker has eight letters, hence exactly 255 noncanonical spellings.
+    let mut path = dir.to_owned();
+    for canonical in MARKERS {
+        for mask in 1..=u8::MAX {
+            let mut name = canonical;
+            for (bit, index) in [0, 1, 2, 3, 5, 6, 7, 8].into_iter().enumerate() {
+                if mask & (1 << bit) != 0 {
+                    name[index].make_ascii_uppercase();
+                }
+            }
+            path.push(std::str::from_utf8(&name).expect("ASCII metadata name"));
+            match fs::symlink_metadata(&path) {
+                Ok(_) => return Err(alias()),
+                Err(err) if err.kind() == ErrorKind::NotFound => (),
+                Err(err) => return Err(failed(err)),
+            }
+            path.pop();
+        }
+    }
+    Ok(())
+}
+
 fn discover(target: &Path, explicit: Option<&Path>) -> Result<(PathBuf, Option<Vec<u8>>), Error> {
     let path = host_path(target)?;
     let root = explicit.map(host_path).transpose()?;
@@ -199,6 +258,7 @@ fn discover(target: &Path, explicit: Option<&Path>) -> Result<(PathBuf, Option<V
         _ => return Err(invalid("expected a manuscript or project directory")),
     };
     for dir in directory.ancestors() {
+        check_metadata_names(dir)?;
         let manifest = dir.join("lath.toml");
         let locked = project_file(&dir.join("lath.lock"))?;
         if project_file(&manifest)? {

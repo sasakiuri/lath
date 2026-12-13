@@ -523,10 +523,22 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(report["environmentSha256"], digest(canonical(environment())))
         for field in ("lock", "manifestSha256", "lockSha256"):
             self.assertIsNone(report[field])
+        for name in ("LATH.LOCK", "Lath.toml", "laTh.toML", "lath.LocK"):
+            with self.subTest(orphan=name):
+                alias = self.root / name
+                alias.write_bytes(b"{}")
+                self.project(error="package.unsafe_path")
+                alias.unlink()
         self.lock.write_bytes(b"{}")
-        self.project(error=True)
+        self.assertIn("missing", self.project(error=True))
         self.manifest.write_text(manifest("Study"))
         self.project(error=MISMATCH)
+        for name in ("LATH.TOML", "LatH.LoCk"):
+            with self.subTest(alongside=name):
+                alias = self.root / name
+                alias.touch()
+                self.project(error="package.unsafe_path")
+                alias.unlink()
         self.manifest.write_text(manifest("Study") + "\n[policy]\nallow = true\n")
         self.project(error=True)
         self.build(refresh=True, error="package.manifest")
