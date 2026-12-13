@@ -129,6 +129,21 @@ SUITES = {
         ),
         executables=("openssl",),
     ),
+    "S04": Suite(
+        "tests.qualification_fixtures",
+        ("IndependentFixtureTests.test_signed_pairs",),
+        (
+            "tools/fixture_intake.py", "tools/evaluation_manifest.py",
+            "tools/specification.py", "tools/spec_catalog.py", "docs/specification/mir.md",
+            "docs/specification/grammar.toml", "docs/specification/language.md",
+            "docs/specification/catalog.md", "docs/adr/0002-semantic-preservation.md",
+            "lean-toolchain", "lake-manifest.json", "docs/milestones/independent-fixtures.md",
+            "docs/milestones/independent/trust.json",
+            "docs/milestones/independent/fixtures.json",
+            "docs/milestones/independent/fixtures.sig",
+        ),
+        executables=("openssl",),
+    ),
 }
 
 
