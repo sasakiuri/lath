@@ -1,10 +1,10 @@
-# 初回の受入テスト結果
+# Initial acceptance test results
 
-2026-12-13、Linux x86_64 で実行。Python 3.12.14、Lean 4.19.0（`6caaee842e94`）、Lake 5.0.0、Mathlib v4.19.0（`c44e0c8ee63ca166450922a373c7409c5d26b00b`）を使用した。Python 側の処理は標準ライブラリのみを使う。
+These results cover revision `37fda88` on 2026-12-13. The run used Linux x86_64, Python 3.12.14, Lean 4.19.0 (`6caaee842e94`), Lake 5.0.0, and Mathlib v4.19.0 (`c44e0c8ee63ca166450922a373c7409c5d26b00b`). The Python code uses only the standard library.
 
-## 再現手順と実測
+## Reproduction and results
 
-リポジトリのルートで次を実行する。今回は Mathlib の配布キャッシュに接続できなかったため、必要なモジュールをソースからビルドした。
+Run these commands from the repository root. The Mathlib cache was unreachable during this run, so we built the required modules from source.
 
 ```sh
 lake build Mathlib.Data.Real.Basic
@@ -14,23 +14,23 @@ python3 -m lath verify examples/strict_bound.lath
 python3 -m lath verify examples/larger.lath
 ```
 
-単体テスト **23/23**、Lean 統合テスト **5/5** が成功。スキップはない。単体テストでは検証器の不在、未知の公理、編集競合を模擬した。統合テストは実際の Lean を起動した。生成した宣言に対し、各定理を明示的な全称量化と含意で書き直した型の証明としても Lean に検査させた。
+All **23/23 unit tests** and **5/5 Lean integration tests** passed with no skips. Unit tests simulated an unavailable verifier, an unknown axiom, and conflicting edits. Integration tests ran Lean. For each generated declaration, Lean also checked that it proved the corresponding type restated with explicit universal quantifiers and implications.
 
-| 受入条件 | 実測した結果 |
+| Acceptance criterion | Observed result |
 | --- | --- |
-| 正しい原稿 | `strict_bound` と `larger` ともに `verified: true`。未解決箇所は 0。どちらも `Classical.choice`、`Quot.sound`、`propext` に依存し、許容範囲外の公理は 0。 |
-| 一段目の誤り | 8 行目の `hab` の型の不一致を検出。修正後、元の原稿とバイト単位で一致した。 |
-| 仮定のすり替え | `hab` と一段目をともに `a < b` にすると Lean は受理した。`--against` と同じ比較処理で `statementPreserved: false`、`verified: false` になった。 |
-| 弱い仮定 | `hbc` と二段目を `b ≤ c` にすると連鎖は `a ≤ c` で止まり、`proof.conclusion_mismatch`。別途 Lean で `a = b = c = 0` による反証に成功。 |
-| 未完成の原稿 | `?first` の目標と仮定を照会できた。依存する補題に穴、`sorry`、`admit` を置くとすべて不合格。補題を完成させた原稿は Lean が受理した。 |
-| 往復 | 2 例 × 2 方向の 4 通りすべてで変換前後を Lean で検証。主張、証明構造、使用公理が一致した。見本は正規形なので字面も一致した。未対応の Lean の定義・公理・コメント・タクティックを付けた入力は変換エラーになった。 |
-| 量化の順序 | `∀ x, ∃ y` では証人 `x + 1` で成功。`∃ y, ∀ x` に入れ替えて先に `x + 1` を選ぶと `scope.witness`。任意の候補 `y` に対して `x = y` とする反証も Lean で成功。 |
+| Correct proofs | `strict_bound` and `larger` both returned `verified: true` with zero open obligations. Both depended on `Classical.choice`, `Quot.sound`, and `propext`, with zero unapproved axioms. |
+| Incorrect first step | Lath detected the type mismatch for `hab` on line 8. The repaired file matched the original byte for byte. |
+| Substituted assumption | Lean accepted the proof after changing both `hab` and the first step to `a < b`. The comparison used by `--against` returned `statementPreserved: false` and `verified: false`. |
+| Weaker assumption | Changing `hbc` and the second step to `b ≤ c` yielded only `a ≤ c` and triggered `proof.conclusion_mismatch`. Lean separately verified the counterexample `a = b = c = 0`. |
+| Incomplete proof | Inspection showed the goal and assumptions at `?first`. A hole, `sorry`, or `admit` in a required lemma caused verification to fail in each case. Lean accepted the document once the lemma was complete. |
+| Round trips | Lean verified all four combinations of two examples and two directions before and after conversion. Statements, proof structure, and axioms matched. The samples were already in canonical form, so their text matched too. Unsupported Lean definitions, axioms, comments, and tactics produced conversion errors. |
+| Quantifier order | The witness `x + 1` worked for `∀ x, ∃ y`. Choosing `x + 1` first under `∃ y, ∀ x` triggered `scope.witness`. Lean also verified the refutation obtained by taking `x = y` for any proposed `y`. |
 
-二つの反証は [Counterexamples.lean](../tests/Counterexamples.lean) に手で記述した。`verify` による反例の自動発見は実装していない。
+Both refutations were written by hand in [Counterexamples.lean](../tests/Counterexamples.lean). The `verify` command does not search for counterexamples automatically.
 
-## 一段の修正記録
+## Single-step repair transcript
 
-[README の修正手順](../README.md#一段だけを直す) を実行した。`inspect` が返した `diagnostics[0]` は次のとおり。
+Following the [repair instructions in the README](../README.md#repair-a-single-step), `inspect` returned this object in `diagnostics[0]`.
 
 ```json
 {
@@ -46,8 +46,8 @@ python3 -m lath verify examples/larger.lath
 }
 ```
 
-1. この版と候補を `try` に渡すと `verified: true`、`applied: false` となり、ファイルには誤った一段が残った。
-2. 同じ入力の `apply` は再検証を行い、`verified: true`、`applied: true` を返した。修正後の版は `69c4b8ed2242b0fa0f7cffef9fd3b6207e58b7a9fe516a8b376f895895cdc89d`。
-3. 正しい見本を基準に `verify --against` で照合し、主張の一致と公理の増減がないことを確認した。修正前の誤った版は Lean の実行前に止まるため、その版との公理差分は未確認を表す `null` である。
+1. With this revision and candidate, `try` returned `verified: true` and `applied: false`. The file still contained the incorrect step.
+2. With the same input, `apply` verified the proof again and returned `verified: true` and `applied: true`. The new revision was `69c4b8ed2242b0fa0f7cffef9fd3b6207e58b7a9fe516a8b376f895895cdc89d`.
+3. Running `verify --against` with the correct example confirmed that the statement matched and the set of axioms was unchanged. The faulty revision failed before Lean ran, so the axiom delta relative to that revision was unknown (`null`).
 
-これらは開発用の二例に対する機能テストである。[比較評価の計画](spec.md#5-比較評価の計画) にある同一予算でのモデル比較、未使用問題での成績、読者による評価は未実施。
+These functional tests cover the two development examples. The [evaluation plan](spec.md#5-evaluation-plan) also calls for a model comparison with equal budgets, tests on unseen problems, and a reader study. Those evaluations remain open.

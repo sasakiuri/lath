@@ -1,10 +1,10 @@
-# Lath 最小言語仕様案
+# Initial design for a minimal Lath language
 
-人間と AI は同じ原稿を編集し、同じ基準で証明を検証する。根拠を一段だけ直すときにも、元の定理の仮定と結論を保つ。以下の構文、共通の中間表現、Lean との変換範囲は、この方針を二つの例で試すための初期案である。
+Humans and AI agents edit the same source and use the same criteria to verify a proof. Even a one-step repair must preserve the assumptions and conclusion of the original theorem. This initial design explores the syntax, shared intermediate representation, and scope of Lean conversion through two examples.
 
-## 1. 実数の不等式をつなぐ
+## 1. Chaining inequalities over the reals
 
-> 実数 a, b, c について a ≤ b かつ b < c とする。a ≤ b < c より a < c である。
+> Let a, b, c be real numbers with a ≤ b and b < c. Then a ≤ b < c, so a < c.
 
 **Lath**
 
@@ -21,7 +21,7 @@ proof
 end
 ```
 
-**Lean**（両例とも `import Mathlib.Data.Real.Basic` の下で記述）
+**Lean** (both examples assume `import Mathlib.Data.Real.Basic`)
 
 ```lean
 theorem strict_bound (a b c : ℝ) (hab : a ≤ b) (hbc : b < c) : a < c := by
@@ -30,17 +30,17 @@ theorem strict_bound (a b c : ℝ) (hab : a ≤ b) (hbc : b < c) : a < c := by
     _ < c := hbc
 ```
 
-`let` は任意の実数を導入する。二段目の左辺は直前の右辺 `b` である。各段の根拠がそれぞれの不等式を与え、二段目が狭義なので、連鎖の両端について `a < c` を得る。
+`let` introduces arbitrary real numbers. The second step takes its left side, `b`, from the right side of the first step. Each reason establishes its own inequality. The strict second step makes the entire chain strict, yielding `a < c`.
 
-**失敗と修正の例**（期待する動作）
+**Expected behavior when repairing a proof**
 
-1. 8 行目を `a < b  by hab` に変える。目標は `a < b` だが、`hab` の型は `a ≤ b` なので、診断は `proof.reason_type_mismatch` となる。根拠が足りないだけで、この時点では目標の真偽は決まらない。
-2. 候補 `a ≤ b  by hab` は未検証として提示する。同じ版の一段目だけに試し、後続の段を含めて元の定理を再検証する。`hab` を `a < b` に強める修正は、等号の場合を除いてしまうため失格となる。
-3. 別の課題として `hbc` と二段目をともに `b ≤ c` に変えると、連鎖から得られるのは `a ≤ c` までである。実際、`a = b = c = 0` は二つの仮定を満たし、結論 `a < c` を満たさない。これは手で確認できる反例である。
+1. Change line 8 to `a < b  by hab`. The goal is `a < b`, but `hab` has type `a ≤ b`. The diagnostic `proof.reason_type_mismatch` identifies the gap. The truth of the goal remains open.
+2. Offer `a ≤ b  by hab` as an unverified candidate. Try it on the first step of that revision and recheck the original theorem, including the rest of the chain. Strengthening `hab` to `a < b` disqualifies a repair because it excludes the equality case.
+3. In a separate problem, change both `hbc` and the second step to `b ≤ c`. The chain now establishes only `a ≤ c`. A counterexample is easy to check by hand. Taking `a = b = c = 0` satisfies both assumptions and violates `a < c`.
 
-## 2. 任意の実数より大きい実数の存在
+## 2. Finding a larger real number
 
-> 任意の実数 x を取る。y = x + 1 とすれば、1 は正なので x < y である。
+> Take any real number x. Choose y = x + 1. Since 1 is positive, x < y.
 
 **Lath**
 
@@ -65,13 +65,13 @@ theorem larger : ∀ x : ℝ, ∃ y : ℝ, x < y := by
     x < x + 1 := lt_add_one x
 ```
 
-主張では各量化子がコンマの右側を束縛する。証明では `take x` から先で任意の `x : ℝ` が使える。`choose x + 1` はその `x` に依存する証人を指定し、目標の `y` を `x + 1` に置き換える。残る義務 `x < x + 1` を Mathlib の `lt_add_one x` で証明する。Lean の `?_` は直後の `calc` が解く目標である。
+Each quantifier binds its variable in the expression after the comma. In the proof, `take x` introduces an arbitrary `x : ℝ`. The witness in `choose x + 1` depends on that `x` and replaces `y` in the goal. Mathlib's `lt_add_one x` proves the remaining obligation `x < x + 1`. Lean's `?_` marks the goal that the following `calc` discharges.
 
-量化を `∃ y : ℝ, ∀ x : ℝ, x < y` に入れ替えると、証人を選ぶ時点で `x` はまだ使えない。`choose x + 1` ではその未導入の変数を指摘できる。順序を戻す編集は主張の変更になる。逆順の主張が偽であることは、どの `y` に対しても `x = y` を取れば分かる。
+Reverse the quantifiers to obtain `∃ y : ℝ, ∀ x : ℝ, x < y`. At the point of choosing the witness, `x` is still out of scope. Lath can flag this use of `x` in `choose x + 1`. Reordering the quantifiers again would change the statement. To see why the reversed claim is false, take `x = y` for any proposed `y`.
 
-## 3. 文法と意味規則
+## 3. Grammar and semantics
 
-次の略記では各宣言、仮定、証明操作、計算の一段をそれぞれ一行に書く。`[ ]` は省略可能、`{ }` は 0 回以上の繰り返しを表す。
+Write each declaration header, assumption, proof action, and calculation step on its own line. In the grammar, `[ ]` marks an optional element and `{ }` means zero or more repetitions.
 
 ```ebnf
 document = theorem { theorem }
@@ -88,29 +88,29 @@ term     = (name | "0" | "1") [ "+ 1" ]
 reason   = name { name } | "?" name | "sorry" | "admit"
 ```
 
-- **名前**　`name` は ASCII の英字で始め、以後は英数字と `_` を使う。仮定で使える実数は `let` で宣言したものに限る。`show` の量化変数は仮定には遡らない。未宣言の名前から暗黙の変数や仮定を作らない。
-- **型**　すべての項は実数を表し、不等式は命題を表す。`0 < 1` のように両辺が数だけの不等式は、Lean が自然数と解釈する余地があるため、証人を代入した後も含めて対象外とする。
-- **量化**　外側から順に、`∀` には同名の `take`、`∃` にはその時点で書ける実数の項を用いた `choose` を一つずつ対応させる。証人を代入した後の目標を `calc` で示す。
-- **連鎖**　一段目の左辺は必須。以後は直前の右辺と一致するときだけ省略できる。端点がつながり、少なくとも一段が `<` なら合成結果は `<`、すべて `≤` なら `≤` になる。始点、終点、関係を目標と照合する。
-- **根拠**　仮定名、`lt_add_one x`、先に宣言した補題への適用を使う。引数は一つずつ名前で指定する。例えば `helper a b hab` は順に実数二つと仮定の証明を渡す。`by ?first` は名前付きの未解決箇所を表す。`sorry`、`admit` も含め、依存する補題に未解決箇所があれば完成としない。
+- **Names.** A `name` starts with an ASCII letter and continues with ASCII letters, digits, or `_`. Only real variables declared by `let` are available in assumptions. A quantifier in `show` has no scope over earlier assumptions. Undeclared names never introduce implicit variables or assumptions.
+- **Types.** Terms denote real numbers and inequalities denote propositions. Both sides of `0 < 1` are purely numeric, so Lean could infer natural numbers. Lath excludes such inequalities, even after witness substitution.
+- **Quantifiers.** Process quantifiers from the outside in. Each `∀` requires `take` with the bound name. Each `∃` requires `choose` with a real term in scope at that point. Prove the goal after substitution with `calc`.
+- **Chains.** Write the first left side explicitly. Later steps may omit it only when it matches the preceding right side. All adjacent endpoints must match. The composite relation is `<` if any step is strict and `≤` otherwise. Check both endpoints and the relation against the goal.
+- **Reasons.** Cite an assumption, use `lt_add_one x`, or apply an earlier lemma. Pass each argument by writing its name in order. For example, `helper a b hab` supplies two real numbers and a proof of an assumption. `by ?first` introduces a named hole. An open hole, `sorry`, or `admit` anywhere in a dependency prevents completion.
 
-## 4. 変換と検証の境界
+## 4. Scope of conversion and verification
 
-共通の数学的中間表現（MIR）に主張、量化に対する操作、各段の目標と根拠を順序付きで保持する。両方向の変換で同じ構造を比較でき、Lean を起動せずに局所的な失敗を説明できるため、この案を採った。
+A shared mathematical intermediate representation (MIR) records the statement, quantifier actions, and each step's goal and reason in order. This lets us compare the same structures in both directions and explain local errors without starting Lean.
 
-| 同じ問題で調べる点 | 共通の MIR を使う案 | Lean の構文木や型付きの式を直接使う案 |
+| Design question | Shared MIR | Direct use of Lean syntax trees or typed expressions |
 | --- | --- | --- |
-| 連鎖の誤りを一段に絞れるか | 各段に原稿上の位置と根拠を残せる。連鎖の規則を別に実装する必要がある。 | Lean の型検査を再利用できる。展開後の推移律の適用を元の一段と結ぶには位置の対応が要る。 |
-| 証人の依存を読み戻せるか | 量化の順序と証人の項が残る。扱える項は小さな文法に限られる。 | Lean の束縛と代入を利用できる。任意の証明項から元の `take` と `choose` を復元する規則が要る。 |
+| Can we locate a faulty step in a chain? | Each step retains its source location and reason. We must implement chain rules separately. | We can reuse Lean's type checker. We need a source map to trace an elaborated application of transitivity to a step. |
+| Can we recover the dependencies of a witness? | We keep quantifier order and the witness term. The grammar restricts which terms we can represent. | We can use Lean's binding and substitution machinery. We need rules to recover `take` and `choose` from arbitrary proof terms. |
 
-検証では証明を直す前の主張を基準とする。宣言名、変数、名前付き仮定、量化子と変数、結論を順序も含めて構造比較する。変数の改名や数学的に同値な書き換えも差になる。自然言語の意図と形式化の対応は、上の二例のように読者が照合する。
+Verification uses the statement from before the repair as its baseline. It compares the declaration name, variables, named assumptions, quantifiers and bound variables, and conclusion structurally and in order. Even renaming a variable or making a mathematically equivalent change counts as a difference. Readers can use the paired examples above to check whether the formalization matches the intended mathematics.
 
-Lean 側の対象は例に示した形式の定理に限る。宣言の見出しは一行に書き、証明の操作と `calc` は 2 字、各段は 4 字の空白で字下げする。未対応の構文や定義は変換エラーにする。
+The Lean subset covers the theorem form shown above. Keep each declaration header on one line. Indent proof actions and `calc` by two spaces and calculation steps by four. Unsupported syntax and definitions produce conversion errors.
 
-往復では主張の一致、証明操作と各段の一致、原文の一致を区別する。再出力では空白を正規化し、隣り合う実数の引数をまとめ、連鎖で繰り返す左辺を省略する。Lath の `--` コメントや空行の位置は復元しない。一段だけの編集では対象外の原稿を保持する。
+Round trips compare the statement, proof actions and steps, and source text separately. Rendering normalizes whitespace, groups adjacent real parameters, and omits repeated left sides in chains. It discards Lath `--` comments and blank-line positions. A single-step edit preserves the rest of the document.
 
-完成の判定には、主張の一致に加え、未解決箇所がなく、依存先を含む Lean の検証が成功し、各定理の `#print axioms` が許容範囲内であることを求める。許容する公理は `propext`、`Classical.choice`、`Quot.sound` とする。検証器を実行できない場合は未確認とする。証明に失敗しただけでは反例の確認にはならない。
+A completed proof requires an unchanged statement, no open obligations, successful Lean verification including dependencies, and an acceptable `#print axioms` result for every theorem. The allowed axioms are `propext`, `Classical.choice`, and `Quot.sound`. If the verifier cannot run, the result remains unknown. Failed verification alone does not establish a counterexample.
 
-## 5. 比較評価の計画
+## 5. Evaluation plan
 
-上の二例は開発用とし、未使用の問題と成績を分ける。Lath と Lean 直接記述で問題、モデル、ライブラリ、時間とトークンの上限をそろえ、初回成功数／全問数、予算内の修復成功数／初回失敗数、検証回数、消費トークン数を記録する。主張の変更と未証明箇所の残存は失敗に数える。読みやすさは、読者が仮定、結論、鍵となる推論を正しく説明できたかで別に調べる。以上は評価方法の提案であり、実測値は含まない。
+Report the two development examples separately from unseen problems. Compare Lath with writing Lean directly using the same problems, model, libraries, time limit, and token budget. Record first-pass successes out of all attempts, successful repairs within budget out of all initial failures, verification calls, and tokens consumed. Count changed statements and remaining obligations as failures. Evaluate readability separately by asking readers to explain the assumptions, conclusion, and key inference. This plan describes a future evaluation.
