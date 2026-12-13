@@ -49,12 +49,12 @@ title = "Build the qualification runner and manifest format"
 priority = "P0"
 milestone = "v0.1"
 dependencies = ["B02", "B03"]
-status = "In Progress"
+status = "Done"
 acceptance = "Add tools/qualify.py and an evidence schema. Run a passing sample and reject empty, skipped, unknown, failing, stale and tampered suites. Tie every report to input, binary and policy hashes."
 verify = "python3 -m unittest -v tests.test_qualification && python3 tools/qualify.py check"
-evidence = ""
-commit = ""
-issues = "Codex in /workspace/lath at 64542a0cdc42fa1c473571f7df3a018d2ddf7963. Implement the allowlisted runner and hash-bound reports. Reproduce missing tests.test_qualification and tools/qualify.py check before testing all six rejection classes."
+evidence = "docs/evidence/E01.md"
+commit = "3a83eb422c943cc063d2623a68e40794f7ea67a2"
+issues = "Reviewed all six rejection classes and artifact coverage. Public suites only. External evidence requires separately pinned signatures."
 weight = 3
 
 [[task]]
