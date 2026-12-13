@@ -1,0 +1,19 @@
+test_closed_signatures (tests.spec_catalog.CatalogTests.test_closed_signatures) ... ok
+test_each_phrase_selects_the_expected_evidence_in_both_directions (tests.spec_catalog.CatalogTests.test_each_phrase_selects_the_expected_evidence_in_both_directions) ... ok
+test_legacy_raw_proofs_require_exact_evidence (tests.spec_catalog.CatalogTests.test_legacy_raw_proofs_require_exact_evidence) ... ok
+test_legacy_spelling_preserves_the_rule_and_its_failure (tests.spec_catalog.CatalogTests.test_legacy_spelling_preserves_the_rule_and_its_failure) ... ok
+test_no_implicit_cast_reverse_cast_or_type_collapse (tests.spec_catalog.CatalogTests.test_no_implicit_cast_reverse_cast_or_type_collapse) ... ok
+test_numerals_need_one_unambiguous_type (tests.spec_catalog.CatalogTests.test_numerals_need_one_unambiguous_type) ... ok
+test_byte_offsets_and_trivia (tests.test_specification.SpecificationTests.test_byte_offsets_and_trivia) ... ok
+test_complete_grammar (tests.test_specification.SpecificationTests.test_complete_grammar) ... ok
+test_every_production_accepts_and_rejects (tests.test_specification.SpecificationTests.test_every_production_accepts_and_rejects) ... ok
+test_existing_manuscripts_and_method_priority (tests.test_specification.SpecificationTests.test_existing_manuscripts_and_method_priority) ... ok
+test_judgment_mutations_are_grammatical (tests.test_specification.SpecificationTests.test_judgment_mutations_are_grammatical) ... ok
+test_lexical_rules (tests.test_specification.SpecificationTests.test_lexical_rules) ... ok
+test_precedence_and_binder_extent (tests.test_specification.SpecificationTests.test_precedence_and_binder_extent) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.441s
+
+OK
+Lean accepted 48 expression checks and 42 method examples.

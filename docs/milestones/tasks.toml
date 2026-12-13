@@ -63,12 +63,12 @@ title = "Ratify the supported mathematical fragment"
 priority = "P0"
 milestone = "v0.2"
 dependencies = ["B02"]
-status = "In Progress"
+status = "Done"
 acceptance = "Publish normative grammar, judgments and status transitions. Pair each production with accepted and rejected examples, including binder capture and method aliases. Review every supported structure and coercion."
 verify = "python3 -m unittest -v tests.test_specification"
-evidence = ""
-commit = ""
-issues = "Codex (specification) in /workspace/lath at 64542a0cdc42fa1c473571f7df3a018d2ddf7963. Freeze the grammar, structures, coercions and judgments with paired examples. python3 -m unittest -v tests.test_specification fails with ModuleNotFoundError."
+evidence = "docs/evidence/S01.md"
+commit = "0572bb1465807f34405de256088eb867fe0f59d1"
+issues = "Reviewed production pairs, judgments, transitions, catalog and coercion policy. S04 requires independent formalizations."
 weight = 3
 
 [[task]]
