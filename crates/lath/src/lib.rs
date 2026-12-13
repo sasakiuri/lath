@@ -1,16 +1,20 @@
 //! Experimental source tools. This crate never certifies a theorem.
 #[cfg(target_os = "linux")]
 mod baseline;
+mod closure;
 #[cfg(target_os = "linux")]
 mod core_compare;
 #[cfg(target_os = "linux")]
 pub mod correspondence;
 pub mod definition;
 mod evidence;
+#[cfg(all(test, feature = "qualification", target_os = "linux"))]
+mod isolation;
 pub mod mir;
 mod module_files;
 pub mod modules;
 pub mod parser;
+pub use mir::premises;
 pub mod search;
 pub mod settings;
 pub mod source;

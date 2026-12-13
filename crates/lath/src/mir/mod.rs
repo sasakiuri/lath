@@ -6,6 +6,7 @@ mod document;
 mod expression;
 mod logic;
 mod obligations;
+pub mod premises;
 mod proof;
 
 use crate::{parser, source::Kind, Error};
@@ -222,6 +223,15 @@ pub(crate) fn resolve_with_imports(
     unit: &str,
     imports: &BTreeMap<String, Binding>,
 ) -> Result<Value, Error> {
+    resolve_with_policy(source, unit, imports, &[])
+}
+
+fn resolve_with_policy(
+    source: &str,
+    unit: &str,
+    imports: &BTreeMap<String, Binding>,
+    approvals: &[(&str, &str)],
+) -> Result<Value, Error> {
     let mut scope = Scope::default();
     let mut external = BTreeMap::new();
     for (spelling, (id, typ)) in imports {
@@ -285,10 +295,11 @@ pub(crate) fn resolve_with_imports(
     mir["syntax"] = Value::Array(syntax);
     mir["nodes"] = Value::Array(graph.nodes);
     mir["edges"] = Value::Array(graph.edges);
+    let approved = premises::approved_ids(&mir, approvals);
     let mut diagnostics = Vec::new();
-    let mut obligations = obligations::collect(&mir, &mut diagnostics);
+    let mut obligations = obligations::collect(&mir, &mut diagnostics, &approved);
     logic::check(&mir, &obligations, &mut diagnostics);
-    let (declarations, library) = diagnostics::check(&mir, &mut diagnostics);
+    let (declarations, library) = diagnostics::check(&mir, &mut diagnostics, &approved);
     obligations::exclude_unavailable(&mut obligations, &declarations);
     let mut report = json!({"verified":false,"complete":diagnostics.is_empty()});
     report["mir"] = mir;

@@ -20,6 +20,7 @@ private structure Params where
   expand? : Option (Array String)
   search? : Option (Array String)
   budget? : Option Nat
+  closure? : Option Nat
   deriving FromJson
 
 private def diagnostic (severity message : String) (line column : Nat) : Json :=
@@ -100,6 +101,92 @@ private def explicitText (e : Expr) : MetaM String :=
       |>.setBool `pp.proofs true |>.setBool `pp.deepTerms true |>.setNat `pp.maxSteps 100000) do
     return (← Meta.ppExpr e).pretty
 
+private def frameLimit := 32 * 1024 * 1024
+
+-- Lean's foldConsts traverses the argument of a projection but does not
+-- report the structure named by the projection itself.
+private def exprDeps (e : Expr) : MetaM NameSet := do
+  let names := e.getUsedConstantsAsSet
+  if (e.find? Expr.isProj).isNone then return names
+  let (_, names) ← (e.forEach fun
+      | .proj name _ _ => modify fun s : NameSet => s.insert name
+      | _ => pure () : StateT NameSet MetaM Unit).run names
+  return names
+
+private def directDeps (info : ConstantInfo) : MetaM (String × NameSet) := do
+  let deps ← exprDeps info.type
+  match info with
+  | .axiomInfo _ => return ("axiom", deps)
+  | .quotInfo _ => return ("quot", deps)
+  | .defnInfo d => return ("def", deps ++ (← exprDeps d.value))
+  | .thmInfo d => return ("theorem", deps ++ (← exprDeps d.value))
+  | .opaqueInfo d => return ("opaque", deps ++ (← exprDeps d.value))
+  | .ctorInfo d => return ("ctor", deps.insert d.induct)
+  | .inductInfo d =>
+    return ("inductive", (d.ctors ++ d.all.erase d.name).foldl NameSet.insert deps)
+  | .recInfo d =>
+    let mut names := d.all.foldl NameSet.insert deps
+    for rule in d.rules do
+      names := (names.insert rule.ctor) ++ (← exprDeps rule.rhs)
+    return ("rec", names)
+
+-- Use kernel identities throughout the traversal. Inductive types and
+-- recursors can form cycles, and distinct Names must never merge on the wire.
+private def dependencyClosure (env : Environment) (roots : Array (Name × Array Name)) :
+    MetaM Json := do
+  let mut pending := roots.map Prod.fst
+  let mut seen : NameSet := {}
+  let mut labels : Std.HashSet String := {}
+  let mut parents : Std.HashMap Name (Array Name) := {}
+  let mut axioms := #[]
+  let mut rows : Array (String × Json) := #[]
+  let mut bytes := 0
+  repeat
+    let some name := pending.back? | break
+    pending := pending.pop
+    if seen.contains name then continue
+    seen := seen.insert name
+    let label := name.toString
+    if name.isAnonymous || label.isEmpty || label.contains (Char.ofNat 0) || labels.contains label then
+      throwError "Ambiguous dependency identity {name}"
+    labels := labels.insert label
+    let some info := env.checked.get.find? name | throwError "Missing dependency {name}"
+    if info.isUnsafe || info.isPartial || info.name != name then
+      throwError "Invalid kernel dependency {name}"
+    let (kind, deps) ← directDeps info
+    if kind == "axiom" then axioms := axioms.push name
+    let mut names := #[]
+    -- Each row needs at least 39 bytes for keys and JSON punctuation.
+    -- The final wire check includes escaping, the envelope and the newline.
+    bytes := bytes + label.utf8ByteSize + kind.utf8ByteSize + 39
+    for dep in deps do
+      let text := dep.toString
+      bytes := bytes + text.utf8ByteSize + 2
+      names := names.push text
+      parents := parents.alter dep fun users => some ((users.getD #[]).push name)
+      if !seen.contains dep then pending := pending.push dep
+    if bytes > frameLimit then throwError "Dependency closure exceeds the frame limit"
+    rows := rows.push (label, Json.mkObj [("name", .str label), ("kind", .str kind),
+      ("dependencies", toJson (names.qsort (· < ·)))])
+  -- Check each root, including lifted proofs, independently against Lean.
+  -- Walking backwards from each axiom avoids retracing the same dependencies
+  -- for every declaration in a manuscript.
+  for (_, expected) in roots do
+    unless expected.all axioms.contains do throwError "Missing axiom in dependency closure"
+  for ax in axioms do
+    let mut uses : NameSet := {}
+    let mut queue := #[ax]
+    repeat
+      let some name := queue.back? | break
+      queue := queue.pop
+      if uses.contains name then continue
+      uses := uses.insert name
+      queue := queue ++ parents.getD name #[]
+    for (root, expected) in roots do
+      if uses.contains root != expected.contains ax then
+        throwError "Axiom inventory mismatch for {root} at {ax}"
+  return .arr ((rows.qsort fun a b => a.1 < b.1).map Prod.snd)
+
 private def audit (params : Params) (aux : Array String) : MetaM (Json × Nat) := do
   let env ← getEnv
   let mut declarations := #[]
@@ -108,6 +195,7 @@ private def audit (params : Params) (aux : Array String) : MetaM (Json × Nat) :
   let mut axioms := Json.mkObj []
   let mut unapproved := Json.mkObj []
   let mut status := "accepted"
+  let mut roots := #[]
   for name in params.names ++ aux do
     let n := name.toName
     let some info := env.checked.get.find? n
@@ -116,7 +204,9 @@ private def audit (params : Params) (aux : Array String) : MetaM (Json × Nat) :
       return (failure "audit_failed" s!"Expected a local, safe declaration {name}", 0)
     let some body := info.value?
       | return (failure "audit_failed" s!"No body for {name}", 0)
-    let used := ((← collectAxioms n).map (·.toString)).qsort (· < ·)
+    let usedNames ← collectAxioms n
+    if params.closure?.isSome then roots := roots.push (n, usedNames)
+    let used := (usedNames.map (·.toString)).qsort (· < ·)
     let extra := used.filter fun a => !#["propext", "Classical.choice", "Quot.sound"].contains a
     if !extra.isEmpty || body.hasSorry || info.type.hasSorry then status := "audit_failed"
     unless aux.contains name do
@@ -143,17 +233,24 @@ private def audit (params : Params) (aux : Array String) : MetaM (Json × Nat) :
       auxiliaryEvidence := auxiliaryEvidence.push (decl.setObjVal! "owner" (toJson n.getPrefix.toString))
     else
       declarations := declarations.push decl
+  let closure ← if params.closure?.isSome then do
+      try pure (some (← dependencyClosure env roots))
+      catch e =>
+        if e.isInterrupt || e.isRuntime then throw e
+        return (failure "audit_failed" (← e.toMessageData.toString), 0)
+    else pure none
   let start ← IO.monoNanosNow
   let mut search := Json.mkObj []
   -- Each declaration has one budget, even when a client repeats its name.
   for name in (params.search?.getD #[]).toList.eraseDups do
     let candidate ← searchDeclaration name.toName (params.budget?.getD 32)
     search := search.setObjVal! name candidate
-  return (Json.mkObj [
+  let result := Json.mkObj [
     ("status", toJson status), ("axioms", axioms), ("unapproved", unapproved),
     ("declarations", .arr declarations), ("auxiliaryEvidence", .arr auxiliaryEvidence),
-    ("expansions", expansions), ("search", search)],
-    (← IO.monoNanosNow) - start)
+    ("expansions", expansions), ("search", search)]
+  let result := closure.elim result (result.setObjVal! "closure")
+  return (result, (← IO.monoNanosNow) - start)
 
 -- The trusted front end emits only declarations and independent examples.
 -- Reject directives or early end-of-input commands before running elaborators.
@@ -312,7 +409,7 @@ private def errorResponse (id : Json) (code message : String) : Json :=
 
 private def respond (env : Environment) (importsNs : Nat) (last : IO.Ref Nat)
     (line : String) : IO Json := do
-  if !line.endsWith "\n" || line.utf8ByteSize > 32 * 1024 * 1024 then
+  if !line.endsWith "\n" || line.utf8ByteSize > frameLimit then
     return errorResponse .null "invalid_frame" "Expected a bounded LF-terminated request"
   let .ok req := Wire.parse line | return errorResponse .null "parse_error" "Invalid protocol JSON"
   let .ok number := req.getObjValAs? Nat "id"
@@ -337,8 +434,11 @@ private def respond (env : Environment) (importsNs : Nat) (last : IO.Ref Nat)
       ("trustLevel", toJson 0), ("imports", toJson (env.header.imports.map (·.module.toString))),
       ("timingsNs", Json.mkObj [("imports", toJson importsNs)])]
   | .str "verify" =>
-    unless Wire.only data #["code", "names", "expand", "search", "budget"] do
+    unless Wire.only data #["code", "names", "expand", "search", "budget", "closure"] do
       return errorResponse id "invalid_params" "Unexpected verification field"
+    if let .ok version := data.getObjVal? "closure" then
+      if version != toJson 1 then
+        return errorResponse id "invalid_params" "Expected dependency closure version 1"
     let .ok params := req.getObjValAs? Params "params"
       | return errorResponse id "invalid_params" "Expected code, names and optional expand, search, budget"
     let names := Std.HashSet.ofArray params.names
@@ -353,6 +453,12 @@ private def respond (env : Environment) (importsNs : Nat) (last : IO.Ref Nat)
     catch e =>
       return errorResponse id "backend_error" e.toString
   | _ => return errorResponse id "method_not_found" "Unknown method"
+
+private def encodeResponse (reply : Json) : String :=
+  let line := reply.compress
+  if line.utf8ByteSize >= frameLimit then
+    (errorResponse (reply.getObjValD "id") "backend_error" "Response exceeds frame limit").compress
+  else line
 
 end Lath.Worker
 
@@ -370,5 +476,5 @@ unsafe def main : IO Unit := do
     let line ← stdin.getLine
     if line.isEmpty then break
     let reply ← Lath.Worker.respond (base.setMainModule `LathInput) elapsed last line
-    stdout.putStrLn reply.compress
+    stdout.putStrLn (Lath.Worker.encodeResponse reply)
     stdout.flush

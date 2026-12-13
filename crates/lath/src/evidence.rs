@@ -6,10 +6,10 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 type Check<T = ()> = Result<T, String>;
-const ALLOWED: [&str; 3] = ["Classical.choice", "Quot.sound", "propext"];
+pub(super) const ALLOWED: [&str; 3] = ["Classical.choice", "Quot.sound", "propext"];
 const INSTANCE: &str = "Lean.BinderInfo.instImplicit";
 
-fn require(ok: bool, message: &str) -> Check {
+pub(super) fn require(ok: bool, message: &str) -> Check {
     if ok {
         Ok(())
     } else {
@@ -17,7 +17,7 @@ fn require(ok: bool, message: &str) -> Check {
     }
 }
 
-fn fields(value: &Value, keys: &[&str]) -> Check {
+pub(super) fn fields(value: &Value, keys: &[&str]) -> Check {
     require(
         value.as_object().is_some_and(|obj| {
             obj.len() == keys.len() && keys.iter().all(|k| obj.contains_key(*k))
@@ -26,7 +26,7 @@ fn fields(value: &Value, keys: &[&str]) -> Check {
     )
 }
 
-fn array(value: &Value) -> Check<&[Value]> {
+pub(super) fn array(value: &Value) -> Check<&[Value]> {
     value
         .as_array()
         .map(Vec::as_slice)
@@ -40,7 +40,7 @@ fn string(value: &Value) -> Check<&str> {
         .ok_or_else(|| "invalid string".into())
 }
 
-fn text(value: &Value) -> Check<&str> {
+pub(super) fn text(value: &Value) -> Check<&str> {
     let s = string(value)?;
     require(!s.trim().is_empty(), "blank text")?;
     Ok(s)
@@ -141,11 +141,14 @@ pub(crate) fn validate_params(params: &Value) -> Check {
         obj.keys().all(|k| {
             matches!(
                 k.as_str(),
-                "code" | "names" | "expand" | "search" | "budget"
+                "code" | "names" | "expand" | "search" | "budget" | "closure"
             )
         }),
         "unknown verification parameter",
     )?;
+    if let Some(version) = params.get("closure") {
+        require(number(version)? == 1, "unsupported dependency closure")?;
+    }
     text(&params["code"])?;
     let requested: BTreeSet<_> = names(&params["names"])?.into_iter().collect();
     require(
@@ -522,27 +525,32 @@ pub(crate) fn validate_result(result: &Value, params: &Value) -> Check {
         }
         return fields(result, &keys);
     }
-    fields(
-        result,
-        &[
-            "status",
-            "diagnostics",
-            "declarations",
-            "auxiliaries",
-            "auxiliaryEvidence",
-            "timingsNs",
-            "axioms",
-            "unapproved",
-            "expansions",
-            "search",
-        ],
-    )?;
+    let closure = params.get("closure").is_some();
+    let mut keys = vec![
+        "status",
+        "diagnostics",
+        "declarations",
+        "auxiliaries",
+        "auxiliaryEvidence",
+        "timingsNs",
+        "axioms",
+        "unapproved",
+        "expansions",
+        "search",
+    ];
+    if closure {
+        keys.push("closure");
+    }
+    fields(result, &keys)?;
     require(
         matches!(status, "accepted" | "audit_failed"),
         "unknown audit status",
     )?;
     timings(&result["timingsNs"], &clocks)?;
     audit(result, &names(&params["names"])?)?;
+    if closure {
+        crate::closure::validate(result)?;
+    }
     for (key, param) in [("expansions", "expand"), ("search", "search")] {
         let selected = selection(params, param)?;
         fields(&result[key], &selected.iter().copied().collect::<Vec<_>>())?;

@@ -116,10 +116,12 @@ fn library_uses(mir: &Value, nodes: &HashMap<&str, &Value>) -> Vec<Value> {
     uses
 }
 
-fn local(row: &Value) -> Option<&'static str> {
+fn local(row: &Value, approved: &HashSet<&str>) -> Option<&'static str> {
     match (row["kind"].as_str()?, row["status"].as_str().unwrap_or("")) {
         ("declaration", "invalid") => Some("scope.duplicate"),
-        ("declaration", _) if row["form"] == "axiom" => Some("axiom.unapproved"),
+        ("declaration", _) if row["form"] == "axiom" && !approved.contains(row["id"].as_str()?) => {
+            Some("axiom.unapproved")
+        }
         ("binder" | "step", "invalid") => Some("scope.capture"),
         ("binder", "unknown") => Some("scope.unknown_binder"),
         ("expression", "invalid") => Some("type.mismatch"),
@@ -132,7 +134,7 @@ fn local(row: &Value) -> Option<&'static str> {
     }
 }
 
-fn state(code: &str) -> &'static str {
+pub(super) fn state(code: &str) -> &'static str {
     match code {
         "proof.hole" | "proof.incomplete_dependency" | "proof.unsupported" | "scope.limit" => {
             "incomplete"
@@ -141,7 +143,11 @@ fn state(code: &str) -> &'static str {
     }
 }
 
-pub(super) fn check(mir: &Value, issues: &mut Vec<Value>) -> (Vec<Value>, Vec<Value>) {
+pub(super) fn check(
+    mir: &Value,
+    issues: &mut Vec<Value>,
+    approved: &HashSet<&str>,
+) -> (Vec<Value>, Vec<Value>) {
     let nodes = mir["nodes"].as_array().unwrap();
     let mut own = HashMap::new();
     let mut names = HashSet::new();
@@ -159,7 +165,7 @@ pub(super) fn check(mir: &Value, issues: &mut Vec<Value>) -> (Vec<Value>, Vec<Va
         if heads.contains(node["id"].as_str().unwrap()) {
             continue;
         }
-        if let Some(code) = local(node) {
+        if let Some(code) = local(node, approved) {
             issues.push(problem(node, code));
         }
         let label = if node["kind"] == "declaration" {

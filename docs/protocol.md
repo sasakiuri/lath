@@ -54,6 +54,24 @@ Use one UTF-8 JSON object per LF-terminated frame. Both directions have a 32 MiB
 * `status` is `accepted`, `rejected` or `audit_failed`. `diagnostics` carry severity, message and one-based line and column in the **generated Lean input**. Local diagnostics retain the original Lath lines. A rejection says the supplied proof failed.
 * Accepted results carry `declarations` in source order, both auxiliary arrays and top-level maps `axioms`, `unapproved`, `expansions` and `search`. Maps for optional operations are empty when unrequested. The axiom maps cover all requested declarations. The client recomputes the unapproved set from the per-declaration inventory. `timingsNs` separates parsing and elaboration including kernel checks, auditing and semantic search. A candidate's `metaChecked` means its type matched in the local telescope. Candidates always have `verified: false`. Only full verification can certify a replacement.
 
+### Dependency closure
+
+The optional verification parameter `"closure":1` requests a versioned
+dependency graph. Omit the parameter for the original v2 reply. All other
+values are invalid. An older adapter may reject the parameter. A client
+requiring the graph must fail on that response. The base capabilities and
+editor protocol are unchanged.
+
+When requested, every full audit additionally returns `closure`, a strictly
+name-sorted array of records with exactly `name`, `kind` and `dependencies`.
+Each dependency array contains strictly sorted unique direct constant
+names. Include the declarations and auxiliary proofs themselves and
+exactly the constants reachable from them. Kinds are `def`, `theorem`,
+`axiom`, `opaque`, `inductive`, `ctor`, `rec` and `quot`. Local edges include
+the structure name of each projection in addition to explicit constants.
+A rejection before a full audit has no graph. Neither a partial graph nor
+a missing graph can establish a [complete audit](specification/audit.md).
+
 ### Elaborated expressions
 
 Each declaration includes `name`, `kind` (`def` or `theorem`), `levelParams`, printable `type`, structured `typeExpr` and `bodyExpr`, direct constant `dependencies`, `instances`, pinned `imports` and transitive `axioms`. The body records the checked proof or definition value. Expansion only requests additional human-readable evidence.

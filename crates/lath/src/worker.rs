@@ -123,6 +123,12 @@ pub struct Worker {
     ready: bool,
 }
 
+impl Drop for Worker {
+    fn drop(&mut self) {
+        self.close();
+    }
+}
+
 impl Worker {
     /// Launch the adapter from the trusted development checkout. The first
     /// verification performs the version and import handshake under deadline.
@@ -208,6 +214,8 @@ impl Worker {
     }
 
     pub fn close(&mut self) {
+        // A protocol fault or timeout also revokes outstanding evidence.
+        self.cancellation.cancel();
         self.process.take();
     }
 

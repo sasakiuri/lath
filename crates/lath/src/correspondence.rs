@@ -11,6 +11,8 @@ use crate::{
 use serde::Serialize;
 use serde_json::{json, Value};
 
+pub mod audit;
+
 #[derive(Debug, Clone, Serialize)]
 pub(crate) struct Target {
     pub(crate) name: String,
@@ -48,9 +50,17 @@ fn request(targets: &[Target], declarations: &str) -> Value {
            "params":{"code":format!("import Mathlib.Data.Real.Basic\n\n{declarations}\n"),"names":names}})
 }
 
-fn submit(worker: &mut Worker, targets: &[Target], stage: &str) -> Result<Reply, Value> {
+fn submit(
+    worker: &mut Worker,
+    targets: &[Target],
+    stage: &str,
+    closure: bool,
+) -> Result<Reply, Value> {
     let lines: Vec<_> = targets.iter().map(|t| t.code.as_str()).collect();
-    let req = request(targets, &lines.join("\n"));
+    let mut req = request(targets, &lines.join("\n"));
+    if closure {
+        req["params"]["closure"] = json!(1);
+    }
     let reply = worker
         .verify_generated(req, true)
         .map_err(|e| json!({"stage":stage,"code":e.code,"message":e.message}))?;
@@ -140,6 +150,15 @@ impl Frozen {
     /// Derive both interpretations from the exact same bytes. The first
     /// interpreter receives neither the resolved graph nor emitted Lean.
     pub fn capture(worker: &mut Worker, source: &str, unit: &str) -> Result<Self, Value> {
+        Self::capture_inner(worker, source, unit, false)
+    }
+
+    fn capture_inner(
+        worker: &mut Worker,
+        source: &str,
+        unit: &str,
+        closure: bool,
+    ) -> Result<Self, Value> {
         let resolution = mir::resolve(source, unit).map_err(|e| local("resolved", e))?;
         let diagnostics = resolution["diagnostics"]
             .as_array()
@@ -151,8 +170,8 @@ impl Frozen {
         let targets = baseline::interpret(source).map_err(|e| local("baseline", e))?;
         let rendered = target_mir::render(&resolution).map_err(|e| local("resolved", e))?;
         matching_inventory(&targets, &rendered)?;
-        let original = submit(worker, &targets, "baseline")?;
-        let resolved = submit(worker, &rendered, "resolved")?;
+        let original = submit(worker, &targets, "baseline", closure)?;
+        let resolved = submit(worker, &rendered, "resolved", closure)?;
         compare_targets(&targets, &original, &resolved, "resolved", false)?;
         Ok(Self {
             version: 1,
@@ -211,7 +230,7 @@ mod live {
         let changed = mir::resolve("define advance(n : ℕ) : ℕ = n + 2", "Controls").unwrap();
         let rendered = target_mir::render(&changed).unwrap();
         matching_inventory(&good.targets, &rendered).unwrap();
-        let other = submit(&mut worker, &rendered, "resolved").unwrap();
+        let other = submit(&mut worker, &rendered, "resolved", false).unwrap();
         let delta =
             compare_targets(&good.targets, &good.original, &other, "resolved", false).unwrap_err();
         assert_eq!(delta["code"], "correspondence.mismatch");
@@ -223,8 +242,8 @@ mod live {
         assert!(matching_inventory(&good.targets, &different).is_err());
         assert!(matching_inventory(&good.targets, &[]).is_err());
 
-        let first = submit(&mut worker, &good.targets, "first").unwrap();
-        let mut second = submit(&mut worker, &good.targets, "second").unwrap();
+        let first = submit(&mut worker, &good.targets, "first", false).unwrap();
+        let mut second = submit(&mut worker, &good.targets, "second", false).unwrap();
         assert!(good.compare(&first, &second).is_ok());
         for (a, b) in [
             (&first, &first),

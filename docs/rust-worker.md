@@ -4,6 +4,8 @@ The [Rust worker](../crates/lath/src/worker.rs) implements the [Lean v2
 protocol](protocol.md#lean-adapter) for the Linux development checkout.
 The preview accepts typed real definitions and the internally constructed
 targets of [independent comparison](specification/correspondence.md).
+Request the [dependency audit](specification/audit.md) to inspect hidden
+constants and check standalone definition units.
 It generates requests from checked syntax and mathematical nodes. There is no public method to execute a command, send arbitrary Lean or
 load saved evidence as a verdict. The editor API remains at v1.
 

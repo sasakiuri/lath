@@ -491,9 +491,17 @@ impl<'a> Collector<'a> {
         self.origin = text(&decl["origin"])?;
         self.holes.clear();
         let goal = self.logic.expression(self.one(id, "conclusion")?)?;
-        let mut ctx = closed.clone();
         let bindings = self.targets(id, "binds");
         let is_closed = bindings.is_empty();
+        // An approved assertion can supply its exact proposition without
+        // supplying a proof. Never erase parameters or local hypotheses.
+        if decl["form"] == "axiom" {
+            if is_closed {
+                closed.facts.insert(id, Rc::new(goal));
+            }
+            return Ok(());
+        }
+        let mut ctx = closed.clone();
         for key in bindings {
             if self.node(key)?["role"] == "premise" {
                 let term = self.logic.expression(self.one(key, "proposition")?)?;
@@ -509,7 +517,11 @@ impl<'a> Collector<'a> {
     }
 }
 
-pub(super) fn collect(mir: &Value, diagnostics: &mut Vec<Value>) -> Vec<Value> {
+pub(super) fn collect(
+    mir: &Value,
+    diagnostics: &mut Vec<Value>,
+    approved: &HashSet<&str>,
+) -> Vec<Value> {
     let mut pass = Collector {
         logic: Logic::new(mir),
         holes: HashSet::new(),
@@ -523,7 +535,9 @@ pub(super) fn collect(mir: &Value, diagnostics: &mut Vec<Value>) -> Vec<Value> {
     };
     let mut closed = Context::default();
     for row in mir["nodes"].as_array().into_iter().flatten() {
-        if row["kind"] == "declaration" && matches!(row["form"].as_str(), Some("lemma" | "theorem"))
+        if row["kind"] == "declaration"
+            && (matches!(row["form"].as_str(), Some("lemma" | "theorem"))
+                || row["id"].as_str().is_some_and(|id| approved.contains(id)))
         {
             if pass.work.get() == 0 {
                 pass.origin = row["origin"].as_str().unwrap_or("syntax");
@@ -576,7 +590,7 @@ mod tests {
                 .find(|n| n["id"] == root)
                 .unwrap()["args"][0] = target.clone();
             let mut issues = Vec::new();
-            assert!(collect(&graph, &mut issues).is_empty());
+            assert!(collect(&graph, &mut issues, &HashSet::new()).is_empty());
             assert_eq!(issues.len(), 1);
             assert_eq!(
                 issues[0]["code"],
