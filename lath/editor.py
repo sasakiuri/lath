@@ -7,6 +7,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from .check import analyze, candidates, revision
+from .definitions import unfold
 from .model import Document, ParseError
 from .syntax import parse, parse_step
 from .verify import axiom_delta, verify
@@ -41,8 +42,10 @@ def inspect_step(source: str, name: str, target: str, *, search: bool = False) -
         **context,
         "diagnostics": [d for d in report["diagnostics"] if d["declaration"] == name],
         "obligations": report["obligations"],
+        "definitions": report["definitions"],
     }
     if search:
+        doc = unfold(doc)
         earlier = {
             t.claim.name: t.claim
             for k, t in enumerate(doc[:i])

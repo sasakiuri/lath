@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from hashlib import sha256
 
+from .definitions import unfold
 from .model import Claim, Document, Relation, Theorem
 
 
@@ -41,38 +42,41 @@ class Rule:
 
 
 _ORDER = "Mathlib.Order.Defs.PartialOrder"
+
+
+def _transitive(first: str, second: str, result: str, origin: str = _ORDER) -> Rule:
+    return Rule(
+        (),
+        (Relation("a", first, "b"), Relation("b", second, "c")),
+        Relation("a", result, "c"),
+        origin,
+    )
+
+
 _RULES = {
     "lt_add_one": Rule(
         ("a",), (), Relation("a", "<", "a + 1"), "Mathlib.Algebra.Order.Monoid.NatCast"
     ),
     "le_refl": Rule(("a",), (), Relation("a", "≤", "a"), _ORDER),
     "le_of_lt": Rule((), (Relation("a", "<", "b"),), Relation("a", "≤", "b"), _ORDER),
+    "lt_of_le_of_lt": _transitive("≤", "<", "<"),
+    "lt_of_lt_of_le": _transitive("<", "≤", "<"),
+    "lt_trans": _transitive("<", "<", "<"),
+    "le_trans": _transitive("≤", "≤", "≤"),
     "rfl": Rule((), (), Relation("a", "=", "a"), "Init.Prelude"),
     "Eq.symm": Rule((), (Relation("b", "=", "a"),), Relation("a", "=", "b"), "Init.Prelude"),
+    "Eq.trans": _transitive("=", "=", "=", "Init.Prelude"),
 }
-for _name, _first, _second, _result in (
-    ("lt_of_le_of_lt", "≤", "<", "<"),
-    ("lt_of_lt_of_le", "<", "≤", "<"),
-    ("lt_trans", "<", "<", "<"),
-    ("le_trans", "≤", "≤", "≤"),
-    ("Eq.trans", "=", "=", "="),
-):
-    _RULES[_name] = Rule(
-        (),
-        (Relation("a", _first, "b"), Relation("b", _second, "c")),
-        Relation("a", _result, "c"),
-        "Init.Prelude" if _name == "Eq.trans" else _ORDER,
-    )
 
 
-def _rules(earlier: dict[str, Claim]) -> dict[str, Rule]:
-    return _RULES | {
-        name: Rule(
-            c.variables, tuple(rel for _, rel in c.assumptions), c.goal, "previous declaration"
-        )
-        for name, c in earlier.items()
-        if not c.quantifiers
-    }
+def _rule(name: str, earlier: dict[str, Claim]) -> Rule | None:
+    if name in _RULES:
+        return _RULES[name]
+    claim = earlier.get(name)
+    if not claim or claim.quantifiers:
+        return None
+    premises = tuple(rel for _, rel in claim.assumptions)
+    return Rule(claim.variables, premises, claim.goal, "previous declaration")
 
 
 def _match(pattern: Relation, fact: Relation, values: dict[str, str]) -> dict[str, str] | None:
@@ -107,7 +111,7 @@ def resolve(
     name, *args = reason.split()
     if not args and name in assumptions:
         return assumptions[name]
-    rule = _rules(earlier).get(name)
+    rule = _rule(name, earlier)
     if rule is None:
         return None
     if name == "rfl":
@@ -135,16 +139,17 @@ def _bindings(rule: Rule, goal: Relation, facts: dict[Relation, str]):
     for rel in rule.premises:
         needed.update(free_names(rel))
     # Retain a partial binding when a later premise could fix the missing term.
-    choices = [start]
+    choices = {frozenset(start.items()): start}
     for premise in rule.premises:
-        for current in choices.copy():
-            if free_names(premise) <= current.keys():
+        names = free_names(premise)
+        for current in list(choices.values()):
+            if names <= current.keys():
                 continue
             for rel in facts:
                 extended = _match(premise, rel, current)
-                if extended is not None and extended not in choices:
-                    choices.append(extended)
-    for values in choices:
+                if extended is not None:
+                    choices[frozenset(extended.items())] = extended
+    for values in choices.values():
         if needed <= values.keys():
             yield values
 
@@ -171,7 +176,10 @@ def candidates(
     ]
     partial = []
     facts = {rel: name for name, rel in reversed(assumptions.items())}
-    for name, rule in _rules(earlier).items():
+    for name in (*_RULES, *earlier):
+        rule = _rule(name, earlier)
+        if rule is None:
+            continue
         for values in _bindings(rule, goal, facts):
             params = [values[key] for key in rule.parameters]
             if not set(params) <= set(variables):
@@ -202,8 +210,12 @@ def analyze(doc: Document, source: str) -> dict:
     earlier: dict[str, Claim] = {}
     incomplete = set()
 
-    for theorem in doc:
+    for original, theorem in zip(doc, unfold(doc)):
         result, issues, holes = _check_theorem(theorem, earlier, incomplete, rev, lines)
+        result["statement"] = statement(original.claim)
+        for step, raw in zip(result["steps"], original.steps):
+            if step["goal"] != str(raw.goal):
+                step["writtenGoal"] = str(raw.goal)
         declarations.append(result)
         diagnostics.extend(issues)
         obligations.extend(holes)
@@ -213,6 +225,10 @@ def analyze(doc: Document, source: str) -> dict:
     return {
         "revision": rev,
         "declarations": declarations,
+        "definitions": [
+            {"name": d.name, "parameter": d.parameter, "type": "ℝ → ℝ", "body": d.body}
+            for d in doc.definitions
+        ],
         "diagnostics": diagnostics,
         "obligations": obligations,
     }

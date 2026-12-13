@@ -27,6 +27,11 @@ class SyntaxTests(unittest.TestCase):
     def test_missing_input(self):
         for path in EXAMPLES.glob("*.lath"):
             lines = path.read_text().splitlines()
+            # A standalone definition is a complete document.
+            if lines[0].startswith("define "):
+                lines = lines[
+                    next(i for i, line in enumerate(lines) if line.startswith("theorem ")) :
+                ]
             for n in range(len(lines)):
                 with self.subTest(n=n), self.assertRaises(ParseError):
                     parse("\n".join(lines[:n]))

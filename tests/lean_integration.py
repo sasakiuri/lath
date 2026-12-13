@@ -38,6 +38,13 @@ class LeanTests(unittest.TestCase):
             timeout=90,
         )
 
+    def test_changed_definition_body(self):
+        original = "define bump(x : ℝ) = x + 1"
+        report = verify("define bump(x : ℝ) = x", against=original)
+        self.assertEqual(report["lean"]["status"], "accepted", report)
+        self.assertFalse(report["definitionsPreserved"])
+        self.assertFalse(report["verified"])
+
     def test_dependency(self):
         report = verify(DEPENDENT)
         self.assertTrue(report["verified"], report)

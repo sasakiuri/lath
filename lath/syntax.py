@@ -3,18 +3,18 @@
 import re
 from collections import deque
 
-from .model import Action, Claim, Document, ParseError, Relation, Step, Theorem
+from .model import Action, Claim, Definition, Document, ParseError, Relation, Step, Theorem
 
 IMPORT = "import Mathlib.Data.Real.Basic"
 ID = r"[A-Za-z][A-Za-z0-9_]*"
-TERM = rf"(?:{ID}|[01])(?: *\+ *1)?"
+TERM = rf"(?:{ID}(?: +{ID})?|[01])(?: *\+ *1)*"
 OP = r"(?:<=|[≤<=])"
 REL = rf"({TERM}) *({OP}) *({TERM})"
 REASON = rf"(?:\?{ID}|(?:Eq\.(?:symm|trans)|{ID})(?: +{ID})*)"
 
 
 def _term(text: str) -> str:
-    return text.replace(" ", "").replace("+", " + ")
+    return " ".join(text.replace("+", " + ").split())
 
 
 def _relation(text: str, line: int, source: str) -> Relation:
@@ -110,6 +110,18 @@ def _assumption(text: str, line: int, source: str) -> tuple[str, Relation]:
     return match[1], _relation(match[2], line, source)
 
 
+def _definition(line: int, text: str, lean: bool) -> Definition:
+    prefix = "noncomputable +def" if lean else "define"
+    marker = r": *ℝ *:=" if lean else "="
+    match = re.fullmatch(
+        rf"{prefix} +({ID}) *\( *({ID}) *: *ℝ *\) *{marker} *(\2(?: *\+ *1)*)", text
+    )
+    if not match:
+        raise ParseError(line, text, "a real unary definition with body x or x + 1 + …")
+    name, parameter, body = match.groups()
+    return Definition(name, parameter, _term(body), line)
+
+
 def parse(text: str, *, lean: bool = False) -> Document:
     """Consume every nonblank line. Unsupported Lean commands are errors."""
     lines = deque()
@@ -134,8 +146,11 @@ def parse(text: str, *, lean: bool = False) -> Document:
     indent = "  " if lean else ""
     take = rf"intro +({ID})" if lean else rf"take +({ID})"
     choose = rf"refine ⟨({TERM}), *\?_⟩" if lean else rf"choose +({TERM})"
+    definitions = []
+    while lines[0][1].startswith("noncomputable " if lean else "define "):
+        definitions.append(_definition(*lines.popleft(), lean))
     declarations = []
-    while lines[0][1] or not declarations:
+    while lines[0][1] or not (declarations or definitions):
         start = lines[0][0]
         claim = _claim(lines, lean)
         try:
@@ -175,7 +190,7 @@ def parse(text: str, *, lean: bool = False) -> Document:
             error.parsed_claim = claim
             raise
         declarations.append(Theorem(claim, tuple(actions), tuple(steps), start))
-    return tuple(declarations)
+    return Document(tuple(declarations), tuple(definitions))
 
 
 def _goal(claim: Claim) -> str:
@@ -222,5 +237,6 @@ def _render_theorem(theorem: Theorem, lean: bool) -> str:
 
 def render(doc: Document, *, lean: bool = False) -> str:
     sections = [IMPORT] if lean else []
+    sections.extend(definition.render(lean) for definition in doc.definitions)
     sections.extend(_render_theorem(thm, lean) for thm in doc)
     return "\n\n".join(sections) + "\n"

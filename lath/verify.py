@@ -29,6 +29,10 @@ def read_axioms(output: str, name: str) -> list[str] | None:
 def _run_lean(code: str, doc: Document) -> dict:
     # Check each declaration against a second encoding of its fixed type. The
     # theorem header uses named parameters; this check uses explicit ∀ and →.
+    definitions = "\n".join(
+        f"example ({d.parameter} : ℝ) : {d.name} {d.parameter} = {d.body} := rfl\n#print axioms {d.name}"
+        for d in doc.definitions
+    )
     audit = "\n".join(
         f"example : {statement(t.claim)} := @{t.claim.name}\n#print axioms {t.claim.name}"
         for t in doc
@@ -37,7 +41,7 @@ def _run_lean(code: str, doc: Document) -> dict:
         run = subprocess.run(
             ["lake", "env", "lean", "-DautoImplicit=false", "--stdin"],
             cwd=ROOT,
-            input=f"{code}\n{audit}\n",
+            input=f"{code}\n{definitions}\n{audit}\n",
             text=True,
             capture_output=True,
             timeout=90,
@@ -51,8 +55,8 @@ def _run_lean(code: str, doc: Document) -> dict:
         rejected = re.search(r"^<stdin>:(?:[2-9]|\d{2,}):\d+: error:", output, re.MULTILINE)
         return {"status": "rejected" if rejected else "unavailable", "message": output.strip()}
     axioms = {}
-    for t in doc:
-        name = t.claim.name
+    names = [d.name for d in doc.definitions] + [t.claim.name for t in doc]
+    for name in names:
         used = read_axioms(run.stdout, name)
         if used is None:
             return {"status": "audit_failed", "message": output.strip()}
@@ -71,7 +75,10 @@ def verify(source: str, *, against: str | None = None, lean: bool = False) -> di
     doc = original if against is None else parse(source, lean=lean)
     report = analyze(doc, source)
     report["baselineRevision"] = revision(baseline)
-    report["statementPreserved"] = claims(doc) == claims(original)
+    report["definitionsPreserved"] = doc.definitions == original.definitions
+    report["statementPreserved"] = (
+        claims(doc) == claims(original) and report["definitionsPreserved"]
+    )
 
     result = {"status": "not_run"}
     if not report["diagnostics"]:
@@ -82,6 +89,20 @@ def verify(source: str, *, against: str | None = None, lean: bool = False) -> di
             result = _run_lean(code, doc)
     # A changed declaration may pass Lean. Retain that result independently
     # of the mismatch with the task the author originally asked to solve.
+    if not report["definitionsPreserved"]:
+        for old, new in zip_longest(original.definitions, doc.definitions):
+            if old != new:
+                report["diagnostics"].append(
+                    {
+                        "code": "definition.changed",
+                        "revision": report["revision"],
+                        "declaration": (new or old).name,
+                        "source": {"line": new.line} if new else None,
+                        "expected": old.render(lean) if old else None,
+                        "actual": new.render(lean) if new else None,
+                        "message": "A definition differs from the original task.",
+                    }
+                )
     if not report["statementPreserved"]:
         for old, new in zip_longest(original, doc):
             if old and new and old.claim == new.claim:
@@ -124,12 +145,14 @@ def roundtrip(source: str, *, lean: bool = False) -> dict:
     final = parse(returned, lean=lean)
     before = verify(source, lean=lean)
     after = verify(returned, against=source, lean=lean)
-    same = claims(original) == claims(middle) == claims(final)
+    definitions = original.definitions == middle.definitions == final.definitions
+    same = definitions and claims(original) == claims(middle) == claims(final)
     proof = original == middle == final
     left, right = before["lean"].get("axioms"), after["lean"].get("axioms")
     same_axioms = left == right if left is not None and right is not None else None
     return {
         "statementPreserved": same,
+        "definitionsPreserved": definitions,
         "proofPreserved": proof,
         "textPreserved": source == returned,
         "axiomsPreserved": same_axioms,

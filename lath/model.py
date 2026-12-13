@@ -56,4 +56,30 @@ class Theorem:
     line: int = field(compare=False)
 
 
-Document = tuple[Theorem, ...]
+@dataclass(frozen=True)
+class Definition:
+    name: str
+    parameter: str
+    body: str
+    line: int = field(compare=False)
+
+    def render(self, lean: bool) -> str:
+        if lean:
+            return f"noncomputable def {self.name} ({self.parameter} : ℝ) : ℝ := {self.body}"
+        return f"define {self.name}({self.parameter} : ℝ) = {self.body}"
+
+
+@dataclass(frozen=True)
+class Document:
+    theorems: tuple[Theorem, ...]
+    definitions: tuple[Definition, ...] = ()
+    comments: tuple[str, ...] = field(default=(), compare=False)
+
+    def __iter__(self):
+        return iter(self.theorems)
+
+    def __getitem__(self, index):
+        return self.theorems[index]
+
+    def __len__(self) -> int:
+        return len(self.theorems)
