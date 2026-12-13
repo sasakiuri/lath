@@ -34,10 +34,15 @@ def arguments():
             )
         if command in ("inspect", "search", "try", "apply"):
             sub.add_argument("declaration")
-            sub.add_argument("step", help="s1, s2, ... or ?holeName")
+            sub.add_argument("step", help="s1, s2, ... or ?holeName or line:8")
         if command in ("try", "apply"):
             sub.add_argument("replacement", help="one complete calc line")
             sub.add_argument("--revision", required=command == "apply")
+            sub.add_argument(
+                "--draft",
+                action="store_true",
+                help="check an isolated repair while other holes remain",
+            )
     return parser.parse_args()
 
 
@@ -71,6 +76,7 @@ def main() -> int:
                 args.replacement,
                 expected=args.revision,
                 apply=cmd == "apply",
+                draft=args.draft,
             )
     except (OSError, ValueError) as error:
         info = {
@@ -94,6 +100,8 @@ def main() -> int:
         print(json.dumps(info, ensure_ascii=False), file=sys.stderr)
         return 2
     print(json.dumps(report, ensure_ascii=False, indent=2))
+    if cmd in ("try", "apply") and args.draft and report.get("stepAudit"):
+        return 0 if report["stepAudit"]["verified"] else 1
     return 1 if report.get("verified") is False else 0
 
 

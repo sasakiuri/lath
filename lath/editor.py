@@ -10,7 +10,7 @@ from .check import analyze, branches, candidates, natural_rules, revision
 from .definitions import unfold
 from .model import Document, ParseError
 from .syntax import parse, parse_step
-from .verify import axiom_delta, verify
+from .verify import audit_step, axiom_delta, verify
 
 
 class Conflict(ValueError):
@@ -23,7 +23,8 @@ def locate(doc: Document, name: str, target: str) -> tuple[int, int]:
         for i, t in enumerate(doc)
         if t.claim.name == name
         for j, step in enumerate(t.steps)
-        if target == f"s{j + 1}" or (target.startswith("?") and step.reason == target)
+        if target in (f"s{j + 1}", f"line:{step.line}")
+        or (target.startswith("?") and step.reason == target)
     ]
     if len(matches) != 1:
         raise ValueError(f"expected one step named {name}.{target}, found {len(matches)}")
@@ -123,6 +124,7 @@ def edit(
     *,
     expected: str | None = None,
     apply: bool = False,
+    draft: bool = False,
 ) -> dict:
     source = path.read_bytes().decode()
     if (apply or expected is not None) and expected != revision(source):
@@ -134,7 +136,21 @@ def edit(
     for decl in after["declarations"]:
         if impacted.intersection(decl["dependencies"]):
             impacted.add(decl["name"])
-    written = apply and after["verified"]
+    step_audit = None
+    if draft and after["statementPreserved"] and after["obligations"]:
+        i, j = locate(parse(source), name, target)
+        # Filling one hole must not move another hole or change its goal.
+        pending = [
+            h
+            for h in before["obligations"]
+            if not (h["declaration"] == name and h["step"] == f"s{j + 1}")
+        ]
+        only_holes = all(
+            d["code"] in ("proof.hole", "proof.incomplete_dependency") for d in after["diagnostics"]
+        )
+        if pending == after["obligations"] and only_holes:
+            step_audit = audit_step(changed, after, i, j)
+    written = apply and (after["verified"] or (step_audit is not None and step_audit["verified"]))
     if written:
         _write_if_current(path, source, changed)
     return {
@@ -142,6 +158,7 @@ def edit(
         "after": after,
         "impacted": sorted(impacted),
         "axiomDelta": axiom_delta(before, after),
+        "stepAudit": step_audit,
         "applied": written,
         "verified": after["verified"],
     }

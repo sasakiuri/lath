@@ -13,7 +13,7 @@ def revision(source: str) -> str:
 
 def statement(claim: Claim) -> str:
     """Read the claim back independently of Lean's theorem header syntax."""
-    prefix = "".join(f"∀ {name} : ℝ, " for name in claim.variables)
+    prefix = "".join(f"∀ {name} : {claim.domain}, " for name in claim.variables)
     prefix += "".join(f"{rel} → " for _, rel in claim.assumptions)
     prefix += "".join(f"{q} {name} : {claim.domain}, " for q, name in claim.quantifiers)
     return prefix + str(claim.goal)

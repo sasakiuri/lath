@@ -331,7 +331,7 @@ def _goal(claim: Claim) -> str:
 
 
 def lean_header(claim: Claim) -> str:
-    variables = f" ({' '.join(claim.variables)} : ℝ)" if claim.variables else ""
+    variables = f" ({' '.join(claim.variables)} : {claim.domain})" if claim.variables else ""
     hypotheses = "".join(f" ({name} : {rel})" for name, rel in claim.assumptions)
     return f"theorem {claim.name}{variables}{hypotheses} : {_goal(claim)} := by"
 

@@ -87,3 +87,18 @@ class EditorTests(unittest.TestCase):
         error = run()
         self.assertEqual(error.returncode, 2)
         self.assertEqual(json.loads(error.stderr)["source"]["line"], 2)
+
+    def test_draft_cannot_retarget_another_hole(self):
+        draft = BOUND.replace("by hbc", "by ?remaining")
+        self.path.write_text(draft)
+        report = edit(
+            self.path,
+            "strict_bound",
+            "line:8",
+            "a ≤ a by le_refl a",
+            apply=True,
+            draft=True,
+            expected=revision(draft),
+        )
+        self.assertFalse(report["applied"])
+        self.assertEqual(self.path.read_text(), draft)

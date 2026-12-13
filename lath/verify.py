@@ -2,11 +2,12 @@
 
 import re
 import subprocess
+from dataclasses import replace
 from itertools import zip_longest
 from pathlib import Path
 
-from .check import analyze, revision, statement
-from .model import Document
+from .check import analyze, branches, revision, statement
+from .model import Document, Theorem
 from .syntax import lean_header, parse, render
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -148,6 +149,30 @@ def verify(
         and not any(result["unapproved"].values())
     )
     return report
+
+
+def audit_step(source: str, report: dict, i: int, j: int) -> dict:
+    """Check just the selected goal in its context. Never certify the whole draft."""
+    doc = parse(source)
+    theorem = doc[i]
+    context = report["declarations"][i]["steps"][j]
+    scope = next(t.claim for _, start, t in branches(theorem) if start <= j < start + len(t.steps))
+    step = theorem.steps[j]
+    claim = replace(scope, variables=tuple(context["variables"]), quantifiers=(), goal=step.goal)
+    isolated = Theorem(claim, (), (step,), step.line)
+    # Include only complete predecessors. In particular, never abbreviate an
+    # unfinished lemma as an axiom in the Lean context.
+    previous = tuple(
+        t for k, t in enumerate(doc[:i]) if report["declarations"][k]["localChecksPassed"]
+    )
+    subset = Document((*previous, isolated), doc.definitions)
+    result = _run_lean(render(subset, lean=True), subset)
+    return {
+        "step": context["step"],
+        "statement": statement(claim),
+        "lean": result,
+        "verified": result["status"] == "accepted" and not any(result["unapproved"].values()),
+    }
 
 
 def axiom_delta(before: dict, after: dict) -> dict | None:

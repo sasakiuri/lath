@@ -83,3 +83,32 @@ class LeanTests(unittest.TestCase):
         report = verify("define bump(bump : ℝ) = bump + 1", expand="bump")
         self.assertTrue(report["verified"], report)
         self.assertIn("Real → Real", report["lean"]["expanded"])
+
+    def test_fill_two_holes_in_order(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "two.lath"
+            source = BOUND.replace("by hab", "by ?first").replace("by hbc", "by ?last")
+            path.write_text(source)
+            first = edit(
+                path,
+                "strict_bound",
+                "?first",
+                FIX,
+                apply=True,
+                draft=True,
+                expected=revision(source),
+            )
+            self.assertTrue(first["applied"], first)
+            self.assertTrue(first["stepAudit"]["verified"])
+            self.assertFalse(first["verified"])
+            self.assertEqual(len(first["after"]["obligations"]), 1)
+            second = edit(
+                path,
+                "strict_bound",
+                "line:9",
+                "< c  by hbc",
+                apply=True,
+                expected=first["after"]["revision"],
+            )
+            self.assertTrue(second["verified"], second)
+            self.assertEqual(path.read_text(), BOUND)
