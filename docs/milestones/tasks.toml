@@ -1,0 +1,716 @@
+# The only editable source of task state. See README.md before changing an entry.
+# Verification commands outside the measured baseline are deliverables of their tasks.
+
+[[task]]
+id = "B01"
+title = "Reproduce the reference toolchains"
+priority = "P0"
+milestone = "v0.1"
+dependencies = []
+status = "Done"
+acceptance = "On 8e7b9c5 run all Python, live Lean, Rust and differential suites. Require exit 0 with zero failed or skipped checks. Record OS, tools and lock revisions."
+verify = "make check-all"
+evidence = "docs/baseline/8e7b9c5.md"
+commit = "8e7b9c50ce3015b8377f1b7bc8668623038327d7"
+issues = "This validates a provisioned Linux checkout only."
+weight = 1
+
+[[task]]
+id = "B02"
+title = "Archive matched proof and wording controls"
+priority = "P0"
+milestone = "v0.1"
+dependencies = ["B01"]
+status = "Done"
+acceptance = "Replay the pilot, vocabulary and completion workloads. Recover 16/16 masked steps and preserve 10/10 proofs per direction. Reject all four controls. Keep original denominators."
+verify = "make pilot completion && python3 -m benchmarks.vocabulary"
+evidence = "docs/baseline/8e7b9c5.md"
+commit = "8e7b9c50ce3015b8377f1b7bc8668623038327d7"
+issues = "These examples are public and heavily reused."
+weight = 1
+
+[[task]]
+id = "B03"
+title = "Record the initial performance envelope"
+priority = "P0"
+milestone = "v0.1"
+dependencies = ["B01"]
+status = "Done"
+acceptance = "Save all raw samples for three reference runs per stage, three fresh and warm runs per group and seven paired syntax batches. All benchmark self-checks must pass."
+verify = "python3 -m benchmarks.architecture --repeats 3 && python3 -m benchmarks.worker --repeats 3 && python3 -m benchmarks.syntax --repeats 7"
+evidence = "docs/baseline/8e7b9c5.md"
+commit = "8e7b9c50ce3015b8377f1b7bc8668623038327d7"
+issues = "The worker measures full rechecks. Total process-tree memory is unavailable."
+weight = 1
+
+[[task]]
+id = "E01"
+title = "Build the qualification runner and manifest format"
+priority = "P0"
+milestone = "v0.1"
+dependencies = ["B02", "B03"]
+status = "Ready"
+acceptance = "Add tools/qualify.py and an evidence schema. Run a passing sample and reject empty, skipped, unknown, failing, stale and tampered suites. Tie every report to input, binary and policy hashes."
+verify = "python3 -m unittest -v tests.test_qualification && python3 tools/qualify.py check"
+evidence = ""
+commit = ""
+issues = "The command is a deliverable. No release runner exists at the baseline."
+weight = 3
+
+[[task]]
+id = "S01"
+title = "Ratify the supported mathematical fragment"
+priority = "P0"
+milestone = "v0.2"
+dependencies = ["B02"]
+status = "Ready"
+acceptance = "Publish normative grammar, judgments and status transitions. Pair each production with accepted and rejected examples, including binder capture and method aliases. Review every supported structure and coercion."
+verify = "python3 -m unittest -v tests.test_specification"
+evidence = ""
+commit = ""
+issues = "Decide exact surface spellings and freeze the list of supported structures."
+weight = 3
+
+[[task]]
+id = "E02"
+title = "Freeze the evaluation and keep test answers private"
+priority = "P0"
+milestone = "v0.2"
+dependencies = ["E01", "S01"]
+status = "Pending"
+acceptance = "Commit the signed evaluation manifest with cohort, strata, hashes, independent oracle, budgets and cutoffs for A, B and C. Detect all substitutions and split overlaps before opening any sealed input."
+verify = "python3 tools/qualify.py run E02"
+evidence = ""
+commit = ""
+issues = "Requires an independent custodian and reader recruitment. Commit only commitments and public cases."
+weight = 3
+
+[[task]]
+id = "S02"
+title = "Give expressions and declarations stable identities"
+priority = "P0"
+milestone = "v0.2"
+dependencies = ["S01", "E01"]
+status = "Pending"
+acceptance = "Specify lossless syntax, typed MIR and versioned edges for binders, structure choices, spans, proof steps, prose and origins. Require 100% source coverage and deterministic export on all public productions."
+verify = "python3 tools/qualify.py run S02"
+evidence = ""
+commit = ""
+issues = "MIR v1 is a projection. Define migration rules for clients."
+weight = 5
+
+[[task]]
+id = "S03"
+title = "Check scope, substitution and obligations"
+priority = "P0"
+milestone = "v0.2"
+dependencies = ["S02"]
+status = "Pending"
+acceptance = "Implement executable typing and scope fixtures for quantifiers, definitions, case and induction variables and dependency states. Check at least 10000 seeded substitutions, including shadowing and capture mutants, against a separate oracle with zero mismatches."
+verify = "python3 tools/qualify.py run S03"
+evidence = ""
+commit = ""
+issues = "Preserve exact outer names and binding order during repairs."
+weight = 5
+
+[[task]]
+id = "S04"
+title = "Create independent statement and definition fixtures"
+priority = "P0"
+milestone = "v0.2"
+dependencies = ["S02"]
+status = "Pending"
+acceptance = "Have a separate reviewer encode expected typed signatures, bodies, structures and allowed dependencies directly in Lean. Provide at least one pair and a mutation per judgment form. Never derive the expected side from generated source."
+verify = "python3 tools/qualify.py run S04"
+evidence = ""
+commit = ""
+issues = "Reviewer independence and fixture provenance must be recorded."
+weight = 4
+
+[[task]]
+id = "K01"
+title = "Harden the Lean evidence boundary"
+priority = "P0"
+milestone = "v0.3"
+dependencies = ["E01", "B01"]
+status = "Pending"
+acceptance = "Version the request schema and require complete per-declaration Core, proof, instance, import and axiom records. Reject malformed, truncated, duplicate and stale frames. Demonstrate recovery after every fault without state leakage."
+verify = "python3 tools/qualify.py run K01"
+evidence = ""
+commit = ""
+issues = "The current structured worker is optional and the reference path reads display text."
+weight = 4
+
+[[task]]
+id = "K02"
+title = "Check typed correspondence independently"
+priority = "P0"
+milestone = "v0.3"
+dependencies = ["S03", "S04", "K01"]
+status = "Pending"
+acceptance = "Compare resolved input against independently constructed targets and both elaborated endpoints. Reject all changed hypotheses, bodies, types, universe levels, instance and cast mutants. Fail on missing evidence."
+verify = "python3 tools/qualify.py run K02"
+evidence = ""
+commit = ""
+issues = "Shared translation bugs remain possible. Keep the separately authored oracle."
+weight = 5
+
+[[task]]
+id = "K03"
+title = "Make verification fail closed across dependencies"
+priority = "P0"
+milestone = "v0.3"
+dependencies = ["K02"]
+status = "Pending"
+acceptance = "Audit all transitive dependencies including definitions and hidden constants. Require 0 verified holes, unapproved axioms, failed conversions, timeouts and unknown states on the public fault matrix. Match serial results across 100 isolated requests."
+verify = "python3 tools/qualify.py run K03"
+evidence = ""
+commit = ""
+issues = "Explicit user axioms and conditional results need distinct public labels."
+weight = 3
+
+[[task]]
+id = "R01"
+title = "Parse lossless documents in Rust"
+priority = "P0"
+milestone = "v0.4"
+dependencies = ["S02"]
+status = "Pending"
+acceptance = "Extend the token preview to recoverable CST and AST for all ratified forms. Rebuild identical bytes including CRLF, comments and Unicode. No panics on 10000 seeded malformed inputs."
+verify = "python3 tools/qualify.py run R01"
+evidence = ""
+commit = ""
+issues = "Pin deterministic recovery and UTF-8 byte span rules."
+weight = 5
+
+[[task]]
+id = "R02"
+title = "Lower Rust syntax to scoped mathematical nodes"
+priority = "P0"
+milestone = "v0.4"
+dependencies = ["S03", "R01"]
+status = "Pending"
+acceptance = "Resolve names, constraints, source maps and obligations. Match every reference-domain fixture and all reviewed new semantic fixtures. Reject every capture and ambiguous instance control."
+verify = "python3 tools/qualify.py run R02"
+evidence = ""
+commit = ""
+issues = "Use the reference only where the grammars overlap."
+weight = 5
+
+[[task]]
+id = "R03"
+title = "Connect the Rust host to the pinned Lean worker"
+priority = "P0"
+milestone = "v0.4"
+dependencies = ["K01"]
+status = "Pending"
+acceptance = "Implement bounded lifecycle, cancellation, integrity checks and replayable requests. Match the reference fault matrix including transport failure and 100 restarts without stale evidence."
+verify = "python3 tools/qualify.py run R03"
+evidence = ""
+commit = ""
+issues = "Avoid a second implementation of Lean elaboration."
+weight = 3
+
+[[task]]
+id = "R04"
+title = "Compile and check explicit proofs end to end"
+priority = "P0"
+milestone = "v0.4"
+dependencies = ["R02", "R03", "K03"]
+status = "Pending"
+acceptance = "Emit Lean and origin maps from Rust for every P0 explicit proof form. Check independently typed targets and dependency audits. Require zero semantic deltas on the public suite without Python at runtime."
+verify = "python3 tools/qualify.py run R04"
+evidence = ""
+commit = ""
+issues = "Automatic methods and the reverse printer have later gates."
+weight = 5
+
+[[task]]
+id = "N01"
+title = "Index theorem types and local hypotheses"
+priority = "P0"
+milestone = "v0.5"
+dependencies = ["R02", "K01"]
+status = "Pending"
+acceptance = "Index pinned theorem signatures by typed conclusion and structure. Generate stable ordered candidates with substitutions, prerequisites and missing facts for 50 public open goals. Repeat across three fresh processes identically."
+verify = "python3 tools/qualify.py run N01"
+evidence = ""
+commit = ""
+issues = "Bound index size, work units and tie breaking. Do not train on the sealed corpus."
+weight = 4
+
+[[task]]
+id = "N02"
+title = "Produce checked logical and algebraic derivations"
+priority = "P0"
+milestone = "v0.5"
+dependencies = ["N01", "R04"]
+status = "Pending"
+acceptance = "Implement logical introductions and eliminations, unfolding, equality and order chains, normal forms and typed embeddings. Replay all 42 existing methods and public logical examples with zero unproved links."
+verify = "python3 tools/qualify.py run N02"
+evidence = ""
+commit = ""
+issues = "Keep side conditions explicit. Arithmetic decision procedures are outside this minimum."
+weight = 5
+
+[[task]]
+id = "N03"
+title = "Expose evidence and controlled completion"
+priority = "P0"
+milestone = "v0.5"
+dependencies = ["N02"]
+status = "Pending"
+acceptance = "For every method, test a valid application and an inapplicable goal. Test missing or wrong evidence for each required premise. Expose terms, conditions, class instances, origins, axioms and work in every result. Require identical work at fixed budgets and zero accepted exhaustion cases."
+verify = "python3 tools/qualify.py run N03"
+evidence = ""
+commit = ""
+issues = "Preserve user-selected evidence on ties and keep failure distinct from falsity."
+weight = 3
+
+[[task]]
+id = "T01"
+title = "Import typed Lean declarations safely"
+priority = "P0"
+milestone = "v0.6"
+dependencies = ["K02", "R02"]
+status = "Pending"
+acceptance = "Use allowlisted, pinned input and isolated elaboration. Retain declarations, spans, original terms and proof provenance. Run positive and negative cases for every import form with zero executed unsupported commands."
+verify = "python3 tools/qualify.py run T01"
+evidence = ""
+commit = ""
+issues = "A trusted worker cannot consume unrestricted commands from untrusted sources."
+weight = 4
+
+[[task]]
+id = "T02"
+title = "Preserve structured and explicit evidence"
+priority = "P0"
+milestone = "v0.6"
+dependencies = ["T01", "R04"]
+status = "Pending"
+acceptance = "Implement a structured low-level form and a lossless, inert fallback with source, environment identity and diagnostics. Test the four conversion classes and all rejection fixtures without silent drops."
+verify = "python3 tools/qualify.py run T02"
+evidence = ""
+commit = ""
+issues = "Opaque text alone cannot count as a successful conversion."
+weight = 4
+
+[[task]]
+id = "T03"
+title = "Recover mathematical readings by replay"
+priority = "P0"
+milestone = "v0.6"
+dependencies = ["T02", "N03"]
+status = "Pending"
+acceptance = "Use elaborated applications, binding and premise evidence to reconstruct natural proof steps. On all public supported fixtures require both checked endpoints and identical typed claims, bodies, proof evidence and axiom sets. Classify failures individually."
+verify = "python3 tools/qualify.py run T03"
+evidence = ""
+commit = ""
+issues = "Do not conflate a checked low-level conversion with a natural manuscript."
+weight = 5
+
+[[task]]
+id = "P01"
+title = "Resolve modules and visibility"
+priority = "P0"
+milestone = "v0.7"
+dependencies = ["R02"]
+status = "Pending"
+acceptance = "Define file identity, namespaces, imports, exports and private names. Build deterministic diamond graphs and reject cycles, ambiguous references, path escapes and private-name leaks on all fixtures."
+verify = "python3 tools/qualify.py run P01"
+evidence = ""
+commit = ""
+issues = "Require unambiguous ownership of exported instances."
+weight = 4
+
+[[task]]
+id = "P02"
+title = "Build reproducible local packages"
+priority = "P0"
+milestone = "v0.7"
+dependencies = ["P01", "R04"]
+status = "Pending"
+acceptance = "Pin transitive content, versions, compiler, Lean and Mathlib. Resolve two local packages offline with identical hashes in two roots. Fail on every missing, changed or incompatible pin."
+verify = "python3 tools/qualify.py run P02"
+evidence = ""
+commit = ""
+issues = "No central service or runtime dependency fetch is required."
+weight = 4
+
+[[task]]
+id = "P03"
+title = "Check conversions across modules"
+priority = "P0"
+milestone = "v0.7"
+dependencies = ["P02", "T03"]
+status = "Pending"
+acceptance = "Export and reimport a multi-package paper project. Require unchanged public names, declaration order within files, statements, definitions, proof dependencies, visibility and axiom sets across 3 clean runs."
+verify = "python3 tools/qualify.py run P03"
+evidence = ""
+commit = ""
+issues = "Specify stable module identities for reverse translation."
+weight = 4
+
+[[task]]
+id = "D01"
+title = "Define a linked paper tree"
+priority = "P0"
+milestone = "v0.7"
+dependencies = ["S02"]
+status = "Pending"
+acceptance = "Parse title, authors, abstract, sections, subsections, prose, displayed equations, citations and cross-references. Reject duplicate and unresolved targets and preserve every formal node identity in paired examples."
+verify = "python3 tools/qualify.py run D01"
+evidence = ""
+commit = ""
+issues = "Keep narrative text separate from checked expressions."
+weight = 3
+
+[[task]]
+id = "D02"
+title = "Render a status-aware LaTeX paper"
+priority = "P0"
+milestone = "v0.7"
+dependencies = ["D01", "P02", "N03"]
+status = "Pending"
+acceptance = "Compile a two-file paper and bibliography offline with no dangling references or unsafe escapes. Compare every formula to its checked node. Label all hypotheses, axioms, conjectures, holes, conditional and verified results correctly, including backend failure."
+verify = "python3 tools/qualify.py run D02"
+evidence = ""
+commit = ""
+issues = "Typesetting success cannot promote an unverified statement."
+weight = 4
+
+[[task]]
+id = "A01"
+title = "Stabilize the machine-readable proof interface"
+priority = "P0"
+milestone = "v0.8"
+dependencies = ["N03", "R03"]
+status = "Pending"
+acceptance = "Version CLI and JSON schemas for context, search, evidence, diagnostics, semantic comparison and trial edits. Replay all public transcripts, including migration and missing-field failures, without network or LLM access."
+verify = "python3 tools/qualify.py run A01"
+evidence = ""
+commit = ""
+issues = "Maintain compatibility or supply a tested migration for each public field."
+weight = 4
+
+[[task]]
+id = "A02"
+title = "Apply revision-checked local repairs"
+priority = "P0"
+milestone = "v0.8"
+dependencies = ["A01", "P02"]
+status = "Pending"
+acceptance = "Check compare-and-swap edits and isolated draft trials. Reject 100% of changed-baseline, stale, concurrent, symlink, cancelled and write-failure cases. Preserve every unrelated byte and audit dependencies after edits."
+verify = "python3 tools/qualify.py run A02"
+evidence = ""
+commit = ""
+issues = "Specify filesystem support before advertising a platform."
+weight = 3
+
+[[task]]
+id = "A03"
+title = "Invalidate incremental checks conservatively"
+priority = "P0"
+milestone = "v0.8"
+dependencies = ["P02", "R03", "K03"]
+status = "Pending"
+acceptance = "Record complete transitive fingerprints. Compare against clean serial verification on 1000 deterministic edits including file deletion, import, instance, axiom, policy and toolchain changes. Require zero divergent verdicts and zero stale diagnostics."
+verify = "python3 tools/qualify.py run A03"
+evidence = ""
+commit = ""
+issues = "Missing, unsigned or mismatched evidence requires a clean check."
+weight = 4
+
+[[task]]
+id = "A04"
+title = "Ship formatting, highlighting and basic LSP support"
+priority = "P0"
+milestone = "v0.8"
+dependencies = ["A02", "A03", "D02"]
+status = "Pending"
+acceptance = "Exercise open, change, close, diagnostics, goal hover, cancellation and formatting. Round-trip all public examples twice idempotently. Match byte to UTF-16 ranges and discard stale replies in every scripted session."
+verify = "python3 tools/qualify.py run A04"
+evidence = ""
+commit = ""
+issues = "Document editor installation and supported clients."
+weight = 4
+
+[[task]]
+id = "A05"
+title = "Switch the public CLI to the Rust distribution"
+priority = "P0"
+milestone = "v0.8"
+dependencies = ["A04", "P03"]
+status = "Pending"
+acceptance = "Install the compiled host and pinned Lean backend with no Python runtime dependency. Reproduce all documented commands and shared behavioral tests. Archive the Python oracle revision and document incompatibilities."
+verify = "python3 tools/qualify.py run A05"
+evidence = ""
+commit = ""
+issues = "Keep the Python test harness available for qualification."
+weight = 3
+
+[[task]]
+id = "Q01"
+title = "Freeze the release surface and resolve optional scope"
+priority = "P0"
+milestone = "v0.9"
+dependencies = ["A05", "E02"]
+status = "Pending"
+acceptance = "Publish normative language, CLI, API, schema, axiom policy, installation tutorial, migration and limits. Trace 100% of P0 requirements to suites. Resolve each P1 by evidence of completion or recorded impact, mitigation and owner."
+verify = "python3 tools/qualify.py run Q01"
+evidence = ""
+commit = ""
+issues = "Do not broaden the sealed scope. New behavior needs a separate versioned study."
+weight = 3
+
+[[task]]
+id = "Q02"
+title = "Profile release workloads on public inputs"
+priority = "P0"
+milestone = "v0.9"
+dependencies = ["A05", "B03", "E02"]
+status = "Pending"
+acceptance = "Implement the C measurement protocol and meet all C budgets on the public twin. Include cold and warm startup, both conversions, total tree memory, full and incremental builds. Confirm full-serial equivalence."
+verify = "python3 tools/qualify.py run Q02"
+evidence = ""
+commit = ""
+issues = "No sealed results may guide optimization."
+weight = 4
+
+[[task]]
+id = "Q03"
+title = "Qualify clean builds and distribution rights"
+priority = "P0"
+milestone = "v0.9"
+dependencies = ["A05"]
+status = "Pending"
+acceptance = "Produce a locked build recipe, source and binary inventories, license and notice review and checksums. Require two clean installs per claimed platform, identical normalized artifacts and successful offline tutorial and example runs."
+verify = "python3 tools/qualify.py run Q03"
+evidence = ""
+commit = ""
+issues = "Linux x86-64 is the minimum. Check all shipped and redistributed dependencies."
+weight = 3
+
+[[task]]
+id = "Q04"
+title = "Rehearse the complete public release suite"
+priority = "P0"
+milestone = "v0.9"
+dependencies = ["Q01", "Q02", "Q03"]
+status = "Pending"
+acceptance = "Run make check-all and the entire public qualification matrix on a clean checkout. Require no missing, skipped or failed test, 0 unresolved correctness issues and a digest for every release input. Record exact RC source and payload hashes."
+verify = "make check-all && python3 tools/qualify.py run Q04"
+evidence = ""
+commit = ""
+issues = "This rehearsal must not consume the blind challenge."
+weight = 4
+
+[[task]]
+id = "C01"
+title = "Seal reproducible candidate artifacts"
+priority = "P0"
+milestone = "v1.0.0-rc.1"
+dependencies = ["Q04"]
+status = "Pending"
+acceptance = "Rebuild the immutable candidate on two independent clean runners per target. Verify normalized digests, lockfiles, notices and install transcript. Bind all subsequent reports to the same candidate identity."
+verify = "python3 tools/qualify.py run C01"
+evidence = ""
+commit = ""
+issues = "A code, fixture, build or dependency change invalidates affected evidence."
+weight = 2
+
+[[task]]
+id = "C02"
+title = "Run independent correctness qualification"
+priority = "P0"
+milestone = "v1.0.0-rc.1"
+dependencies = ["C01"]
+status = "Pending"
+acceptance = "On every supported platform pass all A thresholds and all required tests for the exact artifact. Publish per-item verdicts, dependencies, diagnostics and mutation outcomes. Investigate every discrepancy."
+verify = "python3 tools/qualify.py run C02"
+evidence = ""
+commit = ""
+issues = "An independent custodian must release the sealed cases only for scoring."
+weight = 4
+
+[[task]]
+id = "C03"
+title = "Run the reader, author and agent studies"
+priority = "P0"
+milestone = "v1.0.0-rc.1"
+dependencies = ["C01"]
+status = "Pending"
+acceptance = "Meet the B thresholds and publish anonymized per-domain denominators, completion, edits, timings, tokens and paired scores. Record refusals, timeouts and missing responses as defined in the frozen plan."
+verify = "python3 tools/qualify.py run C03"
+evidence = ""
+commit = ""
+issues = "Requires independent human readers, comparable model access and unexposed questions."
+weight = 5
+
+[[task]]
+id = "C04"
+title = "Qualify performance on declared platforms"
+priority = "P0"
+milestone = "v1.0.0-rc.1"
+dependencies = ["C01"]
+status = "Pending"
+acceptance = "Run the frozen C workloads on every declared target. Keep raw distributions, resource peaks and fixture digests. Require every budget and clean versus incremental comparison to pass."
+verify = "python3 tools/qualify.py run C04"
+evidence = ""
+commit = ""
+issues = "Do not pool platforms, omit failed runs or substitute hot starts."
+weight = 3
+
+[[task]]
+id = "C05"
+title = "Obtain an independent candidate audit"
+priority = "P0"
+milestone = "v1.0.0-rc.1"
+dependencies = ["C02", "C03", "C04"]
+status = "Pending"
+acceptance = "Review semantics, translation rules, trust boundaries, provenance, installation, external dependencies and results. Require signed independent findings for this digest and zero unresolved blockers."
+verify = "python3 tools/qualify.py run C05"
+evidence = ""
+commit = ""
+issues = "Implementers cannot approve their own changes. A replacement candidate requires a new audit."
+weight = 4
+
+[[task]]
+id = "V01"
+title = "Assemble the stable release decision"
+priority = "P0"
+milestone = "v1.0.0"
+dependencies = ["C05"]
+status = "Pending"
+acceptance = "Check G01 through G15 against the same immutable artifact and source. Require every predecessor Done, no failed or unknown gate, independent sign-off and complete checksummed release notes. Prepare a release-ready bundle without publishing."
+verify = "python3 tools/qualify.py run V01"
+evidence = ""
+commit = ""
+issues = "Record Done only after review of the decision packet. Publishing and tagging require separate authorization."
+weight = 2
+
+[[task]]
+id = "O01"
+title = "Extend the structure and binder catalog"
+priority = "P1"
+milestone = "v0.5"
+dependencies = ["N03"]
+status = "Deferred"
+acceptance = "Add user-defined structures, rich binders and extensionality. Match all new scope and instance fixtures and reject ambiguous evidence."
+verify = "python3 tools/qualify.py run O01"
+evidence = ""
+commit = ""
+issues = "Defer if dependent typing exceeds the frozen fragment. Retain typed named parameters."
+weight = 5
+
+[[task]]
+id = "O02"
+title = "Extend proof methods beyond core identities"
+priority = "P1"
+milestone = "v0.5"
+dependencies = ["N03"]
+status = "Deferred"
+acceptance = "Formalize directed rewriting, substitution, simplification and certificate-based arithmetic. Require every generated proof to replay and every missing premise to remain visible."
+verify = "python3 tools/qualify.py run O02"
+evidence = ""
+commit = ""
+issues = "Defer until each method has a bounded, independently checked contract. Use explicit evidence meanwhile."
+weight = 5
+
+[[task]]
+id = "O03"
+title = "Qualify macOS arm64"
+priority = "P1"
+milestone = "v0.9"
+dependencies = ["A05"]
+status = "Deferred"
+acceptance = "Run all platform gates including native file locking and cancellation on macOS arm64. Publish native results or omit support."
+verify = "python3 tools/qualify.py run O03"
+evidence = ""
+commit = ""
+issues = "Defer until native runners and comparable resource measurements exist. Advertise Linux only by default."
+weight = 4
+
+[[task]]
+id = "O04"
+title = "Qualify Windows x86-64"
+priority = "P1"
+milestone = "v0.9"
+dependencies = ["A05"]
+status = "Deferred"
+acceptance = "Run all platform gates including native replacement, Unicode paths and process cleanup on Windows x86-64. Publish native results or omit support."
+verify = "python3 tools/qualify.py run O04"
+evidence = ""
+commit = ""
+issues = "Defer pending native file locking and a reproducible Windows runner. Document the POSIX restriction."
+weight = 5
+
+[[task]]
+id = "O05"
+title = "Produce an accessible HTML reading view"
+priority = "P2"
+milestone = "v0.7"
+dependencies = ["D02"]
+status = "Deferred"
+acceptance = "Match every formula, proof state and link in the LaTeX fixtures and pass keyboard navigation tests."
+verify = "python3 tools/qualify.py run O05"
+evidence = ""
+commit = ""
+issues = "LaTeX satisfies the initial publishing workflow."
+weight = 3
+
+[[task]]
+id = "O06"
+title = "Explore parallel scheduling"
+priority = "P2"
+milestone = "v0.8"
+dependencies = ["A03"]
+status = "Deferred"
+acceptance = "Compare serial and multiworker results for 1000 edits. Preserve all diagnostics and audits in deterministic order within the memory budget."
+verify = "python3 tools/qualify.py run O06"
+evidence = ""
+commit = ""
+issues = "Serial incremental verification is sufficient for the initial targets."
+weight = 4
+
+[[task]]
+id = "F01"
+title = "Assess independent foundations and verified compilation"
+priority = "Post-1.0"
+milestone = "Post-1.0"
+dependencies = ["V01"]
+status = "Deferred"
+acceptance = "Publish a reviewed feasibility study with explicit trust assumptions, proof obligations, maintenance costs and a checked toy translation."
+verify = "python3 tools/qualify.py run F01"
+evidence = ""
+commit = ""
+issues = "An independent kernel, Lean independence, self-hosting and full compiler verification lack a demonstrated release need."
+weight = 5
+
+[[task]]
+id = "F02"
+title = "Study broader decompilation and mathematical automation"
+priority = "Post-1.0"
+milestone = "Post-1.0"
+dependencies = ["V01"]
+status = "Deferred"
+acceptance = "Use a separate versioned corpus and publish per-domain coverage, resource limits and evidence for each claimed extension."
+verify = "python3 tools/qualify.py run F02"
+evidence = ""
+commit = ""
+issues = "Arbitrary Lean metaprograms, all of Mathlib, free prose, universal proving and a complete algebra system are unbounded goals."
+weight = 5
+
+[[task]]
+id = "F03"
+title = "Evaluate a public package registry"
+priority = "Post-1.0"
+milestone = "Post-1.0"
+dependencies = ["V01"]
+status = "Deferred"
+acceptance = "Compare immutable mirrors with an operated registry and publish a provenance, moderation and maintenance decision."
+verify = "python3 tools/qualify.py run F03"
+evidence = ""
+commit = ""
+issues = "Pinned local packages suffice until demand and governance justify a service."
+weight = 3

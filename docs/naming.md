@@ -139,7 +139,7 @@ Two fresh AI readers of the same model each saw one version of that example with
 | Mathematical wording | 1/1 | 1/1 | 1/1 | 4/4 | 1/1 |
 | Older wording | 1/1 | 1/1 | 1/1 | 4/4 | 1/1 |
 
-Both identified the strict final bound. The first three scores follow the [reader rubric](evaluation.md#reader-study). Each reader had seen the correct final line, so the last column measures recall. There were no human participants and no measurement of independent repair, time or tokens. One example per condition cannot establish a readability advantage. The [v1.0.0 plan](roadmap.md#4-evaluate-understanding) calls for independent readers, unseen problems and actual repairs.
+Both identified the strict final bound. The first three scores follow the [reader rubric](evaluation.md#reader-study). Each reader had seen the correct final line, so the last column measures recall. There were no human participants and no measurement of independent repair, time or tokens. One example per condition cannot establish a readability advantage. The [v1.0.0 plan](evaluation.md#readers-and-authors) calls for independent readers, unseen problems and actual repairs.
 
 ## Proposed operations outside the current grammar
 

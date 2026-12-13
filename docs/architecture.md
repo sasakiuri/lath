@@ -1,28 +1,66 @@
 # Compiler architecture and migration
 
-[ADR 0001](adr/0001-language-boundaries.md) records the audit of the Python implementation and the language choices. Startup costs favor the default one-shot CLI for occasional verification. For repeated queries in an editor, the opt-in worker can reuse Lean imports. The Rust preview will grow one feature at a time under differential tests. Python remains the reference for language behavior and verification policy.
+The [roadmap](../ROADMAP.md) orders the work. The [proposed language contract](specification/README.md) defines what a manuscript can express. This document describes how the compiler should preserve that meaning through edits, proof completion, conversion and publication.
 
-## Representation boundaries
+## Reference at `8e7b9c5`
 
-| Layer | Present implementation | Boundary to preserve |
-| --- | --- | --- |
-| Source | UTF-8 manuscript, SHA-256 revision and line-oriented edits | A revision identifies the exact input to a repair. |
-| Concrete syntax | Rust tokens partition bytes, including comments, spaces and line endings. Python retains source text separately. | Token spans are half-open byte ranges. A full lossless syntax tree still needs grouping and recovery for incomplete input. |
-| Abstract syntax | Python parses both restricted languages into `Document` and parses arithmetic into `Expr`. Rust parses terms and isolated definitions. | Preserve binder order, grouping, actions and branch structure independently of formatting. |
-| Mathematical IR | [MIR v1](mir.md) exports typed expressions, scope IDs, claims, branch goals and inference origins. | Keep mathematical notions visible, including witness dependencies and the reasons for a step. |
-| Elaborated Core | The Lean worker serializes checked `Expr` graphs, universe arguments, de Bruijn indices and instance applications. | Lean owns dependent typing and definitional equality. Display text can change independently of the graph. |
-| Proof | The local checker records obligations and produces explicit proof source. Lean returns selected elaborated bodies and dependencies. | Every inferred step needs evidence. A proof candidate and a verified declaration have different statuses. |
-| Verification | Both paths ask Lean to check declarations and independent examples for their statements and definition bodies. | Require the original claim, complete audits for all declarations and the [axiom policy](spec.md#4-scope-of-conversion-and-verification). |
+[ADR 0001](adr/0001-language-boundaries.md) records the original language choices. The Python CLI runs Lean in a fresh process by default. The opt-in worker reuses imported modules for repeated queries.
 
-The current forward path parses a document, resolves local reasons, emits Lean and reparses the explicit proof for comparison. The reverse path parses the supported Lean grammar into the same document and reconstructs natural reasons only when the original explicit proof can be recovered. The [round-trip checks](completion.md#lean-import-and-preservation) compare both endpoints. The worker adds exact elaborated type and definition-body comparisons. These checks are conservative. A shared parser bug can still affect both encodings. Examples and negative tests remain important, and the translation has no formal correctness proof.
+The Python forward path parses a document, resolves local reasons, emits Lean and reparses the explicit proof for comparison. The reverse path parses the supported Lean grammar into the same document and reconstructs natural reasons only when the original explicit proof can be recovered. The [round-trip checks](completion.md#lean-import-and-preservation) compare both endpoints. The worker adds exact elaborated type and definition-body comparisons. These checks are conservative. A shared parser bug can still affect both encodings. Examples and negative tests remain important, and the translation has no formal correctness proof.
 
-MIR v1 is a read-only projection of this path. Some document fields still contain rendered terms. The next migration moves one expression family at a time into scoped nodes, derives both printers from them and checks the existing fixtures, including shadowing, substitution and intentional failures. Keep module paths, dependency identities and source spans distinct from names chosen for display. Preserve an explicit reason when natural reconstruction fails. Unsupported Lean programs currently produce diagnostics.
+[MIR v1](mir.md) is a read-only projection of this path. Some document fields still contain rendered terms. The Rust preview partitions UTF-8 bytes into tokens and parses terms and isolated definitions. Neither path yet provides a lossless, recoverable document tree. Unsupported Lean programs produce diagnostics.
 
-## Lean adapter
+### Lean adapter
 
 The [protocol](protocol.md) separates trusted compiler output from the in-memory editor interface. `backends/lean/Main.lean` uses `Lean.Syntax` to constrain the command stream, `Lean.Elab` to elaborate it and a fresh command state over an imported `Lean.Environment` per request. The adapter inspects the checked environment and calls `collectAxioms` transitively. `Meta.ppExpr` uses Lean's delaborator for display. Structured graphs retain implicit information even when the pretty printer chooses notation. A future importer can associate source spans and local goals with expressions through `Lean.Elab.InfoTree`. The present adapter does not reconstruct arbitrary tactics or retain information trees across requests.
 
 `backends/lean/Search.lean` opens the theorem's type with `forallTelescope`. In an isolated `MetaM` state for each of 32 ordered library entries it tries `applyConst`, allowing unification and instance synthesis. It tries local assumptions for propositional premises and reports remaining subgoals. Complete terms must have no unresolved metavariables and pass `check` and `isDefEq` against the target. The catalog bounds coverage. These optional suggestions inspect a successfully elaborated statement. The existing [local search](completion.md) also works on incomplete manuscripts. Only a full check of the proposed replacement establishes verification.
+
+## Proposed v1.0.0 architecture
+
+**Rust** hosts the full compiler, project manager, CLI, editor services and document generators. **Lean 4** provides mathematical elaboration, environment queries and kernel checking through a versioned local process interface. **Python** supplies the executable reference for the existing language during migration. New language features need independent specification fixtures wherever the Python oracle has no coverage. After provisioning, these paths run offline without a learned model.
+
+### From a manuscript to a checked project
+
+| Boundary | Responsibility | Information that must survive |
+| --- | --- | --- |
+| Project snapshot | Resolve manifests and locked local packages. Check import cycles, exports, visibility and version conflicts before scheduling modules. | Source and dependency digests, toolchains, options and ordered imports |
+| Lossless syntax tree | Tokenize complete files, group declarations and prose, retain invalid regions for recovery. | Exact UTF-8 bytes, half-open byte ranges, trivia, line endings and revision |
+| Abstract syntax | Separate mathematical structure from layout, check precedence and binding positions, resolve names against the module graph. | Ordered binders, scope identities, qualified references, branch structure and links to source |
+| Mathematical IR | Represent typed terms, definitions, claims, actions, local facts and pending obligations. Ask Lean for types, implicit arguments, casts and instances. | Typed nodes, witness and substitution dependencies, inference origins and unresolved choices |
+| Proof construction | Select candidates by mathematical content and local scope under deterministic ordering and work limits. Materialize the chosen proof explicitly. | Goal, context, premises, applied rules, residual obligations and source map for each step |
+| Lean adapter | Elaborate the emitted program in an isolated request. Extract declarations from the checked environment. | Types, bodies, universe parameters, selected arguments, direct dependencies, transitive axioms and diagnostics |
+| Verification | Compare checked output to a separately constructed typed specification of the source and apply the dependency policy. | A decision and reproducible evidence for every declaration tied to its exact inputs |
+
+Keep the high-level proof even after elaboration. For instance, a mathematical calculation groups ordered comparisons that a nested transitivity term may obscure. Index lemma types by their resolved heads and structure requirements, then check side conditions in the local context. Record why a candidate applies or leaves a goal open. An ambiguous choice stays visible. A failed search says nothing about whether the claim is false.
+
+[ADR 0002](adr/0002-semantic-preservation.md) proposes the independent comparison. It starts from the original input before proof search or editing. A self-consistent translation error could otherwise pass every stage of a round trip. Only a complete comparison, kernel check and dependency audit can authorize a verified result. A failed, interrupted or unsupported check leaves a visible diagnostic.
+
+### Reading Lean
+
+For a supported, trusted input, check the original in the pinned environment. Combine Lean syntax and elaboration information with the checked expression graph to recover scopes, instantiated lemmas and local contexts. Reconstruct a natural reason only when it reproduces the evidence. Otherwise retain a supported structured application. An opaque fallback preserves exact source, environment and location with an explicit limitation. Reject unsupported constructs at their source range. Neither omission nor a guessed proof is a conversion.
+
+Recheck the regenerated endpoint independently. Report mathematical agreement, fidelity of the proof, wording, comment order and exact text separately. Measure the fraction reconstructed naturally alongside overall conversion coverage. A retained fragment alone cannot confer verification.
+
+### One project model for tools and papers
+
+The CLI, JSON interface and language server consume the same revisioned diagnostics and obligations. Translate byte ranges to the negotiated editor positions at the interface. Use recovered syntax for highlighting and provisional diagnostics. Require a complete, unambiguous tree for certification. Format from the lossless tree and check idempotence and mathematical preservation. Trial edits run on a snapshot and report changes to goals, definitions, dependencies and axioms. An atomic write must still match the source revision and preserve unrelated bytes.
+
+The paper generator resolves equation, theorem and bibliography references against that snapshot. It renders prose and mathematical nodes separately, escapes LaTeX data and reports unresolved references. Derive each proof label from evidence for this revision. Keep assumptions, conditional results, conjectures and incomplete arguments visible. Prose and rendered documents carry no independent verification authority.
+
+### Isolation and incremental checking
+
+Reserve resident workers for approved, pinned imports. Start each request with fresh command and elaboration state. A change of toolchain, adapter, options or imported environment requires a new session. Bound work, memory, process lifetime and message sizes. Discard replies after cancellation or revision changes and replace a worker after a timeout or protocol fault. Treat arbitrary Lean code, package scripts and plugins as executable input. Refuse unapproved execution and retain unsupported input for inspection. Process separation alone supplies no sandbox.
+
+Track edges to referenced definitions, proofs, selected instances and the environments searched during resolution. Even a previously unsuccessful lookup can change when a module exports a new instance. Invalidate dependents on edits, deletions and changed imports. When dependency coverage is uncertain, recheck the affected project in full. The [preservation decision](adr/0002-semantic-preservation.md) specifies the evidence required for reuse. Schedule independent modules within measured memory limits. Merge diagnostics and search results in stable source order regardless of worker completion order.
+
+## Migration and rollback
+
+Move one representation boundary at a time. Begin with full document parsing and lossless edits, then scoped lowering and typed mathematical nodes. Replace rendered endpoints in the model before deriving both printers from it. Bring up the Rust worker client and evidence checks before switching CLI, editor and package consumers. Keep schema versions explicit across each transition.
+
+For the existing fragment, run Python and Rust on the same accepted and rejected manuscripts. Compare source ranges, edits, obligations, explicit proofs, claims and axioms. For new forms, review the translation rules and compare against independently authored Lean fixtures. A mismatch blocks promotion until a specification decision and regression test explain it. Keep the previous path selectable during migration, archive its fixtures at cutover and retire duplicate production paths. A backend failure must never trigger a silent downgrade in evidence requirements.
+
+Exercise clean serial builds against incremental and parallel runs, including worker restarts, changed imports, cancellation and stale edits. Reassess defaults using paired cold and warm latency, peak memory and failure rates on representative projects. The historical measurements below cover much narrower workloads.
 
 ## Measurements and decisions
 
@@ -56,18 +94,3 @@ python3 -m benchmarks.regression benchmarks/results/worker-34226e1.json /tmp/wor
 ```
 
 The last command takes an explicit example tolerance. It compares the recorded platform, Python, available Lean versions, benchmark hash, workload, axiom sets and search outcomes. It checks the raw samples and exits nonzero for ratios above the limit. Use a locally recorded baseline on a different host. The same command accepts two syntax reports. Review the raw samples and repeat suspicious results before attributing them to an implementation change.
-
-## Rollout and completion criteria
-
-The [v1.0.0 roadmap](roadmap.md) defines the proposed release criteria for the language. The experiments below can run alongside the reference. Promote a new path only after the preceding criteria hold for its scope.
-
-| Phase | Current state | Completion criteria |
-| --- | --- | --- |
-| 1. Reference | Baseline saved | Audit the existing code and tests, reproduce the suite and pilot, record raw timings and approve language boundaries in an ADR. |
-| 2. Lean | Opt-in worker for the pinned fragment | Check all supported fixtures in both directions. Exercise isolation, cancellation, malformed evidence and negative claims. Verify bounded deterministic suggestions, proof extraction and per-declaration axioms. Reassess defaults with representative latency and memory data. |
-| 3. Representations | MIR export and Core evidence | Complete the lossless syntax tree, remove rendered mathematical endpoints from the shared model and drive both printers from scoped nodes. Pass capture, substitution, versioning and semantic round-trip tests, including wrong assumptions and definitions. |
-| 4. Rust | Syntax and definition preview | Migrate the document parser, MIR lowering, worker client, CLI diagnostics and revision-checked editor in that order. Compare accepted and rejected inputs, source spans, edited bytes, obligations, checked claims and axioms with Python. Retire each duplicate runtime path after parity and retain archived fixtures. |
-| 5. Production | Local sequential agent API | Validate packages, cross-file resolution, indexed search, incremental and parallel builds against full serial checks on large projects. Test cancellation, LSP edits, HTML and LaTeX rendering, packaging and supported platforms including locking and process cleanup. Publish performance and memory limits for those workloads. |
-| 6. Research | Open | Publish coverage and failures on a versioned Mathlib corpus. Check a Lath library and formalize language and translation rules with machine-checked proofs. Evaluate a separate verification foundation only if a demonstrated need remains. |
-
-For incremental work, derive a dependency graph from elaborated declarations, including type-class choices and imported definitions. Include exact source and transitive dependency digests, compiler and schema versions, Lean and library revisions, options, budgets and verification policy in cache keys. Invalidate affected dependents on edits, deletions, import changes and any unknown dependency. Recheck fully on missing evidence. Compare every incremental result with a clean build during development. Bound simultaneous workers by measured memory and return results in source order. Today only the imported environment is reused. A changed toolchain, module or adapter requires a fresh session.

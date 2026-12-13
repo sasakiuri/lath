@@ -150,7 +150,7 @@ Exit codes are 0 for success, 1 for unsuccessful verification, and 2 for syntax 
 
 - [Language design, supported grammar and trust boundary](docs/spec.md)
 - [Naming conventions, proof methods and readability audit](docs/naming.md)
-- [Roadmap to v1.0.0](docs/roadmap.md)
+- [Master roadmap to v1.0.0](ROADMAP.md), [development handoff](STATUS.md) and [Goal prompt](GOAL.md)
 - [Language choices and technical debt](docs/adr/0001-language-boundaries.md) and [Rust library review](docs/adr/rust-dependencies.md)
 - [Contributor guide](AGENTS.md)
 - [Using equality, finding a reason and supplying missing premises](docs/reasons.md)

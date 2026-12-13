@@ -1,0 +1,144 @@
+# Implementation plan by milestone
+
+Read the [master roadmap](../../ROADMAP.md) for scope and [tasks.toml](tasks.toml) for exact task edges, evidence, acceptance tests and commands. Each section below groups implementation work by the first milestone that needs it. These are planning labels, without a requirement to tag each one. An individual task may start as soon as its own prerequisites are Done. A milestone closes only after all its P0 tasks and earlier P0 milestones close. An open milestone may provide reviewed inputs to parallel branches.
+
+## Operating the ledger
+
+Use Python 3.11 or newer. From the repository root run the following.
+
+```sh
+python3 tools/roadmap.py
+python3 tools/roadmap.py --task E01
+python3 tools/roadmap.py --json
+python3 tools/roadmap.py --dot
+python3 -m unittest -v tools.test_roadmap
+```
+
+Each record has a unique `id`, `title`, `priority`, `milestone`, immediate `dependencies`, `status`, measurable `acceptance`, verification command `verify`, evidence path `evidence`, tested SHA `commit`, remaining work or decision `issues` and relative effort `weight`. Blank evidence or commit means there is no record yet. Use weights 1 for a small replay, 2 for assembly, 3 for a contained feature, 4 for an integration and 5 for a broad change. They estimate effort and assume independent staffing. They do not predict elapsed time or include reviewer availability.
+
+The DOT export represents the full graph for Graphviz. A dashed node is optional. Blue nodes show one longest remaining mandatory path.
+
+The checker rejects invalid records, duplicate IDs, missing dependencies, cycles, premature status changes, mandatory dependencies on optional tasks and P0 tasks outside the dependency closure of V01. It calculates the longest weighted remaining P0 path with lexicographic tie breaking. It checks evidence file presence and SHA format. Independently verify the Git object, evidence contents and acceptance criteria. The utility never runs the commands stored in the ledger.
+
+| State | Entry and exit |
+| --- | --- |
+| Pending | Unstarted. Promote to Ready after all direct dependencies are Done. The checker reports eligible rows even before promotion. |
+| Ready | Dependencies complete and no known blocker. Claim one task by recording owner, base SHA, worktree and scope in `issues`. |
+| In Progress | Record decisions, partial work, exact next step and failing control before handoff. Commit implementation and tests before promotion. |
+| Blocked | Record the specific obstacle, missing evidence or external decision, owner and unblock condition. Continue independent work. |
+| Implemented | Record the full implementation SHA. Run the task command and adversarial cases against that revision. |
+| Verified | Link a nonempty repository evidence file with command, input hashes, outputs and review findings. Recheck dependencies and documentation. |
+| Done | Acceptance, verification and review complete. Only this state unlocks dependents. Preserve any residual limitations. |
+| Deferred | Optional only. Record scope impact, mitigation and trigger for reconsideration. Revisit at Q01. |
+
+On a regression reopen the affected task and invalidate dependent claims in the same ledger change. Move affected descendants to Pending or Blocked, retaining prior evidence as dated history. Commit ledger updates separately from the tested changes to avoid self-referential SHAs.
+
+**Verification command availability.** B01–B03, the roadmap checker and the existing [repository checks](../../AGENTS.md#checking-a-change) run today. E01 and S01 add their named tests. Every later `python3 tools/qualify.py run ID` command is a required future suite, implemented with its owning task. E01 must reject unknown IDs, empty test selection, missing artifacts and skipped cases. Each suite must exercise its ledger acceptance criteria and record the command and observations, including externally signed reports for human review. The runner must have an explicit allowlist of suites and never execute a command from the ledger. A missing suite blocks verification.
+
+## v0.1 · Establish the reference
+
+**Inputs and objective.** Use a pinned Python checkout, Lean, Mathlib and Rust to distinguish measured behavior from desired extensions.
+
+**Sequence.** B01 runs the existing suite. B02 replays the published proofs and B03 records raw serial timings. E01 builds the qualification harness with versioned results and fail-closed fixture selection.
+
+**Decision and risk.** Archive the Python behavior of this subset. A tiny green arithmetic corpus cannot qualify a new mathematical domain.
+
+**Exit.** Reproduce the [three measured controls](../baseline/8e7b9c5.md) and run E01's positive and six rejection classes. Advance with a runner that cannot turn missing evidence into a pass.
+
+## v0.2 · Define meaning before lowering
+
+**Inputs and objective.** Use B02 and the proposed [language contract](../specification/README.md) to define a testable meaning for each proof action. The harness is required for qualification.
+
+**Sequence.** S01 decides syntax, coercions, structures and claim states. E02 freezes the study independently. S02 fixes typed nodes, source identities and schema compatibility. S03 exercises binding and substitution. S04 commissions independent Lean fixtures in parallel with S03.
+
+**Decision and risk.** Distinguish binder identity from spelling, and type declarations from set membership. Shared lowering can hide a coordinated translation error.
+
+**Exit.** Cover every production with a positive and a rejection case, every judgment with a reviewed pair and mutation, and 10,000 substitution cases with zero disagreement. Record the signed prospective manifest. Hand the checked specification to the adapter and Rust teams.
+
+## v0.3 · Check the intended theorem
+
+**Inputs and objective.** E01 enables adapter hardening. S03 and S04 supply independent expected meanings for [ADR 0002](../adr/0002-semantic-preservation.md).
+
+**Sequence.** K01 versions the evidence protocol and isolates requests. K02 constructs expected typed terms independently and compares the actual elaborated declarations. K03 audits dependencies, obligations and explicit axiom policy.
+
+**Decision and risk.** Specify exact structural comparisons and the limited uses of definitional equality. Do not let implicit instance changes, malformed responses or valid proofs of different claims pass.
+
+**Exit.** Detect all changed targets and incomplete audits, including correlated printer mutations, with no state leakage in 100 requests. Require evidence for every declaration before enabling the Rust verifier.
+
+## v0.4 · Compile explicit manuscripts in Rust
+
+**Inputs and objective.** Start R01 after S02 and R03 after K01. Join the two paths at R04 after K03. Preserve the Python oracle during migration.
+
+**Sequence.** R01 groups lossless tokens and recovers invalid syntax. R02 lowers scoped terms. R03 implements the bounded worker client. R04 emits explicit proof programs, origins and verified outcomes.
+
+**Decision and risk.** Use byte spans internally and convert at the editor boundary. A valid-looking partial tree must never be certified.
+
+**Exit.** Reconstruct every original byte, survive 10,000 malformed inputs and 100 worker restarts, and obtain zero unexplained differences from shared or independently reviewed fixtures. Only explicit proof compilation is promoted here.
+
+## v0.5 · Complete a mathematical inference
+
+**Inputs and objective.** R02 and K01 allow indexing before explicit compilation is complete. Require R04 before accepting a generated proof.
+
+**Sequence.** N01 indexes types and premises. N02 derives rules of logic, arithmetic and embeddings. N03 records reasons, arguments, work limits and residual goals. O01 and O02 are conditional extensions.
+
+**Decision and risk.** Keep [mathematical wording](../naming.md) consistent. A named method constrains the inference. Never add a missing premise or confuse resource exhaustion with falsity.
+
+**Exit.** Reproduce ordered candidates on 50 open goals in three fresh runs. Exercise all 42 current phrases with valid and invalid applications. Test absent evidence for rules with premises and inapplicable goals for premise-free laws. Replay every success before allowing import to select the wording.
+
+## v0.6 · Reconstruct Lean mathematics
+
+**Inputs and objective.** K02 and R02 supply typed targets. T01 can proceed alongside N02. Preserve the author's meaning even when a natural rendering is unavailable.
+
+**Sequence.** T01 obtains declarations and provenance in isolated, approved environments. T02 implements the structured representation, explicit fallback and unsupported diagnostics. T03 combines that evidence with N03 to recover a mathematical presentation.
+
+**Decision and risk.** Retain original evidence on ambiguity. An arbitrary Lean command can execute code. Keep unapproved input inert. Distinguish verified coverage from the natural proportion.
+
+**Exit.** Exercise all four [conversion outcomes](../specification/README.md#p0-conversion-and-evidence) on public pairs and report [real Mathlib examples](../mathlib-sample.md). Require 100% semantic preservation in both directions within the declared scope, zero silent losses and explicit outcomes elsewhere. Hand qualified import and export to project tests.
+
+## v0.7 · Check a project and typeset a paper
+
+**Inputs and objective.** S02 enables a document model and R02 enables module identities. P03 also requires T03. Demonstrate one usable research workflow.
+
+**Sequence.** P01 resolves module names and access. P02 locks local packages and transitive imports. P03 checks project conversions. D01 binds sections, citations and formulas to the same nodes. D02 renders status-aware LaTeX. O05 is optional.
+
+**Decision and risk.** Use immutable local dependencies, explicit visibility and an offline bibliography. Retain the proof state on each rendered claim. A changed dependency or stale rendering could present an unfinished claim as proven.
+
+**Exit.** Build two packages in two roots, check all public project claims over three serial runs and typeset the two-file fixture with zero broken references, altered formulas or status errors. Send the project and paper to the editor and installation suites.
+
+## v0.8 · Make editing and repair dependable
+
+**Inputs and objective.** N03 and R03 provide a common proof interface. P02 provides project identity for repairs and invalidation. A05 waits for the paper, project conversion and editor paths.
+
+**Sequence.** A01 versions the CLI and JSON contracts. A02 adds revision-checked local trials. A03 compares incremental and serial outcomes. A04 ships formatting, highlighting and language server support. A05 changes the distribution default. O06 remains optional.
+
+**Decision and risk.** Use conservative invalidation and full rechecking whenever an input is uncertain. Reconcile Unicode ranges, cancellation and races before trusting a write.
+
+**Exit.** Zero unauthorized edits or discrepancies across the fault matrix and 1,000 edits. Reformat twice without changes. Reproduce all CLI and editor transcripts and archived aliases. Demonstrate the release runtime without Python, network or model access after provisioning.
+
+## v0.9 · Freeze public contracts and rehearse
+
+**Inputs and objective.** A05 supplies the release distribution. E02 supplies the frozen plan. Demonstrate all workflows on the public split before opening sealed inputs.
+
+**Sequence.** Run Q01 documentation and scope review, Q02 profiling and Q03 packaging in parallel. Decide O03 and O04 before claiming platform support. Q04 performs the clean rehearsal and records release inputs.
+
+**Decision and risk.** Freeze public behavior, platform list, lockfiles and policy. Resolve every conditional deferral. Changes to optimize timing must preserve verification and evidence.
+
+**Exit.** Two clean installs per target, zero missing required tests, all C budgets met on public twins, complete license inventory, no open correctness issue and 100% P0 test mapping. A failed rehearsal returns to the owning task.
+
+## v1.0.0-rc.1 · Independently qualify one candidate
+
+**Inputs and objective.** Q04 provides the rehearsed input set. Keep all release evidence tied to one immutable source and payload.
+
+**Sequence.** C01 seals and reproduces artifacts. C02, C03 and C04 independently score correctness, usability and performance. C05 commissions independent review of the exact candidate, including the trust boundary, negative controls and reports.
+
+**Decision and risk.** Require independent custody and reviewers. A failed audit or exposed blind split cannot be repaired by changing a cutoff or quietly retesting the same material.
+
+**Exit.** Require every [A, B and C criterion](../evaluation.md), two clean runners per target and a signed audit with zero unresolved blockers. Record failures publicly. Issue a new candidate identity after any material change and renew affected evidence.
+
+## v1.0.0 · Decide readiness
+
+**Inputs and objective.** After C05, V01 checks the exact audited payload against the [15 release gates](../release/v1.0.0.md).
+
+**Decision and risk.** Preserve the candidate's mathematical content, binaries and dependencies. An unreviewed rebuild creates a different candidate. The decision packet and provenance can live outside the payload.
+
+**Exit.** Require 15/15 complete gates, all P0 work Done and the independent approval record. Stop at the release-ready bundle. Publication is a separate authorized operation. F01 covers independent foundations, F02 studies broader automation and F03 assesses a registry.

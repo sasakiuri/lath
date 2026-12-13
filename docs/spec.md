@@ -4,6 +4,8 @@ Humans and AI agents edit the same source and use the same criteria to verify a 
 
 Prefer mathematical clarity over syntactic brevity. Every keyword should communicate its mathematical meaning. The [naming conventions and method catalog](naming.md) define the permitted inferences, including their premises and directions. Use mathematical notation and ordinary English in manuscripts. Keep backend operations in the generated evidence or an explicitly marked reference.
 
+This page describes the runnable reference. The [proposed v1.0.0 contract](specification/README.md) separates planned extensions from current syntax.
+
 ## 1. Chaining inequalities over the reals
 
 > Let a, b, c be real numbers with a ≤ b and b < c. Then a ≤ b < c, so a < c.
