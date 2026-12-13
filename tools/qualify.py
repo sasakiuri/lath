@@ -144,6 +144,27 @@ SUITES = {
         ),
         executables=("openssl",),
     ),
+    "S03": Suite(
+        "tests.qualification_scope",
+        (
+            "ScopeTests.test_baseline",
+            "ScopeTests.test_branches",
+            "ScopeTests.test_definitions",
+            "ScopeTests.test_dependencies",
+            "ScopeTests.test_judgments",
+            "ScopeTests.test_quantifiers",
+            "SubstitutionTests.test_seeded_substitution",
+        ),
+        (
+            "tools/specification.py", "tools/spec_catalog.py", "tools/spec_mir.py",
+            "tools/spec_mir_expr.py", "tools/spec_scope.py", "tools/substitution.py",
+            "tests/substitution_controls.py", "docs/specification/scope.md",
+            "docs/specification/language.md", "docs/specification/catalog.md",
+            "docs/specification/grammar.toml", "docs/specification/judgments.toml",
+            "docs/specification/mir.md", "examples/larger.lath",
+            "examples/split_bound.lath", "examples/step_bound.lath",
+        ),
+    ),
 }
 
 
