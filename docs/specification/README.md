@@ -1,12 +1,14 @@
-# Proposed language contract for Lath v1.0.0
+# Language contract for Lath v1.0.0
 
-The [master roadmap](../../ROADMAP.md) schedules the work. The [release criteria](../release/v1.0.0.md) govern acceptance. This document defines what an author should be able to express, inspect and verify. The mathematical examples below describe required behavior. They do not introduce parser syntax.
+The [master roadmap](../../ROADMAP.md) schedules the work. The [release criteria](../release/v1.0.0.md) govern acceptance. The [normative manuscript language](language.md), [grammar and production pairs](grammar.toml) and [frozen catalog](catalog.md) define the target fragment. The [toolchain contract](toolchain.md) specifies how tools share it. Implementation and release verification are separate milestones.
+
+Run `python3 -m unittest -v tests.test_specification` for the public syntax, signature, alias, capture and reference controls. The [grammar interpreter](../../tools/specification.py) exercises the shared specification on public fixtures. Its successful parse supplies no evidence of theorem validity. The [semantic variations](judgments.toml) deliberately retain valid syntax so later checking suites must reject the intended mathematical change.
 
 ## Reading the current implementation
 
 At `8e7b9c5`, the [grammar and semantics](../spec.md#3-grammar-and-semantics) describe the Python reference. The [naming guide](../naming.md) defines preferred wording, inference conditions and legacy spellings. Those two documents remain the references for runnable source.
 
-The current fragment includes unary real definitions, arithmetic over reals and naturals, restricted quantification, equality and order chains, a weak inequality split and natural induction. The [Lean importer](../spec.md#4-scope-of-conversion-and-verification) accepts selected proof layouts under one import. The [mathematical IR](../mir.md) is a read-only export. The [agent protocol](../protocol.md) processes documents in memory. Rust covers a subset of source operations. A general first-order proof language, packages and automatic paper generation are proposed extensions.
+The current fragment includes unary real definitions, arithmetic over reals and naturals, restricted quantification, equality and order chains, a weak inequality split and natural induction. The [Lean importer](../spec.md#4-scope-of-conversion-and-verification) accepts selected proof layouts under one import. The [mathematical IR](../mir.md) is a read-only export. The [agent protocol](../protocol.md) processes documents in memory. Rust covers a subset of source operations. The v1 targets for first-order proofs, packages and paper generation extend this reference.
 
 ## P0 language requirements
 
@@ -66,7 +68,7 @@ Check both endpoints in both directions against the same pinned environment. Req
 
 ## Illustrative acceptance fixtures
 
-These pairs specify tests to add. Check each valid proof against an independently written Lean statement and retain each invalid variant as a regression test.
+Use the [public pairs](judgments.toml) and the checks below. Independently authored Lean statements and evidence of full verification are required separately.
 
 | Goal or operation | Positive control | Negative control |
 | --- | --- | --- |
@@ -79,4 +81,4 @@ These pairs specify tests to add. Check each valid proof against an independentl
 
 ## Beyond the minimum
 
-P1 covers user-defined mathematical structures, extensible instance resolution and richer binders. Each extension needs scope, ambiguity, lowering and preservation rules before inclusion. The exact grammar for new proof blocks, the approved structure catalog, package format and paper markup remain design decisions. The [release criteria](../release/v1.0.0.md) require documenting the final supported subset and every known limit.
+P1 covers user-defined mathematical structures, extensible instance resolution and richer binders. Each extension needs scope, ambiguity, lowering and preservation rules before inclusion. The [project contract](project.md) defines shared defaults and lock requirements. P02 fixes the byte-level lock format. The [release criteria](../release/v1.0.0.md) require documenting the final supported subset and every known limit.

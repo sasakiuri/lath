@@ -1,0 +1,240 @@
+# Public, grammatical manuscripts with one deliberately invalid variation each.
+# Replace the unique "original" substring in "source" by "mutation".
+# "reject" names the judgment that must fail, independent of diagnostic spelling.
+# No example is a kernel certificate or a scored evaluation case.
+
+[[case]]
+name = "positiveImage"
+source = """
+theorem positiveImage
+  let A, B : Set ℝ
+  let f : ℝ → ℝ
+  assume subset : A ⊆ B
+  assume positive : ∀ t : ℝ, t ∈ B → 0 < f(t)
+  show ∀ x : ℝ, x ∈ A → 0 < f(x)
+proof
+  take x
+  assume member : x ∈ A
+  have inside : x ∈ B by inclusion subset member
+  have atPoint : x ∈ B → 0 < f(x) by specialization positive at x
+  by implication atPoint inside
+end
+"""
+original = "A ⊆ B"
+mutation = "B ⊆ A"
+reject = "changed assumption"
+
+[[case]]
+name = "capture"
+source = """
+theorem distinctScopes
+  let x : ℝ
+  show ∀ y : ℝ, ∃ z : ℝ, z = x
+proof
+  take y
+  choose z = x
+  by reflexivity
+end
+"""
+original = "∃ z : ℝ, z = x"
+mutation = "∃ x : ℝ, x = x"
+reject = "binder captures outer x"
+
+[[case]]
+name = "prematureWitness"
+source = """
+theorem larger
+  show ∀ x : ℝ, ∃ y : ℝ, x < y
+proof
+  take x
+  choose y = x + 1
+  by adding one
+end
+"""
+original = """∀ x : ℝ, ∃ y : ℝ, x < y
+proof
+  take x
+  choose y = x + 1"""
+mutation = """∃ y : ℝ, ∀ x : ℝ, x < y
+proof
+  choose y = x + 1
+  take x"""
+reject = "witness uses x before introduction"
+
+[[case]]
+name = "localWitness"
+source = """
+lemma transport
+  let P, Q : ℕ → Prop
+  assume someP : ∃ n : ℕ, P(n)
+  assume send : ∀ n : ℕ, P(n) → Q(n)
+  show ∃ m : ℕ, Q(m)
+proof
+  obtain k, pk from someP
+  choose k
+  have atK : P(k) → Q(k) by specialization send at k
+  by implication atK pk
+end
+"""
+original = "choose k"
+mutation = "choose k + 1"
+reject = "wrong substituted conclusion"
+
+[[case]]
+name = "branchLeak"
+source = """
+theorem alternatives
+  let P, Q, R : Prop
+  assume one : P ∨ Q
+  assume leftRule : P → R
+  assume rightRule : Q → R
+  show R
+proof
+  cases one
+  case left p
+    by implication leftRule p
+  case right q
+    by implication rightRule q
+end
+"""
+original = "rightRule q"
+mutation = "leftRule p"
+reject = "left hypothesis escapes branch"
+
+[[case]]
+name = "contradiction"
+source = """
+theorem doubleNegation
+  let P : Prop
+  show ¬¬P → P
+proof
+  assume twice : ¬¬P
+  contradiction denied
+  by contradiction twice denied
+end
+"""
+original = "contradiction twice denied"
+mutation = "contradiction denied twice"
+reject = "negation applied to wrong premise"
+
+[[case]]
+name = "conjunction"
+source = """
+lemma swap
+  let P, Q : Prop
+  show P ∧ Q ↔ Q ∧ P
+proof
+  forward
+    assume h : P ∧ Q
+    first part
+      by second conjunct h
+    second part
+      by first conjunct h
+  backward
+    assume k : Q ∧ P
+    have q : Q by first conjunct k
+    have p : P by second conjunct k
+    by conjunction p q
+end
+"""
+original = "conjunction p q"
+mutation = "conjunction q p"
+reject = "conjuncts exchanged"
+
+[[case]]
+name = "union"
+source = """
+lemma leftSubset
+  let A, B : Set ℝ
+  show A ⊆ A ∪ B
+proof
+  take x
+  assume member : x ∈ A
+  prove left
+  by member
+end
+"""
+original = "prove left"
+mutation = "prove right"
+reject = "membership in wrong summand"
+
+[[case]]
+name = "throughComposition"
+source = """
+define embed(n : ℕ) : ℝ = (↑n : ℝ)
+define bump(x : ℝ) = x + 1
+define positive(x : ℝ) : Prop = 0 < x
+define A : Set ℝ = {x | positive(x)}
+theorem image
+  let n : ℕ
+  assume member : bump(embed(n)) ∈ A
+  show positive((bump ∘ embed)(n))
+proof
+  by member
+end
+"""
+original = "bump ∘ embed"
+mutation = "embed ∘ bump"
+reject = "incompatible intermediate domains"
+
+[[case]]
+name = "induction"
+source = """
+theorem step
+  show ∀ n : ℕ, n ≤ n + 1
+proof
+  take n
+  induction n
+  case zero
+    by nonnegativity of natural numbers
+  case successor k prior
+    by monotonicity of the successor
+end
+"""
+original = "by monotonicity of the successor"
+mutation = "by prior"
+reject = "predecessor proof used for successor"
+
+[[case]]
+name = "dependency"
+source = """
+lemma first
+  show ∀ n : ℕ, n = n
+proof
+  take n
+  by reflexivity
+end
+theorem second
+  show ∀ n : ℕ, n = n
+proof
+  by first
+end
+"""
+original = "by reflexivity"
+mutation = "by ?missing"
+reject = "open dependency blocks verification"
+
+[[case]]
+name = "paper"
+source = """
+module Bounds
+export selfBound
+title "Elementary comparisons"
+author "A. Author"
+abstract "A first example."
+section "Order"
+subsection "Equality"
+prose "The calculation uses reflexivity."
+public theorem selfBound
+  show ∀ n : ℕ, n = n
+proof
+  take n
+  by reflexivity
+end
+equation identity : ∀ n : ℕ, n = n
+reference selfBound
+reference identity
+"""
+original = "reference identity"
+mutation = "reference missing"
+reject = "unresolved equation"

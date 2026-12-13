@@ -1,0 +1,187 @@
+# Lath manuscript grammar v1. Ordered alternatives, greedy repetition.
+# See language.md for lexical rules, binding, judgments and compatibility.
+version = 1
+
+[grammar]
+document = 'module? dependency* item+'
+module = '"module" reference NL'
+dependency = '"import" reference NL | "export" NAME NL'
+item = 'declaration | heading | display | link'
+heading = 'section TEXT NL'
+section = '"title" | "author" | "abstract" | "section" | "subsection" | "prose"'
+display = '"equation" NAME ":" formula NL'
+link = '"reference" reference NL | "cite" NAME NL | "bibliography" NAME NL'
+declaration = 'visibility? definition | visibility? claim | visibility? assertion'
+visibility = '"public" | "private"'
+definition = '"define" NAME body NL'
+body = 'parameter value | ":" domain "=" term | ":" "Set" domain "=" "{" NAME "|" formula "}"'
+parameter = '"(" NAME ":" domain ")"'
+value = '":" "Prop" "=" formula | ":" domain "=" term | "=" term'
+claim = 'proved statement "proof" NL proof "end" NL'
+proved = '"lemma" | "theorem"'
+assertion = '"conjecture" statement "end" NL | "axiom" statement "end" NL'
+statement = 'NAME NL binding* premise* "show" formula NL'
+binding = '"let" NAME moreName* annotation NL'
+moreName = '"," NAME'
+annotation = '"∈" domain | ":" signature'
+signature = '"Set" domain | "Prop" | domain codomain?'
+codomain = '"→" domain | "→" "Prop"'
+domain = '"ℕ" | "ℝ"'
+premise = '"assume" NAME ":" formula NL'
+
+formula = 'quantified | implication converse?'
+quantified = 'quantifier NAME typeMark domain "," formula'
+quantifier = '"∀" | "∃"'
+typeMark = '":" | "∈"'
+converse = '"↔" quantified | "↔" implication'
+implication = 'disjunction consequent?'
+consequent = '"→" quantified | "→" implication'
+disjunction = 'conjunction alternative*'
+alternative = '"∨" conjunction'
+conjunction = 'proposition conjunct*'
+conjunct = '"∧" proposition'
+proposition = '"¬" proposition | "⊥" | comparison | "(" formula ")" | reference atom?'
+comparison = 'term relation term'
+relation = '"∈" | "⊆" | order'
+order = '"=" | "<" | "≤" | "<="'
+term = 'intersection unionPart*'
+unionPart = '"∪" intersection'
+intersection = 'sum intersectionPart*'
+intersectionPart = '"∩" sum'
+sum = 'product summand*'
+summand = '"+" product'
+product = 'power factor*'
+factor = '"*" power | "×" power | "·" power'
+power = 'expression square?'
+square = '"^" "2"'
+expression = 'composition atom? | reference atom? | atom'
+composition = '"(" reference compositePart+ ")"'
+compositePart = '"∘" reference'
+atom = 'NUM | reference | cast | "(" term ":" domain ")" | "(" term ")"'
+cast = '"(" "↑" atom ":" "ℝ" ")"'
+reference = 'NAME component*'
+component = '"." NAME'
+
+proof = 'action* finish'
+action = '"take" NAME NL | "choose" assignment? term NL | premise | witness | fact | "contradiction" NAME NL | "prove" side NL'
+assignment = 'NAME "="'
+side = '"left" | "right"'
+witness = '"obtain" NAME "," NAME "from" reference NL'
+fact = '"have" NAME ":" formula justification'
+justification = '"by" reason NL | NL "proof" NL proof "end" NL'
+finish = '"by" reason NL | conclusion | since | chain | parts | directions | cases | induction'
+conclusion = 'connector formula NL'
+connector = '"clearly" | "obviously" | "therefore"'
+since = '"since" formula NL formula NL "therefore" formula NL'
+chain = 'calculation NL term linkStep nextStep*'
+calculation = '"calculation" | "calc"'
+linkStep = 'order term "by" reason NL'
+nextStep = 'term? linkStep'
+parts = '"first" "part" NL proof "second" "part" NL proof'
+directions = '"forward" NL proof "backward" NL proof'
+cases = '"cases" reference NL branches'
+branches = 'strict NAME NL proof equality NAME NL proof | "case" "left" NAME NL proof "case" "right" NAME NL proof'
+strict = '"case" "strict" "inequality" | "case" "lt"'
+equality = '"case" "equality" | "case" "eq"'
+induction = '"induction" NAME NL "case" "zero" NL proof successor NAME NAME NL proof'
+successor = '"case" "successor" | "case" "succ"'
+
+reason = 'HOLE | "sorry" | "admit" | "automatic" "reasoning" | "auto" | METHOD | logic | "Lean" application | application'
+logic = 'binary reference reference | projection reference | "specialization" reference "at" term'
+binary = '"implication" | "inclusion" | "conjunction" | "contradiction"'
+projection = '"first" "conjunct" | "second" "conjunct" | "forward" "direction" | "backward" "direction" | "falsity"'
+application = 'reference argument*'
+argument = 'reference | NUM | "_" | "(" application ")" | "(" term ")"'
+
+# Each pair applies to the named production in isolation. NL at EOF is implicit.
+# A positive fragment assumes a suitable context. A negative fails syntax.
+[pairs]
+document = ["theorem identity\nlet P : Prop\nshow P → P\nproof\nassume h : P\nby h\nend", "module Empty\n-- no items"]
+module = ["module Analysis.Image", "module .Image"]
+dependency = ["import Analysis.Image", "import"]
+item = ["equation bound : x ≤ y", "equation bound x ≤ y"]
+heading = ['title "Bounds on images"', 'title Bounds']
+section = ["subsection", "subsections"]
+display = ["equation e : x = x", "equation : x = x"]
+link = ["reference Image.bound", "cite 2"]
+declaration = ["private define a : ℕ = 1", "private public define a : ℕ = 1"]
+visibility = ["public", "protected"]
+definition = ["define A : Set ℝ = {x | 0 < x}", "define A : Set ℝ = {x 0 < x}"]
+body = ["(x : ℕ) : Prop = 0 < x", "(x : ℕ) : Prop"]
+parameter = ["(x : ℕ)", "(x : Set ℕ)"]
+value = [": ℝ = x + 1", ": ℝ x + 1"]
+claim = ["lemma self\nlet x ∈ ℝ\nshow x = x\nproof\nby reflexivity\nend", "lemma self\nshow x = x\nproof\nend"]
+proved = ["theorem", "axiom"]
+assertion = ["conjecture larger\nshow ∀ x : ℝ, ∃ y : ℝ, x < y\nend", "axiom h\nshow P\nproof\nby h\nend"]
+statement = ["bound\nlet x ∈ ℝ\nassume h : 0 < x\nshow 0 < x", "bound\nassume h : x = x\nlet x ∈ ℝ\nshow x = x"]
+binding = ["let A, B : Set ℝ", "let A ∈ Set ℝ"]
+moreName = [", y", ", 2"]
+annotation = [": ℕ → ℝ", "∈ ℕ → ℝ"]
+signature = ["ℝ → Prop", "ℝ → ℕ → ℝ"]
+codomain = ["→ Prop", "→ Set ℝ"]
+domain = ["ℕ", "Set ℝ"]
+premise = ["assume positive : 0 < x", "assume 0 < x"]
+
+formula = ["∀ x : ℝ, x ∈ A → 0 < f(x)", "x < y < z"]
+quantified = ["∃ x : ℝ, x ∈ A ∧ P(x)", "∃ S : Set ℝ, S ⊆ B"]
+quantifier = ["∀", "∧"]
+typeMark = [":", "="]
+converse = ["↔ P → Q", "↔ P ↔ Q"]
+implication = ["P → Q → R", "P → → Q"]
+consequent = ["→ ∀ n : ℕ, n ≤ n", "→ ∀ n, n ≤ n"]
+disjunction = ["P ∨ Q ∧ R", "P ∨"]
+alternative = ["∨ P", "∨ ∨ P"]
+conjunction = ["P ∧ ¬Q", "P ∧ ∧ Q"]
+conjunct = ["∧ P", "∧"]
+proposition = ["¬(P ∧ Q)", "¬"]
+comparison = ["x ∈ A ∪ B", "x ∈"]
+relation = ["⊆", "→"]
+order = ["≤", "⊆"]
+term = ["(g ∘ f)(x) + y × z ^ 2", "x +"]
+unionPart = ["∪ B ∩ C", "∪ ∩ B"]
+intersection = ["A ∩ B", "A ∩"]
+intersectionPart = ["∩ B", "∩"]
+sum = ["a + b + c", "a + + b"]
+summand = ["+ a * b", "+ * b"]
+product = ["a · b * c", "a · * b"]
+factor = ["× x", "×"]
+power = ["f(x) ^ 2", "x ^ 2 ^ 2"]
+square = ["^ 2", "^ 3"]
+expression = ["bump (x + 1)", "bump (x, y)"]
+composition = ["(f ∘ g)", "(f ∘)"]
+compositePart = ["∘ g", "∘"]
+atom = ["(1 : ℕ)", "(1 : Set ℕ)"]
+cast = ["(↑(1 : ℕ) : ℝ)", "(↑x : ℕ)"]
+reference = ["Order.lowerBound", "Order..lowerBound"]
+component = [".name", ".2"]
+
+proof = ["take x\nchoose y = x + 1\nby adding one", "take x\nchoose x"]
+action = ["prove left", "prove both"]
+assignment = ["y =", "y :"]
+side = ["right", "third"]
+witness = ["obtain x, hx from existsValue", "obtain x from existsValue"]
+fact = ["have hx : x ∈ B by inclusion subset member", "have hx : x ∈ B"]
+justification = ["by h", "by"]
+finish = ["by h", "by"]
+conclusion = ["therefore x = x", "clearly x ="]
+connector = ["obviously", "obvious"]
+since = ["since 0 < 1\nx < x + 1\ntherefore x < x + 1", "since 0 < 1\ntherefore x < x + 1"]
+chain = ["calculation\na ≤ b by ab\n< c by bc", "calculation\n≤ b by ab"]
+calculation = ["calculation", "calculate"]
+linkStep = ["≤ b by ab", "≤ b"]
+nextStep = ["< c by bc", "c by bc"]
+parts = ["first part\nby p\nsecond part\nby q", "first part\nby p"]
+directions = ["forward\nby f\nbackward\nby g", "backward\nby g\nforward\nby f"]
+cases = ["cases either\ncase left h\nby h\ncase right k\nby k", "cases either\ncase left h\nby h"]
+branches = ["case strict inequality h\nby weakening a strict inequality\ncase equality e\nby weakening equality to an inequality", "case equality e\nby e"]
+strict = ["case strict inequality", "case inequality"]
+equality = ["case equality", "case equal"]
+induction = ["induction n\ncase zero\nby z\ncase successor k prior\nby step k prior", "induction n\ncase zero\nby z"]
+successor = ["case successor", "case next"]
+
+reason = ["Lean Eq.symm h", "Lean sorry"]
+logic = ["specialization bound at x", "specialization bound"]
+binary = ["implication", "implications"]
+projection = ["second conjunct", "third conjunct"]
+application = ["Eq.trans h (Eq.symm k)", "Eq.trans h (Eq.symm k"]
+argument = ["(x + 1)", "(x + )"]
