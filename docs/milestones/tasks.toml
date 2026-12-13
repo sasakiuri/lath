@@ -203,12 +203,12 @@ title = "Connect the Rust host to the pinned Lean worker"
 priority = "P0"
 milestone = "v0.4"
 dependencies = ["K01"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Implement bounded lifecycle, cancellation, integrity checks and replayable requests. Match the reference fault matrix including transport failure and 100 restarts without stale evidence."
 verify = "python3 tools/qualify.py run R03"
 evidence = ""
 commit = ""
-issues = "Avoid a second implementation of Lean elaboration."
+issues = "Codex (Rust worker) in /workspace/work/r03 at f0e0aea7c4477c973f039a882cb1f4f4201e37c6. Missing R03 suite. Exercise cancellation, integrity and 100 restarts under protocol v2."
 weight = 3
 
 [[task]]
