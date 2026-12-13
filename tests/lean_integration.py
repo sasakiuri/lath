@@ -1,12 +1,13 @@
 """Run explicitly after building Mathlib.Data.Real.Basic. Requires a real Lean."""
 
+import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from lath.check import revision
 from lath.editor import edit
-from lath.verify import roundtrip, verify
+from lath.verify import ROOT, roundtrip, verify
 from tests.test_check import BOUND, DEPENDENT, MISTAKE
 from tests.test_editor import FIX
 from tests.test_syntax import EXAMPLES
@@ -28,6 +29,14 @@ class LeanTests(unittest.TestCase):
         self.assertEqual(report["lean"]["status"], "accepted", report)
         self.assertFalse(report["statementPreserved"])
         self.assertFalse(report["verified"])
+
+    def test_counterexamples(self):
+        subprocess.run(
+            ["lake", "env", "lean", "-DautoImplicit=false", "tests/Counterexamples.lean"],
+            cwd=ROOT,
+            check=True,
+            timeout=90,
+        )
 
     def test_dependency(self):
         report = verify(DEPENDENT)
