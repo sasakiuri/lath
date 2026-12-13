@@ -133,12 +133,12 @@ title = "Make verification fail closed across dependencies"
 priority = "P0"
 milestone = "v0.3"
 dependencies = ["K02"]
-status = "Ready"
+status = "In Progress"
 acceptance = "Audit all transitive dependencies including definitions and hidden constants. Require 0 verified holes, unapproved axioms, failed conversions, timeouts and unknown states on the public fault matrix. Match serial results across 100 isolated requests."
 verify = "python3 tools/qualify.py run K03"
 evidence = ""
 commit = ""
-issues = "Explicit user axioms and conditional results need distinct public labels."
+issues = "Codex in /workspace/lath on f2b8da62cee2773917d2e64104cf5e8f68f48757. Add transitive kernel dependency audits and distinguish conditional and axiom labels. Missing hidden dependencies must fail. Compare 100 isolated requests."
 weight = 3
 
 [[task]]
@@ -245,12 +245,12 @@ title = "Import typed Lean declarations safely"
 priority = "P0"
 milestone = "v0.6"
 dependencies = ["K02", "R02"]
-status = "Ready"
+status = "In Progress"
 acceptance = "Use allowlisted, pinned input and isolated elaboration. Retain declarations, spans, original terms and proof provenance. Run positive and negative cases for every import form with zero executed unsupported commands."
 verify = "python3 tools/qualify.py run T01"
 evidence = ""
 commit = ""
-issues = "A trusted worker cannot consume unrestricted commands from untrusted sources."
+issues = "Codex in /workspace/work/t01 on f2b8da62cee2773917d2e64104cf5e8f68f48757. Implement pinned import, typed provenance and isolation. An unsupported command in an otherwise valid input must never run."
 weight = 4
 
 [[task]]
