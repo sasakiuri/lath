@@ -217,12 +217,12 @@ title = "Produce checked logical and algebraic derivations"
 priority = "P0"
 milestone = "v0.5"
 dependencies = ["N01", "R04"]
-status = "Implemented"
+status = "Done"
 acceptance = "Implement logical introductions and eliminations, unfolding, equality and order chains, normal forms and typed embeddings. Replay all 42 existing methods and public logical examples with zero unproved links."
 verify = "python3 tools/qualify.py run N02"
-evidence = ""
+evidence = "docs/evidence/N02.md"
 commit = "206f376f8cc7b37b59ce41dce9282157b055de10"
-issues = "Review the 42 methods, 32 normal forms and public logical manuscripts after the corrected real doubling capture."
+issues = "All public method and logical cases passed strict Core comparison. Bounded deterministic derivations only. N03 owns full per-premise and explanation controls."
 weight = 5
 
 [[task]]
@@ -231,12 +231,12 @@ title = "Expose evidence and controlled completion"
 priority = "P0"
 milestone = "v0.5"
 dependencies = ["N02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "For every method, test a valid application and an inapplicable goal. Test missing or wrong evidence for each required premise. Expose terms, conditions, class instances, origins, axioms and work in every result. Require identical work at fixed budgets and zero accepted exhaustion cases."
 verify = "python3 tools/qualify.py run N03"
 evidence = ""
 commit = ""
-issues = "Preserve user-selected evidence on ties and keep failure distinct from falsity."
+issues = "Codex on 2e986c3453fb2bba4569a5d3f9bcb6121174d466 in /workspace/lath. Expose scoped terms, conditions, instance choices and audited origins. Check every premise separately and refuse exhausted or incomplete evidence."
 weight = 3
 
 [[task]]
