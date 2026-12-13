@@ -1,4 +1,4 @@
-"""Verify the E02 public commitments. This module never resolves a sealed object."""
+"""Check an optional public study packet without resolving any sealed object."""
 
 import json
 import re
@@ -10,9 +10,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from tools import qualify
 from tools.qualify import ROOT, digest, encode, file_hash
 
-DIRECTORY = ROOT / "docs/milestones/freeze"
+PACKET = (
+    "docs/milestones/freeze/trust.json",
+    "docs/milestones/freeze/manifest.json",
+    "docs/milestones/freeze/manifest.sig",
+)
 POLICY = (
     "docs/evaluation.md", "docs/release/v1.0.0.md", "docs/mathlib-sample.md",
     "docs/specification/grammar.toml", "docs/specification/judgments.toml",
@@ -20,6 +25,11 @@ POLICY = (
     "tools/spec_catalog.py", "tests/search_cases.py",
     "lean-toolchain", "lake-manifest.json",
     "rust-toolchain.toml", "Cargo.lock",
+)
+CHECK_INPUTS = (
+    "tools/evaluation_manifest.py", "docs/milestones/custody.md",
+    "tests/qualification_freeze.py", "tests/test_evaluation_manifest.py",
+    *(path for path in POLICY if path not in qualify.POLICY),
 )
 DOMAINS = ("logic", "setTheory", "numberTheory", "algebra", "analysis")
 PER_DOMAIN = {
@@ -127,6 +137,20 @@ def authenticate(pin, trust_bytes, raw, signature):
     require(trust["opensslSha256"] == file_hash(openssl), "Substituted signature verifier")
     check_signature(openssl, bytes.fromhex(trust["custodianKey"]), raw, signature)
     return canonical(raw)
+
+
+def verify_packet(pin, packet, inputs, validate):
+    """Check committed bytes and recheck all inputs after validation."""
+    paths = (*packet, *inputs)
+    snapshot = qualify.source_snapshot(paths, executables=("openssl",))
+    contents = []
+    for path in packet:
+        data = (ROOT / path).read_bytes()
+        require(digest(data) == snapshot["inputs"][path], f"Changed packet file: {path}")
+        contents.append(data)
+    validate(authenticate(pin, *contents))
+    require(snapshot == qualify.source_snapshot(paths, executables=("openssl",)),
+            "Packet verification inputs changed")
 
 
 def public_sources():
@@ -324,7 +348,4 @@ def validate(doc):
 
 def verify(pin):
     require(pin, "Missing external LATH_E02_TRUST_SHA256")
-    trust, raw, signature = (
-        (DIRECTORY / name).read_bytes() for name in ("trust.json", "manifest.json", "manifest.sig")
-    )
-    validate(authenticate(pin, trust, raw, signature))
+    verify_packet(pin, PACKET, CHECK_INPUTS, validate)

@@ -1,4 +1,4 @@
-"""E02 requires actual public, externally pinned commitments."""
+"""Explicit check for an externally authenticated public study packet."""
 
 import os
 import unittest

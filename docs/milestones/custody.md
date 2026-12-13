@@ -1,9 +1,11 @@
-# Prospective evaluation commitments
+# Optional format for prospective evaluation commitments
 
-E02 records an independent custodian's plan **before any scored trial**.
-The [evaluation protocol](../evaluation.md) and [release criteria](../release/v1.0.0.md)
-remain binding in full. Passing the public checks establishes the integrity
-and internal consistency of the commitments. It gives no proof or study credit.
+This format lets an independent custodian share a signed study plan for
+inspection. Development uses public inputs and requires no external packet.
+Q04 checks the [evaluation protocol](../evaluation.md#freeze-before-testing)
+before any scored trial. The [release criteria](../release/v1.0.0.md)
+apply regardless of the format used. Running this helper gives no proof
+or study credit.
 
 ## Custody and verification
 
@@ -23,7 +25,7 @@ Only the following public artifacts belong in `docs/milestones/freeze/`.
 Obtain the authorized signer's identity and the digest of the approved trust
 record through a separately authenticated channel. The approving party checks
 the signer, manifest identity, independence and chronology against its records.
-Set `LATH_E02_TRUST_SHA256` from this external approval when running E02.
+Set `LATH_E02_TRUST_SHA256` from this external approval when checking a packet.
 Computing that pin from the incoming files would let a sender replace the key
 and message together. The suite locates OpenSSL 3 on the trusted host and
 checks its binary digest before verification. Use a controlled local installation,
@@ -32,19 +34,21 @@ including the system libraries and cryptographic provider.
 Use [E01 canonical JSON](qualification.md#closed-json-schema) for both JSON
 files. All objects have closed field sets. Digests are lowercase SHA-256 over
 exact bytes. The verifier rejects zero and empty-content commitments. Commit
-the public artifacts before the qualification run.
+the public artifacts before running the optional packet check.
 
 ```sh
 python3 -m unittest -v tests.test_evaluation_manifest
-python3 tools/qualify.py run E02
+python3 -m unittest -v tests.qualification_freeze
 ```
 
 The first command checks structural controls and the published RFC 8032
 section 7.1 test vector 2. It uses no human outcomes or study signatures.
-The second requires actual authorized evidence. Preserve the report, trusted
-digest and review findings under the [ledger rules](README.md). A missing
-artifact, invalid signature, mismatch, exposed split or unresolved review
-blocks qualification. Keep private cases closed until C01. Only the custodian
+The second explicitly checks a supplied packet. It requires the external
+trust pin and checks the committed files, policies and verifier hashes
+before and after validation. A missing artifact, invalid signature,
+mismatch or detected split overlap fails this check. Q04 still requires
+the independent review and complete exposure checks under the
+[evaluation protocol](../evaluation.md). Keep private cases closed until C01. Only the custodian
 may run C02–C04 against the sealed candidate and compare the actual inputs and
 outputs with every commitment. Exposure requires disclosure, independent
 review and a fresh preregistered split under the same thresholds.

@@ -1,4 +1,4 @@
-"""Structural E02 controls only. No signer, reader data, scores or sealed material."""
+"""Public study controls only. No signer, reader data, scores or sealed material."""
 
 import copy
 import shutil
@@ -80,7 +80,7 @@ class ManifestTests(unittest.TestCase):
         from tools.qualify import POLICY, SUITES
         from tools.spec_catalog import METHODS, method_source
 
-        self.assertFalse(set(m.POLICY) - set(POLICY) - set(SUITES["E02"].inputs))
+        self.assertFalse(set(m.POLICY) - set(POLICY) - set(m.CHECK_INPUTS))
         self.assertIn("tests/search_cases.py", SUITES["N01"].inputs)
         sources = m.public_sources()
         public = [dict(record(m.COMMON, key), id=key, source=src) for key, src in sources.items()]
@@ -197,7 +197,7 @@ class ManifestTests(unittest.TestCase):
             "085ac1e43e15996e458f3613d0f11d8c387b2eaeb4302aeeb00d291612bb0c00"
         )
         openssl = shutil.which("openssl")
-        self.assertIsNotNone(openssl, "OpenSSL 3 is required for the E02 controls")
+        self.assertIsNotNone(openssl, "OpenSSL 3 is required for the signature controls")
         m.check_signature(Path(openssl), key, b"r", sig)
         for data, signature in ((b"s", sig), (b"r", sig[:-1]), (b"r", bytes(64))):
             with self.assertRaisesRegex(ValueError, "signature"):
@@ -220,3 +220,15 @@ class ManifestTests(unittest.TestCase):
             m.authenticate(pin, trust, data, bytes(64))
         with self.assertRaisesRegex(ValueError, "duplicate"):
             m.canonical(b'{"version": 1, "version": 1}\n')
+
+    def test_optional_packet_checks_committed_bytes(self):
+        self.assertNotIn("tests.qualification_freeze", {s.module for s in m.qualify.SUITES.values()})
+        self.assertIn("tests/qualification_freeze.py", m.CHECK_INPUTS)
+        self.assertEqual([Path(p).name for p in m.PACKET],
+                         ["trust.json", "manifest.json", "manifest.sig"])
+        snapshot = {"inputs": {m.PACKET[0]: token("original")}}
+        with patch.object(m.qualify, "source_snapshot", return_value=snapshot) as inspect, \
+                patch.object(Path, "read_bytes", return_value=b"changed"), \
+                self.assertRaisesRegex(ValueError, "Changed packet file"):
+            m.verify(token("untrusted"))
+        inspect.assert_called_once_with((*m.PACKET, *m.CHECK_INPUTS), executables=("openssl",))

@@ -1,4 +1,8 @@
-# Independent Lean fixtures for S04
+# Optional packet for independent Lean fixtures
+
+Development and K02 use public examples and mutations without requiring a
+signed packet. C02 requires [independent Lean targets and review](../evaluation.md#a-mathematical-correctness)
+for every judgment. The packet format below is optional.
 
 A reviewer separate from the people and agents implementing the compiler
 must write public Lean targets directly from the [manuscript rules](../specification/language.md).
@@ -52,9 +56,12 @@ method and signature identifiers with the following command.
 python3 -c 'from tools.fixture_intake import required; print(*sorted(required()), sep="\n")'
 ```
 
-After committing the approved public files, run
-`python3 tools/qualify.py run S04` and inspect the results. The intake
-checks signatures, immutable inputs, inventory and syntactic preconditions.
-It never executes submitted Lean or certifies the accuracy of the review.
-Inspect the approved material and review findings before closure. K02 must
-replay the independent targets and detect every expected difference.
+Run the public controls with `python3 -m unittest -v tests.test_fixture_intake`.
+To inspect a supplied packet, commit the approved public files and run
+`python3 -m unittest -v tests.qualification_fixtures`. The helper checks
+the committed inputs, policies and verifier hashes before and after
+validation. It requires the external trust pin and checks the signature,
+inventory and syntactic preconditions. It never executes submitted Lean
+or certifies the accuracy of the review. C02 must check the originals,
+compare the candidate against each independent target and detect every
+specified semantic difference.

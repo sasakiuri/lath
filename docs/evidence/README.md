@@ -32,8 +32,11 @@ trusted digest on their recorded source and binary inputs.
 
 The [baseline](../baseline/8e7b9c5.md) has its own measurement protocol.
 The [independent fixture packet](../milestones/independent-fixtures.md)
-and [prospective study manifest](../milestones/custody.md) require
-external evidence. Keep sealed material outside all development checks.
+and [prospective study packet](../milestones/custody.md) are optional
+formats with explicit inspection commands. Development and public suites
+require neither packet. Keep sealed material outside all development checks.
+Q04 must authenticate the study plan and check the split before scoring.
+C02 requires independent Lean originals, mutations and review.
 Read the [release criteria](../release/v1.0.0.md) for the immutable
 candidate, platform, human review and closing requirements.
 

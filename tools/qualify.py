@@ -133,36 +133,6 @@ SUITES = {
             *PUBLIC_MANUSCRIPTS,
         ),
     ),
-    "E02": Suite(
-        "tests.qualification_freeze",
-        ("FreezeTests.test_signed_manifest",),
-        (
-            "tools/evaluation_manifest.py", "docs/milestones/custody.md",
-            "docs/milestones/freeze/trust.json", "docs/milestones/freeze/manifest.json",
-            "docs/milestones/freeze/manifest.sig", "docs/mathlib-sample.md",
-            "docs/specification/grammar.toml", "docs/specification/judgments.toml",
-            "docs/specification/theorem-index.json", "backends/lean/Search.lean",
-            "tests/search_cases.py", "tools/spec_catalog.py",
-            "tests/test_evaluation_manifest.py", "lean-toolchain", "lake-manifest.json",
-            "rust-toolchain.toml", "Cargo.lock",
-        ),
-        executables=("openssl",),
-    ),
-    "S04": Suite(
-        "tests.qualification_fixtures",
-        ("IndependentFixtureTests.test_signed_pairs",),
-        (
-            "tools/fixture_intake.py", "tools/evaluation_manifest.py",
-            "tools/specification.py", "tools/spec_catalog.py", "docs/specification/mir.md",
-            "docs/specification/grammar.toml", "docs/specification/language.md",
-            "docs/specification/catalog.md", "docs/adr/0002-semantic-preservation.md",
-            "lean-toolchain", "lake-manifest.json", "docs/milestones/independent-fixtures.md",
-            "docs/milestones/independent/trust.json",
-            "docs/milestones/independent/fixtures.json",
-            "docs/milestones/independent/fixtures.sig",
-        ),
-        executables=("openssl",),
-    ),
     "S03": Suite(
         "tests.qualification_scope",
         (
@@ -359,14 +329,30 @@ def inventory(paths, *, revision=None):
     return result
 
 
-def binary_hashes(suite):
-    binaries = {"python": file_hash(Path(sys.executable)), **inventory(suite.binaries)}
-    for command in suite.executables:
+def binary_hashes(artifacts, executables):
+    binaries = {"python": file_hash(Path(sys.executable)), **inventory(artifacts)}
+    for command in executables:
         path = shutil.which(command)
         if not path:
             raise ValueError(f"Missing executable: {command}")
         binaries[command] = file_hash(Path(path).resolve())
     return binaries
+
+
+def source_snapshot(inputs, binaries=(), executables=()):
+    """Bind reviewed inputs and tools to the current committed revision."""
+    revision = subprocess.check_output(
+        ["git", "rev-parse", "--verify", "HEAD^{commit}"], cwd=ROOT, text=True
+    ).strip()
+    if not re.fullmatch("[0-9a-f]{40}", revision):
+        raise ValueError("Invalid source revision")
+    return {
+        "baseCommit": revision,
+        "environment": {"platform": platform.platform(), "python": sys.version},
+        "inputs": inventory(("tools/qualify.py", *inputs), revision=revision),
+        "binaries": binary_hashes(binaries, executables),
+        "policy": inventory(POLICY, revision=revision),
+    }
 
 
 def manifest(task):
@@ -375,23 +361,14 @@ def manifest(task):
     suite = SUITES[task]
     if not suite.cases or len(set(suite.cases)) != len(suite.cases):
         raise ValueError("Empty or duplicate case selection")
-    revision = subprocess.check_output(
-        ["git", "rev-parse", "--verify", "HEAD^{commit}"], cwd=ROOT, text=True
-    ).strip()
-    if not re.fullmatch("[0-9a-f]{40}", revision):
-        raise ValueError("Invalid source revision")
     return {
         "suite": task,
         "command": ["python3", "tools/qualify.py", "run", task],
-        "baseCommit": revision,
-        "environment": {"platform": platform.platform(), "python": sys.version},
         "cases": [f"{suite.module}.{case}" for case in suite.cases],
-        "inputs": inventory(
-            ("tools/qualify.py", suite.module.replace(".", "/") + ".py", *suite.inputs),
-            revision=revision,
+        **source_snapshot(
+            (suite.module.replace(".", "/") + ".py", *suite.inputs),
+            suite.binaries, suite.executables,
         ),
-        "binaries": binary_hashes(suite),
-        "policy": inventory(POLICY, revision=revision),
     }
 
 

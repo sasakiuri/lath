@@ -1,12 +1,27 @@
-"""Adversarial input controls only. Never sign or approve an S04 packet."""
+"""Adversarial input controls only. Never sign or approve a fixture packet."""
 
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
+from tools import fixture_intake, qualify
 from tools.fixture_intake import check_pair, required, verify
 
 
 class FixtureIntakeTests(unittest.TestCase):
+    def test_optional_packet_checks_committed_inputs(self):
+        self.assertNotIn("tests.qualification_fixtures", {s.module for s in qualify.SUITES.values()})
+        self.assertIn("tests/qualification_fixtures.py", fixture_intake.CHECK_INPUTS)
+        self.assertTrue(set(fixture_intake.INPUTS) <= set(fixture_intake.CHECK_INPUTS))
+        self.assertEqual([Path(p).name for p in fixture_intake.PACKET],
+                         ["trust.json", "fixtures.json", "fixtures.sig"])
+        with patch.dict("os.environ", {"LATH_S04_TRUST_SHA256": "untrusted"}), \
+                patch.object(qualify, "source_snapshot", side_effect=ValueError("Stale")) as inspect, \
+                self.assertRaisesRegex(ValueError, "Stale"):
+            verify()
+        inspect.assert_called_once_with((*fixture_intake.PACKET, *fixture_intake.CHECK_INPUTS),
+                                        executables=("openssl",))
+
     def test_coverage_and_missing_authorization(self):
         scope = required()
         self.assertEqual(sum(x.startswith("signature/") for x in scope), 51)

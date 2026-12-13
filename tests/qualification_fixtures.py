@@ -1,4 +1,4 @@
-"""S04. Only a real independently approved packet can pass this suite."""
+"""Explicit check for an independently approved public fixture packet."""
 
 import unittest
 

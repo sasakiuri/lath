@@ -1,17 +1,26 @@
-"""Check signed S04 public fixture provenance without evaluating imported code."""
+"""Check an optional public fixture packet without evaluating imported code."""
 
 import os
 
-from tools.evaluation_manifest import authenticate, fields, require
+from tools.evaluation_manifest import fields, require, verify_packet
 from tools.qualify import ROOT, file_hash
 from tools.spec_catalog import METHODS, SIGNATURES
 from tools.specification import parse
 
-DIRECTORY = ROOT / "docs/milestones/independent"
+PACKET = (
+    "docs/milestones/independent/trust.json",
+    "docs/milestones/independent/fixtures.json",
+    "docs/milestones/independent/fixtures.sig",
+)
 INPUTS = (
     "docs/specification/grammar.toml", "docs/specification/language.md",
     "docs/specification/catalog.md", "docs/specification/mir.md",
     "docs/adr/0002-semantic-preservation.md", "lean-toolchain", "lake-manifest.json",
+)
+CHECK_INPUTS = (
+    *INPUTS, "tools/fixture_intake.py", "tools/evaluation_manifest.py",
+    "tools/specification.py", "tools/spec_catalog.py", "docs/milestones/independent-fixtures.md",
+    "tests/qualification_fixtures.py", "tests/test_fixture_intake.py",
 )
 # Scope and proof judgments have side conditions beyond operator typing.
 JUDGMENTS = frozenset("""
@@ -98,6 +107,4 @@ def validate(doc):
 def verify():
     pin = os.environ.get("LATH_S04_TRUST_SHA256")
     require(pin, "Missing independent reviewer trust pin")
-    contents = [(DIRECTORY / name).read_bytes()
-                for name in ("trust.json", "fixtures.json", "fixtures.sig")]
-    validate(authenticate(pin, *contents))
+    verify_packet(pin, PACKET, CHECK_INPUTS, validate)
