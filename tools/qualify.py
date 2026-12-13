@@ -34,6 +34,7 @@ class Suite:
 
 RUST_INPUTS = (
     "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "crates/lath/Cargo.toml",
+    "crates/lath/src/completion.rs",
     "crates/lath/src/definition.rs", "crates/lath/src/lib.rs",
     "crates/lath/src/baseline.rs", "crates/lath/src/core_compare.rs",
     "crates/lath/src/correspondence.rs", "crates/lath/src/target_mir.rs",
@@ -73,6 +74,23 @@ PUBLIC_MANUSCRIPTS = (
     "benchmarks/fixtures/explicit/step_bound.lath",
     "benchmarks/fixtures/explicit/strict_bound.lath",
     "benchmarks/fixtures/explicit/successor.lath",
+)
+
+DERIVATION_INPUTS = (
+    *RUST_INPUTS, *PUBLIC_MANUSCRIPTS,
+    "crates/lath/examples/common/requests.rs",
+    "crates/lath/examples/derive_probe.rs", "crates/lath/examples/derive/logic.lath",
+    "crates/lath/examples/derive/logic.lean", "crates/lath/examples/explicit/logic.lath",
+    "crates/lath/examples/explicit/sets.lath", "crates/lath/examples/explicit/witnesses.lath",
+    "docs/specification/derivations.md", "docs/specification/explicit.md",
+    "docs/specification/catalog.md", "docs/specification/lowering.md", "docs/naming.md",
+    "tests/qualification_explicit.py", "tests/test_normalize.py", "tests/spec_catalog.py",
+    "tools/spec_catalog.py", "tests/test_vocabulary.py", "tests/test_reasons.py",
+    "tests/test_check.py", "tests/test_syntax.py", "benchmarks/completion.py",
+    "lath/algebra.py", "lath/backend.py", "lath/chains.py", "lath/check.py",
+    "lath/definitions.py", "lath/editor.py", "lath/inference.py", "lath/mir.py",
+    "lath/model.py", "lath/normalize.py", "lath/rules.py", "lath/syntax.py",
+    "lath/terms.py", "lath/verify.py", "lath/vocabulary.py",
 )
 
 
@@ -264,23 +282,32 @@ SUITES = {
             "DerivationTests.test_public_examples",
             "DerivationTests.test_rust_engine",
         ),
-        (
-            *RUST_INPUTS, *PUBLIC_MANUSCRIPTS,
-            "crates/lath/examples/derive_probe.rs", "crates/lath/examples/derive/logic.lath",
-            "crates/lath/examples/derive/logic.lean", "crates/lath/examples/explicit/logic.lath",
-            "crates/lath/examples/explicit/sets.lath", "crates/lath/examples/explicit/witnesses.lath",
-            "docs/specification/derivations.md", "docs/specification/explicit.md",
-            "docs/specification/catalog.md", "docs/specification/lowering.md", "docs/naming.md",
-            "tests/qualification_explicit.py", "tests/test_normalize.py", "tests/spec_catalog.py",
-            "tools/spec_catalog.py", "tests/test_vocabulary.py", "tests/test_reasons.py",
-            "tests/test_check.py", "tests/test_syntax.py", "benchmarks/completion.py",
-            "lath/algebra.py", "lath/backend.py", "lath/chains.py", "lath/check.py",
-            "lath/definitions.py", "lath/editor.py", "lath/inference.py", "lath/mir.py",
-            "lath/model.py", "lath/normalize.py", "lath/rules.py", "lath/syntax.py",
-            "lath/terms.py", "lath/verify.py", "lath/vocabulary.py",
-        ),
+        DERIVATION_INPUTS,
         binaries=(
             "target/release/examples/derive_probe",
+            ".lake/build/lib/lean/backends/lean/Search.olean",
+            ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Data/Real/Basic.olean",
+        ),
+        executables=("cargo", "rustc", "lake", "lean"),
+    ),
+    "N03": Suite(
+        "tests.qualification_completion",
+        (
+            "CompletionTests.test_catalog_budget",
+            "CompletionTests.test_damaged_premises",
+            "CompletionTests.test_explicit_and_guided",
+            "CompletionTests.test_inapplicable",
+            "CompletionTests.test_incomplete",
+            "CompletionTests.test_live_catalog",
+            "CompletionTests.test_rust_controls",
+        ),
+        (
+            *DERIVATION_INPUTS, "crates/lath/examples/completion_probe.rs",
+            "docs/specification/completion.md", "tests/qualification_derivations.py",
+            "tests/completion_cases.py",
+        ),
+        binaries=(
+            "target/release/examples/completion_probe",
             ".lake/build/lib/lean/backends/lean/Search.olean",
             ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Data/Real/Basic.olean",
         ),

@@ -28,7 +28,9 @@ fn lambda(e: &mut Engine<'_>, goal: &Value, domain: &Value, body: &Value) -> Att
         .ok_or(SHAPE)?;
     let base = e.facts.len();
     e.facts.push(local);
-    let result = e.premise(body);
+    // This subgoal is meaningful only with the temporary assumption.
+    // Never report it as a missing premise of the enclosing obligation.
+    let result = e.infer("", body);
     e.facts.truncate(base);
     let Some(proof) = result? else {
         return Ok(None);

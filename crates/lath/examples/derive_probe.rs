@@ -1,52 +1,8 @@
-//! Public qualification client. A request contains only the original
-//! manuscript, its unit and an integer work budget.
-use lath_preview::{derive, worker::Worker};
-use serde::{
-    ser::{SerializeSeq, Serializer},
-    Deserialize,
-};
-use std::{
-    io::{self, Write},
-    time::Duration,
-};
+#[path = "common/requests.rs"]
+mod requests;
 
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Request {
-    source: String,
-    unit: String,
-    budget: u16,
-}
+use lath_preview::derive;
 
-fn main() -> io::Result<()> {
-    let mut args = std::env::args().skip(1);
-    let verify = match (args.next().as_deref(), args.next()) {
-        (Some("verify"), None) => true,
-        (Some("compile"), None) => false,
-        _ => return Err(io::Error::other("expected compile or verify")),
-    };
-    let cases: Vec<Request> = serde_json::from_reader(io::stdin().lock())?;
-    if cases.is_empty() {
-        return Err(io::Error::other("empty batch"));
-    }
-    let mut worker = if verify {
-        Some(
-            Worker::start(Duration::from_secs(180))
-                .map_err(|e| io::Error::other(format!("{} {}", e.code, e.message)))?,
-        )
-    } else {
-        None
-    };
-    let mut output = io::BufWriter::new(io::stdout().lock());
-    let mut ser = serde_json::Serializer::new(&mut output);
-    let mut results = ser.serialize_seq(Some(cases.len()))?;
-    for item in cases {
-        let report = match worker.as_mut() {
-            Some(w) => derive::verify(w, &item.source, &item.unit, item.budget),
-            None => derive::compile(&item.source, &item.unit, item.budget),
-        };
-        results.serialize_element(&report)?;
-    }
-    results.end()?;
-    output.flush()
+fn main() -> std::io::Result<()> {
+    requests::run(derive::compile, derive::verify)
 }

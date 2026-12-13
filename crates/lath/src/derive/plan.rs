@@ -22,6 +22,7 @@ fn engine<'a>(r: &'a Value, o: &Value, budget: usize) -> Result<Engine<'a>, &'st
         remaining: budget,
         space: MAX_BYTES,
         active: vec![],
+        blocked_on: None,
     };
     let nodes = r["mir"]["nodes"].as_array().ok_or(SHAPE)?;
     for n in nodes
@@ -148,6 +149,9 @@ impl Plan {
                         Ok(Some(_)) => SHAPE,
                     };
                     entry["error"] = json!(code);
+                    if code == "derive.unresolved" {
+                        entry["blockedOn"] = e.blocked_on.unwrap_or(Value::Null);
+                    }
                     self.trace.push(entry);
                     return Err(code);
                 }

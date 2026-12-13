@@ -396,6 +396,9 @@ fn embedding(engine: &mut Engine<'_>, phrase: &str, goal: &Value) -> Attempt {
     // A cast must cite the corresponding local comparison. In particular,
     // reflection cannot be discharged by preserving the very goal under study.
     let Some(input) = engine.fact(&premise)? else {
+        if !phrase.is_empty() {
+            engine.blocked(&premise);
+        }
         return Ok(None);
     };
     if !engine.accepts(std::slice::from_ref(&input)) {

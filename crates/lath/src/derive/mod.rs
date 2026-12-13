@@ -58,6 +58,7 @@ struct Engine<'a> {
     remaining: usize,
     space: usize,
     active: Vec<(Value, usize)>,
+    blocked_on: Option<Value>,
 }
 
 impl Engine<'_> {
@@ -70,6 +71,7 @@ impl Engine<'_> {
             remaining: budget,
             space: MAX_BYTES,
             active: vec![],
+            blocked_on: None,
         }
     }
 
@@ -223,7 +225,10 @@ impl Engine<'_> {
             Some(p) => Some(p),
             None => algebra::prove(self, "", &reverse)?.filter(|p| p.inputs.is_empty()),
         };
-        let Some(p) = found else { return Ok(None) };
+        let Some(p) = found else {
+            self.blocked(&reverse);
+            return Ok(None);
+        };
         self.step(g, "Eq.symm", format!("_root_.Eq.symm {}", p.arg()), vec![p])
     }
 
@@ -263,8 +268,20 @@ impl Engine<'_> {
         congruent(self, g, left, right)
     }
 
+    fn blocked(&mut self, g: &Value) {
+        // A failed alternative explains search, never the falsity of
+        // the premise. Do not retain inner goals under temporary binders.
+        if self.active.len() == 1 && self.blocked_on.is_none() {
+            self.blocked_on = Some(g.clone());
+        }
+    }
+
     fn premise(&mut self, g: &Value) -> Attempt {
-        self.infer("", g)
+        let proof = self.infer("", g)?;
+        if proof.is_none() {
+            self.blocked(g);
+        }
+        Ok(proof)
     }
 
     fn infer(&mut self, method: &str, g: &Value) -> Attempt {

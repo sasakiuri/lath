@@ -4,6 +4,8 @@ Use the [derivation service](../../crates/lath/src/derive/mod.rs) when
 a manuscript names an inference or leaves a step to bounded search.
 The service builds a Lean proof term for each such step. Only verification
 can establish that the complete program proves the original claims.
+The [completion report](completion.md) connects each obligation to this
+trace and to the declaration evidence available after verification.
 
 ## Reading a derivation
 
@@ -105,6 +107,7 @@ following fields in the `derivations` array.
 | `work`, `budget` | Units spent and the requested bound. For `since` the second count includes work spent proving the premise. |
 | `links`, `root` | A successful derivation in postorder and the zero-based index of its conclusion. |
 | `error` | Failure code in place of a completed proof when inference fails. |
+| `blockedOn` | For `derive.unresolved`, the first recorded unsolved direct premise or null when the search identified none. |
 
 Each link retains a typed `goal`, a `rule`, the generated `term`, a
 `source` identity when available and an `inputs` array. Every input index
