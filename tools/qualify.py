@@ -42,6 +42,7 @@ RUST_INPUTS = (
     "crates/lath/src/mir/proof.rs", "crates/lath/src/mir/expression.rs",
     "crates/lath/src/mir/diagnostics.rs", "crates/lath/src/mir/logic.rs",
     "crates/lath/src/mir/obligations.rs",
+    "crates/lath/src/module_files.rs", "crates/lath/src/modules.rs",
     "crates/lath/src/search.rs", "docs/specification/theorem-index.json",
     "docs/specification/grammar.toml", "lean-toolchain", "lake-manifest.json",
     "backends/lean/Main.lean", "backends/lean/Search.lean",
@@ -292,6 +293,30 @@ SUITES = {
             ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Data/Real/Basic.olean",
         ),
         executables=("cargo", "rustc", "lake", "lean", "git"),
+    ),
+    "P01": Suite(
+        "tests.qualification_modules",
+        (
+            "ModuleTests.test_ambiguity",
+            "ModuleTests.test_cycles",
+            "ModuleTests.test_diamond",
+            "ModuleTests.test_exports",
+            "ModuleTests.test_file_identity",
+            "ModuleTests.test_import_order",
+            "ModuleTests.test_namespace",
+            "ModuleTests.test_paper_and_conjecture",
+            "ModuleTests.test_path_boundaries",
+            "ModuleTests.test_private_references",
+            "ModuleTests.test_read_only",
+            "ModuleTests.test_structure_ownership",
+        ),
+        (
+            *RUST_INPUTS, "crates/lath/src/main.rs", "docs/specification/modules.md",
+            "docs/specification/language.md", "docs/specification/project.md",
+            "docs/specification/catalog.md", "docs/specification/lowering.md",
+        ),
+        binaries=("target/release/lath-preview",),
+        executables=("cargo", "rustc"),
     ),
 }
 

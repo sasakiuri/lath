@@ -170,6 +170,11 @@ pub(crate) fn token_kind(token: Token, text: &str) -> &'static str {
     }
 }
 
+/// Module paths must use the same identifiers as source-level references.
+pub(crate) fn is_name(text: &str) -> bool {
+    matches!(source::scan(text).as_slice(), [token] if token_kind(*token,text) == "NAME")
+}
+
 // A match holds the node ID and the first unconsumed significant token.
 // Failure is cached too. No backtracking can alter a successful local choice.
 type Match = Option<(usize, usize)>;

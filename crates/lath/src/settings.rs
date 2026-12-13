@@ -125,7 +125,7 @@ fn validate_path(text: &str, host: bool) -> Result<(), Error> {
 }
 
 /// Treat only ENOENT as absence. In particular, never skip a broken link.
-fn inspect(path: &Path) -> Result<Option<Metadata>, Error> {
+pub(crate) fn inspect(path: &Path) -> Result<Option<Metadata>, Error> {
     match fs::symlink_metadata(path) {
         Ok(info) if info.is_symlink() => Err(invalid(format!("symlink at {}", path.display()))),
         Ok(info) => Ok(Some(info)),
@@ -134,7 +134,7 @@ fn inspect(path: &Path) -> Result<Option<Metadata>, Error> {
     }
 }
 
-fn host_path(input: &Path) -> Result<PathBuf, Error> {
+pub(crate) fn host_path(input: &Path) -> Result<PathBuf, Error> {
     validate_path(
         input
             .to_str()
@@ -267,7 +267,7 @@ fn budget(value: i64) -> Result<u16, Error> {
     Ok(value as u16)
 }
 
-fn parse(root: &Path, bytes: &[u8]) -> Result<Settings, Error> {
+pub(crate) fn parse(root: &Path, bytes: &[u8]) -> Result<Settings, Error> {
     let text = std::str::from_utf8(bytes)
         .map_err(|e| Error::new(e.valid_up_to(), "expected UTF-8 lath.toml"))?;
     let manifest = text

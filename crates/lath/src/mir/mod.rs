@@ -10,7 +10,7 @@ mod proof;
 
 use crate::{parser, source::Kind, Error};
 use serde_json::{json, Value};
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 pub(crate) use expression::signature;
 pub(crate) use logic::alpha;
@@ -212,6 +212,27 @@ fn token_row(leaf: &parser::Leaf<'_>) -> Value {
 /// Resolve one standalone document in the caller's immutable source unit.
 /// Recovery trees are useful in editors, but never supply mathematical input.
 pub fn resolve(source: &str, unit: &str) -> Result<Value, Error> {
+    resolve_with_imports(source, unit, &BTreeMap::new())
+}
+
+/// Only the project linker supplies previously resolved external signatures.
+/// A binding never adds a proposition to the available proof context.
+pub(crate) fn resolve_with_imports(
+    source: &str,
+    unit: &str,
+    imports: &BTreeMap<String, Binding>,
+) -> Result<Value, Error> {
+    let mut scope = Scope::default();
+    let mut external = BTreeMap::new();
+    for (spelling, (id, typ)) in imports {
+        if !id.starts_with("declaration:external:") || spelling.is_empty() {
+            return Err(Error::new(0, "invalid external declaration identity"));
+        }
+        if external.insert(id, typ).is_some_and(|prior| prior != typ) {
+            return Err(Error::new(0, "inconsistent imported signature"));
+        }
+        scope.insert(spelling.clone(), (id.clone(), typ.clone()));
+    }
     if unit.is_empty() {
         return Err(Error::new(0, "empty source identity"));
     }
@@ -247,7 +268,7 @@ pub fn resolve(source: &str, unit: &str) -> Result<Value, Error> {
         links: Vec::new(),
     };
     let syntax = graph.locations(root);
-    graph.document(root);
+    graph.document(root, scope);
     if graph.nodes.len() != graph.index.len() {
         return Err(Error::new(0, "duplicate mathematical identity"));
     }
@@ -255,6 +276,12 @@ pub fn resolve(source: &str, unit: &str) -> Result<Value, Error> {
         "unit":unit,"revision":crate::settings::sha256(source.as_bytes()),"production":"document",
         "verified":false,"errors":[]});
     mir["tokens"] = Value::Array(tree.tokens.iter().map(token_row).collect());
+    if !external.is_empty() {
+        // A local graph may only refer to its own IDs. The linked view
+        // additionally resolves references into other source units.
+        mir["format"] = json!("lath.mir.linked");
+        mir["external"] = json!(external);
+    }
     mir["syntax"] = Value::Array(syntax);
     mir["nodes"] = Value::Array(graph.nodes);
     mir["edges"] = Value::Array(graph.edges);

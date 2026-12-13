@@ -2,6 +2,8 @@
 pub mod definition;
 mod evidence;
 pub mod mir;
+mod module_files;
+pub mod modules;
 pub mod parser;
 pub mod search;
 pub mod settings;

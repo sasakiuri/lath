@@ -34,6 +34,20 @@ fn run(command: &str, input: &str) -> Result<Value, Error> {
                 .collect();
             Ok(Value::Array(reports?))
         }
+        "modules" => {
+            #[derive(serde::Deserialize)]
+            #[serde(deny_unknown_fields)]
+            struct Project {
+                root: std::path::PathBuf,
+                files: Vec<String>,
+            }
+            if !input.trim_start().starts_with('{') {
+                return Err(Error::new(0, "expected a module request object"));
+            }
+            let project: Project =
+                serde_json::from_str(input).map_err(|e| Error::new(0, e.to_string()))?;
+            lath_preview::modules::resolve(&project.root, &project.files)
+        }
         "resolve" => lath_preview::mir::resolve(input, "Main"),
         "resolve-batch" => {
             #[derive(serde::Deserialize)]
@@ -109,7 +123,7 @@ fn run(command: &str, input: &str) -> Result<Value, Error> {
             0,
             concat!(
                 "expected tokens, syntax, syntax-batch, resolve, resolve-batch, ",
-                "search-batch, term, batch, definition, request or settings"
+                "search-batch, modules, term, batch, definition, request or settings"
             ),
         )),
     }

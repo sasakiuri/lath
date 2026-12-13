@@ -191,8 +191,7 @@ impl Graph<'_> {
         }
     }
 
-    pub(super) fn document(&mut self, root: usize) {
-        let mut scope = Scope::default();
+    pub(super) fn document(&mut self, root: usize, mut scope: Scope) {
         for child in self.children(root).to_vec() {
             if self.kind(child) == "item" {
                 let item = self.children(child)[0];

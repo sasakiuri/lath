@@ -182,6 +182,10 @@ pub(super) fn check(mir: &Value, issues: &mut Vec<Value>) -> (Vec<Value>, Vec<Va
         }
         let source = by_id[edge["from"].as_str().unwrap()];
         let target = edge["to"].as_str().unwrap();
+        if role == "refers" && mir["external"].get(target).is_some() {
+            // The project graph owns this cross-unit dependency.
+            continue;
+        }
         if role == "refers" && by_id[target]["kind"] == "declaration" {
             let owner = anchor(source["origin"].as_str().unwrap());
             dependencies
