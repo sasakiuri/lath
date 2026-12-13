@@ -133,12 +133,12 @@ title = "Harden the Lean evidence boundary"
 priority = "P0"
 milestone = "v0.3"
 dependencies = ["E01", "B01"]
-status = "In Progress"
+status = "Done"
 acceptance = "Version the request schema and require complete per-declaration Core, proof, instance, import and axiom records. Reject malformed, truncated, duplicate and stale frames. Demonstrate recovery after every fault without state leakage."
 verify = "python3 tools/qualify.py run K01"
-evidence = ""
-commit = ""
-issues = "Codex (Lean adapter and client) in /workspace/lath at 992cd36bd8c1f58a62c10a83a7521bea3ad62eaf. python3 tools/qualify.py run K01 rejects an unknown suite. Require v2 proof, instance, import and audit evidence and isolate consecutive requests."
+evidence = "docs/evidence/K01.md"
+commit = "aac3c640a60d357b0e467d99c136afc9ff5607c5"
+issues = "Verified explicit v2 evidence and fault recovery. The worker accepts trusted compiler input. K02 and K03 own independent meaning and transitive completeness."
 weight = 4
 
 [[task]]
