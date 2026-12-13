@@ -1,0 +1,12 @@
+theorem step_bound
+  show ∀ n : ℕ, n ≤ n + 1
+proof
+  take n
+  induction n
+  case zero
+    calc
+      0 ≤ 0 + 1  by Nat.zero_le _
+  case succ k ih
+    calc
+      k + 1 ≤ k + 1 + 1  by Nat.succ_le_succ ih
+end

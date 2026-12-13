@@ -3,14 +3,26 @@
 import re
 from collections import deque
 
-from .model import Action, Claim, Definition, Document, ParseError, Relation, Step, Theorem
+from .model import (
+    Action,
+    Claim,
+    Definition,
+    Document,
+    ParseError,
+    Relation,
+    Split,
+    Step,
+    Theorem,
+)
 
 IMPORT = "import Mathlib.Data.Real.Basic"
 ID = r"[A-Za-z][A-Za-z0-9_]*"
 TERM = rf"(?:{ID}(?: +{ID})?|[01])(?: *\+ *1)*"
 OP = r"(?:<=|[≤<=])"
 REL = rf"({TERM}) *({OP}) *({TERM})"
-REASON = rf"(?:\?{ID}|(?:Eq\.(?:symm|trans)|{ID})(?: +{ID})*)"
+REASON = (
+    rf"(?:Nat\.zero_le _|Nat\.succ_le_succ +{ID}|\?{ID}|(?:Eq\.(?:symm|trans)|{ID})(?: +{ID})*)"
+)
 
 
 def _term(text: str) -> str:
@@ -86,8 +98,17 @@ def _claim(lines: deque[tuple[int, str]], lean: bool) -> Claim:
             raise ParseError(line, source, "show followed by a proposition")
         body = source.removeprefix("show ").lstrip()
 
+    domain = "ℝ"
     quantifiers = []
+    if binder := re.match(rf"∀ *({ID}) *: *ℕ *, *", body):
+        if variables or assumptions:
+            raise ParseError(line, source, "one natural binder without real parameters")
+        quantifiers.append(("∀", binder[1]))
+        domain = "ℕ"
+        body = body[binder.end() :]
     while binder := re.match(rf"([∀∃]) *({ID}) *: *ℝ *, *", body):
+        if domain == "ℕ":
+            raise ParseError(line, source, "one natural binder")
         quantifiers.append(binder.groups())
         body = body[binder.end() :]
     goal = _relation(body, line, source)
@@ -100,6 +121,7 @@ def _claim(lines: deque[tuple[int, str]], lean: bool) -> Claim:
         variables_line,
         tuple(assumption_lines),
         line,
+        domain,
     )
 
 
@@ -122,6 +144,71 @@ def _definition(line: int, text: str, lean: bool) -> Definition:
     return Definition(name, parameter, _term(body), line)
 
 
+def _expect(lines, pattern: str, expected: str):
+    line, text = lines.popleft()
+    match = re.fullmatch(pattern, text)
+    if not match:
+        raise ParseError(line, text, expected)
+    return match
+
+
+def _chain(lines, lean: bool, indent: int) -> list[Step]:
+    steps = []
+    previous = None
+    while True:
+        line, source = lines[0]
+        if not source or source.startswith(("theorem ", "lemma ")):
+            break
+        if lean:
+            if source.startswith(("  · ", "  | ")):
+                break
+            if not source.startswith(" " * indent) or source[indent:].startswith(" "):
+                raise ParseError(line, source, f"a calc step indented by {indent} spaces")
+            source = source[indent:]
+        elif source == "end" or source.startswith("case "):
+            break
+        step = parse_step(source, previous, line, lean=lean)
+        steps.append(step)
+        previous = step.goal.right
+        lines.popleft()
+    if not steps:
+        raise ParseError(line, source, "at least one calc step")
+    return steps
+
+
+def _branches(lines, lean: bool) -> tuple[list[Step], Split]:
+    line, text = lines.popleft()
+    cases = rf"  rcases lt_or_eq_of_le ({ID}) with ({ID}) \| ({ID})" if lean else rf"cases ({ID})"
+    induction = rf"  induction ({ID}) with" if lean else rf"induction ({ID})"
+    if match := re.fullmatch(cases, text):
+        kind, target = "cases", match[1]
+        if lean:
+            first = match[2]
+            _expect(lines, "  · calc", "the strict branch")
+        else:
+            first = _expect(lines, rf"case lt ({ID})", "case lt <name>")[1]
+            _expect(lines, "calc", "calc")
+        left = _chain(lines, lean, 6)
+        if lean:
+            second = match[3]
+            _expect(lines, "  · calc", "the equality branch")
+        else:
+            second = _expect(lines, rf"case eq ({ID})", "case eq <name>")[1]
+            _expect(lines, "calc", "calc")
+    elif match := re.fullmatch(induction, text):
+        kind, target = "induction", match[1]
+        _expect(lines, r"  \| zero =>" if lean else "case zero", "the zero case")
+        _expect(lines, "    calc" if lean else "calc", "calc")
+        left = _chain(lines, lean, 6)
+        pattern = rf"  \| succ ({ID}) ({ID}) =>" if lean else rf"case succ ({ID}) ({ID})"
+        first, second = _expect(lines, pattern, "the successor case").groups()
+        _expect(lines, "    calc" if lean else "calc", "calc")
+    else:
+        raise ParseError(line, text, "calc, cases or induction")
+    right = _chain(lines, lean, 6)
+    return left + right, Split(kind, target, (first, second), len(left), line)
+
+
 def parse(text: str, *, lean: bool = False) -> Document:
     """Consume every nonblank line. Unsupported Lean commands are errors."""
     lines = deque()
@@ -137,9 +224,7 @@ def parse(text: str, *, lean: bool = False) -> Document:
     lines.append((len(raw) + int(bool(raw[-1])), ""))  # EOF
 
     def expect(expected: str) -> None:
-        line, source = lines.popleft()
-        if source != expected:
-            raise ParseError(line, source, expected)
+        _expect(lines, re.escape(expected), expected)
 
     if lean:
         expect(IMPORT)
@@ -157,44 +242,34 @@ def parse(text: str, *, lean: bool = False) -> Document:
             if not lean:
                 expect("proof")
             actions = []
-            while lines[0][1] != indent + "calc":
-                line, source = lines.popleft()
+            while True:
+                line, source = lines[0]
                 if match := re.fullmatch(indent + take, source):
                     actions.append(Action("take", match[1], line, source.strip()))
                 elif match := re.fullmatch(indent + choose, source):
                     actions.append(Action("choose", _term(match[1]), line, source.strip()))
                 else:
-                    raise ParseError(line, source, "a quantifier step or calc")
-            expect(indent + "calc")
-            steps = []
-            previous = None
-            while True:
-                line, source = lines[0]
-                if lean and (not source or source.startswith(("theorem ", "lemma "))):
                     break
-                if not lean and (
-                    not source or source == "end" or source.startswith(("theorem ", "lemma "))
-                ):
-                    break
-                if lean and (not source.startswith("    ") or source[4:].startswith(" ")):
-                    raise ParseError(line, source, "a calc step indented by four spaces")
-                step = parse_step(source[4:] if lean else source, previous, line, lean=lean)
-                steps.append(step)
-                previous = step.goal.right
                 lines.popleft()
-            if not steps:
-                raise ParseError(line, source, "at least one calc step")
+            split = None
+            if lines[0][1] == indent + "calc":
+                lines.popleft()
+                steps = _chain(lines, lean, 4)
+            else:
+                steps, split = _branches(lines, lean)
             if not lean:
                 expect("end")
         except ParseError as error:
             error.parsed_claim = claim
             raise
-        declarations.append(Theorem(claim, tuple(actions), tuple(steps), start))
+        declarations.append(Theorem(claim, tuple(actions), tuple(steps), start, split))
     return Document(tuple(declarations), tuple(definitions))
 
 
 def _goal(claim: Claim) -> str:
-    return "".join(f"{q} {name} : ℝ, " for q, name in claim.quantifiers) + str(claim.goal)
+    return "".join(f"{q} {name} : {claim.domain}, " for q, name in claim.quantifiers) + str(
+        claim.goal
+    )
 
 
 def lean_header(claim: Claim) -> str:
@@ -220,16 +295,40 @@ def _render_theorem(theorem: Theorem, lean: bool) -> str:
             lines.append(f"  intro {action.term}")
         else:
             lines.append(f"  refine ⟨{action.term}, ?_⟩")
-    lines.append("  calc")
-    previous = None
-    for step in theorem.steps:
-        goal = step.goal
-        left = goal.left
-        if previous == left:
-            left = "_" if lean else " " * len(theorem.steps[0].goal.left)
-        marker = " := " if lean else "  by "
-        lines.append(f"    {left} {goal.op} {goal.right}{marker}{step.reason}")
-        previous = goal.right
+
+    def chain(steps, indent: int):
+        previous = None
+        for step in steps:
+            goal = step.goal
+            left = goal.left
+            if previous == left:
+                left = "_" if lean else " " * len(steps[0].goal.left)
+            marker = " := " if lean else "  by "
+            lines.append(" " * indent + f"{left} {goal.op} {goal.right}{marker}{step.reason}")
+            previous = goal.right
+
+    split = theorem.split
+    if split is None:
+        lines.append("  calc")
+        chain(theorem.steps, 4)
+    else:
+        first, second = split.names
+        if split.kind == "cases":
+            if lean:
+                lines.append(f"  rcases lt_or_eq_of_le {split.target} with {first} | {second}")
+                headers = (["  · calc"], ["  · calc"])
+            else:
+                lines.append(f"  cases {split.target}")
+                headers = ([f"  case lt {first}", "    calc"], [f"  case eq {second}", "    calc"])
+        else:
+            lines.append(f"  induction {split.target}" + (" with" if lean else ""))
+            zero = "  | zero =>" if lean else "  case zero"
+            successor = f"  | succ {first} {second} =>" if lean else f"  case succ {first} {second}"
+            headers = ([zero, "    calc"], [successor, "    calc"])
+        lines.extend(headers[0])
+        chain(theorem.steps[: split.boundary], 6)
+        lines.extend(headers[1])
+        chain(theorem.steps[split.boundary :], 6)
     if not lean:
         lines.append("end")
     return "\n".join(lines)

@@ -30,6 +30,7 @@ class Claim:
     variables_line: int = field(compare=False)
     assumption_lines: tuple[int, ...] = field(compare=False)
     goal_line: int = field(compare=False)
+    domain: str = "ℝ"
 
 
 @dataclass(frozen=True)
@@ -49,11 +50,21 @@ class Step:
 
 
 @dataclass(frozen=True)
+class Split:
+    kind: str  # "cases" or "induction"
+    target: str
+    names: tuple[str, str]  # branch facts, or predecessor and induction hypothesis
+    boundary: int  # index of the first step in the second branch
+    line: int = field(compare=False)
+
+
+@dataclass(frozen=True)
 class Theorem:
     claim: Claim
     actions: tuple[Action, ...]
     steps: tuple[Step, ...]
     line: int = field(compare=False)
+    split: Split | None = None
 
 
 @dataclass(frozen=True)

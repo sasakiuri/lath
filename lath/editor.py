@@ -6,7 +6,7 @@ import stat
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from .check import analyze, candidates, revision
+from .check import analyze, branches, candidates, natural_rules, revision
 from .definitions import unfold
 from .model import Document, ParseError
 from .syntax import parse, parse_step
@@ -51,12 +51,28 @@ def inspect_step(source: str, name: str, target: str, *, search: bool = False) -
             for k, t in enumerate(doc[:i])
             if report["declarations"][k]["localChecksPassed"]
         }
-        result["candidates"] = candidates(
-            doc[i].steps[j].goal,
-            list(context["variables"]),
-            dict(doc[i].claim.assumptions),
-            earlier,
+        claim = next(
+            t.claim for _, start, t in branches(doc[i]) if start <= j < start + len(t.steps)
         )
+        facts = dict(claim.assumptions)
+        goal = doc[i].steps[j].goal
+        natural = claim.domain == "ℕ"
+        result["candidates"] = candidates(
+            goal, list(context["variables"]), facts, {} if natural else earlier
+        )
+        if natural:
+            results = [
+                {
+                    "reference": reason,
+                    "type": str(goal),
+                    "origin": "Lean.Init",
+                    "verified": False,
+                    "remaining": [],
+                }
+                for reason, conclusion in natural_rules(goal, facts).items()
+                if goal == conclusion
+            ]
+            result["candidates"] = results + result["candidates"]
     return result
 
 
@@ -67,7 +83,9 @@ def replace_step(source: str, name: str, target: str, replacement: str) -> str:
     line = steps[j].line
     if len(replacement.splitlines()) != 1 or "\n" in replacement or "\r" in replacement:
         raise ParseError(line, replacement, "exactly one calc step")
-    parse_step(replacement.strip(), steps[j - 1].goal.right if j else None, line)
+    split = doc[i].split
+    first = j == 0 or (split is not None and j == split.boundary)
+    parse_step(replacement.strip(), None if first else steps[j - 1].goal.right, line)
     lines = source.split("\n")
     original = lines[line - 1]
     code = original.partition("--")[0]

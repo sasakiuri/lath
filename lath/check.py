@@ -1,10 +1,10 @@
 """Local proof diagnostics. Passing these checks alone never certifies a theorem."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from hashlib import sha256
 
 from .definitions import unfold
-from .model import Claim, Document, Relation, Theorem
+from .model import Claim, Document, ParseError, Relation, Theorem
 
 
 def revision(source: str) -> str:
@@ -15,7 +15,7 @@ def statement(claim: Claim) -> str:
     """Read the claim back independently of Lean's theorem header syntax."""
     prefix = "".join(f"∀ {name} : ℝ, " for name in claim.variables)
     prefix += "".join(f"{rel} → " for _, rel in claim.assumptions)
-    prefix += "".join(f"{q} {name} : ℝ, " for q, name in claim.quantifiers)
+    prefix += "".join(f"{q} {name} : {claim.domain}, " for q, name in claim.quantifiers)
     return prefix + str(claim.goal)
 
 
@@ -203,6 +203,65 @@ def candidates(
     return complete or partial
 
 
+def branches(theorem: Theorem):
+    """Derive branch-local claims. No facts from a sibling branch are in scope."""
+    split, claim = theorem.split, theorem.claim
+    if split is None:
+        yield None, 0, theorem
+        return
+    first, second = split.names
+    if split.kind == "cases":
+        rel = dict(claim.assumptions).get(split.target)
+        if not rel or rel.op != "≤" or theorem.actions or claim.quantifiers:
+            raise ParseError(split.line, split.target, "a ≤ assumption of an unquantified claim")
+
+        def with_fact(name, op):
+            return replace(
+                claim,
+                assumptions=(*claim.assumptions, (name, replace(rel, op=op))),
+                assumption_lines=(*claim.assumption_lines, split.line),
+            )
+
+        labels = ("lt", "eq")
+        left, right = with_fact(first, "<"), with_fact(second, "=")
+    else:
+        n = split.target
+        if (
+            claim.domain != "ℕ"
+            or claim.quantifiers != (("∀", n),)
+            or [(a.kind, a.term) for a in theorem.actions] != [("take", n)]
+            or n in (first, second, claim.name)
+            or free_names(claim.goal) != {n}
+        ):
+            raise ParseError(split.line, n, "induction on the sole bound natural variable")
+        labels = ("zero", "succ")
+        left = replace(claim, quantifiers=(), goal=substitute(claim.goal, {n: "0"}))
+        right = replace(
+            claim,
+            quantifiers=(),
+            variables=(first,),
+            variables_line=split.line,
+            assumptions=((second, substitute(claim.goal, {n: first})),),
+            assumption_lines=(split.line,),
+            goal=substitute(claim.goal, {n: first + " + 1"}),
+        )
+    for label, local, start, end in (
+        (labels[0], left, 0, split.boundary),
+        (labels[1], right, split.boundary, len(theorem.steps)),
+    ):
+        yield label, start, Theorem(local, (), theorem.steps[start:end], theorem.line)
+
+
+def natural_rules(goal: Relation, assumptions: dict[str, Relation]) -> dict[str, Relation]:
+    results = {"Nat.zero_le _": Relation("0", "≤", goal.right)}
+    for name, rel in assumptions.items():
+        if rel.op == "≤":
+            results[f"Nat.succ_le_succ {name}"] = Relation(
+                rel.left + " + 1", "≤", rel.right + " + 1"
+            )
+    return results
+
+
 def analyze(doc: Document, source: str) -> dict:
     rev = revision(source)
     lines = source.split("\n")
@@ -211,16 +270,30 @@ def analyze(doc: Document, source: str) -> dict:
     incomplete = set()
 
     for original, theorem in zip(doc, unfold(doc)):
-        result, issues, holes = _check_theorem(theorem, earlier, incomplete, rev, lines)
-        result["statement"] = statement(original.claim)
+        result = {
+            "name": theorem.claim.name,
+            "statement": statement(original.claim),
+            "steps": [],
+            "dependencies": [],
+            "localChecksPassed": True,
+        }
+        for label, offset, local in branches(theorem):
+            context, dependencies, issues, holes = _check_chain(
+                local, earlier, incomplete, rev, lines, label, offset
+            )
+            result["steps"].extend(context)
+            for dep in dependencies:
+                if dep not in result["dependencies"]:
+                    result["dependencies"].append(dep)
+            diagnostics.extend(issues)
+            obligations.extend(holes)
+            if issues:
+                incomplete.add(theorem.claim.name)
+                result["localChecksPassed"] = False
         for step, raw in zip(result["steps"], original.steps):
             if step["goal"] != str(raw.goal):
                 step["writtenGoal"] = str(raw.goal)
         declarations.append(result)
-        diagnostics.extend(issues)
-        obligations.extend(holes)
-        if issues:
-            incomplete.add(theorem.claim.name)
         earlier[theorem.claim.name] = theorem.claim
     return {
         "revision": rev,
@@ -252,8 +325,14 @@ def _explain(code: str, expected, actual) -> str:
     return f"Expected {expected}, got {actual}."
 
 
-def _check_theorem(
-    theorem: Theorem, earlier: dict[str, Claim], incomplete: set[str], rev: str, lines: list[str]
+def _check_chain(
+    theorem: Theorem,
+    earlier: dict[str, Claim],
+    incomplete: set[str],
+    rev: str,
+    lines: list[str],
+    label: str | None,
+    offset: int,
 ):
     diagnostics, obligations = [], []
     claim = theorem.claim
@@ -283,7 +362,9 @@ def _check_theorem(
 
     def check_relation(rel, scope, line):
         names = free_names(rel)
-        if not names:  # Lean may default a purely numeric comparison to Nat.
+        if (
+            not names and claim.domain == "ℝ"
+        ):  # Lean may default a purely numeric comparison to Nat.
             issue("type.ambiguous", line, "a real variable in the comparison", str(rel))
         elif missing := names.difference(scope):
             issue("scope.unbound", line, "bound real variables", sorted(missing))
@@ -320,7 +401,7 @@ def _check_theorem(
     target = substitute(claim.goal, values)
     previous = None
     chain = "="
-    for index, step in enumerate(theorem.steps, 1):
+    for index, step in enumerate(theorem.steps, offset + 1):
         sid = f"s{index}"
         goal, reason = step.goal, step.reason
         check_relation(goal, variables, step.line)
@@ -334,10 +415,13 @@ def _check_theorem(
             "line": step.line,
             "goal": str(goal),
             "reason": reason,
-            "variables": {x: "ℝ" for x in variables},
+            "variables": {x: claim.domain for x in variables},
             "assumptions": {key: str(rel) for key, rel in assumptions.items()},
             "witnesses": values,
         }
+        if label:
+            context["branch"] = label
+            context["branchGoal"] = str(target)
         steps.append(context)
         if reason.startswith("?") or reason in ("sorry", "admit"):
             obligations.append({"declaration": claim.name, **context})
@@ -349,7 +433,12 @@ def _check_theorem(
                 dependencies.append(ref)
             if ref in incomplete:
                 issue("proof.incomplete_dependency", step.line, "complete lemma", ref, step=sid)
-        actual = resolve(reason, variables, assumptions, earlier, goal=goal)
+        if claim.domain == "ℕ":
+            actual = natural_rules(goal, assumptions).get(reason)
+            if actual is None:
+                actual = resolve(reason, variables, assumptions, {}, goal=goal)
+        else:
+            actual = resolve(reason, variables, assumptions, earlier, goal=goal)
         if actual is None:
             issue("proof.unknown_reason", step.line, str(goal), reason, step=sid)
         elif actual != goal:
@@ -365,11 +454,4 @@ def _check_theorem(
     result = Relation(theorem.steps[0].goal.left, chain, previous)
     if result != target:
         issue("proof.conclusion_mismatch", theorem.steps[-1].line, str(target), str(result))
-    result = {
-        "name": claim.name,
-        "statement": statement(claim),
-        "dependencies": dependencies,
-        "steps": steps,
-        "localChecksPassed": not diagnostics,
-    }
-    return result, diagnostics, obligations
+    return steps, dependencies, diagnostics, obligations
