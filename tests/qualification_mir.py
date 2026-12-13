@@ -131,6 +131,21 @@ class MirTests(unittest.TestCase):
         base, step = select(induction, "step", form="by")
         self.assertEqual(targets(induction, base, "context"), [])
         self.assertEqual([n["name"] for n in targets(induction, step, "context")], ["k", "prior"])
+        for quantifier, action in [("∀", "take n"), ("∃", "choose n = 0")]:
+            graph = self.check_graph(f"lemma t\nshow {quantifier} n : ℕ, n = n\nproof\n"
+                                     f"have n : (0 : ℕ) = 0 by reflexivity\n{action}\nby reflexivity\nend")
+            conflict, = select(graph, "step", status="invalid")
+            self.assertEqual(conflict["form"], action.split()[0])
+            live, = targets(graph, conflict, "context")
+            self.assertEqual((live["name"], live["role"]), ("n", "fact"))
+        earlier = ("lemma existsFact\nshow ∃ n : ℕ, n = n\nproof\nchoose n = 0\nby reflexivity\nend\n"
+                   "lemma test\nshow ∃ m : ℕ, m = m\nproof\nobtain x, h from existsFact\n"
+                   "choose x\nby h\nend")
+        graph = self.check_graph(earlier)
+        witness, = select(graph, "binder", role="witness")
+        self.assertEqual((witness["name"], witness["type"], witness["status"]), ("x", "ℕ", "resolved"))
+        open_claim = self.check_graph(earlier.replace("lemma existsFact", "lemma existsFact\nlet z ∈ ℕ"))
+        self.assertTrue(select(open_claim, "binder", role="witness", status="unknown"))
 
     def test_coverage_and_identity(self):
         source = manuscript("capture")

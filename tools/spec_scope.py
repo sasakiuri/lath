@@ -94,47 +94,55 @@ class _Judgments:
             return op, typ, binder["id"], binder["type"], args[0]
         return op, typ, *args
 
-    def reduce(self, term):
+    def reduce(self, term, depth=0):
         """Use only declared bodies, composition and membership reductions."""
         if not isinstance(term, tuple):
             return term
         self.work -= 1
-        require(self.work >= 0, self.owner, "scope.limit")
+        require(self.work >= 0 and depth < 96, self.owner, "scope.limit")
         op, typ, *args = term
         if op == "reference" and args[0] in self.definitions:
             parameter, body = self.definitions[args[0]]
             if parameter is None:
-                return self.reduce(body)
-        args = [self.reduce(arg) for arg in args]
+                return self.reduce(body, depth + 1)
+        args = [self.reduce(arg, depth + 1) for arg in args]
         if op in {"apply", "∈"}:
             function, value = args if op == "apply" else args[::-1]
             if function[0] == "reference" and function[2] in self.definitions:
                 parameter, body = self.definitions[function[2]]
-                return self.reduce(substitute(body, {parameter: value}))
+                return self.reduce(substitute(body, {parameter: value}), depth + 1)
             if op == "apply" and function[0] == "∘":
                 outer, inner = function[2:]
                 middle = inner[1].split(" → ")[1]
-                return self.reduce(("apply", typ, outer, ("apply", middle, inner, value)))
+                return self.reduce(("apply", typ, outer, ("apply", middle, inner, value)), depth + 1)
             if op == "∈" and function[0] in {"∩", "∪"}:
                 connective = "∧" if function[0] == "∩" else "∨"
-                return prop(connective, *(self.reduce(prop("∈", value, s)) for s in function[2:]))
+                return prop(connective, *(self.reduce(prop("∈", value, s), depth + 1)
+                                          for s in function[2:]))
         return op, typ, *args
 
     def expression(self, node, context):
         return self.reduce(substitute(self.term(node), context.choices))
 
-    def fact(self, use, context):
+    def fact(self, use, context, *, written=False):
         key = self.one(use, "refers")["id"]
         require(key in context.facts, use, "proof.missing_premise")
-        return context.facts[key]
+        term = context.facts[key]
+        return term if written else self.reduce(term)
 
     def logic(self, reason, context, goal):
         text = reason["value"]
-        facts = [self.fact(use, context) for use in self.targets(reason, "uses")]
+        uses = self.targets(reason, "uses")
+        facts = [self.fact(use, context) for use in uses]
         first = facts[0]
         if text.startswith("inclusion "):
-            member = facts[1]
-            require(first[0] == "⊆" and member[0] == "∈", reason, "proof.inclusion")
+            # Reduction can turn membership in a union, intersection or
+            # named set into an arbitrary formula. Preserve its subject.
+            member = self.fact(uses[1], context, written=True)
+            require(first[0] == "⊆", reason, "proof.inclusion")
+            if member[0] != "∈" or member[3] != first[2]:
+                member = facts[1]
+            require(member[0] == "∈", reason, "proof.inclusion")
             same(member[3], first[2], reason, "proof.inclusion")
             return self.reduce(prop("∈", member[2], first[3]))
         if text.startswith("specialization "):
@@ -186,7 +194,8 @@ class _Judgments:
         elif text == "monotonicity of the successor":
             require(any(f[0] == "≤" and f[2][1] == "ℕ" and
                         prop("≤", successor(f[2]), successor(f[3])) == goal
-                        for key, f in context.facts.items() if self.nodes[key]["kind"] == "binder"),
+                        for key, fact in context.facts.items() if self.nodes[key]["kind"] == "binder"
+                        for f in [self.reduce(fact)]),
                     reason, "proof.successor")
         else:
             raise Rejection(reason, "proof.unsupported")
@@ -219,7 +228,11 @@ class _Judgments:
             require(goal[0] == "↔", step, "proof.directions")
             goals = prop("→", *goal[2:]), prop("→", *goal[2:][::-1])
         elif form == "cases":
-            premise = self.fact(self.one(step, "uses"), context)
+            premise = self.fact(self.one(step, "uses"), context, written=True)
+            if premise[0] == "∈" and premise[3][0] == "∪":
+                premise = prop("∨", *(prop("∈", premise[2], s) for s in premise[3][2:]))
+            elif premise[0] != "∨":
+                premise = self.reduce(premise)
             finish = self.syntax[step["origin"]]
             cases = self.syntax[finish["children"][0]]
             labels = self.syntax[cases["children"][-1]]
@@ -266,14 +279,15 @@ class _Judgments:
                     context.arbitrary.add(key)
                     goal = goal[4]
             elif form == "obtain":
-                fact = self.fact(self.one(step, "uses"), context)
+                fact = self.fact(self.one(step, "uses"), context, written=True)
                 require(fact[0] == "∃", step, "proof.obtain")
                 witness, evidence = binders
                 require(witness["type"] == fact[3], step, "type.witness")
                 context.facts[evidence["id"]] = substitute(fact[4], {fact[2]: variable(witness)})
             elif form in {"assume", "have"}:
                 binder, = binders
-                statement = self.expression(self.one(binder, "proposition"), context)
+                written = substitute(self.term(self.one(binder, "proposition")), context.choices)
+                statement = self.reduce(written)
                 if form == "assume":
                     require(goal[0] in {"→", "¬"}, step, "proof.assumption")
                     same(statement, goal[2], step, "proof.assumption")
@@ -282,7 +296,7 @@ class _Judgments:
                     self.proof(step, statement, context.branch())
                 else:
                     self.reason(step, statement, context)
-                context.facts[binder["id"]] = statement
+                context.facts[binder["id"]] = written
             elif form == "contradiction":
                 context.facts[binders[0]["id"]] = prop("¬", goal)
                 goal = prop("⊥")
@@ -308,6 +322,8 @@ class _Judgments:
         holes = set()
         for row in rows:
             kind, status = row["kind"], row.get("status")
+            if kind == "step" and row["form"] in {"take", "choose"}:
+                require(status != "invalid", row, "scope.capture")
             if kind == "step" and row["form"] == "induction":
                 use = self.one(row, "uses")
                 require(use["status"] == "bound", use, "scope.unbound")
@@ -349,7 +365,8 @@ class _Judgments:
             elif form == "conjecture":
                 result["state"] = "conjecture"
             else:
-                goal = self.reduce(self.term(self.one(decl, "conclusion")))
+                written = self.term(self.one(decl, "conclusion"))
+                goal = self.reduce(written)
                 if form == "axiom":
                     result["axioms"].add(decl["name"])
                     require((self.graph["revision"], decl["name"]) in approved, decl, "axiom.unapproved")
@@ -358,12 +375,12 @@ class _Judgments:
                     context = Context(facts=self.closed_claims.copy())
                     for binder in bindings:
                         if binder["role"] == "premise":
-                            context.facts[binder["id"]] = self.expression(self.one(binder, "proposition"), context)
+                            context.facts[binder["id"]] = self.term(self.one(binder, "proposition"))
                     self.proof(decl, goal, context)
                     if result["axioms"]:
                         result["state"] = "conditional_pending"
                 if not bindings:
-                    self.closed_claims[key] = goal
+                    self.closed_claims[key] = written
         except Rejection as error:
             result["state"] = ("incomplete" if error.code in {
                 "proof.hole", "proof.incomplete_dependency", "proof.unsupported", "scope.limit"

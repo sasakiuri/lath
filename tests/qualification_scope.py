@@ -87,6 +87,20 @@ class ScopeTests(unittest.TestCase):
         self.invalid("define f(x : ℕ) : ℝ = x\ndefine y : ℝ = f(1)",
                      "type.mismatch", "proof.rejected_dependency")
         self.valid("define f(x : ℕ) : ℝ = (↑x : ℝ)\ndefine y : ℝ = f(1)")
+        chain = "define v0 : ℕ = 0\n" + "".join(
+            f"define v{i} : ℕ = v{i-1}\n" for i in range(1, 1000)
+        )
+        limited = self.invalid(chain + "lemma id\nshow v999 = v999\nproof\nby reflexivity\nend",
+                               "scope.limit")
+        self.assertEqual(limited["declarations"][-1]["state"], "incomplete")
+        for domain in ("A ∩ B", "A ∪ B", "C"):
+            with self.subTest(domain=domain):
+                source = ("define C : Set ℕ = {z | z = 0}\nlemma t\nlet A, B : Set ℕ\nlet x, y : ℕ\n"
+                          f"assume s : ({domain}) ⊆ A\nassume h : x ∈ {domain}\n"
+                          "show x ∈ A\nproof\nby inclusion s h\nend")
+                self.valid(source)
+                self.invalid(source.replace("show x ∈ A", "show y ∈ A"), "proof.reason_type_mismatch")
+                self.invalid(source.replace(f"x ∈ {domain}", "x ∈ B"), "proof.inclusion")
 
     def test_dependencies(self):
         prop = "show ∀ n : ℕ, n = n\n"
@@ -162,3 +176,16 @@ class ScopeTests(unittest.TestCase):
         self.valid(source)
         self.invalid(source.replace("by again", "choose x\nby localFact"), "scope.unbound")
         self.invalid(source.replace("by again", "by localFact"), "scope.unbound")
+        for quantifier, action in [("∀", "take n"), ("∃", "choose n = 0"), ("∃", "choose 0")]:
+            shadow = (f"lemma t\nshow {quantifier} n : ℕ, n = n\nproof\n"
+                      f"have n : (0 : ℕ) = 0 by reflexivity\n{action}\nby reflexivity\nend")
+            self.invalid(shadow, "scope.capture")
+            self.valid(shadow.replace("have n :", "have prior :"))
+        earlier = ("lemma existsFact\nshow ∃ n : ℕ, n = n\nproof\nchoose n = 0\nby reflexivity\nend\n"
+                   "lemma test\nshow ∃ m : ℕ, m = m\nproof\nobtain x, h from existsFact\n"
+                   "choose x\nby h\nend")
+        self.valid(earlier)
+        self.valid(earlier.replace("choose x", "choose m = x"))
+        self.invalid(earlier.replace("choose x", "choose x + 1"), "proof.reason_type_mismatch")
+        self.invalid(earlier.replace("by reflexivity", "by ?missing"),
+                     "proof.hole", "proof.incomplete_dependency")

@@ -72,6 +72,7 @@ class _Graph:
         self.nodes = {}
         self.edges = []
         self.anchors = {}
+        self.closed_claims = {}
         self.links = []
 
     def origin(self, node):
@@ -174,7 +175,10 @@ class _Graph:
             typ = self.definition(key, _one(node, "body"), scope)
         else:
             typ = "Proof" if form != "conjecture" else None
-            goal = self.statement(key, _one(node, "statement"), scope)
+            statement = _one(node, "statement")
+            goal = self.statement(key, statement, scope)
+            if form != "conjecture" and not (_one(statement, "binding") or _one(statement, "premise")):
+                self.closed_claims[key] = goal
             proof = _one(node, "proof")
             if proof:
                 self.proof(proof, scope, key, goal)
@@ -212,6 +216,11 @@ class _Graph:
         else:
             name = node.children[1].text
         if binder and binder["name"] == name and binder["status"] == "resolved":
+            # Proof actions may introduce a name after the statement was
+            # parsed and before this quantifier becomes live.
+            if name in scope:
+                self.nodes[step]["status"] = "invalid"
+                return None
             scope[name] = (binder["id"], binder["type"])
             return target["args"][0]
         self.nodes[step]["status"] = "unknown"
@@ -241,7 +250,8 @@ class _Graph:
             ref = _one(first, "reference")
             self.reference(step, ref, scope)
             fact = self.nodes.get(scope.get(_words(ref), (None,))[0], {})
-            exists = self.nodes.get(fact.get("proposition"), {})
+            proposition = fact.get("proposition") or self.closed_claims.get(fact.get("id"))
+            exists = self.nodes.get(proposition, {})
             binding = self.nodes.get(exists.get("binder"), {}) if exists.get("op") == "∃" else {}
             self.bind(step, scope, first.children[1], "witness", binding.get("type"))
             self.bind(step, scope, first.children[3], "property", "Proof")

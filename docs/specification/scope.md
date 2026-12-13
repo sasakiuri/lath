@@ -57,7 +57,10 @@ the remaining subproof. For induction, remove the arbitrary natural from
 both branches, reject a surviving dependent assumption, substitute zero
 in the base and the successor in the step, and add the predecessor
 hypothesis only to the step. Each alternative receives a copy of its
-parent's scope.
+parent's scope. Check freshness again when taking a variable or choosing
+a witness. An intervening local fact may have claimed that name since
+the original quantifier was read. A previously declared closed existential
+can supply a witness type, subject to the same proof dependency checks.
 
 The [separate oracle](../../tests/substitution_controls.py) labels every
 bound reference with its absolute binding depth before rewriting. It
@@ -92,7 +95,11 @@ shadowing and mixed types.
   checker. Only explicit references can select earlier closed claims.
 * For proof comparison reduce local scalar, function, predicate and set
   definitions, function composition and membership in unions and
-  intersections. Bound reduction to 4,096 visited terms per declaration.
+  intersections. Preserve the written membership and its subject for
+  inclusion even if unfolding produces a different connective.
+  Bound reduction to 4,096 visited terms per declaration and a maximum
+  of 96 active term reductions. Exceeding either bound leaves an explicit
+  `scope.limit` result.
   Preserve original syntax for the baseline. The fixtures exercise
   logical rules and direct evidence, case and induction blocks, equality
   and order calculations, reflexivity, adding one, natural nonnegativity
