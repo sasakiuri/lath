@@ -1,0 +1,14 @@
+test_bibliography (tests.qualification_paper.PaperTests.test_bibliography) ... ok
+test_displays (tests.qualification_paper.PaperTests.test_displays) ... ok
+test_duplicate_targets (tests.qualification_paper.PaperTests.test_duplicate_targets) ... ok
+test_formal_identity (tests.qualification_paper.PaperTests.test_formal_identity) ... ok
+test_headings (tests.qualification_paper.PaperTests.test_headings) ... ok
+test_links (tests.qualification_paper.PaperTests.test_links) ... ok
+test_snapshot (tests.qualification_paper.PaperTests.test_snapshot) ... ok
+test_unverified (tests.qualification_paper.PaperTests.test_unverified) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.280s
+
+OK
+Report SHA-256 515e39ac361000a7c28b44fe7dadadb9894ee3e14e8c9122939bc4ef483957db

@@ -36,3 +36,10 @@ and [prospective study manifest](../milestones/custody.md) require
 external evidence. Keep sealed material outside all development checks.
 Read the [release criteria](../release/v1.0.0.md) for the immutable
 candidate, platform, human review and closing requirements.
+
+## Integrated public replay
+
+The [7cc3c465 replay](replays/7cc3c465/README.md) records the clean
+repository check, policy comparison, 11 public suites and two missing
+external packets after the [search regression](N01-regression.md).
+The [checksums](replays/7cc3c465/SHA256SUMS) cover the raw evidence.

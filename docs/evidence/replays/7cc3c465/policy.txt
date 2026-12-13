@@ -1,0 +1,13 @@
+Initial master 64542a0cdc42fa1c473571f7df3a018d2ddf7963
+Tested source 7cc3c4651c7b25da73ed7c21fba1be77729bc489
+75374ef9b579c23c4e827182e6816946b37146754ea1a8e82be991bcbb997de5 docs/milestones/tasks.toml 64542a0c
+51487bacfb217b067474981c8fb49db5f9b7768a9855cfb6bd39909a36b104a6 docs/milestones/tasks.toml 7cc3c465
+Preserved priorities, commands, dependencies and acceptance text for all 51 original rows.
+Extended acceptance text for A01 A04 A05 P02 Q04
+Added F04 O07 O08 O09 U01 U02 U03 U04
+7bfb84566b0ceed6fdc5f7ac901c2402e5ff730c07f88da8b08fb35152ebee65 docs/release/v1.0.0.md 64542a0c
+5e772901241dceb4ced1193ac1ecd80e7d7ff3d4541c16cc05749ec529dbe35f docs/release/v1.0.0.md 7cc3c465
+Release requirements unchanged outside the added unified toolchain section.
+5eee4491dd7692bf470963cc19bde5baac69ec6cd986f708dbbd5d70af99ec82 docs/evaluation.md 64542a0c
+f9064411c395f540b6642d3cab09a861ea8d32842dc256bbfa924846fad0fe26 docs/evaluation.md 7cc3c465
+Evaluation rules from the E02 freeze through all thresholds unchanged.

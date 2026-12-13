@@ -1,0 +1,13 @@
+test_all_productions (tests.qualification_mir.MirTests.test_all_productions) ... ok
+test_binders_and_scope (tests.qualification_mir.MirTests.test_binders_and_scope) ... ok
+test_coverage_and_identity (tests.qualification_mir.MirTests.test_coverage_and_identity) ... ok
+test_invalid_graphs (tests.qualification_mir.MirTests.test_invalid_graphs) ... ok
+test_paper_and_proof (tests.qualification_mir.MirTests.test_paper_and_proof) ... ok
+test_public_manuscripts (tests.qualification_mir.MirTests.test_public_manuscripts) ... ok
+test_typed_expressions (tests.qualification_mir.MirTests.test_typed_expressions) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.490s
+
+OK
+Report SHA-256 15f48c7b9a299d0bbf29446700cef765d91996733d95a4185ab229965d368e99
