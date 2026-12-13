@@ -1,0 +1,48 @@
+{
+  "environment": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "benchmarkSha256": "190d0ead2db41098a4c6ab4947841acf6daa60c994dbd614ea8f4daf43cec3a4",
+    "cargoLockSha256": "1dc0c70ac276f58fc799dd05b04963d53d866403a9ccfd112cdd59baedccdadc",
+    "binarySha256": "9d4c3fb6d1551c3f558aeec1319fdfd20c925bf4ed74245db8392455cc8eea7c",
+    "pythonParserSha256": "b5bf0cc3da486b7ae0fa7d03d107c8d52678bc0b23ebbaa2c697c9d9b518e1b2"
+  },
+  "input": {
+    "seed": 20261213,
+    "generated": 1024,
+    "exampleOccurrences": 137,
+    "terms": 1161,
+    "batchSha256": "9d12c4ec6d68f13f65ae79279b635aab4b6764cc5d3701359fc102b896ed9760"
+  },
+  "method": [
+    "Parse one identical ordered batch of arithmetic expressions into owned trees.",
+    "Discard one initial batch. Python reuses its interpreter. Each Rust batch runs in a fresh process.",
+    "Durations exclude process launch, JSON transport, result projection, comparison and tree disposal.",
+    "Every sample must agree on every syntax tree and canonical term. No proof checking is timed."
+  ],
+  "repeats": 7,
+  "python": {
+    "samplesNs": [
+      103808948,
+      105582626,
+      95387759,
+      101366177,
+      97337468,
+      108278748,
+      90230038
+    ],
+    "medianNs": 101366177
+  },
+  "rust": {
+    "samplesNs": [
+      5221349,
+      4239716,
+      6570840,
+      2326010,
+      4772880,
+      3715549,
+      6924562
+    ],
+    "medianNs": 4772880
+  }
+}
