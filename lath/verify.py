@@ -18,7 +18,9 @@ def read_axioms(output: str, name: str) -> list[str] | None:
     empty = f"'{name}' does not depend on any axioms"
     if empty in output.splitlines():
         return []
-    match = re.search(rf"^'{re.escape(name)}' depends on axioms:\s*\[([^\]]*)\]$", output, re.MULTILINE)
+    match = re.search(
+        rf"^'{re.escape(name)}' depends on axioms:\s*\[([^\]]*)\]$", output, re.MULTILINE
+    )
     if match:
         return sorted(entry.strip() for entry in match[1].split(","))
     return None
@@ -34,8 +36,12 @@ def _run_lean(code: str, doc: Document) -> dict:
     try:
         run = subprocess.run(
             ["lake", "env", "lean", "-DautoImplicit=false", "--stdin"],
-            cwd=ROOT, input=f"{code}\n{audit}\n", text=True,
-            capture_output=True, timeout=90, check=False,
+            cwd=ROOT,
+            input=f"{code}\n{audit}\n",
+            text=True,
+            capture_output=True,
+            timeout=90,
+            check=False,
         )
     except (OSError, subprocess.TimeoutExpired) as error:
         return {"status": "unavailable", "message": str(error)}
@@ -80,17 +86,23 @@ def verify(source: str, *, against: str | None = None, lean: bool = False) -> di
         for old, new in zip_longest(original, doc):
             if old and new and old.claim == new.claim:
                 continue
-            report["diagnostics"].append({
-                "code": "claim.changed", "revision": report["revision"],
-                "declaration": (new or old).claim.name,
-                "source": {"line": new.line} if new else None,
-                "expected": lean_header(old.claim).removesuffix(" := by") if old else None,
-                "actual": lean_header(new.claim).removesuffix(" := by") if new else None,
-                "message": "The declaration differs from the original task.",
-            })
+            report["diagnostics"].append(
+                {
+                    "code": "claim.changed",
+                    "revision": report["revision"],
+                    "declaration": (new or old).claim.name,
+                    "source": {"line": new.line} if new else None,
+                    "expected": lean_header(old.claim).removesuffix(" := by") if old else None,
+                    "actual": lean_header(new.claim).removesuffix(" := by") if new else None,
+                    "message": "The declaration differs from the original task.",
+                }
+            )
     report["lean"] = result
-    report["verified"] = (report["statementPreserved"] and result["status"] == "accepted"
-                          and not any(result["unapproved"].values()))
+    report["verified"] = (
+        report["statementPreserved"]
+        and result["status"] == "accepted"
+        and not any(result["unapproved"].values())
+    )
     return report
 
 
@@ -117,8 +129,13 @@ def roundtrip(source: str, *, lean: bool = False) -> dict:
     left, right = before["lean"].get("axioms"), after["lean"].get("axioms")
     same_axioms = left == right if left is not None and right is not None else None
     return {
-        "statementPreserved": same, "proofPreserved": proof,
-        "textPreserved": source == returned, "axiomsPreserved": same_axioms,
-        "before": before, "after": after,
-        "verified": bool(same and proof and same_axioms and before["verified"] and after["verified"]),
+        "statementPreserved": same,
+        "proofPreserved": proof,
+        "textPreserved": source == returned,
+        "axiomsPreserved": same_axioms,
+        "before": before,
+        "after": after,
+        "verified": bool(
+            same and proof and same_axioms and before["verified"] and after["verified"]
+        ),
     }

@@ -18,9 +18,11 @@ class Conflict(ValueError):
 
 def locate(doc: Document, name: str, target: str) -> tuple[int, int]:
     matches = [
-        (i, j) for i, t in enumerate(doc) if t.claim.name == name
+        (i, j)
+        for i, t in enumerate(doc)
+        if t.claim.name == name
         for j, step in enumerate(t.steps)
-        if target == f"s{j+1}" or (target.startswith("?") and step.reason == target)
+        if target == f"s{j + 1}" or (target.startswith("?") and step.reason == target)
     ]
     if len(matches) != 1:
         raise ValueError(f"expected one step named {name}.{target}, found {len(matches)}")
@@ -33,14 +35,25 @@ def inspect_step(source: str, name: str, target: str, *, search: bool = False) -
     report = analyze(doc, source)
     decl = report["declarations"][i]
     context = decl["steps"][j]
-    result = {"revision": report["revision"], "declaration": name, **context,
-              "diagnostics": [d for d in report["diagnostics"] if d["declaration"] == name],
-              "obligations": report["obligations"]}
+    result = {
+        "revision": report["revision"],
+        "declaration": name,
+        **context,
+        "diagnostics": [d for d in report["diagnostics"] if d["declaration"] == name],
+        "obligations": report["obligations"],
+    }
     if search:
-        earlier = {t.claim.name: t.claim for k, t in enumerate(doc[:i])
-                   if report["declarations"][k]["localChecksPassed"]}
-        result["candidates"] = candidates(doc[i].steps[j].goal, list(context["variables"]),
-                                          dict(doc[i].claim.assumptions), earlier)
+        earlier = {
+            t.claim.name: t.claim
+            for k, t in enumerate(doc[:i])
+            if report["declarations"][k]["localChecksPassed"]
+        }
+        result["candidates"] = candidates(
+            doc[i].steps[j].goal,
+            list(context["variables"]),
+            dict(doc[i].claim.assumptions),
+            earlier,
+        )
     return result
 
 
@@ -51,12 +64,12 @@ def replace_step(source: str, name: str, target: str, replacement: str) -> str:
     line = steps[j].line
     if len(replacement.splitlines()) != 1 or "\n" in replacement or "\r" in replacement:
         raise ParseError(line, replacement, "exactly one calc step")
-    parse_step(replacement.strip(), steps[j-1].goal.right if j else None, line)
+    parse_step(replacement.strip(), steps[j - 1].goal.right if j else None, line)
     lines = source.split("\n")
-    original = lines[line-1]
+    original = lines[line - 1]
     code = original.partition("--")[0]
     start = len(code) - len(code.lstrip())
-    lines[line-1] = original[:start] + replacement.strip() + original[len(code.rstrip()):]
+    lines[line - 1] = original[:start] + replacement.strip() + original[len(code.rstrip()) :]
     return "\n".join(lines)
 
 
@@ -81,8 +94,15 @@ def _write_if_current(path: Path, old: str, new: str):
         os.close(directory)
 
 
-def edit(path: Path, name: str, target: str, replacement: str, *,
-         expected: str | None = None, apply: bool = False) -> dict:
+def edit(
+    path: Path,
+    name: str,
+    target: str,
+    replacement: str,
+    *,
+    expected: str | None = None,
+    apply: bool = False,
+) -> dict:
     source = path.read_bytes().decode()
     if (apply or expected is not None) and expected != revision(source):
         raise Conflict("stale revision, inspect the step again")
@@ -96,5 +116,11 @@ def edit(path: Path, name: str, target: str, replacement: str, *,
     written = apply and after["verified"]
     if written:
         _write_if_current(path, source, changed)
-    return {"before": before, "after": after, "impacted": sorted(impacted),
-            "axiomDelta": axiom_delta(before, after), "applied": written, "verified": after["verified"]}
+    return {
+        "before": before,
+        "after": after,
+        "impacted": sorted(impacted),
+        "axiomDelta": axiom_delta(before, after),
+        "applied": written,
+        "verified": after["verified"],
+    }

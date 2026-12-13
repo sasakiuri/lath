@@ -31,30 +31,33 @@ class ProofTests(unittest.TestCase):
         report = verify(MISTAKE)
         self.assertFalse(report["verified"])
         self.assertEqual(report["lean"]["status"], "not_run")
-        error, = report["diagnostics"]
+        (error,) = report["diagnostics"]
         self.assertEqual(error["code"], "proof.reason_type_mismatch")
         self.assertEqual(error["step"], "s1")
         self.assertEqual(error["source"]["line"], 8)
         self.assertEqual(error["expected"], "a < b")
         self.assertEqual(error["actual"], {"reference": "hab", "type": "a ≤ b"})
-        self.assertEqual(error["suggestion"], {"replaceStepWith": "a ≤ b  by hab", "verified": False})
+        self.assertEqual(
+            error["suggestion"], {"replaceStepWith": "a ≤ b  by hab", "verified": False}
+        )
 
     def test_weaker_premise(self):
         # a = b = c = 0 satisfies both premises and falsifies the conclusion.
         text = BOUND.replace("b < c", "b ≤ c").replace("< c  by hbc", "≤ c  by hbc")
         report = verify(text)
         self.assertFalse(report["verified"])
-        error, = report["diagnostics"]
+        (error,) = report["diagnostics"]
         self.assertEqual(error["code"], "proof.conclusion_mismatch")
         self.assertEqual(error["actual"], "a ≤ c")
 
     def test_variable_scope_and_order(self):
         larger = local(LARGER)
         self.assertEqual(larger["diagnostics"], [])
-        step, = larger["declarations"][0]["steps"]
+        (step,) = larger["declarations"][0]["steps"]
         self.assertEqual(step["witnesses"], {"y": "x + 1"})
         swapped = LARGER.replace("∀ x : ℝ, ∃ y", "∃ y : ℝ, ∀ x").replace(
-            "take x\n  choose x + 1", "choose x + 1\n  take x")
+            "take x\n  choose x + 1", "choose x + 1\n  take x"
+        )
         report = verify(swapped, against=LARGER)
         self.assertFalse(report["verified"])
         self.assertFalse(report["statementPreserved"])
@@ -81,7 +84,7 @@ class ProofTests(unittest.TestCase):
             with self.subTest(hole=hole):
                 report = verify(DEPENDENT.replace("by h\n", f"by {hole}\n"))
                 self.assertFalse(report["verified"])
-                obligation, = report["obligations"]
+                (obligation,) = report["obligations"]
                 self.assertEqual(obligation["goal"], "x ≤ y")
                 self.assertEqual(obligation["assumptions"], {"h": "x ≤ y"})
                 self.assertEqual(report["diagnostics"][-1]["code"], "proof.incomplete_dependency")
@@ -101,15 +104,20 @@ class ProofTests(unittest.TestCase):
     def test_incomplete_or_untrusted_audit(self, run):
         run.return_value.returncode = 0
         run.return_value.stderr = ""
-        for output in ["", "'strict_bound' depends on axioms: [sorryAx]",
-                       "'strict_bound' depends on axioms: [undocumented]"]:
+        for output in [
+            "",
+            "'strict_bound' depends on axioms: [sorryAx]",
+            "'strict_bound' depends on axioms: [undocumented]",
+        ]:
             with self.subTest(output=output):
                 run.return_value.stdout = output
                 self.assertFalse(verify(BOUND)["verified"])
 
     def test_source_locations(self):
-        for wrong, line in [(BOUND.replace("show a", "show d"), 5),
-                            (BOUND.replace("hab : a", "hab : d"), 3)]:
+        for wrong, line in [
+            (BOUND.replace("show a", "show d"), 5),
+            (BOUND.replace("hab : a", "hab : d"), 3),
+        ]:
             self.assertEqual(local(wrong)["diagnostics"][0]["source"]["line"], line)
         location = local(MISTAKE)["diagnostics"][0]["source"]
         self.assertEqual(location["reasonColumn"], 15)

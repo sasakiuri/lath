@@ -28,7 +28,7 @@ class EditorTests(unittest.TestCase):
         self.assertEqual(result["variables"], dict.fromkeys("abc", "ℝ"))
         self.assertEqual(result["assumptions"], {"hab": "a ≤ b", "hbc": "b < c"})
         self.assertEqual(result["obligations"][0]["step"], "s1")
-        candidate, = result["candidates"]
+        (candidate,) = result["candidates"]
         self.assertEqual(candidate["reference"], "hab")
         self.assertFalse(candidate["verified"])
         result = inspect_step(LARGER, "larger", "s1", search=True)
@@ -48,8 +48,9 @@ class EditorTests(unittest.TestCase):
         self.assertEqual(self.path.read_text(), MISTAKE)
 
     def test_failed_candidate_not_applied(self):
-        result = edit(self.path, "strict_bound", "s1", "a ≤ b by hbc",
-                      apply=True, expected=revision(MISTAKE))
+        result = edit(
+            self.path, "strict_bound", "s1", "a ≤ b by hbc", apply=True, expected=revision(MISTAKE)
+        )
         self.assertFalse(result["applied"])
         self.assertEqual(self.path.read_text(), MISTAKE)
 
@@ -72,8 +73,12 @@ class EditorTests(unittest.TestCase):
 
     def test_cli_failure_codes(self):
         def run():
-            return subprocess.run([sys.executable, "-m", "lath", "verify", str(self.path)],
-                                  text=True, check=False, capture_output=True)
+            return subprocess.run(
+                [sys.executable, "-m", "lath", "verify", str(self.path)],
+                text=True,
+                check=False,
+                capture_output=True,
+            )
 
         failure = run()
         self.assertEqual(failure.returncode, 1)

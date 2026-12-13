@@ -29,8 +29,9 @@ def free_names(rel: Relation) -> set[str]:
     return {t.split()[0] for t in (rel.left, rel.right) if not t[0].isdigit()}
 
 
-def resolve(reason: str, variables: list[str], assumptions: dict[str, Relation],
-            earlier: dict[str, Claim]) -> Relation | None:
+def resolve(
+    reason: str, variables: list[str], assumptions: dict[str, Relation], earlier: dict[str, Claim]
+) -> Relation | None:
     """Resolve only explicit applications, without inventing missing premises."""
     name, *args = reason.split()
     if not args:
@@ -50,8 +51,12 @@ def resolve(reason: str, variables: list[str], assumptions: dict[str, Relation],
     return substitute(helper.goal, values)
 
 
-def candidates(goal: Relation, variables: list[str], assumptions: dict[str, Relation],
-               earlier: dict[str, Claim]) -> list[dict]:
+def candidates(
+    goal: Relation,
+    variables: list[str],
+    assumptions: dict[str, Relation],
+    earlier: dict[str, Claim],
+) -> list[dict]:
     """Small exact-match index. Try earlier declarations with the same local names."""
     terms = {name: "assumption" for name in assumptions}
     terms.update({f"lt_add_one {x}": "Mathlib.Algebra.Order.Monoid.NatCast" for x in variables})
@@ -80,13 +85,17 @@ def analyze(doc: Document, source: str) -> dict:
         if issues:
             incomplete.add(theorem.claim.name)
         earlier[theorem.claim.name] = theorem.claim
-    return {"revision": rev, "declarations": declarations, "diagnostics": diagnostics,
-            "obligations": obligations}
+    return {
+        "revision": rev,
+        "declarations": declarations,
+        "diagnostics": diagnostics,
+        "obligations": obligations,
+    }
 
 
-
-def _check_theorem(theorem: Theorem, earlier: dict[str, Claim], incomplete: set[str],
-                   rev: str, lines: list[str]):
+def _check_theorem(
+    theorem: Theorem, earlier: dict[str, Claim], incomplete: set[str], rev: str, lines: list[str]
+):
     diagnostics, obligations = [], []
     claim = theorem.claim
     variables = list(claim.variables)
@@ -94,18 +103,24 @@ def _check_theorem(theorem: Theorem, earlier: dict[str, Claim], incomplete: set[
     dependencies, steps = [], []
 
     def issue(code, line, expected, actual, **extra):
-        location = {"line": line, "text": lines[line-1].partition("--")[0].strip()}
+        location = {"line": line, "text": lines[line - 1].partition("--")[0].strip()}
         if "step" in extra:
-            code_text = lines[line-1].partition("--")[0]
+            code_text = lines[line - 1].partition("--")[0]
             marker = ":=" if ":=" in code_text else " by "
             offset = code_text.rfind(marker) + len(marker)
             location["reasonColumn"] = len(code_text) - len(code_text[offset:].lstrip()) + 1
-        diagnostics.append({
-            "revision": rev, "declaration": claim.name,
-            "source": location,
-            "message": f"Expected {expected}, got {actual}.",
-            "code": code, "expected": expected, "actual": actual, **extra,
-        })
+        diagnostics.append(
+            {
+                "revision": rev,
+                "declaration": claim.name,
+                "source": location,
+                "message": f"Expected {expected}, got {actual}.",
+                "code": code,
+                "expected": expected,
+                "actual": actual,
+                **extra,
+            }
+        )
 
     def check_relation(rel, scope, line):
         names = free_names(rel)
@@ -155,7 +170,10 @@ def _check_theorem(theorem: Theorem, earlier: dict[str, Claim], incomplete: set[
         previous = goal.right
         strict |= goal.op == "<"
         context = {
-            "step": sid, "line": step.line, "goal": str(goal), "reason": reason,
+            "step": sid,
+            "line": step.line,
+            "goal": str(goal),
+            "reason": reason,
             "variables": {x: "ℝ" for x in variables},
             "assumptions": {key: str(rel) for key, rel in assumptions.items()},
             "witnesses": values,
@@ -175,14 +193,23 @@ def _check_theorem(theorem: Theorem, earlier: dict[str, Claim], incomplete: set[
         if actual is None:
             issue("proof.unknown_reason", step.line, str(goal), reason, step=sid)
         elif actual != goal:
-            issue("proof.reason_type_mismatch", step.line, str(goal),
-                  {"reference": reason, "type": str(actual)}, step=sid,
-                  suggestion={"replaceStepWith": f"{actual}  by {reason}", "verified": False})
+            issue(
+                "proof.reason_type_mismatch",
+                step.line,
+                str(goal),
+                {"reference": reason, "type": str(actual)},
+                step=sid,
+                suggestion={"replaceStepWith": f"{actual}  by {reason}", "verified": False},
+            )
 
     result = Relation(theorem.steps[0].goal.left, "<" if strict else "≤", previous)
     if result != target:
         issue("proof.conclusion_mismatch", theorem.steps[-1].line, str(target), str(result))
-    result = {"name": claim.name, "statement": statement(claim),
-              "dependencies": dependencies, "steps": steps,
-              "localChecksPassed": not diagnostics}
+    result = {
+        "name": claim.name,
+        "statement": statement(claim),
+        "dependencies": dependencies,
+        "steps": steps,
+        "localChecksPassed": not diagnostics,
+    }
     return result, diagnostics, obligations

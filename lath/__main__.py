@@ -28,7 +28,9 @@ def arguments():
         sub = commands.add_parser(command, help=description)
         sub.add_argument("file", type=Path)
         if command == "verify":
-            sub.add_argument("--against", type=Path, help="original manuscript in the same language")
+            sub.add_argument(
+                "--against", type=Path, help="original manuscript in the same language"
+            )
         if command in ("inspect", "search", "try", "apply"):
             sub.add_argument("declaration")
             sub.add_argument("step", help="s1, s2, ... or ?holeName")
@@ -58,18 +60,33 @@ def main() -> int:
         elif cmd in ("inspect", "search"):
             report = inspect_step(source, args.declaration, args.step, search=cmd == "search")
         else:
-            report = edit(args.file, args.declaration, args.step, args.replacement,
-                          expected=args.revision, apply=cmd == "apply")
+            report = edit(
+                args.file,
+                args.declaration,
+                args.step,
+                args.replacement,
+                expected=args.revision,
+                apply=cmd == "apply",
+            )
     except (OSError, ValueError) as error:
-        info = {"code": "edit.conflict" if isinstance(error, Conflict) else "input.error",
-                "message": str(error), "revision": revision(source)}
+        info = {
+            "code": "edit.conflict" if isinstance(error, Conflict) else "input.error",
+            "message": str(error),
+            "revision": revision(source),
+        }
         if isinstance(error, ParseError):
             if error.parsed_claim:
-                info["parsedClaim"] = {"declaration": error.parsed_claim.name,
-                                       "statement": statement(error.parsed_claim),
-                                       "checked": False}
-            info.update(code="syntax.unsupported", source={"line": error.line, "text": error.text},
-                        expected=error.expected, actual=error.text)
+                info["parsedClaim"] = {
+                    "declaration": error.parsed_claim.name,
+                    "statement": statement(error.parsed_claim),
+                    "checked": False,
+                }
+            info.update(
+                code="syntax.unsupported",
+                source={"line": error.line, "text": error.text},
+                expected=error.expected,
+                actual=error.text,
+            )
         print(json.dumps(info, ensure_ascii=False), file=sys.stderr)
         return 2
     print(json.dumps(report, ensure_ascii=False, indent=2))

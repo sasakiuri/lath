@@ -81,10 +81,18 @@ def _claim(lines: deque[tuple[int, str]], lean: bool) -> Claim:
     quantifiers = []
     while binder := re.match(rf"([∀∃]) *({ID}) *: *ℝ *, *", body):
         quantifiers.append(binder.groups())
-        body = body[binder.end():]
+        body = body[binder.end() :]
     goal = _relation(body, line, source)
-    return Claim(name, variables, tuple(assumptions), tuple(quantifiers), goal,
-                 variables_line, tuple(assumption_lines), line)
+    return Claim(
+        name,
+        variables,
+        tuple(assumptions),
+        tuple(quantifiers),
+        goal,
+        variables_line,
+        tuple(assumption_lines),
+        line,
+    )
 
 
 def _assumption(text: str, line: int, source: str) -> tuple[str, Relation]:

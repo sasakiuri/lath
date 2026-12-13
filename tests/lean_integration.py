@@ -42,7 +42,6 @@ class LeanTests(unittest.TestCase):
             preview = edit(path, "strict_bound", "s1", FIX)
             self.assertTrue(preview["verified"], preview)
             self.assertEqual(path.read_text(), MISTAKE)
-            change = edit(path, "strict_bound", "s1", FIX, apply=True,
-                          expected=revision(MISTAKE))
+            change = edit(path, "strict_bound", "s1", FIX, apply=True, expected=revision(MISTAKE))
             self.assertTrue(change["applied"], change)
             self.assertEqual(path.read_text(), BOUND)
