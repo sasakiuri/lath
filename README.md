@@ -31,6 +31,20 @@ python3 -m lath roundtrip examples/semantic/reasoning.lath
 
 See [how completion works](docs/completion.md) for the proof trace, library coverage and cost. Try the [algebra and order examples](examples/semantic/reasoning.lath) or the [natural embedding](examples/semantic/maps.lath).
 
+## Naming an inference
+
+Write the reason for a step in mathematical terms. Given `sameInput : x = y`, `totalValue : total = y + 1`, `upperBound : total ≤ bound` and `margin : bound < limit`, the [complete proof](examples/semantic/methods.lath) uses four methods.
+
+```text
+  calculation
+    nextValue x = x + 1  by reflexivity
+                = y + 1  by congruence
+                = total  by symmetry
+                < limit  by transitivity
+```
+
+The first step unfolds the definition of `nextValue`. The last combines a weak bound with a strict one. If both bounds were weak, the last step would fail. Use `python3 -m lath search examples/semantic/methods.lath next_below_limit s4` to inspect the premises and proof term. See the [method catalog](docs/naming.md#method-catalog) for the evidence each phrase requires.
+
 ## Examples
 
 | Goal | Lath | Lean |
@@ -48,7 +62,7 @@ theorem strict_bound
   assume hbc : b < c
   show a < c
 proof
-  calc
+  calculation
     a ≤ b  by hab
       < c  by hbc
 end
@@ -61,6 +75,8 @@ Run these commands from the repository root on Linux. Conversion, inspection, an
 ```sh
 python3 -m lath to-lean examples/strict_bound.lath
 python3 -m lath from-lean examples/larger.lean
+python3 -m lath from-lean examples/semantic/methods.lean --explicit
+python3 -m lath format examples/semantic/methods.lath
 python3 -m lath inspect examples/strict_bound.lath strict_bound s1
 python3 -m lath search examples/larger.lath larger s1
 python3 -m unittest -v
@@ -79,7 +95,7 @@ python3 -m unittest -v tests.lean_integration tests.lean_reasons
 
 Run `make check` for unit tests, the Mathlib build, Lean integration tests, the [paired proof pilot](docs/evaluation.md) and the [completion benchmark](docs/completion.md#evaluation). Individual targets are `make test`, `make lean`, `make pilot` and `make completion`.
 
-`verify` and `roundtrip` read files ending in `.lean` as Lean. The importer covers a [restricted subset](docs/spec.md#4-scope-of-conversion-and-verification) including direct proof terms, `exact`, supported `calc` blocks, and specific case and induction forms. By default `from-lean` omits a library reference when search recovers the exact proof. Use `--explicit` to retain the original reasons. Set `--budget 0` to disable completion, or use `by auto` to request it on a single calculation step. Unsupported syntax produces an error. Conversion alone does not establish correctness.
+`verify` and `roundtrip` read files ending in `.lean` as Lean. The importer covers a [restricted subset](docs/spec.md#4-scope-of-conversion-and-verification) including direct proof terms, `exact`, supported `calc` blocks, and specific case and induction forms. By default `from-lean` omits a library reference when search recovers the exact proof. Use `--explicit` to display backend applications with `by Lean`. The `format` command prints canonical Lath without changing the input file. Use `by automatic reasoning` for an unrestricted search on one calculation step. Setting `--budget 0` disables search, including the construction of proofs for named methods. Unsupported syntax produces an error. Conversion alone does not establish correctness.
 
 ## Inspect mathematical structure and reuse Lean
 
@@ -133,6 +149,8 @@ Exit codes are 0 for success, 1 for unsuccessful verification, and 2 for syntax 
 ## Further reading
 
 - [Language design, supported grammar and trust boundary](docs/spec.md)
+- [Naming conventions, proof methods and readability audit](docs/naming.md)
+- [Roadmap to v1.0.0](docs/roadmap.md)
 - [Language choices and technical debt](docs/adr/0001-language-boundaries.md) and [Rust library review](docs/adr/rust-dependencies.md)
 - [Contributor guide](AGENTS.md)
 - [Using equality, finding a reason and supplying missing premises](docs/reasons.md)

@@ -8,7 +8,8 @@ Start `python3 -m lath serve --timeout 90`. Send one UTF-8 JSON object per line.
 
 ```json
 {"version":1,"id":1,"method":"capabilities","params":{}}
-{"version":1,"id":2,"method":"verify","params":{"source":"theorem swap\n  let x, y ∈ ℝ\n  show x + y = y + x\nproof\n  clearly x + y = y + x\nend\n","search":["swap"]}}
+{"version":1,"id":2,"method":"search","params":{"source":"theorem swap\n  let x, y ∈ ℝ\n  show x + y = y + x\nproof\n  calculation\n    x + y = y + x  by ?reason\nend\n","declaration":"swap","step":"?reason"}}
+{"version":1,"id":3,"method":"verify","params":{"source":"theorem swap\n  let x, y ∈ ℝ\n  show x + y = y + x\nproof\n  calculation\n    x + y = y + x  by commutativity of addition\nend\n","search":["swap"]}}
 ```
 
 | Method | Required parameters | Additional parameters | Result |
@@ -24,6 +25,16 @@ Source, baseline and replacement are strings. `lean` and `baselineLean` select t
 
 Sessions do not accept file paths or write edits. For a durable change, run the revision-checked `python3 -m lath apply` command. It rechecks the file after taking the directory lock. A changed statement or definition blocks a successful repair even if the new declaration typechecks. Use `--backend worker` for verification, round trips, trials and edits with the structured adapter. The one-shot `reference` mode remains the CLI default during migration.
 
+### Reading a suggested reason
+
+The envelope's `method` selects an API operation. Inside a result, an optional `method` string names a mathematical inference.
+
+Request 2 returns a **suggestion** in `result.candidates[0]`. Its `reference` is `add_comm x y`, its `method` is `commutativity of addition` and its `remaining` list is empty. The candidate still has `verified: false` and the source still contains a hole. A candidate can omit `method`, for example when it cites a local assumption. Check `remaining` for missing premises even when a suggestion has a name.
+
+Request 3 supplies the **chosen method** in the proof. Read `result.declarations[0].steps[0].method` for that choice and `completion.term` on the same step for the reconstructed proof. The same step fields appear directly under `result` for `inspect` and `search`. A named method restricts the final inference. If it fails, the step retains its method and the obligation stays open. The [IR export](mir.md#proof-provenance) records the method and a compact search summary.
+
+Check **`result.verified`** for the whole submitted document. The separate `result.lean.search.swap` query examines the elaborated theorem. Its candidates use Lean's `lemma`, `term` and `metaChecked` fields. Their status has no bearing on the validity of the submitted proof.
+
 ## Lean adapter
 
 The compiler starts `lake env lean --run backends/lean/Main.lean`. This lower-level interface uses the same envelope with a separate set of methods. Do not forward editor requests directly. The Python front end parses every supported declaration, resolves obligations, materializes reasons and parses the emitted proof again. It also appends independent Lean examples checking theorem types with explicit quantifiers and implications, and definition bodies with reflexivity. The adapter accepts the single pinned import and only declaration commands. Raw Lean is trusted compiler output.
@@ -36,7 +47,7 @@ The compiler starts `lake env lean --run backends/lean/Main.lean`. This lower-le
 
 ### Elaborated expressions
 
-Each declaration has a name, kind, universe parameters, a printable type and a structured `typeExpr`. Requested expansions include a `bodyExpr` and human-readable proof. The client requests bodies for definitions and automatically completed declarations. Expressions are directed acyclic graphs with a zero-based `root` index into `nodes`. Repeated subexpressions share nodes. Binders use de Bruijn indices. The node kinds cover bound, free and metavariables, universes, constants with level arguments, applications including implicit and instance arguments, lambdas, dependent function types, local definitions, natural and string literals, and projections. Presentation metadata is omitted. The graph is specific to the pinned Lean adapter.
+Each declaration has a name, kind, universe parameters, a printable type and a structured `typeExpr`. Requested expansions include a `bodyExpr` and human-readable proof. The client requests bodies for definitions and theorems that use named methods or automatic completion. Expressions are directed acyclic graphs with a zero-based `root` index into `nodes`. Repeated subexpressions share nodes. Binders use de Bruijn indices. The node kinds cover bound, free and metavariables, universes, constants with level arguments, applications including implicit and instance arguments, lambdas, dependent function types, local definitions, natural and string literals, and projections. Presentation metadata is omitted. The graph is specific to the pinned Lean adapter.
 
 The client checks response IDs and versions, declaration coverage, diagnostics, kinds, expression roots, node fields, universe levels, references to earlier nodes, expansions and the axiom policy. Worker round trips also compare exact type graphs, universe parameters and definition body graphs. The `corePreserved` field is null when unavailable. Proof preservation compares the ordered materialized steps separately. This conservative check can reject two different encodings of mathematically equivalent claims.
 

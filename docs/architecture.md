@@ -59,7 +59,7 @@ The last command takes an explicit example tolerance. It compares the recorded p
 
 ## Rollout and completion criteria
 
-The experiments below can run alongside the reference. Promote a new path only after the preceding criteria hold for its scope.
+The [v1.0.0 roadmap](roadmap.md) defines the proposed release criteria for the language. The experiments below can run alongside the reference. Promote a new path only after the preceding criteria hold for its scope.
 
 | Phase | Current state | Completion criteria |
 | --- | --- | --- |

@@ -11,16 +11,16 @@ theorem joinBounds
   assume upper : y < z
   show x < z
 proof
-  calc
+  calculation
     x < z  by ?join
 end
 ```
 
 Save the text as `join.lath` and run
 `python3 -m lath search join.lath joinBounds '?join'`.
-The goal fixes the two endpoints of `lt_of_le_of_lt`. Matching the premises
-against `lower` and `upper` fixes the common intermediate term to `y`.
-The resulting entry in `candidates` is
+The goal determines the endpoints `x` and `z`. The two assumptions
+`lower` and `upper` meet at `y`. Search proposes transitivity and identifies
+the precise Lean application in the first entry of `candidates`.
 
 ```json
 {
@@ -28,9 +28,12 @@ The resulting entry in `candidates` is
   "type": "x < z",
   "origin": "Mathlib.Order.Defs.PartialOrder",
   "remaining": [],
+  "premises": ["x ≤ y", "y < z"],
   "bindings": {"a": "x", "c": "z", "b": "y"},
   "evidence": ["lower", "upper"],
-  "verified": false
+  "verified": false,
+  "meaning": "Compose the comparisons through their shared endpoint.",
+  "method": "transitivity"
 }
 ```
 
@@ -45,12 +48,18 @@ relation gets `proof.reason_type_mismatch`.
 With both original assumptions, try the candidate without changing the file.
 
 ```sh
-python3 -m lath try join.lath joinBounds s1 'x < z  by lt_of_le_of_lt lower upper'
+python3 -m lath try join.lath joinBounds s1 'x < z  by transitivity'
 ```
 
 Only a successful verification of the unchanged statement with no unresolved
 obligations or unapproved axioms makes the proposed repair valid. An empty
 `remaining` list only records that local evidence covers the premises.
+
+The [choice of wording](naming.md) affects which proofs Lath can use.
+`by transitivity` requires composition through a shared endpoint, even if
+a separate assumption states the answer directly. `by automatic reasoning`
+allows any supported method within the budget. To specify the exact
+application, write `by Lean lt_of_le_of_lt lower upper`.
 
 ## Equality and order in a chain
 
@@ -63,7 +72,7 @@ theorem substituteBound
   assume h : y ≤ z
   show x ≤ z
 proof
-  calc
+  calculation
     x = y  by e
       ≤ z  by h
 end
@@ -82,19 +91,31 @@ a typed rule set over reals and naturals. The following table covers basic
 equality and order. [Completion](completion.md) also handles algebra, order
 chains, natural embeddings, normalization and recursive premises.
 
-| Reason | Evidence required | Result |
-| --- | --- | --- |
-| `lt_of_le_of_lt h k` | x ≤ y, y < z | x < z |
-| `lt_of_lt_of_le h k` | x < y, y ≤ z | x < z |
-| `lt_trans h k` | x < y, y < z | x < z |
-| `le_trans h k` | x ≤ y, y ≤ z | x ≤ z |
-| `le_of_lt h` | x < y | x ≤ y |
-| `le_of_eq h` | x = y | x ≤ y |
-| `le_refl x` | x : ℝ | x ≤ x |
-| `lt_add_one x` | x : ℝ | x < x + 1 |
-| `rfl` | identical terms | x = x |
-| `Eq.symm h` | x = y | y = x |
-| `Eq.trans h k` | x = y, y = z | x = z |
+| Lath method | Evidence required | Result | Example Lean term |
+| --- | --- | --- | --- |
+| `by transitivity` | x ≤ y, y < z | x < z | `lt_of_le_of_lt h k` |
+| `by transitivity` | x < y, y ≤ z | x < z | `lt_of_lt_of_le h k` |
+| `by transitivity` | x < y, y < z | x < z | `lt_trans h k` |
+| `by transitivity` | x ≤ y, y ≤ z | x ≤ z | `le_trans h k` |
+| `by transitivity` | x = y, y = z | x = z | `Eq.trans h k` |
+| `by weakening a strict inequality` | x < y | x ≤ y | `le_of_lt h` |
+| `by weakening equality to an inequality` | x = y | x ≤ y | `le_of_eq h` |
+| `by reflexivity` | identical endpoints | x ≤ x | `le_refl x` |
+| `by reflexivity` | identical endpoints | x = x | `rfl` |
+| `by adding one` | x : ℝ | x < x + 1 | `lt_add_one x` |
+| `by symmetry` | x = y | y = x | `Eq.symm h` |
+| `by congruence` | x = y, z = w | x + z = y + w | `congr (congrArg Add.add h) k` |
+
+The [worked example](../examples/semantic/methods.lath) uses reflexivity
+after unfolding a definition, applies congruence to addition, reverses an
+equality and combines two bounds. Compare the [Lean proof](../examples/semantic/methods.lean)
+with the reconstructed steps.
+
+```sh
+python3 -m lath from-lean examples/semantic/methods.lean
+python3 -m lath search examples/semantic/methods.lath next_below_limit s4
+python3 -m lath roundtrip examples/semantic/methods.lean
+```
 
 An earlier theorem takes the parameters in declaration order, followed
 by named proofs of its assumptions and then its universal arguments. The

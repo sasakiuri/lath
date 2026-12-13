@@ -16,12 +16,12 @@ theorem split_bound
   show a < c
 proof
   cases hab
-  case lt hlt
-    calc
+  case strict inequality hlt
+    calculation
       a < b  by hlt
         < c  by hbc
-  case eq heq
-    calc
+  case equality heq
+    calculation
       a = b  by heq
         < c  by hbc
 end
@@ -60,11 +60,11 @@ proof
   take n
   induction n
   case zero
-    calc
-      0 ≤ 0 + 1  by Nat.zero_le _
-  case succ k ih
-    calc
-      k + 1 ≤ k + 1 + 1  by Nat.succ_le_succ ih
+    calculation
+      0 ≤ 0 + 1  by nonnegativity of natural numbers
+  case successor k ih
+    calculation
+      k + 1 ≤ k + 1 + 1  by monotonicity of the successor
 end
 ```
 
@@ -75,11 +75,14 @@ right side `0 + 1`. Step `s2` must establish `P(k + 1)` using the local
 `k : ℕ` and `ih : k ≤ k + 1`. Addition associates to the left.
 
 Writing `by ih` at `s2` proves only `P(k)`. Inspecting the goal reveals that
-both endpoints need a successor. The rule `Nat.succ_le_succ ih` supplies
-that step. The zero case has no induction hypothesis.
+both endpoints need a successor. The method `by monotonicity of the successor`
+applies the successor to both sides of the weak inequality in `ih`.
+The resulting proof term is `Nat.succ_le_succ ih`. The zero case has no
+induction hypothesis.
 
 ```sh
 python3 -m lath inspect examples/step_bound.lath step_bound s2
+python3 -m lath from-lean examples/step_bound.lean --explicit
 python3 -m lath verify examples/step_bound.lath
 python3 -m lath roundtrip examples/step_bound.lean
 ```
@@ -87,8 +90,13 @@ python3 -m lath roundtrip examples/step_bound.lean
 ## Verification boundary
 
 The supported form has one split per proof. Each branch contains its own
-`calc`, and a single `end` closes the theorem. Both branches must close.
+`calculation`, and a single `end` closes the theorem. Both branches must close.
 A hole in either one leaves the theorem unfinished.
+
+The [preferred spellings](naming.md) describe the alternatives in the
+manuscript. The inspection field `branch` keeps the identifiers `lt`, `eq`,
+`zero` and `succ` for existing clients. Use `from-lean --explicit` to see
+the exact library applications, such as `by Lean Nat.succ_le_succ ih`.
 
 With Lean 4.19.0 and the pinned Mathlib, `#print axioms` reports
 `propext`, `Classical.choice`, and `Quot.sound` for `split_bound`.

@@ -2,8 +2,9 @@
 
 ```sh
 python3 -m lath ir examples/semantic/larger.lath
-python3 -m lath ir examples/step_bound.lean
-python3 -m lath ir examples/semantic/larger.lath --budget 0
+python3 -m lath ir examples/successor.lath
+python3 -m lath ir examples/successor.lean
+python3 -m lath ir examples/successor.lath --budget 0
 ```
 
 Both restricted parsers feed the same read-only export. In Python, pass a parsed
@@ -77,14 +78,44 @@ goal after substitution, and the ordered steps. An ordinary proof has one
 unlabelled branch. Induction removes its target from both branch contexts.
 
 A step records the local `goal` after unfolding, an optional `writtenGoal`
-before unfolding, and the supplied `reason`. A `since` premise has its own
+before unfolding, and the normalized `reason`. A `since` premise has its own
 `premiseLine` and must itself be proved. If present, `term` is explicit or
 generated proof source and `refs` lists local binders mentioned in it in lexical
-order. A term can still fail checking. An automatic step includes its `search`
-status and work budget. The `inferences` array projects the analyzer's trace
+order. A term can still fail checking. The `inferences` array projects the analyzer's trace
 in derivation order with typed goals, premises, substitutions and the source
 line of the requesting step. Direct references may have no trace. Rule names,
 evidence and structure descriptions come from local rules.
+
+The optional `method` string identifies a mathematical method requested by the
+author. It constrains the final inference. The search can use other rules to
+establish its premises. Use the presence of `method` to distinguish a named
+method from an explicit reference with the same spelling.
+
+| Lath source | `reason` | `method` | `search` |
+| --- | --- | --- | --- |
+| `by adding one` | `adding one` | `adding one` | Present |
+| `by automatic reasoning` or a prose conclusion | `auto` | Absent | Present |
+| `by hab` | `hab` | Absent | Absent |
+| `by Lean lt_add_one x` | `lt_add_one x` | Absent | Absent |
+
+The first step of `bump_larger` in [successor.lath](../examples/successor.lath)
+includes these fields after a successful local search.
+
+```json
+{
+  "id": "bump_larger.s1",
+  "reason": "adding one",
+  "method": "adding one",
+  "term": "lt_add_one x",
+  "refs": ["bump_larger.p1"]
+}
+```
+
+The paired Lean input supplies the same `term` directly. Its `reason` is
+`lt_add_one x` and it has no `method` or `search`. For the Lath input,
+`search` records `status`, `work`, `budget` and `failure`. With `--budget 0`
+the step retains its `method`, reports `budget_exhausted` and omits `term`
+and `refs`.
 
 `obligations` links holes and unsuccessful searches to their step IDs, lines
 and statuses. Follow `ref` to recover the exact goal and branch context. A
@@ -103,8 +134,9 @@ same definition environment on both sides. The repair and verification paths
 still compare full ordered claims and definition bodies, including names.
 
 This is a projection of the current parser and local analyzer. The conversion
-path still emits Lean from the shared document. Tests compare paired sources
-after removing positions. Serialized MIR is never accepted as proof input.
+path still emits Lean from the shared document. Tests materialize the Lath
+proofs before comparing paired sources without their positions. Serialized
+MIR is never accepted as proof input.
 Some fields in the analyzer still use canonical strings, so the exporter
 reparses term endpoints with the bounded expression parser. Lean elaboration
 is responsible for implicit arguments, type class instances, universe levels,
