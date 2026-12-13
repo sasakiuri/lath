@@ -32,6 +32,29 @@ class Suite:
     executables: tuple[str, ...] = ()
 
 
+RUST_INPUTS = (
+    "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "crates/lath/Cargo.toml",
+    "crates/lath/src/definition.rs", "crates/lath/src/lib.rs",
+    "crates/lath/src/settings.rs", "crates/lath/src/worker.rs",
+    "crates/lath/src/source.rs", "crates/lath/src/term.rs",
+    "crates/lath/src/evidence.rs", "crates/lath/src/parser.rs",
+    "docs/specification/grammar.toml", "lean-toolchain", "lake-manifest.json",
+    "backends/lean/Main.lean", "backends/lean/Search.lean",
+)
+PUBLIC_MANUSCRIPTS = (
+    "examples/larger.lath", "examples/split_bound.lath", "examples/step_bound.lath",
+    "examples/strict_bound.lath", "examples/successor.lath",
+    "examples/semantic/clearly.lath", "examples/semantic/larger.lath",
+    "examples/semantic/maps.lath", "examples/semantic/methods.lath",
+    "examples/semantic/reasoning.lath",
+    "benchmarks/fixtures/explicit/larger.lath",
+    "benchmarks/fixtures/explicit/split_bound.lath",
+    "benchmarks/fixtures/explicit/step_bound.lath",
+    "benchmarks/fixtures/explicit/strict_bound.lath",
+    "benchmarks/fixtures/explicit/successor.lath",
+)
+
+
 # Dispatch is code reviewable. Never import a module or execute a command from
 # the ledger, a manifest, a report or an arbitrary command-line argument.
 SUITES = {
@@ -80,10 +103,7 @@ SUITES = {
             "SettingsTests.test_policy",
         ),
         (
-            "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "crates/lath/Cargo.toml",
-            "crates/lath/src/definition.rs", "crates/lath/src/lib.rs",
-            "crates/lath/src/main.rs", "crates/lath/src/settings.rs",
-            "crates/lath/src/source.rs", "crates/lath/src/term.rs",
+            *RUST_INPUTS, "crates/lath/src/main.rs",
             "docs/specification/project.md", "docs/specification/toolchain.md",
         ),
         binaries=("target/release/lath-preview",),
@@ -104,16 +124,7 @@ SUITES = {
             "tools/spec_mir_expr.py", "docs/mir.md", "docs/specification/language.md",
             "docs/specification/catalog.md", "docs/specification/grammar.toml",
             "docs/specification/judgments.toml", "docs/specification/mir.md",
-            "examples/larger.lath", "examples/split_bound.lath", "examples/step_bound.lath",
-            "examples/strict_bound.lath", "examples/successor.lath",
-            "examples/semantic/clearly.lath", "examples/semantic/larger.lath",
-            "examples/semantic/maps.lath", "examples/semantic/methods.lath",
-            "examples/semantic/reasoning.lath",
-            "benchmarks/fixtures/explicit/larger.lath",
-            "benchmarks/fixtures/explicit/split_bound.lath",
-            "benchmarks/fixtures/explicit/step_bound.lath",
-            "benchmarks/fixtures/explicit/strict_bound.lath",
-            "benchmarks/fixtures/explicit/successor.lath",
+            *PUBLIC_MANUSCRIPTS,
         ),
     ),
     "E02": Suite(
@@ -192,14 +203,8 @@ SUITES = {
             "QualificationRustWorkerTests.test_transport_faults_and_restarts",
         ),
         (
-            "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "crates/lath/Cargo.toml",
-            "crates/lath/src/definition.rs", "crates/lath/src/lib.rs",
-            "crates/lath/src/settings.rs", "crates/lath/src/worker.rs",
-            "crates/lath/src/source.rs", "crates/lath/src/term.rs",
-            "crates/lath/src/evidence.rs", "crates/lath/examples/worker_probe.rs",
-            "docs/rust-worker.md", "tests/worker_peer.py",
-            "lean-toolchain", "lake-manifest.json", "lakefile.toml", "docs/protocol.md",
-            "backends/lean/Main.lean", "backends/lean/Search.lean",
+            *RUST_INPUTS, "crates/lath/examples/worker_probe.rs", "tests/worker_peer.py",
+            "docs/rust-worker.md", "lakefile.toml", "docs/protocol.md",
             "lath/algebra.py", "lath/backend.py", "lath/chains.py", "lath/check.py",
             "lath/definitions.py", "lath/inference.py", "lath/mir.py", "lath/model.py",
             "lath/normalize.py", "lath/rules.py", "lath/syntax.py", "lath/terms.py",
@@ -211,6 +216,24 @@ SUITES = {
             ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Data/Real/Basic.olean",
         ),
         executables=("cargo", "rustc", "lake", "lean"),
+    ),
+    "R01": Suite(
+        "tests.qualification_parser",
+        (
+            "ParserTests.test_documents",
+            "ParserTests.test_expressions",
+            "ParserTests.test_malformed",
+            "ParserTests.test_productions",
+            "ParserTests.test_recovery",
+        ),
+        (
+            *RUST_INPUTS, "crates/lath/src/main.rs", "docs/specification/parser.md",
+            "tests/qualification_mir.py", "tools/specification.py", "tools/spec_catalog.py",
+            "tools/spec_mir.py", "tools/spec_mir_expr.py", "docs/specification/language.md",
+            "docs/specification/judgments.toml", *PUBLIC_MANUSCRIPTS,
+        ),
+        binaries=("target/release/lath-preview",),
+        executables=("cargo", "rustc"),
     ),
 }
 

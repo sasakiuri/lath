@@ -8,6 +8,8 @@ use serde::Serialize;
 pub enum Kind {
     Name,
     Number,
+    Text,
+    Hole,
     Space,
     Newline,
     Comment,
@@ -34,6 +36,16 @@ fn invalid_break(ch: char) -> bool {
 /// Each iteration consumes a nonempty sequence of complete UTF-8 characters.
 /// Match the reference's rejection of ambiguous line breaks even in comments.
 pub fn lex(input: &str) -> Result<Vec<Token>, Error> {
+    for (offset, ch) in input.char_indices() {
+        if invalid_break(ch) || (ch == '\r' && !input[offset..].starts_with("\r\n")) {
+            return Err(Error::new(offset, "expected CRLF or LF"));
+        }
+    }
+    Ok(scan(input))
+}
+
+/// Preserve unsupported input as explicit unknown leaves for error recovery.
+pub fn scan(input: &str) -> Vec<Token> {
     let mut tokens = Vec::new();
     let mut chars = input.char_indices().peekable();
     while let Some((start, ch)) = chars.next() {
@@ -45,6 +57,26 @@ pub fn lex(input: &str) -> Result<Vec<Token>, Error> {
                 {}
                 Kind::Name
             }
+            '?' if chars.next_if(|(_, c)| c.is_ascii_alphabetic()).is_some() => {
+                while chars
+                    .next_if(|(_, c)| c.is_ascii_alphanumeric() || *c == '_')
+                    .is_some()
+                {}
+                Kind::Hole
+            }
+            '"' => {
+                let mut kind = Kind::Unknown;
+                while let Some((_, c)) = chars.next_if(|(_, c)| *c >= ' ') {
+                    if c == '"' {
+                        kind = Kind::Text;
+                        break;
+                    }
+                    if c == '\\' && chars.next_if(|(_, e)| matches!(e, '"' | '\\')).is_none() {
+                        break;
+                    }
+                }
+                kind
+            }
             '0'..='9' => {
                 while chars.next_if(|(_, c)| c.is_ascii_digit()).is_some() {}
                 Kind::Number
@@ -55,8 +87,6 @@ pub fn lex(input: &str) -> Result<Vec<Token>, Error> {
             }
             '\n' => Kind::Newline,
             '\r' if chars.next_if(|(_, c)| *c == '\n').is_some() => Kind::Newline,
-            '\r' => return Err(Error::new(start, "expected CRLF or LF")),
-            c if invalid_break(c) => return Err(Error::new(start, "expected CRLF or LF")),
             '-' if chars.next_if(|(_, c)| *c == '-').is_some() => {
                 while chars
                     .next_if(|(_, c)| !matches!(c, '\n' | '\r') && !invalid_break(*c))
@@ -64,18 +94,19 @@ pub fn lex(input: &str) -> Result<Vec<Token>, Error> {
                 {}
                 Kind::Comment
             }
-            '<' | ':' => {
+            '<' => {
                 chars.next_if(|(_, c)| *c == '=');
                 Kind::Symbol
             }
             '≤' | '=' | '∀' | '∃' | 'ℝ' | 'ℕ' | '∈' | '↑' | '(' | ')' | ',' | '.' | '?' | '_'
-            | '+' | '*' | '×' | '·' | '^' => Kind::Symbol,
+            | '+' | '*' | '×' | '·' | '^' | '{' | '}' | ':' | '|' | '⊥' | '↔' | '→' | '∧' | '∨'
+            | '¬' | '⊆' | '∩' | '∪' | '∘' => Kind::Symbol,
             _ => Kind::Unknown,
         };
         let end = chars.peek().map_or(input.len(), |(i, _)| *i);
         tokens.push(Token { kind, start, end });
     }
-    Ok(tokens)
+    tokens
 }
 
 #[cfg(test)]

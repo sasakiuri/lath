@@ -1,5 +1,5 @@
 //! Narrow frontend preview. All offsets refer to the original UTF-8 input.
-use lath_preview::{definition::Definition, source, term, Error};
+use lath_preview::{definition::Definition, parser, source, term, Error};
 use serde_json::{json, Value};
 use std::io::{self, Read};
 use std::process::ExitCode;
@@ -18,6 +18,23 @@ fn run(command: &str, input: &str) -> Result<Value, Error> {
         .or_else(|| input.strip_suffix('\n'))
         .unwrap_or(input);
     match command {
+        "syntax" => serde_json::to_value(parser::parse(input, "document")?)
+            .map_err(|e| Error::new(0, e.to_string())),
+        "syntax-batch" => {
+            #[derive(serde::Deserialize)]
+            #[serde(deny_unknown_fields)]
+            struct Request {
+                source: String,
+                production: String,
+            }
+            let requests: Vec<Request> =
+                serde_json::from_str(input).map_err(|e| Error::new(0, e.to_string()))?;
+            let trees: Result<Vec<_>, _> = requests
+                .iter()
+                .map(|item| parser::parse(&item.source, &item.production))
+                .collect();
+            serde_json::to_value(trees?).map_err(|e| Error::new(0, e.to_string()))
+        }
         "settings" => {
             #[derive(serde::Deserialize)]
             #[serde(deny_unknown_fields)]
@@ -58,7 +75,7 @@ fn run(command: &str, input: &str) -> Result<Value, Error> {
         }
         _ => Err(Error::new(
             0,
-            "expected tokens, term, batch, definition, request or settings",
+            "expected tokens, syntax, syntax-batch, term, batch, definition, request or settings",
         )),
     }
 }
@@ -71,7 +88,7 @@ fn main() -> ExitCode {
         .and_then(|_| run(&std::env::args().nth(1).unwrap_or_default(), &input))
         .unwrap_or_else(|error| json!({"error":error}));
     println!("{result}");
-    if result.get("error").is_some() {
+    if result.get("error").is_some() || result.get("complete") == Some(&Value::Bool(false)) {
         ExitCode::from(2)
     } else {
         ExitCode::SUCCESS
