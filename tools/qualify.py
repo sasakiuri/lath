@@ -185,6 +185,33 @@ SUITES = {
             "docs/specification/mir.md",
         ),
     ),
+    "R03": Suite(
+        "tests.qualification_rust_worker",
+        (
+            "QualificationRustWorkerTests.test_live_restart_and_python_agreement",
+            "QualificationRustWorkerTests.test_transport_faults_and_restarts",
+        ),
+        (
+            "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "crates/lath/Cargo.toml",
+            "crates/lath/src/definition.rs", "crates/lath/src/lib.rs",
+            "crates/lath/src/settings.rs", "crates/lath/src/worker.rs",
+            "crates/lath/src/source.rs", "crates/lath/src/term.rs",
+            "crates/lath/src/evidence.rs", "crates/lath/examples/worker_probe.rs",
+            "docs/rust-worker.md", "tests/worker_peer.py",
+            "lean-toolchain", "lake-manifest.json", "lakefile.toml", "docs/protocol.md",
+            "backends/lean/Main.lean", "backends/lean/Search.lean",
+            "lath/algebra.py", "lath/backend.py", "lath/chains.py", "lath/check.py",
+            "lath/definitions.py", "lath/inference.py", "lath/mir.py", "lath/model.py",
+            "lath/normalize.py", "lath/rules.py", "lath/syntax.py", "lath/terms.py",
+            "lath/verify.py", "lath/vocabulary.py",
+        ),
+        binaries=(
+            "target/release/examples/worker_probe",
+            ".lake/build/lib/lean/backends/lean/Search.olean",
+            ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Data/Real/Basic.olean",
+        ),
+        executables=("cargo", "rustc", "lake", "lean"),
+    ),
 }
 
 

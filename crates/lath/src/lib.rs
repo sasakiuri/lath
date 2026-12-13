@@ -1,8 +1,11 @@
 //! Experimental source tools. This crate never certifies a theorem.
 pub mod definition;
+mod evidence;
 pub mod settings;
 pub mod source;
 pub mod term;
+#[cfg(target_os = "linux")]
+pub mod worker;
 
 #[derive(Debug, serde::Serialize)]
 pub struct Error {

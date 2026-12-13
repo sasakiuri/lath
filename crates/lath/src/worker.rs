@@ -1,0 +1,493 @@
+//! Single-flight client for trusted compiler output on Linux.
+//! A successful exchange supplies evidence, never a manuscript verdict.
+
+use crate::{definition::Definition, evidence};
+use serde::de::{self, Deserialize, MapAccess, SeqAccess, Visitor};
+use serde_json::{json, Map, Value};
+use std::fmt;
+use std::fs::{self, File};
+use std::io::{self, BufRead, BufReader, Read, Write};
+use std::os::unix::process::CommandExt;
+use std::path::Path;
+use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{mpsc, Arc};
+use std::thread;
+use std::time::{Duration, Instant};
+
+const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
+const MAX_FRAME: usize = 32 * 1024 * 1024;
+const PROTOCOL: u64 = 2;
+
+#[derive(Debug, serde::Serialize)]
+pub struct WorkerError {
+    pub code: &'static str,
+    pub message: String,
+}
+
+impl WorkerError {
+    fn new(code: &'static str, message: impl Into<String>) -> Self {
+        Self {
+            code,
+            message: message.into(),
+        }
+    }
+
+    fn invalid(message: impl Into<String>) -> Self {
+        Self::new("invalid_result", message)
+    }
+}
+
+impl From<io::Error> for WorkerError {
+    fn from(error: io::Error) -> Self {
+        Self::new("transport", error.to_string())
+    }
+}
+
+type Result<T> = std::result::Result<T, WorkerError>;
+
+/// Retain the exact compiler request for comparison and replay. Replaying a
+/// definition in a new session always assigns a fresh wire ID.
+#[derive(Debug, serde::Serialize)]
+pub struct Reply {
+    pub request: Value,
+    pub result: Value,
+}
+
+#[derive(Clone)]
+pub struct Cancellation(Arc<AtomicBool>);
+
+impl Cancellation {
+    /// Abort this session only. A replacement has a separate cancellation handle.
+    pub fn cancel(&self) {
+        self.0.store(true, Ordering::Release);
+    }
+
+    fn check(&self) -> Result<()> {
+        if self.0.load(Ordering::Acquire) {
+            Err(WorkerError::new("cancelled", "Lean exchange cancelled"))
+        } else {
+            Ok(())
+        }
+    }
+}
+
+type Pipes = (ChildStdin, BufReader<ChildStdout>);
+
+struct Process {
+    child: Child,
+    pipes: Option<Pipes>,
+}
+
+impl Drop for Process {
+    fn drop(&mut self) {
+        // Kill the private process group before reaping its leader,
+        // while its PID cannot be reused.
+        unsafe extern "C" {
+            fn kill(pid: i32, signal: i32) -> i32;
+        }
+        let pid = self.child.id() as i32;
+        // SAFETY: CommandExt::process_group(0) made this unreaped child the
+        // group leader. Linux PIDs are positive and fit i32. SIGKILL is 9.
+        unsafe { kill(-pid, 9) };
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+pub struct Worker {
+    process: Option<Process>,
+    sequence: u64,
+    timeout: Duration,
+    cancellation: Cancellation,
+    ready: bool,
+}
+
+impl Worker {
+    /// Launch the adapter from the trusted development checkout. The first
+    /// verification performs the version and import handshake under deadline.
+    pub fn start(timeout: Duration) -> Result<Self> {
+        // Run Lean directly so it is our child to reap, even on cancellation.
+        // Use only the locked search roots in Lake's dependency-first order.
+        let manifest = include_bytes!("../../../lake-manifest.json");
+        for (name, bytes) in [
+            ("lake-manifest.json", manifest.as_slice()),
+            (
+                "lean-toolchain",
+                include_bytes!("../../../lean-toolchain").as_slice(),
+            ),
+            (
+                "backends/lean/Main.lean",
+                include_bytes!("../../../backends/lean/Main.lean").as_slice(),
+            ),
+            (
+                "backends/lean/Search.lean",
+                include_bytes!("../../../backends/lean/Search.lean").as_slice(),
+            ),
+        ] {
+            if fs::read(Path::new(ROOT).join(name))? != bytes {
+                return Err(WorkerError::new(
+                    "version_mismatch",
+                    format!("Changed worker input {name}"),
+                ));
+            }
+        }
+        let lock: Value = serde_json::from_slice(manifest)
+            .map_err(|e| WorkerError::new("version_mismatch", e.to_string()))?;
+        let packages = lock["packages"]
+            .as_array()
+            .ok_or_else(|| WorkerError::new("version_mismatch", "Missing pinned packages"))?;
+        let mut paths = Vec::new();
+        for package in packages.iter().rev() {
+            let name = package["name"]
+                .as_str()
+                .filter(|s| !s.is_empty() && s.bytes().all(|b| b.is_ascii_alphanumeric()))
+                .ok_or_else(|| WorkerError::new("version_mismatch", "Unknown package path"))?;
+            paths.push(format!(".lake/packages/{name}/.lake/build/lib/lean"));
+        }
+        paths.push(".lake/build/lib/lean".to_string());
+        let mut command = Command::new("lean");
+        command
+            .env("LEAN_PATH", paths.join(":"))
+            .args(["--run", "backends/lean/Main.lean"]);
+        Self::launch(command, timeout)
+    }
+
+    fn launch(mut command: Command, timeout: Duration) -> Result<Self> {
+        if timeout.is_zero() || timeout > Duration::from_secs(3600) {
+            return Err(WorkerError::new(
+                "invalid_params",
+                "Invalid worker deadline",
+            ));
+        }
+        let mut seed = [0; 8];
+        File::open("/dev/urandom")?.read_exact(&mut seed)?;
+        let mut child = command
+            .current_dir(ROOT)
+            .process_group(0)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()?;
+        let input = child.stdin.take().expect("requested a pipe");
+        let output = child.stdout.take().expect("requested a pipe");
+        Ok(Self {
+            process: Some(Process {
+                child,
+                pipes: Some((input, BufReader::new(output))),
+            }),
+            sequence: u64::from_ne_bytes(seed) >> 1,
+            timeout,
+            cancellation: Cancellation(Arc::new(AtomicBool::new(false))),
+            ready: false,
+        })
+    }
+
+    pub fn cancellation(&self) -> Cancellation {
+        self.cancellation.clone()
+    }
+
+    pub fn close(&mut self) {
+        self.process.take();
+    }
+
+    /// Only typed compiler output crosses the boundary. In particular there
+    /// is no public path accepting a command, arbitrary Lean text or JSON.
+    pub fn verify(&mut self, definition: &Definition) -> Result<Reply> {
+        if self.process.is_none() {
+            return Err(WorkerError::new("closed", "The Lean session has ended"));
+        }
+        let result = self.submit(definition.request());
+        if result.is_err() {
+            self.close();
+        }
+        result
+    }
+
+    fn submit(&mut self, mut request: Value) -> Result<Reply> {
+        self.cancellation.check()?;
+        if request["version"] != PROTOCOL || request["method"] != "verify" {
+            return Err(WorkerError::new(
+                "invalid_params",
+                "Invalid request version or method",
+            ));
+        }
+        evidence::validate_params(&request["params"])
+            .map_err(|e| WorkerError::new("invalid_params", e))?;
+        if !self.ready {
+            let mut hello = json!({"version": PROTOCOL, "method": "capabilities", "params": {}});
+            let capabilities = self.exchange(&mut hello)?;
+            evidence::validate_capabilities(&capabilities)
+                .map_err(|e| WorkerError::new("version_mismatch", e))?;
+            self.ready = true;
+        }
+        let result = self.exchange(&mut request)?;
+        evidence::validate_result(&result, &request["params"]).map_err(WorkerError::invalid)?;
+        if result["status"] == "accepted" && result["declarations"][0]["kind"] != "def" {
+            return Err(WorkerError::invalid("Expected a checked definition"));
+        }
+        self.cancellation.check()?;
+        Ok(Reply { request, result })
+    }
+
+    fn exchange(&mut self, request: &mut Value) -> Result<Value> {
+        self.cancellation.check()?;
+        self.sequence = self
+            .sequence
+            .checked_add(1)
+            .ok_or_else(|| WorkerError::new("closed", "Request ID space exhausted"))?;
+        request["id"] = self.sequence.into();
+        let mut frame =
+            serde_json::to_vec(request).map_err(|e| WorkerError::invalid(e.to_string()))?;
+        frame.push(b'\n');
+        if frame.len() > MAX_FRAME {
+            return Err(WorkerError::new("invalid_frame", "Oversize Lean request"));
+        }
+        let deadline = Instant::now() + self.timeout;
+        let process = self.process.as_mut().expect("open session");
+        let mut pipes = process.pipes.take().expect("single-flight access");
+        // A worker can hang before reading stdin as well as while replying.
+        // Move both operations off-thread. Killing the private process group
+        // releases blocked pipe I/O before joining the thread on every fault.
+        let (tx, rx) = mpsc::sync_channel(1);
+        let job = thread::Builder::new().spawn(move || {
+            let reply = transact(&mut pipes, &frame);
+            let _ = tx.send((pipes, reply));
+        })?;
+        let outcome = loop {
+            if let Err(error) = self.cancellation.check() {
+                break Err(error);
+            }
+            let left = deadline.saturating_duration_since(Instant::now());
+            if left.is_zero() {
+                break Err(WorkerError::new(
+                    "timeout",
+                    "Lean exceeded the exchange deadline",
+                ));
+            }
+            match rx.recv_timeout(left.min(Duration::from_millis(10))) {
+                Ok((pipes, result)) => {
+                    process.pipes = Some(pipes);
+                    break result;
+                }
+                Err(mpsc::RecvTimeoutError::Timeout) => continue,
+                Err(mpsc::RecvTimeoutError::Disconnected) => {
+                    break Err(WorkerError::new(
+                        "disconnected",
+                        "Worker I/O thread stopped",
+                    ))
+                }
+            }
+        };
+        if outcome.is_err() {
+            self.close();
+        }
+        job.join()
+            .map_err(|_| WorkerError::new("transport", "Worker I/O failed"))?;
+        let response = outcome?;
+        self.cancellation.check()?;
+        if Instant::now() >= deadline {
+            return Err(WorkerError::new("timeout", "Late Lean reply"));
+        }
+        decode(&response, self.sequence)
+    }
+}
+
+fn transact((input, output): &mut Pipes, request: &[u8]) -> Result<Vec<u8>> {
+    input.write_all(request)?;
+    input.flush()?;
+    let mut response = Vec::new();
+    output
+        .take((MAX_FRAME + 1) as u64)
+        .read_until(b'\n', &mut response)?;
+    if response.is_empty() {
+        return Err(WorkerError::new("disconnected", "Lean closed its output"));
+    }
+    if response.len() > MAX_FRAME || !response.ends_with(b"\n") {
+        return Err(WorkerError::new(
+            "invalid_frame",
+            "Oversize or incomplete Lean frame",
+        ));
+    }
+    Ok(response)
+}
+
+fn decode(response: &[u8], id: u64) -> Result<Value> {
+    let Unique(Value::Object(mut envelope)) = serde_json::from_slice(response)
+        .map_err(|e| WorkerError::new("transport", e.to_string()))?
+    else {
+        return Err(WorkerError::new("invalid_envelope", "Expected an object"));
+    };
+    if envelope.remove("version") != Some(PROTOCOL.into())
+        || envelope.remove("id") != Some(id.into())
+        || envelope.len() != 1
+    {
+        return Err(WorkerError::new(
+            "invalid_envelope",
+            "Mismatched Lean reply",
+        ));
+    }
+    if let Some(Value::Object(error)) = envelope.remove("error") {
+        if let (Some(Value::String(code)), Some(Value::String(message))) =
+            (error.get("code"), error.get("message"))
+        {
+            if error.len() == 2 && !code.trim().is_empty() && !message.trim().is_empty() {
+                return Err(WorkerError::new(
+                    "backend_error",
+                    format!("{code}: {message}"),
+                ));
+            }
+        }
+        return Err(WorkerError::new("invalid_error", "Malformed Lean error"));
+    }
+    envelope
+        .remove("result")
+        .filter(Value::is_object)
+        .ok_or_else(|| WorkerError::invalid("Expected a Lean result object"))
+}
+
+// serde_json::Value silently keeps the last occurrence of an object key.
+// Decode recursively with serde's normal depth limit and integer numbers only.
+struct Unique(Value);
+
+impl<'de> Deserialize<'de> for Unique {
+    fn deserialize<D: de::Deserializer<'de>>(de: D) -> std::result::Result<Self, D::Error> {
+        struct Node;
+        impl<'de> Visitor<'de> for Node {
+            type Value = Unique;
+            fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                f.write_str("a worker protocol value")
+            }
+            fn visit_unit<E>(self) -> std::result::Result<Unique, E> {
+                Ok(Unique(Value::Null))
+            }
+            fn visit_bool<E>(self, v: bool) -> std::result::Result<Unique, E> {
+                Ok(Unique(v.into()))
+            }
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Unique, E> {
+                Ok(Unique(v.into()))
+            }
+            fn visit_str<E: de::Error>(self, v: &str) -> std::result::Result<Unique, E> {
+                if v.contains('\0') {
+                    return Err(E::custom("NUL in response"));
+                }
+                Ok(Unique(v.into()))
+            }
+            fn visit_seq<S: SeqAccess<'de>>(
+                self,
+                mut seq: S,
+            ) -> std::result::Result<Unique, S::Error> {
+                let mut items = Vec::new();
+                while let Some(Unique(item)) = seq.next_element()? {
+                    items.push(item);
+                }
+                Ok(Unique(Value::Array(items)))
+            }
+            fn visit_map<M: MapAccess<'de>>(
+                self,
+                mut map: M,
+            ) -> std::result::Result<Unique, M::Error> {
+                let mut object = Map::new();
+                while let Some(key) = map.next_key::<String>()? {
+                    if key.contains('\0') || object.contains_key(&key) {
+                        return Err(de::Error::custom("Invalid or duplicate object key"));
+                    }
+                    object.insert(key, map.next_value::<Unique>()?.0);
+                }
+                Ok(Unique(Value::Object(object)))
+            }
+        }
+        de.deserialize_any(Node)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashSet;
+
+    const DEFAULT: Duration = Duration::from_secs(10);
+
+    fn peer(fault: &str, deadline: Duration) -> Worker {
+        let mut cmd = Command::new("python3");
+        cmd.args(["-I", "-u", "tests/worker_peer.py", fault]);
+        Worker::launch(cmd, deadline).unwrap()
+    }
+
+    fn sample() -> Definition {
+        Definition::parse("define bump(x : ℝ) = x + 1").unwrap()
+    }
+
+    fn expect_failure(worker: &mut Worker, code: &str) {
+        assert_eq!(worker.verify(&sample()).unwrap_err().code, code);
+        assert!(worker.process.is_none());
+        assert_eq!(worker.verify(&sample()).unwrap_err().code, "closed");
+    }
+
+    #[test]
+    fn rejects_bad_frames_and_replaces_the_session() {
+        for (fault, expected) in [
+            ("capabilities", "version_mismatch"),
+            ("malformed", "transport"),
+            ("truncated", "invalid_frame"),
+            ("truncated_json", "transport"),
+            ("duplicate", "transport"),
+            ("duplicate_nested", "transport"),
+            ("unknown", "invalid_result"),
+            ("nan", "transport"),
+            ("invalid_unicode", "transport"),
+            ("stale", "invalid_envelope"),
+            ("version", "invalid_envelope"),
+            ("incomplete", "invalid_result"),
+            ("died", "disconnected"),
+            ("oversize", "invalid_frame"),
+        ] {
+            expect_failure(&mut peer(fault, DEFAULT), expected);
+            let mut fresh = peer("replay", DEFAULT);
+            let reply = fresh.verify(&sample()).unwrap();
+            assert_eq!(reply.result["status"], "rejected");
+            assert_eq!(reply.result["diagnostics"][0]["message"], "bump");
+        }
+    }
+
+    #[test]
+    fn cancellation_and_timeout_close_the_process() {
+        assert!(Worker::start(Duration::ZERO).is_err());
+        assert!(Worker::start(Duration::from_secs(3601)).is_err());
+        let start = Instant::now();
+        expect_failure(&mut peer("hang", Duration::from_millis(200)), "timeout");
+        let mut blocked = peer("hang", DEFAULT);
+        let cancel = blocked.cancellation();
+        let abort = thread::spawn(move || {
+            thread::sleep(Duration::from_millis(200));
+            cancel.cancel();
+        });
+        expect_failure(&mut blocked, "cancelled");
+        abort.join().unwrap();
+        assert!(start.elapsed() < DEFAULT);
+        let mut fresh = peer("replay", DEFAULT);
+        blocked.cancellation().cancel();
+        assert_eq!(
+            fresh.verify(&sample()).unwrap().result["status"],
+            "rejected"
+        );
+    }
+
+    #[test]
+    fn survives_one_hundred_fresh_process_restarts() {
+        let mut ids = HashSet::new();
+        // One initial session followed by 100 process replacements. Each
+        // peer replays its complete first reply on a different second request.
+        for i in 0..=100 {
+            let mut worker = peer("replay", DEFAULT);
+            let name = format!("revision{i}");
+            let source = format!("define {name}(x : ℝ) = x + 1");
+            let reply = worker.verify(&Definition::parse(&source).unwrap()).unwrap();
+            assert_eq!(reply.result["status"], "rejected");
+            assert_eq!(reply.result["diagnostics"][0]["message"], name);
+            assert!(ids.insert(reply.request["id"].as_u64().unwrap()));
+            expect_failure(&mut worker, "invalid_envelope");
+        }
+        assert_eq!(ids.len(), 101);
+    }
+}
