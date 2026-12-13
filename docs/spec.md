@@ -1,6 +1,6 @@
-# Initial design for a minimal Lath language
+# Lath language and verification scope
 
-Humans and AI agents edit the same source and use the same criteria to verify a proof. Even a one-step repair must preserve the assumptions and conclusion of the original theorem. This initial design explores the syntax, shared intermediate representation, and scope of Lean conversion through two examples.
+Humans and AI agents edit the same source and use the same criteria to verify a proof. Even a one-step repair must preserve the assumptions and conclusion of the original theorem. The first two examples illustrate the syntax, shared intermediate representation, and scope of Lean conversion for real inequalities.
 
 ## 1. Chaining inequalities over the reals
 
@@ -74,25 +74,49 @@ Reverse the quantifiers to obtain `∃ y : ℝ, ∀ x : ℝ, x < y`. At the poin
 Write each declaration header, assumption, proof action, and calculation step on its own line. In the grammar, `[ ]` marks an optional element and `{ }` means zero or more repetitions.
 
 ```ebnf
-document = theorem { theorem }
-theorem  = "theorem" name
+document = { definition } { theorem }
+definition = "define" name "(" name ": ℝ)" "=" name { "+ 1" }
+theorem  = ("theorem" | "lemma") name
            [ "let" name { "," name } "∈ ℝ" ]
            { "assume" name ":" relation }
-           "show" { ("∀" | "∃") name ": ℝ," } relation
-           "proof" { action } "calc" step { step } "end"
+           "show" ( { ("∀" | "∃") name ": ℝ," } | "∀" name ": ℕ," ) relation
+           "proof" { action } ( chain | cases | induction ) "end"
 action   = "take" name | "choose" term
+chain    = "calc" step { step }
+cases    = "cases" name "case lt" name chain "case eq" name chain
+induction = "induction" name "case zero" chain "case succ" name name chain
 step     = [ term ] op term "by" reason
 relation = term op term
-op       = "≤" | "<"
-term     = (name | "0" | "1") [ "+ 1" ]
+op       = "≤" | "<=" | "<" | "="
+term     = (name [ name ] | "0" | "1") { "+ 1" }
 reason   = name { name } | "?" name | "sorry" | "admit"
+         | ("Eq.symm" | "Eq.trans") name { name }
+         | "Nat.zero_le _" | "Nat.succ_le_succ" name
 ```
 
+At least one declaration is required. Definitions precede theorems. Use spaces within each line and LF or CRLF between lines. The following restrictions narrow the grammar.
+
 - **Names.** A `name` starts with an ASCII letter and continues with ASCII letters, digits, or `_`. Only real variables declared by `let` are available in assumptions. A quantifier in `show` has no scope over earlier assumptions. Undeclared names never introduce implicit variables or assumptions.
-- **Types.** Terms denote real numbers and inequalities denote propositions. Both sides of `0 < 1` are purely numeric, so Lean could infer natural numbers. Lath excludes such inequalities, even after witness substitution.
-- **Quantifiers.** Process quantifiers from the outside in. Each `∀` requires `take` with the bound name. Each `∃` requires `choose` with a real term in scope at that point. Prove the goal after substitution with `calc`.
-- **Chains.** Write the first left side explicitly. Later steps may omit it only when it matches the preceding right side. All adjacent endpoints must match. The composite relation is `<` if any step is strict and `≤` otherwise. Check both endpoints and the relation against the goal.
-- **Reasons.** Cite an assumption, use `lt_add_one x`, or apply an earlier lemma. Pass each argument by writing its name in order. For example, `helper a b hab` supplies two real numbers and a proof of an assumption. `by ?first` introduces a named hole. An open hole, `sorry`, or `admit` anywhere in a dependency prevents completion.
+- **Types.** Terms denote real numbers except in the single natural binder form. Relations denote propositions. Both sides of `0 < 1` are purely numeric, so Lean could infer natural numbers. Lath excludes such comparisons in real chains, even after witness substitution.
+- **Quantifiers.** Process quantifiers from the outside in. Each `∀` requires `take` with the bound name. Each `∃` requires `choose` with a real term in scope at that point. Prove the goal after substitution with `calc`. Natural claims have a single `∀ n : ℕ` binder, no real parameters or assumptions, and no applications of real functions.
+- **Chains.** Write the first left side explicitly. Later steps may omit it only when it matches the preceding right side. All adjacent endpoints must match. The composite relation is `<` if any step is strict and `≤` if a weak step occurs without a strict one. A chain of equalities gives `=`. Check both endpoints and the relation against the goal.
+- **Reasons.** Cite an assumption, use a [supported rule](reasons.md), or apply a previous unquantified lemma. Pass each argument by writing its name in order. For example, `helper a b hab` supplies two real numbers and a proof of an assumption. `by ?first` introduces a named hole. An open hole, `sorry`, or `admit` anywhere in a dependency prevents completion.
+
+- **Branches.** [Cases and induction](branches.md) introduce branch-local names. Both chains must close. The cases form splits a named real `≤` assumption in an unquantified theorem. Induction follows `take n` and splits the natural claim into a base case and a successor step. Branches do not nest.
+
+### Definitions
+
+> Write b(x) = x + 1. For every real x, positivity of 1 gives x < x + 1 = b(x).
+
+The [successor example](../examples/successor.lath) defines `bump` and proves `x < bump x`.
+
+```text
+define bump(x : ℝ) = x + 1
+```
+
+The body must be the parameter followed by zero or more increments. Apply the function to a variable by writing `bump x`. This first-order fragment has no recursion. The editor shows the original expression in `writtenGoal` when unfolding changes the local `goal`. Replacing the body by `x` invalidates the final equality. Even a valid replacement definition yields `definition.changed` when compared against the original.
+
+Lean receives a `noncomputable def` of type `ℝ → ℝ`. A separate equality proved by `rfl` checks its body at an arbitrary argument. The comparison of manuscripts checks the ordered definitions structurally, including the parameter name.
 
 ## 4. Scope of conversion and verification
 
@@ -105,12 +129,12 @@ A shared mathematical intermediate representation (MIR) records the statement, q
 
 Verification uses the statement from before the repair as its baseline. It compares the declaration name, variables, named assumptions, quantifiers and bound variables, and conclusion structurally and in order. Even renaming a variable or making a mathematically equivalent change counts as a difference. Readers can use the paired examples above to check whether the formalization matches the intended mathematics.
 
-The Lean subset covers the theorem form shown above. Keep each declaration header on one line. Indent proof actions and `calc` by two spaces and calculation steps by four. Unsupported syntax and definitions produce conversion errors.
+Use `import Mathlib.Data.Real.Basic` as the only import. The importer accepts theorem and lemma headers with explicit real parameters and named hypotheses. A header may wrap onto indented continuation lines. It accepts direct reasons such as `:= lt_of_le_of_lt hab hbc` or `:= by exact lt_of_le_of_lt hab hbc` and turns each into one calculation step. It also recognizes the proof layouts in the paired examples, including `intro`, `refine ⟨term, ?_⟩`, and two restricted branching constructs. Use two spaces for actions and `calc`, four for calculation steps, and six for steps in branches. Other imports, general tactics, block comments, and arbitrary Lean commands produce errors.
 
-Round trips compare the statement, proof actions and steps, and source text separately. Rendering normalizes whitespace, groups adjacent real parameters, and omits repeated left sides in chains. It discards Lath `--` comments and blank-line positions. A single-step edit preserves the rest of the document.
+Round trips compare declarations, proof structure, line comments, source text, and axiom lists separately. The original Lean source and the regenerated Lean version must both pass Lean. Rendering normalizes whitespace, groups real parameters, turns `<=` into `≤`, and omits repeated left sides. It preserves the text and order of `--` comments, which may move to separate lines. Blank-line positions and the spelling of direct proofs may change. `proofPreserved` compares the actions, branch structure, expanded left sides and reasons in the intermediate representation. No original-source sidecar is needed. A single-step edit preserves the surrounding source.
 
 A completed proof requires an unchanged statement, no open obligations, successful Lean verification including dependencies, and an acceptable `#print axioms` result for every theorem. The allowed axioms are `propext`, `Classical.choice`, and `Quot.sound`. If the verifier cannot run, the result remains unknown. Failed verification alone does not establish a counterexample.
 
 ## 5. Evaluation plan
 
-Report the two development examples separately from unseen problems. Compare Lath with writing Lean directly using the same problems, model, libraries, time limit, and token budget. Record first-pass successes out of all attempts, successful repairs within budget out of all initial failures, verification calls, and tokens consumed. Count changed statements and remaining obligations as failures. Evaluate readability separately by asking readers to explain the assumptions, conclusion, and key inference. This plan describes a future evaluation.
+Report the two development examples separately from unseen problems. Compare Lath with writing Lean directly using the same problems, model, libraries, time limit, and token budget. Record first-pass successes out of all attempts, successful repairs within budget out of all initial failures, verification calls, and tokens consumed. Count changed statements and remaining obligations as failures. Evaluate readability separately by asking readers to explain the assumptions, conclusion, and key inference. See the [replayable pilot](evaluation.md) for observed results and limits.

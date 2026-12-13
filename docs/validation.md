@@ -51,3 +51,11 @@ Following the [repair instructions in the README](../README.md#repair-a-single-s
 3. Running `verify --against` with the correct example confirmed that the statement matched and the set of axioms was unchanged. The faulty revision failed before Lean ran, so the axiom delta relative to that revision was unknown (`null`).
 
 These functional tests cover the two development examples. The [evaluation plan](spec.md#5-evaluation-plan) also calls for a model comparison with equal budgets, tests on unseen problems, and a reader study. Those evaluations remain open.
+
+## Extended suite
+
+On 2026-12-13, `make check` ran the extended implementation at `dc054f2` with the same Lean, Mathlib and Python versions. All 51 unit tests and 11 Lean integration tests passed without skips. The build and the [paired pilot replay](evaluation.md) also passed.
+
+The integration tests start from both files in each of the five example pairs. They check the statement, definitions, proof structure, line comments, axiom set and Lean verdict before and after conversion. All ten canonical inputs also matched their original text. A separate multiline Lean proof retained its comments and logical content while its formatting changed. Further tests cover an altered definition body, a parameter that shares a definition's name, the explicit Lean proof term, a two-hole editing session, and an eight-declaration round trip exercising the supported real rules.
+
+The tests cover the [documented fragment](spec.md). They do not establish that arbitrary Mathlib files are editable or that readers prefer one syntax. A successful proof establishes the formal claim in the specified environment. The author still needs to check that the formal claim captures the intended mathematics.
