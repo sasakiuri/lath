@@ -399,12 +399,12 @@ title = "Invalidate incremental checks conservatively"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["P02", "R03", "K03"]
-status = "Implemented"
+status = "Done"
 acceptance = "Record complete transitive fingerprints. Compare against clean serial verification on 1000 deterministic edits including file deletion, import, instance, axiom, policy and toolchain changes. Require zero divergent verdicts and zero stale diagnostics."
 verify = "python3 tools/qualify.py run A03"
-evidence = ""
+evidence = "docs/evidence/A03.md"
 commit = "1c53d4214311391d76701173e2ef285a186446eb"
-issues = "Codex integrated the development work into /workspace/work/r04-verify. Replay the full edit trace, diagnostic races and authenticated session controls. Recheck the P02 suite."
+issues = "Zero divergent checks and stale diagnostics in 1000 edits. Reuse is opt-in, in-process and limited to fully verified standalone proofs or unchecked linked graphs. Disk projects are always reopened."
 weight = 4
 
 [[task]]
