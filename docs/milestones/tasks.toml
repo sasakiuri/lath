@@ -231,12 +231,12 @@ title = "Index theorem types and local hypotheses"
 priority = "P0"
 milestone = "v0.5"
 dependencies = ["R02", "K01"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Index pinned theorem signatures by typed conclusion and structure. Generate stable ordered candidates with substitutions, prerequisites and missing facts for 50 public open goals. Repeat across three fresh processes identically."
 verify = "python3 tools/qualify.py run N01"
 evidence = ""
 commit = ""
-issues = "Bound index size, work units and tie breaking. Do not train on the sealed corpus."
+issues = "Codex in /workspace/lath at 14e48c7962a9d5c154b5c4876c7862f548416524. Index pinned typed signatures and local premises. Reject mismatched structures and compare 50 public open goals across three processes."
 weight = 4
 
 [[task]]
@@ -329,12 +329,12 @@ title = "Resolve modules and visibility"
 priority = "P0"
 milestone = "v0.7"
 dependencies = ["R02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Define file identity, namespaces, imports, exports and private names. Build deterministic diamond graphs and reject cycles, ambiguous references, path escapes and private-name leaks on all fixtures."
 verify = "python3 tools/qualify.py run P01"
 evidence = ""
 commit = ""
-issues = "Require unambiguous ownership of exported instances."
+issues = "Codex in /workspace/lath at 14e48c7962a9d5c154b5c4876c7862f548416524. Resolve module diamonds with path, private-name, cycle and ambiguity controls and deterministic graph fingerprints."
 weight = 4
 
 [[task]]
