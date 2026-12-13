@@ -93,6 +93,24 @@ def analyze(doc: Document, source: str) -> dict:
     }
 
 
+def _explain(code: str, expected, actual) -> str:
+    if code == "proof.reason_type_mismatch":
+        return (
+            f"This step needs {expected}. The reason {actual['reference']} proves {actual['type']}."
+        )
+    if code == "proof.unknown_reason":
+        return f"Cannot resolve {actual} as a proof of {expected} in this context."
+    if code == "proof.hole":
+        return f"The placeholder {actual} leaves {expected} unproved."
+    if code == "proof.conclusion_mismatch":
+        return f"The chain gives {actual}. The target is {expected}."
+    if code == "scope.witness":
+        return f"The witness {actual} uses a variable that is not yet in scope."
+    if code == "scope.unbound":
+        return f"Unbound real variables: {', '.join(actual)}."
+    return f"Expected {expected}, got {actual}."
+
+
 def _check_theorem(
     theorem: Theorem, earlier: dict[str, Claim], incomplete: set[str], rev: str, lines: list[str]
 ):
@@ -114,7 +132,7 @@ def _check_theorem(
                 "revision": rev,
                 "declaration": claim.name,
                 "source": location,
-                "message": f"Expected {expected}, got {actual}.",
+                "message": _explain(code, expected, actual),
                 "code": code,
                 "expected": expected,
                 "actual": actual,
