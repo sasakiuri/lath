@@ -113,3 +113,11 @@ class ProofTests(unittest.TestCase):
             self.assertEqual(local(wrong)["diagnostics"][0]["source"]["line"], line)
         location = local(MISTAKE)["diagnostics"][0]["source"]
         self.assertEqual(location["reasonColumn"], 15)
+
+    def test_claim_difference_is_reported_even_if_the_proof_is_incomplete(self):
+        changed = MISTAKE.replace("hab : a ≤ b", "hab : a < b").replace("by hab", "by ?later")
+        report = verify(changed, against=BOUND)
+        error = report["diagnostics"][-1]
+        self.assertEqual(error["code"], "claim.changed")
+        self.assertIn("(hab : a ≤ b)", error["expected"])
+        self.assertIn("(hab : a < b)", error["actual"])

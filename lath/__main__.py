@@ -9,7 +9,7 @@ from .check import revision, statement
 from .editor import Conflict, edit, inspect_step
 from .model import ParseError
 from .syntax import parse, render
-from .verify import roundtrip, verify
+from .verify import axiom_delta, roundtrip, verify
 
 
 def arguments():
@@ -51,6 +51,8 @@ def main() -> int:
         if cmd == "verify":
             baseline = args.against.read_bytes().decode() if args.against else None
             report = verify(source, against=baseline, lean=lean)
+            if baseline is not None:
+                report["axiomDelta"] = axiom_delta(verify(baseline, lean=lean), report)
         elif cmd == "roundtrip":
             report = roundtrip(source, lean=lean)
         elif cmd in ("inspect", "search"):

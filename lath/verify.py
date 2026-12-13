@@ -2,11 +2,12 @@
 
 import re
 import subprocess
+from itertools import zip_longest
 from pathlib import Path
 
 from .check import analyze, revision, statement
 from .model import Document
-from .syntax import parse, render
+from .syntax import lean_header, parse, render
 
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWED = frozenset({"propext", "Classical.choice", "Quot.sound"})
@@ -65,8 +66,6 @@ def verify(source: str, *, against: str | None = None, lean: bool = False) -> di
     report = analyze(doc, source)
     report["baselineRevision"] = revision(baseline)
     report["statementPreserved"] = claims(doc) == claims(original)
-    if not report["statementPreserved"]:
-        report["originalStatements"] = [statement(t.claim) for t in original]
 
     result = {"status": "not_run"}
     if not report["diagnostics"]:
@@ -75,10 +74,35 @@ def verify(source: str, *, against: str | None = None, lean: bool = False) -> di
             result = {"status": "conversion_mismatch"}
         else:
             result = _run_lean(code, doc)
+    # A changed declaration may pass Lean. Retain that result independently
+    # of the mismatch with the task the author originally asked to solve.
+    if not report["statementPreserved"]:
+        for old, new in zip_longest(original, doc):
+            if old and new and old.claim == new.claim:
+                continue
+            report["diagnostics"].append({
+                "code": "claim.changed", "revision": report["revision"],
+                "declaration": (new or old).claim.name,
+                "source": {"line": new.line} if new else None,
+                "expected": lean_header(old.claim).removesuffix(" := by") if old else None,
+                "actual": lean_header(new.claim).removesuffix(" := by") if new else None,
+                "message": "The declaration differs from the original task.",
+            })
     report["lean"] = result
     report["verified"] = (report["statementPreserved"] and result["status"] == "accepted"
                           and not any(result["unapproved"].values()))
     return report
+
+
+def axiom_delta(before: dict, after: dict) -> dict | None:
+    old, new = before["lean"].get("axioms"), after["lean"].get("axioms")
+    if old is None or new is None:
+        return None
+    result = {}
+    for name in sorted(old.keys() | new.keys()):
+        left, right = set(old.get(name, [])), set(new.get(name, []))
+        result[name] = {"added": sorted(right - left), "removed": sorted(left - right)}
+    return result
 
 
 def roundtrip(source: str, *, lean: bool = False) -> dict:

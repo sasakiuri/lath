@@ -9,7 +9,7 @@ from tempfile import NamedTemporaryFile
 from .check import analyze, candidates, revision
 from .model import Document, ParseError
 from .syntax import parse, parse_step
-from .verify import verify
+from .verify import axiom_delta, verify
 
 
 class Conflict(ValueError):
@@ -93,13 +93,8 @@ def edit(path: Path, name: str, target: str, replacement: str, *,
     for decl in after["declarations"]:
         if impacted.intersection(decl["dependencies"]):
             impacted.add(decl["name"])
-    old, new = before["lean"].get("axioms"), after["lean"].get("axioms")
-    delta = None
-    if old is not None and new is not None:
-        delta = {key: {"added": sorted(set(new[key]) - set(old[key])),
-                       "removed": sorted(set(old[key]) - set(new[key]))} for key in new}
     written = apply and after["verified"]
     if written:
         _write_if_current(path, source, changed)
     return {"before": before, "after": after, "impacted": sorted(impacted),
-            "axiomDelta": delta, "applied": written, "verified": after["verified"]}
+            "axiomDelta": axiom_delta(before, after), "applied": written, "verified": after["verified"]}
