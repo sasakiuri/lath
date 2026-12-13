@@ -77,8 +77,10 @@ before the proof reaches Lean.
 
 ## Search scope
 
-Search uses local assumptions, earlier locally complete theorems without
-quantifiers, and the following table of Lean lemmas specialized to the reals.
+Search uses local assumptions, earlier locally complete declarations and
+a typed rule set over reals and naturals. The following table covers basic
+equality and order. [Completion](completion.md) also handles algebra, order
+chains, natural embeddings, normalization and recursive premises.
 
 | Reason | Evidence required | Result |
 | --- | --- | --- |
@@ -87,18 +89,23 @@ quantifiers, and the following table of Lean lemmas specialized to the reals.
 | `lt_trans h k` | x < y, y < z | x < z |
 | `le_trans h k` | x ≤ y, y ≤ z | x ≤ z |
 | `le_of_lt h` | x < y | x ≤ y |
+| `le_of_eq h` | x = y | x ≤ y |
 | `le_refl x` | x : ℝ | x ≤ x |
 | `lt_add_one x` | x : ℝ | x < x + 1 |
 | `rfl` | identical terms | x = x |
 | `Eq.symm h` | x = y | y = x |
 | `Eq.trans h k` | x = y, y = z | x = z |
 
-An earlier theorem takes real variable names in declaration order, followed
-by named proofs of its assumptions. The caller may use different names.
-Search infers all arguments it can from the goal and available assumptions.
-It requires a consistent binding for each parameter. Search lists complete
-applications first and shows partial templates only if there are no complete
-applications. It performs one step and does not recursively prove premises.
+An earlier theorem takes the parameters in declaration order, followed
+by named proofs of its assumptions and then its universal arguments. The
+caller may use different names. A conclusion containing an existential
+cannot supply a specific witness for another theorem. Search checks the
+domain, infers a consistent substitution, then locates the required facts.
+For instance, an earlier theorem proving `∀ t ∈ ℝ, a + t ≤ b + t` under
+`h : a ≤ b` can supply `x + z * z ≤ y + z * z` under `p : x ≤ y`.
+The elaborated arguments are `x y p (z * z)`.
 
-Run `python3 -m unittest tests.test_reasons tests.lean_reasons` to check
-the local matching rules and replay all ten built-in reasons through Lean.
+Search lists complete direct applications first and reports partial templates
+if it cannot construct a proof. A missing intermediate point may prevent
+even a template from being inferred. Recursive applications have bounded
+depth and work. Run `make lean` to replay the generated terms through Lean.

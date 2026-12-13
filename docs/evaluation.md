@@ -2,6 +2,8 @@
 
 The runner compares Lath manuscripts and proofs written directly in the supported Lean subset. It rechecks the submitted source, so a model's confidence or a recorded success flag cannot certify a proof. It makes no model calls.
 
+For a comparison of the same proof steps with explicit and omitted theorem names, see the [completion benchmark](completion.md#evaluation). It measures local search and checks both translation directions.
+
 ## Protocol
 
 Use the same model, mathematical questions, available lemmas, Mathlib revision, time budget, and token budget for both languages. Start with fresh contexts. Give each author the theorem header and the syntax of its target language. Keep the reference proofs private until all attempts have been collected. Return only the relevant diagnostics when inviting a repair.
