@@ -49,17 +49,17 @@ On a regression reopen the affected task and invalidate dependent claims in the 
 
 **Inputs and objective.** Use B02 and the proposed [language contract](../specification/README.md) to define a testable meaning for each proof action. The harness is required for qualification.
 
-**Sequence.** S01 decides syntax, coercions, structures and claim states. E02 freezes the study independently. S02 fixes typed nodes, source identities and schema compatibility. S03 exercises binding and substitution. S04 commissions independent Lean fixtures in parallel with S03.
+**Sequence.** S01 decides syntax, coercions, structures and claim states. S02 fixes typed nodes, source identities and schema compatibility. S03 exercises binding and substitution against a separate oracle.
 
 **Decision and risk.** Distinguish binder identity from spelling, and type declarations from set membership. Shared lowering can hide a coordinated translation error.
 
-**Exit.** Cover every production with a positive and a rejection case, every judgment with a reviewed pair and mutation, and 10,000 substitution cases with zero disagreement. Record the signed prospective manifest. Hand the checked specification to the adapter and Rust teams.
+**Exit.** Cover every production with a positive and a rejection case. Exercise each judgment on public examples and mutations. Require zero disagreements on 10,000 substitution cases. Hand the checked specification to the adapter and Rust teams.
 
 ## v0.3 · Check the intended theorem
 
-**Inputs and objective.** E01 enables adapter hardening. S03 and S04 supply independent expected meanings for [ADR 0002](../adr/0002-semantic-preservation.md).
+**Inputs and objective.** E01 enables adapter hardening. K02 depends on S03 for the typing and scope rules and K01 for checked declaration evidence. Use public tests of [ADR 0002](../adr/0002-semantic-preservation.md) so development can proceed without access to the blind evaluation or advance reviewer submissions.
 
-**Sequence.** K01 versions the evidence protocol and isolates requests. K02 constructs expected typed terms independently and compares the actual elaborated declarations. K03 audits dependencies, obligations and explicit axiom policy.
+**Sequence.** K01 versions the evidence protocol and isolates requests. K02 uses a separately implemented interpretation of the original input to compare expected typed terms with both elaborated endpoints. Never derive expectations from production lowering or generated source. K03 audits dependencies, obligations and explicit axiom policy.
 
 **Decision and risk.** Specify exact structural comparisons and the limited uses of definitional equality. Do not let implicit instance changes, malformed responses or valid proofs of different claims pass.
 
@@ -117,9 +117,9 @@ On a regression reopen the affected task and invalidate dependent claims in the 
 
 ## v0.9 · Freeze public contracts and rehearse
 
-**Inputs and objective.** A05 supplies the release distribution. E02 supplies the frozen plan. Demonstrate all workflows on the public split before opening sealed inputs.
+**Inputs and objective.** A05 supplies the release distribution. Demonstrate all workflows on public inputs. Q02 also uses the B03 baseline.
 
-**Sequence.** Run Q01 documentation and scope review, Q02 profiling and Q03 packaging in parallel. Decide O03 and O04 before claiming platform support. Review O07 and O08 with the other P1 decisions at Q01. Q04 performs the clean rehearsal and records release inputs.
+**Sequence.** Run Q01 documentation and scope review, Q02 profiling on public twins and Q03 packaging in parallel. Decide O03 and O04 before claiming platform support. Review O07 and O08 with the other P1 decisions at Q01. Q04 performs the clean public rehearsal and records release inputs. Before any scoring, Q04 must verify the independent custodian's [signed prospective plan](../evaluation.md#freeze-before-testing) and detect all substitutions and split overlaps while the private cases remain sealed.
 
 **Decision and risk.** Freeze public behavior, platform list, lockfiles and policy. Resolve every conditional deferral. Changes to optimize timing must preserve verification and evidence.
 
@@ -129,7 +129,7 @@ On a regression reopen the affected task and invalidate dependent claims in the 
 
 **Inputs and objective.** Q04 provides the rehearsed input set. Keep all release evidence tied to one immutable source and payload.
 
-**Sequence.** C01 seals and reproduces artifacts. C02, C03 and C04 independently score correctness, usability and performance. C05 commissions independent review of the exact candidate, including the trust boundary, negative controls and reports.
+**Sequence.** C01 seals and reproduces artifacts. C02, C03 and C04 independently score correctness, usability and performance. In C02 a separate reviewer writes the expected signatures, bodies, structures and allowed dependencies directly in Lean and checks at least one pair and one mutation per judgment. C05 commissions independent review of the exact candidate, including the trust boundary, negative controls and reports.
 
 **Decision and risk.** Require independent custody and reviewers. A failed audit or exposed blind split cannot be repaired by changing a cutoff or quietly retesting the same material.
 

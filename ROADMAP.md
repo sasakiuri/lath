@@ -40,14 +40,14 @@ These labels group work by outcome. A milestone number does not imply a publishe
 | Milestone | Task groups | Result needed for downstream work |
 | --- | --- | --- |
 | v0.1 | B01–B03, E01 | Measured Python, Lean and Rust controls, qualification runner and evidence schema |
-| v0.2 | S01–S04, E02 | Normative judgments, scoped representation, independent fixtures and preregistered study |
+| v0.2 | S01–S03 | Normative judgments, scoped representation and public typing and substitution tests |
 | v0.3 | K01–K03 | Isolated Lean checks and complete typed evidence for the original task |
 | v0.4 | R01–R04 | Rust compilation of explicit documents under differential and independent tests |
 | v0.5 | N01–N03 | Search by mathematical content, checked completion and transparent failure |
 | v0.6 | T01–T03 | Verified conversion with explicit coverage boundaries |
 | v0.7 | U01, P01–P03, D01–D02 | Reproducible packages and a linked mathematical paper |
 | v0.8 | A01–A05, U02–U04 | Lint, mathematical tests, CI, repair, agent and editor workflows, incremental checking and Rust distribution |
-| v0.9 | Q01–Q04 | Frozen public contracts, performance rehearsal, license and build inventory |
+| v0.9 | Q01–Q04 | Frozen public contracts, performance rehearsal, license and build inventory, validated signed evaluation plan |
 | v1.0.0-rc.1 | C01–C05 | Reproduced candidate, three independent evaluation tracks and external review |
 | v1.0.0 | V01 | Evidence-backed decision for the unchanged payload |
 
@@ -64,12 +64,12 @@ S01 ─┘                                                      │
 
 | Parallel work | Join and coordination |
 | --- | --- |
-| E01 runner and S01 language decisions | Share a fixture schema. Their outputs feed E02 and S02. Arrange independent custody and readers early. |
-| R01 parser, D01 paper tree, S03 scope analysis and S04 independent fixtures | Start after S02. Keep the expected Lean expressions independent of production lowering. K01 and R03 can proceed on the protocol separately. |
+| E01 runner and S01 language decisions | Share a fixture schema. Their outputs feed S02 and U01. |
+| R01 parser, D01 paper tree and S03 scope analysis | Start after S02. K01 and R03 can proceed on the protocol separately. K02 joins S03 and K01 to compare typed meanings independently on public cases. |
 | N01 indexing, T01 importer and P01 namespaces | Share resolved identities. T01 also needs K02. Generated proofs, fallback and packages join explicit checking at R04. |
 | T03 reconstruction, D02 LaTeX, A01 agent API and A03 invalidation | Work on disjoint consumers. A04 joins repair, incremental checks and paper tooling. U02 uses checked evidence and U03 exercises converted projects. U04 joins both with A04 before A05. |
-| Q01 contracts, Q02 profiling and Q03 reproducibility | Q04 requires all three. Only a clean public rehearsal can advance to C01. |
-| C02 correctness, C03 understanding and C04 performance | Isolate data, reviewers and runners. C05 requires all three on the identical candidate. |
+| Q01 contracts, Q02 profiling and Q03 reproducibility | Use public inputs. Q04 requires all three, a clean public rehearsal and validation of the independently signed plan and split before any scoring. |
+| C02 correctness, C03 understanding and C04 performance | Isolate data, reviewers and runners. At C02 a separate reviewer writes and checks Lean targets and mutations for every judgment. C05 requires all three tracks on the identical candidate. |
 
 The unified toolchain adds four mandatory tasks. In the revised graph,
 a longest path through T03 and P03 continues through U03 and U04 before

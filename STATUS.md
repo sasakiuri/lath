@@ -15,7 +15,9 @@ python3 tools/roadmap.py --json
 
 Inspect In Progress and Blocked rows and their `issues` first. Check the recorded owner, base SHA, worktree, next action, failing control and evidence. Compare the actual commits and dirty paths. Keep unrelated work intact and isolate new work when ownership is unclear. For a candidate task inspect the record with `python3 tools/roadmap.py --task ID`. Check the recorded SHA with `git show --stat SHA` and read the evidence on the revision that contains it. Missing history or an unreviewed claim cannot establish a pass.
 
-**First handoff at plan creation.** The two independent starting points were E01 (validate a passing and six bad suite reports) and S01 (ratify production judgments and fixture pairs). Use the live report on subsequent runs. Begin E02 custody arrangements early. No candidate, sealed cohort, accepted P1 waiver or independent release review existed at the planning baseline.
+**First handoff at plan creation.** The two independent starting points were E01 (validate a passing and six bad suite reports) and S01 (ratify production judgments and fixture pairs). Use the live report on subsequent runs. No candidate, sealed cohort, accepted P1 waiver or independent release review existed at the planning baseline.
+
+**Development and qualification.** Use public cases to develop the independent typed comparison. This keeps blind material out of development. Q04 checks the [signed evaluation plan and split](docs/evaluation.md#freeze-before-testing) before scoring. C02 requires a separate reviewer's Lean examples and mutations for every judgment.
 
 ## Branch audit before planning
 
