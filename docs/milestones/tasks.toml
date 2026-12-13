@@ -189,12 +189,12 @@ title = "Compile and check explicit proofs end to end"
 priority = "P0"
 milestone = "v0.4"
 dependencies = ["R02", "R03", "K03"]
-status = "Ready"
+status = "In Progress"
 acceptance = "Emit Lean and origin maps from Rust for every P0 explicit proof form. Check independently typed targets and dependency audits. Require zero semantic deltas on the public suite without Python at runtime."
 verify = "python3 tools/qualify.py run R04"
 evidence = ""
 commit = ""
-issues = "Automatic methods and the reverse printer have later gates."
+issues = "Codex in /workspace/work/r04 on e766d58a7b875cc35e1fed5f54dc7b29273c45e6. Emit typed Lean and origin maps for explicit proof blocks. A wrong local premise or changed endpoint must never obtain verification. Compare against the public reference."
 weight = 5
 
 [[task]]
