@@ -175,23 +175,47 @@ fn project(
     initial: Option<&[u8]>,
     refresh: bool,
 ) -> Result<Value, Error> {
+    project_with(
+        path,
+        discovery,
+        initial,
+        refresh,
+        package_environment::validate,
+    )
+}
+
+fn project_with(
+    path: &Path,
+    discovery: Option<&Configuration>,
+    initial: Option<&[u8]>,
+    refresh: bool,
+    validate: impl FnOnce() -> Result<(), Error>,
+) -> Result<Value, Error> {
     let root = Root::open(path)?;
     let directory = refresh.then(|| write::exclusive(&root)).transpose()?;
     let capture = root.capture(initial)?;
-    let persisted = &capture.members[""].config;
-    let config = discovery.unwrap_or(persisted);
-    if config.manifest_sha256 != persisted.manifest_sha256 {
-        return Err(error("package.changed", "lath.toml"));
+    let evaluate = || {
+        let persisted = &capture.members[""].config;
+        let config = discovery.unwrap_or(persisted);
+        if config.manifest_sha256 != persisted.manifest_sha256 {
+            return Err(error("package.changed", "lath.toml"));
+        }
+        let environment = package_environment::pins()?;
+        let lock = capture.lock(&environment, refresh)?;
+        validate()?;
+        let bytes = lock.bytes.clone();
+        let result = capture.link(config, lock, &environment)?;
+        Ok((result, bytes))
+    };
+    let outcome = evaluate();
+    // Failed linking and lock diagnostics belong to the captured inputs
+    // too. A later edit takes priority over any result for the old bytes.
+    if directory.is_none() {
+        root.recheck(initial, &capture)?;
     }
-    let environment = package_environment::pins()?;
-    let lock = capture.lock(&environment, refresh)?;
-    package_environment::validate()?;
-    let bytes = lock.bytes.clone();
-    let result = capture.link(config, lock, &environment)?;
+    let (result, bytes) = outcome?;
     if let Some(directory) = &directory {
         write::publish(&root, directory, &capture, initial, &bytes)?;
-    } else {
-        root.recheck(initial, &capture)?;
     }
     Ok(result)
 }

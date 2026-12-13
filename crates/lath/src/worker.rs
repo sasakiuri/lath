@@ -133,6 +133,20 @@ impl Worker {
     /// Launch the adapter from the trusted development checkout. The first
     /// verification performs the version and import handshake under deadline.
     pub fn start(timeout: Duration) -> Result<Self> {
+        Self::start_at(timeout, Path::new("lean"))
+    }
+
+    // A resident session has already authenticated the executable. Never
+    // search PATH again between that decision and spawning the worker.
+    #[cfg(target_arch = "x86_64")]
+    pub(crate) fn start_attested(
+        timeout: Duration,
+        guard: &crate::package_environment::Attestation,
+    ) -> Result<Self> {
+        Self::start_at(timeout, &guard.executable())
+    }
+
+    fn start_at(timeout: Duration, executable: &Path) -> Result<Self> {
         // Run Lean directly so it is our child to reap, even on cancellation.
         // Use only the locked search roots in Lake's dependency-first order.
         let manifest = include_bytes!("../../../lake-manifest.json");
@@ -172,7 +186,7 @@ impl Worker {
             paths.push(format!(".lake/packages/{name}/.lake/build/lib/lean"));
         }
         paths.push(".lake/build/lib/lean".to_string());
-        let mut command = Command::new("lean");
+        let mut command = Command::new(executable);
         command
             .env("LEAN_PATH", paths.join(":"))
             .args(["--run", "backends/lean/Main.lean"]);
@@ -211,6 +225,37 @@ impl Worker {
 
     pub fn cancellation(&self) -> Cancellation {
         self.cancellation.clone()
+    }
+
+    // The resident checker holds the unreaped child and its revocation
+    // capability. A dead or unobservable worker cannot authorize a cache hit.
+    #[cfg(target_arch = "x86_64")]
+    pub(crate) fn live(&self, executable: &Path) -> bool {
+        self.cancellation.check().is_ok()
+            && self.process.as_ref().is_some_and(|p| {
+                let image = fs::read_link(format!("/proc/{}/exe", p.child.id()));
+                if image.as_deref().ok() != Some(executable) {
+                    return false;
+                }
+                let stat = fs::read_to_string(format!("/proc/{}/stat", p.child.id()));
+                matches!(
+                    stat.as_deref()
+                        .ok()
+                        .and_then(|s| s.rsplit_once(") "))
+                        .and_then(|(_, rest)| rest.as_bytes().first()),
+                    Some(b'R' | b'S' | b'D')
+                )
+            })
+    }
+
+    #[cfg(all(test, feature = "qualification", target_arch = "x86_64"))]
+    pub(crate) fn launched_as(&self, path: &Path) -> bool {
+        use std::os::unix::ffi::OsStrExt;
+        self.process.as_ref().is_some_and(|p| {
+            fs::read(format!("/proc/{}/cmdline", p.child.id())).is_ok_and(|bytes| {
+                bytes.split(|b| *b == 0).next() == Some(path.as_os_str().as_bytes())
+            })
+        })
     }
 
     pub fn close(&mut self) {

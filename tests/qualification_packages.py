@@ -24,6 +24,7 @@ MISMATCH = "package.lock_mismatch"
 FOUNDATION = ["Classical.choice", "Quot.sound", "propext"]
 RUST = """
     configured_inputs_cannot_escape_the_inventory
+    edit_withdraws_a_failed_link_diagnostic
     failed_publication_restores_original_metadata
     publication_budget_includes_replacement_bytes
     published_inputs_are_reopened_before_commit
@@ -478,7 +479,7 @@ class PackageTests(unittest.TestCase):
             timeout=360, cwd=ROOT, text=True,
         )
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
-        self.assertEqual(len(set(RUST)), 11)
+        self.assertEqual(len(set(RUST)), 12)
         self.assertCountEqual(
             [s for s in result.stdout.splitlines() if s.startswith("test ") and " ... " in s],
             [f"test packages::tests::{name} ... ok" for name in RUST],

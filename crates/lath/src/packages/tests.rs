@@ -365,3 +365,33 @@ fn unsafe_entries_are_never_opened() {
     fixture.put("a.lath", "define b : ℕ = 0\n");
     assert!(fixture.link().is_err());
 }
+
+#[test]
+fn edit_withdraws_a_failed_link_diagnostic() {
+    let fixture = Fixture::new();
+    fixture.package("", "Root", &[]);
+    fixture.put("Result.lath", "define broken : ℕ = missing\n");
+    let root = fixture.root();
+    let capture = root.capture(None).unwrap();
+    let pins = package_environment::pins().unwrap();
+    let lock = capture.lock(&pins, true).unwrap();
+    fs::write(fixture.0.join("lath.lock"), lock.bytes).unwrap();
+    let check = |edit| {
+        project_with(&fixture.0, None, None, false, || {
+            if edit {
+                fixture.put("Result.lath", "define corrected : ℕ = 0\n");
+            }
+            Ok(())
+        })
+    };
+    let original = check(false).unwrap_err();
+    assert!(original.message.starts_with("module."), "{original:?}");
+    let changed = check(true).unwrap_err();
+    assert_eq!(changed.message, "package.changed: project inputs");
+    let fresh = check(false).unwrap();
+    assert_eq!(fresh["proofState"], "unchecked");
+    assert_eq!(
+        fresh["revisions"]["Result.lath"],
+        sha256("define corrected : ℕ = 0\n".as_bytes())
+    );
+}

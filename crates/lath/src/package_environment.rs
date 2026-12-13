@@ -208,67 +208,117 @@ fn check_search(
 }
 
 pub(crate) fn validate() -> Result<(), Error> {
-    let root = fs::canonicalize(ROOT).map_err(|_| invalid("compiler installation"))?;
-    let lean = lean_root()?;
-    let mut entries = Vec::new();
-    let mut owners = BTreeSet::new();
-    for (name, bytes) in [
-        ("lake-manifest.json", MANIFEST),
-        ("lakefile.toml", include_bytes!("../../../lakefile.toml")),
-        ("lean-toolchain", include_bytes!("../../../lean-toolchain")),
-        (
-            "rust-toolchain.toml",
-            include_bytes!("../../../rust-toolchain.toml"),
-        ),
-        (
-            "backends/lean/Main.lean",
-            include_bytes!("../../../backends/lean/Main.lean"),
-        ),
-        (
-            "backends/lean/Search.lean",
-            include_bytes!("../../../backends/lean/Search.lean"),
-        ),
-        (
-            "docs/protocol.md",
-            include_bytes!("../../../docs/protocol.md"),
-        ),
-        ("crates/lath/package-imports.sha256", IMPORTS.as_bytes()),
-    ] {
-        let path = root.join(name);
-        let meta = check(&path, &sha256(bytes), name)?;
-        entries.push((path, meta, name));
+    Attestation::capture().map(drop)
+}
+
+// Bind one resident worker to every file whose contents passed the same
+// validation as a clean package build. Check the negative search slots too.
+pub(crate) struct Attestation {
+    root: PathBuf,
+    lean: PathBuf,
+    search: [Option<std::ffi::OsString>; 2],
+    owners: BTreeSet<(PathBuf, String)>,
+    entries: Vec<(PathBuf, Metadata, &'static str)>,
+}
+
+impl Attestation {
+    pub(crate) fn executable(&self) -> PathBuf {
+        self.lean.join("bin/lean")
     }
-    for line in IMPORTS.lines() {
-        let (expected, name) = line
-            .split_once("  ")
-            .ok_or_else(|| invalid("import list"))?;
-        let base = if name.starts_with(".lake/") {
-            &root
-        } else {
-            &lean
+
+    fn search() -> [Option<std::ffi::OsString>; 2] {
+        ["PATH", "LD_LIBRARY_PATH"].map(env::var_os)
+    }
+
+    pub(crate) fn search_digest(&self) -> String {
+        use std::os::unix::ffi::OsStrExt;
+        let paths = self
+            .search
+            .each_ref()
+            .map(|v| v.as_ref().map(|s| sha256(s.as_bytes())));
+        sha256(&serde_json::to_vec(&paths).expect("search digests"))
+    }
+
+    pub(crate) fn capture() -> Result<Self, Error> {
+        let search = Self::search();
+        let root = fs::canonicalize(ROOT).map_err(|_| invalid("compiler installation"))?;
+        let lean = lean_root()?;
+        let mut entries = Vec::new();
+        let mut owners = BTreeSet::new();
+        for (name, bytes) in [
+            ("lake-manifest.json", MANIFEST),
+            ("lakefile.toml", include_bytes!("../../../lakefile.toml")),
+            ("lean-toolchain", include_bytes!("../../../lean-toolchain")),
+            (
+                "rust-toolchain.toml",
+                include_bytes!("../../../rust-toolchain.toml"),
+            ),
+            (
+                "backends/lean/Main.lean",
+                include_bytes!("../../../backends/lean/Main.lean"),
+            ),
+            (
+                "backends/lean/Search.lean",
+                include_bytes!("../../../backends/lean/Search.lean"),
+            ),
+            (
+                "docs/protocol.md",
+                include_bytes!("../../../docs/protocol.md"),
+            ),
+            ("crates/lath/package-imports.sha256", IMPORTS.as_bytes()),
+        ] {
+            let path = root.join(name);
+            let meta = check(&path, &sha256(bytes), name)?;
+            entries.push((path, meta, name));
+        }
+        for line in IMPORTS.lines() {
+            let (expected, name) = line
+                .split_once("  ")
+                .ok_or_else(|| invalid("import list"))?;
+            let base = if name.starts_with(".lake/") {
+                &root
+            } else {
+                &lean
+            };
+            let path = base.join(name);
+            if let Some(module) = name.strip_suffix(".olean") {
+                let (dir, tail) = module
+                    .split_once("lib/lean/")
+                    .ok_or_else(|| invalid("import path"))?;
+                let package = tail
+                    .split('/')
+                    .next()
+                    .ok_or_else(|| invalid("import path"))?;
+                owners.insert((base.join(dir).join("lib/lean"), package.to_owned()));
+            }
+            let meta = check(&path, expected, name)?;
+            entries.push((path, meta, name));
+        }
+        let guard = Self {
+            root,
+            lean,
+            search,
+            owners,
+            entries,
         };
-        let path = base.join(name);
-        if let Some(module) = name.strip_suffix(".olean") {
-            let (dir, tail) = module
-                .split_once("lib/lean/")
-                .ok_or_else(|| invalid("import path"))?;
-            let package = tail
-                .split('/')
-                .next()
-                .ok_or_else(|| invalid("import path"))?;
-            owners.insert((base.join(dir).join("lib/lean"), package.to_owned()));
+        guard.check()?;
+        Ok(guard)
+    }
+
+    pub(crate) fn check(&self) -> Result<(), Error> {
+        if Self::search() != self.search || fs::canonicalize(ROOT).ok().as_ref() != Some(&self.root)
+        {
+            return Err(invalid("search path"));
         }
-        let meta = check(&path, expected, name)?;
-        entries.push((path, meta, name));
-    }
-    check_search(&root, &lean, &owners)?;
-    for (path, meta, name) in entries {
-        if stamp(&meta) != stamp(&fs::symlink_metadata(path).map_err(|_| invalid(name))?) {
-            return Err(invalid(name));
+        check_search(&self.root, &self.lean, &self.owners)?;
+        for (path, meta, name) in &self.entries {
+            if stamp(meta) != stamp(&fs::symlink_metadata(path).map_err(|_| invalid(name))?) {
+                return Err(invalid(name));
+            }
         }
+        if lean_root()? != self.lean {
+            return Err(invalid("Lean executable"));
+        }
+        Ok(())
     }
-    if lean_root()? != lean {
-        return Err(invalid("Lean executable"));
-    }
-    Ok(())
 }

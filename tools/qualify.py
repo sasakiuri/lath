@@ -47,6 +47,9 @@ RUST_INPUTS = (
     "crates/lath/src/explicit/mod.rs", "crates/lath/src/explicit/blocks.rs",
     "crates/lath/src/explicit/emit.rs", "crates/lath/src/explicit/reasons.rs",
     "crates/lath/src/closure.rs", "crates/lath/src/correspondence/audit.rs",
+    "crates/lath/src/incremental.rs", "crates/lath/src/incremental/graph.rs",
+    "crates/lath/src/incremental/proof.rs", "crates/lath/src/incremental/tests.rs",
+    "crates/lath/src/incremental/ticket.rs",
     "crates/lath/src/isolation.rs", "crates/lath/src/mir/premises.rs",
     "crates/lath/src/lean_import.rs", "crates/lath/src/lean_import/syntax.rs",
     "crates/lath/src/conversion.rs", "crates/lath/src/conversion/surface.rs",
@@ -478,6 +481,28 @@ SUITES = {
             ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Data/Real/Basic.olean",
         ),
         executables=("cargo", "rustc", "lake", "lean", "git"),
+    ),
+    "A03": Suite(
+        "tests.qualification_incremental",
+        (
+            "IncrementalTests.test_edits",
+            "IncrementalTests.test_integrity",
+            "IncrementalTests.test_project",
+            "IncrementalTests.test_tickets",
+        ),
+        (
+            *RUST_INPUTS, "crates/lath/tests/incremental.rs",
+            "docs/specification/incremental.md", "docs/specification/modules.md",
+            "docs/specification/project.md", "docs/specification/audit.md",
+            "docs/specification/explicit.md", "docs/specification/derivations.md",
+            "docs/specification/catalog.md", "docs/specification/toolchain.md",
+            "docs/architecture.md", "docs/adr/0002-semantic-preservation.md",
+        ),
+        binaries=(
+            ".lake/build/lib/lean/backends/lean/Search.olean",
+            ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Data/Real/Basic.olean",
+        ),
+        executables=("cargo", "rustc", "lean"),
     ),
     "P02": Suite(
         "tests.qualification_packages",
