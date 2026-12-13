@@ -21,15 +21,16 @@ def arguments():
         "verify": "check declarations and audit their Lean axioms",
         "roundtrip": "convert twice and verify both endpoints",
         "inspect": "show a calc step's goal and context",
-        "search": "list exact local matches and supported lemmas",
+        "search": "list matching lemmas, inferred arguments and remaining premises",
         "try": "verify a replacement without writing",
         "apply": "write one verified replacement at a specific revision",
     }.items():
         sub = commands.add_parser(command, help=description)
         sub.add_argument("file", type=Path)
         if command == "verify":
+            sub.add_argument("--against", type=Path, help="original .lath or .lean manuscript")
             sub.add_argument(
-                "--against", type=Path, help="original manuscript in the same language"
+                "--expand", metavar="NAME", help="show the elaborated Lean declaration"
             )
         if command in ("inspect", "search", "try", "apply"):
             sub.add_argument("declaration")
@@ -52,9 +53,12 @@ def main() -> int:
             return 0
         if cmd == "verify":
             baseline = args.against.read_bytes().decode() if args.against else None
-            report = verify(source, against=baseline, lean=lean)
+            baseline_lean = args.against.suffix == ".lean" if args.against else lean
+            report = verify(
+                source, against=baseline, lean=lean, baseline_lean=baseline_lean, expand=args.expand
+            )
             if baseline is not None:
-                report["axiomDelta"] = axiom_delta(verify(baseline, lean=lean), report)
+                report["axiomDelta"] = axiom_delta(verify(baseline, lean=baseline_lean), report)
         elif cmd == "roundtrip":
             report = roundtrip(source, lean=lean)
         elif cmd in ("inspect", "search"):

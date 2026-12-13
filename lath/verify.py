@@ -26,17 +26,25 @@ def read_axioms(output: str, name: str) -> list[str] | None:
     return None
 
 
-def _run_lean(code: str, doc: Document) -> dict:
+def _run_lean(code: str, doc: Document, expand: str | None = None) -> dict:
     # Check each declaration against a second encoding of its fixed type. The
     # theorem header uses named parameters; this check uses explicit ∀ and →.
     definitions = "\n".join(
-        f"example ({d.parameter} : ℝ) : {d.name} {d.parameter} = {d.body} := rfl\n#print axioms {d.name}"
+        f"example ({d.parameter} : ℝ) : _root_.{d.name} {d.parameter} = {d.body} := rfl\n#print axioms {d.name}"
         for d in doc.definitions
     )
     audit = "\n".join(
         f"example : {statement(t.claim)} := @{t.claim.name}\n#print axioms {t.claim.name}"
         for t in doc
     )
+    names = [d.name for d in doc.definitions] + [t.claim.name for t in doc]
+    if expand is not None:
+        # Only identifiers already parsed from the declaration list can reach Lean.
+        if expand not in names:
+            raise ValueError(f"No declaration named {expand}")
+        audit += (
+            f"\nset_option pp.explicit true in\nset_option pp.notation false in\n#print {expand}\n"
+        )
     try:
         run = subprocess.run(
             ["lake", "env", "lean", "-DautoImplicit=false", "--stdin"],
@@ -55,23 +63,38 @@ def _run_lean(code: str, doc: Document) -> dict:
         rejected = re.search(r"^<stdin>:(?:[2-9]|\d{2,}):\d+: error:", output, re.MULTILINE)
         return {"status": "rejected" if rejected else "unavailable", "message": output.strip()}
     axioms = {}
-    names = [d.name for d in doc.definitions] + [t.claim.name for t in doc]
     for name in names:
         used = read_axioms(run.stdout, name)
         if used is None:
             return {"status": "audit_failed", "message": output.strip()}
         axioms[name] = used
     extra = {key: sorted(set(used) - ALLOWED) for key, used in axioms.items()}
-    return {"status": "accepted", "axioms": axioms, "unapproved": extra}
+    result = {"status": "accepted", "axioms": axioms, "unapproved": extra}
+    if expand is not None:
+        match = re.search(
+            rf"^(?:theorem|def|noncomputable def) {re.escape(expand)} :", run.stdout, re.MULTILINE
+        )
+        if not match:
+            return {"status": "audit_failed", "message": output.strip()}
+        result["expanded"] = run.stdout[match.start() :].rstrip()
+    return result
 
 
 def claims(doc: Document) -> tuple:
     return tuple(theorem.claim for theorem in doc)
 
 
-def verify(source: str, *, against: str | None = None, lean: bool = False) -> dict:
+def verify(
+    source: str,
+    *,
+    against: str | None = None,
+    lean: bool = False,
+    baseline_lean: bool | None = None,
+    expand: str | None = None,
+) -> dict:
     baseline = source if against is None else against
-    original = parse(baseline, lean=lean)
+    baseline_format = lean if baseline_lean is None or against is None else baseline_lean
+    original = parse(baseline, lean=baseline_format)
     doc = original if against is None else parse(source, lean=lean)
     report = analyze(doc, source)
     report["baselineRevision"] = revision(baseline)
@@ -86,7 +109,7 @@ def verify(source: str, *, against: str | None = None, lean: bool = False) -> di
         if parse(code, lean=True) != doc:
             result = {"status": "conversion_mismatch"}
         else:
-            result = _run_lean(code, doc)
+            result = _run_lean(code, doc) if expand is None else _run_lean(code, doc, expand)
     # A changed declaration may pass Lean. Retain that result independently
     # of the mismatch with the task the author originally asked to solve.
     if not report["definitionsPreserved"]:

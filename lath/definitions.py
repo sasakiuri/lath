@@ -13,17 +13,19 @@ def unfold(doc: Document) -> Document:
             raise ParseError(definition.line, definition.name, "a fresh definition name")
         definitions[definition.name] = definition.body.removeprefix(definition.parameter)
 
-    def term(value: str, line: int) -> str:
+    def term(value: str, line: int, domain: str) -> str:
         head, sep, rest = value.partition(" + ")
         if " " not in head:
             return value
+        if domain != "ℝ":
+            raise ParseError(line, value, "a natural term without real function applications")
         function, argument = head.split()
         if function not in definitions:
             raise ParseError(line, function, "a previously defined real function")
         return argument + definitions[function] + sep + rest
 
-    def relation(rel: Relation, line: int) -> Relation:
-        return Relation(term(rel.left, line), rel.op, term(rel.right, line))
+    def relation(rel: Relation, line: int, domain: str) -> Relation:
+        return Relation(term(rel.left, line, domain), rel.op, term(rel.right, line, domain))
 
     expanded = []
     for theorem in doc:
@@ -43,13 +45,17 @@ def unfold(doc: Document) -> Document:
                 claim=replace(
                     claim,
                     assumptions=tuple(
-                        (name, relation(rel, line))
+                        (name, relation(rel, line, claim.domain))
                         for (name, rel), line in zip(claim.assumptions, claim.assumption_lines)
                     ),
-                    goal=relation(claim.goal, claim.goal_line),
+                    goal=relation(claim.goal, claim.goal_line, claim.domain),
                 ),
-                actions=tuple(replace(a, term=term(a.term, a.line)) for a in theorem.actions),
-                steps=tuple(replace(s, goal=relation(s.goal, s.line)) for s in theorem.steps),
+                actions=tuple(
+                    replace(a, term=term(a.term, a.line, claim.domain)) for a in theorem.actions
+                ),
+                steps=tuple(
+                    replace(s, goal=relation(s.goal, s.line, claim.domain)) for s in theorem.steps
+                ),
             )
         )
     return replace(doc, theorems=tuple(expanded))

@@ -68,3 +68,18 @@ class LeanTests(unittest.TestCase):
             change = edit(path, "strict_bound", "s1", FIX, apply=True, expected=revision(MISTAKE))
             self.assertTrue(change["applied"], change)
             self.assertEqual(path.read_text(), BOUND)
+
+    def test_cross_language_audit(self):
+        report = verify(
+            BOUND,
+            against=(EXAMPLES / "strict_bound.lean").read_text(),
+            baseline_lean=True,
+            expand="strict_bound",
+        )
+        self.assertTrue(report["verified"], report)
+        self.assertIn("@Trans.trans", report["lean"]["expanded"])
+
+    def test_definition_audit_does_not_capture_parameter(self):
+        report = verify("define bump(bump : ℝ) = bump + 1", expand="bump")
+        self.assertTrue(report["verified"], report)
+        self.assertIn("Real → Real", report["lean"]["expanded"])

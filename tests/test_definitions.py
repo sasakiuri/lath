@@ -34,3 +34,16 @@ class DefinitionTests(unittest.TestCase):
         self.assertFalse(result["verified"])
         self.assertFalse(result["definitionsPreserved"])
         self.assertEqual(result["diagnostics"][-1]["code"], "definition.changed")
+
+    def test_no_silent_real_coercion_in_induction(self):
+        mixed = """define bump(x : ℝ) = x + 1
+theorem mixed
+  show ∀ n : ℕ, bump n = bump n
+proof
+  take n
+  calc
+    bump n = bump n by rfl
+end
+"""
+        with self.assertRaises(ParseError):
+            verify(mixed)
