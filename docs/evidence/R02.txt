@@ -1,0 +1,16 @@
+test_ambiguity_and_casts (tests.qualification_lowering.LoweringTests.test_ambiguity_and_casts) ... ok
+test_branches (tests.qualification_lowering.LoweringTests.test_branches) ... ok
+test_capture (tests.qualification_lowering.LoweringTests.test_capture) ... ok
+test_declarations (tests.qualification_lowering.LoweringTests.test_declarations) ... ok
+test_obligations (tests.qualification_lowering.LoweringTests.test_obligations) ... ok
+test_public_graphs (tests.qualification_lowering.LoweringTests.test_public_graphs) ... ok
+test_source_identity (tests.qualification_lowering.LoweringTests.test_source_identity) ... ok
+test_reference_benchmarks (tests.qualification_lowering.ReferenceTests.test_reference_benchmarks) ... ok
+test_reference_documents (tests.qualification_lowering.ReferenceTests.test_reference_documents) ... ok
+test_reference_holes (tests.qualification_lowering.ReferenceTests.test_reference_holes) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 3.449s
+
+OK
+Report SHA-256 1bff1dbf2f5e3c314edc7aca66f0160c9934190f394acc2b1c885a7603d39912
