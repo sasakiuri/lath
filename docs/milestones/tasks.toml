@@ -245,12 +245,12 @@ title = "Import typed Lean declarations safely"
 priority = "P0"
 milestone = "v0.6"
 dependencies = ["K02", "R02"]
-status = "In Progress"
+status = "Done"
 acceptance = "Use allowlisted, pinned input and isolated elaboration. Retain declarations, spans, original terms and proof provenance. Run positive and negative cases for every import form with zero executed unsupported commands."
 verify = "python3 tools/qualify.py run T01"
-evidence = ""
-commit = ""
-issues = "Codex in /workspace/work/t01 on f2b8da62cee2773917d2e64104cf5e8f68f48757. Implement pinned import, typed provenance and isolation. An unsupported command in an otherwise valid input must never run."
+evidence = "docs/evidence/T01.md"
+commit = "4068092bf28655bdbeed972009e9cfe01aea0147"
+issues = "Only the pinned standalone input grammar is admitted. Unsupported text is preserved. Import gives no proof verdict. T02 and T03 own conversion and proof recovery."
 weight = 4
 
 [[task]]
