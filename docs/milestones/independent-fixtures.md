@@ -40,8 +40,12 @@ IDs, original Lath `source`, changed Lath `mutation`, expected `difference`,
 the independently written `lean` source and ordered `targets`. Each target
 records `name`, `kind` (`definition` or `proposition`), exact Lean `signature`
 and `body` text (null for a proposition), and explicit arrays of selected
-`structures` and allowed `dependencies`. Multiple rules may share a pair
-only when the mutation exercises each of them. List the required judgment,
+`structures` and allowed `dependencies`. Both manuscripts must parse. The
+intake rejects identical syntax after ignoring byte ranges, horizontal
+spacing, comments, blank lines and the spelling of line endings. A token
+change alone cannot establish a mathematical difference. The independent
+reviewer checks that each mutation exercises every claimed rule and that
+the stated difference is correct. List the required judgment,
 method and signature identifiers with the following command.
 
 ```sh

@@ -42,6 +42,12 @@ def labels(value):
     return type(value) is list and all(map(nonempty, value)) and len(value) == len(set(value))
 
 
+def _syntax(node):
+    """Compare parsed structure and spelling independently of layout and ranges."""
+    spelling = "" if node.kind == "NL" else node.text
+    return node.kind, spelling, tuple(map(_syntax, node.children))
+
+
 def check_pair(row):
     """The positive and mutant manuscripts must both reach the intended judgment."""
     fields(row, ("id", "covers", "source", "mutation", "difference", "lean", "targets"))
@@ -50,9 +56,9 @@ def check_pair(row):
             "Missing or unknown judgment")
     for key in ("source", "mutation", "lean"):
         require(nonempty(row[key]), f"Missing {key}")
-    require(row["source"] != row["mutation"], "Control leaves the input unchanged")
-    parse(row["source"])
-    parse(row["mutation"])
+    source = parse(row["source"])
+    mutation = parse(row["mutation"])
+    require(_syntax(source) != _syntax(mutation), "Control leaves the syntax unchanged")
     targets = row["targets"]
     require(type(targets) is list and targets, "Missing typed targets")
     names = []

@@ -31,3 +31,20 @@ class FixtureIntakeTests(unittest.TestCase):
         ]:
             with self.subTest(fields=fields), self.assertRaisesRegex(ValueError, error):
                 check_pair({**row, **fields})
+
+    def test_layout_cannot_supply_a_mutation(self):
+        # Inert text isolates the grammar check. No Lean or review is supplied.
+        row = dict(id="layout", covers=["constant"], source="define n : ℕ = 0",
+                   difference="body", lean="inert text", targets=[
+                       dict(name="n", kind="definition", signature="inert", body="text",
+                            structures=[], dependencies=[]),
+                   ])
+        for mutation in (
+            "define n : ℕ = 0 -- same value",
+            "\tdefine n : ℕ = 0\r\n",
+            "\n-- heading\ndefine n : ℕ = 0\n",
+            "define n:ℕ=0",
+        ):
+            with self.subTest(mutation=mutation), self.assertRaisesRegex(ValueError, "unchanged"):
+                check_pair(dict(row, mutation=mutation))
+        check_pair(dict(row, mutation="\tdefine n : ℕ = 1 -- changed value\r\n"))
