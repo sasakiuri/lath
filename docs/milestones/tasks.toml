@@ -119,12 +119,12 @@ title = "Check typed correspondence independently"
 priority = "P0"
 milestone = "v0.3"
 dependencies = ["S03", "K01"]
-status = "Ready"
+status = "In Progress"
 acceptance = "Compare resolved input against independently constructed targets and both elaborated endpoints. Reject all changed hypotheses, bodies, types, universe levels, instance and cast mutants. Fail on missing evidence."
 verify = "python3 tools/qualify.py run K02"
 evidence = ""
 commit = ""
-issues = "Shared translation bugs remain possible. Keep the separately authored oracle."
+issues = "Codex team in /workspace/lath at f902a602bf61be4d538dc3219563a08579b3df35. Implement independent typed baselines and compare resolved input and both checked endpoints. Missing K02 suite and an accepted weakened relation must withhold correspondence. Use only public controls."
 weight = 5
 
 [[task]]
