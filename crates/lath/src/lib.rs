@@ -10,6 +10,8 @@ pub mod definition;
 mod evidence;
 #[cfg(all(test, feature = "qualification", target_os = "linux"))]
 mod isolation;
+#[cfg(target_os = "linux")]
+pub mod lean_import;
 pub mod mir;
 mod module_files;
 pub mod modules;

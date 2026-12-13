@@ -42,6 +42,7 @@ RUST_INPUTS = (
     "crates/lath/src/evidence.rs", "crates/lath/src/parser.rs",
     "crates/lath/src/closure.rs", "crates/lath/src/correspondence/audit.rs",
     "crates/lath/src/isolation.rs", "crates/lath/src/mir/premises.rs",
+    "crates/lath/src/lean_import.rs", "crates/lath/src/lean_import/syntax.rs",
     "crates/lath/src/mir/mod.rs", "crates/lath/src/mir/document.rs",
     "crates/lath/src/mir/proof.rs", "crates/lath/src/mir/expression.rs",
     "crates/lath/src/mir/diagnostics.rs", "crates/lath/src/mir/logic.rs",
@@ -213,6 +214,27 @@ SUITES = {
             "docs/specification/language.md", "docs/specification/scope.md",
             "docs/adr/0002-semantic-preservation.md", "docs/protocol.md",
             "docs/rust-worker.md", "lakefile.toml",
+        ),
+        binaries=(
+            ".lake/build/lib/lean/backends/lean/Search.olean",
+            ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Data/Real/Basic.olean",
+        ),
+        executables=("cargo", "rustc", "lake", "lean"),
+    ),
+    "T01": Suite(
+        "tests.qualification_import",
+        (
+            "ImportTests.test_boundaries",
+            "ImportTests.test_live",
+            "ImportTests.test_locations",
+        ),
+        (
+            *RUST_INPUTS, "crates/lath/tests/lean_import.rs",
+            "docs/specification/lean-import.md", "docs/specification/README.md",
+            "docs/specification/audit.md", "docs/spec.md", "docs/protocol.md",
+            "docs/rust-worker.md", "docs/architecture.md", "lakefile.toml",
+            "examples/larger.lean", "examples/split_bound.lean", "examples/step_bound.lean",
+            "examples/strict_bound.lean", "examples/successor.lean",
         ),
         binaries=(
             ".lake/build/lib/lean/backends/lean/Search.olean",
