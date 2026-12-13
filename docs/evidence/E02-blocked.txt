@@ -1,0 +1,14 @@
+test_allocation_reuse_counterbalancing_and_denominators (tests.test_evaluation_manifest.ManifestTests.test_allocation_reuse_counterbalancing_and_denominators) ... ok
+test_exact_and_family_overlap_or_duplicate_variant (tests.test_evaluation_manifest.ManifestTests.test_exact_and_family_overlap_or_duplicate_variant) ... ok
+test_no_unpinned_or_substituted_artifact (tests.test_evaluation_manifest.ManifestTests.test_no_unpinned_or_substituted_artifact) ... ok
+test_policy_cutoffs_and_platform_cannot_drift (tests.test_evaluation_manifest.ManifestTests.test_policy_cutoffs_and_platform_cannot_drift) ... ok
+test_public_inventory_and_complete_strata (tests.test_evaluation_manifest.ManifestTests.test_public_inventory_and_complete_strata) ... ok
+test_required_oracles_mutations_and_distribution (tests.test_evaluation_manifest.ManifestTests.test_required_oracles_mutations_and_distribution) ... ok
+test_rfc8032_vector_and_tampering (tests.test_evaluation_manifest.ManifestTests.test_rfc8032_vector_and_tampering) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.407s
+
+OK
+usage: qualify.py [-h] {run,check,verify} ...
+qualify.py: error: Missing or empty artifact: /workspace/lath/docs/milestones/freeze/trust.json
