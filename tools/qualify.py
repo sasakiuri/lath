@@ -116,6 +116,19 @@ SUITES = {
             "benchmarks/fixtures/explicit/successor.lath",
         ),
     ),
+    "E02": Suite(
+        "tests.qualification_freeze",
+        ("FreezeTests.test_signed_manifest",),
+        (
+            "tools/evaluation_manifest.py", "docs/milestones/custody.md",
+            "docs/milestones/freeze/trust.json", "docs/milestones/freeze/manifest.json",
+            "docs/milestones/freeze/manifest.sig", "docs/mathlib-sample.md",
+            "docs/specification/grammar.toml", "docs/specification/judgments.toml",
+            "tests/test_evaluation_manifest.py", "lean-toolchain", "lake-manifest.json",
+            "rust-toolchain.toml", "Cargo.lock",
+        ),
+        executables=("openssl",),
+    ),
 }
 
 
