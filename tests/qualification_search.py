@@ -379,3 +379,97 @@ class SearchTests(unittest.TestCase):
             with self.subTest(code=code):
                 self.assertIn(code, [d["code"] for d in report["diagnostics"]])
                 self.assertEqual(report["goals"], [])
+
+    def test_pending_evidence(self):
+        def search(source):
+            graph = export(source)
+            self.assertEqual(graph["errors"], [])
+            ids = {n["name"]: n["id"] for n in graph["nodes"]
+                   if n["kind"] in ("binder", "declaration")}
+            report, = self.batch([dict(unit="Pending", source=source, budget=BUDGET)])
+            self.assertEqual(report["diagnostics"], [])
+            return ids, report["goals"]
+
+        def check(goal, available, deferred):
+            self.assertEqual(goal["premises"], available)
+            self.assertEqual(goal.get("deferredPremises"), deferred)
+            for row in goal["candidates"]:
+                if row["kind"] == "local":
+                    self.assertIn(row["id"], available)
+                for witness in row["evidence"]:
+                    if witness is not None:
+                        self.assertIn(witness, available)
+
+        def no_match(goal):
+            self.assertEqual(goal["candidates"], [])
+            self.assertEqual(goal["diagnostics"], [{"code": "search.no_match"}])
+
+        # A method or named Lean expression is only a request for a proof.
+        # It cannot make the false goal available to itself or a later step.
+        header = "lemma test\nlet x, y ∈ ℕ\n"
+        for reason in ("automatic reasoning", "transitivity", "Lean le_refl x"):
+            with self.subTest(reason=reason):
+                source = (header + "show x < x\nproof\n"
+                          f"have pending : x < x by {reason}\nby ?goal\nend\n")
+                ids, (first, final) = search(source)
+                no_match(first)
+                check(final, {}, {ids["pending"]: typed("x < x", "ℕ", ids)})
+                no_match(final)
+
+        # Neither a pending fact nor its direct copy constitutes evidence
+        # for le_of_lt. A genuine assumption of the same type remains usable.
+        for assumed in (False, True):
+            with self.subTest(assumed=assumed):
+                assumption = "assume actual : x < y\n" if assumed else ""
+                source = (header + assumption + "show x ≤ y\nproof\n"
+                          "have pending : x < y by Lean le_refl x\n"
+                          "have relay : x < y by pending\nby ?goal\nend\n")
+                ids, (_, middle, final) = search(source)
+                prop = typed("x < y", "ℕ", ids)
+                available = {ids["actual"]: prop} if assumed else {}
+                check(middle, available, {ids["pending"]: prop})
+                check(final, available, {ids["pending"]: prop, ids["relay"]: prop})
+                row, = final["candidates"]
+                self.assertEqual(row["name"], "le_of_lt")
+                self.assertEqual(row["prerequisites"], [prop])
+                self.assertEqual(row["evidence"], [ids.get("actual")])
+                self.assertEqual(row["missing"], [] if assumed else [prop])
+
+        prior = ("lemma pending\nshow (1 : ℕ) < 0\nproof\nby automatic reasoning\nend\n"
+                 "lemma next\nshow (1 : ℕ) < 0\nproof\nby ?goal\nend\n")
+        with self.subTest(source="previous declaration"):
+            ids, (first, final) = search(prior)
+            no_match(first)
+            check(final, {}, {ids["pending"]: typed("1 < 0", "ℕ", ids)})
+            no_match(final)
+
+        # Derived facts inherit availability from their source. A branch
+        # hypothesis must stay in its own branch, even when it is deferred.
+        for assumed in (False, True):
+            with self.subTest(source="cases", assumed=assumed):
+                setup = ("show x ≤ y → x < y\nproof\nassume edge : x ≤ y\n" if assumed else
+                         "show x < y\nproof\nhave edge : x ≤ y by automatic reasoning\n")
+                ids, goals = search(header + setup + "cases edge\ncase strict inequality lt\n"
+                                    "by ?strict\ncase equality eq\nby ?equal\nend\n")
+                strict, equal = goals[-2:]
+                for goal, name, text in ((strict, "lt", "x < y"), (equal, "eq", "x = y")):
+                    facts = {ids["edge"]: typed("x ≤ y", "ℕ", ids), ids[name]: typed(text, "ℕ", ids)}
+                    check(goal, facts if assumed else {}, {} if assumed else facts)
+                if assumed:
+                    self.assertEqual(strict["candidates"][0]["id"], ids["lt"])
+                else:
+                    no_match(strict)
+                no_match(equal)
+            with self.subTest(source="obtain", assumed=assumed):
+                prop = "∃ n : ℕ, n < n"
+                assumption = f"assume found : {prop}\n" if assumed else ""
+                fact = "" if assumed else f"have found : {prop} by automatic reasoning\n"
+                ids, goals = search("lemma test\n" + assumption + "show ∃ m : ℕ, m < m\nproof\n"
+                                    + fact + "obtain k, hk from found\nchoose k\nby ?goal\nend\n")
+                facts = {ids["found"]: ["∃", "Prop", ids["n"], "ℕ", typed("n < n", "ℕ", ids)],
+                         ids["hk"]: typed("k < k", "ℕ", ids)}
+                check(goals[-1], facts if assumed else {}, {} if assumed else facts)
+                if assumed:
+                    self.assertEqual(goals[-1]["candidates"][0]["id"], ids["hk"])
+                else:
+                    no_match(goals[-1])

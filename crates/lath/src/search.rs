@@ -415,6 +415,79 @@ fn retrieve<'a>(
         .collect())
 }
 
+// Resolution records the obligations under which an author wrote each step.
+// Only hypotheses in the current branch can act as local evidence here.
+// A previous theorem or a "have" must first supply verified proof evidence.
+// A case or witness inherits the dependency of its elimination step.
+fn hypotheses(mir: &Value) -> BTreeSet<&str> {
+    let mut owners = BTreeMap::new();
+    let mut uses = BTreeMap::new();
+    let mut targets = BTreeMap::new();
+    for edge in parts(&mir["edges"]) {
+        let (from, to) = (string(&edge["from"]), string(&edge["to"]));
+        match string(&edge["role"]) {
+            "binds" | "branch" => {
+                owners.insert(to, from);
+            }
+            "uses" => {
+                uses.insert(from, to);
+            }
+            "refers" => {
+                targets.insert(from, to);
+            }
+            _ => {}
+        }
+    }
+    let mut available = BTreeSet::new();
+    // Source order ensures that any premise supplying a case split or an
+    // existential elimination was classified before its child bindings.
+    for node in parts(&mir["nodes"]) {
+        if node["kind"] != "binder" {
+            continue;
+        }
+        let id = string(&node["id"]);
+        let Some(role) = node["role"].as_str() else {
+            continue;
+        };
+        let enabled = match role {
+            "premise" | "contradiction" | "induction" => true,
+            "case" | "property" => {
+                let owner = owners.get(id);
+                let action = if role == "case" {
+                    owner.and_then(|key| owners.get(key))
+                } else {
+                    owner
+                };
+                action
+                    .and_then(|key| uses.get(key))
+                    .and_then(|key| targets.get(key))
+                    .is_some_and(|target| available.contains(target))
+            }
+            _ => false,
+        };
+        if enabled {
+            available.insert(id);
+        }
+    }
+    available
+}
+
+fn restrict_premises(goal: &mut Value, available: &BTreeSet<&str>) {
+    let facts = goal["premises"].as_object_mut().unwrap();
+    let deferred: Vec<_> = facts
+        .keys()
+        .filter(|id| !available.contains(id.as_str()))
+        .cloned()
+        .collect();
+    let mut pending = serde_json::Map::new();
+    for id in deferred {
+        if let Some(term) = facts.remove(&id) {
+            pending.insert(id, term);
+        }
+    }
+    goal["deferredPremises"] = Value::Object(pending);
+}
+
 /// Resolve the supplied source internally. No public path accepts an external
 /// graph, obligation, declaration outcome or theorem signature as evidence.
 pub fn search(source: &str, unit: &str, budget: u16) -> Result<Value, Error> {
@@ -440,15 +513,17 @@ pub fn search(source: &str, unit: &str, budget: u16) -> Result<Value, Error> {
             .iter()
             .filter_map(|n| Some((n["id"].as_str()?, n["name"].as_str()?)))
             .collect();
+        let available = hypotheses(&resolution["mir"]);
         let mut space = 16 * 1024 * 1024;
         for item in resolution["obligations"].as_array().unwrap() {
+            let mut goal = item.clone();
+            restrict_premises(&mut goal, &available);
             let mut work = Work { remaining: budget };
-            let (rows, errors) = match retrieve(item, &index, &names, &mut work, &mut space) {
+            let (rows, errors) = match retrieve(&goal, &index, &names, &mut work, &mut space) {
                 Ok(rows) if rows.is_empty() => (rows, json!([{"code":"search.no_match"}])),
                 Ok(rows) => (rows, json!([])),
                 Err(code) => (vec![], json!([{"code":code}])),
             };
-            let mut goal = item.clone();
             goal["candidates"] = Value::Array(rows);
             goal["budget"] = json!(budget);
             goal["work"] = json!(budget - work.remaining);

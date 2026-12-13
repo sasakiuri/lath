@@ -52,7 +52,13 @@ catalog and invalidate old results on any pin or catalog change.
    available premises. Preserve the written reason, step, context and
    argument identities. Report source holes in `openHoles`. Any other
    source diagnostic prevents retrieval across this snapshot. An
-   unfinished local fact cannot enter the premise table.
+   unfinished local fact cannot enter the premise table. Until proof
+   replay can supply verified evidence, move prior declarations and
+   intermediate claims to `deferredPremises`, keyed by their original
+   IDs. Do the same for case assumptions and existential properties
+   derived from a deferred claim. Keep actual hypotheses, discharged
+   branch contexts and induction hypotheses local to their step. Only
+   the remaining `premises` may supply candidates or ground substitutions.
 2. Index each available fact at its exact type. Also expose conclusions
    reached by peeling at most eight leading implications or universal
    quantifiers. Each implication contributes its antecedent in order.

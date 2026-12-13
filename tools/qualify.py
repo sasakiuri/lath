@@ -278,6 +278,7 @@ SUITES = {
             "SearchTests.test_budgets",
             "SearchTests.test_lean_signatures",
             "SearchTests.test_negative_controls",
+            "SearchTests.test_pending_evidence",
             "SearchTests.test_public_goals",
             "SearchTests.test_three_processes",
         ),
