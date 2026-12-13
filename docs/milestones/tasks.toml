@@ -371,12 +371,12 @@ title = "Define a linked paper tree"
 priority = "P0"
 milestone = "v0.7"
 dependencies = ["S02"]
-status = "In Progress"
+status = "Done"
 acceptance = "Parse title, authors, abstract, sections, subsections, prose, displayed equations, citations and cross-references. Reject duplicate and unresolved targets and preserve every formal node identity in paired examples."
 verify = "python3 tools/qualify.py run D01"
-evidence = ""
-commit = ""
-issues = "Codex (paper) in /workspace/lath at 763a3ead7a44c0a6147dcdf749b456d97a52d743. Missing D01 suite. Link prose and formal nodes and test duplicate and unresolved references."
+evidence = "docs/evidence/D01.md"
+commit = "db07fda8f7bd898f72f3361bd018a7cc67bb02a3"
+issues = "Single-unit linking and formal identity controls passed. Locked multi-file resolution and typesetting remain in D02."
 weight = 3
 
 [[task]]
