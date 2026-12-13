@@ -4,6 +4,8 @@ test_live (tests.qualification_correspondence.CorrespondenceTests.test_live) ...
 K02 nat_addition matched
 K02 nat_square matched
 K02 typed_numeral matched
+K02 real_doubling matched
+K02 real_doubling_repeated matched
 K02 typed_function matched
 K02 set_inclusion matched
 K02 set_comprehension matched
@@ -25,6 +27,7 @@ K02 changed_domain mismatch
 K02 function_codomain mismatch
 K02 changed_body mismatch
 K02 wrong_literal mismatch
+K02 real_doubling_changed mismatch
 K02 changed_dependency_body mismatch
 K02 altered_cast mismatch
 K02 foreign_cast_instance mismatch
@@ -36,7 +39,7 @@ ok
 test_resolved (tests.qualification_correspondence.CorrespondenceTests.test_resolved) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 38.366s
+Ran 4 tests in 73.450s
 
 OK
-Report SHA-256 22a483e94b5311a3f013f5d6826452924990492e484627da92de6acbbd77b21e
+Report SHA-256 48daa2732c6cceb965e3546cc57bccb08a44c9aff23482c41f7e81f7703deb87

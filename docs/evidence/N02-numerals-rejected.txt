@@ -1,0 +1,107 @@
+test_constraints (tests.qualification_derivations.DerivationTests.test_constraints) ... N02 rejected or withheld reflexivity
+N02 rejected or withheld symmetry
+N02 rejected or withheld transitivity
+N02 rejected or withheld congruence
+N02 rejected or withheld weakening a strict inequality
+N02 rejected or withheld weakening equality to an inequality
+N02 rejected or withheld algebraic normalization
+N02 rejected or withheld commutativity of addition
+N02 rejected or withheld commutativity of multiplication
+N02 rejected or withheld associativity of addition
+N02 rejected or withheld associativity of multiplication
+N02 rejected or withheld exchanging the first two summands
+N02 rejected or withheld exchanging the last two summands
+N02 rejected or withheld exchanging the first two factors
+N02 rejected or withheld exchanging the last two factors
+N02 rejected or withheld doubling
+N02 rejected or withheld definition of a square
+N02 rejected or withheld left distributivity
+N02 rejected or withheld right distributivity
+N02 rejected or withheld additive identity
+N02 rejected or withheld multiplicative identity
+N02 rejected or withheld multiplication by zero
+N02 rejected or withheld positivity of one
+N02 rejected or withheld nonnegativity of one
+N02 rejected or withheld adding one
+N02 rejected or withheld adding a positive quantity
+N02 rejected or withheld adding a nonnegative quantity
+N02 rejected or withheld monotonicity of addition
+N02 rejected or withheld strict monotonicity of addition
+N02 rejected or withheld multiplication by a nonnegative quantity
+N02 rejected or withheld multiplication by a positive quantity
+N02 rejected or withheld positivity of a sum
+N02 rejected or withheld nonnegativity of a sum
+N02 rejected or withheld positivity of a product
+N02 rejected or withheld nonnegativity of a product
+N02 rejected or withheld nonnegativity of squares
+N02 rejected or withheld nonnegativity of natural numbers
+N02 rejected or withheld monotonicity of the successor
+N02 rejected or withheld order preservation under the natural embedding
+N02 rejected or withheld order reflection under the natural embedding
+N02 rejected or withheld equality preservation under the natural embedding
+N02 rejected or withheld injectivity of the natural embedding
+ok
+test_live_catalog (tests.qualification_derivations.DerivationTests.test_live_catalog) ... N02 matched Derive.Catalog0 7
+N02 matched Derive.Catalog7 7
+
+  test_live_catalog (tests.qualification_derivations.DerivationTests.test_live_catalog) (unit='Derive.Catalog14') ... FAIL
+N02 matched Derive.Catalog21 7
+N02 matched Derive.Catalog28 7
+N02 matched Derive.Catalog35 7
+test_logical_inference (tests.qualification_derivations.DerivationTests.test_logical_inference) ... N02 matched Derive.AutoLogic 9
+N02 matched Derive.Guided 1
+ok
+test_normal_forms (tests.qualification_derivations.DerivationTests.test_normal_forms) ... N02 matched Derive.Natural0 8
+N02 matched Derive.Natural8 8
+
+  test_normal_forms (tests.qualification_derivations.DerivationTests.test_normal_forms) (unit='Derive.Real0') ... FAIL
+N02 matched Derive.Real8 8
+test_premise_selection (tests.qualification_derivations.DerivationTests.test_premise_selection) ... N02 matched Derive.Selection 4
+ok
+test_public_examples (tests.qualification_derivations.DerivationTests.test_public_examples) ... N02 matched Derive.clearly 1
+N02 matched Derive.larger 1
+N02 matched Derive.maps 2
+N02 matched Derive.methods 2
+
+  test_public_examples (tests.qualification_derivations.DerivationTests.test_public_examples) (unit='Derive.reasoning') ... FAIL
+N02 replayed Derive.logic ['exchangeConjuncts', 'recoverBothDirections', 'exchangeAlternatives', 'removeDoubleNegation', 'deriveNegation', 'eliminateFalse']
+N02 replayed Derive.sets ['positiveImage', 'intersectionInUnion', 'embedNatural', 'raiseReal', 'aboveZero', 'positiveSet', 'positiveComposition']
+N02 replayed Derive.witnesses ['transportExistence', 'explicitBound', 'seedWitness', 'reuseWitness', 'citeWitness']
+test_rust_engine (tests.qualification_derivations.DerivationTests.test_rust_engine) ... ok
+
+======================================================================
+FAIL: test_live_catalog (tests.qualification_derivations.DerivationTests.test_live_catalog) (unit='Derive.Catalog14')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/r04-verify/tests/qualification_derivations.py", line 182, in check_reference
+    replay.ExplicitTests().compare_report(
+  File "/workspace/work/r04-verify/tests/qualification_explicit.py", line 323, in compare_report
+    self.assertIs(report["verified"], True, report["diagnostics"])
+AssertionError: False is not True : [{'actual': 'app', 'code': 'correspondence.mismatch', 'declaration': 'catalog15', 'diagnostics': None, 'expected': 'const', 'path': 'typeExpr.body.body.body.body.function.argument.function.argument.argument.argument.kind', 'span': [120, 208], 'stage': 'first'}]
+
+======================================================================
+FAIL: test_normal_forms (tests.qualification_derivations.DerivationTests.test_normal_forms) (unit='Derive.Real0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/r04-verify/tests/qualification_derivations.py", line 182, in check_reference
+    replay.ExplicitTests().compare_report(
+  File "/workspace/work/r04-verify/tests/qualification_explicit.py", line 323, in compare_report
+    self.assertIs(report["verified"], True, report["diagnostics"])
+AssertionError: False is not True : [{'actual': 'app', 'code': 'correspondence.mismatch', 'declaration': 'normal6', 'diagnostics': None, 'expected': 'const', 'path': 'typeExpr.body.body.body.argument.function.argument.argument.function.argument.function.argument.argument.argument.kind', 'span': [682, 806], 'stage': 'first'}]
+
+======================================================================
+FAIL: test_public_examples (tests.qualification_derivations.DerivationTests.test_public_examples) (unit='Derive.reasoning')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/r04-verify/tests/qualification_derivations.py", line 182, in check_reference
+    replay.ExplicitTests().compare_report(
+  File "/workspace/work/r04-verify/tests/qualification_explicit.py", line 323, in compare_report
+    self.assertIs(report["verified"], True, report["diagnostics"])
+AssertionError: False is not True : [{'actual': 'app', 'code': 'correspondence.mismatch', 'declaration': 'binomial', 'diagnostics': None, 'expected': 'const', 'path': 'typeExpr.body.body.argument.function.argument.argument.function.argument.function.argument.argument.argument.kind', 'span': [486, 629], 'stage': 'first'}]
+
+----------------------------------------------------------------------
+Ran 7 tests in 665.203s
+
+FAILED (failures=3)
+usage: qualify.py [-h] {run,check,verify} ...
+qualify.py: error: Failing or interrupted suite

@@ -119,12 +119,12 @@ title = "Check typed correspondence independently"
 priority = "P0"
 milestone = "v0.3"
 dependencies = ["S03", "K01"]
-status = "In Progress"
+status = "Done"
 acceptance = "Compare resolved input against independently constructed targets and both elaborated endpoints. Reject all changed hypotheses, bodies, types, universe levels, instance and cast mutants. Fail on missing evidence."
 verify = "python3 tools/qualify.py run K02"
 evidence = "docs/evidence/K02.md"
-commit = "ac5924ec5c34160f4a240b1c77e72950b139bbfa"
-issues = "Codex on 2724e052390f44a955fe6142620716034612356d in /workspace/work/k03-check. Prior evidence invalidated. Preserve exact instance terms when the specification checks real doubling. The Prop definition lifted instNatAtLeastTwo at catalog15."
+commit = "a12074011ef68f2af31cdd1967af71f334614f30"
+issues = "Capture v2 checks claim identity under both encodings. Standalone definitions and theorem statements only. Correspondence alone grants no proof verdict."
 weight = 5
 
 [[task]]
@@ -133,12 +133,12 @@ title = "Make verification fail closed across dependencies"
 priority = "P0"
 milestone = "v0.3"
 dependencies = ["K02"]
-status = "Pending"
+status = "Implemented"
 acceptance = "Audit all transitive dependencies including definitions and hidden constants. Require 0 verified holes, unapproved axioms, failed conversions, timeouts and unknown states on the public fault matrix. Match serial results across 100 isolated requests."
 verify = "python3 tools/qualify.py run K03"
-evidence = "docs/evidence/K03.md"
-commit = "6934b2642ff907779c5183afb3c45f30e0d7d104"
-issues = "Prior evidence invalidated. Repeat dependency closure and isolation after K02 requalification."
+evidence = ""
+commit = "a12074011ef68f2af31cdd1967af71f334614f30"
+issues = "Repeat K03 with the version 2 target capture. Check missing dependency records and stale replies."
 weight = 3
 
 [[task]]
@@ -245,12 +245,12 @@ title = "Import typed Lean declarations safely"
 priority = "P0"
 milestone = "v0.6"
 dependencies = ["K02", "R02"]
-status = "Pending"
+status = "Implemented"
 acceptance = "Use allowlisted, pinned input and isolated elaboration. Retain declarations, spans, original terms and proof provenance. Run positive and negative cases for every import form with zero executed unsupported commands."
 verify = "python3 tools/qualify.py run T01"
-evidence = "docs/evidence/T01.md"
-commit = "4068092bf28655bdbeed972009e9cfe01aea0147"
-issues = "Prior evidence invalidated. Check all approved and unsupported imports after K02 requalification."
+evidence = ""
+commit = "a12074011ef68f2af31cdd1967af71f334614f30"
+issues = "Repeat approved imports and all rejection cases at the requalified K02 revision."
 weight = 4
 
 [[task]]
