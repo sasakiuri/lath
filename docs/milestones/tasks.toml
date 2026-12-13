@@ -231,12 +231,12 @@ title = "Index theorem types and local hypotheses"
 priority = "P0"
 milestone = "v0.5"
 dependencies = ["R02", "K01"]
-status = "Done"
+status = "In Progress"
 acceptance = "Index pinned theorem signatures by typed conclusion and structure. Generate stable ordered candidates with substitutions, prerequisites and missing facts for 50 public open goals. Repeat across three fresh processes identically."
 verify = "python3 tools/qualify.py run N01"
 evidence = "docs/evidence/N01.md"
 commit = "802833c541e072ac5467affcecf497ceee9daeab"
-issues = "Confirmed 46 specializations, 50 public open goals and byte identity across three fresh processes. No candidate is a proof. N02 requires R04."
+issues = "Codex in /workspace/lath on cca66c89d32ff88dc7ff909a86a906f578011b9d. Prior evidence invalidated. Reproduce a pending have as apparent support for an open goal. Separate hypothetical premises and deferred statements, then rerun N01. N02 and all descendants remain pending."
 weight = 4
 
 [[task]]
