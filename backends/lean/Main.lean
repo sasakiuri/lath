@@ -44,49 +44,71 @@ private structure Dag where
   ids : Std.HashMap ExprStructEq Nat := {}
   nodes : Array Json := #[]
 
-private partial def node (e : Expr) : StateM Dag Nat := do
-  if let some i := (← get).ids[ExprStructEq.mk e]? then return i
+-- The graph is closed over de Bruijn indices. Open binders only while
+-- asking Lean which argument a particular application has consumed.
+-- The same bvar may have different types in two contexts.
+private partial def node (e : Expr) (locals : Array Expr) : StateT Dag MetaM Nat := do
+  unless e.hasLooseBVars do
+    if let some i := (← get).ids[ExprStructEq.mk e]? then return i
   let obj (kind : String) fields := Json.mkObj (("kind", toJson kind) :: fields)
   let data ← match e with
     | .bvar i => pure <| obj "bvar" [("index", toJson i)]
-    | .fvar id => pure <| obj "fvar" [("id", toJson id.name.toString)]
-    | .mvar id => pure <| obj "mvar" [("id", toJson id.name.toString)]
+    | .fvar _ | .mvar _ => throwError "Open expression in a kernel declaration"
     | .sort level => pure <| obj "sort" [("level", levelData level)]
     | .const n ls => pure <| obj "const" [("name", toJson n.toString), ("levels", toJson (ls.map levelData))]
-    | .app f a => pure <| obj "app" [("function", toJson (← node f)), ("argument", toJson (← node a))]
-    | .lam n t b bi | .forallE n t b bi =>
+    | .app f a => do
+      let .forallE _ _ _ bi ← Meta.whnf (← Meta.inferType (f.instantiateRev locals))
+        | throwError "Expected a function in a checked application"
+      pure <| obj "app" [("function", toJson (← node f locals)),
+        ("argument", toJson (← node a locals)), ("binderInfo", toJson (reprStr bi))]
+    | .lam n t b bi | .forallE n t b bi => do
+      let domain ← node t locals
+      let body ← Meta.withLocalDecl n bi (t.instantiateRev locals) fun x => node b (locals.push x)
       pure <| obj (if e.isLambda then "lambda" else "forall")
         [("name", toJson n.toString), ("binderInfo", toJson (reprStr bi)),
-         ("domain", toJson (← node t)), ("body", toJson (← node b))]
-    | .letE n t v b nd =>
-      pure <| obj "let" [("name", toJson n.toString), ("type", toJson (← node t)),
-        ("value", toJson (← node v)), ("body", toJson (← node b)), ("nonDependent", toJson nd)]
+         ("domain", toJson domain), ("body", toJson body)]
+    | .letE n t v b nd => do
+      let domain ← node t locals
+      let value ← node v locals
+      let body ← Meta.withLetDecl n (t.instantiateRev locals) (v.instantiateRev locals) fun x =>
+        node b (locals.push x)
+      pure <| obj "let" [("name", toJson n.toString), ("type", toJson domain),
+        ("value", toJson value), ("body", toJson body), ("nonDependent", toJson nd)]
     | .lit (.natVal n) => pure <| obj "nat" [("value", toJson (toString n))]
     | .lit (.strVal s) => pure <| obj "string" [("value", toJson s)]
-    | .mdata _ b => return ← node b
+    | .mdata _ b => return ← node b locals
     | .proj n i b => pure <| obj "proj" [("name", toJson n.toString), ("index", toJson i),
-                                         ("structure", toJson (← node b))]
+                                         ("structure", toJson (← node b locals))]
   let i := (← get).nodes.size
-  modify fun s => {ids := s.ids.insert ⟨e⟩ i, nodes := s.nodes.push data}
+  modify fun s => {ids := if e.hasLooseBVars then s.ids else s.ids.insert ⟨e⟩ i,
+                   nodes := s.nodes.push data}
   return i
 
-private def coreExpr (e : Expr) : Json :=
-  let (root, graph) := (node e).run {}
-  Json.mkObj [("root", toJson root), ("nodes", .arr graph.nodes)]
+private def coreExpr (e : Expr) : MetaM (Json × Array Nat) := do
+  if e.hasMVar || e.hasFVar || e.hasLooseBVars then
+    throwError "Open expression in a kernel declaration"
+  let (root, graph) ← (node e #[]).run {}
+  let instances := graph.nodes.zipIdx.filterMap fun (item, i) =>
+    if item.getObjValD "kind" == .str "app" &&
+        item.getObjValD "binderInfo" == .str (reprStr BinderInfo.instImplicit) then
+      some i
+    else none
+  return (Json.mkObj [("root", toJson root), ("nodes", .arr graph.nodes)], instances)
 
 private def explicitText (e : Expr) : MetaM String :=
   withOptions (fun o => o.setBool `pp.explicit true |>.setBool `pp.notation false
       |>.setBool `pp.proofs true |>.setBool `pp.deepTerms true |>.setNat `pp.maxSteps 100000) do
     return (← Meta.ppExpr e).pretty
 
-private def audit (params : Params) : MetaM (Json × Nat) := do
+private def audit (params : Params) (aux : Array String) : MetaM (Json × Nat) := do
   let env ← getEnv
   let mut declarations := #[]
+  let mut auxiliaryEvidence := #[]
   let mut expansions := Json.mkObj []
   let mut axioms := Json.mkObj []
   let mut unapproved := Json.mkObj []
   let mut status := "accepted"
-  for name in params.names do
+  for name in params.names ++ aux do
     let n := name.toName
     let some info := env.checked.get.find? n
       | return (failure "audit_failed" s!"Missing declaration {name}", 0)
@@ -97,22 +119,30 @@ private def audit (params : Params) : MetaM (Json × Nat) := do
     let used := ((← collectAxioms n).map (·.toString)).qsort (· < ·)
     let extra := used.filter fun a => !#["propext", "Classical.choice", "Quot.sound"].contains a
     if !extra.isEmpty || body.hasSorry || info.type.hasSorry then status := "audit_failed"
-    axioms := axioms.setObjVal! name (toJson used)
-    unapproved := unapproved.setObjVal! name (toJson extra)
+    unless aux.contains name do
+      axioms := axioms.setObjVal! name (toJson used)
+      unapproved := unapproved.setObjVal! name (toJson extra)
     let deps := ((info.type.getUsedConstants ++ body.getUsedConstants).toList.eraseDups
                  |>.map (·.toString) |>.toArray).qsort (· < ·)
     let kind := if info.isTheorem then "theorem" else "def"
-    let mut decl := Json.mkObj [
+    let (typeExpr, typeInstances) ← coreExpr info.type
+    let (bodyExpr, bodyInstances) ← coreExpr body
+    let instances := Json.mkObj [("typeExpr", toJson typeInstances), ("bodyExpr", toJson bodyInstances)]
+    let decl := Json.mkObj [
       ("name", toJson name), ("kind", toJson kind),
-      ("type", toJson (← Meta.ppExpr info.type).pretty), ("typeExpr", coreExpr info.type),
+      ("type", toJson (← Meta.ppExpr info.type).pretty), ("typeExpr", typeExpr),
+      ("bodyExpr", bodyExpr), ("instances", instances), ("axioms", toJson used),
+      ("imports", toJson (env.header.imports.map (·.module.toString))),
       ("dependencies", toJson deps), ("levelParams", toJson (info.levelParams.map (·.toString)))]
     if (params.expand?.getD #[]).contains name then
       let expansion := s!"{kind} {name} : {← explicitText info.type} :=\n{← explicitText body}"
       if expansion.contains '⋯' then
         return (failure "audit_failed" s!"Truncated expansion for {name}", 0)
       expansions := expansions.setObjVal! name (toJson expansion)
-      decl := decl.setObjVal! "bodyExpr" (coreExpr body)
-    declarations := declarations.push decl
+    if aux.contains name then
+      auxiliaryEvidence := auxiliaryEvidence.push (decl.setObjVal! "owner" (toJson n.getPrefix.toString))
+    else
+      declarations := declarations.push decl
   let start ← IO.monoNanosNow
   let mut search := Json.mkObj []
   -- Each declaration has one budget, even when a client repeats its name.
@@ -121,26 +151,37 @@ private def audit (params : Params) : MetaM (Json × Nat) := do
     search := search.setObjVal! name candidate
   return (Json.mkObj [
     ("status", toJson status), ("axioms", axioms), ("unapproved", unapproved),
-    ("declarations", .arr declarations), ("expansions", expansions), ("search", search)],
+    ("declarations", .arr declarations), ("auxiliaryEvidence", .arr auxiliaryEvidence),
+    ("expansions", expansions), ("search", search)],
     (← IO.monoNanosNow) - start)
 
 -- The trusted front end emits only declarations and independent examples.
 -- Reject directives or early end-of-input commands before running elaborators.
 -- Keep Lean's ordinary frontend for kernel checking and message collection.
 private def checkCommands (base : Environment) (ctx : Parser.InputContext)
-    (first : Parser.ModuleParserState) : IO (Option Json) := do
+    (first : Parser.ModuleParserState) (requested : Array String) : IO (Option Json) := do
   let mut pos := first
+  let mut declared := #[]
   repeat
     let (cmd, next, messages) := Parser.parseCommand ctx {env := base, options := opts} pos {}
     for m in messages.toList do
       if m.severity == .error then
         return some (failure "rejected" (← m.data.toString) m.pos.line (m.pos.column + 1))
-    if cmd.isOfKind ``Parser.Command.eoi then return none
+    if cmd.isOfKind ``Parser.Command.eoi then
+      if declared != requested then
+        return some (failure "audit_failed" "The ordered declarations differ from the request")
+      return none
     let decl := cmd.isOfKind ``Parser.Command.declaration &&
       #[``Parser.Command.theorem, ``Parser.Command.definition, ``Parser.Command.example].contains cmd[1].getKind
     unless decl || cmd.isOfKind `lemma do
       let p := ctx.fileMap.toPosition (cmd.getPos?.getD pos.pos)
       return some (failure "rejected" "Expected a theorem, definition or example" p.line (p.column + 1))
+    -- Environment enumeration is unordered. Check names at their source
+    -- declarations as well, before generated nested theorems exist.
+    unless cmd[1].isOfKind ``Parser.Command.example do
+      let ident := cmd[1][1][0]
+      if !ident.isIdent then return some (failure "rejected" "Expected a named declaration")
+      declared := declared.push ident.getId.toString
     pos := next
   return none
 
@@ -164,7 +205,7 @@ private def verify (base : Environment) (params : Params) : IO Json := do
   let (header, parser, msgs) ← Parser.parseHeader ictx
   if msgs.hasErrors || (headerToImports header).map (·.module) != #[`Init, `Mathlib.Data.Real.Basic] then
     return failure "rejected" "Expected import Mathlib.Data.Real.Basic"
-  if let some result ← checkCommands base ictx parser then return result
+  if let some result ← checkCommands base ictx parser params.names then return result
   let state ← IO.processCommands ictx parser (Command.mkState base msgs opts)
   let elaborated ← IO.monoNanosNow
   let messages := state.commandState.messages
@@ -186,41 +227,127 @@ private def verify (base : Environment) (params : Params) : IO Json := do
   let (aux, declared) := locals.partition (liftedProof env params.names)
   if (declared.map Name.toString).toArray.qsort (· < ·) != params.names.qsort (· < ·) then
     return failure "audit_failed" "The local declaration list differs from the request"
-  let ((result, searchNs), _, _) ← (audit params).toIO
+  let auxiliaryNames := (aux.map Name.toString).toArray.qsort (· < ·)
+  let ((result, searchNs), _, _) ← (audit params auxiliaryNames).toIO
     {fileName := "<lath>", fileMap := ictx.fileMap, options := opts} {env}
   let endTime ← IO.monoNanosNow
   if let .arr errors := result.getObjValD "diagnostics" then
     diagnostics := diagnostics ++ errors
   let times := Json.mkObj [("elaboration", toJson (elaborated - start)),
      ("audit", toJson (endTime - elaborated - searchNs)), ("search", toJson searchNs)]
-  let result := result.setObjVal! "auxiliaries" (toJson ((aux.map Name.toString).toArray.qsort (· < ·)))
+  let result := result.setObjVal! "auxiliaries" (toJson auxiliaryNames)
   return (result.setObjVal! "timingsNs" times).setObjVal! "diagnostics" (.arr diagnostics)
 
+-- Lean's general JSON parser overwrites duplicate object keys. Keep its
+-- string decoder, but enforce the shallow request grammar before constructing
+-- a map. Requests contain only objects, strings, string arrays and naturals.
+namespace Wire
+open Std.Internal.Parsec Std.Internal.Parsec.String
+private abbrev P := Std.Internal.Parsec.String.Parser
+
+private def quoted : P String := do
+  skipChar '"'
+  let value ← Json.Parser.str
+  -- Lean 4.19 decodes UTF-16 surrogate escapes as NUL. Require direct
+  -- UTF-8 for supplementary characters rather than altering the source.
+  if value.contains '\x00' then fail "NUL or unsupported Unicode escape"
+  return value
+
+private def scalar : P Json := do
+  if (← peek!) == '"' then return .str (← quoted)
+  let first ← digit
+  if first == '0' then return toJson 0
+  let mut n := first.toNat - '0'.toNat
+  for _ in [:63] do
+    if !(← peek!).isDigit then break
+    n := n * 10 + (← digit).toNat - '0'.toNat
+  return toJson n
+
+private def field : P Json := do
+  if (← peek!) != '[' then return ← scalar
+  skip; ws
+  let mut items := #[]
+  if (← peek!) != ']' then
+    repeat
+      items := items.push (.str (← quoted))
+      ws
+      if (← peek!) != ',' then break
+      skip; ws
+  skipChar ']'
+  return .arr items
+
+private def object (value : P Json) : P Json := do
+  skipChar '{'; ws
+  let mut result := Json.mkObj []
+  if (← peek!) != '}' then
+    repeat
+      let key ← quoted
+      if (result.getObjVal? key).isOk then fail "Duplicate JSON field"
+      ws; skipChar ':'; ws
+      result := result.setObjVal! key (← value)
+      ws
+      if (← peek!) != ',' then break
+      skip; ws
+  skipChar '}'
+  return result
+
+private def frame : P Json := do
+  ws
+  let request ← object (do if (← peek!) == '{' then object field else scalar)
+  ws; eof
+  return request
+
+def parse (line : String) : Except String Json := frame.run line
+
+def only (data : Json) (keys : Array String) : Bool :=
+  match data with
+  | .obj fields => fields.fold (fun valid key _ => valid && keys.contains key) true
+  | _ => false
+
+end Wire
+
 private def errorResponse (id : Json) (code message : String) : Json :=
-  Json.mkObj [("version", toJson 1), ("id", id),
+  Json.mkObj [("version", toJson 2), ("id", id),
     ("error", Json.mkObj [("code", toJson code), ("message", toJson message)])]
 
-private def respond (env : Environment) (importsNs : Nat) (line : String) : IO Json := do
-  let .ok req := Json.parse line | return errorResponse .null "parse_error" "Invalid JSON"
-  let .ok number := req.getObjValAs? Int "id"
-    | return errorResponse .null "invalid_request" "Expected integer id"
+private def respond (env : Environment) (importsNs : Nat) (last : IO.Ref Nat)
+    (line : String) : IO Json := do
+  if !line.endsWith "\n" || line.utf8ByteSize > 32 * 1024 * 1024 then
+    return errorResponse .null "invalid_frame" "Expected a bounded LF-terminated request"
+  let .ok req := Wire.parse line | return errorResponse .null "parse_error" "Invalid protocol JSON"
+  let .ok number := req.getObjValAs? Nat "id"
+    | return errorResponse .null "invalid_request" "Expected positive integer id"
   let id := toJson number
-  let ok result := Json.mkObj [("version", toJson 1), ("id", id), ("result", result)]
-  if req.getObjValD "version" != toJson 1 then
-    return errorResponse id "unsupported_version" "Expected protocol version 1"
+  if number <= (← last.get) then
+    return errorResponse id "stale_request" "Expected increasing positive id"
+  last.set number
+  let ok result := Json.mkObj [("version", toJson 2), ("id", id), ("result", result)]
+  if req.getObjValD "version" != toJson 2 then
+    return errorResponse id "unsupported_version" "Expected protocol version 2"
+  unless Wire.only req #["version", "id", "method", "params"] do
+    return errorResponse id "invalid_request" "Unexpected envelope field"
+  let data := req.getObjValD "params"
   match req.getObjValD "method" with
   | .str "capabilities" =>
+    unless Wire.only data #[] do
+      return errorResponse id "invalid_params" "Expected an empty object"
     return ok <| Json.mkObj [
       ("methods", toJson #["capabilities", "verify"]), ("leanVersion", toJson Lean.versionString),
-      ("features", toJson #["collectAxioms", "typeExpr", "bodyExpr", "expand", "search"]),
-      ("trustLevel", toJson 0), ("imports", toJson #["Mathlib.Data.Real.Basic"]),
+      ("features", toJson #["collectAxioms", "typeExpr", "bodyExpr", "instances", "expand", "search"]),
+      ("trustLevel", toJson 0), ("imports", toJson (env.header.imports.map (·.module.toString))),
       ("timingsNs", Json.mkObj [("imports", toJson importsNs)])]
   | .str "verify" =>
+    unless Wire.only data #["code", "names", "expand", "search", "budget"] do
+      return errorResponse id "invalid_params" "Unexpected verification field"
     let .ok params := req.getObjValAs? Params "params"
       | return errorResponse id "invalid_params" "Expected code, names and optional expand, search, budget"
-    let requested := params.expand?.getD #[] ++ params.search?.getD #[]
-    unless !params.names.isEmpty && requested.all params.names.contains do
-      return errorResponse id "invalid_params" "Expected nonempty names covering all requested declarations"
+    let names := Std.HashSet.ofArray params.names
+    let expand := params.expand?.getD #[]
+    let requested := expand ++ params.search?.getD #[]
+    unless !names.isEmpty && names.size == params.names.size && !names.contains "" &&
+        (Std.HashSet.ofArray expand).size == expand.size && requested.all names.contains &&
+        (params.budget?.getD 32) <= 4096 do
+      return errorResponse id "invalid_params" "Invalid declaration inventory or budget"
     try
       return ok (← verify env params)
     catch e =>
@@ -236,11 +363,12 @@ unsafe def main : IO Unit := do
   let base ← importModules #[{module := `Mathlib.Data.Real.Basic}]
     Lath.Worker.opts (trustLevel := 0) (loadExts := true)
   let elapsed := (← IO.monoNanosNow) - start
+  let last ← IO.mkRef 0
   let stdin ← IO.getStdin
   let stdout ← IO.getStdout
   repeat
     let line ← stdin.getLine
     if line.isEmpty then break
-    let reply ← Lath.Worker.respond (base.setMainModule `LathInput) elapsed line
+    let reply ← Lath.Worker.respond (base.setMainModule `LathInput) elapsed last line
     stdout.putStrLn reply.compress
     stdout.flush

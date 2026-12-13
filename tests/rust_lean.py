@@ -3,7 +3,7 @@
 import unittest
 
 from benchmarks.syntax import rust
-from lath.backend import LeanWorker
+from lath.backend import WORKER_PROTOCOL, LeanWorker
 from lath.verify import verify
 
 
@@ -17,6 +17,7 @@ class DefinitionIntegrationTests(unittest.TestCase):
             ]:
                 with self.subTest(source=source):
                     request = rust("request", source.encode())
+                    self.assertEqual(request["version"], WORKER_PROTOCOL)
                     actual = worker.request(request["method"], request["params"])
                     expected = verify(source, backend=worker)
                     self.assertTrue(expected["verified"])

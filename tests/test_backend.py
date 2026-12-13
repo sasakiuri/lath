@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from lath.backend import BackendError, LeanWorker
 from lath.check import revision
@@ -21,6 +21,8 @@ INFO = {
     "imports": ["Mathlib.Data.Real.Basic"],
     "trustLevel": 0,
     "methods": ["capabilities", "verify"],
+    "features": ["collectAxioms", "typeExpr", "bodyExpr", "instances", "expand", "search"],
+    "timingsNs": {"imports": 1},
 }
 
 
@@ -32,13 +34,26 @@ def evidence():
     return {
         "status": "accepted",
         "axioms": {"strict_bound": []},
+        "unapproved": {"strict_bound": []},
+        "auxiliaries": [],
+        "auxiliaryEvidence": [],
+        "search": {},
+        "expansions": {},
+        "timingsNs": {"audit": 1, "search": 1, "elaboration": 1},
         "declarations": [
             {
                 "name": "strict_bound",
                 "type": "test",
                 "kind": "theorem",
                 "levelParams": [],
-                "dependencies": [],
+                "dependencies": ["True", "True.intro"],
+                "instances": {"typeExpr": [], "bodyExpr": []},
+                "imports": ["Mathlib.Data.Real.Basic"],
+                "axioms": [],
+                "bodyExpr": {
+                    "nodes": [{"kind": "const", "name": "True.intro", "levels": []}],
+                    "root": 0,
+                },
                 "typeExpr": {
                     "nodes": [{"kind": "const", "name": "True", "levels": []}],
                     "root": 0,
@@ -50,16 +65,21 @@ def evidence():
 
 
 class BackendTests(unittest.TestCase):
-    def test_handshake_and_mismatched_frames(self):
+    @patch("lath.backend.secrets.randbits", return_value=0)
+    def test_handshake_and_mismatched_frames(self, _random):
         for line in [
-            '{"version":1,"id":2,"result":{}}',
+            '{"version":2,"id":2,"result":{}}',
             '{"version":2,"id":1,"result":{}}',
-            '{"version":1,"id":true,"result":{}}',
-            '{"version":1,"id":1,"result":{},"error":{}}',
-            '{"version":1,"id":1,"id":1,"result":{}}',
+            '{"version":2,"id":true,"result":{}}',
+            '{"version":2,"id":1,"result":{},"error":{}}',
+            '{"version":2,"id":1,"id":1,"result":{}}',
             "no JSON",
-            json.dumps({"version": 1, "id": 1, "result": {**INFO, "trustLevel": 1}}),
-            json.dumps({"version": 1, "id": 1, "result": {**INFO, "leanVersion": "different"}}),
+            json.dumps({"version": 1, "id": 1, "result": INFO}),
+            json.dumps({"version": 2, "id": 1, "result": {**INFO, "verified": True}}),
+            json.dumps({"version": 2, "id": 1, "result": {**INFO, "trustLevel": 1}}),
+            json.dumps({"version": 2, "id": 1, "result": {**INFO, "trustLevel": False}}),
+            json.dumps({"version": 2, "id": 1, "result": {**INFO, "features": []}}),
+            json.dumps({"version": 2, "id": 1, "result": {**INFO, "leanVersion": "different"}}),
         ]:
             with self.subTest(line=line), LeanWorker(command=simulated(f"print({line!r})")) as w:
                 report = verify(BOUND, backend=w)
@@ -112,6 +132,7 @@ class BackendTests(unittest.TestCase):
         backend = Mock()
         first, second = evidence(), evidence()
         second["declarations"][0]["typeExpr"]["nodes"][0]["name"] = "other"
+        second["declarations"][0]["dependencies"] = ["True.intro", "other"]
         backend.request.side_effect = [first, second]
         result = roundtrip(BOUND, backend=backend)
         self.assertTrue(result["statementPreserved"])
@@ -143,11 +164,15 @@ class BackendTests(unittest.TestCase):
         backend = Mock()
         raw = evidence()
         raw["expansions"] = {"strict_bound": "proof"}
+        raw["declarations"][0]["dependencies"] = ["True", "f"]
         body = raw["declarations"][0]["bodyExpr"] = {
             "root": 1,
             "nodes": [
                 {"kind": "const", "name": "f", "levels": [{"succ": "zero"}]},
-                {"kind": "app", "function": 0, "argument": 0},
+                {
+                    "kind": "app", "function": 0, "argument": 0,
+                    "binderInfo": "Lean.BinderInfo.default",
+                },
             ],
         }
         backend.request.return_value = raw
@@ -157,8 +182,16 @@ class BackendTests(unittest.TestCase):
 
     def test_duplicate_search_names_share_a_single_budget(self):
         backend = Mock()
-        backend.request.return_value = evidence()
-        verify(BOUND, search=("strict_bound", "strict_bound"), backend=backend)
+        raw = evidence()
+        raw["search"] = {
+            "strict_bound": {
+                "declaration": "strict_bound", "work": 32, "budget": 512,
+                "status": "unresolved", "target": "a < c", "context": [], "candidates": [],
+            }
+        }
+        backend.request.return_value = raw
+        result = verify(BOUND, search=("strict_bound", "strict_bound"), backend=backend)
+        self.assertTrue(result["verified"])
         self.assertEqual(backend.request.call_args.args[1]["search"], ["strict_bound"])
 
 

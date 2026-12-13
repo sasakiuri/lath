@@ -141,7 +141,7 @@ impl Definition {
     pub fn request(&self) -> Value {
         let (f, x, body) = (&self.name, &self.parameter, &self.body);
         let code = format!("import Mathlib.Data.Real.Basic\n\nnoncomputable def {f} ({x} : ℝ) : ℝ := {body}\n\nexample ({x} : ℝ) : _root_.{f} {x} = {body} := rfl\n");
-        json!({"version":1,"id":1,"method":"verify",
+        json!({"version":2,"id":1,"method":"verify",
                "params":{"code":code,"names":[f],"expand":[f],"budget":512,"search":[]}})
     }
 }

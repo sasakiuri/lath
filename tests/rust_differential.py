@@ -153,7 +153,7 @@ class DefinitionDifferentialTests(unittest.TestCase):
                 self.assertFalse(item["verified"])
                 self.assertEqual(item["declaration"], export(doc, text)["declarations"][0])
                 req = rust("request", text.encode())
-                self.assertEqual((req["version"], req["method"]), (1, "verify"))
+                self.assertEqual((req["version"], req["method"]), (2, "verify"))
                 params = req["params"]
                 self.assertEqual(params["names"], [doc.definitions[0].name])
                 self.assertEqual(params["expand"], params["names"])

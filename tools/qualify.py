@@ -6,6 +6,7 @@ import importlib
 import json
 import platform
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -28,6 +29,7 @@ class Suite:
     cases: tuple[str, ...]  # Class.method, in reviewed execution order
     inputs: tuple[str, ...]
     binaries: tuple[str, ...] = ()
+    executables: tuple[str, ...] = ()
 
 
 # Dispatch is code reviewable. Never import a module or execute a command from
@@ -44,6 +46,28 @@ SUITES = {
             "RoadmapTests.test_schema_status_and_evidence_checks",
         ),
         ("tools/roadmap.py",),
+    ),
+    "K01": Suite(
+        "tests.qualification_backend",
+        (
+            "QualificationBackendTests.test_complete_live_evidence",
+            "QualificationBackendTests.test_frame_faults_and_recovery",
+            "QualificationBackendTests.test_invalid_request_recovery",
+            "QualificationBackendTests.test_partial_evidence_rejected",
+        ),
+        (
+            "lean-toolchain", "lake-manifest.json", "lakefile.toml", "docs/protocol.md",
+            "backends/lean/Main.lean", "backends/lean/Search.lean",
+            "lath/algebra.py", "lath/backend.py", "lath/chains.py", "lath/check.py",
+            "lath/definitions.py", "lath/inference.py", "lath/mir.py", "lath/model.py",
+            "lath/normalize.py", "lath/rules.py", "lath/syntax.py", "lath/terms.py",
+            "lath/verify.py", "lath/vocabulary.py",
+        ),
+        binaries=(
+            ".lake/build/lib/lean/backends/lean/Search.olean",
+            ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Data/Real/Basic.olean",
+        ),
+        executables=("lake", "lean"),
     ),
 }
 
@@ -82,6 +106,16 @@ def inventory(paths, *, revision=None):
     return result
 
 
+def binary_hashes(suite):
+    binaries = {"python": file_hash(Path(sys.executable)), **inventory(suite.binaries)}
+    for command in suite.executables:
+        path = shutil.which(command)
+        if not path:
+            raise ValueError(f"Missing executable: {command}")
+        binaries[command] = file_hash(Path(path).resolve())
+    return binaries
+
+
 def manifest(task):
     if task not in SUITES:
         raise ValueError(f"Unknown or unimplemented suite: {task}")
@@ -103,7 +137,7 @@ def manifest(task):
             ("tools/qualify.py", suite.module.replace(".", "/") + ".py", *suite.inputs),
             revision=revision,
         ),
-        "binaries": {"python": file_hash(Path(sys.executable)), **inventory(suite.binaries)},
+        "binaries": binary_hashes(suite),
         "policy": inventory(POLICY, revision=revision),
     }
 

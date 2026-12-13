@@ -6,14 +6,13 @@ from dataclasses import replace
 from itertools import zip_longest
 from pathlib import Path
 
-from .backend import BackendError, LeanWorker, checked_result
+from .backend import ALLOWED, BackendError, LeanWorker, checked_result
 from .check import analyze, branches, materialize, revision, statement
 from .model import Document, Theorem
 from .rules import DEFAULT_BUDGET
 from .syntax import lean_header, parse, render
 
 ROOT = Path(__file__).resolve().parents[1]
-ALLOWED = frozenset({"propext", "Classical.choice", "Quot.sound"})
 
 
 def read_axioms(output: str, name: str) -> list[str] | None:
@@ -67,7 +66,9 @@ def _run_worker(code, doc, expand, backend, search, budget):
         raw = backend.request("verify", params)
     except BackendError as error:
         return {"status": "unavailable", "code": error.code, "message": str(error)}
-    result = checked_result(raw, names, requested, ALLOWED)
+    result = checked_result(
+        raw, names, requested, ALLOWED, search=params["search"], budget=budget
+    )
     if result["status"] == "accepted":
         expected = ["def"] * len(doc.definitions) + ["theorem"] * len(doc)
         if [entry.get("kind") for entry in result["declarations"]] != expected:
