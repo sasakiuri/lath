@@ -6,9 +6,11 @@ import stat
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from .check import analyze, branches, candidates, natural_rules, revision
+from .check import analyze, branches, revision
 from .definitions import unfold
+from .inference import search as find_proof
 from .model import Document, ParseError
+from .rules import DEFAULT_BUDGET
 from .syntax import parse, parse_step
 from .verify import audit_step, axiom_delta, verify
 
@@ -31,10 +33,12 @@ def locate(doc: Document, name: str, target: str) -> tuple[int, int]:
     return matches[0]
 
 
-def inspect_step(source: str, name: str, target: str, *, search: bool = False) -> dict:
+def inspect_step(
+    source: str, name: str, target: str, *, search: bool = False, budget: int = DEFAULT_BUDGET
+) -> dict:
     doc = parse(source)
     i, j = locate(doc, name, target)
-    report = analyze(doc, source)
+    report = analyze(doc, source, budget=budget)
     decl = report["declarations"][i]
     context = decl["steps"][j]
     result = {
@@ -45,7 +49,8 @@ def inspect_step(source: str, name: str, target: str, *, search: bool = False) -
         "obligations": report["obligations"],
         "definitions": report["definitions"],
     }
-    if search:
+    if search and "completion" not in context:
+        # Automatic steps already used their search budget during analysis.
         doc = unfold(doc)
         earlier = {
             t.claim.name: t.claim
@@ -55,25 +60,18 @@ def inspect_step(source: str, name: str, target: str, *, search: bool = False) -
         claim = next(
             t.claim for _, start, t in branches(doc[i]) if start <= j < start + len(t.steps)
         )
-        facts = dict(claim.assumptions)
-        goal = doc[i].steps[j].goal
-        natural = claim.domain == "ℕ"
-        result["candidates"] = candidates(
-            goal, list(context["variables"]), facts, {} if natural else earlier
+        step = doc[i].steps[j]
+        result["completion"] = find_proof(
+            step.goal,
+            claim.domain,
+            list(context["variables"]),
+            dict(claim.assumptions),
+            earlier,
+            limit=budget,
+            premise=step.premise,
         )
-        if natural:
-            results = [
-                {
-                    "reference": reason,
-                    "type": str(goal),
-                    "origin": "Lean.Init",
-                    "verified": False,
-                    "remaining": [],
-                }
-                for reason, conclusion in natural_rules(goal, facts).items()
-                if goal == conclusion
-            ]
-            result["candidates"] = results + result["candidates"]
+    if search:
+        result["candidates"] = result["completion"]["candidates"]
     return result
 
 
@@ -82,17 +80,33 @@ def replace_step(source: str, name: str, target: str, replacement: str) -> str:
     i, j = locate(doc, name, target)
     steps = doc[i].steps
     line = steps[j].line
-    if len(replacement.splitlines()) != 1 or "\n" in replacement or "\r" in replacement:
-        raise ParseError(line, replacement, "exactly one calc step")
-    split = doc[i].split
-    first = j == 0 or (split is not None and j == split.boundary)
-    parse_step(replacement.strip(), None if first else steps[j - 1].goal.right, line)
+    if not replacement.strip() or replacement.splitlines() != [replacement] or "--" in replacement:
+        raise ParseError(line, replacement, "one proof step without comments or line breaks")
+
     lines = source.split("\n")
     original = lines[line - 1]
     code = original.partition("--")[0]
-    start = len(code) - len(code.lstrip())
-    lines[line - 1] = original[:start] + replacement.strip() + original[len(code.rstrip()) :]
-    return "\n".join(lines)
+    indent = original[: len(code) - len(code.lstrip())]
+    suffix = original[len(code.rstrip()) :]
+    replacement = replacement.strip()
+
+    shortcuts = ("clearly ", "obviously ", "therefore ")
+    is_shortcut = steps[j].text.startswith(shortcuts) and " by " not in steps[j].text
+    # Reparse prose in context so witness substitution and a surrounding
+    # since/therefore pair impose exactly the same constraints as on first read.
+    prose = steps[j].premise is not None or (is_shortcut and replacement.startswith(shortcuts))
+    if not prose:
+        split = doc[i].split
+        first = j == 0 or (split is not None and j == split.boundary)
+        parse_step(replacement, None if first else steps[j - 1].goal.right, line)
+        if is_shortcut:
+            newline = "\r\n" if original.endswith("\r") else "\n"
+            replacement = f"calc{newline}{indent}  {replacement}"
+
+    lines[line - 1] = indent + replacement + suffix
+    changed = "\n".join(lines)
+    parse(changed)
+    return changed
 
 
 def _write_if_current(path: Path, old: str, new: str):
@@ -125,13 +139,14 @@ def edit(
     expected: str | None = None,
     apply: bool = False,
     draft: bool = False,
+    budget: int = DEFAULT_BUDGET,
 ) -> dict:
     source = path.read_bytes().decode()
     if (apply or expected is not None) and expected != revision(source):
         raise Conflict("stale revision, inspect the step again")
     changed = replace_step(source, name, target, replacement)
-    before = verify(source)
-    after = verify(changed, against=source)
+    before = verify(source, budget=budget)
+    after = verify(changed, against=source, budget=budget)
     impacted = {name}
     for decl in after["declarations"]:
         if impacted.intersection(decl["dependencies"]):

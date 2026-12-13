@@ -5,9 +5,10 @@ import json
 import sys
 from pathlib import Path
 
-from .check import revision, statement
+from .check import naturalize, revision, statement
 from .editor import Conflict, edit, inspect_step
 from .model import ParseError
+from .rules import DEFAULT_BUDGET, Budget
 from .syntax import parse, render
 from .verify import axiom_delta, roundtrip, verify
 
@@ -27,6 +28,14 @@ def arguments():
     }.items():
         sub = commands.add_parser(command, help=description)
         sub.add_argument("file", type=Path)
+        sub.add_argument(
+            "--budget",
+            type=int,
+            default=DEFAULT_BUDGET,
+            help="work units per automatic proof (0..4096, default %(default)s)",
+        )
+        if command == "from-lean":
+            sub.add_argument("--explicit", action="store_true", help="keep all Lean proof terms")
         if command == "verify":
             sub.add_argument("--against", type=Path, help="original .lath or .lean manuscript")
             sub.add_argument(
@@ -51,23 +60,36 @@ def main() -> int:
     cmd = args.command
     source = ""
     try:
+        budget = Budget(args.budget).limit
         source = args.file.read_bytes().decode()
         lean = args.file.suffix == ".lean"
         if cmd in ("to-lean", "from-lean"):
-            print(render(parse(source, lean=cmd == "from-lean"), lean=cmd == "to-lean"), end="")
+            doc = parse(source, lean=cmd == "from-lean")
+            if cmd == "from-lean" and not args.explicit:
+                doc = naturalize(doc, budget=budget)
+            print(render(doc, lean=cmd == "to-lean", budget=budget), end="")
             return 0
         if cmd == "verify":
             baseline = args.against.read_bytes().decode() if args.against else None
             baseline_lean = args.against.suffix == ".lean" if args.against else lean
             report = verify(
-                source, against=baseline, lean=lean, baseline_lean=baseline_lean, expand=args.expand
+                source,
+                against=baseline,
+                lean=lean,
+                baseline_lean=baseline_lean,
+                expand=args.expand,
+                budget=budget,
             )
             if baseline is not None:
-                report["axiomDelta"] = axiom_delta(verify(baseline, lean=baseline_lean), report)
+                report["axiomDelta"] = axiom_delta(
+                    verify(baseline, lean=baseline_lean, budget=budget), report
+                )
         elif cmd == "roundtrip":
-            report = roundtrip(source, lean=lean)
+            report = roundtrip(source, lean=lean, budget=budget)
         elif cmd in ("inspect", "search"):
-            report = inspect_step(source, args.declaration, args.step, search=cmd == "search")
+            report = inspect_step(
+                source, args.declaration, args.step, search=cmd == "search", budget=budget
+            )
         else:
             report = edit(
                 args.file,
@@ -77,6 +99,7 @@ def main() -> int:
                 expected=args.revision,
                 apply=cmd == "apply",
                 draft=args.draft,
+                budget=budget,
             )
     except (OSError, ValueError) as error:
         info = {

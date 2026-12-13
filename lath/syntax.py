@@ -14,49 +14,149 @@ from .model import (
     Step,
     Theorem,
 )
+from .rules import DEFAULT_BUDGET, substitute
+from .terms import expr
 
 IMPORT = "import Mathlib.Data.Real.Basic"
 ID = r"[A-Za-z][A-Za-z0-9_]*"
-TERM = rf"(?:{ID}(?: +{ID})?|[01])(?: *\+ *1)*"
+TERM = r"[A-Za-z0-9_()+*×·^↑:ℝ \t]+"
 OP = r"(?:<=|[≤<=])"
-REL = rf"({TERM}) *({OP}) *({TERM})"
-REASON = (
-    rf"(?:Nat\.zero_le _|Nat\.succ_le_succ +{ID}|\?{ID}|(?:Eq\.(?:symm|trans)|{ID})(?: +{ID})*)"
-)
+REL = rf"({TERM})({OP})({TERM})"
+_QUALIFIED = {
+    "Nat.zero_le",
+    "Nat.succ_le_succ",
+    "Nat.cast_lt.mp",
+    "Nat.cast_lt.mpr",
+    "Nat.cast_le.mp",
+    "Nat.cast_le.mpr",
+    "Nat.cast_inj.mp",
+    "Nat.cast_inj.mpr",
+    "Eq.symm",
+    "Eq.trans",
+    "Add.add",
+    "Mul.mul",
+}
+_CONTROL = {
+    "auto",
+    "by",
+    "sorry",
+    "admit",
+    "exact",
+    "let",
+    "fun",
+    "match",
+    "do",
+    "if",
+    "show",
+    "have",
+}
 
 
-def _term(text: str) -> str:
-    return " ".join(text.replace("+", " + ").split())
+def _lean_notation(code: str, line: int) -> None:
+    # In Lean these glyphs have other meanings. A branch bullet is structural.
+    if "×" in code or ("·" in code and code != "  · calc"):
+        raise ParseError(line, code, "'*' for multiplication in Lean")
+
+
+def _reason(text: str, line: int, source: str, *, lean: bool) -> str:
+    """Only applications and placeholders, never embedded tactics or commands."""
+    reason = " ".join(text.split())
+    if reason in {"sorry", "admit"} or re.fullmatch(rf"\?{ID}", reason):
+        return reason
+    if reason == "auto" and not lean:
+        return reason
+    if not lean:
+        reason = reason.replace("×", "*").replace("·", "*")
+    head = reason.partition(" ")[0]
+    if not (re.fullmatch(ID, head) or head in _QUALIFIED):
+        raise ParseError(line, source, "a proof reference")
+    depth = 0
+    for token in re.findall(rf"{ID}(?:\.{ID})*|[0-9]+|[^ ]", reason):
+        if token in _CONTROL or not (
+            re.fullmatch(ID, token)
+            or token in _QUALIFIED
+            or re.fullmatch(r"[0-9]+", token)
+            or token in {"_", "(", ")", "+", "*", "^"}
+        ):
+            raise ParseError(line, source, "an explicit proof term")
+        depth += (token == "(") - (token == ")")
+        if not 0 <= depth <= 64:
+            raise ParseError(line, source, "balanced proof arguments of depth at most 64")
+    if depth:
+        raise ParseError(line, source, "a closed proof argument")
+    return reason
+
+
+def _term(text: str, line: int) -> str:
+    try:
+        return str(expr(text))
+    except ValueError as error:
+        raise ParseError(line, text, str(error)) from error
 
 
 def _relation(text: str, line: int, source: str) -> Relation:
     match = re.fullmatch(REL, text)
     if not match:
-        raise ParseError(line, source, "a relation between real terms")
+        raise ParseError(line, source, "a relation between terms")
     left, op, right = match.groups()
-    return Relation(_term(left), "≤" if op == "<=" else op, _term(right))
+    return Relation(_term(left, line), "≤" if op == "<=" else op, _term(right, line))
+
+
+def _witnesses(claim: Claim, actions) -> dict[str, str]:
+    return {
+        name: action.term
+        for (q, name), action in zip(claim.quantifiers, actions)
+        if q == "∃" and action.kind == "choose"
+    }
+
+
+def _instantiate(rel: Relation, witnesses: dict[str, str], line: int) -> Relation:
+    try:
+        return substitute(rel, witnesses)
+    except ValueError as error:
+        raise ParseError(line, str(rel), str(error)) from error
 
 
 def parse_step(text: str, previous: str | None, line: int, *, lean: bool = False) -> Step:
-    """Resolve the single permitted elision against the preceding right side."""
-    if not lean:
+    """The previous right endpoint supplies an omitted left endpoint."""
+    if text.splitlines() != [text]:
+        raise ParseError(line, text, "one calculation step")
+    if lean:
+        _lean_notation(text, line)
+    else:
         text = text.strip(" \t")
-    lhs = rf"({TERM}|_)" if lean else rf"({TERM})?"
-    marker = r":=(?: +by +exact)?" if lean else "by"
-    match = re.fullmatch(rf"{lhs} *({OP}) *({TERM}) +{marker} +({REASON})", text)
-    if not match:
-        raise ParseError(line, text, f"a relation followed by '{marker}' and a reason")
-    left, op, right, reason = match.groups()
-    if left in (None, "_"):
+    marker = r" :=(?: +by +exact)? +" if lean else r" by +"
+    parts = re.split(marker, text, maxsplit=1)
+    if len(parts) != 2:
+        raise ParseError(line, text, "a relation followed by a reason")
+    body, reason = parts
+    if (lean and re.match(rf"_ *{OP}", body)) or (not lean and re.match(OP, body)):
         if previous is None:
             raise ParseError(line, text, "an explicit first left side")
-        left = previous
-    return Step(
-        Relation(_term(left), "≤" if op == "<=" else op, _term(right)),
-        " ".join(reason.split()),
-        line,
-        text,
-    )
+        body = previous + " " + (body[1:] if lean else body)
+    if lean and reason in ("by sorry", "by admit"):
+        reason = reason[3:]
+    return Step(_relation(body, line, text), _reason(reason, line, text, lean=lean), line, text)
+
+
+def _conclusion(lines, claim: Claim, actions: list[Action]) -> Step:
+    """Lower mathematical prose to one goal, optionally with a required premise."""
+    witnesses = _witnesses(claim, actions)
+
+    def read(line, text):
+        return _instantiate(_relation(text, line, text), witnesses, line)
+
+    line, text = lines.popleft()
+    head, _, body = text.partition(" ")
+    if head != "since":
+        return Step(read(line, body), "auto", line, text)
+    premise = read(line, body)
+    step_line, step = lines.popleft()
+    goal = read(step_line, step)
+    end_line, end = lines.popleft()
+    if not end.startswith("therefore ") or read(end_line, end[10:]) != goal:
+        raise ParseError(end_line, end, f"therefore {goal} after witness substitution")
+    return Step(goal, "auto", step_line, step, premise, line)
 
 
 def _lean_header(lines):
@@ -81,64 +181,61 @@ def _lean_header(lines):
             and proof not in ("by sorry", "by admit")
         ):
             raise ParseError(last, proof, "by exact followed by a supported reason")
-        reason = proof.removeprefix("by exact ").removeprefix("by ")
-        if not re.fullmatch(REASON, reason):
-            raise ParseError(last, proof, "a direct proof term or by")
+        reason = proof[3:] if proof in ("by sorry", "by admit") else proof.removeprefix("by exact ")
         lines.appendleft((last, "  exact " + reason))
     lines.appendleft((line, header.rstrip() + " := by"))
 
 
 def _exact_step(claim: Claim, actions: list[Action], line: int, text: str) -> Step:
-    match = re.fullmatch(rf"  exact +({REASON})", text)
-    if not match:
-        raise ParseError(line, text, "exact followed by a supported reason")
-    witnesses = {
-        name: action.term
-        for (q, name), action in zip(claim.quantifiers, actions)
-        if q == "∃" and action.kind == "choose"
-    }
-
-    def instantiate(term: str) -> str:
-        head, sep, suffix = term.partition(" + ")
-        if " " in head and head.split()[1] in witnesses:
-            raise ParseError(line, text, "an explicit calculation for a function of a witness")
-        return witnesses.get(head, head) + sep + suffix
-
-    goal = claim.goal
-    target = Relation(instantiate(goal.left), goal.op, instantiate(goal.right))
-    return Step(target, " ".join(match[1].split()), line, text.strip())
+    reason = _reason(text.removeprefix("  exact "), line, text, lean=True)
+    target = _instantiate(claim.goal, _witnesses(claim, actions), line)
+    return Step(target, reason, line, text.strip())
 
 
 def _claim(lines: deque[tuple[int, str]], lean: bool) -> Claim:
     line, source = lines.popleft()
-    header = rf"(?:theorem|lemma) +({ID})" + (
-        r"((?: +\([^()]+\))*) *: *(.+) +:= by" if lean else ""
-    )
-    match = re.fullmatch(header, source)
-    if not match:
+    match = re.fullmatch(rf"(?:theorem|lemma) +({ID})(.*)", source)
+    if not match or (not lean and match[2]):
         raise ParseError(line, source, "a theorem header")
     name = match[1]
+    domain = "ℝ"
     variables: tuple[str, ...] = ()
     assumptions = []
     variables_line = line
     assumption_lines = []
     if lean:
-        for binder in re.findall(r"\(([^()]+)\)", match[2]):
-            real_names = re.fullmatch(rf"({ID}(?: +{ID})*) *: *ℝ", binder)
-            if real_names and not assumptions:
-                variables += tuple(real_names[1].split())
+        # Parenthesized subexpressions inside hypothesis types must stay intact.
+        rest = match[2].strip()
+        while rest.startswith("("):
+            depth = 0
+            for pos, char in enumerate(rest):
+                depth += (char == "(") - (char == ")")
+                if depth == 0:
+                    break
+            if depth:
+                raise ParseError(line, source, "a closed parameter binder")
+            binder, rest = rest[1:pos], rest[pos + 1 :].lstrip()
+            names = re.fullmatch(rf"({ID}(?: +{ID})*) *: *([ℝℕ])", binder)
+            if names and not assumptions:
+                if variables and names[2] != domain:
+                    raise ParseError(line, source, "a single domain for all variables")
+                domain = names[2]
+                variables += tuple(names[1].split())
             else:
                 assumptions.append(_assumption(binder, line, source))
                 assumption_lines.append(line)
-        body = match[3].rstrip()
+        if not rest.startswith(":") or not rest.endswith(" := by"):
+            raise ParseError(line, source, "a theorem type")
+        body = rest[1:].removesuffix(" := by").strip()
     else:
         if lines[0][1].startswith("let "):
             line, source = lines.popleft()
             variables_line = line
-            names = re.fullmatch(rf"let +({ID}(?: *, *{ID})*) *∈ *ℝ", source)
+            names = re.fullmatch(rf"let +({ID}(?: *, *{ID})*) *∈ *([ℝℕ])", source)
             if not names:
-                raise ParseError(line, source, "let a, b ∈ ℝ")
+                raise ParseError(line, source, "let a, b ∈ ℝ or let a, b ∈ ℕ")
             variables = tuple(re.split(r" *, *", names[1]))
+            domain = names[2]
         while lines[0][1].startswith("assume "):
             line, source = lines.popleft()
             assumptions.append(_assumption(source.removeprefix("assume ").lstrip(), line, source))
@@ -148,19 +245,24 @@ def _claim(lines: deque[tuple[int, str]], lean: bool) -> Claim:
             raise ParseError(line, source, "show followed by a proposition")
         body = source.removeprefix("show ").lstrip()
 
-    domain = "ℝ"
+    annotation = ":" if lean else "[:∈]"
     quantifiers = []
-    if binder := re.match(rf"∀ *({ID}) *: *ℕ *, *", body):
+    if binder := re.match(rf"∀ *({ID}) *{annotation} *ℕ *, *", body):
         if variables or assumptions:
-            raise ParseError(line, source, "one natural binder without real parameters")
+            raise ParseError(line, source, "one natural binder without parameters")
         quantifiers.append(("∀", binder[1]))
         domain = "ℕ"
         body = body[binder.end() :]
-    while binder := re.match(rf"([∀∃]) *({ID}) *: *ℝ *, *", body):
+    while binder := re.match(rf"([∀∃]) *({ID}) *{annotation} *ℝ *, *", body):
         if domain == "ℕ":
             raise ParseError(line, source, "one natural binder")
         quantifiers.append(binder.groups())
         body = body[binder.end() :]
+    # A closed induction base has no binder from which to recover its type.
+    typed = re.fullmatch(rf"\(({TERM}): *ℕ *\) *({OP})({TERM})", body)
+    if typed and not (variables or assumptions or quantifiers):
+        domain = "ℕ"
+        body = "".join(typed.groups())
     goal = _relation(body, line, source)
     return Claim(
         name,
@@ -185,13 +287,11 @@ def _assumption(text: str, line: int, source: str) -> tuple[str, Relation]:
 def _definition(line: int, text: str, lean: bool) -> Definition:
     prefix = "noncomputable +def" if lean else "define"
     marker = r": *ℝ *:=" if lean else "="
-    match = re.fullmatch(
-        rf"{prefix} +({ID}) *\( *({ID}) *: *ℝ *\) *{marker} *(\2(?: *\+ *1)*)", text
-    )
+    match = re.fullmatch(rf"{prefix} +({ID}) *\( *({ID}) *: *ℝ *\) *{marker} *({TERM})", text)
     if not match:
-        raise ParseError(line, text, "a real unary definition with body x or x + 1 + …")
+        raise ParseError(line, text, "a unary real definition")
     name, parameter, body = match.groups()
-    return Definition(name, parameter, _term(body), line)
+    return Definition(name, parameter, _term(body, line), line)
 
 
 def _expect(lines, pattern: str, expected: str):
@@ -274,6 +374,8 @@ def parse(text: str, *, lean: bool = False) -> Document:
             comments.append((line, marker + comment.rstrip("\r")))
         code = code.rstrip() if lean else code.strip()
         if code:
+            if lean:
+                _lean_notation(code, line)
             lines.append((line, code))
     lines.append((len(raw) + int(bool(raw[-1])), ""))  # EOF
 
@@ -284,7 +386,7 @@ def parse(text: str, *, lean: bool = False) -> Document:
         expect(IMPORT)
     indent = "  " if lean else ""
     take = rf"intro +({ID})" if lean else rf"take +({ID})"
-    choose = rf"refine ⟨({TERM}), *\?_⟩" if lean else rf"choose +({TERM})"
+    choose = rf"refine ⟨({TERM}), *\?_⟩" if lean else rf"choose +(?:({ID}) *= *)?({TERM})"
     definitions = []
     while lines[0][1].startswith("noncomputable " if lean else "define "):
         definitions.append(_definition(*lines.popleft(), lean))
@@ -303,12 +405,30 @@ def parse(text: str, *, lean: bool = False) -> Document:
                 if match := re.fullmatch(indent + take, source):
                     actions.append(Action("take", match[1], line, source.strip()))
                 elif match := re.fullmatch(indent + choose, source):
-                    actions.append(Action("choose", _term(match[1]), line, source.strip()))
+                    if not lean and match[1]:
+                        index = len(actions)
+                        if index >= len(claim.quantifiers) or claim.quantifiers[index] != (
+                            "∃",
+                            match[1],
+                        ):
+                            raise ParseError(line, source, "the next existential binder")
+                    actions.append(
+                        Action(
+                            "choose",
+                            _term(match[1] if lean else match[2], line),
+                            line,
+                            source.strip(),
+                        )
+                    )
                 else:
                     break
                 lines.popleft()
             split = None
-            if lean and lines[0][1].startswith("  exact "):
+            if not lean and lines[0][1].startswith(
+                ("clearly ", "obviously ", "therefore ", "since ")
+            ):
+                steps = [_conclusion(lines, claim, actions)]
+            elif lean and lines[0][1].startswith("  exact "):
                 steps = [_exact_step(claim, actions, *lines.popleft())]
             elif lines[0][1] == indent + "calc":
                 lines.popleft()
@@ -325,6 +445,8 @@ def parse(text: str, *, lean: bool = False) -> Document:
 
 
 def _goal(claim: Claim) -> str:
+    if claim.domain == "ℕ" and not (claim.variables or claim.assumptions or claim.quantifiers):
+        return f"({claim.goal.left} : ℕ) {claim.goal.op} {claim.goal.right}"
     return "".join(f"{q} {name} : {claim.domain}, " for q, name in claim.quantifiers) + str(
         claim.goal
     )
@@ -348,12 +470,23 @@ def _render_theorem(theorem: Theorem, lean: bool, comments) -> str:
     else:
         lines = [f"theorem {claim.name}"]
         if claim.variables:
-            lines.append(f"  let {', '.join(claim.variables)} ∈ ℝ")
+            lines.append(f"  let {', '.join(claim.variables)} ∈ {claim.domain}")
         lines.extend(f"  assume {name} : {rel}" for name, rel in claim.assumptions)
         lines.extend([f"  show {_goal(claim)}", "proof"])
-    for action in theorem.actions:
+    split = theorem.split
+    shortcut = (
+        not lean and split is None and len(theorem.steps) == 1 and theorem.steps[0].reason == "auto"
+    )
+    for index, action in enumerate(theorem.actions):
         lines.extend(_comments_before(comments, action.line, 2))
-        if not lean:
+        if (
+            shortcut
+            and action.kind == "choose"
+            and index < len(claim.quantifiers)
+            and claim.quantifiers[index][0] == "∃"
+        ):
+            lines.append(f"  choose {claim.quantifiers[index][1]} = {action.term}")
+        elif not lean:
             lines.append(f"  {action.kind} {action.term}")
         elif action.kind == "take":
             lines.append(f"  intro {action.term}")
@@ -372,8 +505,23 @@ def _render_theorem(theorem: Theorem, lean: bool, comments) -> str:
             lines.append(" " * indent + f"{left} {goal.op} {goal.right}{marker}{step.reason}")
             previous = goal.right
 
-    split = theorem.split
-    if split is None:
+    if shortcut:
+        step = theorem.steps[0]
+        target = _instantiate(claim.goal, _witnesses(claim, theorem.actions), step.line)
+        # Keep a mismatched step visible rather than changing the proof on output.
+        conclusion = claim.goal if target == step.goal else step.goal
+        if step.premise:
+            lines.extend(_comments_before(comments, step.premise_line or step.line, 2))
+            lines.append(f"  since {step.premise}")
+            lines.extend(_comments_before(comments, step.line, 4))
+            lines.extend([f"    {step.goal}", f"  therefore {conclusion}"])
+        elif target == step.goal:
+            lines.extend(_comments_before(comments, step.line, 2))
+            lines.append(f"  clearly {conclusion}")
+        else:
+            lines.append("  calc")
+            chain(theorem.steps, 4)
+    elif split is None:
         lines.append("  calc")
         chain(theorem.steps, 4)
     else:
@@ -399,7 +547,11 @@ def _render_theorem(theorem: Theorem, lean: bool, comments) -> str:
     return "\n".join(lines)
 
 
-def render(doc: Document, *, lean: bool = False) -> str:
+def render(doc: Document, *, lean: bool = False, budget: int = DEFAULT_BUDGET) -> str:
+    if lean and any(step.reason == "auto" for theorem in doc for step in theorem.steps):
+        from .check import materialize
+
+        doc = materialize(doc, budget=budget)
     sections = [IMPORT] if lean else []
     comments = deque(doc.comments)
     for definition in doc.definitions:

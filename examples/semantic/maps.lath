@@ -1,0 +1,15 @@
+theorem embed
+  let m, n ∈ ℕ
+  assume h : m < n
+  show (↑m : ℝ) < (↑n : ℝ)
+proof
+  clearly (↑m : ℝ) < (↑n : ℝ)
+end
+
+theorem reflect
+  let m, n ∈ ℕ
+  assume h : (↑m : ℝ) ≤ (↑n : ℝ)
+  show m ≤ n
+proof
+  clearly m ≤ n
+end

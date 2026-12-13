@@ -96,3 +96,31 @@ class TermTests(unittest.TestCase):
         for body in ("square v", "1", "v + other"):
             with self.subTest(body=body), self.assertRaises(ParseError):
                 unfold(replace(doc, definitions=(replace(square, body=body),), theorems=()))
+
+
+class CastTermTests(unittest.TestCase):
+    def test_substitution_in_typed_embedding(self):
+        cast = expr("(↑n:ℝ)")
+        self.assertEqual(cast, Expr("cast", args=(expr("n"),)))
+        self.assertEqual(str(cast), "(↑n : ℝ)")
+        self.assertEqual(cast.names(), {"n"})
+        lifted = cast.subst({"n": expr("m + 1")})
+        self.assertEqual(str(lifted), "(↑(m + 1) : ℝ)")
+        self.assertEqual(expr(str(lifted)), lifted)
+        self.assertEqual(match(cast, lifted, {}), {"n": expr("m + 1")})
+        self.assertIsNone(match(cast, expr("n"), {}))
+
+    def test_reject_implicit_and_nested_casts(self):
+        for bad in [
+            "↑n",
+            "(↑n)",
+            "(↑n : ℕ)",
+            "(n : ℝ)",
+            "(↑n + 1 : ℝ)",
+            "(↑(↑n : ℝ) : ℝ)",
+            "(↑n : ℝ) + 1",
+            "f (↑n : ℝ)",
+            "(↑n : ℝ) ^ 2",
+        ]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                expr(bad)

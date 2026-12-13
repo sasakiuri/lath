@@ -1,0 +1,9 @@
+theorem larger
+  show ∀ x ∈ ℝ, ∃ y ∈ ℝ, x < y
+proof
+  take x
+  choose y = x + 1
+  since 0 < 1
+    x < x + 1
+  therefore x < y
+end

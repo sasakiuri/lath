@@ -1,0 +1,36 @@
+define square(t : ℝ) = t ^ 2
+
+theorem expand_square
+  let x, y ∈ ℝ
+  show square (x + y) = (x + y) * (x + y)
+proof
+  clearly square (x + y) = (x + y) * (x + y)
+end
+
+theorem ordered
+  let a, b, c, d ∈ ℝ
+  assume p : b = a
+  assume q : b ≤ c
+  assume r : c < d
+  show a < d
+proof
+  therefore a < d
+end
+
+theorem increase
+  let x, u, v ∈ ℝ
+  assume hu : 0 < u
+  assume hv : 0 < v
+  show x < x + u * v
+proof
+  since 0 < u * v
+    x < x + u * v
+  therefore x < x + u * v
+end
+
+theorem binomial
+  let x, y ∈ ℝ
+  show (x + y) ^ 2 = x ^ 2 + 2 * x * y + y ^ 2
+proof
+  clearly (x + y) ^ 2 = x ^ 2 + 2 * x * y + y ^ 2
+end

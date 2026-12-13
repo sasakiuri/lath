@@ -107,9 +107,7 @@ def _derive(
         rule = _TRANS[left.op, right.op]
         op = "<" if left.op == "<" else right.op
         target = Relation(left.left, op, right.right)
-        proof = apply(
-            rule, f"Chain the two relations through {left.right}.", target, proof, link
-        )
+        proof = apply(rule, f"Chain the two relations through {left.right}.", target, proof, link)
 
     assert proof is not None
     if proof[0].op == "<" and goal.op == "≤":

@@ -14,9 +14,7 @@ class ChainTests(unittest.TestCase):
             "hcd": Relation("c", "<", "d"),
         }
         term, trace = prove_chain(goal, facts, lambda: None, 3)
-        self.assertEqual(
-            term, "lt_of_le_of_lt (le_trans (le_of_eq (Eq.symm hba)) hbc) hcd"
-        )
+        self.assertEqual(term, "lt_of_le_of_lt (le_trans (le_of_eq (Eq.symm hba)) hbc) hcd")
         self.assertEqual(
             [s["rule"] for s in trace],
             ["Eq.symm", "le_of_eq", "le_trans", "lt_of_le_of_lt"],

@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 _NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 _NUMBER = re.compile(r"[0-9]+")
 _RESERVED = {"by", "sorry", "admit", "let", "fun", "match", "do", "if", "show", "have"}
-_PRECEDENCE = {"+": 1, "*": 2, "^": 3, "call": 4, "name": 5, "number": 5}
+_PRECEDENCE = {"+": 1, "*": 2, "^": 3, "call": 4, "cast": 5, "name": 5, "number": 5}
 _MAX_DEPTH = 64
 _MAX_CHARS = 4096
 _MAX_NODES = 511
@@ -28,9 +28,11 @@ class Expr:
         # can otherwise grow exponentially when its body is unfolded.
         if self.op not in _PRECEDENCE or not isinstance(self.args, tuple):
             raise ValueError("invalid term constructor")
-        arity = {"name": 0, "number": 0, "call": 1}.get(self.op, 2)
+        arity = {"name": 0, "number": 0, "call": 1, "cast": 1}.get(self.op, 2)
         if len(self.args) != arity or not all(isinstance(a, Expr) for a in self.args):
             raise ValueError(f"expected {arity} arguments for {self.op}")
+        if any(arg.op == "cast" for arg in self.args):
+            raise ValueError("a cast must be the entire endpoint of a relation")
         depth = 1 + max((a._depth for a in self.args), default=0)
         size = 1 + sum(a._size for a in self.args)
         if depth > _MAX_DEPTH or size > _MAX_NODES:
@@ -62,6 +64,8 @@ class Expr:
             return self.value
         if self.op == "call":
             return f"{self.value} {child(self.args[0])}"
+        if self.op == "cast":
+            return f"(↑{child(self.args[0], allow_equal=True)} : ℝ)"
         left, right = self.args
         return f"{child(left, self.op != '^')} {self.op} {child(right)}"
 
@@ -112,6 +116,12 @@ def expr(text: str) -> Expr:
         if token == "(":
             if depth >= _MAX_DEPTH:
                 raise ValueError("too many nested parentheses")
+            if current == "↑":
+                advance()
+                operand = atom(depth + 1)
+                if advance() != ":" or advance() != "ℝ" or advance() != ")":
+                    raise ValueError("expected (↑n : ℝ) or (↑(n + 1) : ℝ)")
+                return Expr("cast", args=(operand,))
             inner = addition(depth + 1)
             if advance() != ")":
                 raise ValueError("expected ')'")

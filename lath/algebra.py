@@ -85,6 +85,10 @@ _LEMMAS = (
            "CommSemigroup"),
     _lemma("mul_right_comm", "a * b * c = a * c * b", "abc", "exchange the last two factors",
            "CommSemigroup"),
+    _lemma("two_mul", "2 * n = n + n", "n", "left multiplication by two doubles a term",
+           "NonAssocSemiring"),
+    _lemma("mul_two", "n * 2 = n + n", "n", "right multiplication by two doubles a term",
+           "NonAssocSemiring"),
     _lemma("pow_two", "a ^ 2 = a * a", "a", "a square is a product of equal factors", "Monoid"),
     _lemma("mul_add", "a * (b + c) = a * b + a * c", "abc", "left distributivity",
            "Mul, Add, LeftDistribClass"),
@@ -148,12 +152,14 @@ def _argument(value: Expr) -> str:
     return str(value) if value.op in ("number", "name") else f"({value})"
 
 
-def applications(goal: Relation, domain: str) -> Iterator[RuleApplication]:
+def applications(goal: Relation, domain: str, spend=None) -> Iterator[RuleApplication]:
     """Match both sides of the goal without normalizing away the requested proof."""
     if domain not in ("ℝ", "ℕ"):
         return
     left, right = expr(goal.left), expr(goal.right)
     for lemma in _LEMMAS:
+        if spend:
+            spend()
         pattern = lemma.conclusion
         if pattern.op != goal.op:
             continue

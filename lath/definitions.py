@@ -14,6 +14,8 @@ def unfold(doc: Document) -> Document:
         def visit(node: Expr) -> Expr:
             if not node.args:
                 return node
+            if node.op == "cast" and domain != "ℕ":
+                raise ParseError(line, value, "a natural source for a cast to the reals")
             if node.op == "call":
                 if domain != "ℝ":
                     raise ParseError(
@@ -46,7 +48,11 @@ def unfold(doc: Document) -> Document:
         return str(expand(value, line, domain))
 
     def relation(rel: Relation, line: int, domain: str) -> Relation:
-        return Relation(term(rel.left, line, domain), rel.op, term(rel.right, line, domain))
+        left = expand(rel.left, line, domain)
+        right = expand(rel.right, line, domain)
+        if (left.op == "cast") != (right.op == "cast"):
+            raise ParseError(line, str(rel), "two endpoints of the same type")
+        return Relation(str(left), rel.op, str(right))
 
     expanded = []
     for theorem in doc:
