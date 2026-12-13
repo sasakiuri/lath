@@ -1,5 +1,6 @@
 """Positive control and deliberately invalid selections, observations and pins."""
 
+import importlib
 import io
 import json
 import subprocess
@@ -38,6 +39,22 @@ class QualificationTests(unittest.TestCase):
             for pin, code in ((self.pin, 0), ("", 2), ("0" * 64, 2)):
                 run = subprocess.run([*cmd, pin], capture_output=True, cwd=q.ROOT)
                 self.assertEqual(run.returncode, code, run.stderr)
+
+    def test_registered_case_order_matches_discovery(self):
+        def cases(suite):
+            for item in suite:
+                if isinstance(item, unittest.TestSuite):
+                    yield from cases(item)
+                else:
+                    yield item.id()
+
+        for key, spec in q.SUITES.items():
+            with self.subTest(suite=key):
+                loader = unittest.TestLoader()
+                suite = loader.loadTestsFromModule(importlib.import_module(spec.module))
+                self.assertFalse(loader.errors)
+                self.assertTrue(spec.cases)
+                self.assertEqual(list(cases(suite)), [f"{spec.module}.{c}" for c in spec.cases])
 
     def test_unknown_never_dispatches(self):
         with patch.object(q.importlib, "import_module") as load:

@@ -180,9 +180,9 @@ SUITES = {
         "tests.qualification_correspondence",
         (
             "CorrespondenceTests.test_baseline",
-            "CorrespondenceTests.test_resolved",
             "CorrespondenceTests.test_core",
             "CorrespondenceTests.test_live",
+            "CorrespondenceTests.test_resolved",
         ),
         (
             *RUST_INPUTS, "crates/lath/examples/correspondence/fixtures.rs",

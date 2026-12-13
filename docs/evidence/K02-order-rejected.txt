@@ -1,0 +1,43 @@
+test_baseline (tests.qualification_correspondence.CorrespondenceTests.test_baseline) ... ok
+test_core (tests.qualification_correspondence.CorrespondenceTests.test_core) ... ok
+test_live (tests.qualification_correspondence.CorrespondenceTests.test_live) ... K02 real_order matched
+K02 nat_addition matched
+K02 nat_square matched
+K02 typed_numeral matched
+K02 typed_function matched
+K02 set_inclusion matched
+K02 set_comprehension matched
+K02 logical_pair matched
+K02 logical_connectives matched
+K02 quantified matched
+K02 natural_embedding matched
+K02 dependent_definitions matched
+K02 strengthened_assumption mismatch
+K02 weakened_assumption mismatch
+K02 reordered_assumptions mismatch
+K02 extra_assumption mismatch
+K02 changed_goal mismatch
+K02 swapped_binders mismatch
+K02 implicit_binder mismatch
+K02 wrong_bound_variable mismatch
+K02 quantifier_order mismatch
+K02 changed_domain mismatch
+K02 function_codomain mismatch
+K02 changed_body mismatch
+K02 wrong_literal mismatch
+K02 changed_dependency_body mismatch
+K02 altered_cast mismatch
+K02 foreign_cast_instance mismatch
+K02 foreign_instance mismatch
+K02 foreign_numeral_instance mismatch
+K02 extra_universe mismatch
+K02 source_and_session_controls rejected
+ok
+test_resolved (tests.qualification_correspondence.CorrespondenceTests.test_resolved) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 37.476s
+
+OK
+usage: qualify.py [-h] {run,check,verify} ...
+qualify.py: error: Missing, duplicate or unexpected result
