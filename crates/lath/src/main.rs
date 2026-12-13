@@ -18,6 +18,26 @@ fn run(command: &str, input: &str) -> Result<Value, Error> {
         .or_else(|| input.strip_suffix('\n'))
         .unwrap_or(input);
     match command {
+        "settings" => {
+            #[derive(serde::Deserialize)]
+            #[serde(deny_unknown_fields)]
+            struct Request {
+                target: std::path::PathBuf,
+                root: Option<std::path::PathBuf>,
+                budget: Option<u16>,
+            }
+            if !input.trim_start().starts_with('{') {
+                return Err(Error::new(0, "expected a settings request object"));
+            }
+            let request: Request =
+                serde_json::from_str(input).map_err(|e| Error::new(0, e.to_string()))?;
+            let config = lath_preview::settings::resolve(
+                &request.target,
+                request.root.as_deref(),
+                request.budget,
+            )?;
+            serde_json::to_value(config).map_err(|e| Error::new(0, e.to_string()))
+        }
         "definition" | "request" => {
             let def = Definition::parse(line)?;
             if command == "request" {
@@ -38,7 +58,7 @@ fn run(command: &str, input: &str) -> Result<Value, Error> {
         }
         _ => Err(Error::new(
             0,
-            "expected tokens, term, batch, definition or request",
+            "expected tokens, term, batch, definition, request or settings",
         )),
     }
 }

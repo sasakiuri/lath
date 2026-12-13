@@ -27,20 +27,43 @@ Each candidate link points to the release on crates.io. The version, publication
 | [criterion 0.8.2](https://crates.io/crates/criterion/0.8.2) | 2026-02 | Apache-2.0 OR MIT | 15 / 6 | **Defer.** Consider statistical microbenchmarks once profiling identifies a hot path. Defaults add plotting and parallelism. |
 | [cargo-fuzz 0.13.2](https://crates.io/crates/cargo-fuzz/0.13.2) | 2026-06 | MIT OR Apache-2.0 | 9 / 0 | **Defer.** Run as a separate nightly tool when parser fuzz targets and a regression corpus exist. Keep nightly out of the normal build. |
 
+## Project settings
+
+The [shared Rust resolver](../../crates/lath/src/settings.rs) uses
+[toml 1.2.3](https://crates.io/crates/toml/1.2.3+spec-1.1.0) for TOML 1.1
+parsing and [sha2 0.11.3](https://crates.io/crates/sha2/0.11.3) for SHA-256.
+Their minimum Rust versions are 1.85 and 1.88 respectively. Disable default
+features on both. Enable only `parse` and `serde` for `toml` to read standard
+tables and distinguish value kinds. Leave TOML writing, insertion-order maps
+and unbounded nesting disabled. The locked hash implementation avoids an
+external command or a custom cryptographic implementation. Neither a parsed
+manifest nor a digest grants trust.
+
+After `cargo build --release --locked --offline`, the preview's `settings`
+probe takes a JSON object on stdin with a file or directory `target`, optional
+explicit `root` and optional integer `budget`. The result exposes the origin,
+absolute root, effective settings, SHA-256 of the exact manifest bytes (null
+for standalone files) and SHA-256 of the compact UTF-8 settings JSON with
+sorted keys. Relative input paths are interpreted from the caller's working
+directory. Settings paths are always relative to the manifest. This read-only
+probe does not check a dependency lock or verify a manuscript.
+
 ## Locked graph and redistribution
 
-The [manifest](../../crates/lath/Cargo.toml) selects **2 direct dependencies**. The [lockfile](../../Cargo.lock) resolves **11 external packages** including **9 transitive packages**, counting the procedural macro build chain. Reproduce the review from the repository root with a populated Cargo cache.
+The [manifest](../../crates/lath/Cargo.toml) selects **4 direct dependencies**. The [lockfile](../../Cargo.lock) resolves **25 external packages** including **21 transitive packages**, counting the procedural macro build chain and target-specific `libc` dependency. Reproduce the review from the repository root with a populated Cargo cache.
 
 ```sh
-cargo tree --locked --offline -e normal,build --format '{p} {l}'
+cargo tree --locked --offline --target all -e normal,build --format '{p} {l}'
 cargo metadata --locked --offline --format-version 1
 ```
 
 | Declared license | Locked packages |
 | --- | --- |
 | MIT OR Apache-2.0 | `serde`, `serde_core`, `serde_derive`, `serde_json`, `itoa`, `proc-macro2`, `quote`, `syn` |
+| MIT OR Apache-2.0 | `toml`, `serde_spanned`, `toml_datetime`, `toml_parser` |
+| MIT OR Apache-2.0 | `sha2`, `cfg-if`, `cpufeatures`, `libc`, `digest`, `block-buffer`, `crypto-common`, `hybrid-array`, `typenum` |
 | Unlicense OR MIT | `memchr` |
-| MIT | `zmij` |
+| MIT | `winnow`, `zmij` |
 | (MIT OR Apache-2.0) AND Unicode-3.0 | `unicode-ident` |
 
-These permissive terms allow use with Lath's [Apache-2.0 license](../../LICENSE). Select Apache-2.0 where offered and MIT for `memchr` and `zmij`. When redistributing covered material, retain applicable license texts, copyright notices, attribution and modification notices. The additional [Unicode-3.0](https://spdx.org/licenses/Unicode-3.0.html) condition on `unicode-ident` requires its copyright and permission notice with copies or in accompanying documentation. The review checked the locked crates' declared licenses and bundled license files. Deferred candidates were reviewed at the top level only. Check their resolved graphs and shipped notices before adoption.
+These permissive terms allow use with Lath's [Apache-2.0 license](../../LICENSE). Select Apache-2.0 where offered and MIT for `memchr`, `winnow` and `zmij`. When redistributing covered material, retain applicable license texts, copyright notices, attribution and modification notices. The additional [Unicode-3.0](https://spdx.org/licenses/Unicode-3.0.html) condition on `unicode-ident` requires its copyright and permission notice with copies or in accompanying documentation. The review checked the locked crates' declared licenses and bundled license files. Deferred candidates were reviewed at the top level only. Check their resolved graphs and shipped notices before adoption.

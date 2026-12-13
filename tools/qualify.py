@@ -69,6 +69,25 @@ SUITES = {
         ),
         executables=("lake", "lean"),
     ),
+    "U01": Suite(
+        "tests.qualification_settings",
+        (
+            "SettingsTests.test_defaults",
+            "SettingsTests.test_discovery",
+            "SettingsTests.test_fingerprints",
+            "SettingsTests.test_invalid_manifests",
+            "SettingsTests.test_paths",
+            "SettingsTests.test_policy",
+        ),
+        (
+            "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "crates/lath/Cargo.toml",
+            "crates/lath/src/definition.rs", "crates/lath/src/lib.rs",
+            "crates/lath/src/main.rs", "crates/lath/src/settings.rs",
+            "crates/lath/src/source.rs", "crates/lath/src/term.rs",
+            "docs/specification/project.md", "docs/specification/toolchain.md",
+        ),
+        binaries=("target/release/lath-preview",),
+    ),
 }
 
 

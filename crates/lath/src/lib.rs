@@ -1,5 +1,6 @@
 //! Experimental source tools. This crate never certifies a theorem.
 pub mod definition;
+pub mod settings;
 pub mod source;
 pub mod term;
 
