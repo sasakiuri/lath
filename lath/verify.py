@@ -6,6 +6,7 @@ from dataclasses import replace
 from itertools import zip_longest
 from pathlib import Path
 
+from .backend import BackendError, LeanWorker, checked_result
 from .check import analyze, branches, materialize, naturalize, revision, statement
 from .model import Document, Theorem
 from .rules import DEFAULT_BUDGET
@@ -34,25 +35,51 @@ def _automatic(doc: Document) -> list[str]:
     return [t.claim.name for t in doc if any(s.reason == "auto" for s in t.steps)]
 
 
-def _run_lean(code: str, doc: Document, expand: str | None = None) -> dict:
-    # Check each declaration against a second encoding of its fixed type. The
-    # theorem header uses named parameters; this check uses explicit ∀ and →.
-    definitions = "\n".join(
-        f"example ({d.parameter} : ℝ) : _root_.{d.name} {d.parameter} = {d.body} := rfl\n#print axioms {d.name}"
-        for d in doc.definitions
-    )
-    audit = "\n".join(
-        f"example : {statement(t.claim)} := @{t.claim.name}\n#print axioms {t.claim.name}"
-        for t in doc
-    )
+def _audit_plan(doc: Document, expand: str | None):
+    """Use one independent encoding of the expected declarations on both backends."""
     names = [d.name for d in doc.definitions] + [t.claim.name for t in doc]
     requested = _automatic(doc)
     if expand is not None:
-        # Only identifiers already parsed from the declaration list can reach Lean.
         if expand not in names:
             raise ValueError(f"No declaration named {expand}")
         if expand not in requested:
             requested.append(expand)
+    checks = [
+        f"example ({d.parameter} : ℝ) : _root_.{d.name} {d.parameter} = {d.body} := rfl"
+        for d in doc.definitions
+    ] + [f"example : {statement(t.claim)} := @{t.claim.name}" for t in doc]
+    return names, requested, checks
+
+
+def _run_worker(code, doc, expand, backend, search, budget):
+    names, requested, checks = _audit_plan(doc, expand)
+    requested.extend(d.name for d in doc.definitions if d.name not in requested)
+    if any(name not in names for name in search):
+        raise ValueError("Lean search requires a declaration in this document")
+    params = {
+        "code": "\n".join([code, *checks, ""]),
+        "names": names,
+        "expand": requested,
+        "search": list(search),
+        "budget": budget,
+    }
+    try:
+        raw = backend.request("verify", params)
+    except BackendError as error:
+        return {"status": "unavailable", "code": error.code, "message": str(error)}
+    result = checked_result(raw, names, requested, ALLOWED)
+    if result["status"] == "accepted":
+        expected = ["def"] * len(doc.definitions) + ["theorem"] * len(doc)
+        if [entry.get("kind") for entry in result["declarations"]] != expected:
+            return {"status": "audit_failed", "message": "Unexpected Lean declaration kind."}
+        if expand is not None:
+            result["expanded"] = result["expansions"][expand]
+    return result
+
+
+def _run_lean(code: str, doc: Document, expand: str | None = None) -> dict:
+    names, requested, checks = _audit_plan(doc, expand)
+    audit = "\n".join([*checks, *(f"#print axioms {name}" for name in names)])
     for name in requested:
         audit += (
             "\nset_option pp.proofs true in\nset_option pp.deepTerms true in"
@@ -63,7 +90,7 @@ def _run_lean(code: str, doc: Document, expand: str | None = None) -> dict:
         run = subprocess.run(
             ["lake", "env", "lean", "-DautoImplicit=false", "--stdin"],
             cwd=ROOT,
-            input=f"{code}\n{definitions}\n{audit}\n",
+            input=f"{code}\n{audit}\n",
             text=True,
             capture_output=True,
             timeout=90,
@@ -117,6 +144,8 @@ def _check_emission(
     lean_source: str | None = None,
     expand: str | None = None,
     budget: int = DEFAULT_BUDGET,
+    backend: LeanWorker | None = None,
+    search: tuple[str, ...] = (),
 ) -> dict:
     """Check the exact explicit proof before asking Lean to elaborate it."""
     try:
@@ -127,6 +156,10 @@ def _check_emission(
             return {"status": "conversion_mismatch"}
     except ValueError as error:
         return {"status": "conversion_mismatch", "message": str(error)}
+    if backend is not None:
+        return _run_worker(code, doc, expand, backend, search, budget)
+    if search:
+        raise ValueError("Lean search requires the structured backend")
     return _run_lean(code, doc) if expand is None else _run_lean(code, doc, expand)
 
 
@@ -138,6 +171,8 @@ def verify(
     baseline_lean: bool | None = None,
     expand: str | None = None,
     budget: int = DEFAULT_BUDGET,
+    backend: LeanWorker | None = None,
+    search: tuple[str, ...] = (),
 ) -> dict:
     baseline = source if against is None else against
     baseline_format = lean if baseline_lean is None or against is None else baseline_lean
@@ -158,6 +193,8 @@ def verify(
             lean_source=source if lean else None,
             expand=expand,
             budget=budget,
+            backend=backend,
+            search=search,
         )
     # A changed declaration may pass Lean. Retain that result independently
     # of the mismatch with the task the author originally asked to solve.
@@ -199,7 +236,9 @@ def verify(
     return report
 
 
-def audit_step(source: str, report: dict, i: int, j: int) -> dict:
+def audit_step(
+    source: str, report: dict, i: int, j: int, *, backend: LeanWorker | None = None
+) -> dict:
     """Check just the selected goal in its context. Never certify the whole draft."""
     doc = parse(source)
     theorem = doc[i]
@@ -216,7 +255,9 @@ def audit_step(source: str, report: dict, i: int, j: int) -> dict:
     # Reuse the original search results. An unrelated hole must neither block
     # materializing the selected step nor become an assumption in its proof.
     declarations = [report["declarations"][k] for k in complete]
-    result = _check_emission(subset, {"declarations": [*declarations, {"steps": [context]}]})
+    result = _check_emission(
+        subset, {"declarations": [*declarations, {"steps": [context]}]}, backend=backend
+    )
     return {
         "step": context["step"],
         "statement": statement(claim),
@@ -236,9 +277,32 @@ def axiom_delta(before: dict, after: dict) -> dict | None:
     return result
 
 
-def roundtrip(source: str, *, lean: bool = False, budget: int = DEFAULT_BUDGET) -> dict:
+def _core_signature(report):
+    """Exact elaborated types and definition bodies. Preserve proof syntax separately."""
+    entries = report["lean"].get("declarations")
+    if entries is None or report["lean"]["status"] != "accepted":
+        return None
+    return [
+        (
+            d["name"],
+            d["kind"],
+            d["levelParams"],
+            d["typeExpr"],
+            d["bodyExpr"] if d["kind"] == "def" else None,
+        )
+        for d in entries
+    ]
+
+
+def roundtrip(
+    source: str,
+    *,
+    lean: bool = False,
+    budget: int = DEFAULT_BUDGET,
+    backend: LeanWorker | None = None,
+) -> dict:
     original = parse(source, lean=lean)
-    before = verify(source, lean=lean, budget=budget)
+    before = verify(source, lean=lean, budget=budget, backend=backend)
     try:
         first = materialize(original, before, budget=budget)
         if lean:
@@ -250,7 +314,7 @@ def roundtrip(source: str, *, lean: bool = False, budget: int = DEFAULT_BUDGET) 
             back = naturalize(middle, budget=budget) if _automatic(original) else middle
             returned = render(back)
         final = parse(returned, lean=lean)
-        after = verify(returned, against=source, lean=lean, budget=budget)
+        after = verify(returned, against=source, lean=lean, budget=budget, backend=backend)
         last = materialize(final, after, budget=budget)
     except ValueError as error:
         # No round trip exists if even one automatic step cannot be reconstructed.
@@ -261,6 +325,7 @@ def roundtrip(source: str, *, lean: bool = False, budget: int = DEFAULT_BUDGET) 
             "textPreserved": None,
             "commentsPreserved": None,
             "axiomsPreserved": None,
+            "corePreserved": None,
             "before": before,
             "after": None,
             "message": str(error),
@@ -273,7 +338,12 @@ def roundtrip(source: str, *, lean: bool = False, budget: int = DEFAULT_BUDGET) 
     same_comments = comments[0] == comments[1] == comments[2]
     left, right = before["lean"].get("axioms"), after["lean"].get("axioms")
     same_axioms = left == right if left is not None and right is not None else None
+    first_core, last_core = _core_signature(before), _core_signature(after)
+    same_core = (
+        first_core == last_core if first_core is not None and last_core is not None else None
+    )
     return {
+        "corePreserved": same_core,
         "statementPreserved": same,
         "definitionsPreserved": definitions,
         "proofPreserved": proof,
@@ -287,6 +357,7 @@ def roundtrip(source: str, *, lean: bool = False, budget: int = DEFAULT_BUDGET) 
             and proof
             and same_comments
             and same_axioms
+            and (backend is None or same_core)
             and before["verified"]
             and after["verified"]
         ),

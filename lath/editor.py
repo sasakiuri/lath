@@ -1,11 +1,11 @@
 """Revision-checked edits of one Lath calc line."""
 
-import fcntl
 import os
 import stat
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+from .backend import LeanWorker
 from .check import analyze, branches, revision
 from .definitions import unfold
 from .inference import search as find_proof
@@ -112,6 +112,10 @@ def replace_step(source: str, name: str, target: str, replacement: str) -> str:
 def _write_if_current(path: Path, old: str, new: str):
     # Coordinate concurrent Lath writers across inode replacement. Re-read
     # under the lock after the potentially long Lean verification.
+    try:
+        import fcntl
+    except ImportError as error:
+        raise Conflict("Atomic edits require POSIX directory locking.") from error
     directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
     try:
         fcntl.flock(directory, fcntl.LOCK_EX)
@@ -140,13 +144,15 @@ def edit(
     apply: bool = False,
     draft: bool = False,
     budget: int = DEFAULT_BUDGET,
+    backend: LeanWorker | None = None,
 ) -> dict:
     source = path.read_bytes().decode()
     if (apply or expected is not None) and expected != revision(source):
         raise Conflict("stale revision, inspect the step again")
     changed = replace_step(source, name, target, replacement)
-    before = verify(source, budget=budget)
-    after = verify(changed, against=source, budget=budget)
+    options = {"backend": backend} if backend is not None else {}
+    before = verify(source, budget=budget, **options)
+    after = verify(changed, against=source, budget=budget, **options)
     impacted = {name}
     for decl in after["declarations"]:
         if impacted.intersection(decl["dependencies"]):
@@ -164,7 +170,7 @@ def edit(
             d["code"] in ("proof.hole", "proof.incomplete_dependency") for d in after["diagnostics"]
         )
         if pending == after["obligations"] and only_holes:
-            step_audit = audit_step(changed, after, i, j)
+            step_audit = audit_step(changed, after, i, j, backend=backend)
     written = apply and (after["verified"] or (step_audit is not None and step_audit["verified"]))
     if written:
         _write_if_current(path, source, changed)

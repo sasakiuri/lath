@@ -19,3 +19,11 @@ completion: mathlib
 
 mathlib:
 	lake build Mathlib.Data.Real.Basic
+
+.PHONY: backend worker-test
+
+backend:
+	lake build Mathlib.Data.Real.Basic LathBackend
+
+worker-test: backend
+	python3 -m unittest -v tests.lean_worker

@@ -1,0 +1,179 @@
+"""Transport and agent protocol checks, with no external Lean installation."""
+
+import io
+import json
+import sys
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from time import monotonic, sleep
+from unittest.mock import Mock
+
+from lath.backend import BackendError, LeanWorker
+from lath.check import revision
+from lath.server import respond, serve
+from lath.verify import roundtrip, verify
+from tests.test_check import BOUND, MISTAKE
+
+INFO = {
+    "leanVersion": "4.19.0",
+    "imports": ["Mathlib.Data.Real.Basic"],
+    "trustLevel": 0,
+    "methods": ["capabilities", "verify"],
+}
+
+
+def simulated(reply):
+    return (sys.executable, "-u", "-c", "import sys, time, json\ninput()\n" + reply)
+
+
+def evidence():
+    return {
+        "status": "accepted",
+        "axioms": {"strict_bound": []},
+        "declarations": [
+            {
+                "name": "strict_bound",
+                "type": "test",
+                "kind": "theorem",
+                "levelParams": [],
+                "dependencies": [],
+                "typeExpr": {"nodes": [{"kind": "const"}], "root": 0},
+            }
+        ],
+        "diagnostics": [],
+    }
+
+
+class BackendTests(unittest.TestCase):
+    def test_handshake_and_mismatched_frames(self):
+        for line in [
+            '{"version":1,"id":2,"result":{}}',
+            '{"version":2,"id":1,"result":{}}',
+            '{"version":1,"id":true,"result":{}}',
+            '{"version":1,"id":1,"result":{},"error":{}}',
+            '{"version":1,"id":1,"id":1,"result":{}}',
+            "no JSON",
+            json.dumps({"version": 1, "id": 1, "result": {**INFO, "trustLevel": 1}}),
+            json.dumps({"version": 1, "id": 1, "result": {**INFO, "leanVersion": "different"}}),
+        ]:
+            with self.subTest(line=line), LeanWorker(command=simulated(f"print({line!r})")) as w:
+                report = verify(BOUND, backend=w)
+                self.assertFalse(report["verified"])
+                self.assertEqual(report["lean"]["status"], "unavailable")
+                with self.assertRaisesRegex(BackendError, "ended"):
+                    w.request("capabilities", {})
+
+    def test_timeout_and_explicit_cancellation(self):
+        with LeanWorker(timeout=0.1, command=simulated("time.sleep(30)")) as w:
+            with self.assertRaises(BackendError) as failure:
+                w.request("capabilities", {})
+            self.assertEqual(failure.exception.code, "timeout")
+        with TemporaryDirectory() as folder, ThreadPoolExecutor(1) as pool:
+            marker = Path(folder) / "started"
+            cmd = simulated(
+                f"from pathlib import Path\nPath({str(marker)!r}).touch()\ntime.sleep(30)"
+            )
+            with LeanWorker(command=cmd, timeout=10) as w:
+                running = pool.submit(w.request, "capabilities", {})
+                deadline = monotonic() + 5
+                while not marker.exists() and monotonic() < deadline:
+                    sleep(0.01)
+                w.cancel()
+                with self.assertRaises(BackendError) as failure:
+                    running.result(timeout=4)
+                self.assertEqual(failure.exception.code, "cancelled")
+
+    def test_reject_incomplete_and_untrusted_audits(self):
+        backend = Mock()
+        for change in [
+            {"axioms": {}},
+            {"declarations": []},
+            {"diagnostics": [{"severity": "error"}]},
+            {"unapproved": {}, "axioms": {"strict_bound": ["sorryAx"]}},
+            {"status": "unknown"},
+            {"expansions": {"other": "wrong"}},
+        ]:
+            with self.subTest(change=change):
+                backend.request.return_value = {**evidence(), **change}
+                self.assertFalse(verify(BOUND, backend=backend)["verified"])
+        backend.request.return_value = evidence()
+        self.assertFalse(verify(BOUND, expand="strict_bound", backend=backend)["verified"])
+        self.assertTrue(verify(BOUND, backend=backend)["verified"])
+        code = backend.request.call_args.args[1]["code"]
+        self.assertIn("example : ∀ a : ℝ", code)
+        self.assertNotIn("#print", code)
+
+    def test_different_core_fails_even_for_same_source(self):
+        backend = Mock()
+        first, second = evidence(), evidence()
+        second["declarations"][0]["typeExpr"]["nodes"][0]["name"] = "other"
+        backend.request.side_effect = [first, second]
+        result = roundtrip(BOUND, backend=backend)
+        self.assertTrue(result["statementPreserved"])
+        self.assertFalse(result["corePreserved"])
+        self.assertFalse(result["verified"])
+
+
+class AgentServerTests(unittest.TestCase):
+    def test_error_recovery_and_open_obligation(self):
+        packet = {
+            "version": 1,
+            "id": 42,
+            "method": "ir",
+            "params": {"source": BOUND.replace("by hab", "by ?p")},
+        }
+        messages = [
+            "{",
+            json.dumps({**packet, "version": 2}),
+            json.dumps({**packet, "id": True}),
+            json.dumps({**packet, "method": "apply"}),
+            json.dumps({**packet, "params": {"source": 42}}),
+            json.dumps({**packet, "params": {"source": "theorem bad"}}),
+            json.dumps(packet),
+        ]
+        out = io.StringIO()
+        self.assertEqual(serve(messages, out), 0)
+        *errors, ok = [json.loads(s) for s in out.getvalue().splitlines()]
+        self.assertEqual(
+            [e["error"]["code"] for e in errors],
+            [
+                "parse_error",
+                "unsupported_version",
+                "invalid_request",
+                "method_not_found",
+                "invalid_params",
+                "syntax.unsupported",
+            ],
+        )
+        self.assertFalse(ok["result"]["verified"])
+        self.assertEqual(ok["result"]["obligations"][0]["ref"], "strict_bound.s1")
+
+    def test_try_is_revision_locked_and_preserves_the_claim(self):
+        worker = Mock()
+        worker.request.return_value = evidence()
+        params = {"source": MISTAKE, "declaration": "strict_bound", "step": "s1"}
+
+        def call(method, **more):
+            return respond(
+                worker,
+                json.dumps({"version": 1, "id": 1, "method": method, "params": {**params, **more}}),
+            )
+
+        query = call("search")["result"]
+        self.assertEqual(query["goal"], "a < b")
+        replacement = "a ≤ b  by hab"
+        self.assertEqual(
+            call("try", replacement=replacement, revision=revision(BOUND))["error"]["code"],
+            "edit.conflict",
+        )
+        self.assertIn(
+            "error", call("try", replacement="assume h : a < b", revision=query["revision"])
+        )
+        worker.request.assert_not_called()
+        result = call("try", replacement=replacement, revision=query["revision"])["result"]
+        self.assertTrue(result["verified"])
+        self.assertFalse(result["applied"])
+        self.assertEqual(result["source"], BOUND)
+        self.assertTrue(result["after"]["statementPreserved"])
