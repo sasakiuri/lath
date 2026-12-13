@@ -50,6 +50,8 @@ def _claim(lines: deque[tuple[int, str]], lean: bool) -> Claim:
     name = match[1]
     variables: tuple[str, ...] = ()
     assumptions = []
+    variables_line = line
+    assumption_lines = []
     if lean:
         for binder in re.findall(r"\(([^()]+)\)", match[2]):
             real_names = re.fullmatch(rf"({ID}(?: +{ID})*) *: *ℝ", binder)
@@ -57,10 +59,12 @@ def _claim(lines: deque[tuple[int, str]], lean: bool) -> Claim:
                 variables += tuple(real_names[1].split())
             else:
                 assumptions.append(_assumption(binder, line, source))
+                assumption_lines.append(line)
         body = match[3].rstrip()
     else:
         if lines[0][1].startswith("let "):
             line, source = lines.popleft()
+            variables_line = line
             names = re.fullmatch(rf"let +({ID}(?: *, *{ID})*) *∈ *ℝ", source)
             if not names:
                 raise ParseError(line, source, "let a, b ∈ ℝ")
@@ -68,6 +72,7 @@ def _claim(lines: deque[tuple[int, str]], lean: bool) -> Claim:
         while lines[0][1].startswith("assume "):
             line, source = lines.popleft()
             assumptions.append(_assumption(source.removeprefix("assume ").lstrip(), line, source))
+            assumption_lines.append(line)
         line, source = lines.popleft()
         if not source.startswith("show "):
             raise ParseError(line, source, "show followed by a proposition")
@@ -78,7 +83,8 @@ def _claim(lines: deque[tuple[int, str]], lean: bool) -> Claim:
         quantifiers.append(binder.groups())
         body = body[binder.end():]
     goal = _relation(body, line, source)
-    return Claim(name, variables, tuple(assumptions), tuple(quantifiers), goal)
+    return Claim(name, variables, tuple(assumptions), tuple(quantifiers), goal,
+                 variables_line, tuple(assumption_lines), line)
 
 
 def _assumption(text: str, line: int, source: str) -> tuple[str, Relation]:
@@ -93,6 +99,10 @@ def parse(text: str, *, lean: bool = False) -> Document:
     lines = deque()
     raw = text.split("\n")
     for line, source in enumerate(raw, 1):
+        if re.search(r"\r(?!$)|[\v\f\x1c-\x1e\x85\u2028\u2029]", source) or (
+            line == len(raw) and source.endswith("\r")
+        ):
+            raise ParseError(line, source, "LF or CRLF line endings")
         code = source.rstrip() if lean else source.partition("--")[0].strip()
         if code:
             lines.append((line, code))
@@ -112,36 +122,40 @@ def parse(text: str, *, lean: bool = False) -> Document:
     while lines[0][1] or not declarations:
         start = lines[0][0]
         claim = _claim(lines, lean)
-        if not lean:
-            expect("proof")
-        actions = []
-        while lines[0][1] != indent + "calc":
-            line, source = lines.popleft()
-            if match := re.fullmatch(indent + take, source):
-                actions.append(Action("take", match[1], line, source.strip()))
-            elif match := re.fullmatch(indent + choose, source):
-                actions.append(Action("choose", _term(match[1]), line, source.strip()))
-            else:
-                raise ParseError(line, source, "a quantifier step or calc")
-        expect(indent + "calc")
-        steps = []
-        previous = None
-        while True:
-            line, source = lines[0]
-            if lean and (not source or source.startswith("theorem ")):
-                break
-            if not lean and (not source or source == "end" or source.startswith("theorem ")):
-                break
-            if lean and (not source.startswith("    ") or source[4:].startswith(" ")):
-                raise ParseError(line, source, "a calc step indented by four spaces")
-            step = parse_step(source[4:] if lean else source, previous, line, lean=lean)
-            steps.append(step)
-            previous = step.goal.right
-            lines.popleft()
-        if not steps:
-            raise ParseError(line, source, "at least one calc step")
-        if not lean:
-            expect("end")
+        try:
+            if not lean:
+                expect("proof")
+            actions = []
+            while lines[0][1] != indent + "calc":
+                line, source = lines.popleft()
+                if match := re.fullmatch(indent + take, source):
+                    actions.append(Action("take", match[1], line, source.strip()))
+                elif match := re.fullmatch(indent + choose, source):
+                    actions.append(Action("choose", _term(match[1]), line, source.strip()))
+                else:
+                    raise ParseError(line, source, "a quantifier step or calc")
+            expect(indent + "calc")
+            steps = []
+            previous = None
+            while True:
+                line, source = lines[0]
+                if lean and (not source or source.startswith("theorem ")):
+                    break
+                if not lean and (not source or source == "end" or source.startswith("theorem ")):
+                    break
+                if lean and (not source.startswith("    ") or source[4:].startswith(" ")):
+                    raise ParseError(line, source, "a calc step indented by four spaces")
+                step = parse_step(source[4:] if lean else source, previous, line, lean=lean)
+                steps.append(step)
+                previous = step.goal.right
+                lines.popleft()
+            if not steps:
+                raise ParseError(line, source, "at least one calc step")
+            if not lean:
+                expect("end")
+        except ParseError as error:
+            error.parsed_claim = claim
+            raise
         declarations.append(Theorem(claim, tuple(actions), tuple(steps), start))
     return tuple(declarations)
 

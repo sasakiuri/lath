@@ -106,3 +106,10 @@ class ProofTests(unittest.TestCase):
             with self.subTest(output=output):
                 run.return_value.stdout = output
                 self.assertFalse(verify(BOUND)["verified"])
+
+    def test_source_locations(self):
+        for wrong, line in [(BOUND.replace("show a", "show d"), 5),
+                            (BOUND.replace("hab : a", "hab : d"), 3)]:
+            self.assertEqual(local(wrong)["diagnostics"][0]["source"]["line"], line)
+        location = local(MISTAKE)["diagnostics"][0]["source"]
+        self.assertEqual(location["reasonColumn"], 15)

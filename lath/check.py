@@ -2,7 +2,7 @@
 
 from hashlib import sha256
 
-from .model import Claim, Document, Relation
+from .model import Claim, Document, Relation, Theorem
 
 
 def revision(source: str) -> str:
@@ -73,98 +73,116 @@ def analyze(doc: Document, source: str) -> dict:
     incomplete = set()
 
     for theorem in doc:
-        start_errors = len(diagnostics)
-        claim = theorem.claim
-        variables = list(claim.variables)
-        assumptions = dict(claim.assumptions)
-        dependencies, steps = [], []
-
-        def issue(code, line, expected, actual, **extra):
-            diagnostics.append({
-                "revision": rev, "declaration": claim.name,
-                "source": {"line": line, "text": lines[line-1].partition("--")[0].strip()},
-                "code": code, "expected": expected, "actual": actual, **extra,
-            })
-
-        def check_relation(rel, scope, line):
-            names = free_names(rel)
-            if not names:  # Lean may default a purely numeric comparison to Nat.
-                issue("type.ambiguous", line, "a real variable in the comparison", str(rel))
-            elif missing := names.difference(scope):
-                issue("scope.unbound", line, "bound real variables", sorted(missing))
-
-        names = [claim.name, *variables, *(key for key, _ in claim.assumptions),
-                 *(key for _, key in claim.quantifiers)]
-        taken = set(earlier) | {"lt_add_one", "sorry", "admit"}
-        for name in names:
-            if name in taken:
-                issue("scope.duplicate", theorem.line, "a fresh name", name)
-            taken.add(name)
-        for rel in assumptions.values():
-            check_relation(rel, variables, theorem.line)
-        check_relation(claim.goal, variables + [x for _, x in claim.quantifiers], theorem.line)
-
-        values = {}
-        if len(theorem.actions) != len(claim.quantifiers):
-            issue("proof.quantifier_count", theorem.line, len(claim.quantifiers), len(theorem.actions))
-        for (q, name), action in zip(claim.quantifiers, theorem.actions):
-            if q == "∀":
-                if action.kind != "take" or action.term != name:
-                    issue("proof.quantifier", action.line, f"take {name}", action.text)
-                else:
-                    variables.append(name)
-            elif action.kind != "choose":
-                issue("proof.quantifier", action.line, f"choose a witness for {name}", action.text)
-            elif action.term.split()[0] not in [*variables, "0", "1"]:
-                issue("scope.witness", action.line, list(variables), action.term)
-            else:
-                values[name] = action.term
-
-        target = substitute(claim.goal, values)
-        previous = None
-        strict = False
-        for index, step in enumerate(theorem.steps, 1):
-            sid = f"s{index}"
-            goal, reason = step.goal, step.reason
-            check_relation(goal, variables, step.line)
-            if previous is not None and previous != goal.left:
-                issue("proof.disconnected", step.line, previous, goal.left, step=sid)
-            previous = goal.right
-            strict |= goal.op == "<"
-            context = {
-                "step": sid, "line": step.line, "goal": str(goal), "reason": reason,
-                "variables": {x: "ℝ" for x in variables},
-                "assumptions": {key: str(rel) for key, rel in assumptions.items()},
-                "witnesses": values,
-            }
-            steps.append(context)
-            if reason.startswith("?") or reason in ("sorry", "admit"):
-                obligations.append({"declaration": claim.name, **context})
-                issue("proof.hole", step.line, str(goal), reason, step=sid)
-                continue
-            ref = reason.split()[0]
-            if ref in earlier:
-                if ref not in dependencies:
-                    dependencies.append(ref)
-                if ref in incomplete:
-                    issue("proof.incomplete_dependency", step.line, "complete lemma", ref, step=sid)
-            actual = resolve(reason, variables, assumptions, earlier)
-            if actual is None:
-                issue("proof.unknown_reason", step.line, str(goal), reason, step=sid)
-            elif actual != goal:
-                issue("proof.reason_type_mismatch", step.line, str(goal),
-                      {"reference": reason, "type": str(actual)}, step=sid,
-                      suggestion={"replaceStepWith": f"{actual}  by {reason}", "verified": False})
-
-        result = Relation(theorem.steps[0].goal.left, "<" if strict else "≤", previous)
-        if result != target:
-            issue("proof.conclusion_mismatch", theorem.steps[-1].line, str(target), str(result))
-        if len(diagnostics) > start_errors:
-            incomplete.add(claim.name)
-        declarations.append({"name": claim.name, "statement": statement(claim),
-                             "dependencies": dependencies, "steps": steps,
-                             "localChecksPassed": claim.name not in incomplete})
-        earlier[claim.name] = claim
-
+        result, issues, holes = _check_theorem(theorem, earlier, incomplete, rev, lines)
+        declarations.append(result)
+        diagnostics.extend(issues)
+        obligations.extend(holes)
+        if issues:
+            incomplete.add(theorem.claim.name)
+        earlier[theorem.claim.name] = theorem.claim
     return {"revision": rev, "declarations": declarations, "diagnostics": diagnostics,
             "obligations": obligations}
+
+
+
+def _check_theorem(theorem: Theorem, earlier: dict[str, Claim], incomplete: set[str],
+                   rev: str, lines: list[str]):
+    diagnostics, obligations = [], []
+    claim = theorem.claim
+    variables = list(claim.variables)
+    assumptions = dict(claim.assumptions)
+    dependencies, steps = [], []
+
+    def issue(code, line, expected, actual, **extra):
+        location = {"line": line, "text": lines[line-1].partition("--")[0].strip()}
+        if "step" in extra:
+            code_text = lines[line-1].partition("--")[0]
+            marker = ":=" if ":=" in code_text else " by "
+            offset = code_text.rfind(marker) + len(marker)
+            location["reasonColumn"] = len(code_text) - len(code_text[offset:].lstrip()) + 1
+        diagnostics.append({
+            "revision": rev, "declaration": claim.name,
+            "source": location,
+            "message": f"Expected {expected}, got {actual}.",
+            "code": code, "expected": expected, "actual": actual, **extra,
+        })
+
+    def check_relation(rel, scope, line):
+        names = free_names(rel)
+        if not names:  # Lean may default a purely numeric comparison to Nat.
+            issue("type.ambiguous", line, "a real variable in the comparison", str(rel))
+        elif missing := names.difference(scope):
+            issue("scope.unbound", line, "bound real variables", sorted(missing))
+
+    names = [(claim.name, theorem.line)]
+    names.extend((x, claim.variables_line) for x in variables)
+    names.extend((x, line) for (x, _), line in zip(claim.assumptions, claim.assumption_lines))
+    names.extend((x, claim.goal_line) for _, x in claim.quantifiers)
+    taken = set(earlier) | {"lt_add_one", "sorry", "admit"}
+    for name, line in names:
+        if name in taken:
+            issue("scope.duplicate", line, "a fresh name", name)
+        taken.add(name)
+    for (_, rel), line in zip(claim.assumptions, claim.assumption_lines):
+        check_relation(rel, variables, line)
+    check_relation(claim.goal, variables + [x for _, x in claim.quantifiers], claim.goal_line)
+
+    values = {}
+    if len(theorem.actions) != len(claim.quantifiers):
+        issue("proof.quantifier_count", theorem.line, len(claim.quantifiers), len(theorem.actions))
+    for (q, name), action in zip(claim.quantifiers, theorem.actions):
+        if q == "∀":
+            if action.kind != "take" or action.term != name:
+                issue("proof.quantifier", action.line, f"take {name}", action.text)
+            else:
+                variables.append(name)
+        elif action.kind != "choose":
+            issue("proof.quantifier", action.line, f"choose a witness for {name}", action.text)
+        elif action.term.split()[0] not in [*variables, "0", "1"]:
+            issue("scope.witness", action.line, list(variables), action.term)
+        else:
+            values[name] = action.term
+
+    target = substitute(claim.goal, values)
+    previous = None
+    strict = False
+    for index, step in enumerate(theorem.steps, 1):
+        sid = f"s{index}"
+        goal, reason = step.goal, step.reason
+        check_relation(goal, variables, step.line)
+        if previous is not None and previous != goal.left:
+            issue("proof.disconnected", step.line, previous, goal.left, step=sid)
+        previous = goal.right
+        strict |= goal.op == "<"
+        context = {
+            "step": sid, "line": step.line, "goal": str(goal), "reason": reason,
+            "variables": {x: "ℝ" for x in variables},
+            "assumptions": {key: str(rel) for key, rel in assumptions.items()},
+            "witnesses": values,
+        }
+        steps.append(context)
+        if reason.startswith("?") or reason in ("sorry", "admit"):
+            obligations.append({"declaration": claim.name, **context})
+            issue("proof.hole", step.line, str(goal), reason, step=sid)
+            continue
+        ref = reason.split()[0]
+        if ref in earlier:
+            if ref not in dependencies:
+                dependencies.append(ref)
+            if ref in incomplete:
+                issue("proof.incomplete_dependency", step.line, "complete lemma", ref, step=sid)
+        actual = resolve(reason, variables, assumptions, earlier)
+        if actual is None:
+            issue("proof.unknown_reason", step.line, str(goal), reason, step=sid)
+        elif actual != goal:
+            issue("proof.reason_type_mismatch", step.line, str(goal),
+                  {"reference": reason, "type": str(actual)}, step=sid,
+                  suggestion={"replaceStepWith": f"{actual}  by {reason}", "verified": False})
+
+    result = Relation(theorem.steps[0].goal.left, "<" if strict else "≤", previous)
+    if result != target:
+        issue("proof.conclusion_mismatch", theorem.steps[-1].line, str(target), str(result))
+    result = {"name": claim.name, "statement": statement(claim),
+              "dependencies": dependencies, "steps": steps,
+              "localChecksPassed": not diagnostics}
+    return result, diagnostics, obligations

@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-from .check import revision
+from .check import revision, statement
 from .editor import Conflict, edit, inspect_step
 from .model import ParseError
 from .syntax import parse, render
@@ -62,6 +62,10 @@ def main() -> int:
         info = {"code": "edit.conflict" if isinstance(error, Conflict) else "input.error",
                 "message": str(error), "revision": revision(source)}
         if isinstance(error, ParseError):
+            if error.parsed_claim:
+                info["parsedClaim"] = {"declaration": error.parsed_claim.name,
+                                       "statement": statement(error.parsed_claim),
+                                       "checked": False}
             info.update(code="syntax.unsupported", source={"line": error.line, "text": error.text},
                         expected=error.expected, actual=error.text)
         print(json.dumps(info, ensure_ascii=False), file=sys.stderr)

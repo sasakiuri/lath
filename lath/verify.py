@@ -17,7 +17,7 @@ def read_axioms(output: str, name: str) -> list[str] | None:
     empty = f"'{name}' does not depend on any axioms"
     if empty in output.splitlines():
         return []
-    match = re.search(rf"^'{re.escape(name)}' depends on axioms:\s*\[([^\]]*)\]$", output, re.M)
+    match = re.search(rf"^'{re.escape(name)}' depends on axioms:\s*\[([^\]]*)\]$", output, re.MULTILINE)
     if match:
         return sorted(entry.strip() for entry in match[1].split(","))
     return None
@@ -41,7 +41,7 @@ def _run_lean(code: str, doc: Document) -> dict:
     output = run.stdout + run.stderr
     if run.returncode:
         # Errors loading imports or running Lake are not proof rejections.
-        rejected = re.search(r"^<stdin>:(?:[2-9]|\d{2,}):\d+: error:", output, re.M)
+        rejected = re.search(r"^<stdin>:(?:[2-9]|\d{2,}):\d+: error:", output, re.MULTILINE)
         return {"status": "rejected" if rejected else "unavailable", "message": output.strip()}
     axioms = {}
     for t in doc:

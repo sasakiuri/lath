@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 class ParseError(ValueError):
     def __init__(self, line: int, text: str, expected: str):
         self.line, self.text, self.expected = line, text, expected
+        self.parsed_claim: Claim | None = None
         super().__init__(f"line {line}: expected {expected}, got {text!r}")
 
 
@@ -26,6 +27,9 @@ class Claim:
     assumptions: tuple[tuple[str, Relation], ...]
     quantifiers: tuple[tuple[str, str], ...]  # ("∀" or "∃", bound name)
     goal: Relation
+    variables_line: int = field(compare=False)
+    assumption_lines: tuple[int, ...] = field(compare=False)
+    goal_line: int = field(compare=False)
 
 
 @dataclass(frozen=True)

@@ -36,3 +36,16 @@ class SyntaxTests(unittest.TestCase):
         self.assertEqual(parse(text)[0].steps[1].goal.left, "b")
         with self.assertRaises(ParseError):
             parse(text.replace("a ≤ b  by", "≤ b  by"))
+
+    def test_hidden_line_breaks_in_comments(self):
+        text = (EXAMPLES / "strict_bound.lath").read_text().rstrip()
+        for sep in ("\r", "\x85", "\u2028", "\u2029"):
+            with self.subTest(sep=sep), self.assertRaises(ParseError):
+                parse(text + " -- comment" + sep + "theorem unfinished")
+
+    def test_partial_claim_is_available_on_proof_error(self):
+        text = (EXAMPLES / "strict_bound.lath").read_text()
+        with self.assertRaises(ParseError) as error:
+            parse(text.partition("by hab")[0])
+        self.assertEqual(error.exception.line, 8)
+        self.assertEqual(error.exception.parsed_claim, parse(text)[0].claim)

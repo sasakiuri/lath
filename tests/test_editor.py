@@ -73,7 +73,7 @@ class EditorTests(unittest.TestCase):
     def test_cli_failure_codes(self):
         def run():
             return subprocess.run([sys.executable, "-m", "lath", "verify", str(self.path)],
-                                  text=True, capture_output=True)
+                                  text=True, check=False, capture_output=True)
 
         failure = run()
         self.assertEqual(failure.returncode, 1)
