@@ -80,8 +80,11 @@ Reuse checker and auditor codes at their original locations. Mandatory errors al
 
 | ID | Category and level | Trigger and response |
 | --- | --- | --- |
-| `scope.duplicate` | Scope error | A binder hides an active name illegally. Request a fresh name. |
-| `package.cycle` | Dependency error | An import reaches its owner. Report the cycle. |
+| `scope.duplicate` | Scope error | A declaration repeats an existing name. Identify the conflicting declarations. |
+| `scope.capture` | Scope error | A binder or step hides an active name illegally. Request a fresh name. |
+| `module.capture` | Scope error | Linking a module would capture a name. Identify the module and conflict. |
+| `module.cycle` | Dependency error | A module imports itself transitively. Report the cycle. |
+| `package.cycle` | Dependency error | A package name recurs on its local dependency path. Report the cycle. |
 | `proof.hole` | Incomplete, error | A hole or admission remains. Show the exact goal and context. |
 | `proof.incomplete_dependency` | Incomplete, error | A proof uses an unfinished declaration. Show the path. |
 | `proof.reason_type_mismatch` | Mathematical error | The supplied evidence has the wrong type. Show expected and actual types. |

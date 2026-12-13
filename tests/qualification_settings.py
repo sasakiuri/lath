@@ -211,7 +211,8 @@ class SettingsTests(unittest.TestCase):
         self.manifest.write_text(MINIMAL + "[lint.levels]\n" +
                                  "".join(f"'{key}'='off'\n" for key in ADVISORIES))
         self.assertEqual(self.probe()["settings"]["advisories"], dict.fromkeys(ADVISORIES, "off"))
-        for key in ["scope.duplicate", "scope.shadowing", "proof.hole", "proof.incomplete_dependency",
+        for key in ["scope.duplicate", "scope.shadowing", "scope.capture",
+                    "module.capture", "module.cycle", "proof.hole", "proof.incomplete_dependency",
                     "proof.reason_type_mismatch", "package.cycle", "axiom.unapproved",
                     "backend.unavailable", "statement.changed", "lint.unknown", "*"]:
             for level in ("warning", "off"):
