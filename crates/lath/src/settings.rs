@@ -372,7 +372,7 @@ fn parse(root: &Path, bytes: &[u8]) -> Result<Settings, Error> {
     Ok(out)
 }
 
-fn sha256(data: &[u8]) -> String {
+pub(crate) fn sha256(data: &[u8]) -> String {
     use std::fmt::Write;
     let mut hex = String::with_capacity(64);
     for byte in Sha256::digest(data) {

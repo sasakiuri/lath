@@ -158,7 +158,7 @@ fn significant(tokens: &[Leaf], end: usize) -> Vec<Token> {
     stream
 }
 
-fn token_kind(token: Token, text: &str) -> &'static str {
+pub(crate) fn token_kind(token: Token, text: &str) -> &'static str {
     match token.kind {
         Kind::Name if !CONTROL.contains(&text) => "NAME",
         Kind::Number => "NUM",

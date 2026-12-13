@@ -1,0 +1,259 @@
+//! Local diagnostics and dependency state. A pending item still requires proof
+//! replay, independent typed correspondence and a kernel audit.
+
+use serde_json::{json, Value};
+use std::collections::{BTreeSet, HashMap, HashSet};
+
+fn anchor(origin: &str) -> &str {
+    origin.split('/').nth(1).unwrap_or("")
+}
+
+fn problem(row: &Value, code: &str) -> Value {
+    let mut issue = json!({"origin":row["origin"],"code":code});
+    if row["kind"] == "expression" {
+        for field in ["op", "expected", "value", "candidates"] {
+            if let Some(value) = row.get(field) {
+                issue[field] = value.clone();
+            }
+        }
+        if code == "type.ambiguous" {
+            issue["hint"] = json!("Annotate a scalar operand with its intended domain.");
+        }
+    }
+    issue
+}
+
+// These names can head inert legacy applications. They do not introduce
+// assumptions, validate an argument, or authorize execution. Never match a
+// later argument or a logical premise by spelling in this table.
+const LEGACY_HEADS: &[&str] = &[
+    "Eq.symm",
+    "Eq.trans",
+    "Nat.cast_inj.mp",
+    "Nat.cast_inj.mpr",
+    "Nat.cast_le.mp",
+    "Nat.cast_le.mpr",
+    "Nat.cast_lt.mp",
+    "Nat.cast_lt.mpr",
+    "Nat.succ_le_succ",
+    "Nat.zero_le",
+    "add_assoc",
+    "add_comm",
+    "add_le_add",
+    "add_left_comm",
+    "add_lt_add",
+    "add_lt_add_of_le_of_lt",
+    "add_lt_add_of_lt_of_le",
+    "add_mul",
+    "add_nonneg",
+    "add_pos",
+    "add_right_comm",
+    "add_zero",
+    "congr",
+    "congrArg",
+    "congrFun",
+    "le_add_of_nonneg_left",
+    "le_add_of_nonneg_right",
+    "le_of_eq",
+    "le_of_lt",
+    "le_refl",
+    "le_trans",
+    "lt_add_of_pos_left",
+    "lt_add_of_pos_right",
+    "lt_add_one",
+    "lt_of_le_of_lt",
+    "lt_of_lt_of_le",
+    "lt_trans",
+    "mul_add",
+    "mul_assoc",
+    "mul_comm",
+    "mul_le_mul_of_nonneg_left",
+    "mul_le_mul_of_nonneg_right",
+    "mul_left_comm",
+    "mul_lt_mul_of_pos_left",
+    "mul_lt_mul_of_pos_right",
+    "mul_nonneg",
+    "mul_one",
+    "mul_pos",
+    "mul_right_comm",
+    "mul_self_nonneg",
+    "mul_two",
+    "mul_zero",
+    "one_mul",
+    "pow_two",
+    "rfl",
+    "sq_nonneg",
+    "two_mul",
+    "zero_add",
+    "zero_le_one",
+    "zero_lt_one",
+    "zero_mul",
+];
+
+fn library_uses(mir: &Value, nodes: &HashMap<&str, &Value>) -> Vec<Value> {
+    let mut seen = HashSet::new();
+    let mut uses = Vec::new();
+    for edge in mir["edges"].as_array().unwrap() {
+        if edge["role"] != "uses" {
+            continue;
+        }
+        let owner = edge["from"].as_str().unwrap();
+        if !seen.insert(owner) {
+            continue;
+        }
+        let reason = nodes[owner];
+        if reason["kind"] != "reason"
+            || !matches!(reason["form"].as_str(), Some("application" | "explicit"))
+        {
+            continue;
+        }
+        let target = nodes[edge["to"].as_str().unwrap()];
+        let name = target["name"].as_str().unwrap();
+        if target["status"] == "unknown" && LEGACY_HEADS.binary_search(&name).is_ok() {
+            uses.push(json!({"id":target["id"],"name":name,"reason":owner}));
+        }
+    }
+    uses
+}
+
+fn local(row: &Value) -> Option<&'static str> {
+    match (row["kind"].as_str()?, row["status"].as_str().unwrap_or("")) {
+        ("declaration", "invalid") => Some("scope.duplicate"),
+        ("declaration", _) if row["form"] == "axiom" => Some("axiom.unapproved"),
+        ("binder" | "step", "invalid") => Some("scope.capture"),
+        ("binder", "unknown") => Some("scope.unknown_binder"),
+        ("expression", "invalid") => Some("type.mismatch"),
+        ("expression", "ambiguous") => Some("type.ambiguous"),
+        ("expression" | "use", "unknown") => Some("scope.unbound"),
+        ("step", "unknown") => Some("proof.quantifier"),
+        ("paper" | "module", "unknown") => Some("document.unresolved"),
+        ("paper" | "module", "ambiguous") => Some("document.duplicate"),
+        _ => None,
+    }
+}
+
+fn state(code: &str) -> &'static str {
+    match code {
+        "proof.hole" | "proof.incomplete_dependency" | "proof.unsupported" | "scope.limit" => {
+            "incomplete"
+        }
+        _ => "rejected",
+    }
+}
+
+pub(super) fn check(mir: &Value, issues: &mut Vec<Value>) -> (Vec<Value>, Vec<Value>) {
+    let nodes = mir["nodes"].as_array().unwrap();
+    let mut own = HashMap::new();
+    let mut names = HashSet::new();
+    let mut dependencies: HashMap<&str, Vec<(&Value, &str)>> = HashMap::new();
+    let by_id: HashMap<_, _> = nodes
+        .iter()
+        .map(|n| (n["id"].as_str().unwrap(), n))
+        .collect();
+    let library = library_uses(mir, &by_id);
+    let heads: HashSet<_> = library
+        .iter()
+        .map(|row| row["id"].as_str().unwrap())
+        .collect();
+    for node in nodes {
+        if heads.contains(node["id"].as_str().unwrap()) {
+            continue;
+        }
+        if let Some(code) = local(node) {
+            issues.push(problem(node, code));
+        }
+        let label = if node["kind"] == "declaration" {
+            node["name"].as_str()
+        } else if node["form"] == "equation" {
+            node["value"].as_str()
+        } else {
+            None
+        };
+        if let Some(label) = label {
+            if !names.insert(label) && node["status"] != "invalid" {
+                issues.push(problem(node, "document.duplicate"));
+            }
+        }
+    }
+    for edge in mir["edges"].as_array().unwrap() {
+        let role = edge["role"].as_str().unwrap();
+        if !matches!(role, "refers" | "target") {
+            continue;
+        }
+        let source = by_id[edge["from"].as_str().unwrap()];
+        let target = edge["to"].as_str().unwrap();
+        if role == "refers" && by_id[target]["kind"] == "declaration" {
+            let owner = anchor(source["origin"].as_str().unwrap());
+            dependencies
+                .entry(owner)
+                .or_default()
+                .push((source, target));
+        }
+        if role == "target"
+            && source["form"] == "export"
+            && (by_id[target]["kind"] != "declaration" || by_id[target]["visibility"] != "public")
+        {
+            issues.push(problem(source, "module.private_export"));
+        }
+    }
+    for issue in issues.iter() {
+        let Some(origin) = issue["origin"].as_str() else {
+            continue;
+        };
+        let status = state(issue["code"].as_str().unwrap());
+        let current = own.entry(anchor(origin).to_owned()).or_insert(status);
+        if status == "rejected" {
+            *current = status;
+        }
+    }
+    let mut results = Vec::new();
+    let mut previous = HashMap::new();
+    let mut closure: HashMap<&str, BTreeSet<&str>> = HashMap::new();
+    for decl in nodes.iter().filter(|row| row["kind"] == "declaration") {
+        let key = decl["id"].as_str().unwrap();
+        let scope = anchor(decl["origin"].as_str().unwrap());
+        let default = if decl["form"] == "conjecture" {
+            "conjecture"
+        } else {
+            "pending"
+        };
+        let mut status = *own.get(scope).unwrap_or(&default);
+        let mut used = BTreeSet::new();
+        for &(source, target) in dependencies.get(scope).into_iter().flatten() {
+            let definition = by_id[target];
+            used.insert(definition["name"].as_str().unwrap());
+            if let Some(earlier) = closure.get(target) {
+                used.extend(earlier);
+            }
+            let code = match previous.get(target).copied() {
+                Some("pending") => continue,
+                Some("incomplete") => "proof.incomplete_dependency",
+                Some("conjecture") => "proof.conjecture",
+                _ => "proof.rejected_dependency",
+            };
+            let mut issue = problem(source, code);
+            issue["dependency"] = definition["name"].clone();
+            issues.push(issue);
+            if status != "rejected" {
+                status = state(code);
+            }
+        }
+        results.push(json!({"id":key,"name":decl["name"],"state":status,"dependencies":used}));
+        previous.insert(key, status);
+        closure.insert(key, used);
+    }
+
+    // Lookup by syntax identity, never by printed name or substring position.
+    let spans: HashMap<_, _> = mir["syntax"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|n| (n["id"].as_str().unwrap(), &n["span"]))
+        .collect();
+    for issue in issues.iter_mut() {
+        let origin = issue["origin"].as_str().unwrap_or("syntax");
+        issue["span"] = (*spans.get(origin).unwrap_or(&spans["syntax"])).clone();
+    }
+    issues.sort_by_key(|issue| issue["span"][0].as_u64());
+    (results, library)
+}

@@ -18,6 +18,20 @@ fn run(command: &str, input: &str) -> Result<Value, Error> {
         .or_else(|| input.strip_suffix('\n'))
         .unwrap_or(input);
     match command {
+        "resolve" => lath_preview::mir::resolve(input, "Main"),
+        "resolve-batch" => {
+            #[derive(serde::Deserialize)]
+            #[serde(deny_unknown_fields)]
+            struct Document {
+                source: String,
+                unit: String,
+            }
+            let docs: Vec<Document> =
+                serde_json::from_str(input).map_err(|e| Error::new(0, e.to_string()))?;
+            let reports: Result<Vec<_>, _> = docs.iter()
+                .map(|doc| lath_preview::mir::resolve(&doc.source, &doc.unit)).collect();
+            Ok(Value::Array(reports?))
+        }
         "syntax" => serde_json::to_value(parser::parse(input, "document")?)
             .map_err(|e| Error::new(0, e.to_string())),
         "syntax-batch" => {
@@ -75,7 +89,7 @@ fn run(command: &str, input: &str) -> Result<Value, Error> {
         }
         _ => Err(Error::new(
             0,
-            "expected tokens, syntax, syntax-batch, term, batch, definition, request or settings",
+            "expected tokens, syntax, syntax-batch, resolve, resolve-batch, term, batch, definition, request or settings",
         )),
     }
 }

@@ -1,0 +1,270 @@
+//! Typed source lowering over the shared document tree. The immutable source
+//! snapshot owns every origin. Successful lowering never certifies a proof.
+
+mod diagnostics;
+mod document;
+mod expression;
+mod logic;
+mod obligations;
+mod proof;
+
+use crate::{parser, source::Kind, Error};
+use serde_json::{json, Value};
+use std::collections::HashMap;
+
+type Binding = (String, Option<String>);
+
+/// Visible order matters for captured proof contexts and premise inventories.
+#[derive(Clone, Default)]
+struct Scope {
+    names: Vec<String>,
+    bindings: HashMap<String, Binding>,
+}
+
+impl Scope {
+    fn get(&self, name: &str) -> Option<&Binding> {
+        self.bindings.get(name)
+    }
+
+    fn insert(&mut self, name: String, value: Binding) {
+        if self.bindings.insert(name.clone(), value).is_none() {
+            self.names.push(name);
+        }
+    }
+
+    fn remove(&mut self, name: &str) {
+        self.names.retain(|n| n != name);
+        self.bindings.remove(name);
+    }
+
+    fn values(&self) -> impl Iterator<Item = &Binding> {
+        self.names.iter().map(|name| &self.bindings[name])
+    }
+}
+
+struct Graph<'a> {
+    source: &'a str,
+    tree: &'a [parser::Syntax],
+    origins: Vec<String>,
+    nodes: Vec<Value>,
+    index: HashMap<String, usize>,
+    edges: Vec<Value>,
+    closed_claims: HashMap<String, String>,
+    anchors: HashMap<String, Vec<String>>,
+    links: Vec<(String, String)>,
+}
+
+impl Graph<'_> {
+    fn kind(&self, node: usize) -> &'static str {
+        self.tree[node].kind
+    }
+    fn children(&self, node: usize) -> &[usize] {
+        &self.tree[node].children
+    }
+    fn text(&self, node: usize) -> &str {
+        let [start, end] = self.tree[node].span;
+        if self.children(node).is_empty() {
+            &self.source[start..end]
+        } else {
+            ""
+        }
+    }
+    fn words(&self, node: usize) -> String {
+        if self.children(node).is_empty() {
+            return self.text(node).to_owned();
+        }
+        let separator = if matches!(self.kind(node), "reference" | "component") {
+            ""
+        } else {
+            " "
+        };
+        self.children(node)
+            .iter()
+            .copied()
+            .filter(|&i| self.kind(i) != "NL")
+            .map(|i| self.words(i))
+            .collect::<Vec<_>>()
+            .join(separator)
+    }
+    fn one(&self, node: usize, kind: &str) -> Option<usize> {
+        self.children(node)
+            .iter()
+            .copied()
+            .find(|&child| self.kind(child) == kind)
+    }
+    fn all(&self, node: usize, kind: &str) -> Vec<usize> {
+        self.children(node)
+            .iter()
+            .copied()
+            .filter(|&child| self.kind(child) == kind)
+            .collect()
+    }
+    fn origin(&self, node: usize) -> &str {
+        &self.origins[node]
+    }
+
+    fn row(&self, key: &str) -> &Value {
+        self.index
+            .get(key)
+            .map_or(&Value::Null, |&i| &self.nodes[i])
+    }
+    fn row_mut(&mut self, key: &str) -> &mut Value {
+        &mut self.nodes[self.index[key]]
+    }
+    fn edge(&mut self, from: &str, role: &str, to: &str) {
+        self.edges.push(json!({"from":from,"role":role,"to":to}));
+    }
+    fn push(&mut self, key: &str, row: Value) {
+        self.index.insert(key.to_owned(), self.nodes.len());
+        self.nodes.push(row);
+    }
+    fn add(&mut self, row: Value) -> String {
+        let key = row["id"].as_str().unwrap().to_owned();
+        self.edge(&key, "origin", row["origin"].as_str().unwrap());
+        self.push(&key, row);
+        key
+    }
+    fn record(&mut self, node: usize, kind: &str, mut fields: Value) -> String {
+        let origin = self.origin(node);
+        fields["id"] = json!(format!("{kind}:{origin}"));
+        fields["origin"] = json!(origin);
+        fields["kind"] = json!(kind);
+        self.add(fields)
+    }
+    fn structure(&mut self, key: &str, signature: &[String]) {
+        let id = format!("signature:{}", signature.join("/"));
+        if !self.index.contains_key(&id) {
+            self.push(
+                &id,
+                json!({"kind":"structure","id":id,"signature":signature}),
+            );
+        }
+        self.edge(key, "structure", &id);
+    }
+
+    fn bind(
+        &mut self,
+        owner: &str,
+        scope: &mut Scope,
+        token: usize,
+        role: &str,
+        typ: Option<&str>,
+        proposition: Option<&str>,
+    ) -> String {
+        let name = self.text(token).to_owned();
+        let status = match (scope.get(&name), typ) {
+            (Some(_), _) => "invalid",
+            (_, None) => "unknown",
+            _ => "resolved",
+        };
+        let key = self.record(
+            token,
+            "binder",
+            json!({"name":name,"role":role,"type":typ,"status":status}),
+        );
+        self.edge(owner, "binds", &key);
+        if let Some(prop) = proposition {
+            self.edge(&key, "proposition", prop);
+            self.row_mut(&key)["proposition"] = json!(prop);
+        }
+        let binding = typ.filter(|_| status == "resolved").map(str::to_owned);
+        scope.insert(name, (key.clone(), binding));
+        key
+    }
+    fn reference(&mut self, owner: &str, node: usize, scope: &Scope) {
+        let name = self.words(node);
+        let target = scope.get(&name);
+        let status = if target.is_some() { "bound" } else { "unknown" };
+        let key = self.record(node, "use", json!({"name":name,"status":status}));
+        self.edge(owner, "uses", &key);
+        if let Some((id, _)) = target {
+            self.edge(&key, "refers", id);
+        }
+    }
+    fn contents(&mut self, node: usize, scope: &mut Scope, owner: Option<&str>) {
+        for child in self.children(node).to_vec() {
+            match (self.kind(child), owner) {
+                ("reference", Some(key)) => self.reference(key, child, scope),
+                (kind, Some(key)) if expression::is_expression(kind) => {
+                    let expr = self.expr(child, scope, None);
+                    self.edge(key, "expression", &expr);
+                }
+                ("reason", Some(key)) => self.reason(child, scope, key),
+                _ => self.contents(child, scope, owner),
+            }
+        }
+    }
+}
+
+fn token_row(leaf: &parser::Leaf<'_>) -> Value {
+    let token = leaf.token;
+    let kind = match token.kind {
+        Kind::Space => "space",
+        Kind::Comment => "comment",
+        _ => parser::token_kind(token, leaf.text),
+    };
+    json!({"kind":kind,"text":leaf.text,"span":[token.start,token.end]})
+}
+
+/// Resolve one standalone document in the caller's immutable source unit.
+/// Recovery trees are useful in editors, but never supply mathematical input.
+pub fn resolve(source: &str, unit: &str) -> Result<Value, Error> {
+    if unit.is_empty() {
+        return Err(Error::new(0, "empty source identity"));
+    }
+    let tree = parser::parse(source, "document")?;
+    if !tree.complete {
+        return Ok(json!({"verified":false,"complete":false,"mir":null,
+            "diagnostics":tree.diagnostics,"obligations":[],"declarations":[],"libraryUses":[]}));
+    }
+    let mut depths = Vec::with_capacity(tree.syntax.len());
+    for node in &tree.syntax {
+        let depth = 1 + node
+            .children
+            .iter()
+            .map(|&i| depths[i])
+            .max()
+            .unwrap_or(0usize);
+        if depth > 128 {
+            return Ok(json!({"verified":false,"complete":false,"mir":null,
+                "diagnostics":[{"code":"scope.limit","span":node.span}],"obligations":[],"declarations":[],"libraryUses":[]}));
+        }
+        depths.push(depth);
+    }
+    let root = tree.syntax.len() - 1;
+    let mut graph = Graph {
+        source,
+        tree: &tree.syntax,
+        origins: vec![String::new(); tree.syntax.len()],
+        nodes: Vec::new(),
+        index: HashMap::new(),
+        edges: Vec::new(),
+        closed_claims: HashMap::new(),
+        anchors: HashMap::new(),
+        links: Vec::new(),
+    };
+    let syntax = graph.locations(root);
+    graph.document(root);
+    if graph.nodes.len() != graph.index.len() {
+        return Err(Error::new(0, "duplicate mathematical identity"));
+    }
+    let mut mir = json!({"format":"lath.mir","version":2,"edgeVersion":1,"grammar":1,"catalog":1,
+        "unit":unit,"revision":crate::settings::sha256(source.as_bytes()),"production":"document",
+        "verified":false,"errors":[]});
+    mir["tokens"] = Value::Array(tree.tokens.iter().map(token_row).collect());
+    mir["syntax"] = Value::Array(syntax);
+    mir["nodes"] = Value::Array(graph.nodes);
+    mir["edges"] = Value::Array(graph.edges);
+    let mut diagnostics = Vec::new();
+    let mut obligations = obligations::collect(&mir, &mut diagnostics);
+    logic::check(&mir, &obligations, &mut diagnostics);
+    let (declarations, library) = diagnostics::check(&mir, &mut diagnostics);
+    obligations::exclude_unavailable(&mut obligations, &declarations);
+    let mut report = json!({"verified":false,"complete":diagnostics.is_empty()});
+    report["mir"] = mir;
+    report["libraryUses"] = Value::Array(library);
+    report["declarations"] = Value::Array(declarations);
+    report["obligations"] = Value::Array(obligations);
+    report["diagnostics"] = Value::Array(diagnostics);
+    Ok(report)
+}
