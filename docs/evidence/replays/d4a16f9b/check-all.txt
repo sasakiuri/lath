@@ -1,0 +1,1336 @@
+python3 -m unittest discover -v
+test_argument_order_and_parentheses (tests.test_algebra.AlgebraTests.test_argument_order_and_parentheses) ... ok
+test_coverage (tests.test_algebra.AlgebraTests.test_coverage) ... ok
+test_matching_preserves_evidence_order (tests.test_algebra.AlgebraTests.test_matching_preserves_evidence_order) ... ok
+test_positivity_is_an_obligation (tests.test_algebra.AlgebraTests.test_positivity_is_an_obligation) ... ok
+test_structural_matching (tests.test_algebra.AlgebraTests.test_structural_matching) ... ok
+test_controls_and_repeated_edits (tests.test_architecture_metrics.ArchitectureMetricsTests.test_controls_and_repeated_edits) ... ok
+test_local_only (tests.test_architecture_metrics.ArchitectureMetricsTests.test_local_only) ... ok
+test_no_results_for_failed_verification_or_changed_axioms (tests.test_architecture_metrics.ArchitectureMetricsTests.test_no_results_for_failed_verification_or_changed_axioms) ... ok
+test_positive_repeats (tests.test_architecture_metrics.ArchitectureMetricsTests.test_positive_repeats) ... ok
+test_error_recovery_and_open_obligation (tests.test_backend.AgentServerTests.test_error_recovery_and_open_obligation) ... ok
+test_invalid_failure_evidence_cannot_break_baseline_comparison (tests.test_backend.AgentServerTests.test_invalid_failure_evidence_cannot_break_baseline_comparison) ... ok
+test_try_is_revision_locked_and_preserves_the_claim (tests.test_backend.AgentServerTests.test_try_is_revision_locked_and_preserves_the_claim) ... ok
+test_different_core_fails_even_for_same_source (tests.test_backend.BackendTests.test_different_core_fails_even_for_same_source) ... ok
+test_duplicate_search_names_share_a_single_budget (tests.test_backend.BackendTests.test_duplicate_search_names_share_a_single_budget) ... ok
+test_expansion_requires_a_valid_body_graph (tests.test_backend.BackendTests.test_expansion_requires_a_valid_body_graph) ... ok
+test_handshake_and_mismatched_frames (tests.test_backend.BackendTests.test_handshake_and_mismatched_frames) ... ok
+test_invalid_expression_graphs_cannot_certify_a_roundtrip (tests.test_backend.BackendTests.test_invalid_expression_graphs_cannot_certify_a_roundtrip) ... ok
+test_reject_incomplete_and_untrusted_audits (tests.test_backend.BackendTests.test_reject_incomplete_and_untrusted_audits) ... ok
+test_timeout_and_explicit_cancellation (tests.test_backend.BackendTests.test_timeout_and_explicit_cancellation) ... ok
+test_cumulative_budgets (tests.test_benchmark.BenchmarkTests.test_cumulative_budgets) ... ok
+test_infrastructure_failure_invalidates_run (tests.test_benchmark.BenchmarkTests.test_infrastructure_failure_invalidates_run) ... ok
+test_invalid_metadata (tests.test_benchmark.BenchmarkTests.test_invalid_metadata) ... ok
+test_modified_claim_and_hole_are_failures (tests.test_benchmark.BenchmarkTests.test_modified_claim_and_hole_are_failures) ... ok
+test_paired_denominators_and_missing_answers (tests.test_benchmark.BenchmarkTests.test_paired_denominators_and_missing_answers) ... ok
+test_both_goals_required (tests.test_branches.BranchTests.test_both_goals_required) ... ok
+test_branch_scope (tests.test_branches.BranchTests.test_branch_scope) ... ok
+test_fixtures_and_order (tests.test_branches.BranchTests.test_fixtures_and_order) ... ok
+test_induction_hypothesis (tests.test_branches.BranchTests.test_induction_hypothesis) ... ok
+test_invalid_elimination (tests.test_branches.BranchTests.test_invalid_elimination) ... ok
+test_attempts_are_bounded_and_budget_exhaustion_propagates (tests.test_chains.ChainTests.test_attempts_are_bounded_and_budget_exhaustion_propagates) ... ok
+test_mixed_order_and_reversed_equality (tests.test_chains.ChainTests.test_mixed_order_and_reversed_equality) ... ok
+test_no_free_form_evidence (tests.test_chains.ChainTests.test_no_free_form_evidence) ... ok
+test_only_equalities_can_be_reversed (tests.test_chains.ChainTests.test_only_equalities_can_be_reversed) ... ok
+test_shortest_path_in_assumption_order (tests.test_chains.ChainTests.test_shortest_path_in_assumption_order) ... ok
+test_strict_path_survives_shorter_weak_path (tests.test_chains.ChainTests.test_strict_path_survives_shorter_weak_path) ... ok
+test_axiom_report (tests.test_check.ProofTests.test_axiom_report) ... ok
+test_claim_difference_is_reported_even_if_the_proof_is_incomplete (tests.test_check.ProofTests.test_claim_difference_is_reported_even_if_the_proof_is_incomplete) ... ok
+test_holes_in_dependencies (tests.test_check.ProofTests.test_holes_in_dependencies) ... ok
+test_incomplete_or_untrusted_audit (tests.test_check.ProofTests.test_incomplete_or_untrusted_audit) ... ok
+test_no_verifier (tests.test_check.ProofTests.test_no_verifier) ... ok
+test_reason_mismatch (tests.test_check.ProofTests.test_reason_mismatch) ... ok
+test_source_locations (tests.test_check.ProofTests.test_source_locations) ... ok
+test_unsafe_or_unsupported_steps (tests.test_check.ProofTests.test_unsafe_or_unsupported_steps) ... ok
+test_variable_scope_and_order (tests.test_check.ProofTests.test_variable_scope_and_order) ... ok
+test_weaker_premise (tests.test_check.ProofTests.test_weaker_premise) ... ok
+test_alternative_proof_cannot_replace_the_selected_term (tests.test_completion_lean.CompletionAuditTests.test_alternative_proof_cannot_replace_the_selected_term) ... ok
+test_explicit_request_reuses_automatic_expansion (tests.test_completion_lean.CompletionAuditTests.test_explicit_request_reuses_automatic_expansion) ... ok
+test_missing_expansion_fails_audit (tests.test_completion_lean.CompletionAuditTests.test_missing_expansion_fails_audit) ... ok
+test_unresolved_auto_stays_unverified (tests.test_completion_lean.CompletionAuditTests.test_unresolved_auto_stays_unverified) ... ok
+test_corpus (tests.test_completion_metrics.CompletionMetricsTests.test_corpus) ... ok
+test_frozen_examples_match_8c54210 (tests.test_completion_metrics.CompletionMetricsTests.test_frozen_examples_match_8c54210) ... ok
+test_imported_names_cover_the_whole_explicit_batch (tests.test_completion_metrics.CompletionMetricsTests.test_imported_names_cover_the_whole_explicit_batch) ... ok
+test_imported_names_require_exact_reconstruction (tests.test_completion_metrics.CompletionMetricsTests.test_imported_names_require_exact_reconstruction) ... ok
+test_local_facts_and_lemma_names_are_distinct (tests.test_completion_metrics.CompletionMetricsTests.test_local_facts_and_lemma_names_are_distinct) ... ok
+test_mask_keeps_branches_and_comments (tests.test_completion_metrics.CompletionMetricsTests.test_mask_keeps_branches_and_comments) ... ok
+test_negative_controls_require_open_obligations (tests.test_completion_metrics.CompletionMetricsTests.test_negative_controls_require_open_obligations) ... ok
+test_passing_proofs_with_changed_axioms_fail_the_comparison (tests.test_completion_metrics.CompletionMetricsTests.test_passing_proofs_with_changed_axioms_fail_the_comparison) ... ok
+test_verify_both_roundtrips (tests.test_completion_metrics.CompletionMetricsTests.test_verify_both_roundtrips) ... ok
+test_changed_body_and_invalid_proof (tests.test_definitions.DefinitionTests.test_changed_body_and_invalid_proof) ... ok
+test_invalid_function_and_rebinding (tests.test_definitions.DefinitionTests.test_invalid_function_and_rebinding) ... ok
+test_no_silent_real_coercion_in_induction (tests.test_definitions.DefinitionTests.test_no_silent_real_coercion_in_induction) ... ok
+test_roundtrip_and_inspection (tests.test_definitions.DefinitionTests.test_roundtrip_and_inspection) ... ok
+test_cli_failure_codes (tests.test_editor.EditorTests.test_cli_failure_codes) ... ok
+test_conflict (tests.test_editor.EditorTests.test_conflict) ... ok
+test_conflict_during_verification (tests.test_editor.EditorTests.test_conflict_during_verification) ... ok
+test_context_and_search (tests.test_editor.EditorTests.test_context_and_search) ... ok
+test_draft_cannot_retarget_another_hole (tests.test_editor.EditorTests.test_draft_cannot_retarget_another_hole) ... ok
+test_failed_candidate_not_applied (tests.test_editor.EditorTests.test_failed_candidate_not_applied) ... ok
+test_invalidation (tests.test_editor.EditorTests.test_invalidation) ... ok
+test_one_line_only (tests.test_editor.EditorTests.test_one_line_only) ... ok
+test_allocation_reuse_counterbalancing_and_denominators (tests.test_evaluation_manifest.ManifestTests.test_allocation_reuse_counterbalancing_and_denominators) ... ok
+test_exact_and_family_overlap_or_duplicate_variant (tests.test_evaluation_manifest.ManifestTests.test_exact_and_family_overlap_or_duplicate_variant) ... ok
+test_no_unpinned_or_substituted_artifact (tests.test_evaluation_manifest.ManifestTests.test_no_unpinned_or_substituted_artifact) ... ok
+test_optional_packet_checks_committed_bytes (tests.test_evaluation_manifest.ManifestTests.test_optional_packet_checks_committed_bytes) ... ok
+test_policy_cutoffs_and_platform_cannot_drift (tests.test_evaluation_manifest.ManifestTests.test_policy_cutoffs_and_platform_cannot_drift) ... ok
+test_public_inventory_and_complete_strata (tests.test_evaluation_manifest.ManifestTests.test_public_inventory_and_complete_strata) ... ok
+test_published_search_and_method_inputs_cannot_be_scored (tests.test_evaluation_manifest.ManifestTests.test_published_search_and_method_inputs_cannot_be_scored) ... ok
+test_required_oracles_mutations_and_distribution (tests.test_evaluation_manifest.ManifestTests.test_required_oracles_mutations_and_distribution) ... ok
+test_rfc8032_vector_and_tampering (tests.test_evaluation_manifest.ManifestTests.test_rfc8032_vector_and_tampering) ... ok
+test_assumptions_and_earlier_theorems_are_not_named_methods (tests.test_filtered_search.FilteredSearchTests.test_assumptions_and_earlier_theorems_are_not_named_methods) ... ok
+test_composition_passes_over_shorter_unrelated_proofs (tests.test_filtered_search.FilteredSearchTests.test_composition_passes_over_shorter_unrelated_proofs) ... ok
+test_congruence_checks_both_arguments_of_the_same_operation (tests.test_filtered_search.FilteredSearchTests.test_congruence_checks_both_arguments_of_the_same_operation) ... ok
+test_normalization_is_distinct_from_its_last_lean_operation (tests.test_filtered_search.FilteredSearchTests.test_normalization_is_distinct_from_its_last_lean_operation) ... ok
+test_reflexivity_and_symmetry_need_their_own_evidence (tests.test_filtered_search.FilteredSearchTests.test_reflexivity_and_symmetry_need_their_own_evidence) ... ok
+test_subgoals_are_automatic_but_replay_and_budgets_are_exact (tests.test_filtered_search.FilteredSearchTests.test_subgoals_are_automatic_but_replay_and_budgets_are_exact) ... ok
+test_transitivity_cannot_hide_weakening_or_strengthen_the_result (tests.test_filtered_search.FilteredSearchTests.test_transitivity_cannot_hide_weakening_or_strengthen_the_result) ... ok
+test_coverage_and_missing_authorization (tests.test_fixture_intake.FixtureIntakeTests.test_coverage_and_missing_authorization) ... ok
+test_layout_cannot_supply_a_mutation (tests.test_fixture_intake.FixtureIntakeTests.test_layout_cannot_supply_a_mutation) ... ok
+test_optional_packet_checks_committed_inputs (tests.test_fixture_intake.FixtureIntakeTests.test_optional_packet_checks_committed_inputs) ... ok
+test_reject_incomplete_or_unchanged_inputs (tests.test_fixture_intake.FixtureIntakeTests.test_reject_incomplete_or_unchanged_inputs) ... ok
+test_cannot_ignore_a_second_command (tests.test_import.ImportTests.test_cannot_ignore_a_second_command) ... ok
+test_comments_and_direct_proof (tests.test_import.ImportTests.test_comments_and_direct_proof) ... ok
+test_direct_variants (tests.test_import.ImportTests.test_direct_variants) ... ok
+test_exact_with_witness (tests.test_import.ImportTests.test_exact_with_witness) ... ok
+test_budget_and_negative_evidence (tests.test_inference.InferenceTests.test_budget_and_negative_evidence) ... ok
+test_equality_transport (tests.test_inference.InferenceTests.test_equality_transport) ... ok
+test_homogeneous_domains_and_standard_embedding (tests.test_inference.InferenceTests.test_homogeneous_domains_and_standard_embedding) ... ok
+test_invalid_premise_and_mismatched_goal_fail_closed (tests.test_inference.InferenceTests.test_invalid_premise_and_mismatched_goal_fail_closed) ... ok
+test_nested_consequences_and_definitions (tests.test_inference.InferenceTests.test_nested_consequences_and_definitions) ... ok
+test_prior_universal_matches_compound_argument_in_binder_order (tests.test_inference.InferenceTests.test_prior_universal_matches_compound_argument_in_binder_order) ... ok
+test_prose_requires_a_derivation (tests.test_inference.InferenceTests.test_prose_requires_a_derivation) ... ok
+test_scope_and_reuse_of_earlier_witnesses (tests.test_inference.InferenceTests.test_scope_and_reuse_of_earlier_witnesses) ... ok
+test_structural_lean_import_and_lossless_fallback (tests.test_inference.InferenceTests.test_structural_lean_import_and_lossless_fallback) ... ok
+test_contextual_names_and_comments_survive (tests.test_mathematical_reasons.ImportVocabularyTests.test_contextual_names_and_comments_survive) ... ok
+test_explicit_reference_is_distinct_from_method (tests.test_mathematical_reasons.ImportVocabularyTests.test_explicit_reference_is_distinct_from_method) ... ok
+test_invalid_context_cannot_justify_a_mathematical_reading (tests.test_mathematical_reasons.ImportVocabularyTests.test_invalid_context_cannot_justify_a_mathematical_reading) ... ok
+test_lean_reflexivity_layouts_and_explicit_mode (tests.test_mathematical_reasons.ImportVocabularyTests.test_lean_reflexivity_layouts_and_explicit_mode) ... ok
+test_proof_composition_can_be_algebraic_normalization (tests.test_mathematical_reasons.ImportVocabularyTests.test_proof_composition_can_be_algebraic_normalization) ... ok
+test_public_commands (tests.test_mathematical_reasons.ImportVocabularyTests.test_public_commands) ... ok
+test_automatic_subproofs_are_visible_and_bounded (tests.test_mathematical_reasons.MethodTests.test_automatic_subproofs_are_visible_and_bounded) ... ok
+test_catalog_coverage_and_algebraic_applications (tests.test_mathematical_reasons.MethodTests.test_catalog_coverage_and_algebraic_applications) ... ok
+test_missing_premise_and_edit_in_context (tests.test_mathematical_reasons.MethodTests.test_missing_premise_and_edit_in_context) ... ok
+test_named_methods_cannot_use_unrelated_evidence (tests.test_mathematical_reasons.MethodTests.test_named_methods_cannot_use_unrelated_evidence) ... ok
+test_named_witness_cannot_change_the_method_phrase (tests.test_mathematical_reasons.MethodTests.test_named_witness_cannot_change_the_method_phrase) ... ok
+test_alpha_equivalence_preserves_order_and_binding (tests.test_mir.MirTests.test_alpha_equivalence_preserves_order_and_binding) ... ok
+test_branch_local_facts (tests.test_mir.MirTests.test_branch_local_facts) ... ok
+test_cast_source_and_target (tests.test_mir.MirTests.test_cast_source_and_target) ... ok
+test_congruence_has_a_natural_exponent_premise (tests.test_mir.MirTests.test_congruence_has_a_natural_exponent_premise) ... ok
+test_definition_and_unfolded_step_are_distinct (tests.test_mir.MirTests.test_definition_and_unfolded_step_are_distinct) ... ok
+test_failed_search_holes_and_dependency_provenance (tests.test_mir.MirTests.test_failed_search_holes_and_dependency_provenance) ... ok
+test_paired_sources_have_the_same_semantic_nodes (tests.test_mir.MirTests.test_paired_sources_have_the_same_semantic_nodes) ... ok
+test_quantifiers_witness_and_trace (tests.test_mir.MirTests.test_quantifiers_witness_and_trace) ... ok
+test_syntax_nodes_have_no_ir_annotations (tests.test_mir.MirTests.test_syntax_nodes_have_no_ir_annotations) ... ok
+test_unbound_and_shadowing_fail_with_positions (tests.test_mir.MirTests.test_unbound_and_shadowing_fail_with_positions) ... ok
+test_edit_uses_one_budget_for_both_revisions (tests.test_natural_editor.NaturalEditorTests.test_edit_uses_one_budget_for_both_revisions) ... ok
+test_explicit_proof_in_place_of_a_shortcut (tests.test_natural_editor.NaturalEditorTests.test_explicit_proof_in_place_of_a_shortcut) ... ok
+test_invalid_shortcuts_do_not_change_the_manuscript (tests.test_natural_editor.NaturalEditorTests.test_invalid_shortcuts_do_not_change_the_manuscript) ... ok
+test_search_returns_the_completion_and_its_budget (tests.test_natural_editor.NaturalEditorTests.test_search_returns_the_completion_and_its_budget) ... ok
+test_shortcuts_preserve_surrounding_text (tests.test_natural_editor.NaturalEditorTests.test_shortcuts_preserve_surrounding_text) ... ok
+test_since_cannot_drop_its_premise_or_move_the_conclusion (tests.test_natural_editor.NaturalEditorTests.test_since_cannot_drop_its_premise_or_move_the_conclusion) ... ok
+test_inconclusive (tests.test_normalize.NormalizationTests.test_inconclusive) ... ok
+test_large_expansions_stop (tests.test_normalize.NormalizationTests.test_large_expansions_stop) ... ok
+test_rewrite_trace (tests.test_normalize.NormalizationTests.test_rewrite_trace) ... ok
+test_work_limit_is_observable (tests.test_normalize.NormalizationTests.test_work_limit_is_observable) ... ok
+test_absent_empty_and_substituted_files (tests.test_qualification.QualificationTests.test_absent_empty_and_substituted_files) ... ok
+test_duplicate_key_and_malformed_json (tests.test_qualification.QualificationTests.test_duplicate_key_and_malformed_json) ... ok
+test_empty_partial_duplicate_and_wrong_cases (tests.test_qualification.QualificationTests.test_empty_partial_duplicate_and_wrong_cases) ... ok
+test_failed_skipped_error_and_expected_failures (tests.test_qualification.QualificationTests.test_failed_skipped_error_and_expected_failures) ... ok
+test_passing_control_and_cli (tests.test_qualification.QualificationTests.test_passing_control_and_cli) ... ok
+test_registered_case_order_matches_discovery (tests.test_qualification.QualificationTests.test_registered_case_order_matches_discovery) ... ok
+test_stale_input_binary_policy_or_revision (tests.test_qualification.QualificationTests.test_stale_input_binary_policy_or_revision) ... ok
+test_tampered_report_even_with_recomputed_result_hash (tests.test_qualification.QualificationTests.test_tampered_report_even_with_recomputed_result_hash) ... ok
+test_unknown_never_dispatches (tests.test_qualification.QualificationTests.test_unknown_never_dispatches) ... ok
+test_equality_does_not_imply_strictness (tests.test_reasons.ReasonTests.test_equality_does_not_imply_strictness) ... ok
+test_find_renamed_lemma_and_infer_intermediate_variable (tests.test_reasons.ReasonTests.test_find_renamed_lemma_and_infer_intermediate_variable) ... ok
+test_helper_literals_and_suffixes (tests.test_reasons.ReasonTests.test_helper_literals_and_suffixes) ... ok
+test_incomplete_lemma_is_not_a_candidate (tests.test_reasons.ReasonTests.test_incomplete_lemma_is_not_a_candidate) ... ok
+test_partial_rule_application (tests.test_reasons.ReasonTests.test_partial_rule_application) ... ok
+test_rfl_requires_identical_endpoints (tests.test_reasons.ReasonTests.test_rfl_requires_identical_endpoints) ... ok
+test_search_transitivity_and_source (tests.test_reasons.ReasonTests.test_search_transitivity_and_source) ... ok
+test_transitivity_requires_matching_intermediate_endpoint_and_order (tests.test_reasons.ReasonTests.test_transitivity_requires_matching_intermediate_endpoint_and_order) ... ok
+test_reject_noncomparable_measurements (tests.test_regression.PerformanceChecks.test_reject_noncomparable_measurements) ... ok
+test_stored_samples_and_synthetic_slowdown (tests.test_regression.PerformanceChecks.test_stored_samples_and_synthetic_slowdown) ... ok
+test_comparisons_in_both_directions (tests.test_shortcuts.CastSyntaxTests.test_comparisons_in_both_directions) ... ok
+test_membership_cannot_stand_in_for_a_type_ascription (tests.test_shortcuts.CastSyntaxTests.test_membership_cannot_stand_in_for_a_type_ascription) ... ok
+test_automatic_or_embedded_tactics_are_not_explicit_proofs (tests.test_shortcuts.LeanSubsetTests.test_automatic_or_embedded_tactics_are_not_explicit_proofs) ... ok
+test_glyph_aliases_are_lath_only (tests.test_shortcuts.LeanSubsetTests.test_glyph_aliases_are_lath_only) ... ok
+test_supported_nested_applications (tests.test_shortcuts.LeanSubsetTests.test_supported_nested_applications) ... ok
+test_closed_natural_goal_for_induction_base (tests.test_shortcuts.NaturalSyntaxTests.test_closed_natural_goal_for_induction_base) ... ok
+test_natural_parameters_and_premises (tests.test_shortcuts.NaturalSyntaxTests.test_natural_parameters_and_premises) ... ok
+test_named_choice_is_substituted_in_the_body (tests.test_shortcuts.ShortcutTests.test_named_choice_is_substituted_in_the_body) ... ok
+test_no_implicit_correction_in_output (tests.test_shortcuts.ShortcutTests.test_no_implicit_correction_in_output) ... ok
+test_only_lean_output_needs_automatic_steps_expanded (tests.test_shortcuts.ShortcutTests.test_only_lean_output_needs_automatic_steps_expanded) ... ok
+test_since_records_a_separate_premise (tests.test_shortcuts.ShortcutTests.test_since_records_a_separate_premise) ... ok
+test_closed_signatures (tests.spec_catalog.CatalogTests.test_closed_signatures) ... ok
+test_each_phrase_selects_the_expected_evidence_in_both_directions (tests.spec_catalog.CatalogTests.test_each_phrase_selects_the_expected_evidence_in_both_directions) ... ok
+test_legacy_raw_proofs_require_exact_evidence (tests.spec_catalog.CatalogTests.test_legacy_raw_proofs_require_exact_evidence) ... ok
+test_legacy_spelling_preserves_the_rule_and_its_failure (tests.spec_catalog.CatalogTests.test_legacy_spelling_preserves_the_rule_and_its_failure) ... ok
+test_no_implicit_cast_reverse_cast_or_type_collapse (tests.spec_catalog.CatalogTests.test_no_implicit_cast_reverse_cast_or_type_collapse) ... ok
+test_numerals_need_one_unambiguous_type (tests.spec_catalog.CatalogTests.test_numerals_need_one_unambiguous_type) ... ok
+test_byte_offsets_and_trivia (tests.test_specification.SpecificationTests.test_byte_offsets_and_trivia) ... ok
+test_complete_grammar (tests.test_specification.SpecificationTests.test_complete_grammar) ... ok
+test_every_production_accepts_and_rejects (tests.test_specification.SpecificationTests.test_every_production_accepts_and_rejects) ... ok
+test_existing_manuscripts_and_method_priority (tests.test_specification.SpecificationTests.test_existing_manuscripts_and_method_priority) ... ok
+test_judgment_mutations_are_grammatical (tests.test_specification.SpecificationTests.test_judgment_mutations_are_grammatical) ... ok
+test_lexical_rules (tests.test_specification.SpecificationTests.test_lexical_rules) ... ok
+test_precedence_and_binder_extent (tests.test_specification.SpecificationTests.test_precedence_and_binder_extent) ... ok
+test_ascii_alias_and_lemma_keyword (tests.test_syntax.SyntaxTests.test_ascii_alias_and_lemma_keyword) ... ok
+test_hidden_line_breaks_in_comments (tests.test_syntax.SyntaxTests.test_hidden_line_breaks_in_comments) ... ok
+test_independent_fixtures_roundtrip (tests.test_syntax.SyntaxTests.test_independent_fixtures_roundtrip) ... ok
+test_missing_input (tests.test_syntax.SyntaxTests.test_missing_input) ... ok
+test_omission_needs_a_predecessor (tests.test_syntax.SyntaxTests.test_omission_needs_a_predecessor) ... ok
+test_partial_claim_is_available_on_proof_error (tests.test_syntax.SyntaxTests.test_partial_claim_is_available_on_proof_error) ... ok
+test_unsupported_lean_is_not_discarded (tests.test_syntax.SyntaxTests.test_unsupported_lean_is_not_discarded) ... ok
+test_reject_implicit_and_nested_casts (tests.test_terms.CastTermTests.test_reject_implicit_and_nested_casts) ... ok
+test_substitution_in_typed_embedding (tests.test_terms.CastTermTests.test_substitution_in_typed_embedding) ... ok
+test_bounded_parse_and_substitution (tests.test_terms.TermTests.test_bounded_parse_and_substitution) ... ok
+test_grouping_and_precedence (tests.test_terms.TermTests.test_grouping_and_precedence) ... ok
+test_matching_is_structural (tests.test_terms.TermTests.test_matching_is_structural) ... ok
+test_reject_incomplete_and_unsupported_input (tests.test_terms.TermTests.test_reject_incomplete_and_unsupported_input) ... ok
+test_simultaneous_substitution (tests.test_terms.TermTests.test_simultaneous_substitution) ... ok
+test_unfold_nested_calls (tests.test_terms.TermTests.test_unfold_nested_calls) ... ok
+test_both_conversion_directions_preserve_proof_steps (tests.test_vocabulary.VocabularyTests.test_both_conversion_directions_preserve_proof_steps) ... ok
+test_legacy_input_and_canonical_output (tests.test_vocabulary.VocabularyTests.test_legacy_input_and_canonical_output) ... ok
+test_malformed_branches_report_the_expected_wording (tests.test_vocabulary.VocabularyTests.test_malformed_branches_report_the_expected_wording) ... ok
+test_step_and_branch_identifiers_remain_stable (tests.test_vocabulary.VocabularyTests.test_step_and_branch_identifiers_remain_stable) ... ok
+test_writing_out_the_reason_cannot_strengthen_an_assumption (tests.test_vocabulary.VocabularyTests.test_writing_out_the_reason_cannot_strengthen_an_assumption) ... ok
+test_a_different_proof_or_open_obligation_is_not_reconstruction (tests.test_vocabulary_metrics.VocabularyMetricsTests.test_a_different_proof_or_open_obligation_is_not_reconstruction) ... ok
+test_count_keywords_only_in_their_grammar_positions (tests.test_vocabulary_metrics.VocabularyMetricsTests.test_count_keywords_only_in_their_grammar_positions) ... ok
+test_import_exposes_an_alternate_witness_as_a_lean_fallback (tests.test_vocabulary_metrics.VocabularyMetricsTests.test_import_exposes_an_alternate_witness_as_a_lean_fallback) ... ok
+test_legacy_auto_descriptive_method_and_explicit_escape (tests.test_vocabulary_metrics.VocabularyMetricsTests.test_legacy_auto_descriptive_method_and_explicit_escape) ... ok
+test_matched_corpora (tests.test_vocabulary_metrics.VocabularyMetricsTests.test_matched_corpora) ... ok
+test_invalid_count (tests.test_worker_metrics.WorkerMetricsTests.test_invalid_count) ... ok
+test_matched_inputs_and_single_session (tests.test_worker_metrics.WorkerMetricsTests.test_matched_inputs_and_single_session) ... ok
+test_rejects_changed_or_unverified_results (tests.test_worker_metrics.WorkerMetricsTests.test_rejects_changed_or_unverified_results) ... ok
+
+----------------------------------------------------------------------
+Ran 205 tests in 19.730s
+
+OK
+lake build Mathlib.Data.Real.Basic
+Build completed successfully.
+python3 -m unittest -v tests.lean_integration tests.lean_reasons tests.lean_semantic
+test_amended_claim_passes_lean_but_fails_task (tests.lean_integration.LeanTests.test_amended_claim_passes_lean_but_fails_task) ... ok
+test_changed_definition_body (tests.lean_integration.LeanTests.test_changed_definition_body) ... ok
+test_counterexamples (tests.lean_integration.LeanTests.test_counterexamples) ... ok
+test_cross_language_audit (tests.lean_integration.LeanTests.test_cross_language_audit) ... ok
+test_definition_audit_does_not_capture_parameter (tests.lean_integration.LeanTests.test_definition_audit_does_not_capture_parameter) ... ok
+test_dependency (tests.lean_integration.LeanTests.test_dependency) ... ok
+test_direct_proof_preserves_the_comments (tests.lean_integration.LeanTests.test_direct_proof_preserves_the_comments) ... ok
+test_fill_two_holes_in_order (tests.lean_integration.LeanTests.test_fill_two_holes_in_order) ... ok
+test_repair (tests.lean_integration.LeanTests.test_repair) ... ok
+test_roundtrips (tests.lean_integration.LeanTests.test_roundtrips) ... ok
+test_builtin_rules_and_earlier_lemma (tests.lean_reasons.LeanReasonTests.test_builtin_rules_and_earlier_lemma) ... ok
+test_examples_and_cast_source_types (tests.lean_semantic.SemanticLeanTests.test_examples_and_cast_source_types) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 180.714s
+
+OK
+python3 -m tests.test_algebra --lean
+Lean accepted 82 applications across 40 lemmas.
+python3 -m tests.test_normalize --lean
+Lean accepted 32 normalization proofs.
+python3 -m tests.test_completion_lean --lean
+Lean checked both round trips, both expansions and the isolated draft step.
+python3 -m benchmarks benchmarks/pilot.json
+{
+  "model": "Codex GPT-6 (inherited default for both agents)",
+  "tokenizer": "o200k_base, submitted source only, tiktoken 0.14.0",
+  "tokenBudget": 1000,
+  "timeBudgetSeconds": 300,
+  "method": "Separate fresh agents received equivalent task statements and format hints, with no file reads or tool feedback. Both four-task batches were dispatched after 11:48:05 UTC on 2026-12-13. Source files were complete by 11:48:43 UTC. Seconds are the same conservative wall-time upper bound per task including dispatch, not isolated latencies. Source tokens exclude prompts, tool calls and reasoning.",
+  "references": {
+    "strict_bound": {
+      "lath": "03f63a2e7e0627f4f375dd362e3838018502381de3a7b5d262d9665e72c267de",
+      "lean": "507d30dd336ceeb0ce792e75bdd61da323113b290aa77dfe1634401c76ae87b9"
+    },
+    "larger": {
+      "lath": "196a9d50521560e18e10dbab6c6957d887dc85955808bc8c3da10d52f76cf558",
+      "lean": "311e8d706c49110e00d0ba3f1e792ea2966c356a0c06c973690ed72883ddc00e"
+    },
+    "sandwich": {
+      "lath": "1e6ee8d1b190f95e42f3e23dc07a337d44acfd251d1e8a5e68581337aa529200",
+      "lean": "0af5eacfba0c3dfea6f682cbeb3eba9aa935db8310f73e2d3404c46a683b9149"
+    },
+    "two_steps": {
+      "lath": "8d7afcaf8fb2209b6be770a4c0887e4319cac57700690a8e5d0f08a639160e71",
+      "lean": "28e5d59c00325712d2b6df946d98f5fb0074b42df162f4b3bc9cd862121a8646"
+    }
+  },
+  "lath": {
+    "practice": {
+      "firstPass": [
+        2,
+        2
+      ],
+      "repairs": [
+        0,
+        0
+      ],
+      "solved": [
+        2,
+        2
+      ],
+      "checks": 2,
+      "leanChecks": 2,
+      "tokens": 119,
+      "tasks": {
+        "strict_bound": {
+          "firstPass": true,
+          "solved": true,
+          "tokens": 63,
+          "seconds": 38,
+          "checks": 1,
+          "leanChecks": 1,
+          "attempts": [
+            {
+              "status": "accepted",
+              "verified": true,
+              "revision": "69c4b8ed2242b0fa0f7cffef9fd3b6207e58b7a9fe516a8b376f895895cdc89d",
+              "diagnostics": []
+            }
+          ]
+        },
+        "larger": {
+          "firstPass": true,
+          "solved": true,
+          "tokens": 56,
+          "seconds": 38,
+          "checks": 1,
+          "leanChecks": 1,
+          "attempts": [
+            {
+              "status": "accepted",
+              "verified": true,
+              "revision": "0fd66fb83cdd9e7ada2f33dce8a9c50848883461ef26d7184e444c97c59f14f5",
+              "diagnostics": []
+            }
+          ]
+        }
+      }
+    },
+    "heldOut": {
+      "firstPass": [
+        2,
+        2
+      ],
+      "repairs": [
+        0,
+        0
+      ],
+      "solved": [
+        2,
+        2
+      ],
+      "checks": 2,
+      "leanChecks": 2,
+      "tokens": 146,
+      "tasks": {
+        "sandwich": {
+          "firstPass": true,
+          "solved": true,
+          "tokens": 64,
+          "seconds": 38,
+          "checks": 1,
+          "leanChecks": 1,
+          "attempts": [
+            {
+              "status": "accepted",
+              "verified": true,
+              "revision": "1e6ee8d1b190f95e42f3e23dc07a337d44acfd251d1e8a5e68581337aa529200",
+              "diagnostics": []
+            }
+          ]
+        },
+        "two_steps": {
+          "firstPass": true,
+          "solved": true,
+          "tokens": 82,
+          "seconds": 38,
+          "checks": 1,
+          "leanChecks": 1,
+          "attempts": [
+            {
+              "status": "accepted",
+              "verified": true,
+              "revision": "8d7afcaf8fb2209b6be770a4c0887e4319cac57700690a8e5d0f08a639160e71",
+              "diagnostics": []
+            }
+          ]
+        }
+      }
+    }
+  },
+  "lean": {
+    "practice": {
+      "firstPass": [
+        2,
+        2
+      ],
+      "repairs": [
+        0,
+        0
+      ],
+      "solved": [
+        2,
+        2
+      ],
+      "checks": 2,
+      "leanChecks": 2,
+      "tokens": 126,
+      "tasks": {
+        "strict_bound": {
+          "firstPass": true,
+          "solved": true,
+          "tokens": 59,
+          "seconds": 38,
+          "checks": 1,
+          "leanChecks": 1,
+          "attempts": [
+            {
+              "status": "accepted",
+              "verified": true,
+              "revision": "4ee3fdbe9dd1af09e5e8e28906861521d4aa2d829a625db776524193ff1c2452",
+              "diagnostics": []
+            }
+          ]
+        },
+        "larger": {
+          "firstPass": true,
+          "solved": true,
+          "tokens": 67,
+          "seconds": 38,
+          "checks": 1,
+          "leanChecks": 1,
+          "attempts": [
+            {
+              "status": "accepted",
+              "verified": true,
+              "revision": "04d6c5d0d89cfaf3e71860f04a8bac0d9338909a923296b5a8f69778e4c1a552",
+              "diagnostics": []
+            }
+          ]
+        }
+      }
+    },
+    "heldOut": {
+      "firstPass": [
+        2,
+        2
+      ],
+      "repairs": [
+        0,
+        0
+      ],
+      "solved": [
+        2,
+        2
+      ],
+      "checks": 2,
+      "leanChecks": 2,
+      "tokens": 137,
+      "tasks": {
+        "sandwich": {
+          "firstPass": true,
+          "solved": true,
+          "tokens": 60,
+          "seconds": 38,
+          "checks": 1,
+          "leanChecks": 1,
+          "attempts": [
+            {
+              "status": "accepted",
+              "verified": true,
+              "revision": "31102e92c2bc5470bc1abe3aa86fde879bf9b4ca8bb571b22e8ae739ebaab3ed",
+              "diagnostics": []
+            }
+          ]
+        },
+        "two_steps": {
+          "firstPass": true,
+          "solved": true,
+          "tokens": 77,
+          "seconds": 38,
+          "checks": 1,
+          "leanChecks": 1,
+          "attempts": [
+            {
+              "status": "accepted",
+              "verified": true,
+              "revision": "723e2d937153c21736c4091f03e5be94b4051a01e0ca10b00f7a1f8d075b4e78",
+              "diagnostics": []
+            }
+          ]
+        }
+      }
+    }
+  }
+}
+python3 -m benchmarks.completion
+{
+  "python": "3.12.14",
+  "timing": "Median wall nanoseconds per source over 11 warm parse + analyze runs",
+  "readability": "Source length, maximum line length and retained goals are proxies. No reader scores.",
+  "steps": 16,
+  "sources": 10,
+  "localRates": {
+    "found": [
+      16,
+      16
+    ],
+    "sameGoalAndBranch": [
+      16,
+      16
+    ],
+    "exactReasonInCompleteHits": [
+      16,
+      16
+    ],
+    "firstCompleteHitExact": [
+      16,
+      16
+    ],
+    "isolatedEdits": [
+      16,
+      16
+    ]
+  },
+  "totals": {
+    "explicit": {
+      "namedLemmaUses": 9,
+      "localFactUses": 6,
+      "reflexivityUses": 1,
+      "autoUses": 0,
+      "characters": 1475,
+      "reasonCharacters": 138
+    },
+    "automatic": {
+      "namedLemmaUses": 0,
+      "localFactUses": 0,
+      "reflexivityUses": 0,
+      "autoUses": 16,
+      "characters": 1401,
+      "reasonCharacters": 64
+    }
+  },
+  "medianCaseNs": {
+    "explicit": 884071.0,
+    "automatic": 1935333.5
+  },
+  "searchWork": 356,
+  "cases": [
+    {
+      "name": "bump_larger",
+      "steps": 2,
+      "explicit": {
+        "characters": 149,
+        "longestLine": 30,
+        "reasonCharacters": 15,
+        "namedLemmaUses": 1,
+        "localFactUses": 0,
+        "reflexivityUses": 1,
+        "autoUses": 0,
+        "medianLocalNs": 554378
+      },
+      "automatic": {
+        "characters": 142,
+        "longestLine": 26,
+        "reasonCharacters": 8,
+        "namedLemmaUses": 0,
+        "localFactUses": 0,
+        "reflexivityUses": 0,
+        "autoUses": 2,
+        "medianLocalNs": 2005658
+      },
+      "searchWork": 25,
+      "proposedTerms": [
+        "lt_add_one x",
+        "rfl"
+      ],
+      "found": 2,
+      "sameGoalAndBranch": 2,
+      "exactReasonInCompleteHits": 2,
+      "firstCompleteHitExact": 2,
+      "isolatedEdits": 2
+    },
+    {
+      "name": "larger",
+      "steps": 1,
+      "explicit": {
+        "characters": 118,
+        "longestLine": 30,
+        "reasonCharacters": 12,
+        "namedLemmaUses": 1,
+        "localFactUses": 0,
+        "reflexivityUses": 0,
+        "autoUses": 0,
+        "medianLocalNs": 428498
+      },
+      "automatic": {
+        "characters": 110,
+        "longestLine": 30,
+        "reasonCharacters": 4,
+        "namedLemmaUses": 0,
+        "localFactUses": 0,
+        "reflexivityUses": 0,
+        "autoUses": 1,
+        "medianLocalNs": 743815
+      },
+      "searchWork": 12,
+      "proposedTerms": [
+        "lt_add_one x"
+      ],
+      "found": 1,
+      "sameGoalAndBranch": 1,
+      "exactReasonInCompleteHits": 1,
+      "firstCompleteHitExact": 1,
+      "isolatedEdits": 1
+    },
+    {
+      "name": "strict_bound",
+      "steps": 2,
+      "explicit": {
+        "characters": 147,
+        "longestLine": 20,
+        "reasonCharacters": 6,
+        "namedLemmaUses": 0,
+        "localFactUses": 2,
+        "reflexivityUses": 0,
+        "autoUses": 0,
+        "medianLocalNs": 327858
+      },
+      "automatic": {
+        "characters": 149,
+        "longestLine": 20,
+        "reasonCharacters": 8,
+        "namedLemmaUses": 0,
+        "localFactUses": 0,
+        "reflexivityUses": 0,
+        "autoUses": 2,
+        "medianLocalNs": 1865009
+      },
+      "searchWork": 50,
+      "proposedTerms": [
+        "hab",
+        "hbc"
+      ],
+      "found": 2,
+      "sameGoalAndBranch": 2,
+      "exactReasonInCompleteHits": 2,
+      "firstCompleteHitExact": 2,
+      "isolatedEdits": 2
+    },
+    {
+      "name": "split_bound",
+      "steps": 4,
+      "explicit": {
+        "characters": 241,
+        "longestLine": 20,
+        "reasonCharacters": 12,
+        "namedLemmaUses": 0,
+        "localFactUses": 4,
+        "reflexivityUses": 0,
+        "autoUses": 0,
+        "medianLocalNs": 2018336
+      },
+      "automatic": {
+        "characters": 245,
+        "longestLine": 20,
+        "reasonCharacters": 16,
+        "namedLemmaUses": 0,
+        "localFactUses": 0,
+        "reflexivityUses": 0,
+        "autoUses": 4,
+        "medianLocalNs": 6305932
+      },
+      "searchWork": 133,
+      "proposedTerms": [
+        "hlt",
+        "hbc",
+        "heq",
+        "hbc"
+      ],
+      "found": 4,
+      "sameGoalAndBranch": 4,
+      "exactReasonInCompleteHits": 4,
+      "firstCompleteHitExact": 4,
+      "isolatedEdits": 4
+    },
+    {
+      "name": "step_bound",
+      "steps": 2,
+      "explicit": {
+        "characters": 207,
+        "longestLine": 47,
+        "reasonCharacters": 32,
+        "namedLemmaUses": 2,
+        "localFactUses": 0,
+        "reflexivityUses": 0,
+        "autoUses": 0,
+        "medianLocalNs": 2259881
+      },
+      "automatic": {
+        "characters": 183,
+        "longestLine": 32,
+        "reasonCharacters": 8,
+        "namedLemmaUses": 0,
+        "localFactUses": 0,
+        "reflexivityUses": 0,
+        "autoUses": 2,
+        "medianLocalNs": 4169904
+      },
+      "searchWork": 32,
+      "proposedTerms": [
+        "Nat.zero_le _",
+        "Nat.succ_le_succ ih"
+      ],
+      "found": 2,
+      "sameGoalAndBranch": 2,
+      "exactReasonInCompleteHits": 2,
+      "firstCompleteHitExact": 2,
+      "isolatedEdits": 2
+    },
+    {
+      "name": "swap_add",
+      "steps": 1,
+      "explicit": {
+        "characters": 105,
+        "longestLine": 34,
+        "reasonCharacters": 12,
+        "namedLemmaUses": 1,
+        "localFactUses": 0,
+        "reflexivityUses": 0,
+        "autoUses": 0,
+        "medianLocalNs": 876775
+      },
+      "automatic": {
+        "characters": 97,
+        "longestLine": 26,
+        "reasonCharacters": 4,
+        "namedLemmaUses": 0,
+        "localFactUses": 0,
+        "reflexivityUses": 0,
+        "autoUses": 1,
+        "medianLocalNs": 800466
+      },
+      "searchWork": 13,
+      "proposedTerms": [
+        "add_comm a b"
+      ],
+      "found": 1,
+      "sameGoalAndBranch": 1,
+      "exactReasonInCompleteHits": 1,
+      "firstCompleteHitExact": 1,
+      "isolatedEdits": 1
+    },
+    {
+      "name": "group_mul",
+      "steps": 1,
+      "explicit": {
+        "characters": 132,
+        "longestLine": 47,
+        "reasonCharacters": 15,
+        "namedLemmaUses": 1,
+        "localFactUses": 0,
+        "reflexivityUses": 0,
+        "autoUses": 0,
+        "medianLocalNs": 891367
+      },
+      "automatic": {
+        "characters": 121,
+        "longestLine": 36,
+        "reasonCharacters": 4,
+        "namedLemmaUses": 0,
+        "localFactUses": 0,
+        "reflexivityUses": 0,
+        "autoUses": 1,
+        "medianLocalNs": 900378
+      },
+      "searchWork": 16,
+      "proposedTerms": [
+        "mul_assoc a b c"
+      ],
+      "found": 1,
+      "sameGoalAndBranch": 1,
+      "exactReasonInCompleteHits": 1,
+      "firstCompleteHitExact": 1,
+      "isolatedEdits": 1
+    },
+    {
+      "name": "expand_square",
+      "steps": 1,
+      "explicit": {
+        "characters": 104,
+        "longestLine": 31,
+        "reasonCharacters": 9,
+        "namedLemmaUses": 1,
+        "localFactUses": 0,
+        "reflexivityUses": 0,
+        "autoUses": 0,
+        "medianLocalNs": 831110
+      },
+      "automatic": {
+        "characters": 99,
+        "longestLine": 26,
+        "reasonCharacters": 4,
+        "namedLemmaUses": 0,
+        "localFactUses": 0,
+        "reflexivityUses": 0,
+        "autoUses": 1,
+        "medianLocalNs": 954380
+      },
+      "searchWork": 23,
+      "proposedTerms": [
+        "pow_two x"
+      ],
+      "found": 1,
+      "sameGoalAndBranch": 1,
+      "exactReasonInCompleteHits": 1,
+      "firstCompleteHitExact": 1,
+      "isolatedEdits": 1
+    },
+    {
+      "name": "distribute",
+      "steps": 1,
+      "explicit": {
+        "characters": 139,
+        "longestLine": 49,
+        "reasonCharacters": 13,
+        "namedLemmaUses": 1,
+        "localFactUses": 0,
+        "reflexivityUses": 0,
+        "autoUses": 0,
+        "medianLocalNs": 2989267
+      },
+      "automatic": {
+        "characters": 130,
+        "longestLine": 40,
+        "reasonCharacters": 4,
+        "namedLemmaUses": 0,
+        "localFactUses": 0,
+        "reflexivityUses": 0,
+        "autoUses": 1,
+        "medianLocalNs": 2857935
+      },
+      "searchWork": 24,
+      "proposedTerms": [
+        "mul_add x y z"
+      ],
+      "found": 1,
+      "sameGoalAndBranch": 1,
+      "exactReasonInCompleteHits": 1,
+      "firstCompleteHitExact": 1,
+      "isolatedEdits": 1
+    },
+    {
+      "name": "join_strict",
+      "steps": 1,
+      "explicit": {
+        "characters": 133,
+        "longestLine": 26,
+        "reasonCharacters": 12,
+        "namedLemmaUses": 1,
+        "localFactUses": 0,
+        "reflexivityUses": 0,
+        "autoUses": 0,
+        "medianLocalNs": 952356
+      },
+      "automatic": {
+        "characters": 125,
+        "longestLine": 19,
+        "reasonCharacters": 4,
+        "namedLemmaUses": 0,
+        "localFactUses": 0,
+        "reflexivityUses": 0,
+        "autoUses": 1,
+        "medianLocalNs": 3015843
+      },
+      "searchWork": 28,
+      "proposedTerms": [
+        "lt_trans p q"
+      ],
+      "found": 1,
+      "sameGoalAndBranch": 1,
+      "exactReasonInCompleteHits": 1,
+      "firstCompleteHitExact": 1,
+      "isolatedEdits": 1
+    }
+  ],
+  "explicitLean": {
+    "status": "accepted",
+    "axioms": {
+      "bump": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "bump_larger": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "larger": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "strict_bound": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "split_bound": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "step_bound": [],
+      "swap_add": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "group_mul": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "expand_square": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "distribute": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "join_strict": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "unapproved": {
+      "bump": [],
+      "bump_larger": [],
+      "larger": [],
+      "strict_bound": [],
+      "split_bound": [],
+      "step_bound": [],
+      "swap_add": [],
+      "group_mul": [],
+      "expand_square": [],
+      "distribute": [],
+      "join_strict": []
+    }
+  },
+  "automaticLean": {
+    "status": "accepted",
+    "axioms": {
+      "bump": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "bump_larger": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "larger": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "strict_bound": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "split_bound": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "step_bound": [],
+      "swap_add": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "group_mul": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "expand_square": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "distribute": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "join_strict": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "unapproved": {
+      "bump": [],
+      "bump_larger": [],
+      "larger": [],
+      "strict_bound": [],
+      "split_bound": [],
+      "step_bound": [],
+      "swap_add": [],
+      "group_mul": [],
+      "expand_square": [],
+      "distribute": [],
+      "join_strict": []
+    }
+  },
+  "axiomDelta": {
+    "bump": {
+      "added": [],
+      "removed": []
+    },
+    "bump_larger": {
+      "added": [],
+      "removed": []
+    },
+    "distribute": {
+      "added": [],
+      "removed": []
+    },
+    "expand_square": {
+      "added": [],
+      "removed": []
+    },
+    "group_mul": {
+      "added": [],
+      "removed": []
+    },
+    "join_strict": {
+      "added": [],
+      "removed": []
+    },
+    "larger": {
+      "added": [],
+      "removed": []
+    },
+    "split_bound": {
+      "added": [],
+      "removed": []
+    },
+    "step_bound": {
+      "added": [],
+      "removed": []
+    },
+    "strict_bound": {
+      "added": [],
+      "removed": []
+    },
+    "swap_add": {
+      "added": [],
+      "removed": []
+    }
+  },
+  "axiomsPreserved": true,
+  "statementPreserved": true,
+  "roundtrip": {
+    "corePreserved": null,
+    "statementPreserved": true,
+    "definitionsPreserved": true,
+    "proofPreserved": true,
+    "textPreserved": false,
+    "commentsPreserved": true,
+    "axiomsPreserved": true,
+    "verified": true,
+    "theoremProofsPreserved": [
+      10,
+      10
+    ]
+  },
+  "explicitRoundtrip": {
+    "corePreserved": null,
+    "statementPreserved": true,
+    "definitionsPreserved": true,
+    "proofPreserved": true,
+    "textPreserved": false,
+    "commentsPreserved": true,
+    "axiomsPreserved": true,
+    "verified": true,
+    "theoremProofsPreserved": [
+      10,
+      10
+    ]
+  },
+  "leanRoundtrip": {
+    "corePreserved": null,
+    "statementPreserved": true,
+    "definitionsPreserved": true,
+    "proofPreserved": true,
+    "textPreserved": true,
+    "commentsPreserved": true,
+    "axiomsPreserved": true,
+    "verified": true,
+    "theoremProofsPreserved": [
+      10,
+      10
+    ],
+    "hiddenLemmaUses": [
+      9,
+      9
+    ],
+    "remainingLemmaUses": 0
+  },
+  "negativeControls": {
+    "rejectedAsExpected": [
+      4,
+      4
+    ],
+    "cases": {
+      "impossible": {
+        "goal": "x < x",
+        "verified": false,
+        "diagnostics": [
+          "proof.unresolved"
+        ],
+        "passed": true
+      },
+      "zeroBudget": {
+        "goal": "x + y = y + x",
+        "verified": false,
+        "diagnostics": [
+          "proof.search_limit"
+        ],
+        "passed": true
+      },
+      "missingAssumption": {
+        "goal": "x < x + y",
+        "verified": false,
+        "diagnostics": [
+          "proof.unresolved"
+        ],
+        "passed": true
+      },
+      "invalidSince": {
+        "goal": "x < x + 1",
+        "verified": false,
+        "diagnostics": [
+          "proof.unresolved"
+        ],
+        "passed": true
+      }
+    }
+  },
+  "verified": true
+}
+lake build Mathlib.Data.Real.Basic LathBackend
+Build completed successfully.
+python3 -m unittest -v tests.lean_worker
+test_all_fixtures_from_both_languages (tests.lean_worker.LeanWorkerTests.test_all_fixtures_from_both_languages) ... ok
+test_different_definition_bodies_are_detected (tests.lean_worker.LeanWorkerTests.test_different_definition_bodies_are_detected) ... ok
+test_different_valid_statements_do_not_solve_the_original (tests.lean_worker.LeanWorkerTests.test_different_valid_statements_do_not_solve_the_original) ... ok
+test_draft_audits_one_automatic_step_before_closing_the_proof (tests.lean_worker.LeanWorkerTests.test_draft_audits_one_automatic_step_before_closing_the_proof) ... ok
+test_duplicate_search_targets_share_one_budget (tests.lean_worker.LeanWorkerTests.test_duplicate_search_targets_share_one_budget) ... ok
+test_kernel_evidence (tests.lean_worker.LeanWorkerTests.test_kernel_evidence) ... ok
+test_mathematical_methods_preserve_the_evidence (tests.lean_worker.LeanWorkerTests.test_mathematical_methods_preserve_the_evidence) ... ok
+test_no_declaration_survives_between_requests (tests.lean_worker.LeanWorkerTests.test_no_declaration_survives_between_requests) ... ok
+test_only_used_nested_proofs_are_permitted (tests.lean_worker.LeanWorkerTests.test_only_used_nested_proofs_are_permitted) ... ok
+test_rejections_and_recovery (tests.lean_worker.LeanWorkerTests.test_rejections_and_recovery) ... ok
+test_semantic_search_and_budget_are_local_to_the_request (tests.lean_worker.LeanWorkerTests.test_semantic_search_and_budget_are_local_to_the_request) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 31.184s
+
+OK
+cargo fmt --all -- --check
+cargo clippy --locked --all-targets -- -D warnings
+    Checking lath-preview v0.1.0 (/workspace/work/r04-alias-check/crates/lath)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.65s
+cargo test --locked
+   Compiling lath-preview v0.1.0 (/workspace/work/r04-alias-check/crates/lath)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.43s
+     Running unittests src/lib.rs (target/debug/deps/lath_preview-bfc409c65bb0b821)
+
+running 112 tests
+test baseline::tests::arithmetic_requires_one_reading_and_never_coerces_implicitly ... ok
+test baseline::tests::definitions_are_ordered_and_cast_the_entire_operand ... ok
+test baseline::tests::claim_retains_order_and_location_without_an_assumption ... ok
+test closure::tests::reachable_inventory_with_cycles ... ok
+test closure::tests::lifted_proofs_and_projections ... ok
+test baseline::tests::proposition_and_set_roles_remain_distinct ... ok
+test baseline::tests::unknown_or_capturing_names_and_unsupported_items_fail_closed ... ok
+test closure::tests::requires_explicit_opt_in ... ok
+test closure::tests::rejects_changed_nodes_and_edges ... ok
+test closure::tests::rejects_incomplete_graphs ... ok
+test conversion::tests::checks_archive_identity_without_trusting_verdicts ... ok
+test core_compare::tests::auxiliary_identity_and_type ... ok
+test closure::tests::rejects_wrong_axiom_sets ... ok
+test core_compare::tests::constants_instances_and_casts ... ok
+test conversion::tests::rejects_changed_or_missing_proof_evidence ... ok
+test core_compare::tests::claim_and_proof_positions ... ok
+test conversion::tests::locates_all_items_outside_the_standalone_conversion ... ok
+test core_compare::tests::missing_and_partial_evidence ... ok
+test core_compare::tests::universes_and_metadata ... ok
+test core_compare::tests::malformed_claim_carriers ... ok
+test core_compare::tests::scoped_binders_and_order ... ok
+test derive::algebra::tests::conditional_laws_retain_nested_evidence_and_budget ... ok
+test derive::algebra::tests::embeddings_require_both_images_and_the_exact_fact ... ok
+test derive::algebra::tests::strict_addition_requires_a_strict_link ... ok
+test derive::algebra::tests::scaling_checks_factor_sign_and_premise_order ... ok
+test derive::algebra::tests::identities_respect_direction_and_domain ... ok
+test derive::chains::tests::reversed_equalities_and_strict_links ... ok
+test derive::chains::tests::strict_and_weak_paths_remain_distinct ... ok
+test derive::logic::tests::cycles_and_exhaustion ... ok
+test derive::logic::tests::introductions_and_eliminations ... ok
+test derive::logic::tests::scoped_cases ... ok
+test derive::normalize::tests::rejects_nonidentities ... ok
+test evidence::tests::checks_auxiliary_ownership ... ok
+test evidence::tests::checks_closed_graphs_and_instances ... ok
+test evidence::tests::checks_diagnostics_and_search ... ok
+test evidence::tests::pins_capabilities_and_requests ... ok
+test evidence::tests::rejects_partial_and_unauthorized_audits ... ok
+test explicit::blocks::tests::follows_written_calculations ... ok
+test derive::normalize::tests::limits_and_exhaustion ... ok
+test explicit::blocks::tests::keeps_branch_evidence ... ok
+test derive::normalize::tests::public_equalities ... ok
+test explicit::blocks::tests::rejects_search ... ok
+test explicit::blocks::tests::preserves_witness_scope ... ok
+test explicit::emit::tests::absent_context_and_missing_origins_block_emission ... ok
+test explicit::emit::tests::definition_and_explicit_claim_share_exact_typed_endpoints ... ok
+test explicit::reasons::tests::checked_method_premises ... ok
+test explicit::emit::tests::branches_and_multiline_steps_keep_all_children_inside_their_ranges ... ok
+test explicit::reasons::tests::nested_legacy_applications ... ok
+test explicit::reasons::tests::rejects_open_or_damaged_reasons ... ok
+test explicit::tests::clean_replay_requires_proof_and_dependencies ... ok
+test explicit::tests::kernel_locations_follow_unicode_and_smallest_owner ... ok
+test explicit::reasons::tests::retains_argument_order_and_binding ... ok
+test explicit::blocks::tests::quantified_directions ... ok
+test explicit::tests::preserves_source_identity_and_withholds_draft_status ... ok
+test lean_import::tests::comments_and_unicode_ranges_survive_without_replaying_comments ... ok
+test lean_import::tests::expressions_and_branch_bindings_have_lexical_extent ... ok
+test explicit::tests::rejects_unwritten_argument_casts ... ok
+test lean_import::tests::original_locations_follow_reconstructed_identifier_widths ... ok
+test lean_import::tests::numerical_and_structural_limits_fail_before_request_creation ... ok
+test lean_import::tests::reject_reserved_tokens_higher_order_domains_and_inaccessible_variables ... ok
+test mir::expression::tests::only_catalogued_structures_are_applicable ... ok
+test lean_import::tests::unsupported_suffix_or_branch_blocks_the_whole_document ... ok
+test mir::expression::tests::quantifier_uses_the_exact_bound_operand_and_cast ... ok
+test mir::logic::tests::alpha_comparison_retains_free_ids_binder_position_and_domain ... ok
+test mir::logic::tests::expansion_limit_cannot_be_mistaken_for_equality ... ok
+test mir::logic::tests::specialization_preserves_free_references_and_checks_argument_type ... ok
+test mir::expression::tests::unknown_capture_ambiguity_and_type_mismatch_are_distinct ... ok
+test explicit::tests::restricts_library_references_to_their_argument_positions ... ok
+test mir::obligations::tests::local_holes_and_transitive_dependencies_do_not_supply_premises ... ok
+test mir::obligations::tests::missing_or_cyclic_target_cannot_generate_an_obligation ... ok
+test mir::premises::tests::approvals_cannot_alias_other_bindings ... ok
+test mir::obligations::tests::deep_arithmetic_exhausts_reduction_without_recursing_unboundedly ... ok
+test mir::premises::tests::invalid_uses_still_fail ... ok
+test mir::premises::tests::approval_is_exact_and_transitive ... ok
+test mir::premises::tests::approved_axioms_are_checked_as_typed_premises ... ok
+test module_files::linux::source_revision_distinguishes_equal_bytes_and_pins_the_root ... ok
+test packages::tests::configured_inputs_cannot_escape_the_inventory ... ok
+test packages::tests::diamond_paths_require_identical_packages ... ok
+test mir::premises::tests::open_and_rejected_dependencies_propagate ... ok
+test packages::tests::publication_budget_includes_replacement_bytes ... ok
+test packages::tests::interrupted_initialization_is_recoverable ... ok
+test packages::tests::published_inputs_are_reopened_before_commit ... ok
+test core_compare::tests::graph_sharing_and_numbering ... ok
+test packages::tests::same_bytes_replaced_inputs_are_detected ... ok
+test packages::tests::rollback_preserves_concurrent_replacements ... ok
+test packages::tests::unsafe_entries_are_never_opened ... ok
+test parser::tests::branch_roles_are_distinct_from_authored_names ... ok
+test packages::tests::failed_publication_restores_original_metadata ... ok
+test packages::tests::qualified_and_local_imports_are_distinct ... ok
+test parser::tests::prose_does_not_introduce_a_comment_or_a_declaration ... ok
+test packages::tests::stale_inputs_block_publication ... ok
+test search::tests::repeated_arguments_are_bounded_before_expansion ... ok
+test search::tests::grounded_transitivity_has_distinct_obligations_and_no_proof ... ok
+test search::tests::stale_pin_and_wrong_operand_types_are_rejected ... ok
+test source::tests::ranges_preserve_trivia_and_multibyte_characters ... ok
+test source::tests::reject_hidden_line_breaks_at_their_byte_offset ... ok
+test search::tests::specialization_preserves_explicit_embedding_and_domain ... ok
+test target_mir::tests::identities_and_structure_evidence_are_required_without_splicing_source_text ... ok
+test target_mir::tests::ordered_definitions_and_claims_retain_names_types_and_ranges ... ok
+test search::tests::exhaustion_and_invalid_input_cannot_supply_a_shortlist ... ok
+test target_mir::tests::sets_predicates_and_quantified_formulas_use_distinct_typed_operations ... ok
+test term::tests::canonical_grouping_and_free_variables ... ok
+test term::tests::limits_apply_to_input_tree_and_rendered_form ... ok
+test term::tests::rejects_unconsumed_text_and_invalid_casts ... ok
+test target_mir::tests::unsupported_or_incomplete_targets_fail_closed ... ok
+test term::tests::structural_json ... ok
+test term::tests::seeded_utf8_token_and_parser_properties ... ok
+test target_mir::tests::unused_premises_and_limits_cannot_disappear ... ok
+test parser::tests::deep_valid_terms_use_the_heap_and_preserve_their_inner_name ... ok
+test worker::tests::cancellation_and_timeout_close_the_process ... ok
+test worker::tests::rejects_bad_frames_and_replaces_the_session ... ok
+test worker::tests::survives_one_hundred_fresh_process_restarts ... ok
+
+test result: ok. 112 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.37s
+
+     Running unittests src/main.rs (target/debug/deps/lath_preview-3060128bf32a2079)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/conversion.rs (target/debug/deps/conversion-78aad830d40bd48c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/explicit.rs (target/debug/deps/explicit-ff60d5f78b6e1362)
+
+running 1 test
+test public_sources_and_origin_maps ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+
+     Running tests/lean_import.rs (target/debug/deps/lean_import-4bcd85e219e0ca5d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests lath_preview
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo build --release --locked
+   Compiling lath-preview v0.1.0 (/workspace/work/r04-alias-check/crates/lath)
+    Finished `release` profile [optimized] target(s) in 44.12s
+python3 -m unittest -v tests.rust_differential
+test_binding_power_and_canonicalization (tests.rust_differential.ArithmeticDifferentialTests.test_binding_power_and_canonicalization) ... ok
+test_harvested_terms (tests.rust_differential.ArithmeticDifferentialTests.test_harvested_terms) ... ok
+test_invalid_terms (tests.rust_differential.ArithmeticDifferentialTests.test_invalid_terms) ... ok
+test_reference_limits (tests.rust_differential.ArithmeticDifferentialTests.test_reference_limits) ... ok
+test_seeded_terms_and_trailing_garbage (tests.rust_differential.ArithmeticDifferentialTests.test_seeded_terms_and_trailing_garbage) ... ok
+test_ir_and_emitted_request (tests.rust_differential.DefinitionDifferentialTests.test_ir_and_emitted_request) ... ok
+test_rejects_beyond_the_migration_subset (tests.rust_differential.DefinitionDifferentialTests.test_rejects_beyond_the_migration_subset) ... ok
+test_contiguous_utf8_spans_rebuild_exact_input (tests.rust_differential.LosslessSourceTests.test_contiguous_utf8_spans_rebuild_exact_input) ... ok
+test_hidden_line_break_is_not_part_of_a_comment (tests.rust_differential.LosslessSourceTests.test_hidden_line_break_is_not_part_of_a_comment) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.309s
+
+OK
+python3 -m unittest -v tests.rust_lean
+test_identical_definition_types_bodies_and_axioms (tests.rust_lean.DefinitionIntegrationTests.test_identical_definition_types_bodies_and_axioms) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 14.022s
+
+OK
