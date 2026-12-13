@@ -148,6 +148,8 @@ def roundtrip(source: str, *, lean: bool = False) -> dict:
     definitions = original.definitions == middle.definitions == final.definitions
     same = definitions and claims(original) == claims(middle) == claims(final)
     proof = original == middle == final
+    comments = [tuple(text for _, text in doc.comments) for doc in (original, middle, final)]
+    same_comments = comments[0] == comments[1] == comments[2]
     left, right = before["lean"].get("axioms"), after["lean"].get("axioms")
     same_axioms = left == right if left is not None and right is not None else None
     return {
@@ -155,10 +157,16 @@ def roundtrip(source: str, *, lean: bool = False) -> dict:
         "definitionsPreserved": definitions,
         "proofPreserved": proof,
         "textPreserved": source == returned,
+        "commentsPreserved": same_comments,
         "axiomsPreserved": same_axioms,
         "before": before,
         "after": after,
         "verified": bool(
-            same and proof and same_axioms and before["verified"] and after["verified"]
+            same
+            and proof
+            and same_comments
+            and same_axioms
+            and before["verified"]
+            and after["verified"]
         ),
     }

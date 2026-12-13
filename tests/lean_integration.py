@@ -10,6 +10,7 @@ from lath.editor import edit
 from lath.verify import ROOT, roundtrip, verify
 from tests.test_check import BOUND, DEPENDENT, MISTAKE
 from tests.test_editor import FIX
+from tests.test_import import DIRECT
 from tests.test_syntax import EXAMPLES
 
 
@@ -29,6 +30,12 @@ class LeanTests(unittest.TestCase):
         self.assertEqual(report["lean"]["status"], "accepted", report)
         self.assertFalse(report["statementPreserved"])
         self.assertFalse(report["verified"])
+
+    def test_direct_proof_preserves_the_comments(self):
+        result = roundtrip(DIRECT, lean=True)
+        self.assertTrue(result["verified"], result)
+        self.assertTrue(result["commentsPreserved"])
+        self.assertFalse(result["textPreserved"])
 
     def test_counterexamples(self):
         subprocess.run(

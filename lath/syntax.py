@@ -59,6 +59,56 @@ def parse_step(text: str, previous: str | None, line: int, *, lean: bool = False
     )
 
 
+def _lean_header(lines):
+    """Join an indented binder list and lower a direct proof to an exact step."""
+    line, source = lines.popleft()
+    parts = [source]
+    last = line
+    while ":=" not in parts[-1] and lines and lines[0][1].startswith(" "):
+        last, continuation = lines.popleft()
+        parts.append(continuation.strip())
+    header, marker, proof = " ".join(parts).partition(":=")
+    if not marker or not header.startswith(("theorem ", "lemma ")):
+        raise ParseError(line, source, "a theorem or lemma with a proof")
+    proof = proof.strip()
+    if not proof and lines and lines[0][1].startswith(" "):
+        last, proof = lines.popleft()
+        proof = proof.strip()
+    if proof != "by":
+        if (
+            proof.startswith("by ")
+            and not proof.startswith("by exact ")
+            and proof not in ("by sorry", "by admit")
+        ):
+            raise ParseError(last, proof, "by exact followed by a supported reason")
+        reason = proof.removeprefix("by exact ").removeprefix("by ")
+        if not re.fullmatch(REASON, reason):
+            raise ParseError(last, proof, "a direct proof term or by")
+        lines.appendleft((last, "  exact " + reason))
+    lines.appendleft((line, header.rstrip() + " := by"))
+
+
+def _exact_step(claim: Claim, actions: list[Action], line: int, text: str) -> Step:
+    match = re.fullmatch(rf"  exact +({REASON})", text)
+    if not match:
+        raise ParseError(line, text, "exact followed by a supported reason")
+    witnesses = {
+        name: action.term
+        for (q, name), action in zip(claim.quantifiers, actions)
+        if q == "∃" and action.kind == "choose"
+    }
+
+    def instantiate(term: str) -> str:
+        head, sep, suffix = term.partition(" + ")
+        if " " in head and head.split()[1] in witnesses:
+            raise ParseError(line, text, "an explicit calculation for a function of a witness")
+        return witnesses.get(head, head) + sep + suffix
+
+    goal = claim.goal
+    target = Relation(instantiate(goal.left), goal.op, instantiate(goal.right))
+    return Step(target, " ".join(match[1].split()), line, text.strip())
+
+
 def _claim(lines: deque[tuple[int, str]], lean: bool) -> Claim:
     line, source = lines.popleft()
     header = rf"(?:theorem|lemma) +({ID})" + (
@@ -212,13 +262,17 @@ def _branches(lines, lean: bool) -> tuple[list[Step], Split]:
 def parse(text: str, *, lean: bool = False) -> Document:
     """Consume every nonblank line. Unsupported Lean commands are errors."""
     lines = deque()
+    comments = []
     raw = text.split("\n")
     for line, source in enumerate(raw, 1):
         if re.search(r"\r(?!$)|[\v\f\x1c-\x1e\x85\u2028\u2029]", source) or (
             line == len(raw) and source.endswith("\r")
         ):
             raise ParseError(line, source, "LF or CRLF line endings")
-        code = source.rstrip() if lean else source.partition("--")[0].strip()
+        code, marker, comment = source.partition("--")
+        if marker:
+            comments.append((line, marker + comment.rstrip("\r")))
+        code = code.rstrip() if lean else code.strip()
         if code:
             lines.append((line, code))
     lines.append((len(raw) + int(bool(raw[-1])), ""))  # EOF
@@ -237,6 +291,8 @@ def parse(text: str, *, lean: bool = False) -> Document:
     declarations = []
     while lines[0][1] or not (declarations or definitions):
         start = lines[0][0]
+        if lean:
+            _lean_header(lines)
         claim = _claim(lines, lean)
         try:
             if not lean:
@@ -252,7 +308,9 @@ def parse(text: str, *, lean: bool = False) -> Document:
                     break
                 lines.popleft()
             split = None
-            if lines[0][1] == indent + "calc":
+            if lean and lines[0][1].startswith("  exact "):
+                steps = [_exact_step(claim, actions, *lines.popleft())]
+            elif lines[0][1] == indent + "calc":
                 lines.popleft()
                 steps = _chain(lines, lean, 4)
             else:
@@ -263,7 +321,7 @@ def parse(text: str, *, lean: bool = False) -> Document:
             error.parsed_claim = claim
             raise
         declarations.append(Theorem(claim, tuple(actions), tuple(steps), start, split))
-    return Document(tuple(declarations), tuple(definitions))
+    return Document(tuple(declarations), tuple(definitions), tuple(comments))
 
 
 def _goal(claim: Claim) -> str:
@@ -278,7 +336,12 @@ def lean_header(claim: Claim) -> str:
     return f"theorem {claim.name}{variables}{hypotheses} : {_goal(claim)} := by"
 
 
-def _render_theorem(theorem: Theorem, lean: bool) -> str:
+def _comments_before(comments, line: int, indent=0):
+    while comments and comments[0][0] <= line:
+        yield " " * indent + comments.popleft()[1]
+
+
+def _render_theorem(theorem: Theorem, lean: bool, comments) -> str:
     claim = theorem.claim
     if lean:
         lines = [lean_header(claim)]
@@ -289,6 +352,7 @@ def _render_theorem(theorem: Theorem, lean: bool) -> str:
         lines.extend(f"  assume {name} : {rel}" for name, rel in claim.assumptions)
         lines.extend([f"  show {_goal(claim)}", "proof"])
     for action in theorem.actions:
+        lines.extend(_comments_before(comments, action.line, 2))
         if not lean:
             lines.append(f"  {action.kind} {action.term}")
         elif action.kind == "take":
@@ -299,6 +363,7 @@ def _render_theorem(theorem: Theorem, lean: bool) -> str:
     def chain(steps, indent: int):
         previous = None
         for step in steps:
+            lines.extend(_comments_before(comments, step.line, indent))
             goal = step.goal
             left = goal.left
             if previous == left:
@@ -336,6 +401,14 @@ def _render_theorem(theorem: Theorem, lean: bool) -> str:
 
 def render(doc: Document, *, lean: bool = False) -> str:
     sections = [IMPORT] if lean else []
-    sections.extend(definition.render(lean) for definition in doc.definitions)
-    sections.extend(_render_theorem(thm, lean) for thm in doc)
+    comments = deque(doc.comments)
+    for definition in doc.definitions:
+        sections.append(
+            "\n".join([*_comments_before(comments, definition.line), definition.render(lean)])
+        )
+    for theorem in doc:
+        prefix = list(_comments_before(comments, theorem.line))
+        sections.append("\n".join([*prefix, _render_theorem(theorem, lean, comments)]))
+    if comments:
+        sections.append("\n".join(text for _, text in comments))
     return "\n\n".join(sections) + "\n"

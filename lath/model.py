@@ -84,7 +84,7 @@ class Definition:
 class Document:
     theorems: tuple[Theorem, ...]
     definitions: tuple[Definition, ...] = ()
-    comments: tuple[str, ...] = field(default=(), compare=False)
+    comments: tuple[tuple[int, str], ...] = field(default=(), compare=False)
 
     def __iter__(self):
         return iter(self.theorems)

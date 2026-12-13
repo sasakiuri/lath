@@ -19,7 +19,7 @@ class SyntaxTests(unittest.TestCase):
 
     def test_unsupported_lean_is_not_discarded(self):
         text = (EXAMPLES / "strict_bound.lean").read_text()
-        for extra in ["axiom fake : False", "def f := 0", "-- comment", "  done"]:
+        for extra in ["axiom fake : False", "def f := 0", "/- unsupported block -/", "  done"]:
             with self.subTest(extra=extra), self.assertRaises(ParseError) as error:
                 parse(text + extra, lean=True)
             self.assertEqual(error.exception.line, 7)
