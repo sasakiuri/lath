@@ -49,12 +49,12 @@ title = "Build the qualification runner and manifest format"
 priority = "P0"
 milestone = "v0.1"
 dependencies = ["B02", "B03"]
-status = "Ready"
+status = "In Progress"
 acceptance = "Add tools/qualify.py and an evidence schema. Run a passing sample and reject empty, skipped, unknown, failing, stale and tampered suites. Tie every report to input, binary and policy hashes."
 verify = "python3 -m unittest -v tests.test_qualification && python3 tools/qualify.py check"
 evidence = ""
 commit = ""
-issues = "The command is a deliverable. No release runner exists at the baseline."
+issues = "Codex in /workspace/lath at 64542a0cdc42fa1c473571f7df3a018d2ddf7963. Implement the allowlisted runner and hash-bound reports. Reproduce missing tests.test_qualification and tools/qualify.py check before testing all six rejection classes."
 weight = 3
 
 [[task]]
@@ -63,12 +63,12 @@ title = "Ratify the supported mathematical fragment"
 priority = "P0"
 milestone = "v0.2"
 dependencies = ["B02"]
-status = "Ready"
+status = "In Progress"
 acceptance = "Publish normative grammar, judgments and status transitions. Pair each production with accepted and rejected examples, including binder capture and method aliases. Review every supported structure and coercion."
 verify = "python3 -m unittest -v tests.test_specification"
 evidence = ""
 commit = ""
-issues = "Decide exact surface spellings and freeze the list of supported structures."
+issues = "Codex (specification) in /workspace/lath at 64542a0cdc42fa1c473571f7df3a018d2ddf7963. Freeze the grammar, structures, coercions and judgments with paired examples. python3 -m unittest -v tests.test_specification fails with ModuleNotFoundError."
 weight = 3
 
 [[task]]
