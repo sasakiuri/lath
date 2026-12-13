@@ -1,0 +1,10 @@
+theorem strict_bound
+  let a, b, c ∈ ℝ
+  assume hab : a ≤ b
+  assume hbc : b < c
+  show a < c
+proof
+  calc
+    a ≤ b  by hab
+      < c  by hbc
+end

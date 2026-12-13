@@ -1,0 +1,8 @@
+theorem larger
+  show ∀ x : ℝ, ∃ y : ℝ, x < y
+proof
+  take x
+  choose x + 1
+  calc
+    x < x + 1  by lt_add_one x
+end
