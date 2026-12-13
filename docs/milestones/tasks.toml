@@ -95,8 +95,8 @@ status = "Done"
 acceptance = "Specify lossless syntax, typed MIR and versioned edges for binders, structure choices, spans, proof steps, prose and origins. Require 100% source coverage and deterministic export on all public productions."
 verify = "python3 tools/qualify.py run S02"
 evidence = "docs/evidence/S02.md"
-commit = "fed2c8594d110fb8fef31cddf53f993d085a7867"
-issues = "All 295 input projections replayed with exact source coverage. S03 checks obligations and S04 needs an independent reviewer."
+commit = "aaf7680fe3e1079677bfa241e28aa358edc91fa3"
+issues = "The lossless 295-input control and added witness and binder identity tests passed. No proof verdict."
 weight = 5
 
 [[task]]
@@ -105,12 +105,12 @@ title = "Check scope, substitution and obligations"
 priority = "P0"
 milestone = "v0.2"
 dependencies = ["S02"]
-status = "In Progress"
+status = "Done"
 acceptance = "Implement executable typing and scope fixtures for quantifiers, definitions, case and induction variables and dependency states. Check at least 10000 seeded substitutions, including shadowing and capture mutants, against a separate oracle with zero mismatches."
 verify = "python3 tools/qualify.py run S03"
-evidence = ""
-commit = "3f35f24cce8fa2138d3606eb809c90b934cc034e"
-issues = "Codex in /workspace/lath on 3f35f24cce8fa2138d3606eb809c90b934cc034e. Recheck freshness after intervening steps and preserve membership for inclusion. See docs/evidence/S03-regressions.md. Rerun S03 after correction."
+evidence = "docs/evidence/S03.md"
+commit = "aaf7680fe3e1079677bfa241e28aa358edc91fa3"
+issues = "All scope controls passed after correcting intervening name collisions and membership handling. Zero substitution mismatches. Local judgments only."
 weight = 5
 
 [[task]]
@@ -175,12 +175,12 @@ title = "Parse lossless documents in Rust"
 priority = "P0"
 milestone = "v0.4"
 dependencies = ["S02"]
-status = "In Progress"
+status = "Done"
 acceptance = "Extend the token preview to recoverable CST and AST for all ratified forms. Rebuild identical bytes including CRLF, comments and Unicode. No panics on 10000 seeded malformed inputs."
 verify = "python3 tools/qualify.py run R01"
-evidence = ""
-commit = ""
-issues = "Codex (parser) in /workspace/work/r01 at 763a3ead7a44c0a6147dcdf749b456d97a52d743. Missing R01 suite. Build the shared Rust parser and deterministic malformed input checks."
+evidence = "docs/evidence/R01.md"
+commit = "aaf7680fe3e1079677bfa241e28aa358edc91fa3"
+issues = "Matched 86 production pairs. Recovered all 10000 malformed inputs without a panic. R02 handles semantics."
 weight = 5
 
 [[task]]
@@ -319,8 +319,8 @@ status = "Done"
 acceptance = "Load versioned lath.toml in Rust or use documented no-file defaults. Produce identical effective settings from nested paths and explicit roots. Reject every unknown key, unsafe path, malformed manifest, policy downgrade and attempt to silence a mandatory diagnostic. Never write during discovery."
 verify = "python3 tools/qualify.py run U01"
 evidence = "docs/evidence/U01.md"
-commit = "71efcd009e15ba7f64d58f4d2c247af45827ef8f"
-issues = "Reviewed all six controls and locked dependencies. P02 still owns lock validation and dependency resolution."
+commit = "aaf7680fe3e1079677bfa241e28aa358edc91fa3"
+issues = "Integrated settings replay passed. Offline lockfile resolution and package initialization require P02."
 weight = 3
 
 [[task]]
@@ -375,7 +375,7 @@ status = "Done"
 acceptance = "Parse title, authors, abstract, sections, subsections, prose, displayed equations, citations and cross-references. Reject duplicate and unresolved targets and preserve every formal node identity in paired examples."
 verify = "python3 tools/qualify.py run D01"
 evidence = "docs/evidence/D01.md"
-commit = "db07fda8f7bd898f72f3361bd018a7cc67bb02a3"
+commit = "aaf7680fe3e1079677bfa241e28aa358edc91fa3"
 issues = "Single-unit linking and formal identity controls passed. Locked multi-file resolution and typesetting remain in D02."
 weight = 3
 

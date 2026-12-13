@@ -8,7 +8,7 @@ test_snapshot (tests.qualification_paper.PaperTests.test_snapshot) ... ok
 test_unverified (tests.qualification_paper.PaperTests.test_unverified) ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 0.182s
+Ran 8 tests in 0.767s
 
 OK
-Report SHA-256 978f325d5a5a977827d7ef098f31ebdbbb1bb1e4911fed7595a32f076f093152
+Report SHA-256 1869d831cfca1b8e4c06f90db90380c8391ce44fa8ba3d7dadc15e79f92c1cf1

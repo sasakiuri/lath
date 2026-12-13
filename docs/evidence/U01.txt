@@ -6,7 +6,7 @@ test_paths (tests.qualification_settings.SettingsTests.test_paths) ... ok
 test_policy (tests.qualification_settings.SettingsTests.test_policy) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.872s
+Ran 6 tests in 1.771s
 
 OK
-Report SHA-256 d28fe111ff56debf6f71447e215f329acb702c24bd48d0789547076a00bf640f
+Report SHA-256 4e6e69dce99af7a46c7ca46b06d8d92eaa6ba267eed77632e9705d3b63129aef

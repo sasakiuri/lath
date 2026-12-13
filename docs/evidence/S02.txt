@@ -7,7 +7,7 @@ test_public_manuscripts (tests.qualification_mir.MirTests.test_public_manuscript
 test_typed_expressions (tests.qualification_mir.MirTests.test_typed_expressions) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 2.116s
+Ran 7 tests in 5.337s
 
 OK
-Report SHA-256 795261e1b692d2538bf5af008ab66df26450d472532181a8fb63932d52a8026a
+Report SHA-256 4119171de1ad1daa16ddf93e3ae0d8a65ff4aaa53366c22e5974c7bfae8cc94e
