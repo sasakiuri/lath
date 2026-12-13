@@ -141,6 +141,8 @@ SUITES = {
             "docs/milestones/freeze/trust.json", "docs/milestones/freeze/manifest.json",
             "docs/milestones/freeze/manifest.sig", "docs/mathlib-sample.md",
             "docs/specification/grammar.toml", "docs/specification/judgments.toml",
+            "docs/specification/theorem-index.json", "backends/lean/Search.lean",
+            "tests/search_cases.py", "tools/spec_catalog.py",
             "tests/test_evaluation_manifest.py", "lean-toolchain", "lake-manifest.json",
             "rust-toolchain.toml", "Cargo.lock",
         ),
@@ -284,6 +286,7 @@ SUITES = {
         ),
         (
             *RUST_INPUTS, "crates/lath/src/main.rs", "docs/specification/theorem-index.md",
+            "tests/search_cases.py",
             "tests/IndexSignatures.lean", "tests/index_signatures.py", "lakefile.toml",
             "lath/terms.py", "tools/spec_mir.py", "tools/spec_mir_expr.py",
             "tools/specification.py", "tools/spec_catalog.py", "docs/specification/catalog.md",

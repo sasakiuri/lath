@@ -16,6 +16,8 @@ DIRECTORY = ROOT / "docs/milestones/freeze"
 POLICY = (
     "docs/evaluation.md", "docs/release/v1.0.0.md", "docs/mathlib-sample.md",
     "docs/specification/grammar.toml", "docs/specification/judgments.toml",
+    "docs/specification/theorem-index.json", "backends/lean/Search.lean",
+    "tools/spec_catalog.py", "tests/search_cases.py",
     "lean-toolchain", "lake-manifest.json",
     "rust-toolchain.toml", "Cargo.lock",
 )
@@ -129,6 +131,9 @@ def authenticate(pin, trust_bytes, raw, signature):
 
 def public_sources():
     """Map each required public occurrence ID to its source commitment."""
+    from tests.search_cases import goals
+    from tools.spec_catalog import METHODS, method_source
+
     def blob(path):
         return subprocess.check_output(["git", "cat-file", "blob", f"HEAD:{path}"], cwd=ROOT)
 
@@ -160,10 +165,31 @@ def public_sources():
         require(text.count(case["original"]) == 1, "Invalid judgment mutation")
         add(f'judgment/{case["name"]}/0', text.encode())
         add(f'judgment/{case["name"]}/1', text.replace(case["original"], case["mutation"]).encode())
+    require(len(METHODS) == 42, "Incomplete public method catalog")
+    for phrase in METHODS:
+        for i in (0, 1):
+            add(f"method/{phrase}/{i}", method_source(phrase, reject=bool(i)).encode())
+    queries = [case.source() for case in goals()]
+    require(len(queries) == len(set(queries)) == 50, "Incomplete public search corpus")
+    for i, source in enumerate(queries):
+        add(f"search/{i}", source.encode())
+
+    # A declaration used in multiple domains or catalogs has one library identity.
     sample = blob("docs/mathlib-sample.md").decode()
     declarations = re.findall(r"^\| [^|]+ \| `([^`]+)` \[", sample, re.MULTILINE)
-    require(len(declarations) == 10, "Incomplete public Mathlib calibration set")
-    for name in declarations:
+    require(len(declarations) == len(set(declarations)) == 10, "Incomplete public Mathlib calibration set")
+    index = json.loads(blob("docs/specification/theorem-index.json"))["theorems"]
+    indexed = {row["name"] for row in index}
+    require(len(index) == 46 and len(indexed) == 26, "Incomplete public theorem index")
+    # Read the fixed catalog as data. Reject unexpected syntax without loading Lean.
+    worker = blob("backends/lean/Search.lean").decode()
+    catalogs = re.findall(r"private def catalog : Array Name := #\[([^\]]*)\]", worker)
+    require(len(catalogs) == 1, "Missing or ambiguous public worker catalog")
+    entries = [entry.strip() for entry in catalogs[0].split(",")]
+    require(len(entries) == len(set(entries)) == 32
+            and all(re.fullmatch(r"`[A-Za-z_][A-Za-z0-9_.]*", entry) for entry in entries),
+            "Invalid public worker catalog")
+    for name in sorted(set(declarations) | indexed | {entry[1:] for entry in entries}):
         add(f"mathlib/{name}", name.encode())
     return sources
 
@@ -277,7 +303,7 @@ def validate(doc):
         value = datetime.fromisoformat(stamp)
         require(stamp == value.isoformat(), "Invalid timestamp")
         times.append(value)
-    require(times[0] < times[1] <= times[2] <= datetime.now(timezone.utc), "Invalid freeze order")
+    require(times[0] < times[1] < times[2] <= datetime.now(timezone.utc), "Invalid freeze order")
     require(doc["policy"] == {p: file_hash(ROOT / p) for p in POLICY}, "Stale policy or lock")
     require(encode(doc["requirements"]) == encode(REQUIREMENTS), "Changed budgets or cutoffs")
     fields(doc["commitments"], COMMITMENTS)

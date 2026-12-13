@@ -57,7 +57,7 @@ and exact counts. Every top-level field below is required.
 | Field | Rule |
 | --- | --- |
 | `version` | Integer 1 |
-| `fixedAt`, `commissionedAt`, `frozenAt` | UTC timestamps in Python ISO format ending in `+00:00`. Fix model and teaching materials before commissioning private problems. Freeze after commissioning and before scoring. |
+| `fixedAt`, `commissionedAt`, `frozenAt` | UTC timestamps in Python ISO format ending in `+00:00`. Require `fixedAt < commissionedAt < frozenAt`. Fix model and teaching materials before commissioning private problems. Freeze after commissioning and before scoring. |
 | `policy` | Exact path-to-digest map for every `POLICY` file, including the protocol, release vetoes, public fixtures and locks |
 | `requirements` | Exact `REQUIREMENTS` object. Counts, budgets and numerical A/B/C cutoffs use integers. Time pairs give sample count and maximum nearest-rank P95 in milliseconds. Peak memory applies across all runs and descendants. |
 | `commitments` | One digest per key in `COMMITMENTS`. These cover the generators, seeds and complete ordered generated inventory, sampling, scoring, model, teaching, independent oracle reviews, exposure history, cohort arrangements and performance procedure. Commit to the empty list if there were no prior runs. |
@@ -94,7 +94,15 @@ Indexes start at zero. Use literal slashes in locators.
 | `pilot/{language}/{name}/{i}` | Each decoded submission source in `benchmarks/pilot.json` |
 | `grammar/{production}/{i}` | Both decoded strings for every pair in `docs/specification/grammar.toml` |
 | `judgment/{name}/{i}` | Each source in `docs/specification/judgments.toml` at index 0 and the exact single replacement at index 1 |
-| `mathlib/{name}` | The fully qualified declaration name from each of the ten [public examples](../mathlib-sample.md), bound to the policy's Mathlib lock |
+| `method/{phrase}/{i}` | Each [method example](../../tools/spec_catalog.py) at index 0 and its rejection control at index 1, as UTF-8 from `method_source` |
+| `search/{i}` | The exact UTF-8 manuscript including its final LF from each of the 50 [public search cases](../../tests/search_cases.py) in generator order |
+| `mathlib/{name}` | Each distinct fully qualified declaration name in the ten [public examples](../mathlib-sample.md), the [theorem index](../specification/theorem-index.json) and the [worker catalog](../../backends/lean/Search.lean), bound to the Lean and Mathlib pins |
+
+Count a library name once even when both search catalogs expose it or
+the index specializes it at two types. These locators exclude published
+declarations from the scored library draw. They do not restrict which
+lemmas may occur in a proof of a different task. The policy binds the
+generators and both catalogs. Rebuild commitments after an input changes.
 
 Add all other exposed material, including embedded tests and development
 twins, with unique locator commitments. Recheck the inventory after changes.

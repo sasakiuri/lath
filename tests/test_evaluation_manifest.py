@@ -75,6 +75,38 @@ class ManifestTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Duplicate public ID"):
             m.check_cases(public + public[:1], cases, sources)
 
+    def test_published_search_and_method_inputs_cannot_be_scored(self):
+        from tests.search_cases import goals
+        from tools.qualify import POLICY, SUITES
+        from tools.spec_catalog import METHODS, method_source
+
+        self.assertFalse(set(m.POLICY) - set(POLICY) - set(SUITES["E02"].inputs))
+        self.assertIn("tests/search_cases.py", SUITES["N01"].inputs)
+        sources = m.public_sources()
+        public = [dict(record(m.COMMON, key), id=key, source=src) for key, src in sources.items()]
+        queries = [case.source() for case in goals()]
+        self.assertEqual(len(queries), 50)
+        for field, index, value in (
+            ("source", 0, queries[0]),
+            ("source", 0, method_source("reflexivity", reject=True)),
+            ("declaration", 500, "Nat.zero_le"),
+            ("declaration", 500, "NoMaxOrder.exists_gt"),
+        ):
+            cases = rows()
+            cases[index][field] = token(value)
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "overlap"):
+                m.check_cases(public, cases, sources)
+        for i, query in enumerate(queries):
+            self.assertEqual(sources[token(f"search/{i}")], token(query))
+        for phrase in METHODS:
+            for i in (0, 1):
+                self.assertEqual(sources[token(f"method/{phrase}/{i}")],
+                                 token(method_source(phrase, reject=bool(i))))
+        for name in ("search/49", "mathlib/Nat.zero_le", "mathlib/add_comm", "method/reflexivity/0"):
+            subset = [row for row in public if row["id"] != token(name)]
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "public source"):
+                m.check_cases(subset, rows(), sources)
+
     def test_exact_and_family_overlap_or_duplicate_variant(self):
         original = record(m.COMMON, "calibration")
         for field in (*m.COMMON, "proofOracle"):
@@ -143,6 +175,7 @@ class ManifestTests(unittest.TestCase):
         for change, reason in (
             (lambda d: d.update(version=True), "version"),
             (lambda d: d.update(frozenAt=d["fixedAt"]), "order"),
+            (lambda d: d.update(frozenAt=d["commissionedAt"]), "order"),
             (lambda d: d["policy"].pop("docs/evaluation.md"), "Stale"),
             (lambda d: d["commitments"].pop("modelRevision"), "fields"),
             (lambda d: d["platforms"]["linux-x86_64"].update(memoryGiB=16), "runner"),
