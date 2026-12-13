@@ -435,8 +435,24 @@ fn retained_heading(report: &Value, text: &str, stage: &str) {
             "Unexpected partial conversion at {key}"
         );
     }
-    let reasons = rows(&report["diagnostics"]);
+    let reasons = rows(&check["diagnostics"]);
     assert_eq!(reasons.len(), 1);
+    // The Lean input of the candidate test also has an unused premise.
+    // Keep that warning before the single manuscript diagnostic.
+    let original = rows(&report["original"]["diagnostics"]);
+    let diagnostics = rows(&report["diagnostics"]);
+    match stage {
+        "original" => assert_eq!(diagnostics, reasons),
+        "replay" => {
+            assert_eq!(original.len(), 1);
+            assert_eq!(original[0]["code"], "conversion.lean");
+            assert_eq!(original[0]["severity"], "warning");
+            assert_eq!(diagnostics.len(), 2);
+            assert_eq!(&diagnostics[..1], original);
+            assert_eq!(&diagnostics[1..], reasons);
+        }
+        _ => panic!("unknown title stage"),
+    }
     let reason = &reasons[0];
     assert_eq!(reason["code"], "conversion.unrepresented");
     assert_eq!(reason["kind"], "paper");
