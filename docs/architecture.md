@@ -18,6 +18,9 @@ The [protocol](protocol.md) separates trusted compiler output from the in-memory
 
 ## Implemented migration boundaries
 
+The [Rust correspondence service](specification/correspondence.md) checks
+two elaborated endpoints against both an independent interpretation and the
+resolved manuscript. Its structural result carries no verification status.
 The [Rust document parser](specification/parser.md) uses the bundled grammar.
 The [resolver](specification/lowering.md) consumes its complete source tree.
 [Module linking](specification/modules.md) supplies imported identities from

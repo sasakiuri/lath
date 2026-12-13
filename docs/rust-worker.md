@@ -2,9 +2,9 @@
 
 The [Rust worker](../crates/lath/src/worker.rs) implements the [Lean v2
 protocol](protocol.md#lean-adapter) for the Linux development checkout.
-The preview still accepts only its typed, closed real `Definition` at this
-boundary. It generates the request from validated identifiers and arithmetic
-nodes. There is no public method to execute a command, send arbitrary Lean or
+The preview accepts typed real definitions and the internally constructed
+targets of [independent comparison](specification/correspondence.md).
+It generates requests from checked syntax and mathematical nodes. There is no public method to execute a command, send arbitrary Lean or
 load saved evidence as a verdict. The editor API remains at v1.
 
 ## Sessions and replay
@@ -34,15 +34,16 @@ load saved evidence as a verdict. The editor API remains at v1.
    for the child. A closed worker cannot verify another declaration. Start
    a new worker explicitly. A previous cancellation handle has no authority
    over its replacement.
-5. `Reply` contains the exact request and its validated result. Keep the
+5. `Reply` contains the exact request and its validated result. Read them
+   through `request()` and `result()` in Rust. These read-only accessors replace
+   the mutable preview fields and preserve the serialized shape. Keep the
    original source, toolchain and dependency identities with this record.
    Reparse the original definition and submit it again to replay. Compare
    method, version, parameters and checked records. Fresh IDs and elapsed
    times differ. Never use a matching name as a cache key.
 
-This client transports evidence. Independent comparison of the intended
-mathematics, full dependency-closure checking and general Rust manuscript
-compilation remain separate requirements. No checked definition grants
+The worker transports evidence. Its caller must compare the mathematical
+targets and check the full dependency closure for each proof. No checked definition grants
 certification to an entire manuscript.
 
 ## Public controls

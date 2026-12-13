@@ -50,8 +50,28 @@ type Result<T> = std::result::Result<T, WorkerError>;
 /// definition in a new session always assigns a fresh wire ID.
 #[derive(Debug, serde::Serialize)]
 pub struct Reply {
-    pub request: Value,
-    pub result: Value,
+    pub(crate) request: Value,
+    pub(crate) result: Value,
+    #[serde(skip)]
+    session: Arc<AtomicBool>,
+}
+
+impl Reply {
+    pub fn request(&self) -> &Value {
+        &self.request
+    }
+
+    pub fn result(&self) -> &Value {
+        &self.result
+    }
+
+    /// The capability never crosses the wire or survives serialization.
+    pub(crate) fn precedes(&self, later: &Self) -> bool {
+        Arc::ptr_eq(&self.session, &later.session)
+            && !self.session.load(Ordering::Acquire)
+            && matches!((self.request["id"].as_u64(), later.request["id"].as_u64()),
+                        (Some(first), Some(next)) if first < next)
+    }
 }
 
 #[derive(Clone)]
@@ -194,17 +214,23 @@ impl Worker {
     /// Only typed compiler output crosses the boundary. In particular there
     /// is no public path accepting a command, arbitrary Lean text or JSON.
     pub fn verify(&mut self, definition: &Definition) -> Result<Reply> {
+        self.verify_generated(definition.request(), true)
+    }
+
+    /// Only the compiler and fixed qualification cases supply requests.
+    /// Never expose this as an arbitrary Lean input channel.
+    pub(crate) fn verify_generated(&mut self, request: Value, definition: bool) -> Result<Reply> {
         if self.process.is_none() {
             return Err(WorkerError::new("closed", "The Lean session has ended"));
         }
-        let result = self.submit(definition.request());
+        let result = self.submit(request, definition);
         if result.is_err() {
             self.close();
         }
         result
     }
 
-    fn submit(&mut self, mut request: Value) -> Result<Reply> {
+    fn submit(&mut self, mut request: Value, definition: bool) -> Result<Reply> {
         self.cancellation.check()?;
         if request["version"] != PROTOCOL || request["method"] != "verify" {
             return Err(WorkerError::new(
@@ -223,11 +249,18 @@ impl Worker {
         }
         let result = self.exchange(&mut request)?;
         evidence::validate_result(&result, &request["params"]).map_err(WorkerError::invalid)?;
-        if result["status"] == "accepted" && result["declarations"][0]["kind"] != "def" {
+        if definition
+            && result["status"] == "accepted"
+            && result["declarations"][0]["kind"] != "def"
+        {
             return Err(WorkerError::invalid("Expected a checked definition"));
         }
         self.cancellation.check()?;
-        Ok(Reply { request, result })
+        Ok(Reply {
+            request,
+            result,
+            session: self.cancellation.0.clone(),
+        })
     }
 
     fn exchange(&mut self, request: &mut Value) -> Result<Value> {

@@ -352,6 +352,11 @@ fn declaration<'a>(entry: &'a Value, name: &str, auxiliary: bool) -> Check<Audit
     })
 }
 
+#[cfg(target_os = "linux")]
+pub(crate) fn validate_declaration(entry: &Value) -> Check {
+    declaration(entry, text(&entry["name"])?, entry.get("owner").is_some()).map(|_| ())
+}
+
 fn audit(result: &Value, requested: &[&str]) -> Check {
     let declarations = array(&result["declarations"])?;
     let aux = names(&result["auxiliaries"])?;

@@ -35,6 +35,8 @@ class Suite:
 RUST_INPUTS = (
     "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "crates/lath/Cargo.toml",
     "crates/lath/src/definition.rs", "crates/lath/src/lib.rs",
+    "crates/lath/src/baseline.rs", "crates/lath/src/core_compare.rs",
+    "crates/lath/src/correspondence.rs", "crates/lath/src/target_mir.rs",
     "crates/lath/src/settings.rs", "crates/lath/src/worker.rs",
     "crates/lath/src/source.rs", "crates/lath/src/term.rs",
     "crates/lath/src/evidence.rs", "crates/lath/src/parser.rs",
@@ -173,6 +175,27 @@ SUITES = {
             "docs/specification/grammar.toml", "docs/specification/judgments.toml",
             "docs/specification/mir.md",
         ),
+    ),
+    "K02": Suite(
+        "tests.qualification_correspondence",
+        (
+            "CorrespondenceTests.test_baseline",
+            "CorrespondenceTests.test_resolved",
+            "CorrespondenceTests.test_core",
+            "CorrespondenceTests.test_live",
+        ),
+        (
+            *RUST_INPUTS, "crates/lath/examples/correspondence/fixtures.rs",
+            "docs/specification/correspondence.md", "docs/specification/language.md",
+            "docs/specification/catalog.md", "docs/specification/lowering.md",
+            "docs/adr/0002-semantic-preservation.md", "docs/protocol.md",
+            "docs/rust-worker.md", "lakefile.toml",
+        ),
+        binaries=(
+            ".lake/build/lib/lean/backends/lean/Search.olean",
+            ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Data/Real/Basic.olean",
+        ),
+        executables=("cargo", "rustc", "lake", "lean"),
     ),
     "R03": Suite(
         "tests.qualification_rust_worker",

@@ -1,4 +1,10 @@
 //! Experimental source tools. This crate never certifies a theorem.
+#[cfg(target_os = "linux")]
+mod baseline;
+#[cfg(target_os = "linux")]
+mod core_compare;
+#[cfg(target_os = "linux")]
+pub mod correspondence;
 pub mod definition;
 mod evidence;
 pub mod mir;
@@ -8,6 +14,8 @@ pub mod parser;
 pub mod search;
 pub mod settings;
 pub mod source;
+#[cfg(target_os = "linux")]
+mod target_mir;
 pub mod term;
 #[cfg(target_os = "linux")]
 pub mod worker;
