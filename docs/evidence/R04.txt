@@ -22,6 +22,10 @@ R04 Nat.cast_le.mpr matched
 R04 Nat.cast_le.mp matched
 R04 Nat.cast_inj.mpr matched
 R04 Nat.cast_inj.mp matched
+R04 mul_zero/ℕ matched
+R04 zero_mul/ℕ matched
+R04 mul_zero/ℝ matched
+R04 zero_mul/ℝ matched
 R04 dependent matched
 R04 applications matched
 R04 lifted_definition matched
@@ -62,7 +66,7 @@ R04 unfinished_dependency incomplete
 ok
 
 ----------------------------------------------------------------------
-Ran 3 tests in 495.020s
+Ran 3 tests in 872.807s
 
 OK
-Report SHA-256 ca2b721f88e799ab9b525f6d489ba364d4f24eab8800b6dbc9c2e16a26f9bf57
+Report SHA-256 8a5db5bbc0f0648425439586286348ea8466730d02c427b5538c37f0a4565977
