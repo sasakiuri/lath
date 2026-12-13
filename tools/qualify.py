@@ -88,6 +88,34 @@ SUITES = {
         ),
         binaries=("target/release/lath-preview",),
     ),
+    "S02": Suite(
+        "tests.qualification_mir",
+        (
+            "MirTests.test_all_productions",
+            "MirTests.test_binders_and_scope",
+            "MirTests.test_coverage_and_identity",
+            "MirTests.test_invalid_graphs",
+            "MirTests.test_paper_and_proof",
+            "MirTests.test_public_manuscripts",
+            "MirTests.test_typed_expressions",
+        ),
+        (
+            "tools/specification.py", "tools/spec_catalog.py", "tools/spec_mir.py",
+            "tools/spec_mir_expr.py", "docs/mir.md", "docs/specification/language.md",
+            "docs/specification/catalog.md", "docs/specification/grammar.toml",
+            "docs/specification/judgments.toml", "docs/specification/mir.md",
+            "examples/larger.lath", "examples/split_bound.lath", "examples/step_bound.lath",
+            "examples/strict_bound.lath", "examples/successor.lath",
+            "examples/semantic/clearly.lath", "examples/semantic/larger.lath",
+            "examples/semantic/maps.lath", "examples/semantic/methods.lath",
+            "examples/semantic/reasoning.lath",
+            "benchmarks/fixtures/explicit/larger.lath",
+            "benchmarks/fixtures/explicit/split_bound.lath",
+            "benchmarks/fixtures/explicit/step_bound.lath",
+            "benchmarks/fixtures/explicit/strict_bound.lath",
+            "benchmarks/fixtures/explicit/successor.lath",
+        ),
+    ),
 }
 
 

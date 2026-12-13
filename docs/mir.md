@@ -1,5 +1,7 @@
 # Mathematical IR v1
 
+The [v2 manuscript graph](specification/mir.md) defines the lossless target and migration rules. This page documents the Python reference export. Check the version before reading either representation.
+
 ```sh
 python3 -m lath ir examples/semantic/larger.lath
 python3 -m lath ir examples/successor.lath
