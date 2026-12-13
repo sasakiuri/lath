@@ -93,6 +93,8 @@ end
         self.assertIn("refine ⟨x + 1 + 1, ?_⟩", render(parse(source), lean=True))
         calc = source.replace("clearly y < z", "calc\n    y < z by auto")
         self.assertEqual(materialize(parse(calc)), materialize(parse(source)))
+        explicit = calc.replace("by auto", "by lt_add_one y")
+        self.assertEqual(parse(explicit), materialize(parse(source)))
         swapped = LARGER.replace("∀ x ∈ ℝ, ∃ y", "∃ y ∈ ℝ, ∀ x").replace(
             "take x\n  choose y = x + 1", "choose y = x + 1\n  take x"
         )
@@ -155,6 +157,23 @@ end
         helper = claim("x = x", domain="ℕ").replace("result", "identityNat")
         bad = claim("x = x").replace("clearly x = x", "calc\n    x = x by identityNat x y z")
         self.assertEqual(local(helper + bad)["diagnostics"][0]["code"], "proof.unknown_reason")
+
+    def test_prior_universal_matches_compound_argument_in_binder_order(self):
+        source = """theorem translate
+  let a, b ∈ ℝ
+  assume h : a ≤ b
+  show ∀ t ∈ ℝ, a + t ≤ b + t
+proof
+  take t
+  clearly a + t ≤ b + t
+end
+""" + claim("x + z * z ≤ y + z * z", "  assume p : x ≤ y\n")
+        term = "translate x y p (z * z)"
+        self.assertEqual(completion(source)["term"], term)
+        self.assertEqual(local(source)["declarations"][-1]["dependencies"], ["translate"])
+        self.assertEqual(local(render(materialize(parse(source))))["diagnostics"], [])
+        incomplete = source.replace("clearly a + t ≤ b + t", "calc\n    a + t ≤ b + t by ?later")
+        self.assertNotIn(term, [hit["reference"] for hit in completion(incomplete)["candidates"]])
 
     def test_equality_transport(self):
         for goal in ["x + z = y + z", "z * x = z * y", "x ^ 2 = y ^ 2"]:

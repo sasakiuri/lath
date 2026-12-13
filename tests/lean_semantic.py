@@ -37,5 +37,7 @@ end
         self.assertIn("@lt_add_of_pos_right", terms["larger"])
         self.assertIn("@zero_lt_one Real", terms["larger"])
         self.assertIn("@lt_add_one", terms["directWitness"])
-        self.assertIn("@Nat.cast_lt", terms["embedConstant"])
+        self.assertIn("@Nat.cast_lt", terms["embed"])
+        self.assertIn("embed (@OfNat.ofNat Nat 1", terms["embedConstant"])
+        self.assertEqual(result["before"]["declarations"][-1]["dependencies"], ["embed"])
         self.assertNotIn("⋯", terms["binomial"])

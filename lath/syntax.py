@@ -112,6 +112,20 @@ def _witnesses(claim: Claim, actions) -> dict[str, str]:
     }
 
 
+def _instantiate_step(step: Step, witnesses: dict[str, str]) -> Step:
+    """Expand witness names in terms and explicit argument positions."""
+    head, space, args = step.reason.partition(" ")
+
+    def argument(token):
+        value = witnesses.get(token[0], token[0])
+        return f"({value})" if " " in value else value
+
+    args = re.sub(rf"(?<![A-Za-z0-9_.]){ID}(?![A-Za-z0-9_.])", argument, args)
+    return replace(
+        step, goal=_instantiate(step.goal, witnesses, step.line), reason=head + space + args
+    )
+
+
 def _instantiate(rel: Relation, witnesses: dict[str, str], line: int) -> Relation:
     try:
         return substitute(rel, witnesses)
@@ -440,10 +454,7 @@ def parse(text: str, *, lean: bool = False) -> Document:
                 lines.popleft()
                 steps = _chain(lines, lean, 4)
                 if not lean and (witnesses := _witnesses(claim, actions)):
-                    steps = [
-                        replace(step, goal=_instantiate(step.goal, witnesses, step.line))
-                        for step in steps
-                    ]
+                    steps = [_instantiate_step(step, witnesses) for step in steps]
             else:
                 steps, split = _branches(lines, lean)
             if not lean:

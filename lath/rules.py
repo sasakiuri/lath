@@ -46,6 +46,7 @@ class Rule:
     premises: tuple[Relation, ...]
     conclusion: Relation
     origin: str
+    binders: tuple[str, ...] = ()  # Universal arguments follow the hypotheses.
 
 
 _ORDER = "Mathlib.Order.Defs.PartialOrder"
@@ -81,10 +82,16 @@ def _rule(name: str, earlier: dict[str, Claim]) -> Rule | None:
     if name in _RULES:
         return _RULES[name]
     claim = earlier.get(name)
-    if not claim or claim.quantifiers:
+    if not claim or any(q != "∀" for q, _ in claim.quantifiers):
         return None
     premises = tuple(rel for _, rel in claim.assumptions)
-    return Rule(claim.variables, premises, claim.goal, "previous declaration")
+    return Rule(
+        claim.variables,
+        premises,
+        claim.goal,
+        "previous declaration",
+        tuple(x for _, x in claim.quantifiers),
+    )
 
 
 def _match(pattern: Relation, fact: Relation, values: dict[str, str]) -> dict[str, str] | None:
@@ -117,10 +124,12 @@ def resolve(
     if name == "rfl":
         return goal if not args and goal and goal.op == "=" and goal.left == goal.right else None
     n = len(rule.parameters)
-    if len(args) != n + len(rule.premises) or not set(args[:n]) <= set(variables):
-        return None
+    end = n + len(rule.premises)
     values = dict(zip(rule.parameters, args[:n]))
-    for required, given in zip(rule.premises, args[n:]):
+    values.update(zip(rule.binders, args[end:]))
+    if len(args) != end + len(rule.binders) or not set(values.values()) <= set(variables):
+        return None
+    for required, given in zip(rule.premises, args[n:end]):
         if given not in assumptions:
             return None
         match = _match(required, assumptions[given], values)
@@ -135,7 +144,7 @@ def _bindings(rule: Rule, goal: Relation, facts: dict[Relation, str], spend):
     start = _match(rule.conclusion, goal, {})
     if start is None:
         return
-    needed = set(rule.parameters)
+    needed = set(rule.parameters + rule.binders)
     for rel in rule.premises:
         needed.update(free_names(rel))
     # Retain a partial binding when a later premise could fix the missing term.
@@ -189,7 +198,7 @@ def candidates(
             continue
         for values in _bindings(rule, goal, facts, spend):
             spend()
-            params = [values[key] for key in rule.parameters]
+            params = [values[key] for key in rule.parameters + rule.binders]
             if any(expr(p).op == "cast" or expr(p).names().difference(variables) for p in params):
                 continue
             params = [f"({p})" if " " in p else p for p in params]
@@ -197,10 +206,11 @@ def candidates(
             evidence = [facts[p] for p in required if p in facts]
             remaining = [str(p) for p in required if p not in facts]
             args = [facts.get(p, f"?p{i}") for i, p in enumerate(required, 1)]
+            n = len(rule.parameters)
             matches = partial if remaining else complete
             matches.append(
                 {
-                    "reference": " ".join([name, *params, *args]),
+                    "reference": " ".join([name, *params[:n], *args, *params[n:]]),
                     "type": str(goal),
                     "origin": rule.origin,
                     "remaining": remaining,
