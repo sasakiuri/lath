@@ -1,0 +1,59 @@
+//! Narrow frontend preview. All offsets refer to the original UTF-8 input.
+use lath_preview::{definition::Definition, source, term, Error};
+use serde_json::{json, Value};
+use std::io::{self, Read};
+use std::process::ExitCode;
+use std::time::Instant;
+
+fn describe(result: Result<term::Expr, Error>) -> Value {
+    match result {
+        Ok(expr) => json!({"text": expr.to_string(), "expr": expr}),
+        Err(error) => json!({"error": error}),
+    }
+}
+
+fn run(command: &str, input: &str) -> Result<Value, Error> {
+    let line = input
+        .strip_suffix("\r\n")
+        .or_else(|| input.strip_suffix('\n'))
+        .unwrap_or(input);
+    match command {
+        "definition" | "request" => {
+            let def = Definition::parse(line)?;
+            if command == "request" {
+                return Ok(def.request());
+            }
+            Ok(json!({"version":1,"declaration":def.declaration(),"verified":false}))
+        }
+        "tokens" => Ok(json!({"version": 1, "tokens": source::lex(input)?})),
+        "term" => Ok(describe(term::parse(line))),
+        "batch" => {
+            let texts: Vec<String> = serde_json::from_str(input)
+                .map_err(|_| Error::new(0, "expected a JSON array of expression strings"))?;
+            let start = Instant::now();
+            let parsed: Vec<_> = texts.iter().map(|s| term::parse(s)).collect();
+            let elapsed = start.elapsed().as_nanos();
+            let results: Vec<_> = parsed.into_iter().map(describe).collect();
+            Ok(json!({"version": 1, "results": results, "parseNs": elapsed}))
+        }
+        _ => Err(Error::new(
+            0,
+            "expected tokens, term, batch, definition or request",
+        )),
+    }
+}
+
+fn main() -> ExitCode {
+    let mut input = String::new();
+    let result = io::stdin()
+        .read_to_string(&mut input)
+        .map_err(|_| Error::new(0, "expected UTF-8 input"))
+        .and_then(|_| run(&std::env::args().nth(1).unwrap_or_default(), &input))
+        .unwrap_or_else(|error| json!({"error":error}));
+    println!("{result}");
+    if result.get("error").is_some() {
+        ExitCode::from(2)
+    } else {
+        ExitCode::SUCCESS
+    }
+}

@@ -20,10 +20,26 @@ completion: mathlib
 mathlib:
 	lake build Mathlib.Data.Real.Basic
 
-.PHONY: backend worker-test
+.PHONY: backend worker-test rust-test migration check-all measure
 
 backend:
 	lake build Mathlib.Data.Real.Basic LathBackend
 
 worker-test: backend
 	python3 -m unittest -v tests.lean_worker
+
+rust-test:
+	cargo fmt --all -- --check
+	cargo clippy --locked --all-targets -- -D warnings
+	cargo test --locked
+	cargo build --release --locked
+	python3 -m unittest -v tests.rust_differential
+
+migration: worker-test rust-test
+	python3 -m unittest -v tests.rust_lean
+
+check-all: check migration
+
+measure: backend rust-test
+	python3 -m benchmarks.syntax --repeats 7
+	python3 -m benchmarks.worker --repeats 3
