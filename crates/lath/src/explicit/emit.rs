@@ -10,6 +10,13 @@ use crate::{
 use serde_json::{json, Value};
 use std::collections::HashMap;
 
+/// A generated comparison retains the typed endpoints at elaboration,
+/// as a handwritten calculation would. No serialized input is accepted.
+pub(crate) struct Derived {
+    pub(crate) term: String,
+    pub(crate) comparison: Option<String>,
+}
+
 type Span = [usize; 2];
 type Result<T> = std::result::Result<T, Error>;
 
@@ -127,6 +134,10 @@ impl<'a> Locations<'a> {
 /// The private caller has just resolved a source snapshot. No serialized
 /// input or pre-existing candidate may substitute for that resolution.
 pub(super) fn emit(resolution: &Value) -> Result<Value> {
+    with_terms(resolution, &Default::default())
+}
+
+pub(crate) fn with_terms(resolution: &Value, terms: &HashMap<String, Derived>) -> Result<Value> {
     if resolution["complete"] != true
         || !resolution["diagnostics"]
             .as_array()
@@ -162,7 +173,7 @@ pub(super) fn emit(resolution: &Value) -> Result<Value> {
                         code.push_str(&format!(" «{n}»"));
                     }
                 }
-                let lines = blocks::render(resolution, id)?;
+                let lines = blocks::with_terms(resolution, id, terms)?;
                 if lines.is_empty() {
                     return Err(malformed());
                 }

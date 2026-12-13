@@ -2,7 +2,7 @@
 //! source bytes only. A candidate cannot replace its own expected task.
 
 mod blocks;
-mod emit;
+pub(crate) mod emit;
 mod reasons;
 
 use crate::{correspondence::Frozen, mir, settings::sha256, worker::Worker, Error};
@@ -118,9 +118,17 @@ fn prepare(source: &str, unit: &str) -> Value {
 /// Produce a candidate without starting Lean. No successful compile certifies
 /// an obligation or writes a replacement to the caller's manuscript.
 pub fn compile(source: &str, unit: &str) -> Value {
+    compile_with(source, unit, emit::emit)
+}
+
+pub(crate) fn compile_with(
+    source: &str,
+    unit: &str,
+    emit: impl FnOnce(&Value) -> Result<Value, Error>,
+) -> Value {
     let mut record = prepare(source, unit);
     if record["state"] == "pending" {
-        match emit::emit(&record["resolution"]) {
+        match emit(&record["resolution"]) {
             Ok(value) => record["emission"] = value,
             Err(e) => return error(record, e),
         }
@@ -181,6 +189,15 @@ fn failure(mut record: Value, audit: Value) -> Value {
 /// Freeze independent targets before emission and submit the exact generated
 /// program twice. Both runs replay the proof produced from this manuscript.
 pub fn verify(worker: &mut Worker, source: &str, unit: &str) -> Value {
+    verify_with(worker, source, unit, emit::emit)
+}
+
+pub(crate) fn verify_with(
+    worker: &mut Worker,
+    source: &str,
+    unit: &str,
+    emit: impl FnOnce(&Value) -> Result<Value, Error>,
+) -> Value {
     let mut record = prepare(source, unit);
     if record["state"] != "pending" {
         return record;
@@ -189,7 +206,7 @@ pub fn verify(worker: &mut Worker, source: &str, unit: &str) -> Value {
         Ok(f) => f,
         Err(problem) => return failure(record, problem),
     };
-    let emission = match emit::emit(&record["resolution"]) {
+    let emission = match emit(&record["resolution"]) {
         Ok(v) => v,
         Err(e) => return error(record, e),
     };

@@ -7,6 +7,8 @@ mod core_compare;
 #[cfg(target_os = "linux")]
 pub mod correspondence;
 pub mod definition;
+#[cfg(target_os = "linux")]
+pub mod derive;
 mod evidence;
 #[cfg(target_os = "linux")]
 pub mod explicit;

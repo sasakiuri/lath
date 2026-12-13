@@ -1,0 +1,71 @@
+-- Keep the unused proposition in the statement as a binder-order control.
+theorem autoExchangeConjuncts
+  let P, Q, Unused : Prop
+  show P ∧ Q ↔ Q ∧ P
+proof
+  by automatic reasoning
+end
+
+theorem autoBothDirections
+  let P, Q : Prop
+  assume link : P ↔ Q
+  show (P → Q) ∧ (Q → P)
+proof
+  by automatic reasoning
+end
+
+theorem autoExchangeAlternatives
+  let P, Q : Prop
+  assume either : P ∨ Q
+  show Q ∨ P
+proof
+  by automatic reasoning
+end
+
+theorem autoConcludeByCases
+  let P, Q, R : Prop
+  assume either : P ∨ Q
+  assume send : P → R
+  assume keep : Q → R
+  show R
+proof
+  by automatic reasoning
+end
+
+theorem autoContraposition
+  let P, Q : Prop
+  show (P → Q) → ¬Q → ¬P
+proof
+  by automatic reasoning
+end
+
+theorem autoContradiction
+  let P : Prop
+  assume yes : P
+  assume no : ¬P
+  show ⊥
+proof
+  by automatic reasoning
+end
+
+theorem autoEliminateFalse
+  let P, Extra : Prop
+  assume impossible : ⊥
+  show P
+proof
+  by automatic reasoning
+end
+
+theorem autoIntroduceDoubleNegation
+  let P : Prop
+  show P → ¬¬P
+proof
+  by automatic reasoning
+end
+
+theorem autoEliminateDoubleNegation
+  let P : Prop
+  show ¬¬P → P
+proof
+  by automatic reasoning
+end

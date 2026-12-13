@@ -9,7 +9,16 @@ use std::collections::{HashMap, HashSet};
 type Lines = Vec<(usize, String, String)>;
 type Result<T> = std::result::Result<T, Error>;
 
-pub(super) fn render(resolution: &Value, declaration_id: &str) -> Result<Lines> {
+#[cfg(test)]
+fn render(resolution: &Value, declaration_id: &str) -> Result<Lines> {
+    with_terms(resolution, declaration_id, &Default::default())
+}
+
+pub(super) fn with_terms(
+    resolution: &Value,
+    declaration_id: &str,
+    terms: &HashMap<String, super::emit::Derived>,
+) -> Result<Lines> {
     if resolution["complete"] != true || resolution["mir"]["format"] != "lath.mir" {
         return Err(Error::new(
             0,
@@ -25,7 +34,8 @@ pub(super) fn render(resolution: &Value, declaration_id: &str) -> Result<Lines> 
     let mut body = Body {
         resolution,
         lines: vec![],
-        named: referenced_introductions(resolution)?,
+        terms,
+        named: referenced_introductions(resolution, terms)?,
     };
     body.block(declaration_id, 0)?;
     Ok(body.lines)
@@ -33,6 +43,7 @@ pub(super) fn render(resolution: &Value, declaration_id: &str) -> Result<Lines> 
 
 struct Body<'a> {
     resolution: &'a Value,
+    terms: &'a HashMap<String, super::emit::Derived>,
     lines: Lines,
     named: HashSet<&'a str>,
 }
@@ -41,7 +52,34 @@ struct Body<'a> {
 // later references require a witness name in the generated proof. MIR emits
 // edges in proof order, so introducing the same goal binder in a sibling
 // branch starts a new, independent sequence of uses.
-fn referenced_introductions(resolution: &Value) -> Result<HashSet<&str>> {
+fn referenced_introductions<'a>(
+    resolution: &'a Value,
+    terms: &HashMap<String, super::emit::Derived>,
+) -> Result<HashSet<&'a str>> {
+    // A checked implicit conclusion is emitted as its proof term. The
+    // resolver has already substituted chosen witnesses throughout that
+    // obligation, so names used only by its written expression need no let.
+    // Explicit steps and their proof arguments still require local names.
+    let mut substituted = HashSet::new();
+    for step in terms.keys() {
+        if !matches!(
+            node(resolution, step)?["form"].as_str(),
+            Some("conclusion" | "since")
+        ) {
+            continue;
+        }
+        let mut pending = targets(resolution, step, "expression")?;
+        while let Some(expr) = pending.pop() {
+            if substituted.insert(expr) {
+                for child in node(resolution, expr)?["args"]
+                    .as_array()
+                    .ok_or_else(malformed)?
+                {
+                    pending.push(child.as_str().ok_or_else(malformed)?);
+                }
+            }
+        }
+    }
     let mut introduced = HashMap::new();
     let mut used = HashSet::new();
     for edge in resolution["mir"]["edges"]
@@ -51,7 +89,9 @@ fn referenced_introductions(resolution: &Value) -> Result<HashSet<&str>> {
         let target = edge["to"].as_str().ok_or_else(malformed)?;
         if edge["role"] == "instantiates" {
             introduced.insert(target, edge["from"].as_str().ok_or_else(malformed)?);
-        } else if edge["role"] == "refers" {
+        } else if edge["role"] == "refers"
+            && !substituted.contains(edge["from"].as_str().ok_or_else(malformed)?)
+        {
             if let Some(&step) = introduced.get(target) {
                 used.insert(step);
             }
@@ -107,6 +147,25 @@ impl Body<'_> {
         quote(target["name"].as_str().unwrap_or_default())
     }
 
+    // Only the private derivation engine can supply a candidate term.
+    // The public explicit path always renders the written reason itself.
+    fn term(&self, step: &str) -> Result<String> {
+        if let Some(term) = self.terms.get(step) {
+            return Ok(term.term.clone());
+        }
+        reasons::render(self.resolution, one(self.resolution, step, "reason")?)
+    }
+
+    fn finish(&mut self, depth: usize, step: &str) -> Result<()> {
+        let proof = self.term(step)?;
+        if let Some(target) = self.terms.get(step).and_then(|p| p.comparison.as_ref()) {
+            self.line(depth, step, "calc")?;
+            self.line(depth + 1, step, format!("{target} := {proof}"))
+        } else {
+            self.line(depth, step, format!("exact {proof}"))
+        }
+    }
+
     fn block(&mut self, owner: &str, depth: usize) -> Result<()> {
         let r = self.resolution;
         let steps = targets(r, owner, "step")?;
@@ -117,12 +176,10 @@ impl Body<'_> {
             self.action(step, depth)?;
         }
         match self.form(last)? {
-            "by" => {
-                let term = reasons::render(r, one(r, last, "reason")?)?;
-                self.line(depth, last, format!("exact {term}"))
-            }
+            "by" => self.finish(depth, last),
             "chain" => self.chain(last, depth),
             "parts" | "directions" | "cases" | "induction" => self.split(last, depth),
+            "conclusion" | "since" if self.terms.contains_key(last) => self.finish(depth, last),
             "conclusion" | "since" => Err(Error::new(
                 self.offset(last),
                 "explicit.search: conclusion requires proof search",
@@ -190,7 +247,7 @@ impl Body<'_> {
                 let name = self.binder(id, "fact")?;
                 let head = format!("have {name} : {prop} :=");
                 if targets(r, step, "step")?.is_empty() {
-                    let term = reasons::render(r, one(r, step, "reason")?)?;
+                    let term = self.term(step)?;
                     self.line(depth, step, format!("{head} {term}"))
                 } else {
                     self.line(depth, step, format!("{head} by"))?;
@@ -232,7 +289,7 @@ impl Body<'_> {
                 expression(r, left)?
             };
             let rhs = expression(r, right)?;
-            let term = reasons::render(r, one(r, step, "reason")?)?;
+            let term = self.term(step)?;
             self.line(depth + 1, step, format!("{lhs} {op} {rhs} := {term}"))?;
             prior = Some(right);
         }
