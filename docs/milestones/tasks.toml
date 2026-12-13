@@ -91,12 +91,12 @@ title = "Give expressions and declarations stable identities"
 priority = "P0"
 milestone = "v0.2"
 dependencies = ["S01", "E01"]
-status = "In Progress"
+status = "Done"
 acceptance = "Specify lossless syntax, typed MIR and versioned edges for binders, structure choices, spans, proof steps, prose and origins. Require 100% source coverage and deterministic export on all public productions."
 verify = "python3 tools/qualify.py run S02"
-evidence = ""
-commit = ""
-issues = "Codex (MIR) in /workspace/lath at c12c5ba027b2918d000a457b860e2b3214bdecfc. Missing S02 suite. Version graph identities and replay the public grammar."
+evidence = "docs/evidence/S02.md"
+commit = "fed2c8594d110fb8fef31cddf53f993d085a7867"
+issues = "All 295 input projections replayed with exact source coverage. S03 checks obligations and S04 needs an independent reviewer."
 weight = 5
 
 [[task]]
