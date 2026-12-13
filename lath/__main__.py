@@ -1,0 +1,74 @@
+"""Command line interface. All checks and editor operations emit UTF-8 JSON."""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from .check import revision
+from .editor import Conflict, edit, inspect_step
+from .model import ParseError
+from .syntax import parse, render
+from .verify import roundtrip, verify
+
+
+def arguments():
+    parser = argparse.ArgumentParser(prog="python3 -m lath")
+    commands = parser.add_subparsers(dest="command", required=True)
+    for command, description in {
+        "to-lean": "convert Lath to Lean without verifying",
+        "from-lean": "convert the supported Lean subset to Lath without verifying",
+        "verify": "check declarations and audit their Lean axioms",
+        "roundtrip": "convert twice and verify both endpoints",
+        "inspect": "show a calc step's goal and context",
+        "search": "list exact local matches and supported lemmas",
+        "try": "verify a replacement without writing",
+        "apply": "write one verified replacement at a specific revision",
+    }.items():
+        sub = commands.add_parser(command, help=description)
+        sub.add_argument("file", type=Path)
+        if command == "verify":
+            sub.add_argument("--against", type=Path, help="original manuscript in the same language")
+        if command in ("inspect", "search", "try", "apply"):
+            sub.add_argument("declaration")
+            sub.add_argument("step", help="s1, s2, ... or ?holeName")
+        if command in ("try", "apply"):
+            sub.add_argument("replacement", help="one complete calc line")
+            sub.add_argument("--revision", required=command == "apply")
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = arguments()
+    cmd = args.command
+    source = ""
+    try:
+        source = args.file.read_bytes().decode()
+        lean = args.file.suffix == ".lean"
+        if cmd in ("to-lean", "from-lean"):
+            print(render(parse(source, lean=cmd == "from-lean"), lean=cmd == "to-lean"), end="")
+            return 0
+        if cmd == "verify":
+            baseline = args.against.read_bytes().decode() if args.against else None
+            report = verify(source, against=baseline, lean=lean)
+        elif cmd == "roundtrip":
+            report = roundtrip(source, lean=lean)
+        elif cmd in ("inspect", "search"):
+            report = inspect_step(source, args.declaration, args.step, search=cmd == "search")
+        else:
+            report = edit(args.file, args.declaration, args.step, args.replacement,
+                          expected=args.revision, apply=cmd == "apply")
+    except (OSError, ValueError) as error:
+        info = {"code": "edit.conflict" if isinstance(error, Conflict) else "input.error",
+                "message": str(error), "revision": revision(source)}
+        if isinstance(error, ParseError):
+            info.update(code="syntax.unsupported", source={"line": error.line, "text": error.text},
+                        expected=error.expected, actual=error.text)
+        print(json.dumps(info, ensure_ascii=False), file=sys.stderr)
+        return 2
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 1 if report.get("verified") is False else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
