@@ -47,6 +47,8 @@ class Step:
     reason: str
     line: int = field(compare=False)
     text: str = field(compare=False)
+    premise: Relation | None = None
+    premise_line: int | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True)

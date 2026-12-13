@@ -3,26 +3,47 @@
 from dataclasses import replace
 
 from .model import Document, ParseError, Relation
+from .terms import Expr, expr
 
 
 def unfold(doc: Document) -> Document:
-    """Substitute the argument into f(x) = x + 1 + …, retaining source positions."""
-    definitions = {}
+    """Expand unary functions in declaration order, retaining source positions."""
+    definitions: dict[str, tuple[str, Expr]] = {}
+
+    def expand(value: str, line: int, domain: str) -> Expr:
+        def visit(node: Expr) -> Expr:
+            if not node.args:
+                return node
+            if node.op == "call":
+                if domain != "ℝ":
+                    raise ParseError(
+                        line, value, "a natural term without real function applications"
+                    )
+                if node.value not in definitions:
+                    raise ParseError(line, node.value, "a previously defined real function")
+                parameter, body = definitions[node.value]
+                return body.subst({parameter: visit(node.args[0])})
+            return Expr(node.op, node.value, tuple(visit(a) for a in node.args))
+
+        try:
+            return visit(expr(value))
+        except ParseError:
+            raise
+        except ValueError as error:
+            raise ParseError(line, value, str(error)) from error
+
     for definition in doc.definitions:
         if definition.name in definitions:
             raise ParseError(definition.line, definition.name, "a fresh definition name")
-        definitions[definition.name] = definition.body.removeprefix(definition.parameter)
+        body = expand(definition.body, definition.line, "ℝ")
+        if body.names() != {definition.parameter}:
+            raise ParseError(
+                definition.line, definition.body, "a body using exactly its declared parameter"
+            )
+        definitions[definition.name] = (definition.parameter, body)
 
     def term(value: str, line: int, domain: str) -> str:
-        head, sep, rest = value.partition(" + ")
-        if " " not in head:
-            return value
-        if domain != "ℝ":
-            raise ParseError(line, value, "a natural term without real function applications")
-        function, argument = head.split()
-        if function not in definitions:
-            raise ParseError(line, function, "a previously defined real function")
-        return argument + definitions[function] + sep + rest
+        return str(expand(value, line, domain))
 
     def relation(rel: Relation, line: int, domain: str) -> Relation:
         return Relation(term(rel.left, line, domain), rel.op, term(rel.right, line, domain))
@@ -54,7 +75,14 @@ def unfold(doc: Document) -> Document:
                     replace(a, term=term(a.term, a.line, claim.domain)) for a in theorem.actions
                 ),
                 steps=tuple(
-                    replace(s, goal=relation(s.goal, s.line, claim.domain)) for s in theorem.steps
+                    replace(
+                        s,
+                        goal=relation(s.goal, s.line, claim.domain),
+                        premise=relation(s.premise, s.premise_line or s.line, claim.domain)
+                        if s.premise
+                        else None,
+                    )
+                    for s in theorem.steps
                 ),
             )
         )
