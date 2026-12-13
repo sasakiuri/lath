@@ -198,9 +198,37 @@ pub(crate) fn verify_with(
     unit: &str,
     emit: impl FnOnce(&Value) -> Result<Value, Error>,
 ) -> Value {
+    check(worker, source, unit, emit, &mut None, |_| Vec::new())
+}
+
+pub(crate) fn verify_live(
+    worker: &mut Worker,
+    source: &str,
+    unit: &str,
+    checked: &mut Option<crate::worker::Reply>,
+    unrepresented: fn(&Value) -> Vec<Value>,
+) -> Value {
+    check(worker, source, unit, emit::emit, checked, unrepresented)
+}
+
+fn check(
+    worker: &mut Worker,
+    source: &str,
+    unit: &str,
+    emit: impl FnOnce(&Value) -> Result<Value, Error>,
+    checked: &mut Option<crate::worker::Reply>,
+    unrepresented: fn(&Value) -> Vec<Value>,
+) -> Value {
+    *checked = None;
     let mut record = prepare(source, unit);
     if record["state"] != "pending" {
         return record;
+    }
+    // A conversion must preserve manuscript items outside the mathematical
+    // declaration inventory. Report them before emitting a partial program.
+    let retained = unrepresented(&record["resolution"]["mir"]);
+    if !retained.is_empty() {
+        return fail(record, "retained", Value::Array(retained));
     }
     let frozen = match Frozen::capture_audited(worker, source, unit) {
         Ok(f) => f,
@@ -252,6 +280,7 @@ pub(crate) fn verify_with(
     }
     record["state"] = json!("verified");
     record["verified"] = json!(true);
+    *checked = Some(first);
     record
 }
 

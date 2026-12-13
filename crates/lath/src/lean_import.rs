@@ -141,7 +141,7 @@ pub fn inspect(source: &str) -> Result<Value, Error> {
         .map_err(|e| Error::new(e.span[0], e.message))
 }
 
-fn environment() -> Value {
+pub(crate) fn environment() -> Value {
     let manifest = include_bytes!("../../../lake-manifest.json");
     let lock: Value = serde_json::from_slice(manifest).expect("bundled manifest");
     let mathlib = lock["packages"]
@@ -189,6 +189,18 @@ fn original_span(code: &str, mapping: &[[Span; 2]], diagnostic: &Value) -> Span 
 /// Elaborate only after the whole input is admitted. An imported declaration
 /// retains its checked Core but cannot by itself certify any conversion.
 pub fn import(worker: &mut Worker, source: &str, unit: &str) -> Value {
+    import_live(worker, source, unit, &mut None)
+}
+
+// The caller holding the live session can compare a checked conversion.
+// A saved report never grants this capability.
+pub(crate) fn import_live(
+    worker: &mut Worker,
+    source: &str,
+    unit: &str,
+    checked: &mut Option<crate::worker::Reply>,
+) -> Value {
+    *checked = None;
     let mut report = json!({
         "version":1,"verified":false,"source":source,"revision":sha256(source.as_bytes()),
         "unit":unit,"environment":environment(),"status":"unsupported","submitted":false,
@@ -282,6 +294,9 @@ pub fn import(worker: &mut Worker, source: &str, unit: &str) -> Value {
     report["status"] = json!(status);
     report["diagnostics"] = Value::Array(diagnostics);
     report["evidence"] = json!({"request":reply.request,"result":reply.result});
+    if status == "imported" {
+        *checked = Some(reply);
+    }
     report
 }
 

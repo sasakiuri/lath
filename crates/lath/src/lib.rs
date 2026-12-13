@@ -3,6 +3,8 @@
 mod baseline;
 mod closure;
 #[cfg(target_os = "linux")]
+pub mod conversion;
+#[cfg(target_os = "linux")]
 mod core_compare;
 #[cfg(target_os = "linux")]
 pub mod correspondence;

@@ -178,6 +178,24 @@ pub(crate) fn compare(expected: &Value, actual: &Value, kind: &str, endpoint: bo
     Ok(())
 }
 
+/// A conversion preserves the full proof of each declaration. Checking a
+/// proposition proxy via compare() would discard the proof position.
+pub(crate) fn replay(expected: &Value, actual: &Value, auxiliary: bool) -> Comparison {
+    validate(expected, "expected", auxiliary)?;
+    validate(actual, "actual", auxiliary)?;
+    let kind = expected["kind"].as_str().expect("validated declaration");
+    identity(expected, actual, kind, kind)?;
+    for field in ["typeExpr", "bodyExpr"] {
+        expression(&expected[field], &actual[field], field)?;
+    }
+    for key in ["dependencies", "axioms"] {
+        if expected[key] != actual[key] {
+            return Err(mismatch(key, &expected[key], &actual[key]));
+        }
+    }
+    Ok(())
+}
+
 /// Compare corresponding lifted proof signatures. The outer audit separately
 /// checks ownership, dependencies, axiom policy and the complete inventory.
 pub(crate) fn compare_auxiliary(expected: &Value, actual: &Value) -> Comparison {
