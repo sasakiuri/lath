@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from lath.backend import LeanWorker
 from lath.check import revision
 from lath.editor import edit
+from lath.syntax import parse, render
 from lath.verify import roundtrip, verify
 from tests.test_check import BOUND, DEPENDENT, LARGER, MISTAKE
 from tests.test_syntax import EXAMPLES
@@ -46,10 +47,51 @@ class LeanWorkerTests(unittest.TestCase):
                 if path.suffix == ".lath" and not path.with_suffix(".lean").exists():
                     self.check_roundtrip(generated, lean=True)
 
+    def test_mathematical_methods_preserve_the_evidence(self):
+        examples = EXAMPLES / "semantic"
+        source = (examples / "methods.lath").read_text()
+        code = (examples / "methods.lean").read_text()
+        self.assertEqual(render(parse(code, lean=True)), source)
+        forward = roundtrip(source, backend=self.worker)
+        reverse = roundtrip(code, lean=True, backend=self.worker)
+        for report in (forward, reverse):
+            self.assertTrue(report["verified"])
+            self.assertTrue(report["corePreserved"])
+            self.assertTrue(report["textPreserved"])
+            self.assertEqual(report["before"]["generatedLean"], code)
+
+        steps = forward["before"]["declarations"][0]["steps"]
+        expected = [
+            ("reflexivity", "rfl", []),
+            ("congruence", "congr (congrArg Add.add sameInput) rfl", ["sameInput", "rfl"]),
+            ("symmetry", "Eq.symm totalValue", ["totalValue"]),
+            ("transitivity", "lt_of_le_of_lt upperBound margin", ["upperBound", "margin"]),
+        ]
+        for step, (method, term, evidence) in zip(steps, expected, strict=True):
+            self.assertEqual(step["method"], method)
+            self.assertEqual(step["completion"]["term"], term)
+            self.assertEqual(step["completion"]["inferences"][-1]["evidence"], evidence)
+
+        # Unfolding gives x + 1 = x + 1. Commutativity would reverse the summands.
+        wrong = source.replace("by reflexivity", "by commutativity of addition")
+        failed = verify(wrong, against=source, backend=self.worker)
+        self.assertTrue(failed["statementPreserved"])
+        self.assertFalse(failed["verified"])
+        self.assertEqual(failed["lean"]["status"], "not_run")
+        self.assertEqual(failed["diagnostics"][0]["code"], "proof.unresolved")
+        self.assertEqual(failed["obligations"][0]["step"], "s1")
+
     def test_semantic_search_and_budget_are_local_to_the_request(self):
+        # Isolate the optional Lean search budget from the local work needed
+        # to construct "by adding one" in the Lath source.
+        source = BOUND + LARGER
+        self.assertFalse(verify(source, budget=0, backend=self.worker)["verified"])
+        explicit = render(parse(source), lean=True)
+
         def search(limit):
             report = verify(
-                BOUND + LARGER,
+                explicit,
+                lean=True,
                 search=("strict_bound", "larger"),
                 budget=limit,
                 backend=self.worker,

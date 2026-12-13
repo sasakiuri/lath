@@ -1,11 +1,12 @@
 """Deterministic, bounded proof construction. Only Lean can certify a result."""
 
 from .algebra import RuleApplication, applications
-from .chains import prove_chain
+from .chains import TRANSITIVE, prove_chain
 from .model import Claim, Relation
 from .normalize import normalize_equality
 from .rules import DEFAULT_BUDGET, Budget, Exhausted, candidates, natural_rules
 from .terms import expr
+from .vocabulary import method_for
 
 MAX_DEPTH = 8
 
@@ -60,7 +61,7 @@ _CASTS = {"<": "Nat.cast_lt", "≤": "Nat.cast_le", "=": "Nat.cast_inj"}
 CAST_HEADS = {f"{head}.{direction}" for head in _CASTS.values() for direction in ("mp", "mpr")}
 
 
-def _structural(target, domain, assumptions, spend):
+def _structural(target, domain, assumptions, spend, guided):
     """The natural embedding preserves order and reflects comparisons on its image."""
     if domain == "ℕ":
         spend()
@@ -86,23 +87,27 @@ def _structural(target, domain, assumptions, spend):
                 name,
                 (),
                 (need,),
-                "The canonical embedding of naturals into reals preserves and reflects this relation.",
+                "The canonical embedding of naturals into reals preserves "
+                "and reflects this relation.",
                 {"m": rel.left, "n": rel.right},
                 "ℕ → ℝ, CharZero",
             )
         if inheriting:
             return
     yield from applications(target, domain, spend)
-    if target.op == "≤" and any(expr(t).args for t in (target.left, target.right)):
-        spend()
-        yield RuleApplication(
-            "le_of_eq",
-            (),
-            (Relation(target.left, "=", target.right),),
-            _MEANING["le_of_eq"],
-            {},
-            "Preorder",
-        )
+    if target.op == "≤":
+        compound = any(expr(t).args for t in (target.left, target.right))
+        for name, relation in (("le_of_lt", "<"), ("le_of_eq", "=")):
+            if name in guided or (name == "le_of_eq" and compound):
+                spend()
+                yield RuleApplication(
+                    name,
+                    (),
+                    (Relation(target.left, relation, target.right),),
+                    _MEANING[name],
+                    {},
+                    "Preorder",
+                )
 
 
 def _arguments(term):
@@ -128,17 +133,20 @@ def search(
     limit: int = DEFAULT_BUDGET,
     premise: Relation | None = None,
     requested: str | None = None,
+    rules: frozenset[str] | None = None,
 ) -> dict:
     """Find a proof, optionally requiring one premise or a particular proof term.
 
     A 'since' clause filters applications. It never adds a fact to the context.
-    Each recursive call proves a strictly smaller algebraic premise. The depth
-    and work limits also apply to unsuccessful branches.
+    Named rules restrict only the final inference. Algebraic normalization
+    has its own name because its last Lean operation varies with the goal.
+    The depth and work limits also apply to unsuccessful branches.
     """
     budget = Budget(limit)
     previous = {k: v for k, v in earlier.items() if v.domain == domain}
     hits = []
     partial = []
+    partial_refs = set()
     truncated = False
 
     def solve(target, depth, wanted=None, path=()):
@@ -147,15 +155,22 @@ def search(
             truncated = True
             return None
         required = premise if depth == 0 else None
+        selected = rules if depth == 0 else None
         if target in path:
             return None
+
+        def permits(name):
+            return selected is None or name in selected
 
         def eligible(hit):
             return required is None or str(required) in hit["premises"]
 
         def accept(hit, trace):
+            if depth == 0 and (method := method_for(hit["reference"], hit["origin"])):
+                hit["method"] = method
             if hit["remaining"]:
-                if depth == 0:
+                if depth == 0 and (selected is None or hit["reference"] not in partial_refs):
+                    partial_refs.add(hit["reference"])
                     partial.append(hit)
                 return None
             if wanted and hit["reference"] != wanted:
@@ -164,12 +179,14 @@ def search(
                 hits.append(hit)
             return hit["reference"], trace
 
-        direct = candidates(target, variables, assumptions, previous, spend=budget.spend)
+        direct = candidates(
+            target, variables, assumptions, previous, spend=budget.spend, rules=selected
+        )
         if domain == "ℕ":
             nat = []
             for ref, conclusion in natural_rules(target, assumptions).items():
                 budget.spend()
-                if conclusion == target:
+                if conclusion == target and permits(ref.split()[0]):
                     arg = ref.split()[1]
                     nat.append(
                         _application(
@@ -194,8 +211,8 @@ def search(
         if first:
             return first
 
-        if required is None:
-            chain = prove_chain(target, assumptions, budget.spend, MAX_DEPTH)
+        def compose(heads):
+            chain = prove_chain(target, assumptions, budget.spend, MAX_DEPTH, rules=heads)
             if chain:
                 term, trace = chain
                 last = trace[-1]
@@ -207,13 +224,19 @@ def search(
                     premises=last["premises"],
                     meaning=last["meaning"],
                 )
-                if result := accept(hit, trace):
-                    return result
+                return accept(hit, trace)
 
-        for app in _structural(target, domain, assumptions, budget.spend):
+        if required is None and (result := compose(selected)):
+            return result
+
+        head = wanted.partition(" ")[0] if wanted else None
+        guided = selected if selected is not None else ({head} if head else set())
+        for app in _structural(target, domain, assumptions, budget.spend, guided):
+            if not permits(app.name):
+                continue
             if required is not None and required not in app.premises:
                 continue
-            if wanted and app.name != wanted.split()[0]:
+            if wanted and app.name != head:
                 continue
             supplied = _arguments(wanted)[len(app.args) :] if wanted else []
             if wanted and len(supplied) != len(app.premises):
@@ -247,7 +270,8 @@ def search(
             if result := accept(hit, [*trace, _inference(hit)]):
                 return result
 
-        if required is None and target.op == "=" and expr(target.left).op != "cast":
+        equality = required is None and target.op == "=" and expr(target.left).op != "cast"
+        if equality and permits("Eq.symm"):
             reverse = Relation(target.right, "=", target.left)
             for app in applications(reverse, domain, budget.spend):
                 if app.premises:
@@ -270,6 +294,7 @@ def search(
                 )
                 if result := accept(hit, [_inference(step), _inference(hit)]):
                     return result
+        if equality and permits("normalization"):
             normalized = normalize_equality(target, budget.spend)
             if normalized:
                 term, trace = normalized
@@ -285,19 +310,31 @@ def search(
                     return result
         # Transport local equalities under arithmetic operators. Try this
         # after normalization so that purely algebraic goals keep a short proof.
-        if target.op == "=" and any(fact.op == "=" for fact in assumptions.values()):
+        if (
+            target.op == "="
+            and permits("congr")
+            and ("congr" in guided or any(fact.op == "=" for fact in assumptions.values()))
+        ):
             left, right = expr(target.left), expr(target.right)
             ops = {"+": "Add.add", "*": "Mul.mul", "^": "HPow.hPow"}
             if left.op == right.op and left.op in ops:
-                needs = [Relation(str(x), "=", str(y)) for x, y in zip(left.args, right.args)]
+                needs = [
+                    Relation(str(x), "=", str(y))
+                    for x, y in zip(left.args, right.args, strict=True)
+                ]
                 if required is None or required in needs:
-                    parts, trace = [], []
-                    for need in needs:
+                    parts, trace, remaining, evidence = [], [], [], []
+                    for i, need in enumerate(needs, 1):
                         found = solve(need, depth + 1, path=(*path, target))
                         if not found:
-                            break
+                            if "congr" not in guided:
+                                break
+                            remaining.append(str(need))
+                            parts.append(f"?p{i}")
+                            continue
                         proof, steps = found
                         trace.extend(steps)
+                        evidence.append(proof)
                         parts.append(proof)
                     if len(parts) == 2:
                         a, b = (f"({p})" if " " in p else p for p in parts)
@@ -307,11 +344,16 @@ def search(
                             target,
                             "Init.Prelude",
                             meaning="Replace equal arguments under the same operation.",
-                            evidence=parts,
+                            evidence=evidence,
                             premises=list(map(str, needs)),
+                            remaining=remaining,
                         )
                         if result := accept(hit, [*trace, _inference(hit)]):
                             return result
+        # A named transitivity proof can pass over a shorter path or split a
+        # longer one at another pivot. Try that derivation during exact replay.
+        if required is None and head in TRANSITIVE and permits(head):
+            return compose(frozenset({head}))
         return None
 
     try:

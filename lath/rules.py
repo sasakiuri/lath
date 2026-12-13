@@ -170,6 +170,8 @@ def candidates(
     assumptions: dict[str, Relation],
     earlier: dict[str, Claim],
     spend=None,
+    *,
+    rules: frozenset[str] | None = None,
 ) -> list[dict]:
     """Prefer fully supplied applications. Partial ones describe unproved premises."""
     if spend is None:
@@ -187,12 +189,17 @@ def candidates(
             "verified": False,
         }
         for name, rel in assumptions.items()
-        if rel == goal
+        if rules is None and rel == goal
     ]
     partial = []
     facts = {rel: name for name, rel in reversed(assumptions.items())}
-    for name in (*_RULES, *earlier):
+    # Filter before preferring complete applications. An unrelated assumption
+    # or earlier theorem must not hide a missing premise of the selected rule.
+    names = (*_RULES, *earlier) if rules is None else _RULES
+    for name in names:
         spend()
+        if rules is not None and name not in rules:
+            continue
         rule = _rule(name, earlier)
         if rule is None:
             continue
@@ -220,7 +227,7 @@ def candidates(
                     "verified": False,
                 }
             )
-    return complete or partial
+    return (complete or partial) if rules is None else complete + partial
 
 
 def natural_rules(goal: Relation, assumptions: dict[str, Relation]) -> dict[str, Relation]:

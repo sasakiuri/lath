@@ -28,11 +28,14 @@ class NaturalEditorTests(unittest.TestCase):
 
     def test_explicit_proof_in_place_of_a_shortcut(self):
         text = (SIMPLE + BOUND).replace("\n", "\r\n")
-        result = replace_step(text, "next_real", "s1", "x < x + 1  by lt_add_one x")
-        self.assertEqual(
-            result, text.replace("clearly x < x + 1", "calc\r\n    x < x + 1  by lt_add_one x")
-        )
-        self.assertEqual(parse(result)[0].steps[0].reason, "lt_add_one x")
+        for spelling, reason in [("automatic reasoning", "auto"), ("lt_add_one x", "lt_add_one x")]:
+            with self.subTest(spelling=spelling):
+                step = f"x < x + 1  by {spelling}"
+                result = replace_step(text, "next_real", "s1", step)
+                self.assertEqual(
+                    result, text.replace("clearly x < x + 1", f"calculation\r\n    {step}")
+                )
+                self.assertEqual(parse(result)[0].steps[0].reason, reason)
 
     def test_invalid_shortcuts_do_not_change_the_manuscript(self):
         for bad in (

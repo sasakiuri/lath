@@ -5,12 +5,12 @@ theorem split_bound
   show a < c
 proof
   cases hab
-  case lt hlt
-    calc
+  case strict inequality hlt
+    calculation
       a < b  by hlt
         < c  by hbc
-  case eq heq
-    calc
+  case equality heq
+    calculation
       a = b  by heq
         < c  by hbc
 end

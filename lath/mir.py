@@ -145,6 +145,8 @@ def _step(step: Step, context: dict, scope: _Scope, owner: str) -> dict:
         "goal": scope.relation(context["goal"], line),
         "reason": step.reason,
     }
+    if step.method:
+        result["method"] = step.method
     if "writtenGoal" in context:
         result["writtenGoal"] = scope.relation(step.goal, line)
     if step.premise:

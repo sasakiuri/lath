@@ -4,7 +4,7 @@ theorem strict_bound
   assume hbc : b < c
   show a < c
 proof
-  calc
+  calculation
     a ≤ b  by hab
       < c  by hbc
 end

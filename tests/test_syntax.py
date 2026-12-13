@@ -1,6 +1,7 @@
 import unittest
 from pathlib import Path
 
+from lath.check import materialize
 from lath.model import ParseError
 from lath.syntax import parse, render
 
@@ -13,7 +14,7 @@ class SyntaxTests(unittest.TestCase):
             lath = (EXAMPLES / f"{name}.lath").read_text()
             lean = (EXAMPLES / f"{name}.lean").read_text()
             with self.subTest(name=name):
-                self.assertEqual(parse(lath), parse(lean, lean=True))
+                self.assertEqual(materialize(parse(lath)), parse(lean, lean=True))
                 self.assertEqual(render(parse(lath), lean=True), lean)
                 self.assertEqual(render(parse(lean, lean=True)), lath)
 

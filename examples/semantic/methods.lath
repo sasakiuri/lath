@@ -1,0 +1,16 @@
+define nextValue(x : ℝ) = x + 1
+
+theorem next_below_limit
+  let x, y, total, bound, limit ∈ ℝ
+  assume sameInput : x = y
+  assume totalValue : total = y + 1
+  assume upperBound : total ≤ bound
+  assume margin : bound < limit
+  show nextValue x < limit
+proof
+  calculation
+    nextValue x = x + 1  by reflexivity
+                = y + 1  by congruence
+                = total  by symmetry
+                < limit  by transitivity
+end

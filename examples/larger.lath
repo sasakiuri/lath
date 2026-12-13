@@ -3,6 +3,6 @@ theorem larger
 proof
   take x
   choose x + 1
-  calc
-    x < x + 1  by lt_add_one x
+  calculation
+    x < x + 1  by adding one
 end

@@ -104,18 +104,18 @@ end
 
     def test_structural_lean_import_and_lossless_fallback(self):
         samples = [
-            ("x + y = y + x", "add_comm x y"),
-            ("x * y * z = x * (y * z)", "mul_assoc x y z"),
-            ("x ^ 2 = x * x", "pow_two x"),
-            ("x < x + 1", "lt_add_one x"),
+            ("x + y = y + x", "add_comm x y", "commutativity of addition"),
+            ("x * y * z = x * (y * z)", "mul_assoc x y z", "associativity of multiplication"),
+            ("x ^ 2 = x * x", "pow_two x", "definition of a square"),
+            ("x < x + 1", "lt_add_one x", "adding one"),
         ]
-        for goal, proof in samples:
+        for goal, proof, method in samples:
             source = (
                 f"import Mathlib.Data.Real.Basic\ntheorem result (x y z : ℝ) : {goal} := {proof}\n"
             )
             explicit = parse(source, lean=True)
             natural = naturalize(explicit)
-            self.assertIn("clearly " + goal, render(natural))
+            self.assertIn(f"{goal}  by {method}", render(natural))
             self.assertEqual(materialize(natural), explicit)
             self.assertEqual(naturalize(explicit, budget=0), explicit)
         explicit = parse(render(parse(SINCE), lean=True), lean=True)

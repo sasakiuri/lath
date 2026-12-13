@@ -8,8 +8,8 @@ from lath.syntax import parse, render
 from lath.verify import audit_step, roundtrip, verify
 from tests.test_check import BOUND, LARGER
 
-SINGLE = BOUND.split("  calc")[0] + "  clearly a < c\nend\n"
-BATCH = SINGLE + "\n" + LARGER.replace("by lt_add_one x", "by auto")
+SINGLE = BOUND.split("  calculation")[0] + "  clearly a < c\nend\n"
+BATCH = SINGLE + "\n" + LARGER.replace("by adding one", "by automatic reasoning")
 
 
 class CompletionAuditTests(unittest.TestCase):
@@ -82,7 +82,7 @@ def lean_replay():
         raise AssertionError(reverse)
     if reverse["after"]["lean"]["axioms"] != first["lean"]["axioms"]:
         raise AssertionError(reverse)
-    source = LARGER.replace("by lt_add_one x", "by auto") + BOUND.replace(
+    source = LARGER.replace("by adding one", "by automatic reasoning") + BOUND.replace(
         "by hab", "by ?later"
     ).replace("by hbc", "by auto")
     draft = verify(source)

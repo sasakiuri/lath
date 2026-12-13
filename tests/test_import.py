@@ -1,5 +1,6 @@
 import unittest
 
+from lath.check import materialize
 from lath.model import ParseError
 from lath.syntax import parse, render
 from lath.verify import verify
@@ -21,8 +22,8 @@ class ImportTests(unittest.TestCase):
     def test_comments_and_direct_proof(self):
         doc = parse(DIRECT, lean=True)
         lath = render(doc)
-        self.assertIn("x < z  by lt_of_le_of_lt p q", lath)
-        self.assertEqual(parse(lath), doc)
+        self.assertIn("x < z  by transitivity", lath)
+        self.assertEqual(materialize(parse(lath)), doc)
         returned = render(parse(lath), lean=True)
         self.assertIn("-- Keep the order", returned)
         self.assertIn("-- strict on the right", returned)
@@ -37,7 +38,7 @@ class ImportTests(unittest.TestCase):
     def test_exact_with_witness(self):
         text = (EXAMPLES / "larger.lean").read_text()
         text = text.replace("calc\n    x < x + 1 :=", "exact")
-        self.assertEqual(parse(text, lean=True), parse(LARGER))
+        self.assertEqual(parse(text, lean=True), materialize(parse(LARGER)))
 
     def test_cannot_ignore_a_second_command(self):
         with self.assertRaises(ParseError):

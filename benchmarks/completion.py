@@ -5,19 +5,21 @@ import platform
 from statistics import median
 from time import perf_counter_ns
 
-from lath.check import analyze, naturalize
+from lath.check import analyze, materialize, naturalize
 from lath.editor import inspect_step, replace_step
 from lath.rules import DEFAULT_BUDGET
 from lath.syntax import parse, render
 from lath.verify import ROOT, axiom_delta, roundtrip, verify
 
 REPEATS = 11
+EXAMPLE_NAMES = ("successor", "larger", "strict_bound", "split_bound", "step_bound")
+FIXTURES = ROOT / "benchmarks" / "fixtures" / "explicit"
 
 
 def sources() -> list[str]:
+    # Exact examples from 8c54210. Public examples can evolve independently.
     # The only definition, bump, must precede every theorem in the Lean batch.
-    names = ("successor", "larger", "strict_bound", "split_bound", "step_bound")
-    texts = [(ROOT / "examples" / f"{name}.lath").read_text(encoding="utf-8") for name in names]
+    texts = [(FIXTURES / f"{name}.lath").read_bytes().decode() for name in EXAMPLE_NAMES]
     for name, variables, goal, reason in [
         ("swap_add", "a, b", "a + b = b + a", "add_comm a b"),
         ("group_mul", "a, b, c", "a * b * c = a * (b * c)", "mul_assoc a b c"),
@@ -178,18 +180,22 @@ def summarize_trip(trip: dict) -> dict:
 
 
 def imported_names(code: str) -> dict:
-    """Count library references still written in naturalized Lath."""
+    """Credit hidden references only when the explicit proof can be recovered."""
     original = parse(code, lean=True)
     natural = parse(render(naturalize(original)))
+    restored = materialize(natural)
     uses = removed = 0
-    for theorem, converted, info in zip(
-        original, natural, analyze(original)["declarations"], strict=True
+    earlier = set()
+    for theorem, converted, explicit, info in zip(
+        original, natural, restored, analyze(original)["declarations"], strict=True
     ):
+        exact = original.definitions == restored.definitions and theorem == explicit
         for step, new, context in zip(theorem.steps, converted.steps, info["steps"], strict=True):
             head = step.reason.split()[0]
-            if head != "rfl" and head not in context["assumptions"]:
+            if head != "rfl" and head not in earlier and head not in context["assumptions"]:
                 uses += 1
-                removed += new.reason == "auto"
+                removed += exact and new.needs_proof
+        earlier.add(theorem.claim.name)
     return {"hiddenLemmaUses": [removed, uses], "remainingLemmaUses": uses - removed}
 
 

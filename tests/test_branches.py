@@ -37,13 +37,13 @@ class BranchTests(unittest.TestCase):
         (hole,) = result["obligations"]
         self.assertEqual(hole["branch"], "eq")
         with self.assertRaises(ParseError):
-            parse(SPLIT.partition("case eq")[0] + "end")
+            parse(SPLIT.partition("case equality")[0] + "end")
 
     def test_induction_hypothesis(self):
         zero = inspect_step(INDUCT, "step_bound", "s1")
         self.assertEqual(zero["variables"], {})
         self.assertEqual(zero["assumptions"], {})
-        draft = INDUCT.replace("Nat.succ_le_succ ih", "?ih")
+        draft = INDUCT.replace("monotonicity of the successor", "?ih")
         step = inspect_step(draft, "step_bound", "?ih", search=True)
         self.assertEqual(step["assumptions"], {"ih": "k ≤ k + 1"})
         self.assertEqual(step["variables"], {"k": "ℕ"})

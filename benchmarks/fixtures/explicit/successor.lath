@@ -1,0 +1,10 @@
+define bump(x : ℝ) = x + 1
+
+theorem bump_larger
+  let x ∈ ℝ
+  show x < bump x
+proof
+  calc
+    x < x + 1  by lt_add_one x
+      = bump x  by rfl
+end

@@ -7,7 +7,7 @@ from itertools import zip_longest
 from pathlib import Path
 
 from .backend import BackendError, LeanWorker, checked_result
-from .check import analyze, branches, materialize, naturalize, revision, statement
+from .check import analyze, branches, materialize, revision, statement
 from .model import Document, Theorem
 from .rules import DEFAULT_BUDGET
 from .syntax import lean_header, parse, render
@@ -32,7 +32,7 @@ def read_axioms(output: str, name: str) -> list[str] | None:
 
 
 def _automatic(doc: Document) -> list[str]:
-    return [t.claim.name for t in doc if any(s.reason == "auto" for s in t.steps)]
+    return [t.claim.name for t in doc if any(s.needs_proof for s in t.steps)]
 
 
 def _audit_plan(doc: Document, expand: str | None):
@@ -306,13 +306,12 @@ def roundtrip(
     try:
         first = materialize(original, before, budget=budget)
         if lean:
-            middle = parse(render(naturalize(original, budget=budget)))
+            middle = parse(render(original, budget=budget))
             second = materialize(middle, budget=budget)
             returned = render(second, lean=True)
         else:
             middle = second = parse(render(first, lean=True), lean=True)
-            back = naturalize(middle, budget=budget) if _automatic(original) else middle
-            returned = render(back)
+            returned = render(middle, budget=budget)
         final = parse(returned, lean=lean)
         after = verify(returned, against=source, lean=lean, budget=budget, backend=backend)
         last = materialize(final, after, budget=budget)

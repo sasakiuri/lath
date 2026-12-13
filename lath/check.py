@@ -18,6 +18,7 @@ from .rules import (
     substitute,
 )
 from .terms import expr
+from .vocabulary import METHODS, method_for
 
 __all__ = [
     "analyze",
@@ -177,9 +178,11 @@ def _check_chain(
     def issue(code, line, expected, actual, **extra):
         code_text = lines[line - 1].partition("--")[0] if 0 < line <= len(lines) else ""
         location = {"line": line, "text": code_text.strip()}
-        if "step" in extra and (":=" in code_text or " by " in code_text):
-            marker = ":=" if ":=" in code_text else " by "
-            offset = code_text.rfind(marker) + len(marker)
+        if "step" in extra and (
+            ":=" in code_text or " by " in code_text or code_text.startswith("by ")
+        ):
+            marker = ":=" if ":=" in code_text else "by " if code_text.startswith("by ") else " by "
+            offset = code_text.find(marker) + len(marker)
             location["reasonColumn"] = len(code_text) - len(code_text[offset:].lstrip()) + 1
         diagnostics.append(
             {
@@ -269,7 +272,9 @@ def _check_chain(
             obligations.append({"declaration": claim.name, **context})
             issue("proof.hole", step.line, str(goal), reason, step=sid)
             continue
-        if reason == "auto":
+        if step.needs_proof:
+            if step.method:
+                context["method"] = step.method
             if step.premise:
                 context["since"] = str(step.premise)
                 if missing := free_names(step.premise).difference(variables):
@@ -288,7 +293,12 @@ def _check_chain(
                 available,
                 limit=budget,
                 premise=step.premise,
+                rules=METHODS[step.reason] if step.by_method else None,
             )
+            if step.method and completion["failure"]:
+                completion["failure"] = (
+                    f"Could not justify {goal} by {step.method}. " + completion["failure"]
+                )
             context["completion"] = completion
             if completion["status"] != "found":
                 obligations.append({"declaration": claim.name, **context})
@@ -335,13 +345,18 @@ def _check_chain(
         if actual is None:
             issue("proof.unknown_reason", step.line, str(goal), reason, step=sid)
         elif actual != goal:
+            # Keep a reference to the supplied evidence, even when its type
+            # differs from the intended goal. Suggestions are never verified.
+            hint = reason if ref in assumptions or ref in earlier else f"Lean {reason}"
+            if step.backend or hint in METHODS:
+                hint = f"Lean {reason}"
             issue(
                 "proof.reason_type_mismatch",
                 step.line,
                 str(goal),
                 {"reference": reason, "type": str(actual)},
                 step=sid,
-                suggestion={"replaceStepWith": f"{actual}  by {reason}", "verified": False},
+                suggestion={"replaceStepWith": f"{actual}  by {hint}", "verified": False},
             )
 
     result = Relation(theorem.steps[0].goal.left, chain, previous)
@@ -363,44 +378,92 @@ def materialize(
     for theorem, declaration in zip(doc, report["declarations"], strict=True):
         steps = []
         for step, context in zip(theorem.steps, declaration["steps"], strict=True):
-            if step.reason == "auto":
+            if step.needs_proof:
                 proof = context["completion"]
                 if proof["status"] != "found":
                     raise ValueError(f"line {step.line}: {proof['failure']} Open goal: {step.goal}")
-                step = replace(step, reason=proof["term"], premise=None, premise_line=None)
+                step = replace(
+                    step, reason=proof["term"], by_method=False, premise=None, premise_line=None
+                )
             steps.append(step)
         theorems.append(replace(theorem, steps=tuple(steps)))
     return replace(doc, theorems=tuple(theorems))
 
 
 def naturalize(doc: Document, *, budget: int = DEFAULT_BUDGET) -> Document:
-    """Hide a reference only when typed completion reconstructs the same proof."""
-    # For a unary implication, preserve the mathematical premise of the
-    # original application even if a shorter, unrelated proof also exists.
+    """Choose a mathematical reading only if it reproduces the exact evidence."""
+    Budget(budget)
+
+    def propose(step):
+        if not step.needs_proof and not step.backend:
+            return method_for(step.reason)
+        return None
+
+    if not any(propose(step) for theorem in doc for step in theorem.steps):
+        return doc
+
+    def proposal(theorem, step, goal):
+        method = propose(step)
+        if not method:
+            return step
+        # Preserve a visible premise when it explains an entire conclusion.
+        if len(theorem.steps) == 1 and theorem.split is None:
+            for app in applications(goal, theorem.claim.domain):
+                if app.name == step.reason.partition(" ")[0] and len(app.premises) == 1:
+                    return replace(step, reason="auto", premise=app.premises[0])
+        return replace(step, reason=method, by_method=True)
+
+    expanded = unfold(doc)
     masked = []
-    for theorem, expanded in zip(doc, unfold(doc), strict=True):
-        steps = []
-        for step, local in zip(theorem.steps, expanded.steps, strict=True):
-            premise = None
-            if len(theorem.steps) == 1 and theorem.split is None:
-                for app in applications(local.goal, theorem.claim.domain):
-                    if app.name == step.reason.split()[0] and len(app.premises) == 1:
-                        premise = app.premises[0]
-                        break
-            steps.append(replace(step, reason="auto", premise=premise))
-        masked.append(replace(theorem, steps=tuple(steps)))
+    for theorem, local in zip(doc, expanded, strict=True):
+        steps = tuple(
+            proposal(theorem, step, unfolded.goal)
+            for step, unfolded in zip(theorem.steps, local.steps, strict=True)
+        )
+        masked.append(replace(theorem, steps=steps))
     report = analyze(replace(doc, theorems=tuple(masked)), budget=budget)
+    invalid_scopes = {
+        issue["declaration"]
+        for issue in report["diagnostics"]
+        if issue["code"].startswith(("scope.", "type.", "proof.quantifier"))
+    }
     theorems = []
-    for theorem, proposed, declaration in zip(doc, masked, report["declarations"], strict=True):
+    for theorem, local, proposed, declaration in zip(
+        doc, expanded, masked, report["declarations"], strict=True
+    ):
         steps = []
-        for step, candidate, context in zip(
-            theorem.steps, proposed.steps, declaration["steps"], strict=True
-        ):
-            if (
-                context["completion"]["term"] == step.reason
-                and step.reason not in context["assumptions"]
-            ):
-                step = candidate
-            steps.append(step)
+        for _, start, branch in branches(local):
+            for i, unfolded in enumerate(branch.steps, start):
+                step, candidate = theorem.steps[i], proposed.steps[i]
+                if candidate is step or theorem.claim.name in invalid_scopes:
+                    steps.append(step)
+                    continue
+                context = declaration["steps"][i]
+                completed = context["completion"]
+                if completed["term"] == step.reason:
+                    steps.append(candidate)
+                    continue
+                # A composed proof can also be the output of normalization.
+                # Test that strategy using only the remaining work allowance.
+                if unfolded.goal.op == "=" and candidate.method in {
+                    "symmetry",
+                    "transitivity",
+                    "congruence",
+                }:
+                    method = "algebraic normalization"
+                    retry = search(
+                        unfolded.goal,
+                        local.claim.domain,
+                        list(context["variables"]),
+                        dict(branch.claim.assumptions),
+                        {},
+                        limit=budget - completed["work"],
+                        rules=METHODS[method],
+                    )
+                    if retry["term"] == step.reason:
+                        steps.append(replace(step, reason=method, by_method=True))
+                        continue
+                # Preserve noncanonical witnesses and proofs beyond the budget.
+                steps.append(replace(step, backend=True))
         theorems.append(replace(theorem, steps=tuple(steps)))
     return replace(doc, theorems=tuple(theorems))

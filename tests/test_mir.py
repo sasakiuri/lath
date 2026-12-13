@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from lath.check import revision
+from lath.check import materialize, revision
 from lath.mir import alpha_equivalent, export, syntax_expr
 from lath.model import ParseError
 from lath.syntax import parse
@@ -42,7 +42,7 @@ class MirTests(unittest.TestCase):
                 self.assertEqual(json.loads(json.dumps(result)), result)
                 self.assertEqual(result, project(source))
                 self.assertEqual(
-                    without_locations(result["declarations"]),
+                    without_locations(export(materialize(parse(source)), source)["declarations"]),
                     without_locations(lean["declarations"]),
                 )
 
@@ -81,7 +81,7 @@ class MirTests(unittest.TestCase):
             (BOUND.replace("hab :", "a :"), 3),
             (BOUND.replace("show a", "show ∃ a : ℝ, a"), 5),
             (SINCE.replace("since 0", "since t"), 6),
-            (SPLIT.replace("lt hlt", "lt hab"), 7),
+            (SPLIT.replace("inequality hlt", "inequality hab"), 7),
             ("define f(x : ℝ) = x\ndefine g(f : ℝ) = f f\n", 2),
         ]:
             with self.subTest(source=source), self.assertRaises(ParseError) as error:

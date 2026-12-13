@@ -4,9 +4,9 @@ proof
   take n
   induction n
   case zero
-    calc
-      0 ≤ 0 + 1  by Nat.zero_le _
-  case succ k ih
-    calc
-      k + 1 ≤ k + 1 + 1  by Nat.succ_le_succ ih
+    calculation
+      0 ≤ 0 + 1  by nonnegativity of natural numbers
+  case successor k ih
+    calculation
+      k + 1 ≤ k + 1 + 1  by monotonicity of the successor
 end

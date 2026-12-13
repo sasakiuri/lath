@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from .backend import LeanWorker
-from .check import naturalize, revision, statement
+from .check import revision, statement
 from .editor import Conflict, edit, inspect_step
 from .mir import export
 from .model import ParseError
@@ -22,11 +22,12 @@ def arguments():
     serve.add_argument("--timeout", type=float, default=90, help="seconds per worker exchange")
     for command, description in {
         "ir": "export the versioned mathematical IR without certifying it",
+        "format": "print a Lath manuscript with mathematical wording",
         "to-lean": "convert Lath to Lean without verifying",
         "from-lean": "convert the supported Lean subset to Lath without verifying",
         "verify": "check declarations and audit their Lean axioms",
         "roundtrip": "convert twice and verify both endpoints",
-        "inspect": "show a calc step's goal and context",
+        "inspect": "show a calculation step's goal and context",
         "search": "list matching lemmas, inferred arguments and remaining premises",
         "try": "verify a replacement without writing",
         "apply": "write one verified replacement at a specific revision",
@@ -64,7 +65,7 @@ def arguments():
             sub.add_argument("declaration")
             sub.add_argument("step", help="s1, s2, ... or ?holeName or line:8")
         if command in ("try", "apply"):
-            sub.add_argument("replacement", help="one complete calc line")
+            sub.add_argument("replacement", help="one complete calculation step")
             sub.add_argument("--revision", required=command == "apply")
             sub.add_argument(
                 "--draft",
@@ -93,11 +94,17 @@ def main() -> int:
             result = export(parse(source, lean=lean), source, budget=budget)
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0
-        if cmd in ("to-lean", "from-lean"):
+        if cmd in ("to-lean", "from-lean", "format"):
             doc = parse(source, lean=cmd == "from-lean")
-            if cmd == "from-lean" and not args.explicit:
-                doc = naturalize(doc, budget=budget)
-            print(render(doc, lean=cmd == "to-lean", budget=budget), end="")
+            print(
+                render(
+                    doc,
+                    lean=cmd == "to-lean",
+                    budget=budget,
+                    explicit=cmd == "from-lean" and args.explicit,
+                ),
+                end="",
+            )
             return 0
         if cmd == "verify":
             baseline = args.against.read_bytes().decode() if args.against else None

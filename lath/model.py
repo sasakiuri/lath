@@ -49,6 +49,17 @@ class Step:
     text: str = field(compare=False)
     premise: Relation | None = None
     premise_line: int | None = field(default=None, compare=False)
+    by_method: bool = False
+    backend: bool = field(default=False, compare=False)
+
+    @property
+    def method(self) -> str | None:
+        """Distinguish a mathematical instruction from a same-named Lean proof."""
+        return self.reason if self.by_method else None
+
+    @property
+    def needs_proof(self) -> bool:
+        return self.by_method or self.reason == "auto"
 
 
 @dataclass(frozen=True)

@@ -1,4 +1,4 @@
-"""Revision-checked edits of one Lath calc line."""
+"""Revision-checked edits of one Lath calculation line."""
 
 import os
 import stat
@@ -91,17 +91,21 @@ def replace_step(source: str, name: str, target: str, replacement: str) -> str:
     replacement = replacement.strip()
 
     shortcuts = ("clearly ", "obviously ", "therefore ")
-    is_shortcut = steps[j].text.startswith(shortcuts) and " by " not in steps[j].text
+    is_shortcut = steps[j].text.startswith("by ") or (
+        steps[j].text.startswith(shortcuts) and " by " not in steps[j].text
+    )
     # Reparse prose in context so witness substitution and a surrounding
     # since/therefore pair impose exactly the same constraints as on first read.
-    prose = steps[j].premise is not None or (is_shortcut and replacement.startswith(shortcuts))
+    prose = steps[j].premise is not None or (
+        is_shortcut and replacement.startswith((*shortcuts, "by "))
+    )
     if not prose:
         split = doc[i].split
         first = j == 0 or (split is not None and j == split.boundary)
         parse_step(replacement, None if first else steps[j - 1].goal.right, line)
         if is_shortcut:
             newline = "\r\n" if original.endswith("\r") else "\n"
-            replacement = f"calc{newline}{indent}  {replacement}"
+            replacement = f"calculation{newline}{indent}  {replacement}"
 
     lines[line - 1] = indent + replacement + suffix
     changed = "\n".join(lines)

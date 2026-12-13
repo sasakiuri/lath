@@ -1,6 +1,7 @@
 import unittest
 from unittest.mock import patch
 
+from lath.check import materialize
 from lath.model import ParseError, Relation
 from lath.syntax import parse, parse_step, render
 from tests.test_syntax import EXAMPLES
@@ -57,7 +58,7 @@ class ShortcutTests(unittest.TestCase):
             self.assertEqual(parse(render(doc)), doc)
 
     def test_only_lean_output_needs_automatic_steps_expanded(self):
-        explicit = parse((EXAMPLES / "larger.lath").read_text())
+        explicit = parse((EXAMPLES / "larger.lean").read_text(), lean=True)
         automatic = parse(LARGER)
         with patch("lath.check.materialize", return_value=explicit) as materialize:
             self.assertEqual(parse(render(automatic)), automatic)
@@ -121,7 +122,7 @@ class NaturalSyntaxTests(unittest.TestCase):
   assume h : a ≤ b
   show a ≤ b
 proof
-  calc
+  calculation
     a ≤ b  by h
 end
 """
@@ -141,7 +142,7 @@ end
         source = """theorem zero_case
   show (0 : ℕ) ≤ 0 + 1
 proof
-  calc
+  calculation
     0 ≤ 0 + 1  by Nat.zero_le _
 end
 """
@@ -149,7 +150,10 @@ end
         self.assertEqual(doc[0].claim.domain, "ℕ")
         lean = render(doc, lean=True)
         self.assertIn("theorem zero_case : (0 : ℕ) ≤ 0 + 1 := by", lean)
-        self.assertEqual(render(parse(lean, lean=True)), source)
+        self.assertIn("0 ≤ 0 + 1 := Nat.zero_le _", lean)
+        imported = render(parse(lean, lean=True))
+        self.assertEqual(materialize(parse(imported)), doc)
+        self.assertEqual(render(parse(imported), lean=True), lean)
 
 
 class CastSyntaxTests(unittest.TestCase):
@@ -164,7 +168,7 @@ class CastSyntaxTests(unittest.TestCase):
   assume h : {fact}
   show {goal}
 proof
-  calc
+  calculation
     {goal}  by {reason}
 end
 """
@@ -174,7 +178,9 @@ end
                     self.assertEqual(doc[0].steps[0].reason, reason)
                     lean = render(doc, lean=True)
                     self.assertIn(f"{goal} := {reason}", lean)
-                    self.assertEqual(render(parse(lean, lean=True)), source)
+                    imported = render(parse(lean, lean=True))
+                    self.assertEqual(materialize(parse(imported)), doc)
+                    self.assertEqual(render(parse(imported), lean=True), lean)
 
     def test_membership_cannot_stand_in_for_a_type_ascription(self):
         source = """theorem invalid

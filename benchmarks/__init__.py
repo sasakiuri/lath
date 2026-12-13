@@ -3,6 +3,7 @@
 import math
 from pathlib import Path
 
+from lath.check import materialize
 from lath.model import ParseError
 from lath.syntax import parse, render
 from lath.verify import verify
@@ -30,7 +31,7 @@ def check_references(sources: dict) -> dict:
         if (
             len(original) != 1
             or original[0].claim.name != name
-            or parse(pair["lean"], lean=True) != original
+            or parse(pair["lean"], lean=True) != materialize(original)
         ):
             raise ValueError(f"Reference mismatch for {name}")
         revisions[name] = {}

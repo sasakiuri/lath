@@ -1,13 +1,40 @@
 """Exercise metric accounting without calling Lean or asserting machine timings."""
 
+import hashlib
 import unittest
 from unittest.mock import patch
 
-from benchmarks.completion import mask, negative_controls, probe, run, sources
-from lath.syntax import parse
+from benchmarks.completion import (
+    EXAMPLE_NAMES,
+    imported_names,
+    mask,
+    negative_controls,
+    probe,
+    run,
+    sources,
+)
+from lath.syntax import parse, render
 
 
 class CompletionMetricsTests(unittest.TestCase):
+    def test_frozen_examples_match_8c54210(self):
+        corpus = "".join(sources()[: len(EXAMPLE_NAMES)]).encode()
+        self.assertEqual(
+            hashlib.sha256(corpus).hexdigest(),
+            "541da267ffaf17332d1c1a7880a143ae6cc067fb975d90f1edb980078551952a",
+        )
+
+    def test_imported_names_require_exact_reconstruction(self):
+        explicit = sources()[-1].replace("  show a < c", "  assume direct : a < c\n  show a < c")
+        code = render(parse(explicit), lean=True)
+        with patch("benchmarks.completion.naturalize", return_value=parse(mask(explicit, "auto"))):
+            # Completion prefers the new local assumption over the original lt_trans proof.
+            self.assertEqual(imported_names(code)["hiddenLemmaUses"], [0, 1])
+
+    def test_imported_names_cover_the_whole_explicit_batch(self):
+        code = render(parse("\n".join(sources())), lean=True)
+        self.assertEqual(imported_names(code)["hiddenLemmaUses"], [9, 9])
+
     def test_corpus(self):
         batch = parse("\n".join(sources()))
         self.assertEqual(len(batch), 10)
