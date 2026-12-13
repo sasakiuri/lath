@@ -106,6 +106,14 @@ def manuscripts():
                 f"theorem lift_bound\n  let n, m ∈ ℕ\n  assume h : {fact}\n  show {goal}\n"
                 f"proof\n  calculation\n    {goal}  by {lemma}.{side} h\nend\n"
             )
+    # Both names are exported projections of MulZeroClass. They do not
+    # denote top-level constants under explicit root qualification.
+    for domain in ("ℕ", "ℝ"):
+        for side, head in (("x * 0", "mul_zero"), ("0 * x", "zero_mul")):
+            yield f"{head}/{domain}", (
+                f"theorem zeroProduct\n  let x ∈ {domain}\n  show {side} = 0\n"
+                f"proof\n  by Lean {head} x\nend\n"
+            )
     yield "dependent", DEPENDENT
     yield "applications", applications()
     yield "lifted_definition", "define twiceReal(x : ℝ) = 2 * x\n"
@@ -253,9 +261,9 @@ class ExplicitTests(unittest.TestCase):
 
     def test_public_equivalence(self):
         fixtures = list(manuscripts())
-        self.assertEqual(len(fixtures), 26)
-        self.assertEqual(len(dict(fixtures)), 26)
-        self.assertEqual(len({source for _, source in fixtures}), 26)
+        self.assertEqual(len(fixtures), 30)
+        self.assertEqual(len(dict(fixtures)), 30)
+        self.assertEqual(len({source for _, source in fixtures}), 30)
         files = {p.stem for p in (ROOT / "benchmarks/fixtures/explicit").glob("*.lath")}
         self.assertEqual(files, set(EXAMPLES))
         for name in EXAMPLES:

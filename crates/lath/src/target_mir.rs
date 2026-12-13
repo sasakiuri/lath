@@ -32,6 +32,16 @@ fn text(value: &Value) -> Result<&str> {
     value.as_str().ok_or_else(|| invalid("missing MIR string"))
 }
 
+/// Qualify a previously selected library constant. Exported projections
+/// are aliases in Lean's open namespace, not constants at the root.
+pub(crate) fn library(name: &str) -> String {
+    match name {
+        "rfl" => name.to_owned(),
+        "mul_zero" | "zero_mul" => format!("_root_.MulZeroClass.{name}"),
+        _ => format!("_root_.{name}"),
+    }
+}
+
 // Names in this namespace are single ASCII identifiers. Quoting also
 // protects Lean keywords. Neither guillemet can occur in a source name.
 pub(crate) fn name(row: &Value) -> Result<&str> {

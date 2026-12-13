@@ -86,11 +86,7 @@ impl Reason<'_> {
                 {
                     return Err(malformed());
                 }
-                Ok(if name == "rfl" {
-                    "rfl".to_owned()
-                } else {
-                    format!("_root_.{name}")
-                })
+                Ok(crate::target_mir::library(name))
             }
             _ => Err(malformed()),
         }
