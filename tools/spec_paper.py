@@ -1,5 +1,6 @@
 """Linked manuscript view for the public MIR v2 specification. Never verifies proofs."""
 
+from collections import defaultdict
 from dataclasses import dataclass
 from hashlib import sha256
 
@@ -62,6 +63,23 @@ def _index(graph, item, resource):
     return index
 
 
+def _unresolved(graph):
+    """Propagate failures through displayed terms and referenced definitions."""
+    invalid = {n["id"] for n in graph["nodes"]
+               if n["kind"] in ("expression", "binder") and n["status"] != "resolved"}
+    users = defaultdict(list)
+    for edge in graph["edges"]:
+        if edge["role"] in ("operand", "binds", "body", "refers"):
+            users[edge["to"]].append(edge["from"])
+    pending = list(invalid)
+    while pending:
+        for dependent in users[pending.pop()]:
+            if dependent not in invalid:
+                invalid.add(dependent)
+                pending.append(dependent)
+    return invalid
+
+
 def build(source: str, *, unit="Main", bibliography: Bibliography | None = None) -> dict:
     """Read the shared document graph once. Keep its mathematical nodes and edges intact."""
     graph = export(source, unit=unit)
@@ -72,6 +90,7 @@ def build(source: str, *, unit="Main", bibliography: Bibliography | None = None)
              if e["role"] in ("formula", "target")}
     tree = {"format": "lath.paper", "version": 1, "verified": False, "mir": graph,
             "items": [], "bibliography": None, "citations": []}
+    unresolved = _unresolved(graph)
     roots = tree["items"]
     section = None
     children = roots
@@ -130,7 +149,7 @@ def build(source: str, *, unit="Main", bibliography: Bibliography | None = None)
             labels.add(value)
             if form == "equation":
                 expression = nodes[edges[key, "formula"]]
-                if expression["status"] != "resolved" or expression["type"] != "Prop":
+                if expression["id"] in unresolved or expression["type"] != "Prop":
                     reject(row, "document.formula")
         children.append({"id": key})
 

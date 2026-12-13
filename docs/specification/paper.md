@@ -50,7 +50,9 @@ higher rank. Section titles are text, never implicit reference targets.
   for each reference. A forward paper link is legal. It has no effect on
   the scope of mathematical definitions, terms or proof steps.
 - Follow the `formula` edge for a display. Require a resolved expression
-  of type `Prop` in the lexical context at that point. A display introduces
+  of type `Prop` in the lexical context at that point. Follow references
+  transitively and reject unresolved definition bodies, even when a
+  declared result type matches the display. A display introduces
   no proof or assumption. It may have the same printed formula as a
   theorem while retaining its own identity.
 - A `bibliography` line selects the locked local resource by logical name.

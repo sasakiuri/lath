@@ -88,6 +88,12 @@ class PaperTests(unittest.TestCase):
             with self.subTest(expression=expression):
                 self.reject(f"equation e : {expression}", "document.formula")
         self.reject("equation e : 0 +", "syntax.invalid")
+        # A declared signature alone cannot resolve a display's dependencies.
+        for body in ("x", "(0 : ℝ)"):
+            prefix = f"define p : ℕ = {body}\n"
+            self.reject(prefix + "equation test : p = p", "document.formula")
+            self.reject(prefix + "define q : ℕ = p\nequation test : q = q", "document.formula")
+            self.assertFalse(build(prefix + DISPLAY)["verified"])
 
     def test_duplicate_targets(self):
         definition = "define identity(n : ℕ) : ℕ = n\n"
