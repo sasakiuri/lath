@@ -105,12 +105,12 @@ title = "Check scope, substitution and obligations"
 priority = "P0"
 milestone = "v0.2"
 dependencies = ["S02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Implement executable typing and scope fixtures for quantifiers, definitions, case and induction variables and dependency states. Check at least 10000 seeded substitutions, including shadowing and capture mutants, against a separate oracle with zero mismatches."
 verify = "python3 tools/qualify.py run S03"
 evidence = ""
 commit = ""
-issues = "Preserve exact outer names and binding order during repairs."
+issues = "Codex (scope) in /workspace/lath at 763a3ead7a44c0a6147dcdf749b456d97a52d743. Missing S03 suite. Implement typed judgment fixtures and seeded substitution oracle."
 weight = 5
 
 [[task]]
@@ -119,12 +119,12 @@ title = "Create independent statement and definition fixtures"
 priority = "P0"
 milestone = "v0.2"
 dependencies = ["S02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Have a separate reviewer encode expected typed signatures, bodies, structures and allowed dependencies directly in Lean. Provide at least one pair and a mutation per judgment form. Never derive the expected side from generated source."
 verify = "python3 tools/qualify.py run S04"
 evidence = ""
 commit = ""
-issues = "Reviewer independence and fixture provenance must be recorded."
+issues = "Codex (intake only) in /workspace/lath at 763a3ead7a44c0a6147dcdf749b456d97a52d743. Missing S04 suite. Establish public provenance and mutation checks. A separate reviewer must author the Lean fixtures."
 weight = 4
 
 [[task]]
@@ -175,12 +175,12 @@ title = "Parse lossless documents in Rust"
 priority = "P0"
 milestone = "v0.4"
 dependencies = ["S02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Extend the token preview to recoverable CST and AST for all ratified forms. Rebuild identical bytes including CRLF, comments and Unicode. No panics on 10000 seeded malformed inputs."
 verify = "python3 tools/qualify.py run R01"
 evidence = ""
 commit = ""
-issues = "Pin deterministic recovery and UTF-8 byte span rules."
+issues = "Codex (parser) in /workspace/work/r01 at 763a3ead7a44c0a6147dcdf749b456d97a52d743. Missing R01 suite. Build the shared Rust parser and deterministic malformed input checks."
 weight = 5
 
 [[task]]
@@ -371,12 +371,12 @@ title = "Define a linked paper tree"
 priority = "P0"
 milestone = "v0.7"
 dependencies = ["S02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Parse title, authors, abstract, sections, subsections, prose, displayed equations, citations and cross-references. Reject duplicate and unresolved targets and preserve every formal node identity in paired examples."
 verify = "python3 tools/qualify.py run D01"
 evidence = ""
 commit = ""
-issues = "Keep narrative text separate from checked expressions."
+issues = "Codex (paper) in /workspace/lath at 763a3ead7a44c0a6147dcdf749b456d97a52d743. Missing D01 suite. Link prose and formal nodes and test duplicate and unresolved references."
 weight = 3
 
 [[task]]
