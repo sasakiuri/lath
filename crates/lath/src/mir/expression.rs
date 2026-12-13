@@ -30,7 +30,7 @@ fn function(t: &str) -> Option<(&str, &str)> {
 
 /// Exact signatures only. Set membership and predicate application are
 /// separate even where their underlying Lean types are definitionally equal.
-pub(super) fn signature(op: &str, args: &[&str]) -> Option<String> {
+pub(crate) fn signature(op: &str, args: &[&str]) -> Option<String> {
     let result = match (op, args) {
         ("⊥", []) | ("¬", ["Prop"]) | ("∧" | "∨" | "↔" | "→", ["Prop", "Prop"]) => {
             "Prop"

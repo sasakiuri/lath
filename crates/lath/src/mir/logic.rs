@@ -24,7 +24,7 @@ fn expect(valid: bool, code: &'static str) -> Result<()> {
 
 /// Free references retain exact identities. Only a quantifier's bound
 /// occurrences can be matched by their relative positions.
-fn alpha(left: &Value, right: &Value) -> bool {
+pub(crate) fn alpha(left: &Value, right: &Value) -> bool {
     fn compare<'a>(a: &'a Value, b: &'a Value, stack: &mut Vec<(&'a Value, &'a Value)>) -> bool {
         if a[0] != b[0] || a[1] != b[1] {
             return false;

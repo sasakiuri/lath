@@ -12,6 +12,9 @@ use crate::{parser, source::Kind, Error};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 
+pub(crate) use expression::signature;
+pub(crate) use logic::alpha;
+
 type Binding = (String, Option<String>);
 
 /// Visible order matters for captured proof contexts and premise inventories.

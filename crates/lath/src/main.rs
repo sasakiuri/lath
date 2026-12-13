@@ -18,6 +18,22 @@ fn run(command: &str, input: &str) -> Result<Value, Error> {
         .or_else(|| input.strip_suffix('\n'))
         .unwrap_or(input);
     match command {
+        "search-batch" => {
+            #[derive(serde::Deserialize)]
+            #[serde(deny_unknown_fields)]
+            struct Query {
+                source: String,
+                unit: String,
+                budget: u16,
+            }
+            let queries: Vec<Query> =
+                serde_json::from_str(input).map_err(|e| Error::new(0, e.to_string()))?;
+            let reports: Result<Vec<_>, _> = queries
+                .iter()
+                .map(|query| lath_preview::search::search(&query.source, &query.unit, query.budget))
+                .collect();
+            Ok(Value::Array(reports?))
+        }
         "resolve" => lath_preview::mir::resolve(input, "Main"),
         "resolve-batch" => {
             #[derive(serde::Deserialize)]
@@ -28,8 +44,10 @@ fn run(command: &str, input: &str) -> Result<Value, Error> {
             }
             let docs: Vec<Document> =
                 serde_json::from_str(input).map_err(|e| Error::new(0, e.to_string()))?;
-            let reports: Result<Vec<_>, _> = docs.iter()
-                .map(|doc| lath_preview::mir::resolve(&doc.source, &doc.unit)).collect();
+            let reports: Result<Vec<_>, _> = docs
+                .iter()
+                .map(|doc| lath_preview::mir::resolve(&doc.source, &doc.unit))
+                .collect();
             Ok(Value::Array(reports?))
         }
         "syntax" => serde_json::to_value(parser::parse(input, "document")?)
@@ -89,7 +107,10 @@ fn run(command: &str, input: &str) -> Result<Value, Error> {
         }
         _ => Err(Error::new(
             0,
-            "expected tokens, syntax, syntax-batch, resolve, resolve-batch, term, batch, definition, request or settings",
+            concat!(
+                "expected tokens, syntax, syntax-batch, resolve, resolve-batch, ",
+                "search-batch, term, batch, definition, request or settings"
+            ),
         )),
     }
 }

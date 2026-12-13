@@ -3,6 +3,7 @@ pub mod definition;
 mod evidence;
 pub mod mir;
 pub mod parser;
+pub mod search;
 pub mod settings;
 pub mod source;
 pub mod term;
