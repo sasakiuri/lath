@@ -1,0 +1,222 @@
+"""Run reviewed public qualification suites or check a pinned evidence file."""
+
+import argparse
+import hashlib
+import importlib
+import json
+import platform
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if __name__ == "__main__":
+    sys.path.insert(0, str(ROOT))
+
+POLICY = ("docs/evaluation.md", "docs/release/v1.0.0.md", "docs/milestones/README.md")
+
+
+@dataclass(frozen=True)
+class Suite:
+    module: str
+    cases: tuple[str, ...]  # Class.method, in reviewed execution order
+    inputs: tuple[str, ...]
+    binaries: tuple[str, ...] = ()
+
+
+# Dispatch is code reviewable. Never import a module or execute a command from
+# the ledger, a manifest, a report or an arbitrary command-line argument.
+SUITES = {
+    "E01": Suite(
+        "tools.test_roadmap",
+        (
+            "RoadmapTests.test_cli_summary_full_json_and_lookup",
+            "RoadmapTests.test_graph_export",
+            "RoadmapTests.test_invalid_graphs",
+            "RoadmapTests.test_only_done_satisfies_dependencies",
+            "RoadmapTests.test_parallel_work_remaining_weight_and_ties",
+            "RoadmapTests.test_schema_status_and_evidence_checks",
+        ),
+        ("tools/roadmap.py",),
+    ),
+}
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def encode(value):
+    return (json.dumps(value, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n").encode()
+
+
+def file_hash(path):
+    if not path.is_file() or not path.stat().st_size:
+        raise ValueError(f"Missing or empty artifact: {path}")
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def inventory(paths, *, revision=None):
+    result = {}
+    for name in paths:
+        path = ROOT / name
+        if path.resolve() != path or not path.is_relative_to(ROOT) or path == ROOT:
+            raise ValueError(f"Invalid artifact path: {name}")
+        if name in result:
+            raise ValueError(f"Duplicate artifact: {name}")
+        result[name] = file_hash(path)
+        if revision is not None:
+            blob = subprocess.run(
+                ["git", "cat-file", "blob", f"{revision}:{name}"],
+                cwd=ROOT, capture_output=True,
+            )
+            if blob.returncode or digest(blob.stdout) != result[name]:
+                raise ValueError(f"Uncommitted or changed qualification input: {name}")
+    return result
+
+
+def manifest(task):
+    if task not in SUITES:
+        raise ValueError(f"Unknown or unimplemented suite: {task}")
+    suite = SUITES[task]
+    if not suite.cases or len(set(suite.cases)) != len(suite.cases):
+        raise ValueError("Empty or duplicate case selection")
+    revision = subprocess.check_output(
+        ["git", "rev-parse", "--verify", "HEAD^{commit}"], cwd=ROOT, text=True
+    ).strip()
+    if not re.fullmatch("[0-9a-f]{40}", revision):
+        raise ValueError("Invalid source revision")
+    return {
+        "suite": task,
+        "command": ["python3", "tools/qualify.py", "run", task],
+        "baseCommit": revision,
+        "environment": {"platform": platform.platform(), "python": sys.version},
+        "cases": [f"{suite.module}.{case}" for case in suite.cases],
+        "inputs": inventory(
+            ("tools/qualify.py", suite.module.replace(".", "/") + ".py", *suite.inputs),
+            revision=revision,
+        ),
+        "binaries": {"python": file_hash(Path(sys.executable)), **inventory(suite.binaries)},
+        "policy": inventory(POLICY, revision=revision),
+    }
+
+
+class Results(unittest.TextTestResult):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.passed = []
+
+    def addSuccess(self, test):
+        super().addSuccess(test)
+        self.passed.append(test.id())
+
+
+def execute(tests, expected):
+    """An ordinary unittest OK can include skipped and expected failures."""
+    if not expected or tests.countTestCases() != len(expected):
+        raise ValueError("Empty or incomplete test selection")
+    runner = unittest.TextTestRunner(verbosity=2, resultclass=Results)
+    with redirect_stdout(sys.stderr):
+        outcome = runner.run(tests)
+    if not outcome.wasSuccessful() or outcome.shouldStop:
+        raise ValueError("Failing or interrupted suite")
+    if outcome.skipped or outcome.expectedFailures:
+        raise ValueError("Skipped or expected failure in required suite")
+    if outcome.testsRun != len(expected) or outcome.passed != expected:
+        raise ValueError("Missing, duplicate or unexpected result")
+    return [{"case": case, "status": "passed"} for case in outcome.passed]
+
+
+def timestamp():
+    return datetime.now(timezone.utc).isoformat(timespec="microseconds")
+
+
+def report(snapshot, start, end, results):
+    return {
+        "version": 1,
+        "manifest": snapshot,
+        "started": start,
+        "finished": end,
+        "results": results,
+        "resultsSha256": digest(encode(results)),
+        "verdict": "passed",
+    }
+
+
+def verify(data, task, sha256):
+    """Check a complete successful report against an external pin and live inputs."""
+    if digest(data) != sha256:
+        raise ValueError("Report digest mismatch")
+    snapshot = manifest(task)
+    value = json.loads(data)
+    if not isinstance(value, dict) or value.get("manifest") != snapshot:
+        raise ValueError("Stale or mismatched manifest")
+    times = []
+    for field in ("started", "finished"):
+        raw = value.get(field)
+        if not isinstance(raw, str) or not raw.endswith("+00:00"):
+            raise ValueError("Expected a UTC timestamp")
+        dt = datetime.fromisoformat(raw)
+        if dt.isoformat(timespec="microseconds") != raw:
+            raise ValueError("Invalid timestamp")
+        times.append(raw)
+    if times[1] < times[0]:
+        raise ValueError("Reversed timestamps")
+    expected = [{"case": case, "status": "passed"} for case in snapshot["cases"]]
+    # Exact canonical bytes reject duplicate keys, bool/int confusion, unknown
+    # fields, partial outcomes and a self-consistently rehashed failure.
+    if encode(report(snapshot, *times, expected)) != data:
+        raise ValueError("Invalid or incomplete qualification evidence")
+
+
+def run(task):
+    snapshot = manifest(task)
+    started = timestamp()
+    loader = unittest.TestLoader()
+    name = SUITES[task].module
+    module = importlib.import_module(name)
+    if Path(module.__file__).resolve() != ROOT / (name.replace(".", "/") + ".py"):
+        raise ValueError("Unexpected test module location")
+    tests = loader.loadTestsFromModule(module)
+    if loader.errors:
+        raise ValueError("\n".join(loader.errors))
+    results = execute(tests, snapshot["cases"])
+    data = encode(report(snapshot, started, timestamp(), results))
+    verify(data, task, digest(data))
+    return data
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("run").add_argument("suite")
+    commands.add_parser("check", help="run and check the E01 public control")
+    check = commands.add_parser("verify", help="compare saved evidence against a trusted digest")
+    check.add_argument("suite")
+    check.add_argument("file", type=Path)
+    check.add_argument("sha256")
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "verify":
+            verify(args.file.read_bytes(), args.suite, args.sha256)
+            print(f"Validated {args.suite} evidence {args.sha256}")
+        else:
+            # Do not execute stale bytecode even on a timestamp/size collision.
+            with tempfile.TemporaryDirectory() as cache:
+                sys.pycache_prefix = cache
+                data = run("E01" if args.command == "check" else args.suite)
+            print(f"Report SHA-256 {digest(data)}", file=sys.stderr)
+            sys.stdout.buffer.write(data)
+    except (ImportError, OSError, ValueError, RecursionError, subprocess.SubprocessError) as error:
+        parser.error(str(error))
+
+
+if __name__ == "__main__":
+    main()
