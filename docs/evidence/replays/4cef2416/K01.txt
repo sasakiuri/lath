@@ -1,0 +1,10 @@
+test_complete_live_evidence (tests.qualification_backend.QualificationBackendTests.test_complete_live_evidence) ... ok
+test_frame_faults_and_recovery (tests.qualification_backend.QualificationBackendTests.test_frame_faults_and_recovery) ... ok
+test_invalid_request_recovery (tests.qualification_backend.QualificationBackendTests.test_invalid_request_recovery) ... ok
+test_partial_evidence_rejected (tests.qualification_backend.QualificationBackendTests.test_partial_evidence_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 23.215s
+
+OK
+Report SHA-256 093e768002764e66cb2dbe0cfdb744fbac71a87cf566c04db954ebecbf6268df

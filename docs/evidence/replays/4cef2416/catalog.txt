@@ -1,0 +1,1 @@
+Lean accepted 48 expression checks and 42 method examples.

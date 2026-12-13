@@ -1,14 +1,56 @@
-test_allocation_reuse_counterbalancing_and_denominators (tests.test_evaluation_manifest.ManifestTests.test_allocation_reuse_counterbalancing_and_denominators) ... ok
-test_exact_and_family_overlap_or_duplicate_variant (tests.test_evaluation_manifest.ManifestTests.test_exact_and_family_overlap_or_duplicate_variant) ... ok
-test_no_unpinned_or_substituted_artifact (tests.test_evaluation_manifest.ManifestTests.test_no_unpinned_or_substituted_artifact) ... ok
-test_policy_cutoffs_and_platform_cannot_drift (tests.test_evaluation_manifest.ManifestTests.test_policy_cutoffs_and_platform_cannot_drift) ... ok
-test_public_inventory_and_complete_strata (tests.test_evaluation_manifest.ManifestTests.test_public_inventory_and_complete_strata) ... ok
-test_required_oracles_mutations_and_distribution (tests.test_evaluation_manifest.ManifestTests.test_required_oracles_mutations_and_distribution) ... ok
-test_rfc8032_vector_and_tampering (tests.test_evaluation_manifest.ManifestTests.test_rfc8032_vector_and_tampering) ... ok
+E02 public intake regression on 15373e7e166900ff9fb3a74d64ef130f93245732
 
-----------------------------------------------------------------------
-Ran 7 tests in 1.407s
+The old minimum public inventory had 238 entries. Starting with rows()
+from tests/test_evaluation_manifest.py and the corresponding public source
+commitments, check_cases accepted each of these substitutions separately.
+These are structural test values. No sealed evaluation input was used.
 
-OK
+  cases[0]["source"] = token(next(goals()).source())
+  cases[0]["source"] = token(method_source("reflexivity", reject=True))
+  cases[500]["declaration"] = token("Nat.zero_le")
+  cases[500]["declaration"] = token("NoMaxOrder.exists_gt")
+
+The negative controls also exposed a missing search locator and a time
+check that accepted frozenAt equal to commissionedAt. The latter reached
+the public inventory check before rejecting an incomplete prefix.
+KeyError: 'd3dc360da548e2f46d205903fab7ea76767f229876bba963ae30bfb0addd6e91'
+FAIL: test_policy_cutoffs_and_platform_cannot_drift (tests.test_evaluation_manifest.ManifestTests.test_policy_cutoffs_and_platform_cannot_drift) (reason='order')
+AssertionError: "order" does not match "Missing or altered public source"
+FAIL: test_published_search_and_method_inputs_cannot_be_scored (tests.test_evaluation_manifest.ManifestTests.test_published_search_and_method_inputs_cannot_be_scored) (value='theorem query\n  let x, y, z, w ∈ ℕ\n  let A, B, C : Set ℕ\n  show x = x\nproof\n  by ?goal\nend\n')
+AssertionError: ValueError not raised
+FAIL: test_published_search_and_method_inputs_cannot_be_scored (tests.test_evaluation_manifest.ManifestTests.test_published_search_and_method_inputs_cannot_be_scored) (value='theorem result\n  let x, y, z, w ∈ ℝ\n  show x < x\nproof\n  by reflexivity\nend\n')
+AssertionError: ValueError not raised
+FAIL: test_published_search_and_method_inputs_cannot_be_scored (tests.test_evaluation_manifest.ManifestTests.test_published_search_and_method_inputs_cannot_be_scored) (value='Nat.zero_le')
+AssertionError: ValueError not raised
+FAIL: test_published_search_and_method_inputs_cannot_be_scored (tests.test_evaluation_manifest.ManifestTests.test_published_search_and_method_inputs_cannot_be_scored) (value='NoMaxOrder.exists_gt')
+AssertionError: ValueError not raised
+FAILED (failures=5, errors=1)
+
+Retested on 4cef2416e2c9f44e6345407d3a9fd43810e4cb60. All four overlaps,
+missing commitments and the simultaneous freeze now fail as required.
+The required public inventory includes 416 locators. The 178 additions
+cover 84 method examples, 50 search manuscripts and 44 distinct library
+names beyond the existing inventory. The custodian must still add any
+other public exposures and review equivalent tasks across the two splits.
+
+SHA-256 for the E01 canonical encoding of public_sources()
+edb8f45de4f028912a13b5595d7526dffe5cdbd4a5d9730c3602b786d34c2fcf
+SHA-256 for the E01 canonical encoding of the POLICY path-to-hash map
+957af506fcdf9deabb974db0b624aa82bd804f7e605cf9253a939adbe64a62de
+SHA-256 for concatenated UTF-8 search manuscripts before and after extraction
+41de024c7364bfbee4f97cc882024235e5f4b6bf877653597b6e5fa840a2c227
+
+The focused tests in replays/4cef2416/tooling.txt passed with exit 0.
+The public checks do not stand in for a signature, allocation or freeze.
+ea38be2f81ca4d12e97512163f7f89f8a506e3cd8a99ae8df13a894b60b583ce  tools/evaluation_manifest.py
+2e802c61a24f55f7df9ba4c96c439afe769f8925a764e4843526fabc7369e548  tools/qualify.py
+41d17d79afa885cd464fc7dec0b74da02292d2f11ebfddbc5d3a13c9f99dfc29  tests/test_evaluation_manifest.py
+0e38c9e9b201f52018b26903b057ecf86e861dd26199e079f44580c56558aac4  tests/search_cases.py
+3a68e81b61e621d9232b8f23e31194ceba0c8d7aba6c23106bc5418d599a08f8  tools/spec_catalog.py
+e3a29e45d072c20b4fa4e79c534812e53154cf2fe48bf2eadd3f9199b4400443  docs/milestones/custody.md
+58c17fad616397826eaa5ad7cf9ecb66edbd82b8de1ef6f0e70a11f78d17b147  docs/specification/theorem-index.json
+9bc21f653c352ecde51f915dccd55c13b72d85a0c578822958f9b797618a305f  backends/lean/Search.lean
+
+python3 tools/qualify.py run E02 exited 2 with empty stdout.
 usage: qualify.py [-h] {run,check,verify} ...
 qualify.py: error: Missing or empty artifact: /workspace/lath/docs/milestones/freeze/trust.json

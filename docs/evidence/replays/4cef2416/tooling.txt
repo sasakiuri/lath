@@ -1,0 +1,30 @@
+test_allocation_reuse_counterbalancing_and_denominators (tests.test_evaluation_manifest.ManifestTests.test_allocation_reuse_counterbalancing_and_denominators) ... ok
+test_exact_and_family_overlap_or_duplicate_variant (tests.test_evaluation_manifest.ManifestTests.test_exact_and_family_overlap_or_duplicate_variant) ... ok
+test_no_unpinned_or_substituted_artifact (tests.test_evaluation_manifest.ManifestTests.test_no_unpinned_or_substituted_artifact) ... ok
+test_policy_cutoffs_and_platform_cannot_drift (tests.test_evaluation_manifest.ManifestTests.test_policy_cutoffs_and_platform_cannot_drift) ... ok
+test_public_inventory_and_complete_strata (tests.test_evaluation_manifest.ManifestTests.test_public_inventory_and_complete_strata) ... ok
+test_published_search_and_method_inputs_cannot_be_scored (tests.test_evaluation_manifest.ManifestTests.test_published_search_and_method_inputs_cannot_be_scored) ... ok
+test_required_oracles_mutations_and_distribution (tests.test_evaluation_manifest.ManifestTests.test_required_oracles_mutations_and_distribution) ... ok
+test_rfc8032_vector_and_tampering (tests.test_evaluation_manifest.ManifestTests.test_rfc8032_vector_and_tampering) ... ok
+test_coverage_and_missing_authorization (tests.test_fixture_intake.FixtureIntakeTests.test_coverage_and_missing_authorization) ... ok
+test_layout_cannot_supply_a_mutation (tests.test_fixture_intake.FixtureIntakeTests.test_layout_cannot_supply_a_mutation) ... ok
+test_reject_incomplete_or_unchanged_inputs (tests.test_fixture_intake.FixtureIntakeTests.test_reject_incomplete_or_unchanged_inputs) ... ok
+test_absent_empty_and_substituted_files (tests.test_qualification.QualificationTests.test_absent_empty_and_substituted_files) ... ok
+test_duplicate_key_and_malformed_json (tests.test_qualification.QualificationTests.test_duplicate_key_and_malformed_json) ... ok
+test_empty_partial_duplicate_and_wrong_cases (tests.test_qualification.QualificationTests.test_empty_partial_duplicate_and_wrong_cases) ... ok
+test_failed_skipped_error_and_expected_failures (tests.test_qualification.QualificationTests.test_failed_skipped_error_and_expected_failures) ... ok
+test_passing_control_and_cli (tests.test_qualification.QualificationTests.test_passing_control_and_cli) ... ok
+test_stale_input_binary_policy_or_revision (tests.test_qualification.QualificationTests.test_stale_input_binary_policy_or_revision) ... ok
+test_tampered_report_even_with_recomputed_result_hash (tests.test_qualification.QualificationTests.test_tampered_report_even_with_recomputed_result_hash) ... ok
+test_unknown_never_dispatches (tests.test_qualification.QualificationTests.test_unknown_never_dispatches) ... ok
+test_cli_summary_full_json_and_lookup (tools.test_roadmap.RoadmapTests.test_cli_summary_full_json_and_lookup) ... ok
+test_graph_export (tools.test_roadmap.RoadmapTests.test_graph_export) ... ok
+test_invalid_graphs (tools.test_roadmap.RoadmapTests.test_invalid_graphs) ... ok
+test_only_done_satisfies_dependencies (tools.test_roadmap.RoadmapTests.test_only_done_satisfies_dependencies) ... ok
+test_parallel_work_remaining_weight_and_ties (tools.test_roadmap.RoadmapTests.test_parallel_work_remaining_weight_and_ties) ... ok
+test_schema_status_and_evidence_checks (tools.test_roadmap.RoadmapTests.test_schema_status_and_evidence_checks) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 4.477s
+
+OK

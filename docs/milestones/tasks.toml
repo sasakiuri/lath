@@ -77,12 +77,12 @@ title = "Freeze the evaluation and keep test answers private"
 priority = "P0"
 milestone = "v0.2"
 dependencies = ["E01", "S01"]
-status = "In Progress"
+status = "Blocked"
 acceptance = "Commit the signed evaluation manifest with cohort, strata, hashes, independent oracle, budgets and cutoffs for A, B and C. Detect all substitutions and split overlaps before opening any sealed input."
 verify = "python3 tools/qualify.py run E02"
 evidence = "docs/evidence/E02-blocked.txt"
-commit = "cf4f6fe95b572c3ff76bdbad96789c19acbd06bd"
-issues = "Codex in /workspace/lath on 4577d4804bd05a351efa8df844e9862937204dc0. Reject public search overlap and a freeze simultaneous with commissioning. Public controls accepted the first N01 query as fresh and Nat.zero_le as a library trial. Independent custody, approved allocations and the external trust pin remain required."
+commit = "4cef2416e2c9f44e6345407d3a9fd43810e4cb60"
+issues = "The public controls cover indexed library names, search and method inputs and strict commissioning order. The independent custodian and study organizers must provide reviewed allocations, commitments and freeze/{trust.json,manifest.json,manifest.sig} under docs/milestones plus separately approved LATH_E02_TRUST_SHA256. See docs/milestones/custody.md. Commit the public packet and rerun python3 tools/qualify.py run E02 before scoring."
 weight = 3
 
 [[task]]

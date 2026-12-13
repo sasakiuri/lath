@@ -43,3 +43,8 @@ The [7cc3c465 replay](replays/7cc3c465/README.md) records the clean
 repository check, policy comparison, 11 public suites and two missing
 external packets after the [search regression](N01-regression.md).
 The [checksums](replays/7cc3c465/SHA256SUMS) cover the raw evidence.
+
+The [4cef2416 replay](replays/4cef2416/README.md) covers stricter
+independent fixture and study intake checks. See the
+[overlap cases](E02-blocked.txt), [layout controls](S04-blocked.txt)
+and [checksums](replays/4cef2416/SHA256SUMS).

@@ -1,0 +1,13 @@
+test_baseline (tests.qualification_scope.ScopeTests.test_baseline) ... ok
+test_branches (tests.qualification_scope.ScopeTests.test_branches) ... ok
+test_definitions (tests.qualification_scope.ScopeTests.test_definitions) ... ok
+test_dependencies (tests.qualification_scope.ScopeTests.test_dependencies) ... ok
+test_judgments (tests.qualification_scope.ScopeTests.test_judgments) ... ok
+test_quantifiers (tests.qualification_scope.ScopeTests.test_quantifiers) ... ok
+test_seeded_substitution (tests.qualification_scope.SubstitutionTests.test_seeded_substitution) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 5.131s
+
+OK
+Report SHA-256 fc8f1560b64c571eb5d47ca99c1e17884a7f1737c51116b0e734d647dbc10951

@@ -1,0 +1,11 @@
+test_documents (tests.qualification_parser.ParserTests.test_documents) ... ok
+test_expressions (tests.qualification_parser.ParserTests.test_expressions) ... ok
+test_malformed (tests.qualification_parser.ParserTests.test_malformed) ... ok
+test_productions (tests.qualification_parser.ParserTests.test_productions) ... ok
+test_recovery (tests.qualification_parser.ParserTests.test_recovery) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 6.189s
+
+OK
+Report SHA-256 f1842079c4b961481c267a4312f02bc029897d744d46f4bf7b7c441ea19a9be7
