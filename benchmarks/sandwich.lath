@@ -1,0 +1,10 @@
+theorem sandwich
+  let x, y, z ∈ ℝ
+  assume hxy : x < y
+  assume hyz : y ≤ z
+  show x < z
+proof
+  calc
+    x < y  by hxy
+      ≤ z  by hyz
+end

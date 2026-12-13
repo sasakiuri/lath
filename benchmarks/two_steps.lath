@@ -1,0 +1,12 @@
+theorem two_steps
+  let u, v, w, t ∈ ℝ
+  assume huv : u ≤ v
+  assume hvw : v ≤ w
+  assume hwt : w < t
+  show u < t
+proof
+  calc
+    u ≤ v  by huv
+      ≤ w  by hvw
+      < t  by hwt
+end
