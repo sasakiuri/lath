@@ -95,6 +95,16 @@ The last command intentionally fails with an open obligation. The first two retu
 
 The structured trace explains the local proof plan. The expanded Lean declaration includes elaboration of the surrounding calculation and quantifiers. An incomplete expansion fails the audit. For an explicit proof, request `verify FILE --expand NAME`. Use [revision-checked edits](../README.md#repair-a-single-step) to test or apply a candidate. A user or an agent can replace a one-line conclusion with a different conclusion or with a calculation link. Editing a guided block must preserve its premise and matching conclusion.
 
+### Lean search on an elaborated declaration
+
+After `make backend`, run the following query to search the type of a completed theorem.
+
+```sh
+python3 -m lath verify examples/strict_bound.lath --backend worker --lean-search strict_bound
+```
+
+The name selects the theorem in this manuscript. Lean tries a bounded library catalog against its target and local context. In this example `lean.search.strict_bound` reports the inferred proof `lt_of_le_of_lt hab hbc`, along with candidates that still need evidence. A result with `metaChecked: true` and `verified: false` passed a local type comparison. To certify a replacement, run a verified trial. Use the local `search` command for a goal in an incomplete manuscript. See the [protocol](protocol.md) for the evidence format and the [architecture](architecture.md#lean-adapter) for current coverage.
+
 ## Lean import and preservation
 
 ```sh

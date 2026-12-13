@@ -127,7 +127,7 @@ Lean receives a `noncomputable def` of type `ℝ → ℝ`. A separate equality p
 
 ## 4. Scope of conversion and verification
 
-A shared mathematical intermediate representation (MIR) records the statement, quantifier actions, and each step's goal and reason in order. This lets us compare the same structures in both directions and explain local errors without starting Lean.
+Both parsers produce a shared document with ordered statements, quantifier actions and proof steps. The [mathematical intermediate representation (MIR v1)](mir.md) projects this document and its local analysis into typed expressions with scoped identifiers. A quantifier introduces a binder for its body. A witness can depend only on variables already in scope. A branch's local assumptions are visible only in that branch. Exporting MIR leaves verification open. The current printers still consume the shared document.
 
 | Design question | Shared MIR | Direct use of Lean syntax trees or typed expressions |
 | --- | --- | --- |
@@ -140,7 +140,9 @@ Use `import Mathlib.Data.Real.Basic` as the only import. The importer accepts th
 
 Round trips compare declarations, proof structure, line comments, source text, and axiom lists separately. The original Lean source and the regenerated Lean version must both pass Lean. Rendering normalizes whitespace, groups parameters, turns `<=` into `≤`, and omits repeated left sides. It preserves the text and order of `--` comments, which may move to separate lines. Blank-line positions and the spelling of direct proofs may change. `proofPreserved` compares the actions, branch structure, expanded left sides and materialized proof terms in the intermediate representation. Natural wording and an explicit `since` clause can change if the same proof reconstructs without them. No original-source sidecar is needed. A single-step edit preserves the surrounding source.
 
-A completed proof requires an unchanged statement, no open obligations, successful Lean verification including dependencies, and an acceptable `#print axioms` result for every theorem. The allowed axioms are `propext`, `Classical.choice`, and `Quot.sound`. If the verifier cannot run, the result remains unknown. Failed verification alone does not establish a counterexample.
+A completed proof requires an unchanged statement and definitions, no open obligations, successful Lean verification including dependencies, and an acceptable axiom audit for every declaration. The allowed axioms are `propext`, `Classical.choice`, and `Quot.sound`. If the verifier cannot run, the result remains unknown. Failed verification alone does not establish a counterexample.
+
+The default verifier reads `#print axioms`. The [structured worker](protocol.md) uses Lean's checked environment and `collectAxioms`. Both check independently encoded examples for theorem types and definition bodies. Worker round trips additionally require `corePreserved`, an exact comparison of elaborated types, universe parameters and definition bodies. This field is null when structured evidence is unavailable. Neither alpha-equivalence in MIR tooling nor a matching search candidate authorizes an edit.
 
 ## 5. Evaluation plan
 

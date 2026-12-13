@@ -81,6 +81,33 @@ Run `make check` for unit tests, the Mathlib build, Lean integration tests, the 
 
 `verify` and `roundtrip` read files ending in `.lean` as Lean. The importer covers a [restricted subset](docs/spec.md#4-scope-of-conversion-and-verification) including direct proof terms, `exact`, supported `calc` blocks, and specific case and induction forms. By default `from-lean` omits a library reference when search recovers the exact proof. Use `--explicit` to retain the original reasons. Set `--budget 0` to disable completion, or use `by auto` to request it on a single calculation step. Unsupported syntax produces an error. Conversion alone does not establish correctness.
 
+## Inspect mathematical structure and reuse Lean
+
+`ir` exports [MIR v1](docs/mir.md) with binder identities, typed expressions, proof steps and remaining obligations. The export is local and always unverified. The optional Lean worker returns elaborated types, selected proof bodies, dependencies and axiom audits. It requires the same pinned Lean and Mathlib as the reference verifier.
+
+```sh
+python3 -m lath ir examples/semantic/larger.lath
+make backend
+python3 -m lath verify examples/strict_bound.lath --backend worker --lean-search strict_bound
+python3 -m lath roundtrip examples/larger.lean --backend worker
+python3 -m lath serve
+```
+
+Send a [JSON Lines request](docs/protocol.md) to `serve` for each operation. EOF ends the session. The worker reuses its imported modules and checks the whole document on each request. A single CLI invocation pays the full startup cost. See the [matching benchmarks and migration plan](docs/architecture.md).
+
+## Try the Rust preview
+
+The preview reads UTF-8 on standard input. It can tokenize a manuscript, parse an arithmetic term or prepare a single unary real definition for Lean. Use Rust 1.90.0 with rustfmt and Clippy, as pinned in `rust-toolchain.toml`.
+
+```sh
+cargo build --release --locked
+target/release/lath-preview tokens < examples/larger.lath
+printf '%s\n' 'x + 2 * y' | target/release/lath-preview term
+printf '%s\n' 'define bump(x : ℝ) = x + 1' | target/release/lath-preview definition
+```
+
+The `request` command emits a [Lean adapter request](docs/protocol.md#lean-adapter) for that definition. Calls to earlier definitions and casts are outside the preview's definition grammar. Use the Python CLI for whole manuscripts and verified repairs. Run `make migration` to test the worker, Rust preview and comparisons across all three languages. Run `make check-all` to include the reference tests and proof benchmarks.
+
 ## Repair a single step
 
 These commands introduce the error `a < b  by hab` on line 8 of a temporary copy, test a repair, and restore the original step. Steps are numbered `s1`, `s2`, and so on within each declaration. You can also address a named hole such as `by ?first` using `'?first'`, or use a one-based source location such as `line:8`.
@@ -106,6 +133,8 @@ Exit codes are 0 for success, 1 for unsuccessful verification, and 2 for syntax 
 ## Further reading
 
 - [Language design, supported grammar and trust boundary](docs/spec.md)
+- [Language choices and technical debt](docs/adr/0001-language-boundaries.md) and [Rust library review](docs/adr/rust-dependencies.md)
+- [Contributor guide](AGENTS.md)
 - [Using equality, finding a reason and supplying missing premises](docs/reasons.md)
 - [Case splits and induction](docs/branches.md)
 - [Original acceptance results and repair transcript](docs/validation.md)
