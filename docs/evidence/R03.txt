@@ -1,0 +1,8 @@
+test_live_restart_and_python_agreement (tests.qualification_rust_worker.QualificationRustWorkerTests.test_live_restart_and_python_agreement) ... ok
+test_transport_faults_and_restarts (tests.qualification_rust_worker.QualificationRustWorkerTests.test_transport_faults_and_restarts) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 52.566s
+
+OK
+Report SHA-256 515bd34cb40b4257e8f20eb6594fdf05d10ab17cb63e7dbea90fb5366d91981f
