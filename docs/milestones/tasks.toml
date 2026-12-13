@@ -315,12 +315,12 @@ title = "Resolve one project configuration for every client"
 priority = "P0"
 milestone = "v0.7"
 dependencies = ["E01", "S01"]
-status = "In Progress"
+status = "Done"
 acceptance = "Load versioned lath.toml in Rust or use documented no-file defaults. Produce identical effective settings from nested paths and explicit roots. Reject every unknown key, unsafe path, malformed manifest, policy downgrade and attempt to silence a mandatory diagnostic. Never write during discovery."
 verify = "python3 tools/qualify.py run U01"
-evidence = ""
-commit = ""
-issues = "Codex (project) in /workspace/work/u01 at c12c5ba027b2918d000a457b860e2b3214bdecfc. Missing U01 suite. Resolve Rust configuration and test rejected mutations."
+evidence = "docs/evidence/U01.md"
+commit = "71efcd009e15ba7f64d58f4d2c247af45827ef8f"
+issues = "Reviewed all six controls and locked dependencies. P02 still owns lock validation and dependency resolution."
 weight = 3
 
 [[task]]
