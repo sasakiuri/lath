@@ -133,12 +133,12 @@ title = "Make verification fail closed across dependencies"
 priority = "P0"
 milestone = "v0.3"
 dependencies = ["K02"]
-status = "Implemented"
+status = "Done"
 acceptance = "Audit all transitive dependencies including definitions and hidden constants. Require 0 verified holes, unapproved axioms, failed conversions, timeouts and unknown states on the public fault matrix. Match serial results across 100 isolated requests."
 verify = "python3 tools/qualify.py run K03"
-evidence = ""
+evidence = "docs/evidence/K03.md"
 commit = "a12074011ef68f2af31cdd1967af71f334614f30"
-issues = "Repeat K03 with the version 2 target capture. Check missing dependency records and stale replies."
+issues = "Complete closure v1 and the default foundation required. User axioms remain conditional and cannot certify a standalone manuscript."
 weight = 3
 
 [[task]]
@@ -189,12 +189,12 @@ title = "Compile and check explicit proofs end to end"
 priority = "P0"
 milestone = "v0.4"
 dependencies = ["R02", "R03", "K03"]
-status = "Pending"
+status = "Implemented"
 acceptance = "Emit Lean and origin maps from Rust for every P0 explicit proof form. Check independently typed targets and dependency audits. Require zero semantic deltas on the public suite without Python at runtime."
 verify = "python3 tools/qualify.py run R04"
-evidence = "docs/evidence/R04.md"
-commit = "20d7b42146d4fe46257f53b46d9e3ea5484552d5"
-issues = "Prior evidence invalidated. Recheck explicit endpoints and both independent typed targets after K03."
+evidence = ""
+commit = "206f376f8cc7b37b59ce41dce9282157b055de10"
+issues = "Codex in /workspace/work/r04-verify. Require exact reference endpoints and all three occurrences of the theorem type in the capture."
 weight = 5
 
 [[task]]
@@ -245,12 +245,12 @@ title = "Import typed Lean declarations safely"
 priority = "P0"
 milestone = "v0.6"
 dependencies = ["K02", "R02"]
-status = "Implemented"
+status = "Done"
 acceptance = "Use allowlisted, pinned input and isolated elaboration. Retain declarations, spans, original terms and proof provenance. Run positive and negative cases for every import form with zero executed unsupported commands."
 verify = "python3 tools/qualify.py run T01"
-evidence = ""
+evidence = "docs/evidence/T01.md"
 commit = "a12074011ef68f2af31cdd1967af71f334614f30"
-issues = "Repeat approved imports and all rejection cases at the requalified K02 revision."
+issues = "Imports retain source, spans, terms and dependencies. No import alone establishes a converted document or a proof."
 weight = 4
 
 [[task]]

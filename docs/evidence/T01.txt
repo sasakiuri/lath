@@ -186,7 +186,7 @@ T01 inspected function
 ok
 
 ----------------------------------------------------------------------
-Ran 3 tests in 96.218s
+Ran 3 tests in 107.590s
 
 OK
-Report SHA-256 f965d3c5438c74591879f188f88192c8df3036e6e2fa8d2c2054b67dcbbf1337
+Report SHA-256 808a13804b9e28d5af8a668c98eda32ec16fac4732666299a628780b12381ec8

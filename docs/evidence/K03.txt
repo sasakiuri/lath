@@ -32,7 +32,7 @@ K03 reverse_conversion rejected
 ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 277.847s
+Ran 4 tests in 264.235s
 
 OK
-Report SHA-256 7f953fa866b2845693ace9767282605636a1642d5329175c501d96beb1bbdafc
+Report SHA-256 417d4a25a8bb304ab87d3d0bf0e4afb07a4533cfffdc9a27ec3ac92bfe58e88b

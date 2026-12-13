@@ -1,0 +1,38 @@
+test_closure (tests.qualification_audit.AuditTests.test_closure) ... ok
+test_isolation (tests.qualification_audit.AuditTests.test_isolation) ... K03 serial 100 matched
+ok
+test_policy (tests.qualification_audit.AuditTests.test_policy) ... ok
+test_verdicts (tests.qualification_audit.AuditTests.test_verdicts) ... K03 natural_control verified
+K03 missing_interpretation unavailable
+K03 unknown_state unavailable
+K03 missing_graph unavailable
+K03 missing_root unavailable
+K03 missing_proof unavailable
+K03 missing_axioms unavailable
+K03 unknown_axiom unavailable
+K03 extra_dependency unavailable
+K03 hidden_axiom rejected
+K03 stale_revision unavailable
+K03 stale_unit unavailable
+K03 replayed_request unavailable
+K03 ordinary_reply unavailable
+K03 cancelled unavailable
+K03 deadline unavailable
+K03 closed_session unavailable
+K03 hidden_dependencies verified
+K03 theorem_delta audited
+K03 hole incomplete
+K03 sorry incomplete
+K03 admit incomplete
+K03 unfinished_dependency incomplete
+K03 unauthorized_axiom rejected
+K03 proof_rejection rejected
+K03 forward_conversion rejected
+K03 reverse_conversion rejected
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 277.847s
+
+OK
+Report SHA-256 7f953fa866b2845693ace9767282605636a1642d5329175c501d96beb1bbdafc
