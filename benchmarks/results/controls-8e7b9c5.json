@@ -1,0 +1,429 @@
+{
+  "revision": "8e7b9c50ce3015b8377f1b7bc8668623038327d7",
+  "command": "make check-all",
+  "exitCode": 0,
+  "summary": [
+    "Ran 170 tests in 3.358s",
+    "OK",
+    "Ran 12 tests in 84.728s",
+    "OK",
+    "Lean accepted 82 applications across 40 lemmas.",
+    "Lean accepted 32 normalization proofs.",
+    "Lean checked both round trips, both expansions and the isolated draft step.",
+    "Ran 11 tests in 24.865s",
+    "OK",
+    "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "Ran 9 tests in 0.491s",
+    "OK",
+    "Ran 1 test in 7.911s",
+    "OK"
+  ],
+  "lockfiles": {
+    "lean-toolchain": "55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea",
+    "lake-manifest.json": "090e245181681b23bc4cd638ee744a23154a547cad65b8d45ff8d5cb3be944a7",
+    "rust-toolchain.toml": "5597a94fc41b6f56313d195195fbeb63df9eb694cfe9fa5d0a8011c999e335ed",
+    "Cargo.lock": "1dc0c70ac276f58fc799dd05b04963d53d866403a9ccfd112cdd59baedccdadc"
+  },
+  "replay": {
+    "lath": {
+      "practice": {
+        "firstPass": [
+          2,
+          2
+        ],
+        "repairs": [
+          0,
+          0
+        ],
+        "solved": [
+          2,
+          2
+        ],
+        "checks": 2,
+        "leanChecks": 2,
+        "tokens": 119
+      },
+      "heldOut": {
+        "firstPass": [
+          2,
+          2
+        ],
+        "repairs": [
+          0,
+          0
+        ],
+        "solved": [
+          2,
+          2
+        ],
+        "checks": 2,
+        "leanChecks": 2,
+        "tokens": 146
+      }
+    },
+    "lean": {
+      "practice": {
+        "firstPass": [
+          2,
+          2
+        ],
+        "repairs": [
+          0,
+          0
+        ],
+        "solved": [
+          2,
+          2
+        ],
+        "checks": 2,
+        "leanChecks": 2,
+        "tokens": 126
+      },
+      "heldOut": {
+        "firstPass": [
+          2,
+          2
+        ],
+        "repairs": [
+          0,
+          0
+        ],
+        "solved": [
+          2,
+          2
+        ],
+        "checks": 2,
+        "leanChecks": 2,
+        "tokens": 137
+      }
+    }
+  },
+  "completion": {
+    "python": "3.12.14",
+    "timing": "Median wall nanoseconds per source over 11 warm parse + analyze runs",
+    "readability": "Source length, maximum line length and retained goals are proxies. No reader scores.",
+    "steps": 16,
+    "sources": 10,
+    "localRates": {
+      "found": [
+        16,
+        16
+      ],
+      "sameGoalAndBranch": [
+        16,
+        16
+      ],
+      "exactReasonInCompleteHits": [
+        16,
+        16
+      ],
+      "firstCompleteHitExact": [
+        16,
+        16
+      ],
+      "isolatedEdits": [
+        16,
+        16
+      ]
+    },
+    "totals": {
+      "explicit": {
+        "namedLemmaUses": 9,
+        "localFactUses": 6,
+        "reflexivityUses": 1,
+        "autoUses": 0,
+        "characters": 1475,
+        "reasonCharacters": 138
+      },
+      "automatic": {
+        "namedLemmaUses": 0,
+        "localFactUses": 0,
+        "reflexivityUses": 0,
+        "autoUses": 16,
+        "characters": 1401,
+        "reasonCharacters": 64
+      }
+    },
+    "medianCaseNs": {
+      "explicit": 1069398.5,
+      "automatic": 2086789.5
+    },
+    "searchWork": 356,
+    "explicitLean": {
+      "status": "accepted",
+      "axioms": {
+        "bump": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "bump_larger": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "larger": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "strict_bound": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "split_bound": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "step_bound": [],
+        "swap_add": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "group_mul": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "expand_square": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "distribute": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "join_strict": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      "unapproved": {
+        "bump": [],
+        "bump_larger": [],
+        "larger": [],
+        "strict_bound": [],
+        "split_bound": [],
+        "step_bound": [],
+        "swap_add": [],
+        "group_mul": [],
+        "expand_square": [],
+        "distribute": [],
+        "join_strict": []
+      }
+    },
+    "automaticLean": {
+      "status": "accepted",
+      "axioms": {
+        "bump": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "bump_larger": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "larger": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "strict_bound": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "split_bound": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "step_bound": [],
+        "swap_add": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "group_mul": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "expand_square": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "distribute": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "join_strict": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      "unapproved": {
+        "bump": [],
+        "bump_larger": [],
+        "larger": [],
+        "strict_bound": [],
+        "split_bound": [],
+        "step_bound": [],
+        "swap_add": [],
+        "group_mul": [],
+        "expand_square": [],
+        "distribute": [],
+        "join_strict": []
+      }
+    },
+    "axiomDelta": {
+      "bump": {
+        "added": [],
+        "removed": []
+      },
+      "bump_larger": {
+        "added": [],
+        "removed": []
+      },
+      "distribute": {
+        "added": [],
+        "removed": []
+      },
+      "expand_square": {
+        "added": [],
+        "removed": []
+      },
+      "group_mul": {
+        "added": [],
+        "removed": []
+      },
+      "join_strict": {
+        "added": [],
+        "removed": []
+      },
+      "larger": {
+        "added": [],
+        "removed": []
+      },
+      "split_bound": {
+        "added": [],
+        "removed": []
+      },
+      "step_bound": {
+        "added": [],
+        "removed": []
+      },
+      "strict_bound": {
+        "added": [],
+        "removed": []
+      },
+      "swap_add": {
+        "added": [],
+        "removed": []
+      }
+    },
+    "axiomsPreserved": true,
+    "statementPreserved": true,
+    "roundtrip": {
+      "corePreserved": null,
+      "statementPreserved": true,
+      "definitionsPreserved": true,
+      "proofPreserved": true,
+      "textPreserved": false,
+      "commentsPreserved": true,
+      "axiomsPreserved": true,
+      "verified": true,
+      "theoremProofsPreserved": [
+        10,
+        10
+      ]
+    },
+    "explicitRoundtrip": {
+      "corePreserved": null,
+      "statementPreserved": true,
+      "definitionsPreserved": true,
+      "proofPreserved": true,
+      "textPreserved": false,
+      "commentsPreserved": true,
+      "axiomsPreserved": true,
+      "verified": true,
+      "theoremProofsPreserved": [
+        10,
+        10
+      ]
+    },
+    "leanRoundtrip": {
+      "corePreserved": null,
+      "statementPreserved": true,
+      "definitionsPreserved": true,
+      "proofPreserved": true,
+      "textPreserved": true,
+      "commentsPreserved": true,
+      "axiomsPreserved": true,
+      "verified": true,
+      "theoremProofsPreserved": [
+        10,
+        10
+      ],
+      "hiddenLemmaUses": [
+        9,
+        9
+      ],
+      "remainingLemmaUses": 0
+    },
+    "negativeControls": {
+      "rejectedAsExpected": [
+        4,
+        4
+      ],
+      "cases": {
+        "impossible": {
+          "goal": "x < x",
+          "verified": false,
+          "diagnostics": [
+            "proof.unresolved"
+          ],
+          "passed": true
+        },
+        "zeroBudget": {
+          "goal": "x + y = y + x",
+          "verified": false,
+          "diagnostics": [
+            "proof.search_limit"
+          ],
+          "passed": true
+        },
+        "missingAssumption": {
+          "goal": "x < x + y",
+          "verified": false,
+          "diagnostics": [
+            "proof.unresolved"
+          ],
+          "passed": true
+        },
+        "invalidSince": {
+          "goal": "x < x + 1",
+          "verified": false,
+          "diagnostics": [
+            "proof.unresolved"
+          ],
+          "passed": true
+        }
+      }
+    },
+    "verified": true
+  }
+}
