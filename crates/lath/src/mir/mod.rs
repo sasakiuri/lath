@@ -13,8 +13,15 @@ use crate::{parser, source::Kind, Error};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashMap};
 
+#[cfg(target_os = "linux")]
+pub(crate) use diagnostics::is_library;
 pub(crate) use expression::signature;
 pub(crate) use logic::alpha;
+
+#[cfg(target_os = "linux")]
+pub(crate) fn reduce(mir: &Value, term: &Value) -> Result<Value, &'static str> {
+    logic::Logic::new(mir).reduce(term)
+}
 
 type Binding = (String, Option<String>);
 
@@ -54,6 +61,8 @@ struct Graph<'a> {
     index: HashMap<String, usize>,
     edges: Vec<Value>,
     closed_claims: HashMap<String, String>,
+    fact_shapes: HashMap<String, String>,
+    argument_errors: Vec<Value>,
     anchors: HashMap<String, Vec<String>>,
     links: Vec<(String, String)>,
 }
@@ -185,10 +194,114 @@ impl Graph<'_> {
             self.edge(&key, "refers", id);
         }
     }
+    // Numerals in an explicit application can use an already known scalar
+    // domain. An unconstrained numeral must stay ambiguous.
+    fn argument_domain(&self, app: usize, scope: &Scope, position: usize) -> Option<String> {
+        let parts = self.children(app);
+        let head = self.words(parts[0]);
+        let domain = |ty: &Value| ty.as_str().filter(|t| *t != "Proof").map(str::to_owned);
+        let Some((id, _)) = scope.get(&head) else {
+            if matches!(head.as_str(), "add_comm" | "mul_comm") && parts.len() == 3 {
+                let [arg] = self.children(parts[3 - position]) else {
+                    return None;
+                };
+                if self.kind(*arg) == "reference" {
+                    return scope
+                        .get(&self.words(*arg))?
+                        .1
+                        .clone()
+                        .filter(|t| matches!(t.as_str(), "ℕ" | "ℝ"));
+                }
+            }
+            return None;
+        };
+        if !self.index.contains_key(id) {
+            return None;
+        }
+        if position == 1 {
+            if let Some((input, _)) = self.row(id)["type"].as_str()?.split_once(" → ") {
+                return Some(input.to_owned());
+            }
+        }
+        let mut slot = 1;
+        let mut prop = self.row(id)["proposition"]
+            .as_str()
+            .or_else(|| self.fact_shapes.get(id).map(String::as_str));
+        if self.row(id)["kind"] == "declaration" {
+            for edge in self.edges.iter().filter(|e| e["from"] == *id) {
+                if edge["role"] == "binds" {
+                    if slot == position {
+                        return domain(&self.row(edge["to"].as_str()?)["type"]);
+                    }
+                    slot += 1;
+                } else if edge["role"] == "conclusion" {
+                    prop = edge["to"].as_str();
+                }
+            }
+        }
+        while slot <= position {
+            let row = self.row(prop?);
+            match row["op"].as_str()? {
+                "∀" => {
+                    if slot == position {
+                        return domain(&self.row(row["binder"].as_str()?)["type"]);
+                    }
+                    prop = row["args"][0].as_str();
+                }
+                "→" => prop = row["args"][1].as_str(),
+                _ => return None,
+            }
+            slot += 1;
+        }
+        None
+    }
     fn contents(&mut self, node: usize, scope: &mut Scope, owner: Option<&str>) {
-        for child in self.children(node).to_vec() {
+        for (position, child) in self.children(node).to_vec().into_iter().enumerate() {
             match (self.kind(child), owner) {
                 ("reference", Some(key)) => self.reference(key, child, scope),
+                ("argument", Some(key)) if self.kind(node) == "application" => {
+                    let domain = self.argument_domain(node, scope, position);
+                    match self.children(child) {
+                        [n] if self.kind(*n) == "NUM" => {
+                            let expr = self.expr(*n, scope, domain.as_deref());
+                            self.edge(key, "expression", &expr);
+                        }
+                        [_, t, _] if self.kind(*t) == "term" => {
+                            let expr = self.expr(*t, scope, domain.as_deref());
+                            self.edge(key, "expression", &expr);
+                        }
+                        _ => {
+                            // Lean can insert coercions when applying a local
+                            // theorem. Retain the declared domain even when
+                            // the resulting proposition would be unchanged.
+                            if let Some(expected) = domain {
+                                let actual = match self.children(child) {
+                                    [n] if self.kind(*n) == "reference" => {
+                                        scope.get(&self.words(*n)).and_then(|v| v.1.clone())
+                                    }
+                                    [_, a, _] if self.kind(*a) == "application" => {
+                                        let parts = self.children(*a);
+                                        let binding = scope
+                                            .get(&self.words(parts[0]))
+                                            .and_then(|v| v.1.as_deref());
+                                        match (parts.len(), binding) {
+                                            (1, ty) => ty.map(str::to_owned),
+                                            (2, Some(ty)) => {
+                                                ty.split_once(" → ").map(|(_, t)| t.to_owned())
+                                            }
+                                            _ => None,
+                                        }
+                                    }
+                                    _ => None,
+                                };
+                                if let Some(found) = actual.filter(|t| t != &expected) {
+                                    self.argument_errors.push(json!({"origin":self.origin(child),"code":"type.mismatch","expected":expected,"actual":found}));
+                                }
+                            }
+                            self.contents(child, scope, Some(key))
+                        }
+                    }
+                }
                 (kind, Some(key)) if expression::is_expression(kind) => {
                     let expr = self.expr(child, scope, None);
                     self.edge(key, "expression", &expr);
@@ -274,6 +387,8 @@ fn resolve_with_policy(
         index: HashMap::new(),
         edges: Vec::new(),
         closed_claims: HashMap::new(),
+        fact_shapes: HashMap::new(),
+        argument_errors: Vec::new(),
         anchors: HashMap::new(),
         links: Vec::new(),
     };
@@ -296,7 +411,7 @@ fn resolve_with_policy(
     mir["nodes"] = Value::Array(graph.nodes);
     mir["edges"] = Value::Array(graph.edges);
     let approved = premises::approved_ids(&mir, approvals);
-    let mut diagnostics = Vec::new();
+    let mut diagnostics = graph.argument_errors;
     let mut obligations = obligations::collect(&mir, &mut diagnostics, &approved);
     logic::check(&mir, &obligations, &mut diagnostics);
     let (declarations, library) = diagnostics::check(&mir, &mut diagnostics, &approved);

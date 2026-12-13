@@ -1,0 +1,72 @@
+-- Exchange conjuncts without changing the order of the assumptions.
+public theorem exchangeConjuncts
+  let P, Q : Prop
+  show P ∧ Q ↔ Q ∧ P
+proof
+  forward
+    assume pair : P ∧ Q
+    first part
+      by second conjunct pair
+    second part
+      by first conjunct pair
+  backward
+    assume pair : Q ∧ P
+    have q : Q by first conjunct pair
+    have p : P by second conjunct pair
+    by conjunction p q
+end
+
+lemma recoverBothDirections
+  let P, Q : Prop
+  assume link : P ↔ Q
+  show (P → Q) ∧ (Q → P)
+proof
+  have send : P → Q by forward direction link
+  have recover : Q → P
+  proof
+    by backward direction link
+  end
+  by conjunction send recover
+end
+
+theorem exchangeAlternatives
+  let P, Q : Prop
+  assume either : P ∨ Q
+  show Q ∨ P
+proof
+  cases either
+  case left hp
+    prove right
+    by hp
+  case right hq
+    prove left
+    by hq
+end
+
+theorem removeDoubleNegation
+  let P : Prop
+  show ¬¬P → P
+proof
+  assume twice : ¬¬P
+  contradiction denied
+  by contradiction twice denied
+end
+
+theorem deriveNegation
+  let P, Q : Prop
+  assume transfer : P → Q
+  assume noQ : ¬Q
+  show ¬P
+proof
+  assume premise : P
+  have consequence : Q by implication transfer premise
+  by contradiction noQ consequence
+end
+
+theorem eliminateFalse
+  let P : Prop
+  assume impossible : ⊥
+  show P
+proof
+  by falsity impossible
+end

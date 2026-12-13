@@ -1,0 +1,76 @@
+define unitNat : ℕ = 1
+
+theorem squareProduct
+  let a, b ∈ ℕ
+  show (a × b)^2 + unitNat = (a · b)^2 + 1
+proof
+  by reflexivity
+end
+
+theorem successorBound
+  show ∀ n : ℕ, n ≤ n + 1
+proof
+  take n
+  induction n
+  case zero
+    by nonnegativity of natural numbers
+  case successor k prior
+    by monotonicity of the successor
+end
+
+lemma splitWeakOrder
+  let a, b ∈ ℝ
+  assume order : a <= b
+  show a ≤ b
+proof
+  cases order
+  case strict inequality strict
+    by Lean le_of_lt strict
+  case equality same
+    by Lean le_of_eq same
+end
+
+lemma combineLinks
+  let a, b, c ∈ ℕ
+  assume same : a = b
+  assume bound : b ≤ c
+  show a ≤ c
+proof
+  calculation
+    a = b by same
+    b ≤ c by bound
+end
+
+theorem composedRules
+  let P, Q, R : Prop
+  assume original : P
+  assume bridge : P → Q
+  assume transfer : Q → R
+  show R
+proof
+  by Lean transfer (bridge original)
+end
+
+theorem applyAtTwoPoints
+  let x ∈ ℕ
+  let P : ℕ → Prop
+  assume allPoints : ∀ n : ℕ, P(n)
+  show P(0) ∧ (P(0) ∧ P(x + 1))
+proof
+  first part
+    by Lean allPoints 0
+  second part
+    first part
+      by Lean allPoints ((0 : ℕ))
+    second part
+      by Lean allPoints (x + 1)
+end
+
+theorem preserveChoice
+  let P : Prop
+  assume unused : P
+  assume chosen : P
+  show P
+proof
+  by Lean chosen
+end

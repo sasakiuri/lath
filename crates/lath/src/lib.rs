@@ -1,4 +1,4 @@
-//! Experimental source tools. This crate never certifies a theorem.
+//! Experimental source tools with explicit proof replay on the pinned Linux backend.
 #[cfg(target_os = "linux")]
 mod baseline;
 mod closure;
@@ -8,6 +8,8 @@ mod core_compare;
 pub mod correspondence;
 pub mod definition;
 mod evidence;
+#[cfg(target_os = "linux")]
+pub mod explicit;
 #[cfg(all(test, feature = "qualification", target_os = "linux"))]
 mod isolation;
 #[cfg(target_os = "linux")]

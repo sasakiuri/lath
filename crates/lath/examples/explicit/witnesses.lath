@@ -1,0 +1,40 @@
+lemma transportExistence
+  let P, Q : ℕ → Prop
+  assume someP : ∃ n : ℕ, P(n)
+  assume send : ∀ n : ℕ, P(n) → Q(n)
+  show ∃ m : ℕ, Q(m)
+proof
+  obtain k, pk from someP
+  choose k
+  have atK : P(k) → Q(k) by specialization send at k
+  by implication atK pk
+end
+
+theorem explicitBound
+  show ∀ x ∈ ℝ, ∃ y : ℝ, x < y
+proof
+  take x
+  choose y = x + 1
+  by adding one
+end
+
+lemma seedWitness
+  show ∃ n : ℕ, n = n
+proof
+  choose n = 0
+  by reflexivity
+end
+
+theorem reuseWitness
+  show ∃ m : ℕ, m = m
+proof
+  obtain x, hx from seedWitness
+  choose m = x
+  by hx
+end
+
+theorem citeWitness
+  show ∃ n : ℕ, n = n
+proof
+  by seedWitness
+end

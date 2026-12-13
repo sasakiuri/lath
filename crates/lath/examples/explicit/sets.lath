@@ -1,0 +1,36 @@
+theorem positiveImage
+  let A, B : Set ℝ
+  let f : ℝ → ℝ
+  assume subset : A ⊆ B
+  assume positive : ∀ t : ℝ, t ∈ B → 0 < f(t)
+  show ∀ x : ℝ, x ∈ A → 0 < f(x)
+proof
+  take x
+  assume member : x ∈ A
+  have inside : x ∈ B by inclusion subset member
+  have atPoint : x ∈ B → 0 < f(x) by specialization positive at x
+  by implication atPoint inside
+end
+
+theorem intersectionInUnion
+  let A, B, C : Set ℕ
+  show A ∩ B ⊆ C ∪ B
+proof
+  take n
+  assume both : n ∈ A ∩ B
+  prove right
+  by second conjunct both
+end
+
+private define embedNatural(n : ℕ) : ℝ = (↑n : ℝ)
+define raiseReal(t : ℝ) = t + 1
+define aboveZero(x : ℝ) : Prop = 0 < x
+define positiveSet : Set ℝ = {x | aboveZero x}
+
+lemma positiveComposition
+  let n ∈ ℕ
+  assume belongs : raiseReal(embedNatural(n)) ∈ positiveSet
+  show aboveZero((raiseReal ∘ embedNatural)(n))
+proof
+  by belongs
+end

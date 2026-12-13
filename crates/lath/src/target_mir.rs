@@ -34,7 +34,7 @@ fn text(value: &Value) -> Result<&str> {
 
 // Names in this namespace are single ASCII identifiers. Quoting also
 // protects Lean keywords. Neither guillemet can occur in a source name.
-fn name(row: &Value) -> Result<&str> {
+pub(crate) fn name(row: &Value) -> Result<&str> {
     let s = text(&row["name"])?;
     let mut bytes = s.bytes();
     check(
@@ -45,7 +45,7 @@ fn name(row: &Value) -> Result<&str> {
     Ok(s)
 }
 
-fn ty(t: &str) -> Result<&str> {
+pub(crate) fn ty(t: &str) -> Result<&str> {
     match t {
         "Prop" | "ℕ" | "ℝ" | "ℕ → ℕ" | "ℕ → ℝ" | "ℝ → ℕ" | "ℝ → ℝ" | "ℕ → Prop" | "ℝ → Prop" => {
             Ok(t)
@@ -56,14 +56,15 @@ fn ty(t: &str) -> Result<&str> {
     }
 }
 
-struct Graph<'a> {
+pub(crate) struct Graph<'a> {
+    owners: HashMap<&'a str, &'a str>,
     nodes: HashMap<&'a str, &'a Value>,
     edges: HashMap<(&'a str, &'a str), Vec<&'a str>>,
     spans: HashMap<&'a str, [usize; 2]>,
 }
 
 impl<'a> Graph<'a> {
-    fn new(mir: &'a Value) -> Result<Self> {
+    pub(crate) fn new(mir: &'a Value) -> Result<Self> {
         check(
             mir["format"] == "lath.mir"
                 && mir["version"] == 2
@@ -88,6 +89,7 @@ impl<'a> Graph<'a> {
         }
         let mut edges = HashMap::<_, Vec<_>>::new();
         let mut bindings = HashSet::new();
+        let mut owners = HashMap::new();
         for edge in array(&mir["edges"])? {
             let from = text(&edge["from"])?;
             let role = text(&edge["role"])?;
@@ -97,6 +99,26 @@ impl<'a> Graph<'a> {
                     bindings.insert(to) && nodes.contains_key(from),
                     "invalid binding edge",
                 )?;
+            }
+            // Follow ownership, never references, context or written goals.
+            // An omitted calculation endpoint belongs to the preceding link
+            // even when the next link also has a left edge to the same term.
+            if matches!(
+                role,
+                "binds"
+                    | "body"
+                    | "conclusion"
+                    | "proposition"
+                    | "step"
+                    | "branch"
+                    | "reason"
+                    | "operand"
+                    | "expression"
+                    | "witness"
+                    | "left"
+                    | "right"
+            ) {
+                owners.entry(to).or_insert(from);
             }
             edges.entry((from, role)).or_default().push(to);
         }
@@ -128,28 +150,92 @@ impl<'a> Graph<'a> {
             }
         }
         Ok(Self {
+            owners,
             nodes,
             edges,
             spans,
         })
     }
 
-    fn row(&self, id: &str) -> Result<&'a Value> {
+    pub(crate) fn row(&self, id: &str) -> Result<&'a Value> {
         self.nodes
             .get(id)
             .copied()
             .ok_or_else(|| invalid("unknown MIR identity"))
     }
 
-    fn targets(&self, id: &'a str, role: &'static str) -> &[&'a str] {
+    pub(crate) fn targets(&self, id: &'a str, role: &'static str) -> &[&'a str] {
         self.edges.get(&(id, role)).map_or(&[], Vec::as_slice)
     }
 
-    fn one(&self, id: &'a str, role: &'static str) -> Result<&'a str> {
+    pub(crate) fn one(&self, id: &'a str, role: &'static str) -> Result<&'a str> {
         match self.targets(id, role) {
             [key] => Ok(key),
             _ => Err(invalid(&format!("expected one {role} edge"))),
         }
+    }
+
+    pub(crate) fn owner(&self, id: &str) -> Result<&'a str> {
+        self.owners
+            .get(id)
+            .copied()
+            .ok_or_else(|| invalid("missing MIR owner"))
+    }
+
+    // Replay the lexical context that existed when this expression was
+    // written. A same-spelled variable in a sibling branch cannot supply a
+    // reference. Names introduced by a choice enter only subsequent steps.
+    pub(crate) fn proof_expression(&self, mir: &'a Value, id: &str) -> Result<String> {
+        let row = self.row(id)?;
+        let id = text(&row["id"])?;
+        let mut cursor = id;
+        let mut step = None;
+        let mut premise = None;
+        let mut quantifiers = vec![];
+        let mut seen = HashSet::new();
+        loop {
+            check(seen.insert(cursor), "cyclic MIR ownership")?;
+            cursor = self.owner(cursor)?;
+            let parent = self.row(cursor)?;
+            match text(&parent["kind"])? {
+                "declaration" => break,
+                "step" if step.is_none() => step = Some(cursor),
+                "binder" => premise = Some(cursor),
+                "expression" if matches!(parent["op"].as_str(), Some("∀" | "∃")) => {
+                    quantifiers.push(self.one(cursor, "binds")?);
+                }
+                "step" | "reason" | "expression" | "branch" => (),
+                _ => return Err(invalid("unsupported expression owner")),
+            }
+        }
+        let mut scope = Scope::new();
+        for decl in array(&mir["nodes"])?
+            .iter()
+            .filter(|n| n["kind"] == "declaration")
+        {
+            let earlier = text(&decl["id"])?;
+            if earlier == cursor {
+                break;
+            }
+            check(
+                scope.insert(name(decl)?, earlier).is_none(),
+                "duplicate declaration",
+            )?;
+        }
+        let locals = match step {
+            Some(s) => self.targets(s, "context"),
+            None => self.targets(cursor, "binds"),
+        };
+        for &key in locals {
+            if Some(key) == premise {
+                break;
+            }
+            self.bind(key, &mut scope)?;
+        }
+        for key in quantifiers.into_iter().rev() {
+            self.bind(key, &mut scope)?;
+        }
+        self.expression(id, &mut scope, text(&row["type"])?)
     }
 
     fn bind(&self, id: &'a str, scope: &mut Scope<'a>) -> Result<(&'a str, &'a str)> {
@@ -345,9 +431,22 @@ impl<'a> Graph<'a> {
     }
 }
 
-pub(crate) fn render(resolution: &Value) -> Result<Vec<Target>> {
-    let mir = &resolution["mir"];
-    let graph = Graph::new(mir)?;
+pub(crate) enum Body {
+    Definition(String),
+    Statement(String),
+}
+
+pub(crate) struct Declaration<'a> {
+    pub(crate) id: &'a str,
+    pub(crate) name: &'a str,
+    pub(crate) visibility: &'a str,
+    pub(crate) span: [usize; 2],
+    pub(crate) body: Body,
+}
+
+// The comparison endpoint and the proof emitter share exactly these
+// checked declarations. Only their treatment of a claim differs.
+pub(crate) fn declarations<'a>(graph: &Graph<'a>, mir: &'a Value) -> Result<Vec<Declaration<'a>>> {
     let mut globals = Scope::new();
     let mut targets = vec![];
     for decl in array(&mir["nodes"])?
@@ -367,28 +466,24 @@ pub(crate) fn render(resolution: &Value) -> Result<Vec<Target>> {
             .ok_or_else(|| invalid("missing declaration span"))?;
         let mut scope = globals.clone();
         check(globals.insert(n, id).is_none(), "duplicate declaration")?;
-        let (kind, code) = match text(&decl["form"])? {
+        let body = match text(&decl["form"])? {
             "definition" => {
                 let t = text(&decl["type"])?;
                 let typ = ty(t)?;
                 let body = graph.definition(id, &mut scope, t)?;
-                ("def", format!("noncomputable def «{n}» : {typ} := {body}"))
+                Body::Definition(format!("noncomputable def «{n}» : {typ} := {body}"))
             }
             "lemma" | "theorem" if decl["type"] == "Proof" => {
-                let statement = graph.statement(id, &mut scope)?;
-                (
-                    "theorem",
-                    format!("noncomputable def «{n}» : Prop := {statement}"),
-                )
+                Body::Statement(graph.statement(id, &mut scope)?)
             }
             _ => return Err(invalid("unsupported declaration form")),
         };
-        targets.push(Target {
-            name: n.to_owned(),
-            kind: kind.to_owned(),
-            visibility: visibility.to_owned(),
+        targets.push(Declaration {
+            id,
+            name: n,
+            visibility,
             span,
-            code,
+            body,
         });
     }
     check(
@@ -396,6 +491,30 @@ pub(crate) fn render(resolution: &Value) -> Result<Vec<Target>> {
         "missing declaration targets",
     )?;
     Ok(targets)
+}
+
+pub(crate) fn render(resolution: &Value) -> Result<Vec<Target>> {
+    let mir = &resolution["mir"];
+    let graph = Graph::new(mir)?;
+    Ok(declarations(&graph, mir)?
+        .into_iter()
+        .map(|decl| {
+            let (kind, code) = match decl.body {
+                Body::Definition(code) => ("def", code),
+                Body::Statement(statement) => (
+                    "theorem",
+                    format!("noncomputable def «{}» : Prop := {statement}", decl.name),
+                ),
+            };
+            Target {
+                name: decl.name.to_owned(),
+                kind: kind.to_owned(),
+                visibility: decl.visibility.to_owned(),
+                span: decl.span,
+                code,
+            }
+        })
+        .collect())
 }
 
 #[cfg(test)]

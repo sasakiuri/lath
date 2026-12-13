@@ -4,6 +4,34 @@
 use super::{expression, Graph, Scope};
 use serde_json::{json, Value};
 
+// Each direction of an equivalence creates an implication with no written
+// expression of its own. Keep its consequent for subsequent introductions,
+// without inventing a source origin for the derived goal.
+#[derive(Clone)]
+enum Goal {
+    Written(String),
+    Direction(String),
+    Derived(String),
+    Unknown,
+}
+
+impl Goal {
+    fn target(&self) -> Option<&str> {
+        match self {
+            Self::Written(id) | Self::Derived(id) => Some(id),
+            Self::Direction(_) | Self::Unknown => None,
+        }
+    }
+
+    fn descendant(&self, target: Option<String>) -> Self {
+        match target {
+            Some(id) if matches!(self, Self::Written(_)) => Self::Written(id),
+            Some(id) => Self::Derived(id),
+            None => Self::Unknown,
+        }
+    }
+}
+
 impl Graph<'_> {
     fn step(&mut self, node: usize, form: &str, owner: &str, scope: &Scope) -> String {
         let step = self.record(node, "step", json!({"form": form, "status": "unchecked"}));
@@ -78,18 +106,26 @@ impl Graph<'_> {
         target["args"][0].as_str().map(str::to_owned)
     }
 
+    // A case alternative or an obtained property can itself be existential.
+    // Use its original expression only to recover the next binder's domain.
+    // The obligation checker substitutes the actual witnesses independently.
+    fn fact_shape(&self, reference: usize, scope: &Scope) -> Option<&Value> {
+        let (key, _) = scope.get(&self.words(reference))?;
+        let prop = self.row(key)["proposition"]
+            .as_str()
+            .or_else(|| self.closed_claims.get(key).map(String::as_str))
+            .or_else(|| self.fact_shapes.get(key).map(String::as_str))?;
+        Some(self.row(prop))
+    }
+
     fn obtain(&mut self, node: usize, scope: &mut Scope, step: &str) {
         let reference = self.one(node, "reference").expect("obtain names a premise");
         self.reference(step, reference, scope);
-        let typ = scope
-            .get(&self.words(reference))
-            .and_then(|(key, _)| {
-                self.row(key)["proposition"]
-                    .as_str()
-                    .or_else(|| self.closed_claims.get(key).map(String::as_str))
-            })
-            .map(|key| self.row(key))
-            .filter(|prop| prop["op"] == "∃")
+        let exists = self.fact_shape(reference, scope).filter(|p| p["op"] == "∃");
+        let property = exists
+            .and_then(|p| p["args"][0].as_str())
+            .map(str::to_owned);
+        let typ = exists
             .and_then(|prop| prop["binder"].as_str())
             .and_then(|binder| self.row(binder)["type"].as_str())
             .map(str::to_owned);
@@ -101,7 +137,7 @@ impl Graph<'_> {
             typ.as_deref(),
             None,
         );
-        self.bind(
+        let evidence = self.bind(
             step,
             scope,
             self.children(node)[3],
@@ -109,6 +145,9 @@ impl Graph<'_> {
             Some("Proof"),
             None,
         );
+        if let Some(prop) = property {
+            self.fact_shapes.insert(evidence, prop);
+        }
     }
 
     fn action(
@@ -265,7 +304,7 @@ impl Graph<'_> {
         }
     }
 
-    fn branches(&mut self, node: usize, scope: &Scope, owner: &str, goal: Option<&str>) {
+    fn branches(&mut self, node: usize, scope: &Scope, owner: &str, goal: &Goal) {
         let form = self.kind(node);
         let branches = match form {
             "cases" => {
@@ -282,7 +321,7 @@ impl Graph<'_> {
             let mut local = scope.clone();
             let branch = self.record(proof, "branch", json!({"index": index}));
             self.edge(owner, "branch", &branch);
-            let mut subgoal = None;
+            let mut subgoal = Goal::Unknown;
             match form {
                 "cases" => {
                     // In the order split each label is one production.
@@ -292,7 +331,7 @@ impl Graph<'_> {
                     } else {
                         [2, 7]
                     };
-                    self.bind(
+                    let evidence = self.bind(
                         &branch,
                         &mut local,
                         self.children(branches)[names[index]],
@@ -300,7 +339,14 @@ impl Graph<'_> {
                         Some("Proof"),
                         None,
                     );
-                    subgoal = goal.map(str::to_owned);
+                    if let Some(prop) = self
+                        .fact_shape(self.children(node)[1], scope)
+                        .filter(|p| p["op"] == "∨")
+                        .and_then(|p| p["args"][index].as_str())
+                    {
+                        self.fact_shapes.insert(evidence, prop.to_owned());
+                    }
+                    subgoal = goal.clone();
                 }
                 "induction" => {
                     local.remove(self.text(self.children(node)[1]));
@@ -313,7 +359,7 @@ impl Graph<'_> {
                             Some("ℕ"),
                             None,
                         );
-                        self.bind(
+                        let hypothesis = self.bind(
                             &branch,
                             &mut local,
                             self.children(node)[9],
@@ -321,20 +367,35 @@ impl Graph<'_> {
                             Some("Proof"),
                             None,
                         );
+                        if let Some(id) = goal.target() {
+                            self.fact_shapes.insert(hypothesis, id.to_owned());
+                        }
                     }
                     // Both branches inherit the source family's endpoint types.
-                    subgoal = goal.map(str::to_owned);
+                    subgoal = goal.clone();
                 }
                 "parts" => {
-                    subgoal = goal
+                    let part = goal
+                        .target()
                         .map(|key| self.row(key))
                         .filter(|target| target["op"] == "∧")
                         .and_then(|target| target["args"][index].as_str())
                         .map(str::to_owned);
+                    subgoal = goal.descendant(part);
+                }
+                "directions" => {
+                    if let Some(id) = goal
+                        .target()
+                        .map(|key| self.row(key))
+                        .filter(|target| target["op"] == "↔")
+                        .and_then(|target| target["args"][1 - index].as_str())
+                    {
+                        subgoal = Goal::Direction(id.to_owned());
+                    }
                 }
                 _ => {}
             }
-            self.proof(proof, &mut local, &branch, subgoal.as_deref());
+            self.block(proof, &mut local, &branch, subgoal);
         }
     }
 
@@ -345,9 +406,18 @@ impl Graph<'_> {
         owner: &str,
         goal: Option<&str>,
     ) {
-        let mut current = goal.map(str::to_owned);
+        let current = goal.map_or(Goal::Unknown, |id| Goal::Written(id.to_owned()));
+        self.block(node, scope, owner, current);
+    }
+
+    fn block(&mut self, node: usize, scope: &mut Scope, owner: &str, mut current: Goal) {
         for action in self.all(node, "action") {
-            current = self.action(action, scope, owner, current.as_deref());
+            let next = self.action(action, scope, owner, current.target());
+            current = match (current, self.kind(self.children(action)[0])) {
+                (Goal::Direction(id), "premise") => Goal::Derived(id),
+                (direction @ Goal::Direction(_), "fact" | "witness") => direction,
+                (other, _) => other.descendant(next),
+            };
         }
         let finish = self.one(node, "finish").expect("proof conclusion");
         let first = self.children(finish)[0];
@@ -358,13 +428,13 @@ impl Graph<'_> {
         }
         .to_owned();
         let step = self.step(finish, &form, owner, scope);
-        if let Some(target) = &current {
+        if let Goal::Written(target) = &current {
             self.edge(&step, "writtenGoal", target);
         }
         match form.as_str() {
-            "chain" => self.chain(first, scope, &step, current.as_deref()),
+            "chain" => self.chain(first, scope, &step, current.target()),
             "cases" | "induction" | "parts" | "directions" => {
-                self.branches(first, scope, &step, current.as_deref())
+                self.branches(first, scope, &step, &current)
             }
             "by" => self.reason(self.children(finish)[1], scope, &step),
             _ => self.contents(finish, scope, Some(&step)),

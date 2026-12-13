@@ -38,7 +38,9 @@ contract](toolchain.md) for the distribution CLI.
   axioms. An incomplete or rejected dependency blocks its callers.
 - `libraryUses` records the ID, name and reason of each recognized
   external head from the [legacy vocabulary](../../lath/vocabulary.py).
-  A name in the argument position must resolve in scope. The MIR retains
+  Nested applications have their own head positions. An argument name
+  must resolve in scope, apart from the named binary operations admitted
+  by the [explicit proof grammar](explicit.md). The MIR retains
   the absence of a lexical binding for an external constant. Pinning the
   actual Lean expression and checking its application remain mandatory.
 - `obligations` keeps the owning step, reason ID and name, typed goal,
@@ -56,8 +58,12 @@ Local comparisons cover direct evidence, logical actions, membership,
 composition and the [scope fixtures](scope.md). Check only the four
 arithmetic methods specified by those fixtures at this stage. Other
 methods keep the required typed obligations for search and replay even
-on negative examples. Never use a successful lowering as acceptance of
-a method. Limits on reduction and obligation construction are explicit
+on negative examples. A local application can supply the exact argument
+domain from its declared binders or a quantified premise. The resolver
+checks the domain before elaboration. An explicit natural embedding is
+required to supply a natural argument to a real parameter. Never use a
+successful lowering as acceptance of a method.
+Limits on reduction and obligation construction are explicit
 failures. R04, N02 and N03 must check the actual derivations.
 
 ## Public controls

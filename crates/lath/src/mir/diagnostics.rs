@@ -27,6 +27,7 @@ fn problem(row: &Value, code: &str) -> Value {
 // assumptions, validate an argument, or authorize execution. Never match a
 // later argument or a logical premise by spelling in this table.
 const LEGACY_HEADS: &[&str] = &[
+    "Eq.refl",
     "Eq.symm",
     "Eq.trans",
     "Nat.cast_inj.mp",
@@ -90,30 +91,78 @@ const LEGACY_HEADS: &[&str] = &[
     "zero_mul",
 ];
 
+pub(crate) fn is_library(name: &str) -> bool {
+    LEGACY_HEADS.binary_search(&name).is_ok() || matches!(name, "Add.add" | "Mul.mul")
+}
+
+// A reference in an argument position is never promoted to a theorem.
+// Identify heads by syntax identity, including inside nested applications.
 fn library_uses(mir: &Value, nodes: &HashMap<&str, &Value>) -> Vec<Value> {
-    let mut seen = HashSet::new();
-    let mut uses = Vec::new();
+    let syntax: HashMap<_, _> = mir["syntax"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|s| (s["id"].as_str().unwrap(), s))
+        .collect();
+    let uses: HashMap<_, _> = nodes
+        .values()
+        .filter(|n| n["kind"] == "use")
+        .map(|u| (u["origin"].as_str().unwrap(), *u))
+        .collect();
+    let mut allowed = HashSet::new();
+    for app in syntax.values().filter(|s| s["kind"] == "application") {
+        let children = app["children"].as_array().unwrap();
+        let Some(&head) = children
+            .first()
+            .and_then(Value::as_str)
+            .and_then(|id| uses.get(id))
+        else {
+            continue;
+        };
+        let name = head["name"].as_str().unwrap();
+        if head["status"] != "unknown" || LEGACY_HEADS.binary_search(&name).is_err() {
+            continue;
+        }
+        allowed.insert(head["id"].as_str().unwrap());
+        // The explicitly selected congruence lemma can take the specified
+        // binary operation as its first argument, without making that
+        // operation a general-purpose theorem or proof argument.
+        if matches!(name, "congrArg" | "congrFun") {
+            let Some(arg) = children
+                .get(1)
+                .and_then(Value::as_str)
+                .and_then(|id| syntax.get(id))
+            else {
+                continue;
+            };
+            if let Some([child]) = arg["children"].as_array().map(Vec::as_slice) {
+                if let Some(op) = child.as_str().and_then(|id| uses.get(id)) {
+                    if op["status"] == "unknown"
+                        && matches!(op["name"].as_str(), Some("Add.add" | "Mul.mul"))
+                    {
+                        allowed.insert(op["id"].as_str().unwrap());
+                    }
+                }
+            }
+        }
+    }
+    let mut library = Vec::new();
     for edge in mir["edges"].as_array().unwrap() {
         if edge["role"] != "uses" {
             continue;
         }
         let owner = edge["from"].as_str().unwrap();
-        if !seen.insert(owner) {
-            continue;
-        }
         let reason = nodes[owner];
-        if reason["kind"] != "reason"
-            || !matches!(reason["form"].as_str(), Some("application" | "explicit"))
-        {
-            continue;
-        }
         let target = nodes[edge["to"].as_str().unwrap()];
-        let name = target["name"].as_str().unwrap();
-        if target["status"] == "unknown" && LEGACY_HEADS.binary_search(&name).is_ok() {
-            uses.push(json!({"id":target["id"],"name":name,"reason":owner}));
+        if reason["kind"] == "reason"
+            && matches!(reason["form"].as_str(), Some("application" | "explicit"))
+            && allowed.contains(target["id"].as_str().unwrap())
+            && is_library(target["name"].as_str().unwrap())
+        {
+            library.push(json!({"id":target["id"],"name":target["name"],"reason":owner}));
         }
     }
-    uses
+    library
 }
 
 fn local(row: &Value, approved: &HashSet<&str>) -> Option<&'static str> {
