@@ -1,0 +1,38 @@
+# Replaying development evidence
+
+Use the [task ledger](../milestones/tasks.toml) to find each reviewed
+source revision, evidence path and outstanding issue. Run
+`python3 tools/roadmap.py --json` for the live dependency graph. Evidence
+files record observations on a specific checkout. They do not authorize
+a release or update task state.
+
+For a recorded suite read its review and follow the commands on that
+revision. Provision the exact Git history, Python, Rust and Lean toolchains,
+locked dependencies and Mathlib checkout first. The Rust worker and
+project filesystem probes require Linux on the development host. Use a
+separate clean worktree and build its artifacts locally. A build in a
+different absolute directory can change an executable hash.
+
+```sh
+export CARGO_NET_OFFLINE=true
+make check-all
+cargo build --release --locked --offline --example worker_probe
+python3 -m unittest -v tools.test_roadmap
+python3 -m tests.spec_catalog --lean
+```
+
+The reference checks, ordinary unit tests and benchmarks in
+`make check-all` are distinct from task qualification. For a public
+example, run `python3 tools/qualify.py run R02` after the release-mode
+build. Capture stdout and stderr separately. A passing run produces a
+new timestamped report with a digest. See the
+[report schema](../milestones/qualification.md) before comparing it to
+the historical record. Verify saved reports against an independently
+trusted digest on their recorded source and binary inputs.
+
+The [baseline](../baseline/8e7b9c5.md) has its own measurement protocol.
+The [independent fixture packet](../milestones/independent-fixtures.md)
+and [prospective study manifest](../milestones/custody.md) require
+external evidence. Keep sealed material outside all development checks.
+Read the [release criteria](../release/v1.0.0.md) for the immutable
+candidate, platform, human review and closing requirements.

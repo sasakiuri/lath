@@ -16,6 +16,23 @@ The [protocol](protocol.md) separates trusted compiler output from the in-memory
 
 `backends/lean/Search.lean` opens the theorem's type with `forallTelescope`. In an isolated `MetaM` state for each of 32 ordered library entries it tries `applyConst`, allowing unification and instance synthesis. It tries local assumptions for propositional premises and reports remaining subgoals. Complete terms must have no unresolved metavariables and pass `check` and `isDefEq` against the target. The catalog bounds coverage. These optional suggestions inspect a successfully elaborated statement. The existing [local search](completion.md) also works on incomplete manuscripts. Only a full check of the proposed replacement establishes verification.
 
+## Implemented migration boundaries
+
+The [Rust document parser](specification/parser.md) uses the bundled grammar.
+The [resolver](specification/lowering.md) consumes its complete source tree.
+[Module linking](specification/modules.md) supplies imported identities from
+direct dependencies. [Theorem retrieval](specification/theorem-index.md)
+uses typed obligations and a Lean-checked catalog. Keep [project settings](specification/project.md),
+[the worker protocol](protocol.md#lean-adapter) and the original source
+revision with the result. A candidate or a local judgment has no proof
+authority.
+
+Python still serves the reference CLI and supplies differential tests on
+the overlapping grammar. The separate executable [graph](specification/mir.md),
+[scope](specification/scope.md) and [paper](specification/paper.md) specifications
+are development controls. The [independent Lean comparison](adr/0002-semantic-preservation.md)
+and end-to-end verification are required before switching clients.
+
 ## Proposed v1.0.0 architecture
 
 **Rust** hosts the full compiler, project manager, CLI, editor services and document generators. **Lean 4** provides mathematical elaboration, environment queries and kernel checking through a versioned local process interface. **Python** supplies the executable reference for the existing language during migration. New language features need independent specification fixtures wherever the Python oracle has no coverage. After provisioning, these paths run offline without a learned model.

@@ -116,16 +116,29 @@ Send a [JSON Lines request](docs/protocol.md) to `serve` for each operation. EOF
 
 ## Try the Rust preview
 
-The preview reads UTF-8 on standard input. It can tokenize a manuscript, parse an arithmetic term or prepare a single unary real definition for Lean. Use Rust 1.90.0 with rustfmt and Clippy, as pinned in `rust-toolchain.toml`.
+The preview reads UTF-8 on standard input. Inspect a [lossless syntax tree](docs/specification/parser.md)
+or trace a [typed obligation](docs/specification/lowering.md) back to the
+original bytes. Use Rust 1.90.0 with rustfmt and Clippy, as pinned in
+`rust-toolchain.toml`. After fetching the locked dependencies you can build offline.
 
 ```sh
-cargo build --release --locked
+cargo fetch --locked
+cargo build --release --locked --offline
+target/release/lath-preview syntax < examples/strict_bound.lath
+target/release/lath-preview resolve < examples/step_bound.lath
 target/release/lath-preview tokens < examples/larger.lath
 printf '%s\n' 'x + 2 * y' | target/release/lath-preview term
 printf '%s\n' 'define bump(x : ℝ) = x + 1' | target/release/lath-preview definition
 ```
 
-The `request` command emits a [Lean adapter request](docs/protocol.md#lean-adapter) for that definition. Calls to earlier definitions and casts are outside the preview's definition grammar. Use the Python CLI for whole manuscripts and verified repairs. Run `make migration` to test the worker, Rust preview and comparisons across all three languages. Run `make check-all` to include the reference tests and proof benchmarks.
+For a hole, inspect [typed candidates and missing premises](docs/specification/theorem-index.md).
+For a project, check [settings](docs/specification/project.md) and
+[import visibility](docs/specification/modules.md). All these probes keep
+`verified` false. The module filesystem checks require Linux x86-64.
+The [Rust worker client](docs/rust-worker.md) currently sends only typed
+unary real definitions.
+
+The `request` command emits a [Lean adapter request](docs/protocol.md#lean-adapter) for that definition. Calls to earlier definitions and casts are outside the preview's definition grammar. Use the Python CLI for verification and repairs within the [reference grammar](docs/spec.md). Run `make migration` to test the worker, Rust preview and comparisons across all three languages. Run `make check-all` to include the reference tests and proof benchmarks. The [public evidence guide](docs/evidence/README.md) describes the additional qualification suites.
 
 ## Repair a single step
 
