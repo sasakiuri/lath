@@ -217,12 +217,12 @@ title = "Produce checked logical and algebraic derivations"
 priority = "P0"
 milestone = "v0.5"
 dependencies = ["N01", "R04"]
-status = "Ready"
+status = "In Progress"
 acceptance = "Implement logical introductions and eliminations, unfolding, equality and order chains, normal forms and typed embeddings. Replay all 42 existing methods and public logical examples with zero unproved links."
 verify = "python3 tools/qualify.py run N02"
 evidence = ""
 commit = ""
-issues = "Keep side conditions explicit. Arithmetic decision procedures are outside this minimum."
+issues = "Codex in /workspace/lath on 724ab2a631186c63de76335a035d97ce58b9dd4f. Recheck 42 methods, both zero projections, 32 normalizations, guided reasoning and logic after R04. Withhold indirect since premises and endpoint cycles."
 weight = 5
 
 [[task]]
@@ -259,12 +259,12 @@ title = "Preserve structured and explicit evidence"
 priority = "P0"
 milestone = "v0.6"
 dependencies = ["T01", "R04"]
-status = "Ready"
+status = "In Progress"
 acceptance = "Implement a structured low-level form and a lossless, inert fallback with source, environment identity and diagnostics. Test the four conversion classes and all rejection fixtures without silent drops."
 verify = "python3 tools/qualify.py run T02"
 evidence = ""
 commit = ""
-issues = "Opaque text alone cannot count as a successful conversion."
+issues = "Codex in /workspace/work/t02 on 7cf55bbb0b037da24a3cc12e2886cae2a0b694bb integrating onto 724ab2a631186c63de76335a035d97ce58b9dd4f. Recheck explicit evidence on both endpoints, inert source and four classes. Reject silently dropped paper nodes."
 weight = 4
 
 [[task]]
@@ -315,12 +315,12 @@ title = "Build reproducible local packages"
 priority = "P0"
 milestone = "v0.7"
 dependencies = ["P01", "R04", "U01"]
-status = "Ready"
+status = "In Progress"
 acceptance = "Pin transitive content, versions, compiler, Lean and Mathlib. Resolve two local packages offline with identical hashes in two roots. Fail on every missing, changed or incompatible pin. Use lath.toml and lath.lock for all consumers. Check offline initialization, explicit lock creation and no implicit lock refresh."
 verify = "python3 tools/qualify.py run P02"
 evidence = ""
 commit = ""
-issues = "No central service or runtime dependency fetch is required."
+issues = "Codex in /workspace/work/p02 on 7cf55bbb0b037da24a3cc12e2886cae2a0b694bb integrating onto 724ab2a631186c63de76335a035d97ce58b9dd4f. Recheck locks, interruption and concurrent publication. Reject changed transitive bytes without refresh."
 weight = 4
 
 [[task]]
