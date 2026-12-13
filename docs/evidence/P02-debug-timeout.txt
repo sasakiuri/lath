@@ -1,0 +1,36 @@
+test_defaults (tests.qualification_settings.SettingsTests.test_defaults) ... ok
+test_discovery (tests.qualification_settings.SettingsTests.test_discovery) ... ok
+test_standalone (tests.qualification_packages.PackageTests.test_standalone) ... ERROR
+
+======================================================================
+ERROR: test_standalone (tests.qualification_packages.PackageTests.test_standalone)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/k02-check/tests/qualification_packages.py", line 520, in test_standalone
+    report = self.project()
+             ^^^^^^^^^^^^^^
+  File "/workspace/work/k02-check/tests/qualification_packages.py", line 223, in project
+    return self.run_cli(["project"], error=error, request={
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/k02-check/tests/qualification_packages.py", line 186, in run_cli
+    result = subprocess.run(
+             ^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 2116, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1253, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command '[PosixPath('/workspace/work/k02-check/target/debug/lath-preview'), 'project']' timed out after 120 seconds
+
+----------------------------------------------------------------------
+Ran 3 tests in 122.001s
+
+FAILED (errors=1)
+Traceback (most recent call last):
+  File "<stdin>", line 6, in <module>
+AssertionError

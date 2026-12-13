@@ -1,0 +1,23 @@
+test_active_environment (tests.qualification_packages.PackageTests.test_active_environment)
+An unapproved executable cannot bless a fresh lock or a read. ... ok
+test_child_lock (tests.qualification_packages.PackageTests.test_child_lock) ... ok
+test_conflicts (tests.qualification_packages.PackageTests.test_conflicts) ... ok
+test_dependency_changes (tests.qualification_packages.PackageTests.test_dependency_changes) ... ok
+test_init (tests.qualification_packages.PackageTests.test_init) ... ok
+test_lock_mutations (tests.qualification_packages.PackageTests.test_lock_mutations) ... P02 single-field lock mutations 288
+ok
+test_namespace (tests.qualification_packages.PackageTests.test_namespace) ... ok
+test_paths (tests.qualification_packages.PackageTests.test_paths) ... ok
+test_publication (tests.qualification_packages.PackageTests.test_publication) ... ok
+test_relocation (tests.qualification_packages.PackageTests.test_relocation) ... ok
+test_rust_controls (tests.qualification_packages.PackageTests.test_rust_controls) ... ok
+test_snapshot (tests.qualification_packages.PackageTests.test_snapshot) ... ok
+test_standalone (tests.qualification_packages.PackageTests.test_standalone) ... ok
+test_toolchain (tests.qualification_packages.PackageTests.test_toolchain)
+Check file commitments before reading metadata with the pinned Lean. ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 147.476s
+
+OK
+Report SHA-256 b4f43e3b0cf02bbf59fa1c8edea7e2f71320274a8773b7103873f2785c560249

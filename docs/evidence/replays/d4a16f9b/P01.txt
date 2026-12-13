@@ -1,0 +1,18 @@
+test_ambiguity (tests.qualification_modules.ModuleTests.test_ambiguity) ... ok
+test_cycles (tests.qualification_modules.ModuleTests.test_cycles) ... ok
+test_diamond (tests.qualification_modules.ModuleTests.test_diamond) ... ok
+test_exports (tests.qualification_modules.ModuleTests.test_exports) ... ok
+test_file_identity (tests.qualification_modules.ModuleTests.test_file_identity) ... ok
+test_import_order (tests.qualification_modules.ModuleTests.test_import_order) ... ok
+test_namespace (tests.qualification_modules.ModuleTests.test_namespace) ... ok
+test_paper_and_conjecture (tests.qualification_modules.ModuleTests.test_paper_and_conjecture) ... ok
+test_path_boundaries (tests.qualification_modules.ModuleTests.test_path_boundaries) ... ok
+test_private_references (tests.qualification_modules.ModuleTests.test_private_references) ... ok
+test_read_only (tests.qualification_modules.ModuleTests.test_read_only) ... ok
+test_structure_ownership (tests.qualification_modules.ModuleTests.test_structure_ownership) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 3.058s
+
+OK
+Report SHA-256 093c3ec5e2b1b1779dd16cd2ba6598b136e9799be75152dc4fe5c90e89d7e002
