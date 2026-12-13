@@ -189,12 +189,12 @@ title = "Lower Rust syntax to scoped mathematical nodes"
 priority = "P0"
 milestone = "v0.4"
 dependencies = ["S03", "R01"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Resolve names, constraints, source maps and obligations. Match every reference-domain fixture and all reviewed new semantic fixtures. Reject every capture and ambiguous instance control."
 verify = "python3 tools/qualify.py run R02"
 evidence = ""
 commit = ""
-issues = "Use the reference only where the grammars overlap."
+issues = "Codex in /workspace/lath at 8c7875503954972d49cc57ac0757456e342cefd8. Lower typed source and obligations through the shared Rust parser. Reject captured names, missing instance constraints and branch escapes. Compare all overlapping reference manuscripts and reviewed public semantics."
 weight = 5
 
 [[task]]
