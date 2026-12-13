@@ -55,6 +55,8 @@ def _run_lean(code: str, doc: Document, expand: str | None = None) -> dict:
             requested.append(expand)
     for name in requested:
         audit += (
+            "\nset_option pp.proofs true in\nset_option pp.deepTerms true in"
+            "\nset_option pp.maxSteps 100000 in"
             f"\nset_option pp.explicit true in\nset_option pp.notation false in\n#print {name}\n"
         )
     try:
@@ -97,6 +99,8 @@ def _run_lean(code: str, doc: Document, expand: str | None = None) -> dict:
         result["expansions"] = {
             h[1]: run.stdout[h.start() : end].rstrip() for h, end in zip(headers, ends)
         }
+        if any("⋯" in term for term in result["expansions"].values()):
+            return {"status": "audit_failed", "message": "Lean abbreviated an expanded proof."}
         if expand is not None:
             result["expanded"] = result["expansions"][expand]
     return result

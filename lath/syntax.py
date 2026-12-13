@@ -2,6 +2,7 @@
 
 import re
 from collections import deque
+from dataclasses import replace
 
 from .model import (
     Action,
@@ -19,7 +20,7 @@ from .terms import expr
 
 IMPORT = "import Mathlib.Data.Real.Basic"
 ID = r"[A-Za-z][A-Za-z0-9_]*"
-TERM = r"[A-Za-z0-9_()+*×·^↑:ℝ \t]+"
+TERM = r"[A-Za-z0-9_()+*×·^↑:ℝℕ \t]+"
 OP = r"(?:<=|[≤<=])"
 REL = rf"({TERM})({OP})({TERM})"
 _QUALIFIED = {
@@ -35,6 +36,7 @@ _QUALIFIED = {
     "Eq.trans",
     "Add.add",
     "Mul.mul",
+    "HPow.hPow",
 }
 _CONTROL = {
     "auto",
@@ -412,14 +414,18 @@ def parse(text: str, *, lean: bool = False) -> Document:
                             match[1],
                         ):
                             raise ParseError(line, source, "the next existential binder")
-                    actions.append(
-                        Action(
-                            "choose",
-                            _term(match[1] if lean else match[2], line),
-                            line,
-                            source.strip(),
-                        )
-                    )
+                    term = _term(match[1] if lean else match[2], line)
+                    if not lean:
+                        witnesses = _witnesses(claim, actions)
+                        # Named witnesses are abbreviations, never new hypotheses.
+                        if witnesses:
+                            try:
+                                term = str(
+                                    expr(term).subst({k: expr(v) for k, v in witnesses.items()})
+                                )
+                            except ValueError as error:
+                                raise ParseError(line, source, str(error)) from error
+                    actions.append(Action("choose", term, line, source.strip()))
                 else:
                     break
                 lines.popleft()
@@ -433,6 +439,11 @@ def parse(text: str, *, lean: bool = False) -> Document:
             elif lines[0][1] == indent + "calc":
                 lines.popleft()
                 steps = _chain(lines, lean, 4)
+                if not lean and (witnesses := _witnesses(claim, actions)):
+                    steps = [
+                        replace(step, goal=_instantiate(step.goal, witnesses, step.line))
+                        for step in steps
+                    ]
             else:
                 steps, split = _branches(lines, lean)
             if not lean:

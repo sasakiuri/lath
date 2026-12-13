@@ -356,6 +356,9 @@ def materialize(
     """Replace automatic steps with proof terms in the original, folded document."""
     if report is None:
         report = analyze(doc, budget=budget)
+    for issue in report.get("diagnostics", []):
+        if issue["code"] not in ("proof.hole", "proof.incomplete_dependency"):
+            raise ValueError(f"line {issue['source']['line']}: {issue['message']}")
     theorems = []
     for theorem, declaration in zip(doc, report["declarations"], strict=True):
         steps = []

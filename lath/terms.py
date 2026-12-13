@@ -65,7 +65,10 @@ class Expr:
         if self.op == "call":
             return f"{self.value} {child(self.args[0])}"
         if self.op == "cast":
-            return f"(↑{child(self.args[0], allow_equal=True)} : ℝ)"
+            operand = self.args[0]
+            # Lean can elaborate an untyped numeral directly in the codomain.
+            source = child(operand, True) if operand.names() else f"({operand} : ℕ)"
+            return f"(↑{source} : ℝ)"
         left, right = self.args
         return f"{child(left, self.op != '^')} {self.op} {child(right)}"
 
@@ -111,18 +114,22 @@ def expr(text: str) -> Expr:
         current = next(tokens, "")
         return token
 
-    def atom(depth: int) -> Expr:
+    def atom(depth: int, *, cast_source=False) -> Expr:
         token = advance()
         if token == "(":
             if depth >= _MAX_DEPTH:
                 raise ValueError("too many nested parentheses")
             if current == "↑":
                 advance()
-                operand = atom(depth + 1)
+                operand = atom(depth + 1, cast_source=True)
                 if advance() != ":" or advance() != "ℝ" or advance() != ")":
                     raise ValueError("expected (↑n : ℝ) or (↑(n + 1) : ℝ)")
                 return Expr("cast", args=(operand,))
             inner = addition(depth + 1)
+            if cast_source and current == ":":
+                advance()
+                if advance() != "ℕ":
+                    raise ValueError("expected a natural source for this cast")
             if advance() != ")":
                 raise ValueError("expected ')'")
             return inner

@@ -93,6 +93,16 @@ def _structural(target, domain, assumptions, spend):
         if inheriting:
             return
     yield from applications(target, domain, spend)
+    if target.op == "≤" and any(expr(t).args for t in (target.left, target.right)):
+        spend()
+        yield RuleApplication(
+            "le_of_eq",
+            (),
+            (Relation(target.left, "=", target.right),),
+            _MEANING["le_of_eq"],
+            {},
+            "Preorder",
+        )
 
 
 def _arguments(term):
@@ -273,6 +283,35 @@ def search(
                 )
                 if result := accept(hit, trace):
                     return result
+        # Transport local equalities under arithmetic operators. Try this
+        # after normalization so that purely algebraic goals keep a short proof.
+        if target.op == "=" and any(fact.op == "=" for fact in assumptions.values()):
+            left, right = expr(target.left), expr(target.right)
+            ops = {"+": "Add.add", "*": "Mul.mul", "^": "HPow.hPow"}
+            if left.op == right.op and left.op in ops:
+                needs = [Relation(str(x), "=", str(y)) for x, y in zip(left.args, right.args)]
+                if required is None or required in needs:
+                    parts, trace = [], []
+                    for need in needs:
+                        found = solve(need, depth + 1, path=(*path, target))
+                        if not found:
+                            break
+                        proof, steps = found
+                        trace.extend(steps)
+                        parts.append(proof)
+                    if len(parts) == 2:
+                        a, b = (f"({p})" if " " in p else p for p in parts)
+                        term = f"congr (congrArg {ops[left.op]} {a}) {b}"
+                        hit = _application(
+                            term,
+                            target,
+                            "Init.Prelude",
+                            meaning="Replace equal arguments under the same operation.",
+                            evidence=parts,
+                            premises=list(map(str, needs)),
+                        )
+                        if result := accept(hit, [*trace, _inference(hit)]):
+                            return result
         return None
 
     try:
