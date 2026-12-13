@@ -3,6 +3,8 @@ A declarative mathematical language designed to express formal proofs as natural
 
 ## 最初の二つの証明
 
+[受入テストの実測結果と修正記録](docs/validation.md)
+
 実数の不等式をつなぐ [strict_bound](examples/strict_bound.lath) と、任意の実数より大きい実数の存在を示す [larger](examples/larger.lath) を扱う試作版です。各例に独立した Lean 原稿も用意しています。[最小言語仕様案](docs/spec.md) に紙の数学との対応、文法、検証の範囲をまとめました。
 
 ```text
