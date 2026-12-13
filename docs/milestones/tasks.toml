@@ -231,12 +231,12 @@ title = "Expose evidence and controlled completion"
 priority = "P0"
 milestone = "v0.5"
 dependencies = ["N02"]
-status = "In Progress"
+status = "Done"
 acceptance = "For every method, test a valid application and an inapplicable goal. Test missing or wrong evidence for each required premise. Expose terms, conditions, class instances, origins, axioms and work in every result. Require identical work at fixed budgets and zero accepted exhaustion cases."
 verify = "python3 tools/qualify.py run N03"
-evidence = ""
-commit = ""
-issues = "Codex on 2e986c3453fb2bba4569a5d3f9bcb6121174d466 in /workspace/lath. Expose scoped terms, conditions, instance choices and audited origins. Check every premise separately and refuse exhausted or incomplete evidence."
+evidence = "docs/evidence/N03.md"
+commit = "d617cdecec6efc0bebef106761999f39570855b6"
+issues = "All 42 methods, all 29 catalog premise positions and 45 live declarations reviewed. No credit for partial evidence or exhausted search. Local search is bounded."
 weight = 3
 
 [[task]]
@@ -273,12 +273,12 @@ title = "Recover mathematical readings by replay"
 priority = "P0"
 milestone = "v0.6"
 dependencies = ["T02", "N03"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Use elaborated applications, binding and premise evidence to reconstruct natural proof steps. On all public supported fixtures require both checked endpoints and identical typed claims, bodies, proof evidence and axiom sets. Classify failures individually."
 verify = "python3 tools/qualify.py run T03"
 evidence = ""
 commit = ""
-issues = "Do not conflate a checked low-level conversion with a natural manuscript."
+issues = "Codex at 1c53d4214311391d76701173e2ef285a186446eb in /workspace/work/joint-01. Reconstruct readings from validated Core and compare original evidence. Reject an alternate proof of the same claim."
 weight = 5
 
 [[task]]
@@ -357,12 +357,12 @@ title = "Render a status-aware LaTeX paper"
 priority = "P0"
 milestone = "v0.7"
 dependencies = ["D01", "P02", "N03"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Compile a two-file paper and bibliography offline with no dangling references or unsafe escapes. Compare every formula to its checked node. Label all hypotheses, axioms, conjectures, holes, conditional and verified results correctly, including backend failure."
 verify = "python3 tools/qualify.py run D02"
 evidence = ""
 commit = ""
-issues = "Typesetting success cannot promote an unverified statement."
+issues = "Codex at 1c53d4214311391d76701173e2ef285a186446eb in /workspace/work/final-check. Typeset a local paper from scoped mathematical nodes and live checks. Reject dangling references and false verified labels on worker failure."
 weight = 4
 
 [[task]]
@@ -371,12 +371,12 @@ title = "Stabilize the machine-readable proof interface"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["N03", "R03", "U01"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Version CLI and JSON schemas for context, search, evidence, diagnostics, semantic comparison and trial edits. Replay all public transcripts, including migration and missing-field failures, without network or LLM access. Require matching snapshot identities and exit classifications for CLI, editor and agent services."
 verify = "python3 tools/qualify.py run A01"
 evidence = ""
 commit = ""
-issues = "Maintain compatibility or supply a tested migration for each public field."
+issues = "Codex at 1c53d4214311391d76701173e2ef285a186446eb in /workspace/work/verified-check. Implement the versioned proof service, CLI and editor transcripts. Reject an incomplete or stale request."
 weight = 4
 
 [[task]]
@@ -399,12 +399,12 @@ title = "Invalidate incremental checks conservatively"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["P02", "R03", "K03"]
-status = "In Progress"
+status = "Implemented"
 acceptance = "Record complete transitive fingerprints. Compare against clean serial verification on 1000 deterministic edits including file deletion, import, instance, axiom, policy and toolchain changes. Require zero divergent verdicts and zero stale diagnostics."
 verify = "python3 tools/qualify.py run A03"
 evidence = ""
-commit = ""
-issues = "Codex at d4a16f9bc5aa9ac74dc3276921ec9d52fd81688a in /workspace/work/a03. Compare incremental invalidation against clean serial verification across 1000 edits. Reject stale and missing closure evidence after dependency and instance changes."
+commit = "1c53d4214311391d76701173e2ef285a186446eb"
+issues = "Codex integrated the development work into /workspace/work/r04-verify. Replay the full edit trace, diagnostic races and authenticated session controls. Recheck the P02 suite."
 weight = 4
 
 [[task]]

@@ -1,0 +1,168 @@
+test_catalog_budget (tests.qualification_completion.CompletionTests.test_catalog_budget) ... N03 work reflexivity 2
+N03 work symmetry 3
+N03 work transitivity 6
+N03 work congruence 7
+N03 work weakening a strict inequality 4
+N03 work weakening equality to an inequality 4
+N03 work algebraic normalization 11
+N03 work commutativity of addition 3
+N03 work commutativity of multiplication 3
+N03 work associativity of addition 3
+N03 work associativity of multiplication 3
+N03 work exchanging the first two summands 3
+N03 work exchanging the last two summands 3
+N03 work exchanging the first two factors 3
+N03 work exchanging the last two factors 3
+N03 work doubling 3
+N03 work definition of a square 3
+N03 work left distributivity 3
+N03 work right distributivity 3
+N03 work additive identity 3
+N03 work multiplicative identity 3
+N03 work multiplication by zero 4
+N03 work positivity of one 3
+N03 work nonnegativity of one 3
+N03 work adding one 2
+N03 work adding a positive quantity 5
+N03 work adding a nonnegative quantity 5
+N03 work monotonicity of addition 8
+N03 work strict monotonicity of addition 8
+N03 work multiplication by a nonnegative quantity 8
+N03 work multiplication by a positive quantity 8
+N03 work positivity of a sum 8
+N03 work nonnegativity of a sum 8
+N03 work positivity of a product 8
+N03 work nonnegativity of a product 8
+N03 work nonnegativity of squares 3
+N03 work nonnegativity of natural numbers 2
+N03 work monotonicity of the successor 3
+N03 work order preservation under the natural embedding 4
+N03 work order reflection under the natural embedding 4
+N03 work equality preservation under the natural embedding 4
+N03 work injectivity of the natural embedding 4
+ok
+test_damaged_premises (tests.qualification_completion.CompletionTests.test_damaged_premises) ... N03 missing 0 symmetry derive.unresolved
+N03 wrong 0 symmetry derive.unresolved
+N03 missing 0 transitivity derive.unresolved
+N03 wrong 0 transitivity derive.unresolved
+N03 missing 1 transitivity derive.unresolved
+N03 wrong 1 transitivity derive.unresolved
+N03 missing 0 congruence derive.unresolved
+N03 wrong 0 congruence derive.unresolved
+N03 missing 0 weakening a strict inequality derive.unresolved
+N03 wrong 0 weakening a strict inequality derive.unresolved
+N03 missing 0 weakening equality to an inequality derive.unresolved
+N03 wrong 0 weakening equality to an inequality derive.unresolved
+N03 missing 0 adding a positive quantity derive.unresolved
+N03 wrong 0 adding a positive quantity derive.unresolved
+N03 missing 0 adding a nonnegative quantity derive.unresolved
+N03 wrong 0 adding a nonnegative quantity derive.unresolved
+N03 missing 0 monotonicity of addition derive.unresolved
+N03 wrong 0 monotonicity of addition derive.unresolved
+N03 missing 1 monotonicity of addition derive.unresolved
+N03 wrong 1 monotonicity of addition derive.unresolved
+N03 missing 0 strict monotonicity of addition derive.unresolved
+N03 wrong 0 strict monotonicity of addition derive.unresolved
+N03 missing 1 strict monotonicity of addition derive.unresolved
+N03 wrong 1 strict monotonicity of addition derive.unresolved
+N03 missing 0 multiplication by a nonnegative quantity derive.unresolved
+N03 wrong 0 multiplication by a nonnegative quantity derive.unresolved
+N03 missing 1 multiplication by a nonnegative quantity derive.unresolved
+N03 wrong 1 multiplication by a nonnegative quantity derive.unresolved
+N03 missing 0 multiplication by a positive quantity derive.unresolved
+N03 wrong 0 multiplication by a positive quantity derive.unresolved
+N03 missing 1 multiplication by a positive quantity derive.unresolved
+N03 wrong 1 multiplication by a positive quantity derive.unresolved
+N03 missing 0 positivity of a sum derive.unresolved
+N03 wrong 0 positivity of a sum derive.unresolved
+N03 missing 1 positivity of a sum derive.unresolved
+N03 wrong 1 positivity of a sum derive.unresolved
+N03 missing 0 nonnegativity of a sum derive.unresolved
+N03 wrong 0 nonnegativity of a sum derive.unresolved
+N03 missing 1 nonnegativity of a sum derive.unresolved
+N03 wrong 1 nonnegativity of a sum derive.unresolved
+N03 missing 0 positivity of a product derive.unresolved
+N03 wrong 0 positivity of a product derive.unresolved
+N03 missing 1 positivity of a product derive.unresolved
+N03 wrong 1 positivity of a product derive.unresolved
+N03 missing 0 nonnegativity of a product derive.unresolved
+N03 wrong 0 nonnegativity of a product derive.unresolved
+N03 missing 1 nonnegativity of a product derive.unresolved
+N03 wrong 1 nonnegativity of a product derive.unresolved
+N03 missing 0 monotonicity of the successor proof.successor
+N03 wrong 0 monotonicity of the successor proof.successor
+N03 missing 0 order preservation under the natural embedding derive.unresolved
+N03 wrong 0 order preservation under the natural embedding derive.unresolved
+N03 missing 0 order reflection under the natural embedding derive.unresolved
+N03 wrong 0 order reflection under the natural embedding derive.unresolved
+N03 missing 0 equality preservation under the natural embedding derive.unresolved
+N03 wrong 0 equality preservation under the natural embedding derive.unresolved
+N03 missing 0 injectivity of the natural embedding derive.unresolved
+N03 wrong 0 injectivity of the natural embedding derive.unresolved
+ok
+test_explicit_and_guided (tests.qualification_completion.CompletionTests.test_explicit_and_guided) ... ok
+test_inapplicable (tests.qualification_completion.CompletionTests.test_inapplicable) ... N03 inapplicable reflexivity proof.reflexivity
+N03 inapplicable symmetry derive.unresolved
+N03 inapplicable transitivity derive.unresolved
+N03 inapplicable congruence derive.unresolved
+N03 inapplicable weakening a strict inequality derive.unresolved
+N03 inapplicable weakening equality to an inequality derive.unresolved
+N03 inapplicable algebraic normalization derive.unresolved
+N03 inapplicable commutativity of addition derive.unresolved
+N03 inapplicable commutativity of multiplication derive.unresolved
+N03 inapplicable associativity of addition derive.unresolved
+N03 inapplicable associativity of multiplication derive.unresolved
+N03 inapplicable exchanging the first two summands derive.unresolved
+N03 inapplicable exchanging the last two summands derive.unresolved
+N03 inapplicable exchanging the first two factors derive.unresolved
+N03 inapplicable exchanging the last two factors derive.unresolved
+N03 inapplicable doubling derive.unresolved
+N03 inapplicable definition of a square derive.unresolved
+N03 inapplicable left distributivity derive.unresolved
+N03 inapplicable right distributivity derive.unresolved
+N03 inapplicable additive identity derive.unresolved
+N03 inapplicable multiplicative identity derive.unresolved
+N03 inapplicable multiplication by zero derive.unresolved
+N03 inapplicable positivity of one derive.unresolved
+N03 inapplicable nonnegativity of one derive.unresolved
+N03 inapplicable adding one proof.adding_one
+N03 inapplicable adding a positive quantity derive.unresolved
+N03 inapplicable adding a nonnegative quantity derive.unresolved
+N03 inapplicable monotonicity of addition derive.unresolved
+N03 inapplicable strict monotonicity of addition derive.unresolved
+N03 inapplicable multiplication by a nonnegative quantity derive.unresolved
+N03 inapplicable multiplication by a positive quantity derive.unresolved
+N03 inapplicable positivity of a sum derive.unresolved
+N03 inapplicable nonnegativity of a sum derive.unresolved
+N03 inapplicable positivity of a product derive.unresolved
+N03 inapplicable nonnegativity of a product derive.unresolved
+N03 inapplicable nonnegativity of squares derive.unresolved
+N03 inapplicable nonnegativity of natural numbers proof.natural
+N03 inapplicable monotonicity of the successor proof.successor
+N03 inapplicable order preservation under the natural embedding derive.unresolved
+N03 inapplicable order reflection under the natural embedding derive.unresolved
+N03 inapplicable equality preservation under the natural embedding derive.unresolved
+N03 inapplicable injectivity of the natural embedding derive.unresolved
+ok
+test_incomplete (tests.qualification_completion.CompletionTests.test_incomplete) ... ok
+test_live_catalog (tests.qualification_completion.CompletionTests.test_live_catalog) ... N03 checked Derive.Catalog0 ['catalog0', 'catalog1', 'catalog2', 'catalog3', 'catalog4', 'catalog5', 'catalog6']
+N03 checked Derive.Catalog7 ['catalog7', 'catalog8', 'catalog9', 'catalog10', 'catalog11', 'catalog12', 'catalog13']
+N03 checked Derive.Catalog14 ['catalog14', 'catalog15', 'catalog16', 'catalog17', 'catalog18', 'catalog19', 'catalog20']
+N03 checked Derive.Catalog21 ['catalog21', 'catalog22', 'catalog23', 'catalog24', 'catalog25', 'catalog26', 'catalog27']
+N03 checked Derive.Catalog28 ['catalog28', 'catalog29', 'catalog30', 'catalog31', 'catalog32', 'catalog33', 'catalog34']
+N03 checked Derive.Catalog35 ['catalog35', 'catalog36', 'catalog37', 'catalog38', 'catalog39', 'catalog40', 'catalog41']
+N03 checked Derive.Choice ['selected', 'written']
+N03 checked Derive.Guided ['larger']
+ok
+test_rust_controls (tests.qualification_completion.CompletionTests.test_rust_controls) ... N03 passed completion::tests::direct_conditions_keep_the_scoped_local_identity
+N03 passed completion::tests::malformed_trace_or_origin_cannot_explain_a_proof
+N03 passed completion::tests::missing_evidence_and_cancellation_withhold_credit
+N03 passed completion::tests::syntax_failure_carries_no_invented_goal
+N03 passed completion::tests::temporary_assumptions_do_not_escape_their_scope
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 386.006s
+
+OK
+Report SHA-256 f5b079429a3e655fc6fe286254cf5bc78be167e49291882fdf27c3d0484ed73e
