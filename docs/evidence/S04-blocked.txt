@@ -1,9 +1,32 @@
+S04 public intake regression on 32aa7156641e71cfc0c7b47ac9446ed93b883849
+The layout test added in 9d8cb52d07836e4a6cc734bc55b601e8ac14dcfc failed
+for all four changes to "define n : ℕ = 0" on the original implementation.
+Only the test file differed from committed sources and ledger bookkeeping.
+The inputs exercise the parser with inert text. No independent Lean review
+or signature is supplied.
+
+FAIL: test_layout_cannot_supply_a_mutation (tests.test_fixture_intake.FixtureIntakeTests.test_layout_cannot_supply_a_mutation) (mutation='define n : ℕ = 0 -- same value')
+FAIL: test_layout_cannot_supply_a_mutation (tests.test_fixture_intake.FixtureIntakeTests.test_layout_cannot_supply_a_mutation) (mutation='\tdefine n : ℕ = 0\r\n')
+FAIL: test_layout_cannot_supply_a_mutation (tests.test_fixture_intake.FixtureIntakeTests.test_layout_cannot_supply_a_mutation) (mutation='\n-- heading\ndefine n : ℕ = 0\n')
+FAIL: test_layout_cannot_supply_a_mutation (tests.test_fixture_intake.FixtureIntakeTests.test_layout_cannot_supply_a_mutation) (mutation='define n:ℕ=0')
+FAILED (failures=4)
+
+Retested at 9d8cb52d07836e4a6cc734bc55b601e8ac14dcfc.
+
+python3 -m unittest -v tests.test_fixture_intake exited 0.
+e2390cbf2bf85aa419212cb20e2f9b58b570437dc658ed714c48ab65c1d68fb9  tools/fixture_intake.py
+8bd3cb09679ea3f9cfb37268af87b98010e5380619dbe0820bbc43f045c34f31  tests/test_fixture_intake.py
+d99c8b8a373e96bdf468e14cff397a766a2e94d5f3d8a26f1fd6056a4da28229  tools/specification.py
+56e45cd3f083c9a4420c34068c0275ca49f2adcca5926e3eaca20a1cc60e25c0  docs/specification/grammar.toml
 test_coverage_and_missing_authorization (tests.test_fixture_intake.FixtureIntakeTests.test_coverage_and_missing_authorization) ... ok
+test_layout_cannot_supply_a_mutation (tests.test_fixture_intake.FixtureIntakeTests.test_layout_cannot_supply_a_mutation) ... ok
 test_reject_incomplete_or_unchanged_inputs (tests.test_fixture_intake.FixtureIntakeTests.test_reject_incomplete_or_unchanged_inputs) ... ok
 
 ----------------------------------------------------------------------
-Ran 2 tests in 0.002s
+Ran 3 tests in 0.004s
 
 OK
+
+python3 tools/qualify.py run S04 exited 2 with empty stdout.
 usage: qualify.py [-h] {run,check,verify} ...
 qualify.py: error: Missing or empty artifact: /workspace/lath/docs/milestones/independent/trust.json

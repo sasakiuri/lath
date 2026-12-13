@@ -119,12 +119,12 @@ title = "Create independent statement and definition fixtures"
 priority = "P0"
 milestone = "v0.2"
 dependencies = ["S02"]
-status = "In Progress"
+status = "Blocked"
 acceptance = "Have a separate reviewer encode expected typed signatures, bodies, structures and allowed dependencies directly in Lean. Provide at least one pair and a mutation per judgment form. Never derive the expected side from generated source."
 verify = "python3 tools/qualify.py run S04"
 evidence = "docs/evidence/S04-blocked.txt"
-commit = "d11c7c2b5181ab2d9779e06dc66e50abcc12be0b"
-issues = "Codex in /workspace/lath on 32aa7156641e71cfc0c7b47ac9446ed93b883849. The public intake accepted a comment-only mutation of define n : ℕ = 0. Reject unchanged parsed syntax and recheck the missing independent review. The signed public packet and separately approved LATH_S04_TRUST_SHA256 remain outstanding."
+commit = "9d8cb52d07836e4a6cc734bc55b601e8ac14dcfc"
+issues = "The public controls now reject layout-only changes. An independent mathematical reviewer must author and check the Lean targets and mutations, supply independent/{trust.json,fixtures.json,fixtures.sig} under docs/milestones and obtain separate LATH_S04_TRUST_SHA256 approval. See docs/milestones/independent-fixtures.md. Commit the public packet and rerun python3 tools/qualify.py run S04. No implementation-derived originals."
 weight = 4
 
 [[task]]
