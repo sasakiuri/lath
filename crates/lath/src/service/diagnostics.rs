@@ -226,7 +226,12 @@ fn diagnostic(call: &Call, row: &Value, trial: &Value) -> Value {
         "severity":row["severity"].as_str().unwrap_or("error"),
         "file":file,"span":span,"related":select::items(&row["related"]),
         "suggestions":select::items(&row["suggestions"])});
-    if matches!(call.command.as_str(), "lint" | "test") {
+    if matches!(
+        call.command.as_str(),
+        "lint" | "test" | "ci" | "check" | "audit" | "doc" | "prove" | "export" | "import"
+    ) || matches!(call.command.as_str(), "verify" | "roundtrip")
+        && call.receipt["mode"] == "project"
+    {
         if let Some(file) = row["file"].as_str() {
             result["file"] = json!(file);
             result["span"] = json!(select::span(&row["span"]));
@@ -277,6 +282,43 @@ fn classify(command: &str, result: &Value) -> u8 {
         return 3;
     }
     match command {
+        "init" | "build" => {
+            if result["complete"] == true
+                && result["verified"] == false
+                && result["proofState"] == "unchecked"
+            {
+                0
+            } else {
+                3
+            }
+        }
+        "doctor" => {
+            if result["state"] == "ready" && result["verified"] == false {
+                0
+            } else {
+                3
+            }
+        }
+        "doc" => {
+            if result["format"] == "lath.paper"
+                && result["version"] == 1
+                && matches!(
+                    result["state"].as_str(),
+                    Some("verified" | "incomplete" | "conditional" | "rejected")
+                )
+                && result["verified"] == (result["state"] == "verified")
+                && result["claims"].is_object()
+                && result["tex"].as_str().is_some_and(|s| {
+                    !s.is_empty() && result["texSha256"] == super::sha256(s.as_bytes())
+                })
+                && result["exitCode"] == 0
+                && result["diagnostics"] == json!([])
+            {
+                0
+            } else {
+                3
+            }
+        }
         "apply" if result["applied"] == true => {
             if result["newRevision"].is_string()
                 && result["newRevision"] == result["after"]["revision"]
@@ -332,6 +374,25 @@ fn classify(command: &str, result: &Value) -> u8 {
 
 pub(super) fn envelope(call: &Call, response: Result<Value, Fault>) -> Value {
     let (exit, result, err) = match response {
+        Ok(result) if call.command == "ci" => {
+            (super::ci::classify(call, &result), result, Value::Null)
+        }
+        Ok(result)
+            if matches!(call.command.as_str(), "prove" | "import" | "export")
+                || call.command == "roundtrip" && result.get("bundle").is_some() =>
+        {
+            (super::actions::classify(call, &result), result, Value::Null)
+        }
+        Ok(result)
+            if matches!(call.command.as_str(), "check" | "audit")
+                || (call.command == "verify" && result.get("assessment").is_some()) =>
+        {
+            (
+                super::ci::classify_assessment(call, &result),
+                result,
+                Value::Null,
+            )
+        }
         Ok(result) if call.command == "test" => {
             (super::testing::classify(call, &result), result, Value::Null)
         }
@@ -353,7 +414,7 @@ pub(super) fn envelope(call: &Call, response: Result<Value, Fault>) -> Value {
     if !err.is_null() {
         issues.push(diagnostic(call, &err, &Value::Null));
     } else {
-        let trial = if matches!(call.command.as_str(), "try" | "apply") {
+        let trial = if matches!(call.command.as_str(), "try" | "apply" | "prove") {
             &result
         } else {
             &Value::Null

@@ -292,7 +292,7 @@ fn linked_checks(
 // An unconditional projection renames whole declaration labels and references.
 // Map only unchanged byte runs and the endpoints of each complete name.
 // An offset inside a generated alias cannot identify an authored character.
-struct Locations<'a> {
+pub(crate) struct Locations<'a> {
     projected: Span,
     original: Span,
     boundaries: BTreeMap<usize, (usize, usize)>,
@@ -305,7 +305,7 @@ struct Spelling<'a> {
 }
 
 impl<'a> Locations<'a> {
-    fn new(
+    pub(crate) fn new(
         declarations: &'a [Declaration<'a>],
         index: usize,
         source: &str,
@@ -437,7 +437,7 @@ impl<'a> Locations<'a> {
         available
     }
 
-    fn display(&self, u: &Unit, row: &mut Value) -> Result<(), Error> {
+    pub(crate) fn display(&self, u: &Unit, row: &mut Value) -> Result<(), Error> {
         // The checked terms, premise IDs and projection remain in the proof
         // coordinate system. Only the author's display and edits use this map.
         let at = span(&row["span"]).ok_or_else(stale)?;
@@ -482,7 +482,7 @@ impl<'a> Locations<'a> {
         Ok(())
     }
 
-    fn locate(
+    pub(crate) fn locate(
         &self,
         u: &Unit,
         row: &mut Value,

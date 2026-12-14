@@ -134,6 +134,24 @@ struct Document {
     mapping: Vec<[Span; 2]>,
 }
 
+impl Document {
+    fn params(&self) -> Value {
+        let names: Vec<_> = self.declarations.iter().map(|d| &d["name"]).collect();
+        json!({"code":self.code,"names":names,"closure":1})
+    }
+}
+
+// The worker receives only the admitted, reconstructed spelling. Reparse
+// the archive to bind that exact request and its origin map to the input.
+// This consistency check alone grants no proof or conversion credit.
+pub(crate) fn matches_submission(source: &str, input: &Value) -> bool {
+    syntax::parse(source).is_ok_and(|doc| {
+        input["evidence"]["request"]["params"] == doc.params()
+            && input["declarations"] == Value::Array(doc.declarations)
+            && input["mapping"] == json!(doc.mapping)
+    })
+}
+
 /// Syntax and lexical scope only. No Lean process or project lookup.
 pub fn inspect(source: &str) -> Result<Value, Error> {
     syntax::parse(source)
@@ -222,9 +240,7 @@ pub(crate) fn import_live(
             return report;
         }
     };
-    let names: Vec<_> = doc.declarations.iter().map(|d| &d["name"]).collect();
-    let request =
-        json!({"version":2,"method":"verify","params":{"code":doc.code,"names":names,"closure":1}});
+    let request = json!({"version":2,"method":"verify","params":doc.params()});
     report["submitted"] = json!(true);
     report["declarations"] = Value::Array(doc.declarations);
     report["mapping"] = json!(doc.mapping);

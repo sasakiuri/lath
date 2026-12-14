@@ -139,33 +139,29 @@ fn run(command: &str, input: &str) -> Result<Value, Error> {
     }
 }
 
+fn probe(command: &str) -> bool {
+    matches!(
+        command,
+        "tokens"
+            | "syntax"
+            | "syntax-batch"
+            | "resolve"
+            | "resolve-batch"
+            | "search-batch"
+            | "modules"
+            | "term"
+            | "batch"
+            | "definition"
+            | "request"
+            | "settings"
+            | "project"
+    )
+}
+
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-fn package_command(command: &str, args: &[String]) -> Result<Value, Error> {
-    let usage = || Error::new(0, "expected init DIR [--name NAME] or build DIR [--lock]");
-    let mut path = None;
-    let mut name = None;
-    let mut refresh = false;
-    let mut json = false;
-    let mut options = args.iter().map(String::as_str);
-    while let Some(arg) = options.next() {
-        match arg {
-            "--lock" if command == "build" && !refresh => refresh = true,
-            "--name" if command == "init" && name.is_none() => {
-                name = Some(options.next().ok_or_else(usage)?)
-            }
-            "--json" if !json => json = true,
-            dir if !dir.starts_with('-') && path.is_none() => {
-                path = Some(std::path::Path::new(dir))
-            }
-            _ => return Err(usage()),
-        }
-    }
-    let path = path.ok_or_else(usage)?;
-    if command == "init" {
-        lath_preview::packages::init(path, name)
-    } else {
-        lath_preview::packages::build(path, refresh)
-    }
+fn response(reply: Value) -> ExitCode {
+    println!("{reply}");
+    ExitCode::from(reply["exitCode"].as_u64().unwrap_or(3) as u8)
 }
 
 fn arguments() -> Result<Vec<String>, Error> {
@@ -182,10 +178,13 @@ fn dispatch(args: &[String]) -> Result<Value, Error> {
     let command = args.first().map_or("", String::as_str);
     #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
     if matches!(command, "init" | "build") {
-        return package_command(command, &args[1..]);
+        return lath_preview::service::setup::legacy(args);
     }
     if command == "project" && args.len() > 1 && args[1..] != ["--json"] {
         return Err(Error::new(0, "expected project [--json]"));
+    }
+    if !probe(command) {
+        return Err(Error::new(0, "Unknown or missing command"));
     }
     let mut input = String::new();
     io::stdin()
@@ -197,12 +196,25 @@ fn dispatch(args: &[String]) -> Result<Value, Error> {
 fn main() -> ExitCode {
     let args = arguments();
     #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-    if let Ok(argv) = &args {
-        if argv
-            .first()
-            .is_some_and(|cmd| lath_preview::service::handles(cmd))
-        {
-            return ExitCode::from(lath_preview::service::run(argv));
+    match &args {
+        Ok(argv) => {
+            let command = argv.first().map_or("", String::as_str);
+            let legacy = matches!(command, "init" | "build") && !argv.iter().any(|a| a == "--json");
+            if !legacy && !probe(command) {
+                if lath_preview::service::handles(command) {
+                    return ExitCode::from(lath_preview::service::run(argv));
+                }
+                return response(lath_preview::service::setup::run(argv));
+            }
+        }
+        Err(_) => {
+            let command = std::env::args_os()
+                .nth(1)
+                .and_then(|s| s.into_string().ok())
+                .unwrap_or_default();
+            if command == "doctor" || std::env::args_os().skip(1).any(|arg| arg == "--json") {
+                return response(lath_preview::service::setup::invalid_arguments(&command));
+            }
         }
     }
     let result = args

@@ -257,7 +257,12 @@ fn owner(row: &Value) -> Option<&str> {
 }
 
 impl Unit {
-    fn link(&self, imports: Imports, closures: &mut Closure) -> Result<(Value, Value), Error> {
+    fn link(
+        &self,
+        imports: Imports,
+        closures: &mut Closure,
+        publish: bool,
+    ) -> Result<(Value, Value), Error> {
         let report = mir::resolve_with_imports(&self.source, &self.path, &imports.bindings)?;
         if report["mir"].is_null() {
             return Err(self.error("module.limit", &self.name));
@@ -299,7 +304,8 @@ impl Unit {
             if private && self.exports.contains(name) {
                 return Err(self.error("module.private_export", name));
             }
-            let exported = !private && (self.exports.is_empty() || self.exports.contains(name));
+            let exported =
+                publish && !private && (self.exports.is_empty() || self.exports.contains(name));
             let id = format!("{}.{name}", self.name);
             if exported {
                 exports.push(id);
@@ -426,7 +432,20 @@ pub(crate) fn standalone(source: &str) -> Result<(Value, Value), Error> {
     if !unit.imports.is_empty() || !unit.exports.is_empty() || unit.name != "Projection" {
         return Err(unit.error("module.namespace", &unit.name));
     }
-    unit.link(Imports::default(), &mut Closure::new())
+    unit.link(Imports::default(), &mut Closure::new(), true)
+}
+
+/// An isolated article exports no API. Preserve its written visibility
+/// and local references without treating a private mathematical definition
+/// as a public package signature. Explicit imports and exports need a project.
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+pub(crate) fn isolated_manuscript(source: &str, path: &str) -> Result<(Value, Value), Error> {
+    let mut unit = Unit::read("Projection.lath".into(), source.to_owned())?;
+    unit.path = path.to_owned();
+    if !unit.imports.is_empty() || !unit.exports.is_empty() {
+        return Err(unit.error("module.namespace", &unit.name));
+    }
+    unit.link(Imports::default(), &mut Closure::new(), false)
 }
 
 /// Resolve exactly the supplied inventory. No implicit imports or traversal of
@@ -529,7 +548,7 @@ fn link(
                 imports.add(decl, local_prefix);
             }
         }
-        let (row, resolution) = unit.link(imports, &mut closures)?;
+        let (row, resolution) = unit.link(imports, &mut closures, true)?;
         if let Some(views) = &mut retain {
             views.insert(name.clone(), (unit.source, resolution));
         }

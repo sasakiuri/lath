@@ -105,7 +105,7 @@ impl Session {
         Ok(result)
     }
 
-    fn test_project(&mut self, call: &Call, root: &Path) -> Result<Value, Fault> {
+    pub(super) fn test_project(&mut self, call: &Call, root: &Path) -> Result<Value, Fault> {
         let budget = budget(call)?;
         let worker = self.worker()?;
         packages::with_cases(root, |linked, mut views, executable, resources| {
@@ -131,11 +131,13 @@ impl Session {
                 return Err(Error::new(0, "package.changed: test settings"));
             }
             let mut run = Run::new(call);
+            let expected;
             if let Some(paths) = settings["testCases"].as_array() {
                 let cases = match cases(paths, resources, &call.receipt) {
                     Ok(cases) => cases,
                     Err(fault) => return Ok(Err(fault)),
                 };
+                expected = cases.iter().map(|c| c.id.clone()).collect::<Vec<_>>();
                 for case in cases {
                     let outcome = dispatch(worker, &case, budget);
                     if let Err(fault) = run.record(case, outcome) {
@@ -162,7 +164,9 @@ impl Session {
                     });
                 }
                 let mut reports = claims::assess(Some(worker), &units, &[], budget)?;
-                for declaration in claims::projection::catalog(&units, &[])? {
+                let catalog = claims::projection::catalog(&units, &[])?;
+                expected = catalog.iter().map(|d| d.id.to_owned()).collect::<Vec<_>>();
+                for declaration in catalog {
                     let id = declaration.id;
                     let case = match Case::derived(id, &declaration.unit.path, &call.receipt) {
                         Ok(case) => case,
@@ -195,7 +199,16 @@ impl Session {
             if !worker.bound_to(executable) {
                 return Err(Error::new(0, "package.environment: revoked test worker"));
             }
-            Ok(run.finish())
+            Ok(run.finish().and_then(|result| {
+                if !items(&result["cases"])
+                    .iter()
+                    .map(|c| c["id"].as_str())
+                    .eq(expected.iter().map(|id| Some(id.as_str())))
+                {
+                    return Err(missing());
+                }
+                Ok(result)
+            }))
         })?
     }
 }

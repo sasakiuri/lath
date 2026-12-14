@@ -248,7 +248,7 @@ pub(crate) fn catalog<'a>(
     Ok(declarations)
 }
 
-pub(super) struct Projection {
+pub(crate) struct Projection {
     pub source: String,
     pub origins: Vec<Value>,
     pub prefix: String,
@@ -367,7 +367,7 @@ impl Builder<'_> {
     }
 }
 
-pub(super) fn build(
+pub(crate) fn build(
     declarations: &[Declaration],
     target: usize,
     prefix: &str,

@@ -29,7 +29,7 @@ fn missing() -> Fault {
     Fault::unavailable("evidence.missing", "Formatting requires complete evidence")
 }
 
-fn layout(source: &str) -> Result<String, Fault> {
+pub(super) fn layout(source: &str) -> Result<String, Fault> {
     formatter::format(source).map_err(|e| {
         let code = e
             .message
@@ -43,7 +43,7 @@ fn layout(source: &str) -> Result<String, Fault> {
 
 // A presentation alias may coincide with an in-scope fact. Never suggest a
 // rewrite when the human reading and the method parse could disagree.
-fn unambiguous(graph: &Value) -> Result<(), Fault> {
+pub(super) fn unambiguous(graph: &Value) -> Result<(), Fault> {
     let mut declared = BTreeSet::new();
     if let Some(imports) = graph["external"].as_object() {
         for id in imports.keys() {
@@ -390,7 +390,7 @@ fn isolated(source: &str) -> Result<Unit, Fault> {
     })
 }
 
-fn units(links: &Value, mut views: Linked) -> Result<Vec<Unit>, Fault> {
+pub(super) fn units(links: &Value, mut views: Linked) -> Result<Vec<Unit>, Fault> {
     let mut units = Vec::new();
     for link in links.as_array().ok_or_else(missing)? {
         let name = link["name"].as_str().ok_or_else(missing)?.to_owned();

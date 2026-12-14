@@ -1,7 +1,9 @@
 # Proof service v2 and migration
 
-The Linux x86-64 Rust preview exposes read-only proof operations and an
-explicit local [repair command](repairs.md). The
+The Linux x86-64 Rust preview exposes read-only proof, review, exchange
+and publishing previews through one service. Local [project setup](setup.md),
+[repair](repairs.md) and [article output](typesetting.md) have separate
+command-line permissions. The
 [JSON Schema](service.schema.json) defines requests and replies. Use
 `$defs/request`, `$defs/response` and `$defs/legacyResponse` for their
 individual shapes. Apply the lexical, source and evidence checks below
@@ -28,6 +30,10 @@ lath-preview explain examples/strict_bound.lath strict_bound s1 --json
 lath-preview ir examples/strict_bound.lath --json
 lath-preview format examples/strict_bound.lath --check --json
 lath-preview test examples/strict_bound.lath --json
+lath-preview check examples/strict_bound.lath --json
+lath-preview audit examples/strict_bound.lath --json
+lath-preview ci examples/strict_bound.lath --json
+lath-preview doc examples/strict_bound.lath --json
 lath-preview verify examples/strict_bound.lath --expand strict_bound --json
 lath-preview compare examples/strict_bound.lath --against examples/strict_bound.lean --json
 lath-preview serve --timeout 90 --protocol 2
@@ -85,13 +91,18 @@ search and IR queries do not start a worker.
 
 ### Sources and methods
 
-Except for `capabilities`, pass a file as the first CLI argument or
-`params.source` in a session. The defaults are standalone `Main.lath` and
-512 units per proof step. For the same snapshot as a file request,
+For the methods below except `capabilities`, pass a manuscript as the
+first CLI argument or `params.source` in a session. The defaults are
+standalone `Main.lath` (`Main.lean` for Lean) and 512 units per proof
+step. For the same snapshot as a file request,
 supply its exact bytes and the same relative `unit` in v2. A name alone
 does not load a file. An operator can bind a session at launch with
 `--root DIR`. Bound sessions require v2 and a safe relative unit whose
 captured bytes equal the submitted source. Never send a root in JSON.
+Only the CLI accepts a project directory in place of a file. In a bound
+session, a request for a project operation still requires the original
+text and its relative unit. This selects the locked project already
+bound by the operator. A stream cannot enumerate an arbitrary directory.
 
 For `ir`, `verify`, `compare` and `roundtrip`, the CLI infers Lean from
 the exact suffix `.lean`. In v2, omitting `lean` applies the same rule
@@ -109,8 +120,9 @@ A project snapshot binds dependencies. It cannot supply a proof of an
 imported theorem. Standalone proof operations require a self-contained
 declaration scope.
 
-All source requests accept an optional integer `budget` from 0 through
-4096. An explicit override changes the snapshot even if it repeats the
+Source requests accept an optional integer `budget` from 0 through
+4096, except for a linked project round trip, which requires the locked
+budget. An explicit override changes the snapshot even if it repeats the
 default. Optional v2 `revision` and `snapshot` preconditions must match
 exactly. A revision is lowercase SHA-256 of the entire unmodified UTF-8
 source. Preserve CRLF, indentation and comments. A step needs both
@@ -121,17 +133,33 @@ a step number and budget. All source spans are half-open byte ranges.
 | Method and extra CLI arguments | Additional JSON parameters | Result and negative control |
 | --- | --- | --- |
 | `capabilities` | Empty object | Supported methods and live Lean handshake. Parameters are rejected. |
+| `check` | Common v2 source fields | Local compilation and obligations. A missing reason prevents a pass. |
+| `audit` | Common v2 source fields | Complete declaration, axiom and dependency checks. Unapproved axioms fail. |
+| `ci` | Common v2 source fields | Eight required stages on one snapshot. A missing stage prevents a pass. |
+| `doc` | Common v2 source fields | LaTeX and displayed proof states. Unresolved references prevent generation. |
 | `format [--check]` | Optional v2 boolean `check` | [Checked layout](formatting.md) for one Lath manuscript. Decline the proposal if the checks cannot establish preservation. |
 | `ir` | Optional `lean` | Local resolution with [MIR v2](mir.md) or restricted Lean declarations. Malformed syntax fails before proof checking. |
 | `test` | Common v2 source fields | Run the [mathematical test inventory](testing.md) with complete case observations and no verification credit. |
 | `lint` | Common v2 source fields | [Writing and proof diagnostics](lint.md) on the same locked snapshot. A review cannot confer proof status. |
 | `inspect DECL STEP` | Step fields | The selected goal, context and pending obligations. A missing or ambiguous selector is an input error. |
 | `search DECL STEP` | Step fields | Ordered candidates, substitutions, evidence, remaining premises and work. A zero budget produces no accepted proof. |
+| `prove DECL STEP` | Step fields in v2 | Select the first complete candidate and replay the full proposed manuscript. An unsupported candidate cannot authorize a change. |
 | `explain DECL STEP` | Step fields | Inspection plus local derivation, conditions and residual goal. A term alone cannot certify the step. |
 | `verify` | Optional `lean`, `against`, `baselineLean`, `expand` and `search` | Complete proof checks. A failed reason, hole or changed claim prevents verification. |
 | `compare --against FILE` | Required `against`, optional `baselineLean` | Verify a Lath candidate against an independently interpreted original. Changed bodies and goals fail even if Lean accepts the candidate. |
 | `try DECL STEP REPLACEMENT` | Step fields, `revision`, `replacement`, optional v2 `draft` | One proposed line and two checked reports. Reject stale input and multiline or commented replacements. Never write. |
+| `import` | Common v2 source fields | Checked Lean to Lath conversion. An unsupported declaration withholds the output. |
+| `export` | Common v2 source fields | Checked Lath to Lean conversion. A failed reverse import withholds the output. |
 | `roundtrip` | Optional `lean` | Checked conversion archive. Opaque, retained and unsupported forms cannot receive conversion credit. |
+
+The v2 additions `check`, `audit`, `ci`, `doc`, `prove`, `import` and
+`export` use `source` and optional `unit`, `budget`, `revision` and
+`snapshot`. Only `prove` adds `declaration` and `step`. These methods
+reject language overrides. `import` requires Lean and rejects a
+`.lath` unit. The others require Lath and reject a `.lean` unit.
+For `ci` and `test` a supplied source unit must end in `.lath`.
+The seven v1 methods, parameter restrictions and reply framing remain
+unchanged. A v1 client must select v2 before requesting an added method.
 
 Only the one-shot CLI or the local Rust file API can publish an edit.
 The JSON Lines methods remain read-only, including in a session bound
@@ -141,6 +169,117 @@ approved line. Include `--snapshot HEX` in a project. The command runs
 a fresh trial and keeps the original claims fixed throughout.
 See the [repair contract](repairs.md) and
 [filesystem requirements](repair-storage.md).
+
+### Commands outside the stream
+
+The one-shot commands `init DIR [--name NAME]`, `build DIR [--lock]`
+and `doctor [DIR]` support `--json`. Each successful response has a
+null ID and `verified: false`. Initialization creates the manifest and
+lock without replacement. A build refreshes the lock only on an explicit
+`--lock`. Both return the original linked receipt plus `revision` and
+`diagnostics`. Without `--json` they retain their previous package
+framing. The [setup contract](setup.md) describes the receipt hashes.
+
+`doctor` always returns v2. Without a directory it checks the installation
+and worker, uses the environment digest as its revision and returns null
+project identity with a reason. With a directory it checks the project's
+lock and uses the input snapshot. For these three setup operations on a
+project with no manuscripts, the envelope revision map contains the two
+metadata hashes. The embedded manuscript map stays empty. Every response
+with a non-null snapshot requires a nonempty envelope revision map.
+
+### Compilation, verification and audit
+
+`check`, `audit`, `ci`, `test`, `lint`, `doc`, `verify` and `roundtrip`
+accept a project root on the CLI. For `check`, `audit`, `ci`, plain
+`verify` and `roundtrip`, selecting a Lath file in a project also
+selects the locked project. The result revision identifies the selected
+file, or the input snapshot for a directory. Comparisons, expansions and
+Lean searches remain single-manuscript operations. A directory cannot
+select a baseline, expansion or search query. Standalone `verify` and
+Lean verification keep their existing reply shapes.
+
+For `check`, `audit` and project `verify`, read `result.assessment` for
+the input receipt, effective budget, units and raw evidence. Check
+`unitsSha256` against the ordered `units` array serialized as compact
+UTF-8 JSON with sorted object keys and no trailing newline. Standalone
+assessments carry one `document`. Project assessments carry `claims`
+keyed by the package, module and declaration name. Each checked claim
+retains its source projection, dependency identities, two kernel replies
+and independent comparison. Resolve temporary names through the ordered
+projection origins. Public diagnostics use the original paths and bytes.
+
+`result.summary` has four stages. Each records `passed`, `exitCode`,
+`diagnostics`, `count` and ordered `declarations`. Match the identities
+and count to the original declarations, including private ones.
+
+| Stage | Required observation |
+| --- | --- |
+| `compilation` | Complete typed resolution, emission and a candidate for each obligation. `codeSha256` hashes the emitted program bytes. |
+| `verification` | Independent interpretation, accepted endpoints and matching typed evidence. `coreSha256` hashes the corresponding declaration in the first kernel result, using the same JSON encoding as `unitsSha256`. |
+| `axioms` | Audited transitive dependencies and axiom use for each declaration, with no additional authorization. |
+| `obligations` | Every obligation checked, with no residual goal, hole or blocked proof. |
+
+`check` reports the compilation stage's outcome. A local pass can still
+have a failed verification in the assessment. Both `audit` and project
+`verify` require all four stages. Of these three operations, only a
+successful `verify` sets the outer `verified` field to true.
+
+### Read-only CI
+
+`ci` fixes the inputs before checking. It never refreshes the lock,
+formats a file in place, changes a proof or publishes artifacts.
+Read `result.stages` in this exact order.
+
+1. `dependencies` checks the input and dependency identities.
+2. `formatting` checks the original bytes against the formatting proposal.
+3. `lint` applies mandatory findings and the configured advisory levels.
+4. `compilation` checks the local proof plans.
+5. `verification` checks the original mathematics.
+6. `tests` requires the complete [test inventory](testing.md).
+7. `axioms` checks the transitive audit.
+8. `obligations` checks for remaining goals and blocked proofs.
+
+Every stage carries `name`, `snapshot`, `state`, `exitCode`, `diagnostics`
+and `evidence`. A pass needs a nonempty evidence object. Require all
+eight names in order and every stage snapshot equal to the envelope
+snapshot. Compare these values explicitly, since the schema checks their
+shape. Missing, skipped, stale or cancelled work cannot pass. A stage
+that cannot run is `blocked` with a nonzero code. Stage diagnostics
+remain available even when the envelope combines repeated findings.
+
+The dependency and lint evidence identifies the selected revisions.
+Compare the canonical formatting hashes to the manuscript bytes.
+The four proof stages carry ordered declaration records. The test
+stage lists the case IDs, files, classes, statuses and input and
+evidence digests. Use `audit` or `test` with the same snapshot for the
+underlying records. A stage summary cannot be resubmitted as proof.
+
+The highest stage code determines the result and envelope exit code.
+The corresponding states are `passed`, `failed`, `invalid` and
+`unavailable` for 0 through 3. After dispatch, a CI input failure can
+return all eight rows and exit 2 with `error: null`. If input capture
+failed, the snapshot, revisions, stage snapshots and result revision
+are null and the envelope explains why. A malformed invocation can
+instead return a null result and an error. A passing CI report carries
+`verified: false`. It grants no independent release qualification.
+
+### Proving one step
+
+[`prove`](actions.md) searches the same goal as `search`. It selects the first
+complete candidate in order and requires an admitted spelling and
+kernel replay of the entire proposed manuscript against the frozen
+original claims. Inspect `search`, `candidate` and `replacement`. The
+replacement covers the reason alone, excluding `by`. The proposal and
+the search candidates remain read-only. An attempted replay preserves
+the proposed `source`, `diff`, `before`, `after`, `axiomDelta` and
+`dependencyDelta`. Only the full successful replay can set
+`result.verified` to true. `applied` is always false.
+
+An exhausted search (`proof.search_limit`), no complete candidate
+(`proof.unresolved`) or no admitted spelling (`proof.unsupported`)
+returns exit 1 with a null replacement. The last case retains the
+candidate. None of these outcomes refutes the goal.
 
 ### Formatting
 
@@ -191,6 +330,28 @@ fallback to explicit wording. With a Lath input, `lean` contains the
 checked emission. A distinct presentation for reverse import must also
 pass the comparison. The final Lath text is in `reconstructed`.
 
+`import` and `export` print checked text by default. With `--json`,
+`result.text` holds the exact `reconstructed` manuscript for an import
+or `import.source` for an export. Both keep the complete archive,
+including the imported evidence, `lowLevel` declaration layouts and
+inventories, and the audited replay. Require checked proof structure
+in `fidelity`. Bytes and comments are archived. The `naturalWording`
+flag is true only for class `natural`. A rejected or incomplete
+conversion returns null text, diagnostic evidence and exit 1.
+The CLI option `import --explicit` requests direct rendering with zero
+search budget and the same verification requirements.
+
+A [project round trip](project-conversion.md) uses `scope: "project"`.
+The `bundle` contains the module layout, lock digest and checked Lean
+program. Its snapshot must match `linkedSnapshot`, the identity that
+includes the linked module artifacts. Keep the separate input snapshot
+from the envelope. Require both `conversion` and `restored` to be
+checked conversions. Inspect `inventory`, `modules` and `files` for
+the ordered dependencies and recovered sources. A selected file also
+returns its restored bytes in `text`. A directory returns null text.
+A rejected project conversion returns null bundle and text. No stream
+accepts a caller-supplied bundle or an output directory.
+
 The CLI preview `from-lean --explicit` replays the direct rendering once.
 It retains local premises and logical forms and displays library
 applications with `by Lean`. This mode sets the effective budget to zero
@@ -205,6 +366,22 @@ endpoint. A Meta match remains a suggestion. `--against` reads another
 manuscript. In a session use baseline text and `baselineLean: true` for a
 restricted Lean original. A Lean candidate requiring comparison must be
 submitted as the baseline with a Lath candidate.
+
+### Article generation
+
+`doc` renders the standalone manuscript or the root package in
+dependency order. The default CLI output is LaTeX. Use `--json` to
+inspect the [article record](typesetting.md), including `tex`,
+`texSha256`, `items`, `formulas`, `citations`, `references` and
+`claims`. The outer state and verdict describe the displayed
+declarations. Inspect individual claims for the evidence of imported
+dependencies. A generated draft can exit 0 while a displayed claim is
+still incomplete, a conjecture or rejected. Unresolved references fail
+with exit 2. Unavailable evidence prevents publication and exits 3.
+
+Only the one-shot `doc --output DIR` can publish `article.tex` in a new
+directory. The `output` receipt gives the file name and digest after
+publication. For stream requests and previews `output` is null.
 
 ### Replies and evidence
 
@@ -285,6 +462,7 @@ records in the compatibility stream.
 | Round trip `before`, `after`, `corePreserved`, `statementPreserved`, `definitionsPreserved`, `proofPreserved`, `commentsPreserved`, `textPreserved`, `axiomsPreserved` | Read `original`, `replay`, `import`, `fidelity`, `class`, `converted` and `verified`. Archived comments or bytes do not imply regenerated equality. For example, a reverse import outside the supported grammar retains the original and exits 1. |
 | `--backend reference`, `--backend worker` | Worker is now the default. An unavailable legacy backend returns `migration.backend`. No fallback runs. |
 | `to-lean`, `from-lean`, `from-lean --explicit` | Read-only text previews. Use `--json` for `result.text` and an always false verdict. The importer uses mathematical wording by default. Select `--explicit` for zero search budget and explicit applications. Failed import returns null text and diagnostics. |
+| Checked conversion and project verification | Use `import` or `export` for audited text. For project `roundtrip` read the two checked archives and the recovered files. Plain project `verify` returns an assessment and summary. Existing file-only proof queries retain their response shapes. |
 | `try --revision`, `--draft`, `apply` | A revision is optional for a CLI trial and required for a stream trial or a write. A project write also requires the original snapshot. Only an explicitly selected draft permits an isolated step audit to authorize a write. |
 | `format` | Print a read-only proposal for a Lath manuscript. Use `--check` for byte equality and `--json` to inspect the evidence. The service method requires v2. |
 

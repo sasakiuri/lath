@@ -12,6 +12,7 @@ use crate::{
     worker::Worker,
 };
 pub use project::project;
+pub(crate) use project::Locations;
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashMap};
 

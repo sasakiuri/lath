@@ -1,4 +1,54 @@
-# Typesetting a locked manuscript
+# Typesetting manuscripts
+
+## Generating an article
+
+```sh
+lath-preview doc Main.lath
+lath-preview doc Main.lath --json
+lath-preview doc Study --output Generated --json
+```
+
+Use a standalone Lath file, a file in a locked project or a locked project
+directory. A project selection renders the root package in dependency
+order. A standalone article has an isolated namespace named `Projection`
+unless the manuscript declares a module. It may refer to its own private
+definitions. It exports no package signatures. Explicit imports, exports
+and bibliography bindings require a project. The same parser, typed
+graph, renderer and per-claim proof checker serve both modes. The command
+never grants approval to an axiom.
+
+By default the CLI prints LaTeX. With `--json` it returns the
+[service envelope](service.md) and the full article record described
+below. The service uses `snapshot` for the input receipt and
+`paperSnapshot` for the renderer's snapshot. They coincide for standalone
+files. The `revision` identifies the selected file or, for directory
+requests, the project snapshot. The `texSha256` field hashes exactly
+the UTF-8 bytes of `tex`. The `lockSha256` field is null for a standalone
+manuscript. Check `state` and `verified` for the printed declarations,
+then inspect `claims` for individual results, including any dependencies.
+
+Exit 0 means the article was generated. An incomplete proof, a conjecture
+or an unapproved axiom keeps its label and cannot receive verification
+credit. Unresolved references, invalid input and unsafe destinations fail
+with exit 2. Unavailable verification or revoked evidence prevents
+publication and returns exit 3. No generated text is executed.
+
+Only the CLI option `--output DIR` publishes a file. Provide a new directory
+name under an existing parent. On Linux x86-64 the publisher pins that
+parent without following symlinks, stages a private directory with a single
+`article.tex`, checks its identity and bytes, then installs the directory
+using a no-replace rename. It rejects an existing destination, including
+an empty directory, a symlink or an ASCII case alias. Paths cannot use
+dot components, project metadata, source file names or Git internals.
+A root package can contain the generated tree. A dependency pinned by
+an enclosing lock cannot, since adding a file changes its inventory.
+Configured bibliography and test paths are also protected. No manifest
+or lock is created or refreshed. The response includes
+`output: {"file":"article.tex","sha256":"…"}` after publication.
+Otherwise `output` is null. Clients using the service protocol cannot
+request filesystem publication.
+
+## Locked rendering API
 
 The [Rust renderer](../../crates/lath/src/paper.rs) produces a LaTeX article
 and an inspection record for one [locked local project](project.md). Its

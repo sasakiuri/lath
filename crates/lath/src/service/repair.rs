@@ -26,6 +26,14 @@ pub(super) fn interruptible<T>(
     worker: &mut Worker,
     operation: impl FnOnce(&mut Worker) -> Result<T, Fault>,
 ) -> Result<T, Fault> {
+    monitor(flag, worker.cancellation(), || operation(worker))
+}
+
+pub(super) fn monitor<T>(
+    flag: &AtomicBool,
+    handle: crate::worker::Cancellation,
+    operation: impl FnOnce() -> Result<T, Fault>,
+) -> Result<T, Fault> {
     cancelled(flag)?;
     let stop = AtomicBool::new(false);
     struct Stop<'a>(&'a AtomicBool);
@@ -34,7 +42,6 @@ pub(super) fn interruptible<T>(
             self.0.store(true, Ordering::Release);
         }
     }
-    let handle = worker.cancellation();
     let result = thread::scope(|scope| {
         let listener = thread::Builder::new()
             .spawn_scoped(scope, || {
@@ -48,7 +55,7 @@ pub(super) fn interruptible<T>(
             })
             .map_err(|e| Fault::unavailable("edit.cancelled", e.to_string()))?;
         let finish = Stop(&stop);
-        let result = operation(worker);
+        let result = operation();
         drop(finish);
         listener.thread().unpark();
         result

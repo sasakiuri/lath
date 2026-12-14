@@ -71,7 +71,7 @@ impl Session {
 
 // A review may fail on style even when the underlying proof is checked.
 // Keep its proof evidence separate from the lint verdict.
-fn review(mut check: Value, revision: &Value) -> Result<Value, Fault> {
+pub(super) fn review(mut check: Value, revision: &Value) -> Result<Value, Fault> {
     if !matches!(check["exitCode"].as_u64(), Some(0 | 1 | 3))
         || !check["diagnostics"].is_array()
         || !check["lint"].is_object()

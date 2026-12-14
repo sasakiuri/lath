@@ -101,7 +101,7 @@ impl Params {
 
     pub fn validate(&self, method: &str, cli: bool) -> Result<(), Fault> {
         let trial = method == "try" || (cli && method == "apply");
-        let targeted = trial || matches!(method, "inspect" | "search" | "explain");
+        let targeted = trial || matches!(method, "inspect" | "search" | "explain" | "prove");
         let compare = matches!(method, "verify" | "compare");
         let invalid = self.budget.is_some_and(|b| b > 4096)
             || !cli && method != "capabilities" && self.source.is_none()

@@ -18,6 +18,7 @@ struct Options {
     baseline: Option<(PathBuf, Value)>,
     json: bool,
     stream: bool,
+    output: Option<PathBuf>,
 }
 
 fn parse(args: &[String]) -> Result<Options, Fault> {
@@ -33,6 +34,7 @@ fn parse(args: &[String]) -> Result<Options, Fault> {
     let mut flags = BTreeSet::new();
     let mut against = None;
     let mut names = Vec::new();
+    let mut output = None;
     while let Some(arg) = args.next() {
         if arg == "--" {
             positions.extend(args);
@@ -88,7 +90,8 @@ fn parse(args: &[String]) -> Result<Options, Fault> {
                 params.snapshot = Some(value()?.to_owned())
             }
             "--draft" if matches!(cmd, "try" | "apply") => params.draft = Some(true),
-            "--explicit" if cmd == "from-lean" => params.explicit = true,
+            "--output" if cmd == "doc" => output = Some(value()?.into()),
+            "--explicit" if matches!(cmd, "from-lean" | "import") => params.explicit = true,
             "--against" if matches!(cmd, "verify" | "compare") => {
                 against = Some(PathBuf::from(value()?))
             }
@@ -107,7 +110,7 @@ fn parse(args: &[String]) -> Result<Options, Fault> {
     }
     let count = match cmd {
         "serve" | "editor" | "agent" | "capabilities" => 0,
-        "inspect" | "search" | "explain" => 3,
+        "inspect" | "search" | "explain" | "prove" => 3,
         "try" | "apply" => 4,
         _ => 1,
     };
@@ -149,6 +152,7 @@ fn parse(args: &[String]) -> Result<Options, Fault> {
         baseline,
         json: flags.contains("--json"),
         stream,
+        output,
     })
 }
 
@@ -209,6 +213,24 @@ pub fn run(args: &[String]) -> u8 {
         println!("{reply}");
         return reply["exitCode"].as_u64().unwrap_or(3) as u8;
     }
+    if call.command == "ci" {
+        match super::repair::Interrupts::install() {
+            Ok(guard) => call.interrupts = Some(guard),
+            Err(_) => {
+                println!(
+                    "{}",
+                    super::diagnostics::envelope(
+                        &call,
+                        Err(Fault::unavailable(
+                            "ci.cancelled",
+                            "Cannot monitor CI cancellation"
+                        ))
+                    )
+                );
+                return 3;
+            }
+        }
+    }
     let mut text = false;
     let reply = match parse(args) {
         Ok(mut options) => {
@@ -224,8 +246,10 @@ pub fn run(args: &[String]) -> u8 {
                 };
             }
             text = !options.json
-                && (matches!(call.command.as_str(), "to-lean" | "from-lean")
-                    || (call.command == "format" && options.params.check != Some(true)));
+                && (matches!(
+                    call.command.as_str(),
+                    "to-lean" | "from-lean" | "import" | "export" | "doc"
+                ) || (call.command == "format" && options.params.check != Some(true)));
             let result = options
                 .session
                 .process(&mut call, &options.params, options.file.as_deref())
@@ -233,7 +257,15 @@ pub fn run(args: &[String]) -> u8 {
                     check_baseline(&options.params, options.baseline.as_ref())?;
                     Ok(result)
                 });
-            options.session.reply(&call, result)
+            let mut reply = options.session.reply(&call, result);
+            if let Some(output) = &options.output {
+                if reply["exitCode"] == 0 {
+                    if let Err(fault) = super::article::publish(&mut reply, output) {
+                        return print_failure(&call, fault);
+                    }
+                }
+            }
+            reply
         }
         Err(error) => super::diagnostics::envelope(&call, Err(error)),
     };
@@ -253,10 +285,17 @@ pub fn run(args: &[String]) -> u8 {
     {
         super::lint::print(&reply);
     } else if text && exit == 0 {
-        print!("{}", reply["result"]["text"].as_str().unwrap_or_default());
+        let field = if call.command == "doc" { "tex" } else { "text" };
+        print!("{}", reply["result"][field].as_str().unwrap_or_default());
     } else {
         println!("{reply}");
     }
+    exit
+}
+
+fn print_failure(call: &Call, fault: Fault) -> u8 {
+    let exit = fault.exit;
+    println!("{}", super::diagnostics::envelope(call, Err(fault)));
     exit
 }
 

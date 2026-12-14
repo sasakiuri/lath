@@ -1,6 +1,10 @@
 //! Proof service with read-only streams and an explicit file repair operation.
 //! Clients cannot supply worker code, proof evidence, premises or a verdict.
 
+mod actions;
+mod article;
+mod assess;
+mod ci;
 mod cli;
 mod compare;
 pub(crate) mod diagnostics;
@@ -9,6 +13,7 @@ mod lint;
 mod lsp;
 mod repair;
 mod select;
+pub mod setup;
 mod testing;
 mod trial;
 mod wire;
@@ -38,6 +43,13 @@ const LEGACY: &[&str] = &[
     "roundtrip",
 ];
 const METHODS: &[&str] = &[
+    "check",
+    "audit",
+    "ci",
+    "doc",
+    "prove",
+    "import",
+    "export",
     "capabilities",
     "ir",
     "inspect",
@@ -94,17 +106,38 @@ impl From<crate::Error> for Fault {
             .split_once(':')
             .map(|(k, _)| k)
             .filter(|k| {
-                k.starts_with("package.") || k.starts_with("module.") || k.starts_with("edit.")
+                [
+                    "package.",
+                    "module.",
+                    "edit.",
+                    "document.",
+                    "paper.",
+                    "project.",
+                    "conversion.",
+                    "project_conversion.",
+                    "ci.",
+                    "evidence.",
+                    "type.",
+                    "proof.",
+                    "axiom.",
+                    "test.",
+                ]
+                .iter()
+                .any(|prefix| k.starts_with(prefix))
             })
             .unwrap_or("input.error");
         if matches!(
             code,
             "package.environment"
+                | "paper.backend_unavailable"
+                | "conversion.unavailable"
+                | "ci.cancelled"
                 | "edit.write"
                 | "edit.recovery"
                 | "edit.cancelled"
                 | "edit.revoked"
-        ) {
+        ) || code.starts_with("evidence.")
+        {
             Self::unavailable(code, e.message.clone())
         } else {
             Self::new(code, e.message.clone())
@@ -126,6 +159,8 @@ struct Call {
     unit: String,
     source: String,
     receipt: Value,
+    ci_requested: bool,
+    interrupts: Option<repair::Interrupts>,
 }
 
 // An attestation and its original child live and expire together. Replacing
@@ -196,7 +231,7 @@ impl Session {
                 .source
                 .as_deref()
                 .ok_or_else(|| Fault::params("Missing source"))?;
-            let default = if p.lean == Some(true) {
+            let default = if p.lean == Some(true) || call.command == "import" {
                 "Main.lean"
             } else {
                 "Main.lath"
@@ -262,6 +297,44 @@ impl Session {
         p: &Params,
         file: Option<&Path>,
     ) -> Result<Value, Fault> {
+        call.ci_requested = call.command == "ci";
+        if matches!(
+            call.command.as_str(),
+            "check" | "verify" | "audit" | "ci" | "doc" | "roundtrip"
+        ) {
+            if let Some(directory) = file.filter(|path| path.is_dir()) {
+                if p.against.is_some() || p.expand.is_some() || p.search.is_some() {
+                    return Err(Fault::params(
+                        "Expected a single manuscript for a comparison or query",
+                    ));
+                }
+                let (root, receipt) =
+                    packages::project_input(directory, self.root.as_deref(), p.budget)?;
+                if receipt["revisions"]
+                    .as_object()
+                    .is_none_or(|m| m.is_empty())
+                {
+                    return Err(Fault::new("package.empty", "Expected a manuscript"));
+                }
+                call.receipt = receipt;
+                if p.snapshot
+                    .as_ref()
+                    .is_some_and(|s| call.receipt["snapshot"] != *s)
+                {
+                    return Err(Fault::new("edit.conflict", "The project snapshot is stale"));
+                }
+                let result = self.manuscript(call, p, Some(&root));
+                let (next, receipt) =
+                    packages::project_input(directory, self.root.as_deref(), p.budget)?;
+                if next != root || receipt != call.receipt {
+                    return Err(Fault::new(
+                        "edit.conflict",
+                        "The project changed during the request",
+                    ));
+                }
+                return result;
+            }
+        }
         if call.command == "test" {
             if let Some(directory) = file.filter(|path| path.is_dir()) {
                 return self.test_directory(call, p, directory);
@@ -309,7 +382,53 @@ impl Session {
         if call.command == "format" {
             return self.format_file(call, p, file);
         }
+        let project = call.receipt["mode"] == "project";
+        if matches!(
+            call.command.as_str(),
+            "check" | "audit" | "ci" | "doc" | "import" | "export" | "prove"
+        ) || (project
+            && call.version == 2
+            && p.lean != Some(true)
+            && matches!(call.command.as_str(), "verify" | "roundtrip")
+            && p.against.is_none()
+            && p.expand.is_none()
+            && p.search.is_none())
+        {
+            let root = if project {
+                Some(match file {
+                    Some(path) => {
+                        crate::settings::resolve(path, self.root.as_deref(), p.budget)?.root
+                    }
+                    None => self
+                        .root
+                        .clone()
+                        .ok_or_else(|| Fault::params("Missing project root"))?,
+                })
+            } else {
+                None
+            };
+            return self.manuscript(call, p, root.as_deref());
+        }
         self.execute_input(call, p, None)
+    }
+
+    fn manuscript(&mut self, call: &Call, p: &Params, root: Option<&Path>) -> Result<Value, Fault> {
+        if call.command == "ci" && !call.unit.is_empty() && !call.unit.ends_with(".lath") {
+            return Err(Fault::params("Expected a .lath manuscript for CI"));
+        }
+        if call.unit.ends_with(".lean") && call.command != "import" {
+            return Err(Fault::params("Expected a Lath manuscript"));
+        }
+        match call.command.as_str() {
+            "ci" => self.ci(call, p, root),
+            "doc" => self.article(call, root),
+            "prove" | "import" | "export" | "roundtrip" => self.action(call, p, root),
+            "check" | "audit" | "verify" => {
+                let report = self.assessment(call, root)?;
+                ci::evaluation(call, report)
+            }
+            _ => Err(Fault::params("Unsupported manuscript action")),
+        }
     }
 
     fn execute_input(
@@ -507,6 +626,12 @@ impl Session {
                     });
                 }
             }
+        }
+        if call.ci_requested {
+            response = Ok(match (ci::active(call), response) {
+                (Err(fault), _) | (_, Err(fault)) => ci::failure(call, fault),
+                (Ok(()), Ok(out)) => out,
+            });
         }
         let mut out = diagnostics::envelope(call, response);
         if out["exitCode"] == 3 {

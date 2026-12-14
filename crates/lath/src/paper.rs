@@ -329,16 +329,105 @@ pub(crate) fn check_project(
     Ok(())
 }
 
+fn article(
+    graphs: &[Graph<'_>],
+    index: Index,
+    verdicts: BTreeMap<String, Value>,
+    receipt: &Value,
+    diagnostics: Value,
+) -> Result<Value> {
+    let mut result = render::document(graphs, &index, &verdicts)?;
+    result["diagnostics"] = diagnostics;
+    result["format"] = json!("lath.paper");
+    result["version"] = json!(1);
+    result["snapshot"] = receipt["snapshot"].clone();
+    result["lockSha256"] = receipt["lockSha256"].clone();
+    result["claims"] = Value::Object(verdicts.into_iter().collect());
+    result["bibliography"] = index.bibliography.map_or(Value::Null, |book| book.info);
+    Ok(result)
+}
+
+/// A memory unit supplies no package imports, bibliography or approval.
+/// Keep the linker's isolated namespace while recording the actual logical
+/// source path in origins. A session rechecks its attestation before reply.
+pub(crate) fn standalone(
+    source: &str,
+    path: &str,
+    receipt: &Value,
+    worker: Option<&mut Worker>,
+) -> Result<Value> {
+    let (link, resolution) = crate::modules::isolated_manuscript(source, path)?;
+    if receipt["mode"] != "standalone"
+        || receipt["revisions"][path] != link["revision"]
+        || !receipt["snapshot"].is_string()
+    {
+        return Err(problem("stale", path));
+    }
+    let units = [Unit {
+        name: field(&link, "name").to_owned(),
+        path: path.to_owned(),
+        source: source.to_owned(),
+        link,
+        resolution,
+    }];
+    let graphs = [Graph::new(&units[0])];
+    let index = Index::bind(&graphs, None)?;
+    let budget = receipt["settings"]["budget"]
+        .as_u64()
+        .and_then(|n| u16::try_from(n).ok())
+        .filter(|n| *n <= 4096)
+        .ok_or_else(|| problem("stale", path))?;
+    let diagnostics = if worker.is_some() {
+        json!([])
+    } else {
+        json!([{"code":"paper.backend_unavailable"}])
+    };
+    let verdicts = claims::assess(worker, &units, &[], budget)?;
+    article(&graphs, index, verdicts, receipt, diagnostics)
+}
+
 /// Typeset the root package in deterministic module order. A trusted
 /// (original UTF-8 revision, axiom name) pair authorizes a premise only.
 /// Without a live worker a draft cannot acquire a positive proof status.
 pub fn render(
     root: &Path,
+    worker: Option<&mut Worker>,
+    approvals: &[(&str, &str)],
+) -> Result<Value> {
+    render_session(root, worker, approvals, None)
+}
+
+// A service receipt describes the originally acquired input, before the
+// linker elaborates individual declarations. Compare both captures before
+// consuming proof evidence, including any request-local budget override.
+pub(crate) fn render_session(
+    root: &Path,
     mut worker: Option<&mut Worker>,
     approvals: &[(&str, &str)],
+    expected: Option<&Value>,
 ) -> Result<Value> {
     let (report, active) =
         packages::with_manuscript(root, |mut receipt, mut views, resource, executable| {
+            if let Some(expected) = expected {
+                for key in [
+                    "manifestSha256",
+                    "lockSha256",
+                    "environmentSha256",
+                    "revisions",
+                    "inputs",
+                ] {
+                    if receipt[key].is_null() || expected[key] != receipt[key] {
+                        return Err(problem("stale", key));
+                    }
+                }
+                if let Some(n) = expected["settings"]["budgetOverride"].as_u64() {
+                    receipt["settings"]["budgetOverride"] = json!(n);
+                    receipt["settings"]["budget"] = json!(n);
+                }
+                if expected["mode"] != "project" || expected["settings"] != receipt["settings"] {
+                    return Err(problem("stale", "settings"));
+                }
+            }
             let book = Bibliography::load(&receipt, resource)?;
             let mut units = Vec::new();
             let prefix = format!("{}.", field(&receipt["settings"]["package"], "name"));
@@ -375,27 +464,23 @@ pub fn render(
             let session = worker.as_deref_mut().filter(|w| w.bound_to(executable));
             let active = session.as_ref().map(|_| executable.to_owned());
             let verdicts = claims::assess(session, &units, approvals, budget)?;
-            let mut result = render::document(&graphs, &index, &verdicts)?;
-            result["diagnostics"] = if active.is_some() {
+            let diagnostics = if active.is_some() {
                 json!([])
             } else if supplied {
                 json!([{"code":"paper.session_revoked"}])
             } else {
                 json!([{"code":"paper.backend_unavailable"}])
             };
-            result["format"] = json!("lath.paper");
-            result["version"] = json!(1);
-            result["snapshot"] = receipt["snapshot"].take();
-            result["lockSha256"] = receipt["lockSha256"].take();
-            result["claims"] = Value::Object(verdicts.into_iter().collect());
-            result["bibliography"] = index.bibliography.map_or(Value::Null, |book| book.info);
-            Ok((result, active))
+            Ok((
+                article(&graphs, index, verdicts, &receipt, diagnostics)?,
+                active,
+            ))
         })?;
     // A dead, changed or cancelled worker revokes even earlier replies in
     // the same session. Make a draft from scratch, with no cached evidence.
     if let (Some(image), Some(w)) = (active, worker) {
         if !w.bound_to(&image) {
-            let mut draft = render(root, None, approvals)?;
+            let mut draft = render_session(root, None, approvals, expected)?;
             if draft["snapshot"] != report["snapshot"] {
                 return Err(problem("stale", "project snapshot"));
             }
