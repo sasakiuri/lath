@@ -1,0 +1,44 @@
+test_expansion (tests.qualification_project_conversion.ProjectConversionTests.test_expansion) ... P03 expanded checked, unexpanded proof rejected at LathProject4.bodyExpr
+ok
+test_rejections (tests.qualification_project_conversion.ProjectConversionTests.test_rejections) ... P03 rejected absent_lock package.lock_mismatch
+P03 rejected modified_lock package.lock_mismatch
+P03 rejected import_changes package.lock_mismatch
+P03 rejected private module.private
+P03 rejected unknown module.unbound
+P03 rejected missing_file module.missing
+P03 rejected hole project_conversion.incomplete
+P03 rejected false project_conversion.rejected
+P03 rejected unapproved project_conversion.axiom
+P03 rejected open_claim project_conversion.conjecture
+P03 rejected protected_definition module.capture
+P03 rejected protected_private module.capture
+P03 rejected protected_binder module.capture
+ok
+test_roundtrip (tests.qualification_project_conversion.ProjectConversionTests.test_roundtrip) ... P03 clean 1 325fa21098cf65200b3ef0e0ce0e1ad6bb71beb20149f44c69694ed41fd14913 07203f4abad1e12bd48504c6dd3713aa637ab65f7de326bec60d4231ff235978
+P03 clean 2 325fa21098cf65200b3ef0e0ce0e1ad6bb71beb20149f44c69694ed41fd14913 07203f4abad1e12bd48504c6dd3713aa637ab65f7de326bec60d4231ff235978
+P03 clean 3 325fa21098cf65200b3ef0e0ce0e1ad6bb71beb20149f44c69694ed41fd14913 07203f4abad1e12bd48504c6dd3713aa637ab65f7de326bec60d4231ff235978
+ok
+test_rust_controls (tests.qualification_project_conversion.ProjectConversionTests.test_rust_controls) ... P03 project_replay_tests::checked_projection
+P03 project_replay_tests::metadata_tampering
+P03 project_replay_tests::ambiguous_aliases
+P03 project_replay_tests::invalid_projects
+ok
+test_tampering (tests.qualification_project_conversion.ProjectConversionTests.test_tampering) ... FAIL
+
+======================================================================
+FAIL: test_tampering (tests.qualification_project_conversion.ProjectConversionTests.test_tampering)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/replay-project/tests/qualification_project_conversion.py", line 531, in test_tampering
+    original = self.invoke(root, "roundtrip")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/replay-project/tests/qualification_project_conversion.py", line 146, in invoke
+    self.assertNotIn("error", response, response.get("error"))
+AssertionError: 'error' unexpectedly found in {'error': {'message': 'package.environment: unavailable or changed .lake/build/lib/lean/backends/lean/Search.olean', 'offset': 0}} : {'message': 'package.environment: unavailable or changed .lake/build/lib/lean/backends/lean/Search.olean', 'offset': 0}
+
+----------------------------------------------------------------------
+Ran 5 tests in 340.165s
+
+FAILED (failures=1)
+usage: qualify.py [-h] {run,check,verify} ...
+qualify.py: error: Failing or interrupted suite

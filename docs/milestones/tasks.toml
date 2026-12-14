@@ -329,12 +329,12 @@ title = "Check conversions across modules"
 priority = "P0"
 milestone = "v0.7"
 dependencies = ["P02", "T03"]
-status = "Implemented"
+status = "Done"
 acceptance = "Export and reimport a multi-package paper project. Require unchanged public names, declaration order within files, statements, definitions, proof dependencies, visibility and axiom sets across 3 clean runs."
 verify = "python3 tools/qualify.py run P03"
-evidence = ""
+evidence = "docs/evidence/P03.md"
 commit = "0adf1822d2a8f014cdc7c499778ea6a1b66d3ef2"
-issues = "Codex in /workspace/work/replay-project. Check both explicit and unfolded proofs against a separate Lean manuscript. Reject a substituted proof, protected names and an unattested child."
+issues = "Checked conversions cover the locked paper subset with complete source and endpoint evidence. Preserve the original manuscript and fail for unsupported imports or different proof terms."
 weight = 4
 
 [[task]]
@@ -390,7 +390,7 @@ acceptance = "Check compare-and-swap edits and isolated draft trials. Reject 100
 verify = "python3 tools/qualify.py run A02"
 evidence = ""
 commit = "d912c323dc21e895c4d2189cc7e663380f77088f"
-issues = "Codex in /workspace/work/replay-repairs. Replay approved writes, draft isolation, aliases, cancellation, concurrent writers, dependency changes and rollback. Unattended JSON Lines clients cannot write."
+issues = "Codex in /workspace/work/replay-repairs. The first public run rejected the draft step during a shared environment metadata change. Inspect the failure, retain the counterexample and require a complete clean replay."
 weight = 3
 
 [[task]]
@@ -432,7 +432,7 @@ acceptance = "Run lath lint on the shared snapshot with positive and negative fi
 verify = "python3 tools/qualify.py run U02"
 evidence = ""
 commit = ""
-issues = "Codex at 09bb9449c207818aae09fab792a2beb1355870e6 in /workspace/work/index-check. Check every lint with a trigger and a clean control. Reject suppression and false unused-premise findings with incomplete evidence."
+issues = "Codex at f25a8db6cc4312d6796d7e8f71da9d3903ffd6d2 in /workspace/work/lint-paths. Preserve the public controls. Add cross-file dependency paths and premise sites. Report the inferred application result for a multi-argument reason, not the first argument type."
 weight = 3
 
 [[task]]
@@ -441,12 +441,12 @@ title = "Run mathematical tests with explicit evidence"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["A01", "P03"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Run lath test offline for all nine documented classes with passing and failing controls. Match every case, seed, evidence digest, diagnostic and exit code across human and JSON reports. Reject empty, duplicate, missing and skipped cases. No proof credit from finite samples."
 verify = "python3 tools/qualify.py run U03"
 evidence = ""
 commit = ""
-issues = "The project test runner and public release qualification have different trust and scoring requirements."
+issues = "Codex at f25a8db6cc4312d6796d7e8f71da9d3903ffd6d2 in /workspace/work/replay-project. Capture the inert case bytes and implement all nine classes through existing services. Reject a skipped case, a wrong witness and an empty inventory. Current test command unavailable."
 weight = 4
 
 [[task]]

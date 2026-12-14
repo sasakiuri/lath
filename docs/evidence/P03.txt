@@ -1,0 +1,83 @@
+test_expansion (tests.qualification_project_conversion.ProjectConversionTests.test_expansion) ... P03 expanded checked, unexpanded proof rejected at LathProject4.bodyExpr
+ok
+test_rejections (tests.qualification_project_conversion.ProjectConversionTests.test_rejections) ... P03 rejected absent_lock package.lock_mismatch
+P03 rejected modified_lock package.lock_mismatch
+P03 rejected import_changes package.lock_mismatch
+P03 rejected private module.private
+P03 rejected unknown module.unbound
+P03 rejected missing_file module.missing
+P03 rejected hole project_conversion.incomplete
+P03 rejected false project_conversion.rejected
+P03 rejected unapproved project_conversion.axiom
+P03 rejected open_claim project_conversion.conjecture
+P03 rejected protected_definition module.capture
+P03 rejected protected_private module.capture
+P03 rejected protected_binder module.capture
+ok
+test_roundtrip (tests.qualification_project_conversion.ProjectConversionTests.test_roundtrip) ... P03 clean 1 325fa21098cf65200b3ef0e0ce0e1ad6bb71beb20149f44c69694ed41fd14913 07203f4abad1e12bd48504c6dd3713aa637ab65f7de326bec60d4231ff235978
+P03 clean 2 325fa21098cf65200b3ef0e0ce0e1ad6bb71beb20149f44c69694ed41fd14913 07203f4abad1e12bd48504c6dd3713aa637ab65f7de326bec60d4231ff235978
+P03 clean 3 325fa21098cf65200b3ef0e0ce0e1ad6bb71beb20149f44c69694ed41fd14913 07203f4abad1e12bd48504c6dd3713aa637ab65f7de326bec60d4231ff235978
+ok
+test_rust_controls (tests.qualification_project_conversion.ProjectConversionTests.test_rust_controls) ... P03 project_replay_tests::checked_projection
+P03 project_replay_tests::metadata_tampering
+P03 project_replay_tests::ambiguous_aliases
+P03 project_replay_tests::invalid_projects
+ok
+test_tampering (tests.qualification_project_conversion.ProjectConversionTests.test_tampering) ... P03 rejected version metadata
+P03 rejected format metadata
+P03 rejected snapshot metadata
+P03 rejected lock metadata
+P03 rejected module metadata
+P03 rejected paths metadata
+P03 rejected revision metadata
+P03 rejected imports metadata
+P03 rejected gap metadata
+P03 rejected reference metadata
+P03 rejected exports metadata
+P03 rejected authority metadata
+P03 rejected lean_type metadata
+P03 rejected cached_evidence metadata
+P03 rejected absent_snapshot metadata
+P03 rejected absent_lockSha256 metadata
+P03 rejected absent_modules metadata
+P03 rejected absent_lean metadata
+P03 rejected visibility metadata
+P03 rejected exported metadata
+P03 rejected name metadata
+P03 rejected id metadata
+P03 rejected form metadata
+P03 rejected type metadata
+P03 rejected alias metadata
+P03 rejected dependencies metadata
+P03 rejected closure metadata
+P03 rejected signature metadata
+P03 rejected remove_file metadata
+P03 rejected insert_file metadata
+P03 rejected reorder_file metadata
+P03 rejected remove_declaration metadata
+P03 rejected insert_declaration metadata
+P03 rejected reorder_declaration metadata
+P03 rejected order mismatch
+P03 rejected omission mismatch
+P03 rejected addition mismatch
+P03 rejected definition mismatch
+P03 rejected local_choice mismatch
+P03 rejected proof_dependency mismatch
+P03 rejected equivalent_claim mismatch
+P03 rejected assumption mismatch
+P03 rejected new_name mismatch
+P03 rejected different_proof mismatch
+P03 rejected instances mismatch
+P03 rejected invalid rejected
+P03 rejected forbidden_command unsupported
+P03 rejected admission unsupported
+P03 rejected axiom unsupported
+P03 rejected untrusted_import unsupported
+P03 rejected empty unsupported
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 489.618s
+
+OK
+Report SHA-256 0751b2c01bc45d9496c1df1270de69ec8e56dacba766814c7a26152452eb1d36
