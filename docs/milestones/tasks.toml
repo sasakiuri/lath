@@ -273,12 +273,12 @@ title = "Recover mathematical readings by replay"
 priority = "P0"
 milestone = "v0.6"
 dependencies = ["T02", "N03"]
-status = "In Progress"
+status = "Done"
 acceptance = "Use elaborated applications, binding and premise evidence to reconstruct natural proof steps. On all public supported fixtures require both checked endpoints and identical typed claims, bodies, proof evidence and axiom sets. Classify failures individually."
 verify = "python3 tools/qualify.py run T03"
-evidence = ""
-commit = ""
-issues = "Codex at 1c53d4214311391d76701173e2ef285a186446eb in /workspace/work/joint-01. Reconstruct readings from validated Core and compare original evidence. Reject an alternate proof of the same claim."
+evidence = "docs/evidence/T03.md"
+commit = "ec1cbf651ac61eb4b329867c0fab23c43de3b856"
+issues = "16 natural and 4 structured on the 20-document public import set, plus 42 method pairs checked both ways. Unrepresentable documents retain their source without conversion credit."
 weight = 5
 
 [[task]]
@@ -329,12 +329,12 @@ title = "Check conversions across modules"
 priority = "P0"
 milestone = "v0.7"
 dependencies = ["P02", "T03"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Export and reimport a multi-package paper project. Require unchanged public names, declaration order within files, statements, definitions, proof dependencies, visibility and axiom sets across 3 clean runs."
 verify = "python3 tools/qualify.py run P03"
 evidence = ""
 commit = ""
-issues = "Specify stable module identities for reverse translation."
+issues = "Codex at 09bb9449c207818aae09fab792a2beb1355870e6 in /workspace/work/r04-alias-check. Export and reimport locked multi-package manuscripts. Reject a changed private dependency, order, public name or proof."
 weight = 4
 
 [[task]]
@@ -371,12 +371,12 @@ title = "Stabilize the machine-readable proof interface"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["N03", "R03", "U01"]
-status = "In Progress"
+status = "Implemented"
 acceptance = "Version CLI and JSON schemas for context, search, evidence, diagnostics, semantic comparison and trial edits. Replay all public transcripts, including migration and missing-field failures, without network or LLM access. Require matching snapshot identities and exit classifications for CLI, editor and agent services."
 verify = "python3 tools/qualify.py run A01"
 evidence = ""
-commit = ""
-issues = "Codex at 1c53d4214311391d76701173e2ef285a186446eb in /workspace/work/verified-check. Implement the versioned proof service, CLI and editor transcripts. Reject an incomplete or stale request."
+commit = "09bb9449c207818aae09fab792a2beb1355870e6"
+issues = "Replay all transcripts, negative controls and identity checks after retaining the failed preflight at 9c98d239."
 weight = 4
 
 [[task]]

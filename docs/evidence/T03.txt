@@ -1,0 +1,349 @@
+test_catalog (tests.qualification_readings.ReadingsTests.test_catalog) ... T03 preflight 0 admitted
+T03 preflight 1 admitted
+T03 preflight 2 admitted
+T03 preflight 3 admitted
+T03 preflight 4 admitted
+T03 preflight 5 admitted
+T03 preflight 6 admitted
+T03 method 0 lean natural reflexivity
+T03 method 1 lean natural symmetry
+T03 method 2 lean natural transitivity
+T03 method 0 lath natural reflexivity
+T03 method 1 lath natural symmetry
+T03 method 2 lath natural transitivity
+T03 method 3 lean natural congruence
+T03 method 3 lath natural congruence
+T03 method 4 lean natural weakening a strict inequality
+T03 method 5 lean natural weakening equality to an inequality
+T03 method 4 lath natural weakening a strict inequality
+T03 method 5 lath natural weakening equality to an inequality
+T03 method 6 lean natural algebraic normalization
+T03 method 6 lath natural algebraic normalization
+T03 preflight 7 admitted
+T03 preflight 8 admitted
+T03 preflight 9 admitted
+T03 preflight 10 admitted
+T03 preflight 11 admitted
+T03 preflight 12 admitted
+T03 preflight 13 admitted
+T03 method 7 lean natural commutativity of addition
+T03 method 8 lean natural commutativity of multiplication
+T03 method 9 lean natural associativity of addition
+T03 method 10 lean natural associativity of multiplication
+T03 method 11 lean natural exchanging the first two summands
+T03 method 12 lean natural exchanging the last two summands
+T03 method 13 lean natural exchanging the first two factors
+T03 method 7 lath natural commutativity of addition
+T03 method 8 lath natural commutativity of multiplication
+T03 method 9 lath natural associativity of addition
+T03 method 10 lath natural associativity of multiplication
+T03 method 11 lath natural exchanging the first two summands
+T03 method 12 lath natural exchanging the last two summands
+T03 method 13 lath natural exchanging the first two factors
+T03 preflight 14 admitted
+T03 preflight 15 admitted
+T03 preflight 16 admitted
+T03 preflight 17 admitted
+T03 preflight 18 admitted
+T03 preflight 19 admitted
+T03 preflight 20 admitted
+T03 method 14 lean natural exchanging the last two factors
+T03 method 15 lean natural doubling
+T03 method 16 lean natural definition of a square
+T03 method 17 lean natural left distributivity
+T03 method 18 lean natural right distributivity
+T03 method 19 lean natural additive identity
+T03 method 20 lean natural multiplicative identity
+T03 method 14 lath natural exchanging the last two factors
+T03 method 15 lath natural doubling
+T03 method 16 lath natural definition of a square
+T03 method 17 lath natural left distributivity
+T03 method 18 lath natural right distributivity
+T03 method 19 lath natural additive identity
+T03 method 20 lath natural multiplicative identity
+T03 preflight 21 admitted
+T03 preflight 22 admitted
+T03 preflight 23 admitted
+T03 preflight 24 admitted
+T03 preflight 25 admitted
+T03 preflight 26 admitted
+T03 preflight 27 admitted
+T03 method 21 lean natural multiplication by zero
+T03 method 22 lean natural positivity of one
+T03 method 23 lean natural nonnegativity of one
+T03 method 21 lath natural multiplication by zero
+T03 method 22 lath natural positivity of one
+T03 method 23 lath natural nonnegativity of one
+T03 method 24 lean natural adding one
+T03 method 25 lean natural adding a positive quantity
+T03 method 26 lean natural adding a nonnegative quantity
+T03 method 27 lean natural monotonicity of addition
+T03 method 24 lath natural adding one
+T03 method 25 lath natural adding a positive quantity
+T03 method 26 lath natural adding a nonnegative quantity
+T03 method 27 lath natural monotonicity of addition
+T03 preflight 28 admitted
+T03 preflight 29 admitted
+T03 preflight 30 admitted
+T03 preflight 31 admitted
+T03 preflight 32 admitted
+T03 preflight 33 admitted
+T03 preflight 34 admitted
+T03 method 28 lean natural strict monotonicity of addition
+T03 method 29 lean natural multiplication by a nonnegative quantity
+T03 method 30 lean natural multiplication by a positive quantity
+T03 method 31 lean natural positivity of a sum
+T03 method 32 lean natural nonnegativity of a sum
+T03 method 33 lean natural positivity of a product
+T03 method 34 lean natural nonnegativity of a product
+T03 method 28 lath natural strict monotonicity of addition
+T03 method 29 lath natural multiplication by a nonnegative quantity
+T03 method 30 lath natural multiplication by a positive quantity
+T03 method 31 lath natural positivity of a sum
+T03 method 32 lath natural nonnegativity of a sum
+T03 method 33 lath natural positivity of a product
+T03 method 34 lath natural nonnegativity of a product
+T03 preflight 35 admitted
+T03 preflight 36 admitted
+T03 preflight 37 admitted
+T03 preflight 38 admitted
+T03 preflight 39 admitted
+T03 preflight 40 admitted
+T03 preflight 41 admitted
+T03 method 35 lean natural nonnegativity of squares
+T03 method 36 lean natural nonnegativity of natural numbers
+T03 method 37 lean natural monotonicity of the successor
+T03 method 35 lath natural nonnegativity of squares
+T03 method 36 lath natural nonnegativity of natural numbers
+T03 method 37 lath natural monotonicity of the successor
+T03 method 38 lean natural order preservation under the natural embedding
+T03 method 39 lean natural order reflection under the natural embedding
+T03 method 40 lean natural equality preservation under the natural embedding
+T03 method 41 lean natural injectivity of the natural embedding
+T03 method 38 lath natural order preservation under the natural embedding
+T03 method 39 lath natural order reflection under the natural embedding
+T03 method 40 lath natural equality preservation under the natural embedding
+T03 method 41 lath natural injectivity of the natural embedding
+ok
+test_comparison (tests.qualification_readings.ReadingsTests.test_comparison) ... T03 proposal same natural
+T03 proposal explicit structured
+T03 proposal premise mismatch bodyExpr
+T03 proposal automatic mismatch bodyExpr
+T03 proposal nested mismatch bodyExpr
+T03 proposal tactic mismatch bodyExpr
+T03 proposal assumption mismatch typeExpr
+T03 proposal definition mismatch bodyExpr
+T03 proposal cast mismatch bodyExpr
+T03 proposal order mismatch name
+T03 proposal omission mismatch declarations
+T03 proposal visibility mismatch visibility
+T03 proposal title retained
+T03 proposal selective structured
+T03 branch twice natural
+T03 branch explicit_methods structured
+T03 guided different_route mismatch
+T03 guided larger natural
+T03 guided reasoning natural
+T03 example methods lean
+T03 example methods compared
+T03 example methods lath
+T03 example recovered lath
+T03 example clearly lath
+T03 example maps lath
+ok
+test_failures (tests.qualification_readings.ReadingsTests.test_failures) ... T03 inert empty unsupported
+T03 inert reserved_local unsupported
+T03 inert reserved_class unsupported
+T03 inert reserved_infix unsupported
+T03 inert forward_ref unsupported
+T03 inert shadow unsupported
+T03 inert bad_tuple unsupported
+T03 inert bad_cast unsupported
+T03 inert bad_set unsupported
+T03 inert bad_function unsupported
+T03 inert bad_power unsupported
+T03 inert bad_reflexivity unsupported
+T03 inert late_directive unsupported
+T03 inert no_import unsupported
+T03 inert wrong_import unsupported
+T03 inert extra_import unsupported
+T03 inert suffix_import unsupported
+T03 inert no_declaration unsupported
+T03 inert axiom unsupported
+T03 inert opaque unsupported
+T03 inert unsafe unsupported
+T03 inert instance unsupported
+T03 inert modifier unsupported
+T03 inert namespace unsupported
+T03 inert options unsupported
+T03 inert initializer unsupported
+T03 inert macro unsupported
+T03 inert directive unsupported
+T03 inert after_valid unsupported
+T03 inert duplicate unsupported
+T03 inert after_comment unsupported
+T03 inert block_comment unsupported
+T03 inert smuggled unsupported
+T03 inert admission unsupported
+T03 inert alias unsupported
+T03 inert admission_term unsupported
+T03 inert quoted_head unsupported
+T03 inert nested unsupported
+T03 inert native unsupported
+T03 inert tactic unsupported
+T03 inert embedded unsupported
+T03 inert tactic_term unsupported
+T03 inert def_type unsupported
+T03 inert def_body unsupported
+T03 inert quoted_injection unsupported
+T03 inert literal unsupported
+T03 inert unfinished unsupported
+T03 inert refl_tail unsupported
+T03 inert refl_trailing unsupported
+T03 inert no_reason unsupported
+T03 inert broken_header unsupported
+T03 inert placeholder unsupported
+T03 inert hidden_direct unsupported
+T03 inert no_intro_name unsupported
+T03 inert witness_admission unsupported
+T03 inert branch_tactic unsupported
+T03 inert branch_extra unsupported
+T03 inert induction_rule unsupported
+T03 inert case_tactic unsupported
+T03 inert calc_tactic unsupported
+T03 inert empty_link unsupported
+T03 inert def_command unsupported
+T03 inert long_name unsupported
+T03 inert long_number unsupported
+T03 inert deep_term unsupported
+T03 inert oversize unsupported
+T03 failure zero_requests
+T03 failure proof rejected
+T03 failure auxiliary audit_failed
+T03 failure opaque retained
+T03 failure mixed retained
+T03 failure closed unavailable
+ok
+test_integrity (tests.qualification_readings.ReadingsTests.test_integrity) ... T03 reading_tests::scoped_applications
+T03 reading_tests::missing_evidence
+T03 reading_tests::readings_and_fallback
+T03 conversion::tests::rejects_changed_or_missing_proof_evidence
+ok
+test_lean (tests.qualification_readings.ReadingsTests.test_lean) ... T03 lean larger natural
+T03 regenerated larger natural
+T03 lean split natural
+T03 regenerated split natural
+T03 lean step natural
+T03 regenerated step natural
+T03 lean strict natural
+T03 regenerated strict natural
+T03 lean successor natural
+T03 regenerated successor natural
+T03 lean direct natural
+T03 regenerated direct natural
+T03 lean refl natural
+T03 regenerated refl natural
+T03 lean quoted structured
+T03 regenerated quoted structured
+T03 lean indented structured
+T03 regenerated indented structured
+T03 lean wrapped natural
+T03 regenerated wrapped natural
+T03 lean intro natural
+T03 regenerated intro natural
+T03 lean predicate natural
+T03 regenerated predicate natural
+T03 lean cast natural
+T03 regenerated cast natural
+T03 lean comprehension natural
+T03 regenerated comprehension natural
+T03 lean intersection natural
+T03 regenerated intersection natural
+T03 lean conjunction natural
+T03 regenerated conjunction natural
+T03 lean tuple natural
+T03 regenerated tuple natural
+T03 lean nested_application structured
+T03 regenerated nested_application structured
+T03 lean calculation_terms structured
+T03 regenerated calculation_terms structured
+T03 lean function natural
+T03 regenerated function natural
+T03 choice left h 1
+T03 choice right k 0
+T03 choice symmetry natural
+T03 choice alternate structured
+T03 choice exhausted structured
+T03 choice comments natural
+ok
+test_reverse (tests.qualification_readings.ReadingsTests.test_reverse) ... T03 lath constant natural
+T03 lath equality natural
+T03 lath private retained conversion.visibility
+T03 lath title retained conversion.unrepresented
+T03 lath larger natural
+T03 lath split_bound natural
+T03 lath step_bound natural
+T03 lath strict_bound natural
+T03 lath successor natural
+T03 lath logic retained conversion.import
+T03 lath sets retained conversion.import
+T03 lath witnesses retained conversion.import
+T03 lath algebra retained conversion.import
+T03 lath alternate_choice retained conversion.import
+T03 lath wrong_premise rejected
+T03 lath reversed_subset rejected
+T03 lath escaped_branch rejected
+T03 lath changed_witness rejected
+T03 lath early_witness rejected
+T03 lath swapped_pair rejected
+T03 lath wrong_part rejected
+T03 lath wrong_direction rejected
+T03 lath wrong_choice rejected
+T03 lath wrong_contradiction rejected
+T03 lath wrong_induction rejected
+T03 lath chain_gap rejected
+T03 lath changed_body rejected
+T03 lath wrong_application rejected
+T03 lath unknown_name rejected
+T03 lath capture rejected
+T03 lath unapproved_axiom rejected
+T03 lath command rejected
+T03 lath ambiguous_argument rejected
+T03 lath named_hole incomplete
+T03 lath sorry incomplete
+T03 lath admit incomplete
+T03 lath unfinished_dependency incomplete
+T03 lath shadow retained conversion.presentation
+T03 canonical larger natural
+T03 canonical split_bound natural
+T03 canonical step_bound natural
+T03 canonical strict_bound natural
+T03 canonical successor natural
+T03 reference bare unsupported
+T03 reference wrapped unsupported
+T03 reference logic retained
+T03 reference autoExchangeConjuncts lean unsupported unsupported
+T03 reference autoExchangeConjuncts lath retained opaque
+T03 reference autoBothDirections lean converted natural
+T03 reference autoBothDirections lath converted natural
+T03 reference autoExchangeAlternatives lean unsupported unsupported
+T03 reference autoExchangeAlternatives lath retained opaque
+T03 reference autoConcludeByCases lean unsupported unsupported
+T03 reference autoConcludeByCases lath retained opaque
+T03 reference autoContraposition lean unsupported unsupported
+T03 reference autoContraposition lath retained opaque
+T03 reference autoContradiction lean converted natural
+T03 reference autoContradiction lath converted natural
+T03 reference autoEliminateFalse lean converted natural
+T03 reference autoEliminateFalse lath converted natural
+T03 reference autoIntroduceDoubleNegation lean unsupported unsupported
+T03 reference autoIntroduceDoubleNegation lath retained opaque
+T03 reference autoEliminateDoubleNegation lean unsupported unsupported
+T03 reference autoEliminateDoubleNegation lath retained opaque
+ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1236.658s
+
+OK
+Report SHA-256 ff623a3a4c494b2642815b47b338619ea2ef85705a83a408f088b673016915c3
