@@ -29,6 +29,8 @@ pub mod modules;
 mod package_environment;
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 pub mod packages;
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+pub mod paper;
 pub mod parser;
 pub use mir::premises;
 pub mod search;

@@ -113,6 +113,7 @@ impl Member {
 pub(super) struct Capture {
     // Keys are root-relative, with the empty key reserved for the root.
     pub members: BTreeMap<String, Member>,
+    pub bibliography: Option<Vec<u8>>,
     // Transient race controls, deliberately excluded from all digests.
     directories: BTreeMap<String, (u64, u64)>,
     files: BTreeMap<String, Stamp>,
@@ -359,6 +360,8 @@ impl Walk {
                     )
                 })?;
                 member.sources.insert(local, source);
+            } else if base.is_empty() && options.bibliography.as_ref() == Some(&local) {
+                self.result.bibliography = Some(bytes);
             }
         }
         Ok(())

@@ -1,0 +1,37 @@
+module Result
+import Base
+section "Assumptions and open questions"
+axiom original
+  show ∀ n : ℕ, n = n
+end
+lemma dependent
+  show ∀ m : ℕ, m = m
+proof
+  by original
+end
+theorem indirect
+  show ∀ k : ℕ, k = k
+proof
+  by dependent
+end
+lemma localBound
+  let n, m : ℕ
+  assume bound : n ≤ m
+  show n ≤ m
+proof
+  by bound
+end
+theorem higher
+  let n : ℕ
+  show n < Base.next n
+proof
+  by Lean lt_add_one n
+end
+conjecture trial
+  show ⊥
+end
+lemma openClaim
+  show ⊥
+proof
+  by ?missing
+end

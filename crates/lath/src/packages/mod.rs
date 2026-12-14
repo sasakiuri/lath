@@ -113,6 +113,16 @@ impl Capture {
         lock: Lock,
         environment: &Value,
     ) -> Result<Value, Error> {
+        self.link_with(config, lock, environment, None)
+    }
+
+    fn link_with(
+        &self,
+        config: &Configuration,
+        lock: Lock,
+        environment: &Value,
+        retain: Option<&mut modules::Linked>,
+    ) -> Result<Value, Error> {
         let mut seen = BTreeSet::new();
         let mut packages = Vec::new();
         let mut revisions = BTreeMap::new();
@@ -135,6 +145,7 @@ impl Capture {
             &packages,
             &revisions,
             &self.members[""].files,
+            retain,
         )
     }
 }
@@ -146,8 +157,9 @@ fn report(
     packages: &[Package<'_>],
     revisions: &BTreeMap<String, String>,
     inputs: &BTreeMap<String, String>,
+    retain: Option<&mut modules::Linked>,
 ) -> Result<Value, Error> {
-    let mut result = modules::link_packages(packages, config.manifest_sha256.as_deref())?;
+    let mut result = modules::link_retaining(packages, config.manifest_sha256.as_deref(), retain)?;
     result["proofState"] = json!("unchecked");
     result["artifacts"] = Value::Array(
         result["modules"]
@@ -288,6 +300,7 @@ pub fn resolve(target: &Path, root: Option<&Path>, budget: Option<u16>) -> Resul
             &[package],
             &revisions,
             &revisions,
+            None,
         )?;
         let (now, bytes) = linux::read_bytes(&file, &name)?;
         if now != id || bytes != sources[&name].as_bytes() {
@@ -300,4 +313,32 @@ pub fn resolve(target: &Path, root: Option<&Path>, budget: Option<u16>) -> Resul
         return Err(error("package.changed", "discovery"));
     }
     Ok(result)
+}
+
+/// Keep the linked MIR, exact sources and configured resource from the same
+/// held snapshot. Recheck after the consumer finishes, including on failure.
+pub(crate) fn with_manuscript<T>(
+    path: &Path,
+    consume: impl FnOnce(Value, modules::Linked, Option<&[u8]>, &Path) -> Result<T, Error>,
+) -> Result<T, Error> {
+    let root = Root::open(path)?;
+    let capture = root.capture(None)?;
+    let guard = package_environment::Attestation::capture()?;
+    let outcome = (|| {
+        let config = &capture.members[""].config;
+        let environment = package_environment::pins()?;
+        let lock = capture.lock(&environment, false)?;
+        let mut views = modules::Linked::new();
+        let receipt = capture.link_with(config, lock, &environment, Some(&mut views))?;
+        guard.check()?;
+        consume(
+            receipt,
+            views,
+            capture.bibliography.as_deref(),
+            &guard.executable(),
+        )
+    })();
+    root.recheck(None, &capture)?;
+    guard.check()?;
+    outcome
 }

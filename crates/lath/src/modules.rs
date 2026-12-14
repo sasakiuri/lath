@@ -7,6 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 const EXTERNAL: &str = "declaration:external:";
+/// Original source and its resolved graph. Retain only for consumers of the linked syntax.
+pub(crate) type Linked = BTreeMap<String, (String, Value)>;
 type Closure = BTreeMap<String, BTreeSet<String>>;
 type Bindings = BTreeMap<String, (String, Option<String>)>;
 
@@ -255,7 +257,7 @@ fn owner(row: &Value) -> Option<&str> {
 }
 
 impl Unit {
-    fn link(&self, imports: Imports, closures: &mut Closure) -> Result<Value, Error> {
+    fn link(&self, imports: Imports, closures: &mut Closure) -> Result<(Value, Value), Error> {
         let report = mir::resolve_with_imports(&self.source, &self.path, &imports.bindings)?;
         if report["mir"].is_null() {
             return Err(self.error("module.limit", &self.name));
@@ -403,10 +405,11 @@ impl Unit {
             }));
             closures.insert(id, closure);
         }
-        Ok(
+        Ok((
             json!({"name":self.name,"path":self.path,"revision":graph["revision"],
             "imports":self.imports,"exports":exports,"declarations":rows,"references":references}),
-        )
+            report,
+        ))
     }
 }
 
@@ -422,7 +425,7 @@ pub fn resolve(root: &Path, files: &[String]) -> Result<Value, Error> {
         }
         units.insert(unit.name.clone(), unit);
     }
-    link(units, Some(&manifest), false)
+    link(units, Some(&manifest), false, None)
 }
 
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
@@ -439,6 +442,15 @@ pub(crate) struct Package<'a> {
 pub(crate) fn link_packages(
     packages: &[Package<'_>],
     manifest: Option<&str>,
+) -> Result<Value, Error> {
+    link_retaining(packages, manifest, None)
+}
+
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+pub(crate) fn link_retaining(
+    packages: &[Package<'_>],
+    manifest: Option<&str>,
+    retain: Option<&mut Linked>,
 ) -> Result<Value, Error> {
     let mut units = BTreeMap::new();
     let mut scopes = BTreeMap::new();
@@ -476,19 +488,20 @@ pub(crate) fn link_packages(
             }
         }
     }
-    link(units, manifest, manifest.is_some())
+    link(units, manifest, manifest.is_some(), retain)
 }
 
 fn link(
-    units: BTreeMap<String, Unit>,
+    mut units: BTreeMap<String, Unit>,
     manifest: Option<&str>,
     packaged: bool,
+    mut retain: Option<&mut Linked>,
 ) -> Result<Value, Error> {
     let order = schedule(&units)?;
     let mut linked = BTreeMap::<String, Value>::new();
     let mut closures = BTreeMap::new();
     for name in &order {
-        let unit = &units[name];
+        let unit = units.remove(name).unwrap();
         let local_prefix = if packaged {
             &name[..=name.find('.').expect("package namespace")]
         } else {
@@ -500,7 +513,11 @@ fn link(
                 imports.add(decl, local_prefix);
             }
         }
-        linked.insert(name.clone(), unit.link(imports, &mut closures)?);
+        let (row, resolution) = unit.link(imports, &mut closures)?;
+        if let Some(views) = &mut retain {
+            views.insert(name.clone(), (unit.source, resolution));
+        }
+        linked.insert(name.clone(), row);
     }
     let modules: Vec<_> = order
         .iter()

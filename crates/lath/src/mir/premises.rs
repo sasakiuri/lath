@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 /// Resolve approvals to identities before collecting obligations. A trusted
 /// caller approves exact bytes and a name, never an arbitrary spelling at a
 /// use site. Duplicate labels cannot identify a single approved declaration.
-pub(super) fn approved_ids<'a>(mir: &'a Value, approvals: &[(&str, &str)]) -> HashSet<&'a str> {
+pub(crate) fn approved_ids<'a>(mir: &'a Value, approvals: &[(&str, &str)]) -> HashSet<&'a str> {
     if approvals.is_empty() {
         return HashSet::new();
     }

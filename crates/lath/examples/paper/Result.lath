@@ -1,0 +1,15 @@
+module Result
+import Base
+section "The bound"
+prose "The successor of each natural number is larger."
+reference Base.next
+equation value : ∀ n : ℕ, Base.next n = n + 1
+theorem higher
+  let n ∈ ℕ
+  show n < Base.next n
+proof
+  by Lean lt_add_one n
+end
+reference higher
+cite Order
+bibliography sources

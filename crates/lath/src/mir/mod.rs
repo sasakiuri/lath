@@ -339,7 +339,7 @@ pub(crate) fn resolve_with_imports(
     resolve_with_policy(source, unit, imports, &[])
 }
 
-fn resolve_with_policy(
+pub(crate) fn resolve_with_policy(
     source: &str,
     unit: &str,
     imports: &BTreeMap<String, Binding>,

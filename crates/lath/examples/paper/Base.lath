@@ -1,0 +1,8 @@
+module Base
+title "An order on the natural numbers"
+author "A. Author"
+abstract "We compare a number with its successor."
+section "Definitions"
+define next(n : ℕ) : ℕ = n + 1
+equation identity : ∀ n : ℕ, n = n
+reference identity
