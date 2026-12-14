@@ -329,12 +329,12 @@ title = "Check conversions across modules"
 priority = "P0"
 milestone = "v0.7"
 dependencies = ["P02", "T03"]
-status = "In Progress"
+status = "Implemented"
 acceptance = "Export and reimport a multi-package paper project. Require unchanged public names, declaration order within files, statements, definitions, proof dependencies, visibility and axiom sets across 3 clean runs."
 verify = "python3 tools/qualify.py run P03"
 evidence = ""
-commit = ""
-issues = "Codex at 09bb9449c207818aae09fab792a2beb1355870e6 in /workspace/work/r04-alias-check. Export and reimport locked multi-package manuscripts. Reject a changed private dependency, order, public name or proof."
+commit = "0adf1822d2a8f014cdc7c499778ea6a1b66d3ef2"
+issues = "Codex in /workspace/work/replay-project. Check both explicit and unfolded proofs against a separate Lean manuscript. Reject a substituted proof, protected names and an unattested child."
 weight = 4
 
 [[task]]
@@ -357,12 +357,12 @@ title = "Render a status-aware LaTeX paper"
 priority = "P0"
 milestone = "v0.7"
 dependencies = ["D01", "P02", "N03"]
-status = "In Progress"
+status = "Done"
 acceptance = "Compile a two-file paper and bibliography offline with no dangling references or unsafe escapes. Compare every formula to its checked node. Label all hypotheses, axioms, conjectures, holes, conditional and verified results correctly, including backend failure."
 verify = "python3 tools/qualify.py run D02"
-evidence = ""
-commit = ""
-issues = "Codex at 09bb9449c207818aae09fab792a2beb1355870e6 in /workspace/work/r04-alias-check. Reopened after review of P03. A live worker without a record of the imports present at startup could certify output. The c3fa0abc render control used exactly that launcher. Preserve the previous review in docs/evidence/replays/c3fa0abc and require an unavailable draft for that session."
+evidence = "docs/evidence/D02.md"
+commit = "0adf1822d2a8f014cdc7c499778ea6a1b66d3ef2"
+issues = "A worker without its startup attestation now produces an unavailable draft. Offline root-package TeX uses pinned JSON bibliography data and scalar codes for unmapped glyphs. Previous evidence retained under replays/c3fa0abc."
 weight = 4
 
 [[task]]
@@ -385,12 +385,12 @@ title = "Apply revision-checked local repairs"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["A01", "P02"]
-status = "In Progress"
+status = "Implemented"
 acceptance = "Check compare-and-swap edits and isolated draft trials. Reject 100% of changed-baseline, stale, concurrent, symlink, cancelled and write-failure cases. Preserve every unrelated byte and audit dependencies after edits."
 verify = "python3 tools/qualify.py run A02"
 evidence = ""
-commit = ""
-issues = "Codex at 09bb9449c207818aae09fab792a2beb1355870e6 in /workspace/work/r04-verify. Use the shared trial and reject a replaced inode or changed original before a durable repair."
+commit = "d912c323dc21e895c4d2189cc7e663380f77088f"
+issues = "Codex in /workspace/work/replay-repairs. Replay approved writes, draft isolation, aliases, cancellation, concurrent writers, dependency changes and rollback. Unattended JSON Lines clients cannot write."
 weight = 3
 
 [[task]]

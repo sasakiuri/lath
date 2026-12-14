@@ -23,10 +23,11 @@ test_rust_controls (tests.qualification_typesetting.TypesettingTests.test_rust_c
 ok
 test_unavailable (tests.qualification_typesetting.TypesettingTests.test_unavailable) ... D02 PDF unavailable bcb9c89095fd77e57a103b0f16dae0982e2292d868646d35fd00154c35f15f97 deb9135f3e3c7a81f183b441da89af7939eb10faca59ac71c12f78bf2bd4b6c9
 D02 PDF unavailable bcb9c89095fd77e57a103b0f16dae0982e2292d868646d35fd00154c35f15f97 deb9135f3e3c7a81f183b441da89af7939eb10faca59ac71c12f78bf2bd4b6c9
+D02 PDF unavailable bcb9c89095fd77e57a103b0f16dae0982e2292d868646d35fd00154c35f15f97 deb9135f3e3c7a81f183b441da89af7939eb10faca59ac71c12f78bf2bd4b6c9
 ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 161.902s
+Ran 6 tests in 165.143s
 
 OK
-Report SHA-256 b09fb054d97d541384e241c0e46f0da99dd71f524ce4cad6b5dbbce33c827b02
+Report SHA-256 2df81c7f46fb1b564eb8c822f088ae454174fe80e480ee0e099e5e7f7e3ae59f
