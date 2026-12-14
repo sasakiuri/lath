@@ -29,6 +29,10 @@ pub(super) fn exclusive(root: &Root) -> Result<File, Error> {
 const NOREPLACE: c_uint = 1;
 const EXCHANGE: c_uint = 2;
 
+pub(super) fn exchange(directory: &File, source: &Path, target: &Path) -> Result<(), Error> {
+    rename(directory, source, target, EXCHANGE)
+}
+
 fn rename(directory: &File, source: &Path, target: &Path, flags: c_uint) -> Result<(), Error> {
     unsafe extern "C" {
         fn renameat2(
@@ -156,7 +160,7 @@ pub(super) fn publish_with_sync(
         };
         held.check(&target)?;
         prior.check_lock(&target)?;
-        rename(directory, &staged.path, &target, EXCHANGE)?;
+        exchange(directory, &staged.path, &target)?;
         Some(held)
     } else {
         rename(directory, &staged.path, &target, NOREPLACE)?;
@@ -195,7 +199,7 @@ pub(super) fn publish_with_sync(
             if let Some(old) = &backup {
                 staged.held.check(&target)?;
                 old.check(&staged.path)?;
-                rename(directory, &staged.path, &target, EXCHANGE)?;
+                exchange(directory, &staged.path, &target)?;
                 old.check(&target)?;
             } else {
                 staged.held.remove(&target)?;

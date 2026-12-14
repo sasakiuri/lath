@@ -1,9 +1,10 @@
-//! Read-only proof service. A transport can select a method and submit source
-//! text. It cannot supply worker code, proof evidence, premises or a verdict.
+//! Proof service with read-only streams and an explicit file repair operation.
+//! Clients cannot supply worker code, proof evidence, premises or a verdict.
 
 mod cli;
 mod compare;
 mod diagnostics;
+mod repair;
 mod select;
 mod trial;
 mod wire;
@@ -20,7 +21,8 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 use wire::Params;
 
-pub use cli::{handles, run};
+pub use cli::{apply, handles, run};
+pub(crate) use repair::RepairPermit;
 
 const LEGACY: &[&str] = &[
     "capabilities",
@@ -84,9 +86,18 @@ impl From<crate::Error> for Fault {
             .message
             .split_once(':')
             .map(|(k, _)| k)
-            .filter(|k| k.starts_with("package.") || k.starts_with("module."))
+            .filter(|k| {
+                k.starts_with("package.") || k.starts_with("module.") || k.starts_with("edit.")
+            })
             .unwrap_or("input.error");
-        if code == "package.environment" {
+        if matches!(
+            code,
+            "package.environment"
+                | "edit.write"
+                | "edit.recovery"
+                | "edit.cancelled"
+                | "edit.revoked"
+        ) {
             Self::unavailable(code, e.message.clone())
         } else {
             Self::new(code, e.message.clone())
@@ -212,6 +223,10 @@ impl Session {
             call.source = source.to_owned();
             call.unit = unit.to_owned();
         }
+        Self::preconditions(call, p)
+    }
+
+    fn preconditions(call: &Call, p: &Params) -> Result<(), Fault> {
         let revision = sha256(call.source.as_bytes());
         if call.receipt["revisions"][&call.unit] != revision
             || !call.receipt["snapshot"].is_string()
@@ -268,6 +283,15 @@ impl Session {
             return Ok(json!({"methods":if call.version==1 {LEGACY}else{METHODS},"lean":lean}));
         }
         self.acquire(call, p, file)?;
+        self.execute_input(call, p, None)
+    }
+
+    fn execute_input(
+        &mut self,
+        call: &Call,
+        p: &Params,
+        cancelled: Option<&std::sync::atomic::AtomicBool>,
+    ) -> Result<Value, Fault> {
         let command = call.command.as_str();
         let source = call.source.as_str();
         let unit = call.unit.as_str();
@@ -330,17 +354,31 @@ impl Session {
                 }
                 Ok(view)
             }
-            "try" => {
-                let mut report = trial::run(
-                    self.worker()?,
-                    source,
-                    unit,
-                    decl,
-                    step,
-                    p.replacement.as_deref().unwrap_or_default(),
-                    budget,
-                    p.draft.unwrap_or(false),
-                )?;
+            "try" | "apply" => {
+                let replacement = p.replacement.as_deref().unwrap_or_default();
+                // Reject an invalid splice before launching Lean. The local
+                // view cannot authorize an edit. Recompute the selection on
+                // the frozen baseline and again before issuing a permit.
+                let local = completion::inspect(source, unit, budget);
+                let selected = select::locate(source, &local, decl, step)?;
+                trial::replace(source, &local, &selected, replacement)?;
+                let run = |worker: &mut Worker| {
+                    trial::run(
+                        worker,
+                        source,
+                        unit,
+                        decl,
+                        step,
+                        replacement,
+                        budget,
+                        p.draft.unwrap_or(false),
+                    )
+                };
+                let worker = self.worker()?;
+                let mut report = match cancelled {
+                    Some(flag) => repair::interruptible(flag, worker, run)?,
+                    None => run(worker)?,
+                };
                 diagnostics::locate(&mut report["before"], source);
                 let changed = report["source"].take();
                 if let Some(text) = changed.as_str() {

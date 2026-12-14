@@ -1,6 +1,7 @@
 # Proof service v2 and migration
 
-The Linux x86-64 Rust preview exposes read-only proof operations. The
+The Linux x86-64 Rust preview exposes read-only proof operations and an
+explicit local [repair command](repairs.md). The
 [JSON Schema](service.schema.json) defines requests and replies. Use
 `$defs/request`, `$defs/response` and `$defs/legacyResponse` for their
 individual shapes. Apply the lexical, source and evidence checks below
@@ -119,6 +120,15 @@ a step number and budget. All source spans are half-open byte ranges.
 | `try DECL STEP REPLACEMENT` | Step fields, `revision`, `replacement`, optional v2 `draft` | One proposed line and two checked reports. Reject stale input and multiline or commented replacements. Never write. |
 | `roundtrip` | Optional `lean` | Checked conversion archive. Opaque, retained and unsupported forms cannot receive conversion credit. |
 
+Only the one-shot CLI or the local Rust file API can publish an edit.
+The JSON Lines methods remain read-only, including in a session bound
+to a project. Requesting `apply` there returns `method_not_found`.
+Use `apply FILE DECL STEP REPLACEMENT --revision HEX` with the exact
+approved line. Include `--snapshot HEX` in a project. The command runs
+a fresh trial and keeps the original claims fixed throughout.
+See the [repair contract](repairs.md) and
+[filesystem requirements](repair-storage.md).
+
 Use the [mathematical reading](readings.md) for `roundtrip` and for Lean
 verification. The archive records the original, proposed wording and
 replayed proof. A successful conversion requires `status: "converted"`,
@@ -179,9 +189,13 @@ It adds the original revision, independent typed claims,
 differences and any measurable dependency and axiom deltas. Unavailable
 inventories make the corresponding delta null.
 
-A trial reports `before`, `after`, proposed `source`, `impacted`,
+A trial reports `before`, `after`, proposed `source`, `diff`, `impacted`,
 `obligationDelta`, `dependencyDelta`, `axiomDelta`, `stepAudit` and
-`applied: false`. A separate successful draft audit may exit 0 while the
+`applied: false`. The review diff identifies a single half-open byte range
+in the original and the exact old and new text. An `apply` result adds
+`newRevision` and `newSnapshot`. Both are null unless publication
+succeeds and `applied` is true. The envelope always identifies the
+input. A separate successful draft audit may exit 0 while the
 document remains incomplete. Check `stepAudit.verified` for that narrower
 result. A changed outstanding obligation invalidates the isolated audit.
 For a comparison or trial, checked evidence inside the candidate
@@ -210,7 +224,8 @@ records in the compatibility stream.
 | Round trip `before`, `after`, `corePreserved`, `statementPreserved`, `definitionsPreserved`, `proofPreserved`, `commentsPreserved`, `textPreserved`, `axiomsPreserved` | Read `original`, `replay`, `import`, `fidelity`, `class`, `converted` and `verified`. Archived comments or bytes do not imply regenerated equality. For example, a reverse import outside the supported grammar retains the original and exits 1. |
 | `--backend reference`, `--backend worker` | Worker is now the default. An unavailable legacy backend returns `migration.backend`. No fallback runs. |
 | `to-lean`, `from-lean`, `from-lean --explicit` | Read-only text previews. Use `--json` for `result.text` and an always false verdict. The importer uses mathematical wording by default. Select `--explicit` for zero search budget and explicit applications. Failed import returns null text and diagnostics. |
-| `try --revision`, `--draft`, `apply`, `format` | CLI trial revision is optional, stream trial revision is required. This service never writes. The preview returns `migration.command` for durable editing and formatting pending the dedicated edit and formatter interfaces. |
+| `try --revision`, `--draft`, `apply` | A revision is optional for a CLI trial and required for a stream trial or a write. A project write also requires the original snapshot. Only an explicitly selected draft permits an isolated step audit to authorize a write. |
+| `format` | The preview returns `migration.command` pending the formatter interface. |
 
 The pre-existing Rust probes, including `tokens`, `term`, `batch`,
 `definition`, `request`, `syntax`, `resolve`, `search-batch`, `settings`,

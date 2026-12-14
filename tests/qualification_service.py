@@ -87,12 +87,22 @@ class ServiceTests(unittest.TestCase):
             self.assertFalse((response["result"] or {}).get("verified", False))
 
         result = response["result"] or {}
+        if response["command"] == "apply" and result:
+            self.assertIs(result["applied"], response["exitCode"] == 0)
+            if result["applied"]:
+                self.assertEqual(result["newRevision"], digest(result["source"]))
+                self.assertEqual(result["newRevision"], result["after"]["revision"])
+                self.assertRegex(result["newSnapshot"], "^[0-9a-f]{64}$")
+                self.assertTrue(result["verified"] or result["stepAudit"]["verified"])
+            else:
+                self.assertIsNone(result["newRevision"])
+                self.assertIsNone(result["newSnapshot"])
         if result.get("verified") is True:
             self.assertEqual(response["exitCode"], 0)
-            self.assertIn(response["command"], ("try", "verify", "compare", "roundtrip"))
+            self.assertIn(response["command"], ("try", "apply", "verify", "compare", "roundtrip"))
             self.checked(result.get("after", result.get("replay", result)))
         if (result.get("stepAudit") or {}).get("verified") is True:
-            self.assertEqual(response["command"], "try")
+            self.assertIn(response["command"], ("try", "apply"))
             self.assertIs(result["verified"], False)
             self.checked(result["stepAudit"]["report"])
 
@@ -478,6 +488,10 @@ class ServiceTests(unittest.TestCase):
             "packages::input::tests::binds_unit_bytes_and_explicit_budget",
             "reading_tests::explicit_export_keeps_written_applications",
             "service::tests::revoked_worker_discards_evidence_and_recovers",
+            "service::repair::tests::explicit_revision_and_read_only_streams",
+            "service::repair::tests::cancellation_precedes_file_access",
+            "service::repair::tests::preserves_unrelated_bytes",
+            "service::repair::tests::verified_trial_is_bound_to_its_evidence",
             "service::wire::tests::strict_requests",
             "service::cli::tests::compatibility_flags",
             "service::diagnostics::tests::exit_classes",
@@ -719,8 +733,20 @@ class ServiceTests(unittest.TestCase):
         draft = self.cli("inspect", self.main, *SELECT.values())
         self.assertEqual(draft["result"]["revision"], digest(MISTAKE))
         self.assertIn("proof.reason_type_mismatch", [d["code"] for d in draft["diagnostics"]])
+        # Only the explicit, revision-bound CLI can commit the verified repair.
+        stale = self.cli("apply", self.main, *SELECT.values(), FIX, "--revision",
+                         digest(BOUND), exit_code=2)
+        self.assertEqual(stale["error"]["code"], "edit.conflict")
+        published = execute(["apply", self.main, *SELECT.values(), FIX, "--revision",
+                             draft["result"]["revision"], "--json"])
+        self.assertEqual((published.returncode, published.stderr), (0, b""), published.stdout[:300])
+        reply = json.loads(published.stdout, object_pairs_hook=unique)
+        self.envelope(reply)
+        self.assertEqual((reply["command"], reply["snapshot"]), ("apply", draft["snapshot"]))
+        self.assertIs(reply["result"]["verified"], True)
+        self.assertIs(reply["result"]["applied"], True)
+        self.assertEqual(self.main.read_bytes(), BOUND.encode())
         for command, path, args in (
-            ("apply", self.main, (*SELECT.values(), FIX, "--revision", draft["result"]["revision"])),
             ("format", EXAMPLES / "semantic/methods.lath", ()),
             ("format", ROOT / "benchmarks/fixtures/explicit/successor.lath", ()),
             ("verify", EXAMPLES / "strict_bound.lath", ("--backend", "reference")),

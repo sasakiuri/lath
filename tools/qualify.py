@@ -74,6 +74,10 @@ RUST_INPUTS = (
     "crates/lath/src/project_conversion.rs",
     "crates/lath/src/project_conversion/layout.rs",
     "crates/lath/src/project_conversion/tests.rs",
+    "crates/lath/src/packages/repair.rs",
+    "crates/lath/src/packages/repair/storage.rs",
+    "crates/lath/src/packages/repair/tests.rs",
+    "crates/lath/src/service/repair.rs",
     "crates/lath/src/search.rs", "docs/specification/theorem-index.json",
     "docs/protocol.md", "lakefile.toml",
     "docs/specification/grammar.toml", "lean-toolchain", "lake-manifest.json",
@@ -133,6 +137,20 @@ DERIVATION_INPUTS = (
     "lath/definitions.py", "lath/editor.py", "lath/inference.py", "lath/mir.py",
     "lath/model.py", "lath/normalize.py", "lath/rules.py", "lath/syntax.py",
     "lath/terms.py", "lath/verify.py", "lath/vocabulary.py",
+)
+
+
+SERVICE_INPUTS = (
+    *DERIVATION_INPUTS, "crates/lath/src/main.rs", "README.md",
+    "tests/qualification_modules.py", "tests/test_editor.py", "tests/test_backend.py",
+    "tests/test_natural_editor.py", "lath/server.py", "lath/__init__.py", "lath/__main__.py",
+    "examples/larger.lean", "examples/strict_bound.lean", "examples/split_bound.lean",
+    "examples/successor.lean", "examples/step_bound.lean", "examples/semantic/methods.lean",
+    "docs/validation.md", "docs/reasons.md", "docs/completion.md", "docs/branches.md",
+    "docs/mir.md", "docs/specification/service.schema.json", "docs/specification/service.md",
+    "docs/specification/toolchain.md", "docs/specification/completion.md",
+    "docs/specification/project.md", "docs/specification/readings.md",
+    "docs/specification/mir.md", "docs/adr/0002-semantic-preservation.md",
 )
 
 
@@ -574,22 +592,37 @@ SUITES = {
             "ServiceTests.test_shared_views",
         ),
         (
-            *DERIVATION_INPUTS, "crates/lath/src/main.rs", "README.md",
-            "tests/qualification_modules.py", "tests/test_editor.py", "tests/test_backend.py",
-            "tests/test_natural_editor.py", "lath/server.py", "lath/__init__.py", "lath/__main__.py",
-            "examples/larger.lean", "examples/strict_bound.lean", "examples/split_bound.lean",
-            "examples/successor.lean", "examples/step_bound.lean", "examples/semantic/methods.lean",
-            "docs/validation.md", "docs/reasons.md", "docs/completion.md", "docs/branches.md",
-            "docs/mir.md", "docs/specification/service.schema.json", "docs/specification/service.md",
-            "docs/specification/toolchain.md", "docs/specification/completion.md",
-            "docs/specification/project.md", "docs/specification/readings.md",
-            "docs/specification/mir.md", "docs/adr/0002-semantic-preservation.md",
+            *SERVICE_INPUTS,
         ),
         binaries=(
             "target/release/lath-preview", ".lake/build/lib/lean/backends/lean/Search.olean",
             ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Data/Real/Basic.olean",
         ),
         executables=("cargo", "rustc", "lake", "lean"),
+    ),
+    "A02": Suite(
+        "tests.qualification_repairs",
+        (
+            "RepairTests.test_aliases",
+            "RepairTests.test_byte_preservation",
+            "RepairTests.test_cancellation",
+            "RepairTests.test_draft",
+            "RepairTests.test_project",
+            "RepairTests.test_rejections",
+            "RepairTests.test_rust_controls",
+            "RepairTests.test_transcript",
+            "RepairTests.test_writers",
+        ),
+        (
+            *SERVICE_INPUTS, "tests/qualification_service.py",
+            "docs/specification/repair-storage.md", "docs/specification/repairs.md",
+            "docs/adr/0003-unified-toolchain.md",
+        ),
+        binaries=(
+            "target/release/lath-preview", ".lake/build/lib/lean/backends/lean/Search.olean",
+            ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Data/Real/Basic.olean",
+        ),
+        executables=("cargo", "rustc", "lake", "lean", "ps"),
     ),
     "A03": Suite(
         "tests.qualification_incremental",

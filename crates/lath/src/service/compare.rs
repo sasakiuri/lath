@@ -346,6 +346,21 @@ pub(super) fn apply(
     report["comparison"] = comparison;
 }
 
+// The publication gate is stricter than a display projection. Require the
+// complete records and recompute the relationship, including the deltas.
+pub(super) fn consistent(before: &Value, after: &Value) -> bool {
+    let comparison = &after["comparison"];
+    let old = inventory(before);
+    let new = inventory(after);
+    comparison["baselineLean"] == false
+        && comparison["corresponds"] == true
+        && comparison["differences"] == json!([])
+        && difference(&comparison["expected"], &comparison["actual"], false, after)
+            .is_ok_and(|changes| changes.is_empty())
+        && after["axiomDelta"] == json!(delta(old.as_ref(), new.as_ref(), "axioms"))
+        && after["dependencyDelta"] == json!(delta(old.as_ref(), new.as_ref(), "dependencies"))
+}
+
 pub(super) fn against(
     worker: &mut Worker,
     source: &str,

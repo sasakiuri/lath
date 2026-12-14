@@ -121,6 +121,41 @@ pub(super) struct Capture {
 }
 
 impl Capture {
+    pub(super) fn stamp(&self, unit: &str) -> Option<&Stamp> {
+        self.files.get(unit)
+    }
+
+    // The only permitted change to a captured project during proof repair
+    // is one root manuscript. Apply the ordinary acquisition limits first.
+    pub(super) fn edited_size(&self, unit: &str, next: usize) -> Result<usize, Error> {
+        let before = self.members[""]
+            .sources
+            .get(unit)
+            .ok_or_else(|| unsafe_path(unit))?
+            .len();
+        let sources: usize = self
+            .members
+            .values()
+            .flat_map(|m| m.sources.values())
+            .map(String::len)
+            .sum();
+        let content = self.content - before + next;
+        if sources - before + next > linux::TOTAL_LIMIT || content > MAX_CONTENT {
+            return Err(limit(unit));
+        }
+        Ok(content)
+    }
+
+    pub(super) fn edited(&mut self, unit: &str, source: &str, stamp: Stamp) -> Result<(), Error> {
+        self.content = self.edited_size(unit, source.len())?;
+        let root = self.members.get_mut("").unwrap();
+        root.sources.insert(unit.to_owned(), source.to_owned());
+        root.files
+            .insert(unit.to_owned(), sha256(source.as_bytes()));
+        self.files.insert(unit.to_owned(), stamp);
+        Ok(())
+    }
+
     pub fn projected(&self, lock_size: usize) -> Result<usize, Error> {
         let current = self.members[""].lock.as_ref().map_or(0, Vec::len);
         self.content

@@ -189,6 +189,18 @@ fn classify(command: &str, result: &Value) -> u8 {
         return 3;
     }
     match command {
+        "apply" if result["applied"] == true => {
+            if result["newRevision"].is_string()
+                && result["newRevision"] == result["after"]["revision"]
+                && result["newSnapshot"].is_string()
+                && (result["verified"] == true || result["stepAudit"]["verified"] == true)
+            {
+                0
+            } else {
+                3
+            }
+        }
+        "apply" => 1,
         "verify" | "compare" | "try" | "roundtrip" => {
             if !result["verified"].is_boolean() {
                 return 3;
@@ -226,7 +238,7 @@ pub(super) fn envelope(call: &Call, response: Result<Value, Fault>) -> Value {
     if !err.is_null() {
         issues.push(diagnostic(call, &err, &Value::Null));
     } else {
-        let trial = if call.command == "try" {
+        let trial = if matches!(call.command.as_str(), "try" | "apply") {
             &result
         } else {
             &Value::Null

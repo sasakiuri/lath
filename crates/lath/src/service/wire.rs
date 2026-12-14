@@ -99,7 +99,8 @@ impl Params {
     }
 
     pub fn validate(&self, method: &str, cli: bool) -> Result<(), Fault> {
-        let targeted = matches!(method, "inspect" | "search" | "try" | "explain");
+        let trial = method == "try" || (cli && method == "apply");
+        let targeted = trial || matches!(method, "inspect" | "search" | "explain");
         let compare = matches!(method, "verify" | "compare");
         let invalid = self.budget.is_some_and(|b| b > 4096)
             || !cli && method != "capabilities" && self.source.is_none()
@@ -119,9 +120,9 @@ impl Params {
                 )
             || self.declaration.is_some() != targeted
             || self.step.is_some() != targeted
-            || self.replacement.is_some() != (method == "try")
-            || self.draft.is_some() && method != "try"
-            || method == "try" && !cli && self.revision.is_none()
+            || self.replacement.is_some() != trial
+            || self.draft.is_some() && !trial
+            || trial && (!cli || method == "apply") && self.revision.is_none()
             || self.against.is_some() && !compare
             || self.against.is_none() && (method == "compare" || self.baseline_lean.is_some())
             || (self.expand.is_some() || self.search.is_some()) && method != "verify"

@@ -9,12 +9,12 @@ use crate::{completion, mir, parser, worker::Worker};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
-fn replace(
+pub(super) fn replace(
     source: &str,
     report: &Value,
     step: &Step<'_>,
     replacement: &str,
-) -> Result<String, Fault> {
+) -> Result<(String, Value), Fault> {
     let [start, end] = span(&step.entry["source"])
         .ok_or_else(|| Fault::new("step.missing", "Missing source range"))?;
     let invalid = || {
@@ -54,14 +54,18 @@ fn replace(
         _ => return Err(invalid()),
     };
     let mut changed = source.to_owned();
-    changed.replace_range(
-        line + indent.len()..line + code.trim_end().len(),
-        &format!("{insert}{replacement}"),
-    );
+    let from = line + indent.len();
+    let to = line + code.trim_end().len();
+    let proposed = format!("{insert}{replacement}");
+    let original = source.get(from..to).ok_or_else(invalid)?;
+    changed.replace_range(from..to, &proposed);
     if !parser::parse(&changed, "document")?.complete {
         return Err(invalid());
     }
-    Ok(changed)
+    Ok((
+        changed,
+        json!({"span":[from,to],"before":original,"after":proposed,"class":"review"}),
+    ))
 }
 
 fn impacted(before: &Value, after: &Value, name: &str) -> BTreeSet<String> {
@@ -200,15 +204,12 @@ fn isolate(source: &str, report: &Value, entry: &Value) -> Option<String> {
     Some(text)
 }
 
-fn draft_step(
-    worker: &mut Worker,
+pub(super) fn draft_source<'a>(
     source: &str,
-    unit: &str,
-    budget: u16,
     before: &Value,
-    after: &Value,
+    after: &'a Value,
     old: &Step<'_>,
-) -> Option<Value> {
+) -> Option<(&'a Value, String)> {
     if after["statementPreserved"] != true
         || !only_holes(before)
         || !only_holes(after)
@@ -225,7 +226,21 @@ fn draft_step(
     {
         return None;
     }
-    let draft = isolate(source, after, selected)?;
+    Some((selected, isolate(source, after, selected)?))
+}
+
+fn draft_step(
+    worker: &mut Worker,
+    source: &str,
+    unit: &str,
+    budget: u16,
+    before: &Value,
+    after: &Value,
+    old: &Step<'_>,
+) -> Option<Value> {
+    let (selected, draft) = draft_source(source, before, after, old)?;
+    let declaration = old.entry["declaration"].as_str()?;
+    let selector = format!("s{}", old.ordinal);
     let proof = completion::verify(worker, &draft, unit, budget);
     let isolated = locate(&draft, &proof, declaration, "s1").ok()?.entry;
     same_scope(after, selected, &proof, isolated)?;
@@ -251,7 +266,7 @@ pub(super) fn run(
 ) -> Result<Value, Fault> {
     let (baseline, mut before) = compare::freeze(worker, source, unit, budget);
     let old = locate(source, &before, declaration, selector)?;
-    let changed = replace(source, &before, &old, replacement)?;
+    let (changed, diff) = replace(source, &before, &old, replacement)?;
     let mut after = completion::verify(worker, &changed, unit, budget);
     compare::apply(worker, &mut after, &changed, unit, baseline);
     let audit = if draft {
@@ -267,7 +282,7 @@ pub(super) fn run(
     });
     before["obligations"] = Value::Array(old_holes);
     after["obligations"] = Value::Array(new_holes);
-    let mut report = json!({"revision":before["revision"],"source":changed,"applied":false,
+    let mut report = json!({"revision":before["revision"],"source":changed,"applied":false,"diff":diff,
         "verified":after["verified"],"state":after["state"],"diagnostics":after["diagnostics"],
         "axiomDelta":after["axiomDelta"],"dependencyDelta":after["dependencyDelta"],
         "obligationDelta":delta,"impacted":impacted(&before,&after,declaration)});
@@ -295,7 +310,9 @@ mod tests {
             .replace('\n', "\r\n");
         let r = completion::inspect(&source, "A", 64);
         let step = locate(&source, &r, "strict_bound", "?first").unwrap();
-        let fixed = replace(&source, &r, &step, "a ≤ b  by hab").unwrap();
+        let (fixed, diff) = replace(&source, &r, &step, "a ≤ b  by hab").unwrap();
+        assert_eq!(diff["before"], "a ≤ b  by ?first");
+        assert_eq!(diff["after"], "a ≤ b  by hab");
         assert_eq!(fixed, source.replace("?first", "hab"));
         for bad in [
             "",
@@ -327,7 +344,7 @@ mod tests {
             assert_eq!(check["state"], "pending", "{}", check["diagnostics"]);
             assert!(same_scope(&after, new.entry, &check, target.entry).is_some());
         }
-        let changed = replace(&source, &r, &step, "a ≤ a by le_refl a").unwrap();
+        let (changed, _) = replace(&source, &r, &step, "a ≤ a by le_refl a").unwrap();
         assert!(!unchanged(
             &r,
             &completion::inspect(&changed, "A", 64),

@@ -2,7 +2,8 @@
 //! have a revision. A receipt identifies the input and never proves it.
 
 use super::{
-    digest, error, join, linux, package_environment, settings, sha256, Configuration, Root,
+    digest, error, files::Capture, join, linux, package_environment, settings, sha256,
+    Configuration, Root,
 };
 use crate::Error;
 use serde_json::{json, Value};
@@ -50,42 +51,50 @@ pub fn memory(source: &str, unit: &str, budget: Option<u16>) -> Result<Value, Er
     ))
 }
 
-fn locked(config: &Configuration, root: &Root, unit: &str, source: &str) -> Result<Value, Error> {
-    let captured = root.capture(None)?;
-    let evaluate = || {
-        let member = &captured.members[""];
-        if member.config.manifest_sha256 != config.manifest_sha256 {
-            return Err(error("package.changed", "lath.toml"));
+// The source graph and its receipt must refer to one capture. Never reopen
+// the project to derive revisions for an already captured graph.
+pub(super) fn locked(
+    config: &Configuration,
+    captured: &Capture,
+    unit: &str,
+    source: &str,
+) -> Result<Value, Error> {
+    let member = &captured.members[""];
+    if member.config.manifest_sha256 != config.manifest_sha256 {
+        return Err(error("package.changed", "lath.toml"));
+    }
+    let pins = package_environment::pins()?;
+    let lock = captured.lock(&pins, false)?;
+    let mut revisions = BTreeMap::new();
+    for (path, package) in &captured.members {
+        for local in package.sources.keys() {
+            revisions.insert(join(path, local), package.files[local].clone());
         }
-        let pins = package_environment::pins()?;
-        let lock = captured.lock(&pins, false)?;
-        let mut revisions = BTreeMap::new();
-        for (path, package) in &captured.members {
-            for local in package.sources.keys() {
-                revisions.insert(join(path, local), package.files[local].clone());
-            }
+    }
+    if unit.ends_with(".lath") {
+        if member.sources.get(unit).map(String::as_str) != Some(source) {
+            return Err(error("package.changed", unit));
         }
-        let revision = sha256(source.as_bytes());
-        if unit.ends_with(".lath") {
-            if member.sources.get(unit).map(String::as_str) != Some(source) {
-                return Err(error("package.changed", unit));
-            }
-        } else {
-            // An explicitly selected Lean file is an additional input.
-            revisions.insert(unit.to_owned(), revision);
-        }
-        package_environment::validate()?;
-        Ok(receipt(
-            config,
-            revisions,
-            Some(sha256(&lock.bytes)),
-            &member.files,
-            &pins,
-        ))
-    };
-    let outcome = evaluate();
-    root.recheck(None, &captured)?;
-    outcome
+    } else {
+        // An explicitly selected Lean file is an additional input.
+        revisions.insert(unit.to_owned(), sha256(source.as_bytes()));
+    }
+    Ok(receipt(
+        config,
+        revisions,
+        Some(sha256(&lock.bytes)),
+        &member.files,
+        &pins,
+    ))
+}
+
+pub(super) struct Snapshot {
+    pub directory: Root,
+    pub config: Configuration,
+    pub project: Option<Capture>,
+    pub source: String,
+    pub unit: String,
+    pub receipt: Value,
 }
 
 /// Open an exact CLI or explicitly rooted service input with the same
@@ -96,6 +105,15 @@ pub fn input(
     root: Option<&Path>,
     budget: Option<u16>,
 ) -> Result<(String, String, Value), Error> {
+    let snapshot = capture(target, root, budget)?;
+    Ok((snapshot.source, snapshot.unit, snapshot.receipt))
+}
+
+pub(super) fn capture(
+    target: &Path,
+    root: Option<&Path>,
+    budget: Option<u16>,
+) -> Result<Snapshot, Error> {
     let config = settings::resolve(target, root, budget)?;
     let path = settings::host_path(target)?;
     let unit = path
@@ -113,8 +131,18 @@ pub fn input(
         .ok_or_else(|| error("package.unsafe_path", "expected a manuscript"))?;
     let directory = Root::open(&config.root)?;
     let original = linux::load(&directory.directory, unit)?;
-    let outcome = if config.manifest_sha256.is_some() {
-        locked(&config, &directory, unit, &original.1)
+    let project = config
+        .manifest_sha256
+        .as_ref()
+        .map(|_| directory.capture(None))
+        .transpose()?;
+    let outcome = if let Some(captured) = &project {
+        let result = locked(&config, captured, unit, &original.1).and_then(|receipt| {
+            package_environment::validate()?;
+            Ok(receipt)
+        });
+        directory.recheck(None, captured)?;
+        result
     } else {
         memory(&original.1, unit, budget)
     };
@@ -124,7 +152,14 @@ pub fn input(
         return Err(error("package.changed", unit));
     }
     directory.check()?;
-    Ok((original.1, unit.to_owned(), outcome?))
+    Ok(Snapshot {
+        directory,
+        config,
+        project,
+        source: original.1,
+        unit: unit.to_owned(),
+        receipt: outcome?,
+    })
 }
 
 #[cfg(test)]

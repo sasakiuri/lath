@@ -1,7 +1,7 @@
 //! One-shot commands and process-scoped editor bindings.
 use super::{packages, Call, Fault, Params, Session, METHODS};
 use serde_json::Value;
-use std::{collections::BTreeSet, io, path::PathBuf, time::Duration};
+use std::{collections::BTreeSet, io, path::PathBuf, sync::atomic::AtomicBool, time::Duration};
 
 pub fn handles(command: &str) -> bool {
     METHODS.contains(&command)
@@ -104,16 +104,16 @@ fn parse(args: &[String]) -> Result<Options, Fault> {
             _ => return Err(Fault::params(format!("Unexpected option {arg}"))),
         }
     }
-    if matches!(cmd, "apply" | "format") {
+    if cmd == "format" {
         return Err(Fault::new(
             "migration.command",
-            "This operation is not available in the read-only proof service",
+            "Formatting is unavailable in this preview",
         ));
     }
     let count = match cmd {
         "serve" | "editor" | "agent" | "capabilities" => 0,
         "inspect" | "search" | "explain" => 3,
-        "try" => 4,
+        "try" | "apply" => 4,
         _ => 1,
     };
     if positions.len() != count {
@@ -170,6 +170,31 @@ fn check_baseline(p: &Params, baseline: Option<&(PathBuf, Value)>) -> Result<(),
     Ok(())
 }
 
+/// Explicit approval for a local file repair. The first argument must be
+/// "apply". Supply the exact CLI arguments. Latch cancellation until return.
+/// This library entry point does not install process signal handlers.
+pub fn apply(args: &[String], cancelled: &AtomicBool) -> Value {
+    let mut call = Call {
+        command: "apply".into(),
+        version: 2,
+        ..Call::default()
+    };
+    if args.first().map(String::as_str) != Some("apply") {
+        return super::diagnostics::envelope(&call, Err(Fault::params("Expected apply")));
+    }
+    let mut options = match parse(args) {
+        Ok(options) => options,
+        Err(error) => return super::diagnostics::envelope(&call, Err(error)),
+    };
+    let response = options.session.apply_file(
+        &mut call,
+        &options.params,
+        options.file.as_deref().expect("validated apply file"),
+        cancelled,
+    );
+    options.session.reply(&call, response)
+}
+
 /// The CLI and both streams call the same dispatcher. No error path falls
 /// through to a legacy backend or a source-writing operation.
 pub fn run(args: &[String]) -> u8 {
@@ -178,6 +203,14 @@ pub fn run(args: &[String]) -> u8 {
         version: 2,
         ..Call::default()
     };
+    if call.command == "apply" {
+        let reply = match super::repair::Interrupts::install() {
+            Ok(guard) => apply(args, guard.flag()),
+            Err(error) => super::diagnostics::envelope(&call, Err(error)),
+        };
+        println!("{reply}");
+        return reply["exitCode"].as_u64().unwrap_or(3) as u8;
+    }
     let mut text = false;
     let reply = match parse(args) {
         Ok(mut options) => {

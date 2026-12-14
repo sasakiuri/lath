@@ -4,6 +4,7 @@
 
 mod files;
 mod input;
+pub(crate) mod repair;
 pub use input::{input, memory};
 #[cfg(test)]
 mod tests;
@@ -118,18 +119,23 @@ impl Capture {
         self.link_with(config, lock, environment, None)
     }
 
-    fn packages(&self) -> Vec<Package<'_>> {
+    fn packages<'a>(&'a self, root_sources: &'a BTreeMap<String, String>) -> Vec<Package<'a>> {
         let mut seen = BTreeSet::new();
-        self.members
-            .iter()
-            .filter_map(|(path, member)| {
-                seen.insert(member.name()).then_some(Package {
+        let mut packages = Vec::new();
+        for (path, member) in &self.members {
+            if seen.insert(member.name()) {
+                packages.push(Package {
                     path,
-                    sources: &member.sources,
+                    sources: if path.is_empty() {
+                        root_sources
+                    } else {
+                        &member.sources
+                    },
                     settings: &member.config.settings,
-                })
-            })
-            .collect()
+                });
+            }
+        }
+        packages
     }
 
     fn link_with(
@@ -139,7 +145,7 @@ impl Capture {
         environment: &Value,
         retain: Option<&mut modules::Linked>,
     ) -> Result<Value, Error> {
-        let packages = self.packages();
+        let packages = self.packages(&self.members[""].sources);
         let mut revisions = BTreeMap::new();
         for (path, member) in &self.members {
             for local in member.sources.keys() {
@@ -361,7 +367,7 @@ pub(crate) fn with_project<T>(
             views,
             capture.bibliography.as_deref(),
             &guard.executable(),
-            &capture.packages(),
+            &capture.packages(&capture.members[""].sources),
         )
     })();
     root.recheck(None, &capture)?;
