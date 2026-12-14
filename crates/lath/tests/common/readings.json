@@ -1,0 +1,212 @@
+[
+  {
+    "method": "reflexivity",
+    "lean": "theorem result (x y z w : ℝ) : x = x := by\n  calc\n    x = x := rfl\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  show x = x\nproof\n  by reflexivity\nend\n"
+  },
+  {
+    "method": "symmetry",
+    "lean": "theorem result (x y z w : ℝ) (h0 : y = x) : x = y := by\n  calc\n    x = y := Eq.symm h0\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  assume h0 : y = x\n  show x = y\nproof\n  by symmetry\nend\n"
+  },
+  {
+    "method": "transitivity",
+    "lean": "theorem result (x y z w : ℝ) (h0 : x ≤ y) (h1 : y < z) : x < z := by\n  calc\n    x < z := lt_of_le_of_lt h0 h1\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  assume h0 : x ≤ y\n  assume h1 : y < z\n  show x < z\nproof\n  by transitivity\nend\n"
+  },
+  {
+    "method": "congruence",
+    "lean": "theorem result (x y z w : ℝ) (h0 : x = y) : x + z = y + z := by\n  calc\n    x + z = y + z := congr (congrArg Add.add h0) rfl\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  assume h0 : x = y\n  show x + z = y + z\nproof\n  by congruence\nend\n"
+  },
+  {
+    "method": "weakening a strict inequality",
+    "lean": "theorem result (x y z w : ℝ) (h0 : x < y) : x ≤ y := by\n  calc\n    x ≤ y := le_of_lt h0\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  assume h0 : x < y\n  show x ≤ y\nproof\n  by weakening a strict inequality\nend\n"
+  },
+  {
+    "method": "weakening equality to an inequality",
+    "lean": "theorem result (x y z w : ℝ) (h0 : x = y) : x ≤ y := by\n  calc\n    x ≤ y := le_of_eq h0\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  assume h0 : x = y\n  show x ≤ y\nproof\n  by weakening equality to an inequality\nend\n"
+  },
+  {
+    "method": "algebraic normalization",
+    "lean": "theorem result (x y z w : ℝ) : x + y + 0 = y + x := by\n  calc\n    x + y + 0 = y + x := Eq.trans (add_zero (x + y)) (Eq.symm (add_comm y x))\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  show x + y + 0 = y + x\nproof\n  by algebraic normalization\nend\n"
+  },
+  {
+    "method": "commutativity of addition",
+    "lean": "theorem result (x y z w : ℝ) : x + y = y + x := by\n  calc\n    x + y = y + x := add_comm x y\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  show x + y = y + x\nproof\n  by commutativity of addition\nend\n"
+  },
+  {
+    "method": "commutativity of multiplication",
+    "lean": "theorem result (x y z w : ℝ) : x * y = y * x := by\n  calc\n    x * y = y * x := mul_comm x y\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  show x * y = y * x\nproof\n  by commutativity of multiplication\nend\n"
+  },
+  {
+    "method": "associativity of addition",
+    "lean": "theorem result (x y z w : ℝ) : x + y + z = x + (y + z) := by\n  calc\n    x + y + z = x + (y + z) := add_assoc x y z\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  show x + y + z = x + (y + z)\nproof\n  by associativity of addition\nend\n"
+  },
+  {
+    "method": "associativity of multiplication",
+    "lean": "theorem result (x y z w : ℝ) : x * y * z = x * (y * z) := by\n  calc\n    x * y * z = x * (y * z) := mul_assoc x y z\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  show x * y * z = x * (y * z)\nproof\n  by associativity of multiplication\nend\n"
+  },
+  {
+    "method": "exchanging the first two summands",
+    "lean": "theorem result (x y z w : ℝ) : x + (y + z) = y + (x + z) := by\n  calc\n    x + (y + z) = y + (x + z) := add_left_comm x y z\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  show x + (y + z) = y + (x + z)\nproof\n  by exchanging the first two summands\nend\n"
+  },
+  {
+    "method": "exchanging the last two summands",
+    "lean": "theorem result (x y z w : ℝ) : x + y + z = x + z + y := by\n  calc\n    x + y + z = x + z + y := add_right_comm x y z\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  show x + y + z = x + z + y\nproof\n  by exchanging the last two summands\nend\n"
+  },
+  {
+    "method": "exchanging the first two factors",
+    "lean": "theorem result (x y z w : ℝ) : x * (y * z) = y * (x * z) := by\n  calc\n    x * (y * z) = y * (x * z) := mul_left_comm x y z\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  show x * (y * z) = y * (x * z)\nproof\n  by exchanging the first two factors\nend\n"
+  },
+  {
+    "method": "exchanging the last two factors",
+    "lean": "theorem result (x y z w : ℝ) : x * y * z = x * z * y := by\n  calc\n    x * y * z = x * z * y := mul_right_comm x y z\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  show x * y * z = x * z * y\nproof\n  by exchanging the last two factors\nend\n"
+  },
+  {
+    "method": "doubling",
+    "lean": "theorem result (x y z w : ℝ) : 2 * x = x + x := by\n  calc\n    2 * x = x + x := two_mul x\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  show 2 * x = x + x\nproof\n  by doubling\nend\n"
+  },
+  {
+    "method": "definition of a square",
+    "lean": "theorem result (x y z w : ℝ) : x ^ 2 = x * x := by\n  calc\n    x ^ 2 = x * x := pow_two x\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  show x ^ 2 = x * x\nproof\n  by definition of a square\nend\n"
+  },
+  {
+    "method": "left distributivity",
+    "lean": "theorem result (x y z w : ℝ) : x * (y + z) = x * y + x * z := by\n  calc\n    x * (y + z) = x * y + x * z := mul_add x y z\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  show x * (y + z) = x * y + x * z\nproof\n  by left distributivity\nend\n"
+  },
+  {
+    "method": "right distributivity",
+    "lean": "theorem result (x y z w : ℝ) : (x + y) * z = x * z + y * z := by\n  calc\n    (x + y) * z = x * z + y * z := add_mul x y z\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  show (x + y) * z = x * z + y * z\nproof\n  by right distributivity\nend\n"
+  },
+  {
+    "method": "additive identity",
+    "lean": "theorem result (x y z w : ℝ) : x + 0 = x := by\n  calc\n    x + 0 = x := add_zero x\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  show x + 0 = x\nproof\n  by additive identity\nend\n"
+  },
+  {
+    "method": "multiplicative identity",
+    "lean": "theorem result (x y z w : ℝ) : x * 1 = x := by\n  calc\n    x * 1 = x := mul_one x\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  show x * 1 = x\nproof\n  by multiplicative identity\nend\n"
+  },
+  {
+    "method": "multiplication by zero",
+    "lean": "theorem result (x y z w : ℝ) : x * 0 = 0 := by\n  calc\n    x * 0 = 0 := mul_zero x\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  show x * 0 = 0\nproof\n  by multiplication by zero\nend\n"
+  },
+  {
+    "method": "positivity of one",
+    "lean": "theorem result (x y z w : ℕ) : 0 < 1 := by\n  calc\n    0 < 1 := zero_lt_one\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℕ\n  show 0 < 1\nproof\n  by positivity of one\nend\n"
+  },
+  {
+    "method": "nonnegativity of one",
+    "lean": "theorem result (x y z w : ℕ) : 0 ≤ 1 := by\n  calc\n    0 ≤ 1 := zero_le_one\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℕ\n  show 0 ≤ 1\nproof\n  by nonnegativity of one\nend\n"
+  },
+  {
+    "method": "adding one",
+    "lean": "theorem result (x y z w : ℝ) : x < x + 1 := by\n  calc\n    x < x + 1 := lt_add_one x\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  show x < x + 1\nproof\n  by adding one\nend\n"
+  },
+  {
+    "method": "adding a positive quantity",
+    "lean": "theorem result (x y z w : ℝ) (h0 : 0 < y) : x < x + y := by\n  calc\n    x < x + y := lt_add_of_pos_right x h0\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  assume h0 : 0 < y\n  show x < x + y\nproof\n  by adding a positive quantity\nend\n"
+  },
+  {
+    "method": "adding a nonnegative quantity",
+    "lean": "theorem result (x y z w : ℝ) (h0 : 0 ≤ y) : x ≤ x + y := by\n  calc\n    x ≤ x + y := le_add_of_nonneg_right h0\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  assume h0 : 0 ≤ y\n  show x ≤ x + y\nproof\n  by adding a nonnegative quantity\nend\n"
+  },
+  {
+    "method": "monotonicity of addition",
+    "lean": "theorem result (x y z w : ℝ) (h0 : x ≤ y) (h1 : z ≤ w) : x + z ≤ y + w := by\n  calc\n    x + z ≤ y + w := add_le_add h0 h1\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  assume h0 : x ≤ y\n  assume h1 : z ≤ w\n  show x + z ≤ y + w\nproof\n  by monotonicity of addition\nend\n"
+  },
+  {
+    "method": "strict monotonicity of addition",
+    "lean": "theorem result (x y z w : ℝ) (h0 : x < y) (h1 : z < w) : x + z < y + w := by\n  calc\n    x + z < y + w := add_lt_add h0 h1\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  assume h0 : x < y\n  assume h1 : z < w\n  show x + z < y + w\nproof\n  by strict monotonicity of addition\nend\n"
+  },
+  {
+    "method": "multiplication by a nonnegative quantity",
+    "lean": "theorem result (x y z w : ℝ) (h0 : y ≤ z) (h1 : 0 ≤ x) : x * y ≤ x * z := by\n  calc\n    x * y ≤ x * z := mul_le_mul_of_nonneg_left h0 h1\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  assume h0 : y ≤ z\n  assume h1 : 0 ≤ x\n  show x * y ≤ x * z\nproof\n  by multiplication by a nonnegative quantity\nend\n"
+  },
+  {
+    "method": "multiplication by a positive quantity",
+    "lean": "theorem result (x y z w : ℝ) (h0 : y < z) (h1 : 0 < x) : x * y < x * z := by\n  calc\n    x * y < x * z := mul_lt_mul_of_pos_left h0 h1\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  assume h0 : y < z\n  assume h1 : 0 < x\n  show x * y < x * z\nproof\n  by multiplication by a positive quantity\nend\n"
+  },
+  {
+    "method": "positivity of a sum",
+    "lean": "theorem result (x y z w : ℝ) (h0 : 0 < x) (h1 : 0 < y) : 0 < x + y := by\n  calc\n    0 < x + y := add_pos h0 h1\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  assume h0 : 0 < x\n  assume h1 : 0 < y\n  show 0 < x + y\nproof\n  by positivity of a sum\nend\n"
+  },
+  {
+    "method": "nonnegativity of a sum",
+    "lean": "theorem result (x y z w : ℝ) (h0 : 0 ≤ x) (h1 : 0 ≤ y) : 0 ≤ x + y := by\n  calc\n    0 ≤ x + y := add_nonneg h0 h1\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  assume h0 : 0 ≤ x\n  assume h1 : 0 ≤ y\n  show 0 ≤ x + y\nproof\n  by nonnegativity of a sum\nend\n"
+  },
+  {
+    "method": "positivity of a product",
+    "lean": "theorem result (x y z w : ℝ) (h0 : 0 < x) (h1 : 0 < y) : 0 < x * y := by\n  calc\n    0 < x * y := mul_pos h0 h1\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  assume h0 : 0 < x\n  assume h1 : 0 < y\n  show 0 < x * y\nproof\n  by positivity of a product\nend\n"
+  },
+  {
+    "method": "nonnegativity of a product",
+    "lean": "theorem result (x y z w : ℝ) (h0 : 0 ≤ x) (h1 : 0 ≤ y) : 0 ≤ x * y := by\n  calc\n    0 ≤ x * y := mul_nonneg h0 h1\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  assume h0 : 0 ≤ x\n  assume h1 : 0 ≤ y\n  show 0 ≤ x * y\nproof\n  by nonnegativity of a product\nend\n"
+  },
+  {
+    "method": "nonnegativity of squares",
+    "lean": "theorem result (x y z w : ℝ) : 0 ≤ x ^ 2 := by\n  calc\n    0 ≤ x ^ 2 := sq_nonneg x\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℝ\n  show 0 ≤ x ^ 2\nproof\n  by nonnegativity of squares\nend\n"
+  },
+  {
+    "method": "nonnegativity of natural numbers",
+    "lean": "theorem result (x y z w : ℕ) : 0 ≤ x := by\n  calc\n    0 ≤ x := Nat.zero_le _\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℕ\n  show 0 ≤ x\nproof\n  by nonnegativity of natural numbers\nend\n"
+  },
+  {
+    "method": "monotonicity of the successor",
+    "lean": "theorem result (x y z w : ℕ) (h0 : x ≤ y) : x + 1 ≤ y + 1 := by\n  calc\n    x + 1 ≤ y + 1 := Nat.succ_le_succ h0\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℕ\n  assume h0 : x ≤ y\n  show x + 1 ≤ y + 1\nproof\n  by monotonicity of the successor\nend\n"
+  },
+  {
+    "method": "order preservation under the natural embedding",
+    "lean": "theorem result (x y z w : ℕ) (h0 : x < y) : (↑x : ℝ) < (↑y : ℝ) := by\n  calc\n    (↑x : ℝ) < (↑y : ℝ) := Nat.cast_lt.mpr h0\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℕ\n  assume h0 : x < y\n  show (↑x : ℝ) < (↑y : ℝ)\nproof\n  by order preservation under the natural embedding\nend\n"
+  },
+  {
+    "method": "order reflection under the natural embedding",
+    "lean": "theorem result (x y z w : ℕ) (h0 : (↑x : ℝ) ≤ (↑y : ℝ)) : x ≤ y := by\n  calc\n    x ≤ y := Nat.cast_le.mp h0\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℕ\n  assume h0 : (↑x : ℝ) ≤ (↑y : ℝ)\n  show x ≤ y\nproof\n  by order reflection under the natural embedding\nend\n"
+  },
+  {
+    "method": "equality preservation under the natural embedding",
+    "lean": "theorem result (x y z w : ℕ) (h0 : x = y) : (↑x : ℝ) = (↑y : ℝ) := by\n  calc\n    (↑x : ℝ) = (↑y : ℝ) := Nat.cast_inj.mpr h0\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℕ\n  assume h0 : x = y\n  show (↑x : ℝ) = (↑y : ℝ)\nproof\n  by equality preservation under the natural embedding\nend\n"
+  },
+  {
+    "method": "injectivity of the natural embedding",
+    "lean": "theorem result (x y z w : ℕ) (h0 : (↑x : ℝ) = (↑y : ℝ)) : x = y := by\n  calc\n    x = y := Nat.cast_inj.mp h0\n",
+    "lath": "theorem result\n  let x, y, z, w ∈ ℕ\n  assume h0 : (↑x : ℝ) = (↑y : ℝ)\n  show x = y\nproof\n  by injectivity of the natural embedding\nend\n"
+  }
+]

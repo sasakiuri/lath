@@ -20,6 +20,23 @@ pub fn verify(worker: &mut Worker, source: &str, unit: &str, budget: u16) -> Val
     )
 }
 
+// Only a fresh checked explanation may retain a live replay capability.
+pub(crate) fn verify_live(
+    worker: &mut Worker,
+    source: &str,
+    unit: &str,
+    budget: u16,
+    checked: &mut Option<crate::worker::Reply>,
+    unrepresented: fn(&Value) -> Vec<Value>,
+) -> Value {
+    let result = derive::verify_live(worker, source, unit, budget, checked, unrepresented);
+    let report = explain(result, source, unit, budget);
+    if report["verified"] != true {
+        *checked = None;
+    }
+    report
+}
+
 fn explain(mut report: Value, source: &str, unit: &str, budget: u16) -> Value {
     let mut view = json!({
         "version":1, "source":[0,source.len()], "budget":budget, "work":0,

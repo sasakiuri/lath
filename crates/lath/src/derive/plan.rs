@@ -188,7 +188,14 @@ impl Plan {
     }
 }
 
-pub(super) fn run(source: &str, unit: &str, budget: u16, worker: Option<&mut Worker>) -> Value {
+pub(super) fn run(
+    source: &str,
+    unit: &str,
+    budget: u16,
+    worker: Option<&mut Worker>,
+    checked: &mut Option<crate::worker::Reply>,
+    unrepresented: fn(&Value) -> Vec<Value>,
+) -> Value {
     let mut plan = Plan {
         budget: budget.into(),
         trace: vec![],
@@ -203,7 +210,7 @@ pub(super) fn run(source: &str, unit: &str, budget: u16, worker: Option<&mut Wor
         explicit::emit::with_terms(resolution, &terms)
     };
     let mut report = match worker {
-        Some(w) => explicit::verify_with(w, source, unit, emit),
+        Some(w) => explicit::check(w, source, unit, emit, checked, unrepresented),
         None => explicit::compile_with(source, unit, emit),
     };
     report["derivations"] = Value::Array(plan.trace);

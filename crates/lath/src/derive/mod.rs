@@ -6,6 +6,7 @@ mod chains;
 mod logic;
 mod normalize;
 mod plan;
+pub(crate) use algebra::identity;
 
 use crate::{explicit, mir, target_mir, worker::Worker};
 use serde_json::{json, Value};
@@ -362,10 +363,45 @@ fn congruent(engine: &mut Engine<'_>, g: &Value, left: Proof, right: Proof) -> A
 
 /// Compile with bounded derivations. All generated terms remain candidates.
 pub fn compile(source: &str, unit: &str, budget: u16) -> Value {
-    plan::run(source, unit, budget, None)
+    plan::run(source, unit, budget, None, &mut None, |_| Vec::new())
 }
 
 /// Recompute all evidence from the supplied source and require kernel replay.
 pub fn verify(worker: &mut Worker, source: &str, unit: &str, budget: u16) -> Value {
-    plan::run(source, unit, budget, Some(worker))
+    verify_live(worker, source, unit, budget, &mut None, |_| Vec::new())
+}
+
+pub(crate) fn verify_live(
+    worker: &mut Worker,
+    source: &str,
+    unit: &str,
+    budget: u16,
+    checked: &mut Option<crate::worker::Reply>,
+    unrepresented: fn(&Value) -> Vec<Value>,
+) -> Value {
+    plan::run(source, unit, budget, Some(worker), checked, unrepresented)
+}
+
+/// A checked application can suggest wording. Only replay of the complete
+/// declaration can determine that the wording preserves its evidence.
+pub(crate) fn phrase(head: &str) -> Option<&'static str> {
+    Some(match head {
+        "rfl" | "le_refl" => "reflexivity",
+        "Eq.symm" => "symmetry",
+        "Eq.trans" | "lt_trans" | "le_trans" | "lt_of_le_of_lt" | "lt_of_lt_of_le" => {
+            "transitivity"
+        }
+        "congr" => "congruence",
+        "congrArg" | "congrFun" => "algebraic normalization",
+        "le_of_lt" => "weakening a strict inequality",
+        "le_of_eq" => "weakening equality to an inequality",
+        "lt_add_one" => "adding one",
+        "Nat.zero_le" => "nonnegativity of natural numbers",
+        "Nat.succ_le_succ" => "monotonicity of the successor",
+        "Nat.cast_lt.mpr" | "Nat.cast_le.mpr" => "order preservation under the natural embedding",
+        "Nat.cast_lt.mp" | "Nat.cast_le.mp" => "order reflection under the natural embedding",
+        "Nat.cast_inj.mpr" => "equality preservation under the natural embedding",
+        "Nat.cast_inj.mp" => "injectivity of the natural embedding",
+        _ => return algebra::phrase(head),
+    })
 }

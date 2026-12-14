@@ -146,7 +146,7 @@ fn reason(words: &[&str], tactic: bool) -> Option<String> {
 }
 
 impl Declaration<'_> {
-    fn render(&self) -> Option<String> {
+    fn render(&self, choose: &mut impl FnMut(usize, String) -> String) -> Option<String> {
         if self.conclusion.contains(&"True") {
             return None;
         }
@@ -194,7 +194,7 @@ impl Declaration<'_> {
         lines.push("proof".into());
         let mut branches = vec![];
         let mut depth = 1;
-        for step in &self.steps {
+        for (index, step) in self.steps.iter().enumerate() {
             let line = match (step.kind, step.words.as_slice()) {
                 ("intro", ["intro", names @ ..]) => {
                     for name in names {
@@ -233,11 +233,25 @@ impl Declaration<'_> {
                         ["by", args @ ..] => reason(args, true)?,
                         args => reason(args, false)?,
                     };
-                    format!("  {} by {why}", lhs.join(" "))
+                    let chosen = choose(index, why);
+                    // Let the normalizer reconstruct its own one-link calc.
+                    // Extra ascriptions on the intermediate operands can
+                    // change the instances chosen by Lean. Never combine
+                    // distinct links or drop an intermediate equality.
+                    if chosen == "algebraic normalization"
+                        && index > 0
+                        && self.steps[index - 1].kind == "calc"
+                        && self.steps.get(index + 1).is_none_or(|s| s.kind != "link")
+                    {
+                        lines.pop()?;
+                        format!("by {chosen}")
+                    } else {
+                        format!("  {} by {chosen}", lhs.join(" "))
+                    }
                 }
-                ("rfl", args) => format!("by {}", reason(args, true)?),
+                ("rfl", args) => format!("by {}", choose(index, reason(args, true)?)),
                 ("exact", ["exact", args @ ..]) | ("direct", args) => {
-                    format!("by {}", reason(args, false)?)
+                    format!("by {}", choose(index, reason(args, false)?))
                 }
                 _ => return None,
             };
@@ -264,10 +278,21 @@ impl<'a> Manuscript<'a> {
     }
 
     pub(super) fn render(&self) -> Result<String, usize> {
+        self.render_with(|_, _, original| original)
+            .map(|parts| parts.join("\n"))
+    }
+
+    pub(super) fn render_with(
+        &self,
+        mut choose: impl FnMut(usize, usize, String) -> String,
+    ) -> Result<Vec<String>, usize> {
         let mut declarations = vec![];
         for (i, decl) in self.0.iter().enumerate() {
-            declarations.push(decl.render().ok_or(i)?);
+            declarations.push(
+                decl.render(&mut |j, reason| choose(i, j, reason))
+                    .ok_or(i)?,
+            );
         }
-        Ok(declarations.join("\n"))
+        Ok(declarations)
     }
 }

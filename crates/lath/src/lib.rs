@@ -32,6 +32,9 @@ pub mod packages;
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 pub mod paper;
 pub mod parser;
+#[cfg(all(test, target_os = "linux"))]
+#[path = "conversion/reading_tests.rs"]
+mod reading_tests;
 pub use mir::premises;
 pub mod search;
 pub mod settings;

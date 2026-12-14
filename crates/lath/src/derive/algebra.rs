@@ -351,6 +351,15 @@ impl<'a> Bindings<'a> {
     }
 }
 
+pub(super) fn phrase(head: &str) -> Option<&'static str> {
+    LAWS.iter().find(|law| law.1 == head).map(|law| law.0)
+}
+
+pub(crate) fn identity(head: &str) -> bool {
+    LAWS.iter()
+        .any(|Law(_, name, Relation(op, _, _), _, _)| *name == head && *op == "=")
+}
+
 fn embedding(engine: &mut Engine<'_>, phrase: &str, goal: &Value) -> Attempt {
     let (method, rule) = match (goal[2][1].as_str(), goal[0].as_str()) {
         (Some("ℝ"), Some("<")) => (

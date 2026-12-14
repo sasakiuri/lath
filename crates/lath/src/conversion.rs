@@ -1,10 +1,16 @@
 //! Lossless conversion archives. Only an ordered sequence of live checks
 //! grants conversion credit. No archived JSON can be submitted for replay.
 
+pub mod natural;
+mod presentation;
 mod surface;
+#[cfg(test)]
+pub(crate) fn arrange_for_test(export: &Value) -> Result<Value, crate::Error> {
+    presentation::arrange(export)
+}
 
 use crate::{
-    closure, core_compare, explicit, lean_import,
+    closure, core_compare, lean_import,
     settings::sha256,
     worker::{Reply, Worker},
     Error,
@@ -68,7 +74,12 @@ fn issue(code: &str, message: &str) -> Value {
 fn source_origin<'a>(report: &'a Value, span: &Value) -> Option<&'a Value> {
     let from = span[0].as_u64()?;
     let to = span[1].as_u64()?;
-    report["original"]["emission"]["origins"]
+    let emission = if report["presentation"].is_object() {
+        &report["presentation"]
+    } else {
+        &report["original"]["emission"]
+    };
+    emission["origins"]
         .as_array()?
         .iter()
         .filter_map(|entry| {
@@ -224,6 +235,7 @@ fn replay(
     original: Reply,
     unit: &str,
     candidate: Option<&str>,
+    budget: Option<u16>,
 ) -> Value {
     let endpoint = if report["language"] == "lath" {
         "import"
@@ -242,47 +254,99 @@ fn replay(
         Ok(v) => v,
         Err(e) => return halt(report, "unavailable", e),
     };
-    let text = match candidate {
-        Some(c) => c.to_owned(),
-        None => match manuscript.render() {
+    let mut proposed = Value::Null;
+    if let Some(limit) = budget {
+        let Some(reading) = natural::inspect(&levels, &original, limit) else {
+            return halt(
+                report,
+                "unavailable",
+                issue("reading.incomplete", "Missing or oversized Core evidence"),
+            );
+        };
+        proposed = reading;
+    }
+    let (mut text, mut retry) = match candidate {
+        Some(c) => (c.to_owned(), None),
+        None => match if budget.is_some() {
+            natural::propose(&manuscript, &levels, &mut proposed)
+        } else {
+            manuscript.render().map(|text| (text, None))
+        } {
             Ok(text) => text,
             Err(i) => {
                 let mut problem = issue("conversion.opaque", "No faithful Lath representation");
                 problem["span"] = input["declarations"][i]["span"].clone();
                 problem["language"] = json!("lean");
+                if budget.is_some() {
+                    report["reading"] = proposed;
+                }
                 report["lowLevel"] = levels;
                 return halt(report, "retained", problem);
             }
         },
     };
+    if budget.is_some() {
+        report["reading"] = proposed;
+    }
     report["lowLevel"] = levels;
-    report["reconstructed"] = json!(text);
-    if report["language"] == "lean" {
-        report["lath"] = json!(text);
-    }
-    let mut checked = None;
-    report["replay"] = explicit::verify_live(worker, &text, unit, &mut checked, unrepresented);
-    if report["replay"]["state"] == "retained" {
-        status(&mut report, "retained");
-        let items = report["replay"]["diagnostics"].as_array().unwrap().clone();
-        report["diagnostics"].as_array_mut().unwrap().extend(items);
-        return report;
-    }
-    let Some(checked) = checked else {
-        let state = match report["replay"]["state"].as_str() {
-            Some("unavailable") => "unavailable",
-            _ if candidate.is_some() => "rejected",
-            _ => "retained",
+    loop {
+        report["reconstructed"] = json!(text);
+        if report["language"] == "lean" {
+            report["lath"] = json!(text);
+        }
+        let mut checked = None;
+        report["replay"] = natural::verify(worker, &text, unit, budget, &mut checked);
+        if report["replay"]["state"] == "retained" {
+            status(&mut report, "retained");
+            let items = report["replay"]["diagnostics"].as_array().unwrap().clone();
+            report["diagnostics"].as_array_mut().unwrap().extend(items);
+            return report;
+        }
+        let problem = if let Some(attempt) = checked.as_ref() {
+            match correspondence(&original, attempt) {
+                Ok(()) => break,
+                Err(e) if retry.is_none() || e["code"] == "conversion.session" => {
+                    return mismatch(report, e)
+                }
+                Err(e) => e,
+            }
+        } else {
+            let state = match report["replay"]["state"].as_str() {
+                Some("unavailable") => "unavailable",
+                _ if candidate.is_some() => "rejected",
+                _ => "retained",
+            };
+            let mut problem = issue(
+                "conversion.replay",
+                if budget.is_some() {
+                    "Reconstructed proof did not pass verification"
+                } else {
+                    "Reconstructed proof did not pass explicit verification"
+                },
+            );
+            problem["cause"] = report["replay"]["diagnostics"].clone();
+            if retry.is_none() || state == "unavailable" {
+                return halt(report, state, problem);
+            }
+            problem
         };
-        let mut problem = issue(
-            "conversion.replay",
-            "Reconstructed proof did not pass explicit verification",
-        );
-        problem["cause"] = report["replay"]["diagnostics"].clone();
-        return halt(report, state, problem);
-    };
-    if let Err(e) = correspondence(&original, &checked) {
-        return mismatch(report, e);
+        let Some(alternative) = retry.take() else {
+            return halt(report, "retained", problem);
+        };
+        text = alternative.retry(&original, checked.as_ref(), &mut report["reading"], problem);
+    }
+    // Successful elaboration cannot justify a natural explanation whose
+    // claimed occurrence is absent or points to the wrong premise.
+    if let Some(unresolved) = report["reading"]["decisions"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find(|d| d["class"] == "unsupported")
+    {
+        let problem = json!({"code":unresolved["fallback"], "language":"lean",
+            "span":unresolved["span"], "name":unresolved["declaration"],
+            "message":"No matching scoped proof occurrence supports this reason"});
+        return halt(report, "retained", problem);
     }
     let resolution = &report["replay"]["resolution"];
     if let Some(declaration) = resolution["mir"]["nodes"]
@@ -310,7 +374,13 @@ fn replay(
     report
 }
 
-fn start(worker: &mut Worker, source: &str, unit: &str, candidate: Option<&str>) -> Value {
+fn start(
+    worker: &mut Worker,
+    source: &str,
+    unit: &str,
+    candidate: Option<&str>,
+    budget: Option<u16>,
+) -> Value {
     let mut report = archive(source, unit, "lean");
     let mut live = None;
     let imported = lean_import::import_live(worker, source, unit, &mut live);
@@ -319,27 +389,31 @@ fn start(worker: &mut Worker, source: &str, unit: &str, candidate: Option<&str>)
     report["status"] = imported["status"].clone();
     report["original"] = imported;
     let Some(original) = live else { return report };
-    replay(worker, report, original, unit, candidate)
+    replay(worker, report, original, unit, candidate, budget)
 }
 
 /// Freeze the supported Lean input before recovering any declaration.
 pub fn from_lean(worker: &mut Worker, source: &str, unit: &str) -> Value {
-    start(worker, source, unit, None)
+    start(worker, source, unit, None, None)
 }
 
 /// Check a proposed Lath reconstruction against a freshly checked original.
 /// A proof of the same proposition by another argument does not suffice.
 pub fn compare(worker: &mut Worker, source: &str, unit: &str, candidate_lath: &str) -> Value {
-    start(worker, source, unit, Some(candidate_lath))
+    start(worker, source, unit, Some(candidate_lath), None)
 }
 
 /// Start with a checked manuscript, then recover the reverse direction from
 /// its emitted Lean bytes. An export outside the safe importer is retained.
 pub fn from_lath(worker: &mut Worker, source: &str, unit: &str) -> Value {
+    reverse(worker, source, unit, None)
+}
+
+fn reverse(worker: &mut Worker, source: &str, unit: &str, budget: Option<u16>) -> Value {
     let mut report = archive(source, unit, "lath");
     report["lath"] = json!(source);
     let mut live = None;
-    let export = explicit::verify_live(worker, source, unit, &mut live, unrepresented);
+    let export = natural::verify(worker, source, unit, budget, &mut live);
     status(&mut report, export["state"].as_str().unwrap());
     report["diagnostics"] = export["diagnostics"].clone();
     report["lean"] = export["emission"]["code"].clone();
@@ -352,8 +426,27 @@ pub fn from_lath(worker: &mut Worker, source: &str, unit: &str) -> Value {
             issue("conversion.emission", "Missing checked Lean program"),
         );
     };
+    let changed = budget.is_some() && lean_import::inspect(code).is_err();
+    if changed {
+        report["presentation"] = match presentation::arrange(&report["original"]) {
+            Ok(presentation) => presentation,
+            Err(error) => {
+                return halt(
+                    report,
+                    "retained",
+                    issue("conversion.presentation", &error.message),
+                )
+            }
+        };
+    }
+    let code = if changed {
+        &report["presentation"]["code"]
+    } else {
+        &report["lean"]
+    };
     let mut imported = None;
-    report["import"] = lean_import::import_live(worker, code, unit, &mut imported);
+    report["import"] =
+        lean_import::import_live(worker, code.as_str().unwrap(), unit, &mut imported);
     let Some(imported) = imported else {
         let mut problem = issue(
             "conversion.import",
@@ -364,12 +457,16 @@ pub fn from_lath(worker: &mut Worker, source: &str, unit: &str) -> Value {
         problem["language"] = json!("lean");
         let state = match report["import"]["status"].as_str() {
             Some("unsupported") => "retained",
+            Some("rejected") if changed => "retained",
             Some("rejected") => "rejected",
             _ => "unavailable",
         };
         return halt(report, state, problem);
     };
     if let Err(e) = correspondence(&original, &imported) {
+        if changed && e["code"] != "conversion.session" {
+            return halt(report, "retained", e);
+        }
         return mismatch(report, e);
     }
     if report["original"]["resolution"]["mir"]["nodes"]
@@ -387,7 +484,7 @@ pub fn from_lath(worker: &mut Worker, source: &str, unit: &str) -> Value {
             ),
         );
     }
-    replay(worker, report, imported, unit, None)
+    replay(worker, report, imported, unit, None, budget)
 }
 
 #[cfg(test)]

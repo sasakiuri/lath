@@ -211,7 +211,7 @@ pub(crate) fn verify_live(
     check(worker, source, unit, emit::emit, checked, unrepresented)
 }
 
-fn check(
+pub(crate) fn check(
     worker: &mut Worker,
     source: &str,
     unit: &str,
