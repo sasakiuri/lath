@@ -357,12 +357,12 @@ title = "Render a status-aware LaTeX paper"
 priority = "P0"
 milestone = "v0.7"
 dependencies = ["D01", "P02", "N03"]
-status = "Done"
+status = "In Progress"
 acceptance = "Compile a two-file paper and bibliography offline with no dangling references or unsafe escapes. Compare every formula to its checked node. Label all hypotheses, axioms, conjectures, holes, conditional and verified results correctly, including backend failure."
 verify = "python3 tools/qualify.py run D02"
-evidence = "docs/evidence/D02.md"
-commit = "c3fa0abcc6029f796173f29ef77ff2c752cb4675"
-issues = "Offline root-package TeX with a digest-bound JSON bibliography. Unprinted reference targets fail. Unknown glyphs retain scalar codes. Approved closed premises remain conditional."
+evidence = ""
+commit = ""
+issues = "Codex at 09bb9449c207818aae09fab792a2beb1355870e6 in /workspace/work/r04-alias-check. Reopened after review of P03. A live worker without a record of the imports present at startup could certify output. The c3fa0abc render control used exactly that launcher. Preserve the previous review in docs/evidence/replays/c3fa0abc and require an unavailable draft for that session."
 weight = 4
 
 [[task]]
