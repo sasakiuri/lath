@@ -269,6 +269,52 @@ class MathematicalTests(unittest.TestCase):
         self.lock.write_bytes(self.lock.read_bytes() + b"\n")
         self.assertEqual(self.views(self.root, 2)["error"]["code"], "package.lock_mismatch")
 
+    def test_qualified_names(self):
+        original = (ROOT / "crates/lath/examples/project_conversion/Seed.lath").read_bytes()
+        self.target.rename(self.root / "Seed.lath")
+        self.target = self.root / "Seed.lath"
+        self.target.write_bytes(original)
+        self.manifest.write_text(MANIFEST.replace("Study", "Number"))
+        self.run_command(["build", self.root, "--lock"], setup=True)
+        report = self.views(self.root, 0)
+        rows = report["result"]["cases"]
+        labels = ["hidden", "step", "value", "next", "inner", "fixed", "twin"]
+        ids = ["Number.Base." + label for label in labels]
+        self.assertEqual([row["id"] for row in rows], ids)
+        direct = [[], [], [0, 1], [2], [2], [2, 4], [2]]
+        for i, row in enumerate(rows):
+            claim = row["evidence"]
+            self.assertEqual(claim["name"], labels[i])
+            self.assertEqual(claim["id"], ids[i])
+            self.assertEqual(claim["state"], "verified")
+            self.assertEqual(claim["dependencies"], sorted(ids[k] for k in direct[i]))
+            self.assertIs(claim["verified"], True)
+            origins = claim["projection"]["origins"]
+            self.assertEqual(origins[-1]["id"], ids[i])
+            for entry in origins:
+                index = ids.index(entry["id"])
+                self.assertEqual(entry["path"], "Seed.lath")
+                self.assertEqual(entry["revision"], digest(original))
+                self.assertEqual(entry["name"], f"LathPaper0XDecl{index}")
+                self.assertIn(labels[index].encode(), original[slice(*entry["source"])])
+            proof = claim["proof"]
+            self.assertIs(proof["audit"]["comparison"]["corresponds"], True)
+            for side in ("first", "second"):
+                endpoint = proof[side]["result"]
+                self.assertEqual(endpoint["status"], "accepted")
+                self.assertEqual([decl["name"] for decl in endpoint["declarations"]],
+                                 [entry["name"] for entry in origins])
+        self.assertEqual(self.target.read_bytes(), original)
+        # Only the private proof's goal changes. The proof of fixed imports
+        # that result, whereas the independent twin must stay checked.
+        changed = original.replace(b"show value = value", b"show value = value + 1", 1)
+        self.assertNotEqual(changed, original)
+        self.target.write_bytes(changed)
+        altered = self.views(self.root, 1)
+        self.assertNotEqual(altered["snapshot"], report["snapshot"])
+        self.assertEqual([r["id"] for r in altered["result"]["cases"]], ids)
+        self.assertEqual([r["exitCode"] for r in altered["result"]["cases"]], [0, 0, 0, 0, 1, 1, 0])
+
     def test_inventory(self):
         example = decode(fixture("pass"))["cases"][3]
         self.project()

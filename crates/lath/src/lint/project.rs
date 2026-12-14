@@ -212,8 +212,9 @@ fn linked_checks(
         if proof.is_object() {
             let source = text(&context["source"]);
             analyze(worker, source, receipt, proof);
-            let (origin, prior) = items(&context["origins"]).split_last().ok_or_else(stale)?;
-            let ranges = Locations::new(u, source, origin, prior)?;
+            let origins = items(&context["origins"]);
+            let (_, prior) = origins.split_last().ok_or_else(stale)?;
+            let ranges = Locations::new(&declarations, index, source, origins)?;
             let mut projected = Vec::new();
             aggregate(proof, &mut projected, &mut checks);
             for mut row in projected {
@@ -288,13 +289,13 @@ fn linked_checks(
     Ok(result)
 }
 
-// The only changes to an unconditional target in a claim projection are
-// renamings of complete references. Verify every intervening byte before
-// mapping diagnostic endpoints back to the author's file.
+// An unconditional projection renames whole declaration labels and references.
+// Map only unchanged byte runs and the endpoints of each complete name.
+// An offset inside a generated alias cannot identify an authored character.
 struct Locations<'a> {
     projected: Span,
     original: Span,
-    boundaries: BTreeMap<usize, usize>,
+    boundaries: BTreeMap<usize, (usize, usize)>,
     names: HashMap<&'a str, Spelling<'a>>,
 }
 
@@ -304,54 +305,95 @@ struct Spelling<'a> {
 }
 
 impl<'a> Locations<'a> {
-    fn new(u: &'a Unit, source: &str, origin: &Value, prior: &'a [Value]) -> Result<Self, Error> {
-        let projected = span(&origin["projected"]).ok_or_else(stale)?;
-        let original = span(&origin["source"]).ok_or_else(stale)?;
-        let mut names = HashMap::new();
-        for earlier in prior {
-            let name = earlier["name"].as_str().ok_or_else(stale)?;
-            let qualified = earlier["id"].as_str().ok_or_else(stale)?;
-            names.insert(
-                name,
-                Spelling {
-                    qualified,
-                    uses: vec![],
-                },
-            );
+    fn new(
+        declarations: &'a [Declaration<'a>],
+        index: usize,
+        source: &str,
+        origins: &'a [Value],
+    ) -> Result<Self, Error> {
+        let target = declarations.get(index).ok_or_else(stale)?;
+        let original = target.source;
+        let u = target.unit;
+        if origins.len() != target.closure.len() + 1 {
+            return Err(stale());
         }
-        let (mut a, mut b) = (original[0], projected[0]);
-        let mut boundaries = BTreeMap::from([(b, a)]);
-        for reference in items(&u.link["references"]) {
-            let range = span(&reference["span"]).ok_or_else(stale)?;
-            if !contains(original, range) {
-                continue;
-            }
-            let end = b + range[0].checked_sub(a).ok_or_else(stale)?;
-            if source.get(b..end) != u.source.get(a..range[0]) {
+        let mut names = HashMap::new();
+        let mut cursor = 0;
+        for (&i, origin) in target.closure.iter().chain([&index]).zip(origins) {
+            let d = declarations.get(i).ok_or_else(stale)?;
+            let name = origin["name"].as_str().ok_or_else(stale)?;
+            let [start, end] = span(&origin["projected"]).ok_or_else(stale)?;
+            let [a, b] = d.name_span;
+            let body = source.get(start..end).ok_or_else(stale)?;
+            let offset = a.checked_sub(d.source[0]).ok_or_else(stale)?;
+            if origin["id"] != d.id
+                || origin["path"] != d.unit.path
+                || origin["revision"] != d.unit.link["revision"]
+                || origin["source"] != json!(d.source)
+                || origin["assumptions"] != json!([])
+                || start != cursor
+                || source.as_bytes().get(end) != Some(&b'\n')
+                || !contains(d.source, d.name_span)
+                || d.unit.source.get(a..b) != Some(d.name)
+                || body.get(..offset) != d.unit.source.get(d.source[0]..a)
+                || name.is_empty()
+                || name == d.name
+                || !name.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_')
+                || body.get(offset..offset + name.len()) != Some(name)
+                || body
+                    .as_bytes()
+                    .get(offset + name.len())
+                    .is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_')
+            {
                 return Err(stale());
             }
+            let spelling = Spelling {
+                qualified: d.id,
+                uses: vec![],
+            };
+            if names.insert(name, spelling).is_some() {
+                return Err(stale());
+            }
+            cursor = end + 1;
+        }
+        if cursor != source.len() {
+            return Err(stale());
+        }
+
+        let projected = span(&origins.last().ok_or_else(stale)?["projected"]).ok_or_else(stale)?;
+        let (mut a, mut b) = (original[0], projected[0]);
+        let mut boundaries = BTreeMap::new();
+        // The catalog has checked each occurrence against both the MIR and
+        // the linker. Include the target label even if it has no dependencies.
+        let edits = std::iter::once((target.name_span, index)).chain(target.uses.iter().copied());
+        for (range, expected) in edits {
+            let end = b
+                .checked_add(range[0].checked_sub(a).ok_or_else(stale)?)
+                .ok_or_else(stale)?;
+            if !contains(original, range) || source.get(b..end) != u.source.get(a..range[0]) {
+                return Err(stale());
+            }
+            boundaries.insert(b, (a, end));
             let length = source
-                .get(end..)
+                .get(end..projected[1])
                 .ok_or_else(stale)?
                 .bytes()
                 .take_while(|c| c.is_ascii_alphanumeric() || *c == b'_')
                 .count();
-            if length == 0 {
-                return Err(stale());
-            }
             b = end + length;
             a = range[1];
             let alias = source.get(end..b).ok_or_else(stale)?;
             let spelling = names.get_mut(alias).ok_or_else(stale)?;
-            if reference["target"] != spelling.qualified {
+            if declarations.get(expected).ok_or_else(stale)?.id != spelling.qualified {
                 return Err(stale());
             }
-            spelling.uses.push((range, &u.source[range[0]..range[1]]));
-            boundaries.insert(b, a);
+            let written = u.source.get(range[0]..range[1]).ok_or_else(stale)?;
+            spelling.uses.push((range, written));
         }
         if source.get(b..projected[1]) != u.source.get(a..original[1]) {
             return Err(stale());
         }
+        boundaries.insert(b, (a, projected[1]));
         Ok(Self {
             projected,
             original,
@@ -411,7 +453,15 @@ impl<'a> Locations<'a> {
         if self.names.is_empty() {
             return Ok(());
         }
-        for key in ["/message", "/expected", "/actual/reference", "/actual/type"] {
+        for key in [
+            "/declaration",
+            "/declarationId",
+            "/origin",
+            "/message",
+            "/expected",
+            "/actual/reference",
+            "/actual/type",
+        ] {
             if let Some(field) = row.pointer_mut(key) {
                 self.restore(field, at);
             }
@@ -449,11 +499,14 @@ impl<'a> Locations<'a> {
             return Ok(false);
         }
         let location = |pos: usize| {
-            let (from, to) = self
+            let (from, (to, limit)) = self
                 .boundaries
                 .range(..=pos)
                 .next_back()
                 .ok_or_else(stale)?;
+            if pos > *limit {
+                return Err(stale());
+            }
             Ok(to + (pos - from))
         };
         let [a, b] = bounds;
@@ -500,5 +553,151 @@ impl<'a> Locations<'a> {
             }
         }
         Ok(true)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn fixture() -> Vec<Unit> {
+        let source = concat!(
+            "lemma bound\n  show (0 : ℕ) < 0 + 1\nproof\n  by adding one\nend\n",
+            "-- Keep the original label and the UTF-8 byte ranges.\n",
+            "private lemma hidden\n  show (0 : ℕ) ≤ 0 + 1\nproof\n",
+            "  calculation\n    (0 : ℕ) ≤ 0 + 1  by bound\nend\n"
+        );
+        let (link, resolution) = crate::modules::standalone(source).unwrap();
+        vec![Unit {
+            name: "Projection".into(),
+            path: "Projection.lath".into(),
+            source: source.into(),
+            link,
+            resolution,
+        }]
+    }
+
+    fn projection(declarations: &[Declaration<'_>]) -> (String, Vec<Value>) {
+        let mut source = String::new();
+        let mut origins = vec![];
+        for (d, name) in declarations
+            .iter()
+            .zip(["LathPaper0XDecl0", "LathPaper0XDecl1"])
+        {
+            let start = source.len();
+            let [a, b] = d.source;
+            let projected = d.unit.source[a..b]
+                .replace("hidden", "LathPaper0XDecl1")
+                .replace("bound", "LathPaper0XDecl0");
+            source.push_str(&projected);
+            origins.push(json!({
+                "id":d.id,"name":name,"source":d.source,"path":d.unit.path,
+                "revision":d.unit.link["revision"],"projected":[start,source.len()],
+                "assumptions":[]
+            }));
+            source.push('\n');
+        }
+        (source, origins)
+    }
+
+    fn last(source: &str, text: &str) -> Span {
+        let start = source.rfind(text).unwrap();
+        [start, start + text.len()]
+    }
+
+    #[test]
+    fn projected_names_in_diagnostics() {
+        let units = fixture();
+        let u = &units[0];
+        let declarations = claims::projection::catalog(&units, &[]).unwrap();
+        let (source, origins) = projection(&declarations);
+        let prior = &origins[..1];
+        let names = declarations.iter().map(|d| (d.id, d)).collect();
+        let map = Locations::new(&declarations, 1, &source, &origins).unwrap();
+        let label = last(&source, "LathPaper0XDecl1");
+        let mut finding = json!({"span":label,"declaration":"LathPaper0XDecl1",
+            "declarationId":"declaration:syntax/decl:LathPaper0XDecl1/0/0",
+            "message":"Inspect LathPaper0XDecl1 and LathPaper0XDecl10."});
+        assert!(map.locate(u, &mut finding, prior, &names).unwrap());
+        map.display(u, &mut finding).unwrap();
+        assert_eq!(finding["span"], json!(last(&u.source, "hidden")));
+        assert_eq!(finding["declaration"], "hidden");
+        assert_eq!(
+            finding["declarationId"],
+            "declaration:syntax/decl:hidden/0/0"
+        );
+        assert_eq!(finding["message"], "Inspect hidden and LathPaper0XDecl10.");
+
+        let mut report = completion::inspect(&source, "Projection.hidden", 512);
+        crate::service::diagnostics::locate(&mut report, &source);
+        let mut issue = items(&report["diagnostics"])
+            .iter()
+            .find(|r| r["code"] == "proof.reason_type_mismatch")
+            .unwrap()
+            .clone();
+        let receipt = json!({"settings":{"advisories":{}}});
+        let doc = Document::new(&source, &report, &receipt);
+        mandatory::explain(&doc, &mut issue);
+        let evidence = issue["evidence"].clone();
+        assert!(map.locate(u, &mut issue, prior, &names).unwrap());
+        map.display(u, &mut issue).unwrap();
+        assert_eq!(issue["file"], u.path);
+        assert_eq!(issue["revision"], u.link["revision"]);
+        assert_eq!(issue["declaration"], "hidden");
+        assert!(!text(&issue["origin"]).contains("LathPaper"));
+        assert_eq!(issue["span"], json!(last(&u.source, "bound")));
+        assert_eq!(
+            issue["related"][0]["span"],
+            json!(declarations[0].name_span)
+        );
+        assert_eq!(issue["actual"]["reference"], "bound");
+        assert_eq!(issue["suggestions"][0]["text"], "0 < 0 + 1  by bound");
+        assert_eq!(
+            issue["suggestions"][0]["span"],
+            json!(last(&u.source, "(0 : ℕ) ≤ 0 + 1  by bound"))
+        );
+        assert_eq!(issue["evidence"], evidence);
+        assert!(text(&issue["evidence"]["reference"]).contains("LathPaper0XDecl0"));
+    }
+
+    #[test]
+    fn rejects_stale_origins() {
+        let units = fixture();
+        let declarations = claims::projection::catalog(&units, &[]).unwrap();
+        let (source, origins) = projection(&declarations);
+        for key in [
+            "id",
+            "source",
+            "revision",
+            "projected",
+            "path",
+            "name",
+            "assumptions",
+        ] {
+            for index in 0..=1 {
+                let mut changed = origins.clone();
+                changed[index][key] = Value::Null;
+                assert!(
+                    Locations::new(&declarations, 1, &source, &changed).is_err(),
+                    "{index} {key}"
+                );
+            }
+        }
+        for changed in [
+            source.replace("LathPaper0XDecl1", "LathPaper0XDecl2"),
+            source.replace("by LathPaper0XDecl0", "by LathPaper0XDecl1"),
+            source.replace("0 + 1", "0 + 2"),
+        ] {
+            assert!(Locations::new(&declarations, 1, &changed, &origins).is_err());
+        }
+        let mut shifted = claims::projection::catalog(&units, &[]).unwrap();
+        shifted[1].name_span[0] += 1;
+        assert!(Locations::new(&shifted, 1, &source, &origins).is_err());
+        let map = Locations::new(&declarations, 1, &source, &origins).unwrap();
+        let [a, b] = last(&source, "LathPaper0XDecl1");
+        let mut partial = json!({"span":[a+1,b]});
+        assert!(map
+            .locate(&units[0], &mut partial, &origins[..1], &BTreeMap::new())
+            .is_err());
     }
 }

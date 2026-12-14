@@ -496,6 +496,72 @@ class LintTests(unittest.TestCase):
         self.assertIn("Study", repeated["error"]["message"])
         print("U02 link trigger and clean controls", *sorted(LINK_ERRORS))
 
+    def test_qualified_names(self):
+        # Lean already has a declaration named hidden. The two local labels
+        # below belong to separate modules and must each check in isolation.
+        self.manifest.write_text(MANIFEST)
+        a, b = self.root / "A.lath", self.root / "B.lath"
+        facts = ("private define hidden : ℕ = 0\n"
+                 "lemma bound\n  show (0 : ℕ) < 0 + 1\nproof\n  by adding one\nend\n").encode()
+        step = "(0 : ℕ) ≤ 0 + 1  by A.bound"
+        draft = ("import A\n-- π mentions hidden and A.bound\n"
+                 "private lemma hidden\n  show (0 : ℕ) ≤ 0 + 1\nproof\n"
+                 f"  calculation\n    {step}\nend\n").replace("\n", "\r\n").encode()
+        correct = draft.replace("≤".encode(), b"<")
+        a.write_bytes(facts)
+        b.write_bytes(correct)
+        self.relock()
+        checked = self.lint(self.root)
+        self.assertEqual(checked["diagnostics"], [])
+        claims = checked["result"]["check"]["claims"]
+        self.assertEqual(set(claims), {"Study.A.hidden", "Study.A.bound", "Study.B.hidden"})
+        self.assertEqual(claims["Study.B.hidden"]["dependencies"], ["Study.A.bound"])
+        for key, claim in claims.items():
+            self.assertEqual((claim["id"], claim["name"]), (key, key.rsplit(".", 1)[1]))
+            self.assertEqual(claim["state"], "verified")
+            self.assertIs(claim["verified"], True)
+            origins = claim["projection"]["origins"]
+            self.assertEqual(origins[-1]["id"], key)
+            names = [entry["name"] for entry in origins]
+            self.assertRegex(names[-1], r"^LathPaper[0-9]+X")
+            self.assertEqual(len(names), len(set(names)))
+            proof = claim["proof"]
+            self.assertIs(proof["audit"]["audited"], True)
+            self.assertIs(proof["audit"]["comparison"]["corresponds"], True)
+            for stage in ("first", "second"):
+                result = proof[stage]["result"]
+                self.assertEqual(result["status"], "accepted")
+                self.assertEqual([d["name"] for d in result["declarations"]], names)
+
+        # Change only the relation. Keep both the related premise and the
+        # replacement anchored in the author's bytes, including CRLF.
+        b.write_bytes(draft)
+        failed = self.lint(b, "--root", self.root, status=1)
+        self.assertNotEqual(failed["snapshot"], checked["snapshot"])
+        claims = failed["result"]["check"]["claims"]
+        self.assertEqual({key: row["state"] for key, row in claims.items()}, {
+            "Study.A.hidden": "verified", "Study.A.bound": "verified", "Study.B.hidden": "rejected",
+        })
+        self.assertIs(claims["Study.B.hidden"]["verified"], False)
+        issue, = failed["diagnostics"]
+        self.assertEqual(signature(issue), ("B.lath", span(draft, "A.bound", "by "),
+                                            "proof.reason_type_mismatch", "error", "review"))
+        self.assertEqual((issue["declaration"], issue["revision"]), ("hidden", digest(draft)))
+        self.assertEqual(issue["related"], [
+            {"file": "A.lath", "span": span(facts, "bound", "lemma "), "message": "Type of the cited premise"}])
+        self.assertEqual(issue["actual"], {"reference": "A.bound", "type": "0 < 0 + 1"})
+        self.assertEqual(issue["expected"], "0 ≤ 0 + 1")
+        self.assertIn("A.bound", issue["message"])
+        self.assertEqual(issue["suggestions"], [
+            {"class": "review", "span": span(draft, step), "text": "0 < 0 + 1  by A.bound",
+             "revision": digest(draft), "verified": False}])
+        original, = failed["result"]["diagnostics"]
+        self.assertEqual(original["source"], {"line": 7, "text": step,
+                                              "reasonColumn": ("    " + step).index("A.bound") + 1})
+        for key in ("declaration", "declarationId", "origin", "message"):
+            self.assertTrue(original[key])
+            self.assertNotIn("LathPaper", original[key])
+
     def test_evidence(self):
         # Both names and a potential contradiction are visible in the draft.
         # None warrants a proof-use finding until this exact manuscript is checked.
@@ -610,6 +676,8 @@ class LintTests(unittest.TestCase):
 
     def test_rust_controls(self):
         expected = [
+            "lint::project::tests::projected_names_in_diagnostics",
+            "lint::project::tests::rejects_stale_origins",
             "lint::proof::tests::consecutive_applications_respect_proof_blocks",
             "lint::mandatory::tests::implication_reports_the_result_of_the_application",
             "lint::mandatory::tests::specialization_reports_the_instantiated_type",

@@ -312,16 +312,14 @@ impl Builder<'_> {
         Some(text)
     }
 
-    fn declaration(&self, i: usize, target: usize) -> Option<(String, Value)> {
+    fn declaration(&self, i: usize) -> Option<(String, Value)> {
         let d = &self.declarations[i];
-        let mut edits = Vec::new();
-        let name = if i == target {
-            d.name.to_owned()
-        } else {
-            let alias = self.name("Decl", i);
-            edits.push((d.name_span, alias.clone()));
-            alias
-        };
+        // A local spelling belongs to its module. When the checking unit
+        // is flattened, the target can collide with an imported Lean name
+        // just as a predecessor can. Allocate both from one fresh namespace
+        // and keep the original qualified ID and byte range in the origin.
+        let name = self.name("Decl", i);
+        let mut edits = vec![(d.name_span, name.clone())];
         let mut bindings = vec![];
         if self.axioms(i).next().is_some() {
             let s = d.statement.as_ref()?;
@@ -384,7 +382,7 @@ pub(super) fn build(
         if declarations[i].form == "axiom" {
             continue;
         }
-        let (part, mut origin) = builder.declaration(i, target)?;
+        let (part, mut origin) = builder.declaration(i)?;
         let start = source.len();
         source.push_str(&part);
         if source.len() > 4 * 1024 * 1024 {

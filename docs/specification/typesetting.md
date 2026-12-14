@@ -133,9 +133,15 @@ definition or theorem may occur next to an unproved conjecture.
 
 The [claim checker](../../crates/lath/src/paper/claims.rs) reconstructs
 each declaration and its dependency closure from the source ranges.
-Require agreement between linked references and typed MIR edges. Rename
-dependencies with fresh identifiers at the exact declaration and use
-sites. Preserve the original formulas, arguments and binder order.
+Require agreement between linked references and typed MIR edges. Give
+every projected declaration, including the target, a fresh identifier.
+The flattened program shares a namespace with imported Lean declarations.
+For example, `Number.Base.hidden` must not be interpreted as Lean's
+`hidden`. Use the same alias for each occurrence of a declaration in its
+own check and in later checks. Substitute only the recorded declaration
+name and resolved uses. Preserve the original formulas, arguments, binder
+order, visibility, dependencies and qualified identities. The fresh names
+are private to the checking units.
 `projection.source` is the standalone checking unit. Each
 `projection.origins` row relates its `projected` range to the original
 path, revision, range and declaration identity. Diagnostics marked

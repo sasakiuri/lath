@@ -186,6 +186,76 @@ class TypesettingTests(unittest.TestCase):
         self.assertIn("Verified", text)
         self.assertIn(CITATION, text)
 
+    def test_qualified_names(self):
+        # The pinned import already declares "hidden". Reserve the first
+        # generated prefix in author text too, independently of the linker.
+        definition = "define hidden : ℕ = 0\n"
+        theorem = "lemma exposed\n  show Base.hidden = (0 : ℕ)\nproof\n  by Lean rfl\nend\n"
+        base = "module Base\n-- Preserve LathPaper0XDecl0 and hidden.\n" + definition
+        result = "module Result\nimport Base\nreference Base.hidden\n" + theorem
+        self.project(result, base)
+        report = self.run_probe("render")
+        self.assertEqual(report["state"], "verified")
+        self.assertIs(report["verified"], True)
+        self.assertEqual(report["diagnostics"], [])
+        self.assertEqual(report["snapshot"], self.build["snapshot"])
+        ids = ["Study.Base.hidden", "Study.Result.exposed"]
+        aliases = ["LathPaper1XDecl0", "LathPaper1XDecl1"]
+        original = [definition, theorem]
+        projected = [
+            "define LathPaper1XDecl0 : ℕ = 0\n",
+            "lemma LathPaper1XDecl1\n  show LathPaper1XDecl0 = (0 : ℕ)\nproof\n  by Lean rfl\nend\n",
+        ]
+        self.assertEqual(set(report["claims"]), set(ids))
+        items = [item for item in report["items"] if "claim" in item]
+        self.assertEqual([item["claim"] for item in items], ids)
+        ref, = report["references"]
+        self.assertEqual((ref["target"], ref["label"]), (ids[0], "L1"))
+        self.assertNotIn("LathPaper", report["tex"])
+        for i, key in enumerate(ids):
+            unit, name = key.rsplit(".", 1)
+            path = unit.split(".")[-1] + ".lath"
+            source = self.sources[unit]
+            self.assertEqual((self.root / path).read_bytes(), source.encode())
+            claim = report["claims"][key]
+            self.proof(claim, "verified")
+            self.assertEqual((claim["id"], claim["name"], claim["unit"], claim["path"]),
+                             (key, name, unit, path))
+            self.assertEqual(claim["revision"], digest(source.encode()))
+            self.assertEqual(excerpt(source, claim["source"]), original[i])
+            self.assertEqual((claim["dependencies"], claim["closure"]), (ids[:i], ids[:i]))
+            self.assertEqual(claim["axioms"], [])
+            item = items[i]
+            self.assertEqual((item["value"], item["label"]), (name, f"L{i+1}"))
+            self.assertIn(key, excerpt(report["tex"], item["generated"]))
+            projection = claim["projection"]
+            self.assertEqual(projection["source"], "".join(part + "\n" for part in projected[:i+1]))
+            self.assertEqual(len(projection["origins"]), i + 1)
+            for j, origin in enumerate(projection["origins"]):
+                owner = report["claims"][ids[j]]
+                for field in ("id", "path", "revision", "source"):
+                    self.assertEqual(origin[field], owner[field])
+                self.assertEqual(origin["name"], aliases[j])
+                self.assertEqual(origin["assumptions"], [])
+                self.assertEqual(excerpt(projection["source"], origin["projected"]), projected[j])
+            proof = claim["proof"]
+            self.assertEqual(proof["unit"], key)
+            self.assertEqual(proof["emission"]["names"], aliases[:i+1])
+            for stage in ("first", "second"):
+                rows = proof[stage]["result"]["declarations"]
+                self.assertEqual([d["name"] for d in rows], aliases[:i+1])
+                self.assertEqual([d["kind"] for d in rows], ["def", "theorem"][:i+1])
+                for j, row in enumerate(rows):
+                    self.assertEqual(set(row["dependencies"]) & set(aliases), set(aliases[:j]))
+                    self.assertEqual(row["axioms"], [])
+                    types = {n["name"] for n in row["typeExpr"]["nodes"] if n["kind"] == "const"}
+                    self.assertIn("Nat", types)
+                    self.assertEqual(types & set(aliases), set(aliases[:j]))
+
+        # A fresh alias may not repair an invalid comparison with a real number.
+        (self.root / "Result.lath").write_text(result.replace("(0 : ℕ)", "(0 : ℝ)"))
+        self.run_probe("offline", error="type.mismatch")
+
     def test_unavailable(self):
         self.project()
         for mode in ("offline", "cancel", "unbound"):
@@ -278,6 +348,7 @@ class TypesettingTests(unittest.TestCase):
             "paper::tests::retains_typed_operations_and_origins",
             "paper::claims::tests::dependencies_and_holes",
             "paper::claims::tests::exact_approvals",
+            "paper::claims::tests::identifiers_survive_projection_without_global_capture",
             "paper::claims::tests::checked_and_conditional",
         }
         p = subprocess.run(["cargo", "test", "--locked", "--offline", "--lib",
@@ -287,5 +358,5 @@ class TypesettingTests(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr[-1000:] + p.stdout[-1000:])
         names = re.findall(r"^test (\S+) \.\.\. ok$", p.stdout, re.MULTILINE)
         self.assertCountEqual(names, expected)
-        self.assertIn("5 passed; 0 failed; 0 ignored;", p.stdout)
+        self.assertIn("6 passed; 0 failed; 0 ignored;", p.stdout)
         print("D02 controls", *names)

@@ -118,6 +118,53 @@ fn dependencies_and_holes() {
 }
 
 #[test]
+fn identifiers_survive_projection_without_global_capture() {
+    let base = "-- LathPaper0XDecl0\nmodule Base\nprivate define hidden : ℕ = 0\ndefine exposed : ℕ = hidden + 1\n";
+    let result = "module Result\nimport Base\nlemma hidden\nshow Base.exposed = Base.exposed\nproof\nby reflexivity\nend\n";
+    let originals = linked(base, result);
+    let rows = assess(None, &originals, &[], 512).unwrap();
+    let catalog = projection::catalog(&originals, &[]).unwrap();
+    let ids = ["Base.hidden", "Base.exposed", "Result.hidden"];
+    for (index, id) in ids.iter().enumerate() {
+        let row = &rows[*id];
+        assert_eq!(row["id"], *id);
+        assert_eq!(row["name"], id.rsplit_once('.').unwrap().1);
+        assert_eq!(row["state"], "unavailable");
+        let projected_unit = projection::build(&catalog, index, "LathPaper1X").unwrap();
+        let origins = &projected_unit.origins;
+        let projected = &projected_unit.source;
+        if index == 0 {
+            assert_eq!(row["projection"]["source"], *projected);
+        } else {
+            assert!(row["projection"].is_null());
+        }
+        assert_eq!(origins.len(), index + 1);
+        for (i, origin) in origins.iter().enumerate() {
+            assert_eq!(origin["id"], ids[i]);
+            assert_eq!(origin["name"], format!("LathPaper1XDecl{i}"));
+            let source = if i == 2 { result } else { base };
+            assert_eq!(origin["revision"], sha256(source.as_bytes()));
+            let slice = |field: &str| {
+                let range = &origin[field];
+                range[0].as_u64().unwrap() as usize..range[1].as_u64().unwrap() as usize
+            };
+            let expected = source[slice("source")]
+                .replace("Base.exposed", "LathPaper1XDecl1")
+                .replace("exposed", "LathPaper1XDecl1")
+                .replace(
+                    "hidden",
+                    if i == 2 {
+                        "LathPaper1XDecl2"
+                    } else {
+                        "LathPaper1XDecl0"
+                    },
+                );
+            assert_eq!(&projected[slice("projected")], expected);
+        }
+    }
+}
+
+#[test]
 fn exact_approvals() {
     let revision = sha256(RESULT.as_bytes());
     let approved = [(revision.as_str(), "original")];

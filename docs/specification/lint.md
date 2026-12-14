@@ -29,8 +29,12 @@ request and enters its identity. A zero budget disables search.
   requires a project. Missing or stale project metadata prevents review.
 - A locked file request validates its project and selects that manuscript
   and its imported modules. A project directory selects the manuscripts
-  together. Linked checks project references to standalone proof inputs.
-  Report ranges and suggestions in the original files. An empty selection
+  together. [Linked checks](typesetting.md) give each projected claim
+  and dependency a fresh local name. Check the declaration identity,
+  revision, name range and each resolved use against the original module.
+  Display the author's spellings in diagnostics. Map ranges, related
+  locations and suggestions back to the original bytes. Withhold a
+  suggestion if its spelling is ambiguous. An empty selection
   fails. The command never initializes a project or refreshes a lock.
 - Protocol v2 accepts method `lint` with `params.source` and optional
   `unit`, `revision`, `snapshot` and `budget`. With a process-bound root,

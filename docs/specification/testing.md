@@ -42,7 +42,9 @@ snapshot. A changed input invalidates the run.
   validate its graph and select the same inventory from either entry point.
   Without `test.cases`, derive a `proof` case for every linked declaration
   in module order and then source order, including dependencies. IDs are
-  package-qualified. Check each [claim projection](paper.md) and its
+  package-qualified. Match the fresh checking names to the original
+  declarations through the recorded origins. Check each
+  [claim projection](typesetting.md) and its
   required predecessors without authorizing any extra axioms. A conjecture,
   unresolved obligation or dependence on a user axiom prevents a pass.
 - **Declared project cases.** Put distinct relative paths in the root
