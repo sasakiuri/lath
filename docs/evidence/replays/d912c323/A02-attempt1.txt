@@ -1,0 +1,47 @@
+test_aliases (tests.qualification_repairs.RepairTests.test_aliases) ... ok
+test_byte_preservation (tests.qualification_repairs.RepairTests.test_byte_preservation) ... ok
+test_cancellation (tests.qualification_repairs.RepairTests.test_cancellation) ... A02 cancelled with verifier active
+ok
+test_draft (tests.qualification_repairs.RepairTests.test_draft) ... FAIL
+test_project (tests.qualification_repairs.RepairTests.test_project) ... A02 stale sibling and broken lock refused e8d2a16c825383910141942492899856b8761fc8b269acf1b9ec7f9f969a0796 2d1195432fd3779740c505256fd537c39d10ef9ad6261fb484f173f0bcf4d905
+ok
+test_rejections (tests.qualification_repairs.RepairTests.test_rejections) ... A02 rejected unapproved, injected, stale, failing, and remote edits
+ok
+test_rust_controls (tests.qualification_repairs.RepairTests.test_rust_controls) ... A02 storage and evidence controls packages::repair::tests::preserves_bytes_and_mode packages::repair::tests::rechecks_project_dependencies packages::repair::tests::rejects_stale_identity_and_aliases packages::repair::tests::rolls_back_on_failure_or_revocation packages::repair::tests::serializes_concurrent_writers service::repair::tests::cancellation_precedes_file_access service::repair::tests::explicit_revision_and_read_only_streams service::repair::tests::preserves_unrelated_bytes service::repair::tests::verified_trial_is_bound_to_its_evidence
+ok
+test_transcript (tests.qualification_repairs.RepairTests.test_transcript) ... A02 historical repair 35c482441f83483f84f72b8b88c0ab8679550a7a0e895b23c1236b75d8b5c9a2 69c4b8ed2242b0fa0f7cffef9fd3b6207e58b7a9fe516a8b376f895895cdc89d
+ok
+test_writers (tests.qualification_repairs.RepairTests.test_writers) ... A02 two writers, one publication
+ok
+
+======================================================================
+FAIL: test_draft (tests.qualification_repairs.RepairTests.test_draft)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/replay-repairs/tests/qualification_repairs.py", line 144, in test_draft
+    r = self.publish(original, fixed, "--draft", selector="?first", draft=True)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/replay-repairs/tests/qualification_repairs.py", line 68, in publish
+    reply = self.response(execute(trial_args), 0)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/replay-repairs/tests/qualification_repairs.py", line 36, in response
+    self.assertEqual((process.returncode, process.stderr), (status, b""), process.stdout[:500])
+AssertionError: Tuples differ: (3, b'') != (0, b'')
+
+First differing element 0:
+3
+0
+
+- (3, b'')
+?  ^
+
++ (0, b'')
+?  ^
+ : b'{"command":"apply","diagnostics":[{"category":"edit","code":"edit.revoked","file":"Main.lath","message":"edit.revoked: package.environment: unavailable or changed .lake/build/lib/lean/backends/lean/Search.olean","related":[],"severity":"error","span":null,"suggestions":[]}],"error":{"code":"edit.revoked","message":"edit.revoked: package.environment: unavailable or changed .lake/build/lib/lean/backends/lean/Search.olean"},"exitCode":3,"id":null,"identityReason":null,"result":null,"revisions":{"Ma'
+
+----------------------------------------------------------------------
+Ran 9 tests in 585.339s
+
+FAILED (failures=1)
+usage: qualify.py [-h] {run,check,verify} ...
+qualify.py: error: Failing or interrupted suite

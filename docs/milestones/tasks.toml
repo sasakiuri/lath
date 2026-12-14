@@ -385,12 +385,12 @@ title = "Apply revision-checked local repairs"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["A01", "P02"]
-status = "Implemented"
+status = "Done"
 acceptance = "Check compare-and-swap edits and isolated draft trials. Reject 100% of changed-baseline, stale, concurrent, symlink, cancelled and write-failure cases. Preserve every unrelated byte and audit dependencies after edits."
 verify = "python3 tools/qualify.py run A02"
-evidence = ""
+evidence = "docs/evidence/A02.md"
 commit = "d912c323dc21e895c4d2189cc7e663380f77088f"
-issues = "Codex in /workspace/work/replay-repairs. The first public run rejected the draft step during a shared environment metadata change. Inspect the failure, retain the counterexample and require a complete clean replay."
+issues = "One approved local step on supported cooperative Linux storage. A project edit requires a self-contained root manuscript and snapshot. Draft verification covers only the selected step."
 weight = 3
 
 [[task]]
@@ -413,12 +413,12 @@ title = "Ship formatting, highlighting and basic LSP support"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["A02", "A03", "D02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Exercise open, change, close, diagnostics, goal hover, cancellation and formatting. Round-trip all public examples twice idempotently. Match byte to UTF-16 ranges and discard stale replies in every scripted session. Use the common parser and source maps. Require unchanged typed meaning, proof evidence, prose, comments and line endings after formatting."
 verify = "python3 tools/qualify.py run A04"
 evidence = ""
 commit = ""
-issues = "Document editor installation and supported clients."
+issues = "Codex at d8d14a47f717dabdb6bc6c8d05ed2e3bbb7592e1 in /workspace/work/replay-repairs. Check every public example twice and reject semantic changes. Test stale UTF-16 edits and cancellation. Neither formatting nor the LSP is supported at the base."
 weight = 4
 
 [[task]]
