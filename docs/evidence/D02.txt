@@ -19,7 +19,9 @@ D02 rejected document.duplicate
 D02 rejected document.bibliography
 D02 rejected document.bibliography
 ok
-test_rust_controls (tests.qualification_typesetting.TypesettingTests.test_rust_controls) ... D02 controls paper::claims::tests::checked_and_conditional paper::claims::tests::dependencies_and_holes paper::claims::tests::exact_approvals paper::tests::escapes_text_and_pins_the_index paper::tests::retains_typed_operations_and_origins
+test_qualified_names (tests.qualification_typesetting.TypesettingTests.test_qualified_names) ... D02 rejected type.mismatch
+ok
+test_rust_controls (tests.qualification_typesetting.TypesettingTests.test_rust_controls) ... D02 controls paper::claims::tests::checked_and_conditional paper::claims::tests::dependencies_and_holes paper::claims::tests::exact_approvals paper::claims::tests::identifiers_survive_projection_without_global_capture paper::tests::escapes_text_and_pins_the_index paper::tests::retains_typed_operations_and_origins
 ok
 test_unavailable (tests.qualification_typesetting.TypesettingTests.test_unavailable) ... D02 PDF unavailable bcb9c89095fd77e57a103b0f16dae0982e2292d868646d35fd00154c35f15f97 deb9135f3e3c7a81f183b441da89af7939eb10faca59ac71c12f78bf2bd4b6c9
 D02 PDF unavailable bcb9c89095fd77e57a103b0f16dae0982e2292d868646d35fd00154c35f15f97 deb9135f3e3c7a81f183b441da89af7939eb10faca59ac71c12f78bf2bd4b6c9
@@ -27,7 +29,7 @@ D02 PDF unavailable bcb9c89095fd77e57a103b0f16dae0982e2292d868646d35fd00154c35f1
 ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 165.143s
+Ran 7 tests in 148.730s
 
 OK
-Report SHA-256 2df81c7f46fb1b564eb8c822f088ae454174fe80e480ee0e099e5e7f7e3ae59f
+Report SHA-256 5173aa3e56b6923f08a74f70eff751b7030564af1b540b0fd82d844a5ed3f1bb

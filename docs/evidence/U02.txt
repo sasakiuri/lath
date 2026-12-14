@@ -7,12 +7,13 @@ test_evidence (tests.qualification_lint.LintTests.test_evidence) ... ok
 test_mandatory (tests.qualification_lint.LintTests.test_mandatory) ... U02 mandatory trigger and clean controls axiom.unapproved proof.hole proof.incomplete_dependency proof.reason_type_mismatch scope.capture scope.duplicate
 ok
 test_policy (tests.qualification_lint.LintTests.test_policy) ... ok
-test_rust_controls (tests.qualification_lint.LintTests.test_rust_controls) ... U02 Rust controls lint::mandatory::tests::descriptions_include_the_goal_context_and_dependency_path lint::mandatory::tests::direct_mismatch_retains_the_cited_premise lint::mandatory::tests::implication_reports_the_result_of_the_application lint::mandatory::tests::specialization_reports_the_instantiated_type lint::proof::tests::consecutive_applications_respect_proof_blocks
+test_qualified_names (tests.qualification_lint.LintTests.test_qualified_names) ... ok
+test_rust_controls (tests.qualification_lint.LintTests.test_rust_controls) ... U02 Rust controls lint::mandatory::tests::descriptions_include_the_goal_context_and_dependency_path lint::mandatory::tests::direct_mismatch_retains_the_cited_premise lint::mandatory::tests::implication_reports_the_result_of_the_application lint::mandatory::tests::specialization_reports_the_instantiated_type lint::project::tests::projected_names_in_diagnostics lint::project::tests::rejects_stale_origins lint::proof::tests::consecutive_applications_respect_proof_blocks
 ok
 test_snapshot (tests.qualification_lint.LintTests.test_snapshot) ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 660.219s
+Ran 9 tests in 485.690s
 
 OK
-Report SHA-256 b1556d7261724e607988a455be9123f86e4e79ec11390a564a582d4796040883
+Report SHA-256 ca2fd1df5c2ba71d96d3d530ad8486de519db6e0384b6a4a89e62971c559be2c

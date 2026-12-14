@@ -357,12 +357,12 @@ title = "Render a status-aware LaTeX paper"
 priority = "P0"
 milestone = "v0.7"
 dependencies = ["D01", "P02", "N03"]
-status = "In Progress"
+status = "Done"
 acceptance = "Compile a two-file paper and bibliography offline with no dangling references or unsafe escapes. Compare every formula to its checked node. Label all hypotheses, axioms, conjectures, holes, conditional and verified results correctly, including backend failure."
 verify = "python3 tools/qualify.py run D02"
-evidence = ""
-commit = ""
-issues = "Codex at 2ca8390bea8fb8a5b116e1a689262b055501f32f in /workspace/lath. The project checker emits a bare target name for Number.Base.hidden. Reproduce the Lean name collision, bind each projected name to its original identity and rerun the paper checks. Previous review in replays/0adf1822."
+evidence = "docs/evidence/D02.md"
+commit = "8ac71cfe9b95d66115807222bde840026dc43c06"
+issues = "Root-package TeX on provisioned Linux x86-64. Both target and dependency names are isolated during proof checks. Retain original qualified labels and reject stale provenance. The previous report is archived under replays/0adf1822."
 weight = 4
 
 [[task]]
@@ -413,12 +413,12 @@ title = "Ship formatting, highlighting and basic LSP support"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["A02", "A03", "D02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Exercise open, change, close, diagnostics, goal hover, cancellation and formatting. Round-trip all public examples twice idempotently. Match byte to UTF-16 ranges and discard stale replies in every scripted session. Use the common parser and source maps. Require unchanged typed meaning, proof evidence, prose, comments and line endings after formatting."
 verify = "python3 tools/qualify.py run A04"
 evidence = ""
 commit = ""
-issues = "Paused editor work in /workspace/work/editor-integrated. Resume after D02. Formatting the public three-package project must preserve the qualified name Number.Base.hidden and its proof dependencies."
+issues = "Codex at 8ac71cfe9b95d66115807222bde840026dc43c06 in /workspace/work/k01-test. Integrate the preserved editor work from /workspace/work/editor-integrated. Replay all public manuscripts including Number.Base.hidden and check stale replies after missing versions."
 weight = 4
 
 [[task]]
@@ -427,12 +427,12 @@ title = "Diagnose mathematical writing and proof quality"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["A01", "K03", "P02"]
-status = "In Progress"
+status = "Done"
 acceptance = "Run lath lint on the shared snapshot with positive and negative fixtures for every catalog rule. Match IDs, severity, ranges and fix classes in text and JSON. Reject every suppression of proof, scope, dependency and verification errors. Zero writes or automatic semantic edits."
 verify = "python3 tools/qualify.py run U02"
-evidence = ""
-commit = ""
-issues = "Codex at 2ca8390bea8fb8a5b116e1a689262b055501f32f in /workspace/lath. Reproduce the spurious rejection of Number.Base.hidden. Validate linked target spelling and map ranges back to the original source. Previous review in replays/90c00d77."
+evidence = "docs/evidence/U02.md"
+commit = "8ac71cfe9b95d66115807222bde840026dc43c06"
+issues = "Read-only lint checks on the shared snapshot. Report original declaration and reference ranges. Withhold ambiguous fixes. The earlier review is archived under replays/90c00d77."
 weight = 3
 
 [[task]]
@@ -441,12 +441,12 @@ title = "Run mathematical tests with explicit evidence"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["A01", "P03"]
-status = "In Progress"
+status = "Done"
 acceptance = "Run lath test offline for all nine documented classes with passing and failing controls. Match every case, seed, evidence digest, diagnostic and exit code across human and JSON reports. Reject empty, duplicate, missing and skipped cases. No proof credit from finite samples."
 verify = "python3 tools/qualify.py run U03"
-evidence = ""
-commit = ""
-issues = "Codex in /workspace/lath. Keep the passing 2ca8390b suite as history. The newly observed project name collision prevents promotion. Add a derived-inventory regression and retest after fixing the shared projection."
+evidence = "docs/evidence/U03.md"
+commit = "8ac71cfe9b95d66115807222bde840026dc43c06"
+issues = "All nine classes exercised offline on Linux x86-64. Finite observations provide no proof credit. Case files are inert and self-contained. The name collision and the earlier eight-case report are archived under replays/2ca8390b."
 weight = 4
 
 [[task]]

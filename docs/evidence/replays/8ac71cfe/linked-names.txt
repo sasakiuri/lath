@@ -1,0 +1,24 @@
+revision 8ac71cfe9b95d66115807222bde840026dc43c06
+binary 988d4d4f9605722058da52bcdec8f156cdb12312d696ca8f62919ed2aaf1d9ef
+lath.toml 'schema = 1\n[package]\nname = "Number"\nversion = "1.0.0"\n'
+crates/lath/examples/project_conversion/Seed.lath bad4471f7c5926f9ced6eb84ba2ba4fed8badf2104f07e54bd46a5bc73798b3a
+test exit 0 0b80ab1fd8feb1a60dc96ba2af991f58b13720551273ef79846eb33b2e5b16c9
+snapshot 43bc034b694525233af7ccdca8bce41796c04d0576d99636b710f11ac6ea0b68
+Number.Base.fixed verified []
+Number.Base.hidden verified []
+Number.Base.inner verified []
+Number.Base.next verified []
+Number.Base.step verified []
+Number.Base.twin verified []
+Number.Base.value verified []
+checked test
+lint exit 0 1b2d3e3839808b9ba4042fc465fac068e7a6ca197687aad2c02de5d391b06931
+snapshot 43bc034b694525233af7ccdca8bce41796c04d0576d99636b710f11ac6ea0b68
+Number.Base.fixed verified []
+Number.Base.hidden verified []
+Number.Base.inner verified []
+Number.Base.next verified []
+Number.Base.step verified []
+Number.Base.twin verified []
+Number.Base.value verified []
+checked lint
