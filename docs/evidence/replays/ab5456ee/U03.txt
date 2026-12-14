@@ -1,0 +1,40 @@
+test_classes (tests.qualification_mathematics.MathematicalTests.test_classes) ... U03 performance samples in ns [501943, 292333, 389584] budget 60000000000
+U03 performance samples in ns [604018, 420848, 429973] budget 60000000000
+U03 proof passed 14e4291b805790a86ade06df4ac88553f83ff6eb857a0d79f06aba8d7f5b79d5
+U03 counterexample passed abcbc7f2fdf8b59a3bdca5acf675a0105a9f732db7ba2a4ca9c12e1445654414
+U03 property passed 966ca9a2145c787b477fb88e8baaa07219b42bc85cc2875b060960abfdd599e3
+U03 rejection passed 0253d8fee51acd38056c52e4645354e7ad53443df3d32eb9232c65249bb28442
+U03 roundTrip passed 6e4ae602046224bdcf18f6ca69178c60bca31fb028fe5c203fbfe5ce5e11fbbf
+U03 axiomDependency passed 09c2b539df642e0d9dd1cf947c715314a169dca01c7d1a8a1f7aec728937d6e5
+U03 semanticPreservation passed 7af219155e401b8343b4bbcbcbc7755e58cd16dcfceedfa30ac24ae6be61d64a
+U03 regression passed c476f0ae89b4d636adc6c16105c6c6074af5785e518b7201b8acd9f990e011c8
+U03 performance passed b58123fcb940eca68f16dd67ea3e35a3d5ac1514c01f8e59320b4c77987b81fa
+ok
+test_failures (tests.qualification_mathematics.MathematicalTests.test_failures) ... U03 performance samples in ns [1994191, 2859875, 490790] budget 1
+U03 performance samples in ns [823579, 396941, 310169] budget 1
+U03 proof failed cac1b85512c4c2b7ed78929a7189736b75e5f33f853b2090e88c125dd121ecda
+U03 counterexample failed fa729335bea31bbe7dba03a914c2c50a1002ba01c1119fd7da592bae0b45fb47
+U03 property failed 966ca9a2145c787b477fb88e8baaa07219b42bc85cc2875b060960abfdd599e3
+U03 rejection failed 0253d8fee51acd38056c52e4645354e7ad53443df3d32eb9232c65249bb28442
+U03 roundTrip failed 6e4ae602046224bdcf18f6ca69178c60bca31fb028fe5c203fbfe5ce5e11fbbf
+U03 axiomDependency failed 09c2b539df642e0d9dd1cf947c715314a169dca01c7d1a8a1f7aec728937d6e5
+U03 semanticPreservation failed ea9abb02887146c81615b55ec2d061e6ea23074935c40cd394e629912f9cdd62
+U03 regression failed a52f75cb441f80fe1f3fe1020c9a844b38f0c1d80d18c061d5f64d1716fb4b79
+U03 performance failed deb81aa22ec82bf5afe58b001a630f9cc01778a91ef201b226b92500b0631757
+ok
+test_inventory (tests.qualification_mathematics.MathematicalTests.test_inventory) ... ok
+test_lean_errors (tests.qualification_mathematics.MathematicalTests.test_lean_errors) ... ok
+test_project (tests.qualification_mathematics.MathematicalTests.test_project) ... ok
+test_qualified_names (tests.qualification_mathematics.MathematicalTests.test_qualified_names) ... ok
+test_rust_controls (tests.qualification_mathematics.MathematicalTests.test_rust_controls) ... U03 Rust controls service::testing::comparison::tests::inventory_requires_exact_maps service::testing::comparison::tests::mutations_require_typed_differences service::testing::comparison::tests::regression_keeps_exact_failure_ranges service::testing::controls::tests::invalid_controls service::testing::controls::tests::precise_rejections service::testing::controls::tests::independent_measurements service::testing::controls::tests::missing_conversion_evidence service::testing::sampling::tests::strict_cases service::testing::sampling::tests::independent_samples service::testing::sampling::tests::witness_scope service::testing::sampling::tests::checked_samples service::testing::inventory::tests::digest_preserves_authored_names service::testing::inventory::tests::reject_incomplete_results
+ok
+test_standalone (tests.qualification_mathematics.MathematicalTests.test_standalone) ... ok
+test_transports (tests.qualification_mathematics.MathematicalTests.test_transports) ... U03 performance samples in ns [952089, 357095, 268890] budget 60000000000
+U03 performance samples in ns [349529, 435599, 296577] budget 60000000000
+ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 730.494s
+
+OK
+Report SHA-256 8b930f3f3e3ea1570cc65b512029339d865da476b60a30ca2e8ad35fd2ee8c63

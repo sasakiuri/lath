@@ -413,12 +413,12 @@ title = "Ship formatting, highlighting and basic LSP support"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["A02", "A03", "D02"]
-status = "In Progress"
+status = "Done"
 acceptance = "Exercise open, change, close, diagnostics, goal hover, cancellation and formatting. Round-trip all public examples twice idempotently. Match byte to UTF-16 ranges and discard stale replies in every scripted session. Use the common parser and source maps. Require unchanged typed meaning, proof evidence, prose, comments and line endings after formatting."
 verify = "python3 tools/qualify.py run A04"
-evidence = ""
-commit = ""
-issues = "Codex at 8ac71cfe9b95d66115807222bde840026dc43c06 in /workspace/work/k01-test. Integrate the preserved editor work from /workspace/work/editor-integrated. Replay all public manuscripts including Number.Base.hidden and check stale replies after missing versions."
+evidence = "docs/evidence/A04.md"
+commit = "ab5456eeb46fc88c5486a9f696f741e6dca962f7"
+issues = "Checked read-only formatting for all 29 public manuscripts. The stdio language server supports in-memory standalone documents. Use the explicit root for locked project checks. Editor-specific integrations remain unqualified."
 weight = 4
 
 [[task]]

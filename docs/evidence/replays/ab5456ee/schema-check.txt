@@ -1,0 +1,9 @@
+schema testing request and two negative controls
+schema formatting request and two negative controls
+schema test 0 ('examples/strict_bound.lath',) digest 970f25c418b3958be4614111f4e55462829177d4bd8671f472807102e918eb43
+schema verify 0 ('examples/strict_bound.lath',) digest 713800bd449441119b04f8fe49d56105cea61b335ca97a1a8f378a564d3f4c7b
+schema format 0 ('examples/strict_bound.lath',) digest 2a550131f1596b2039f29b53f961332e5bda2b8ae433450d40f741820d74a6d0
+schema format 1 ('examples/semantic/larger.lath', '--check') digest 6c8413e525123c88ae1973ae7ec7aeec2056a9d07445ae86737cbea51a94307b
+schema format 2 ('examples/strict_bound.lath', '--write') digest 510549c8d1ef5e728f6a60190b928531551f3d12f80ccf5fd5e04a9a9cf6704f
+schema format 2 ('examples/strict_bound.lath', '--syntax-only') digest deb4e24cc08a7d05ae2341832d4ab885122786b10390004fab9ae14f03e6d2d4
+checked d99f021908018819cf9211043bd19d346158d764fbd80e440ef020a1af7a91a0
