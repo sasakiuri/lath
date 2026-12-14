@@ -357,12 +357,12 @@ title = "Render a status-aware LaTeX paper"
 priority = "P0"
 milestone = "v0.7"
 dependencies = ["D01", "P02", "N03"]
-status = "Done"
+status = "In Progress"
 acceptance = "Compile a two-file paper and bibliography offline with no dangling references or unsafe escapes. Compare every formula to its checked node. Label all hypotheses, axioms, conjectures, holes, conditional and verified results correctly, including backend failure."
 verify = "python3 tools/qualify.py run D02"
-evidence = "docs/evidence/D02.md"
-commit = "0adf1822d2a8f014cdc7c499778ea6a1b66d3ef2"
-issues = "A worker without its startup attestation now produces an unavailable draft. Offline root-package TeX uses pinned JSON bibliography data and scalar codes for unmapped glyphs. Previous evidence retained under replays/c3fa0abc."
+evidence = ""
+commit = ""
+issues = "Codex at 2ca8390bea8fb8a5b116e1a689262b055501f32f in /workspace/lath. The project checker emits a bare target name for Number.Base.hidden. Reproduce the Lean name collision, bind each projected name to its original identity and rerun the paper checks. Previous review in replays/0adf1822."
 weight = 4
 
 [[task]]
@@ -418,7 +418,7 @@ acceptance = "Exercise open, change, close, diagnostics, goal hover, cancellatio
 verify = "python3 tools/qualify.py run A04"
 evidence = ""
 commit = ""
-issues = "Quarantined editor work in /workspace/work/replay-repairs. Recheck the unsupported-format control first. Resume only after A02."
+issues = "Paused editor work in /workspace/work/editor-integrated. Resume after D02. Formatting the public three-package project must preserve the qualified name Number.Base.hidden and its proof dependencies."
 weight = 4
 
 [[task]]
@@ -427,12 +427,12 @@ title = "Diagnose mathematical writing and proof quality"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["A01", "K03", "P02"]
-status = "Done"
+status = "In Progress"
 acceptance = "Run lath lint on the shared snapshot with positive and negative fixtures for every catalog rule. Match IDs, severity, ranges and fix classes in text and JSON. Reject every suppression of proof, scope, dependency and verification errors. Zero writes or automatic semantic edits."
 verify = "python3 tools/qualify.py run U02"
-evidence = "docs/evidence/U02.md"
-commit = "90c00d77adb754c13bd750e62b028039ed5ecfb1"
-issues = "Read-only diagnostics with the shared verification service. Advisory levels cannot change a required error. Scope and replay evidence remain explicit. No suggestion grants verification or write permission."
+evidence = ""
+commit = ""
+issues = "Codex at 2ca8390bea8fb8a5b116e1a689262b055501f32f in /workspace/lath. Reproduce the spurious rejection of Number.Base.hidden. Validate linked target spelling and map ranges back to the original source. Previous review in replays/90c00d77."
 weight = 3
 
 [[task]]
@@ -441,12 +441,12 @@ title = "Run mathematical tests with explicit evidence"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["A01", "P03"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Run lath test offline for all nine documented classes with passing and failing controls. Match every case, seed, evidence digest, diagnostic and exit code across human and JSON reports. Reject empty, duplicate, missing and skipped cases. No proof credit from finite samples."
 verify = "python3 tools/qualify.py run U03"
 evidence = ""
 commit = ""
-issues = "Quarantined tests in /workspace/work/replay-project. Resume integration only after replaying the proof service."
+issues = "Codex in /workspace/lath. Keep the passing 2ca8390b suite as history. The newly observed project name collision prevents promotion. Add a derived-inventory regression and retest after fixing the shared projection."
 weight = 4
 
 [[task]]

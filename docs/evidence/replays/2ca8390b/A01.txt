@@ -1,0 +1,32 @@
+test_baselines (tests.qualification_service.ServiceTests.test_baselines) ... A01 changed definition and protected-name draft rejected
+ok
+test_branch_views (tests.qualification_service.ServiceTests.test_branch_views) ... ok
+test_draft (tests.qualification_service.ServiceTests.test_draft) ... ok
+test_environment (tests.qualification_service.ServiceTests.test_environment) ... A01 changed environment withheld all worker results
+ok
+test_guides (tests.qualification_service.ServiceTests.test_guides) ... A01 unresolved, exhausted and completed premise controls
+ok
+test_locked_project (tests.qualification_service.ServiceTests.test_locked_project) ... ok
+test_protocol (tests.qualification_service.ServiceTests.test_protocol) ... A01 version 1 serve add_comm x y
+A01 version 1 editor add_comm x y
+A01 version 1 agent add_comm x y
+ok
+test_public (tests.qualification_service.ServiceTests.test_public) ... ok
+test_python_oracle (tests.qualification_service.ServiceTests.test_python_oracle) ... A01 Python v1 reference capabilities search verify inspect try verify ir roundtrip
+ok
+test_recovery (tests.qualification_service.ServiceTests.test_recovery) ... A01 malformed 23 per stream
+ok
+test_repair (tests.qualification_service.ServiceTests.test_repair) ... A01 repair 35c482441f83483f84f72b8b88c0ab8679550a7a0e895b23c1236b75d8b5c9a2 69c4b8ed2242b0fa0f7cffef9fd3b6207e58b7a9fe516a8b376f895895cdc89d
+ok
+test_roundtrip (tests.qualification_service.ServiceTests.test_roundtrip) ... ok
+test_rust_controls (tests.qualification_service.ServiceTests.test_rust_controls) ... A01 controls packages::input::tests::binds_unit_bytes_and_explicit_budget reading_tests::explicit_export_keeps_written_applications service::cli::tests::compatibility_flags service::compare::tests::absent_audit_is_not_an_empty_delta service::compare::tests::declaration_visibility_and_order_are_semantic service::diagnostics::tests::exit_classes service::repair::tests::cancellation_precedes_file_access service::repair::tests::explicit_revision_and_read_only_streams service::repair::tests::preserves_unrelated_bytes service::repair::tests::verified_trial_is_bound_to_its_evidence service::select::tests::unique_local_selectors_and_open_context service::testing::comparison::tests::inventory_requires_exact_maps service::testing::comparison::tests::mutations_require_typed_differences service::testing::comparison::tests::regression_keeps_exact_failure_ranges service::testing::controls::tests::independent_measurements service::testing::controls::tests::invalid_controls service::testing::controls::tests::missing_conversion_evidence service::testing::controls::tests::precise_rejections service::testing::inventory::tests::digest_preserves_authored_names service::testing::inventory::tests::reject_incomplete_results service::testing::sampling::tests::checked_samples service::testing::sampling::tests::independent_samples service::testing::sampling::tests::strict_cases service::testing::sampling::tests::witness_scope service::tests::revoked_worker_discards_evidence_and_recovers service::trial::tests::isolated_draft_preserves_the_other_goal service::trial::tests::one_line_keeps_unrelated_bytes service::wire::tests::strict_requests
+ok
+test_schema (tests.qualification_service.ServiceTests.test_schema) ... ok
+test_semantics (tests.qualification_service.ServiceTests.test_semantics) ... ok
+test_shared_views (tests.qualification_service.ServiceTests.test_shared_views) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 887.453s
+
+OK
+Report SHA-256 0e78d1a07ab8a7fcc0d9ca0ff4013e2f02b14b69cd2108ce030822d669e1b3d1
