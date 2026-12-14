@@ -14,17 +14,25 @@ impl Session {
         let capture = || packages::project_input(path, self.root.as_deref(), p.budget);
         let (root, receipt) = capture()?;
         call.receipt = receipt;
-        let snapshot = &call.receipt["snapshot"];
-        if p.snapshot.as_ref().is_some_and(|s| snapshot != s) {
-            return Err(Fault::new("edit.conflict", "The project snapshot is stale"));
-        }
+        let stale = p
+            .snapshot
+            .as_ref()
+            .is_some_and(|s| call.receipt["snapshot"] != *s);
+        // A project without a manuscript has no revision map for a v2
+        // response. A stale precondition must not expose a partial identity.
         if call.receipt["revisions"]
             .as_object()
             .is_none_or(|items| items.is_empty())
         {
             call.receipt = Value::Null;
+        }
+        if stale {
+            return Err(Fault::new("edit.conflict", "The project snapshot is stale"));
+        }
+        if call.receipt.is_null() {
             return Err(Fault::new("package.empty", "Expected a manuscript"));
         }
+        let snapshot = &call.receipt["snapshot"];
         let report = lint::project(self.worker()?, &root, None, &call.receipt);
         let (next, receipt) = packages::project_input(path, self.root.as_deref(), p.budget)?;
         if next != root || receipt != call.receipt {

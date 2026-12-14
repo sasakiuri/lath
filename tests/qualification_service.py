@@ -483,6 +483,23 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(missing["error"]["code"], "invalid_params")
         self.assertNotEqual(good["snapshot"], checked["snapshot"])
 
+        # Never issue a v2 snapshot without a nonempty revision inventory,
+        # even when another precondition also fails.
+        (self.root / "lath.toml").write_text(MANIFEST)
+        build = execute(["build", self.root, "--lock"])
+        self.assertEqual(build.returncode, 0, build.stdout[:350])
+        for flags, code in (((), "package.empty"), (("--snapshot", "0" * 64), "edit.conflict")):
+            empty = self.cli("lint", self.root, *flags, exit_code=2)
+            self.assertEqual(empty["error"]["code"], code)
+            self.assertIsNone(empty["snapshot"])
+            self.assertIsNone(empty["revisions"])
+            self.assertEqual(empty["identityReason"], empty["error"]["message"])
+        self.main.write_text(BOUND)
+        stale = self.cli("lint", self.root, "--snapshot", "0" * 64, exit_code=2)
+        self.assertEqual(stale["error"]["code"], "edit.conflict")
+        self.assertEqual(stale["revisions"], {self.main.name: digest(BOUND)})
+        self.assertIsNone(stale["identityReason"])
+
     def test_rust_controls(self):
         expected = {
             "packages::input::tests::binds_unit_bytes_and_explicit_budget",

@@ -665,3 +665,8 @@ class LintTests(unittest.TestCase):
         self.main.unlink()
         empty = self.lint(self.root, status=2)
         self.assertEqual(empty["error"]["code"], "package.empty")
+        conflict = self.lint(self.root, "--snapshot", "0" * 64, status=2)
+        self.assertEqual(conflict["error"]["code"], "edit.conflict")
+        self.assertIsNone(conflict["snapshot"])
+        self.assertIsNone(conflict["revisions"])
+        self.assertEqual(conflict["identityReason"], conflict["error"]["message"])
