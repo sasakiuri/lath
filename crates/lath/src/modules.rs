@@ -280,7 +280,13 @@ impl Unit {
                 continue;
             }
             let name = field(row, "name");
-            if imports.shadows(name) || (row["kind"] == "binder" && row["status"] == "invalid") {
+            // Check the author's names before any project or paper projection
+            // can replace them with fresh transport names, including private
+            // predecessors and approved premises.
+            if mir::is_library(name)
+                || imports.shadows(name)
+                || (row["kind"] == "binder" && row["status"] == "invalid")
+            {
                 return Err(self.error("module.capture", name));
             }
             if row["kind"] != "declaration" {
@@ -411,6 +417,16 @@ impl Unit {
             report,
         ))
     }
+}
+
+/// Link a compiler projection in isolation without introducing imports.
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+pub(crate) fn standalone(source: &str) -> Result<(Value, Value), Error> {
+    let unit = Unit::read("Projection.lath".into(), source.to_owned())?;
+    if !unit.imports.is_empty() || !unit.exports.is_empty() || unit.name != "Projection" {
+        return Err(unit.error("module.namespace", &unit.name));
+    }
+    unit.link(Imports::default(), &mut Closure::new())
 }
 
 /// Resolve exactly the supplied inventory. No implicit imports or traversal of

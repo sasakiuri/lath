@@ -2,7 +2,7 @@
 //! describe the same source graph used for checking. Never accept a stored
 //! declaration verdict or a string of executable typesetting commands.
 
-mod claims;
+pub(crate) mod claims;
 mod latex;
 mod render;
 
@@ -14,12 +14,12 @@ use std::path::Path;
 type Result<T> = std::result::Result<T, Error>;
 type Span = [usize; 2];
 
-struct Unit {
-    name: String,
-    path: String,
-    source: String,
-    link: Value,
-    resolution: Value,
+pub(crate) struct Unit {
+    pub(crate) name: String,
+    pub(crate) path: String,
+    pub(crate) source: String,
+    pub(crate) link: Value,
+    pub(crate) resolution: Value,
 }
 
 fn problem(code: &str, detail: &str) -> Error {
@@ -210,7 +210,15 @@ struct Index {
 }
 
 impl Index {
-    fn bind(graphs: &[Graph<'_>], mut book: Option<Bibliography>) -> Result<Self> {
+    fn bind(graphs: &[Graph<'_>], book: Option<Bibliography>) -> Result<Self> {
+        Self::bind_project(graphs, book, &BTreeSet::new())
+    }
+
+    fn bind_project(
+        graphs: &[Graph<'_>],
+        mut book: Option<Bibliography>,
+        exported: &BTreeSet<&str>,
+    ) -> Result<Self> {
         let mut metadata = BTreeSet::new();
         let mut section = false;
         let mut labels = BTreeMap::new();
@@ -278,7 +286,8 @@ impl Index {
             return Err(problem("unresolved", "missing bibliography binding"));
         }
         for (form, key) in links {
-            if form == "reference" && !labels.contains_key(&key) {
+            if form == "reference" && !labels.contains_key(&key) && !exported.contains(key.as_str())
+            {
                 return Err(problem("unresolved", &key));
             }
         }
@@ -287,6 +296,37 @@ impl Index {
             bibliography: book.filter(|_| bound),
         })
     }
+}
+
+/// Validate journal metadata per package. Only occurrences resolved by
+/// the module linker can refer to another package's public declaration.
+pub(crate) fn check_project(
+    receipt: &Value,
+    units: &[Unit],
+    resource: Option<&[u8]>,
+) -> Result<()> {
+    let root = field(&receipt["settings"]["package"], "name");
+    let mut groups = BTreeMap::<_, Vec<_>>::new();
+    let mut exported = BTreeSet::new();
+    for unit in units {
+        let (package, _) = unit
+            .name
+            .split_once('.')
+            .ok_or_else(|| problem("unresolved", &unit.name))?;
+        groups.entry(package).or_default().push(Graph::new(unit));
+        for name in unit.link["exports"].as_array().unwrap() {
+            exported.insert(name.as_str().unwrap());
+        }
+    }
+    for (package, graphs) in groups {
+        let book = if package == root {
+            Bibliography::load(receipt, resource)?
+        } else {
+            None
+        };
+        Index::bind_project(&graphs, book, &exported)?;
+    }
+    Ok(())
 }
 
 /// Typeset the root package in deterministic module order. A trusted
@@ -332,7 +372,7 @@ pub fn render(
             let index = Index::bind(&graphs, book)?;
             let budget = receipt["settings"]["budget"].as_u64().unwrap() as u16;
             let supplied = worker.is_some();
-            let session = worker.as_deref_mut().filter(|w| w.live(executable));
+            let session = worker.as_deref_mut().filter(|w| w.bound_to(executable));
             let active = session.as_ref().map(|_| executable.to_owned());
             let verdicts = claims::assess(session, &units, approvals, budget)?;
             let mut result = render::document(&graphs, &index, &verdicts)?;
@@ -354,7 +394,7 @@ pub fn render(
     // A dead, changed or cancelled worker revokes even earlier replies in
     // the same session. Make a draft from scratch, with no cached evidence.
     if let (Some(image), Some(w)) = (active, worker) {
-        if !w.live(&image) {
+        if !w.bound_to(&image) {
             let mut draft = render(root, None, approvals)?;
             if draft["snapshot"] != report["snapshot"] {
                 return Err(problem("stale", "project snapshot"));

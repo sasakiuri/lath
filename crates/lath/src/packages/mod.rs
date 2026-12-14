@@ -118,6 +118,20 @@ impl Capture {
         self.link_with(config, lock, environment, None)
     }
 
+    fn packages(&self) -> Vec<Package<'_>> {
+        let mut seen = BTreeSet::new();
+        self.members
+            .iter()
+            .filter_map(|(path, member)| {
+                seen.insert(member.name()).then_some(Package {
+                    path,
+                    sources: &member.sources,
+                    settings: &member.config.settings,
+                })
+            })
+            .collect()
+    }
+
     fn link_with(
         &self,
         config: &Configuration,
@@ -125,19 +139,11 @@ impl Capture {
         environment: &Value,
         retain: Option<&mut modules::Linked>,
     ) -> Result<Value, Error> {
-        let mut seen = BTreeSet::new();
-        let mut packages = Vec::new();
+        let packages = self.packages();
         let mut revisions = BTreeMap::new();
         for (path, member) in &self.members {
             for local in member.sources.keys() {
                 revisions.insert(join(path, local), member.files[local].clone());
-            }
-            if seen.insert(member.name()) {
-                packages.push(Package {
-                    path,
-                    sources: &member.sources,
-                    settings: &member.config.settings,
-                });
             }
         }
         report(
@@ -323,6 +329,23 @@ pub(crate) fn with_manuscript<T>(
     path: &Path,
     consume: impl FnOnce(Value, modules::Linked, Option<&[u8]>, &Path) -> Result<T, Error>,
 ) -> Result<T, Error> {
+    with_project(path, |receipt, views, book, executable, _| {
+        consume(receipt, views, book, executable)
+    })
+}
+
+// A reverse translation must resolve its reconstructed files under exactly
+// the dependency graph and settings of the held project.
+pub(crate) fn with_project<T>(
+    path: &Path,
+    consume: impl FnOnce(
+        Value,
+        modules::Linked,
+        Option<&[u8]>,
+        &Path,
+        &[Package<'_>],
+    ) -> Result<T, Error>,
+) -> Result<T, Error> {
     let root = Root::open(path)?;
     let capture = root.capture(None)?;
     let guard = package_environment::Attestation::capture()?;
@@ -338,6 +361,7 @@ pub(crate) fn with_manuscript<T>(
             views,
             capture.bibliography.as_deref(),
             &guard.executable(),
+            &capture.packages(),
         )
     })();
     root.recheck(None, &capture)?;

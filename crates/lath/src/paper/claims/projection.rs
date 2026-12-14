@@ -28,7 +28,7 @@ struct Statement {
     proof: Option<usize>,
 }
 
-pub(super) struct Declaration<'a> {
+pub(crate) struct Declaration<'a> {
     pub unit: &'a Unit,
     pub row: &'a Value,
     pub id: &'a str,
@@ -38,9 +38,9 @@ pub(super) struct Declaration<'a> {
     pub authorized: bool,
     pub closure: BTreeSet<usize>,
     pub direct: BTreeSet<usize>,
-    name_span: Span,
+    pub(crate) name_span: Span,
     statement: Option<Statement>,
-    uses: Vec<(Span, usize)>,
+    pub(crate) uses: Vec<(Span, usize)>,
 }
 
 // Linker names and MIR edges must describe exactly the same substitutions.
@@ -106,7 +106,7 @@ fn references(
     Ok(result)
 }
 
-pub(super) fn catalog<'a>(
+pub(crate) fn catalog<'a>(
     units: &'a [Unit],
     approvals: &[(&str, &str)],
 ) -> Result<Vec<Declaration<'a>>, Error> {

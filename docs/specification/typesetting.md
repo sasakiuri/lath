@@ -11,13 +11,16 @@ use lath_preview::{paper, worker::Worker};
 use std::{path::Path, time::Duration};
 
 let root = Path::new("Study");
-let mut worker = Worker::start(Duration::from_secs(180)).expect("pinned Lean");
+let mut worker = Worker::start_provisioned(Duration::from_secs(180)).expect("pinned Lean");
 let article = paper::render(root, Some(&mut worker), &[]).expect("linked paper");
 let draft = paper::render(root, None, &[]).expect("linked draft");
 assert_eq!(draft["verified"], false);
 ```
 
-Both calls require the provisioned distribution on Linux x86-64. Pass
+Both calls require the provisioned distribution on Linux x86-64.
+The live worker retains its original environment checks from before launch.
+A development worker opened with `Worker::start` cannot establish what Lean
+loaded at startup and produces an unavailable draft. Pass
 `None` to request a draft without Lean replay. An invalid project, a
 changed installation or a broken reference still fails the request.
 

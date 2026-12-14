@@ -32,6 +32,11 @@ pub mod packages;
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 pub mod paper;
 pub mod parser;
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+pub mod project_conversion;
+#[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
+#[path = "project_conversion/tests.rs"]
+mod project_replay_tests;
 #[cfg(all(test, target_os = "linux"))]
 #[path = "conversion/reading_tests.rs"]
 mod reading_tests;

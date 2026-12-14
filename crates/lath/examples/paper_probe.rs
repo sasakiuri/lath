@@ -28,9 +28,14 @@ fn main() -> io::Result<()> {
         .collect();
     let result = match mode.as_str() {
         "lock" if approvals.is_empty() => packages::build(&req.root, true),
-        "render" | "cancel" => {
+        "render" | "cancel" | "unbound" => {
+            let start = if mode == "unbound" {
+                Worker::start
+            } else {
+                Worker::start_provisioned
+            };
             let mut worker =
-                Worker::start(Duration::from_secs(180)).map_err(|e| io::Error::other(e.message))?;
+                start(Duration::from_secs(180)).map_err(|e| io::Error::other(e.message))?;
             if mode == "cancel" {
                 worker.cancellation().cancel();
             }

@@ -116,6 +116,8 @@ impl Drop for Process {
 }
 
 pub struct Worker {
+    #[cfg(target_arch = "x86_64")]
+    startup: Option<crate::package_environment::Attestation>,
     process: Option<Process>,
     sequence: u64,
     timeout: Duration,
@@ -143,7 +145,27 @@ impl Worker {
         timeout: Duration,
         guard: &crate::package_environment::Attestation,
     ) -> Result<Self> {
-        Self::start_at(timeout, &guard.executable())
+        let mut worker = Self::start_at(timeout, &guard.executable())?;
+        worker.startup = Some(guard.clone());
+        Ok(worker)
+    }
+
+    /// Bind a project operation to the imports present before Lean starts.
+    /// A live development worker may already have loaded different modules.
+    #[cfg(target_arch = "x86_64")]
+    pub fn start_provisioned(timeout: Duration) -> Result<Self> {
+        let unavailable = |e: crate::Error| WorkerError::new("package.environment", e.message);
+        let guard = crate::package_environment::Attestation::capture().map_err(unavailable)?;
+        let session = Self::start_attested(timeout, &guard)?;
+        guard.check().map_err(unavailable)?;
+        Ok(session)
+    }
+
+    #[cfg(target_arch = "x86_64")]
+    pub(crate) fn bound_to(&self, executable: &Path) -> bool {
+        self.startup.as_ref().is_some_and(|guard| {
+            guard.executable() == executable && guard.check().is_ok() && self.live(executable)
+        })
     }
 
     fn start_at(timeout: Duration, executable: &Path) -> Result<Self> {
@@ -212,6 +234,8 @@ impl Worker {
         let input = child.stdin.take().expect("requested a pipe");
         let output = child.stdout.take().expect("requested a pipe");
         Ok(Self {
+            #[cfg(target_arch = "x86_64")]
+            startup: None,
             process: Some(Process {
                 child,
                 pipes: Some((input, BufReader::new(output))),

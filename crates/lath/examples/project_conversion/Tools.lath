@@ -1,0 +1,16 @@
+module Draft
+import Scale.Base
+import Number.Base
+title "Two increments"
+author "A. Author"
+section "Two meanings of value"
+prose "We add the two constants and keep the first equality."
+reference Number.Base.value
+-- The name «value» alone would be ambiguous.
+define both : ℕ = Number.Base.value + Scale.Base.value
+theorem selected
+  show Number.Base.value = Number.Base.value
+proof
+  by fixed
+end
+reference both

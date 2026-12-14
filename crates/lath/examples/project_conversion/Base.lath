@@ -1,0 +1,7 @@
+define value : ℕ = 2
+theorem increasing
+  let x : ℝ
+  show x < x + 1
+proof
+  by adding one
+end

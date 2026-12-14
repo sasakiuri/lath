@@ -1,0 +1,19 @@
+import Number.Base
+import Draft
+section "Reusing an equality"
+reference Draft.selected
+theorem conclusion
+  show Number.Base.value = Number.Base.value
+proof
+  by Draft.selected
+end
+
+theorem reverse
+  let n, m : ℕ
+  assume h : n = m
+  assume k : n = m
+  show m = n
+proof
+  by symmetry
+end
+reference conclusion

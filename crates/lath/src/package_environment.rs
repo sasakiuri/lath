@@ -213,6 +213,7 @@ pub(crate) fn validate() -> Result<(), Error> {
 
 // Bind one resident worker to every file whose contents passed the same
 // validation as a clean package build. Check the negative search slots too.
+#[derive(Clone)]
 pub(crate) struct Attestation {
     root: PathBuf,
     lean: PathBuf,

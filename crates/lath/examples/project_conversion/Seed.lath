@@ -1,0 +1,27 @@
+module Base
+export twin
+export fixed
+export next
+export value
+private define hidden : ℕ = 0
+define step : ℕ = 1
+public define value : ℕ = hidden + step
+define next(n : ℕ) : ℕ = n + value
+
+private lemma inner
+  show value = value
+proof
+  by Lean rfl
+end
+
+theorem fixed
+  show value = value
+proof
+  by inner
+end
+
+lemma twin
+  show value = value
+proof
+  by Lean rfl
+end

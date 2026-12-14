@@ -188,9 +188,9 @@ class TypesettingTests(unittest.TestCase):
 
     def test_unavailable(self):
         self.project()
-        for mode in ("offline", "cancel"):
+        for mode in ("offline", "cancel", "unbound"):
             r = self.run_probe(mode)
-            diagnostic = "paper.session_revoked" if mode == "cancel" else "paper.backend_unavailable"
+            diagnostic = "paper.session_revoked" if mode != "offline" else "paper.backend_unavailable"
             self.assertEqual(r["diagnostics"], [{"code": diagnostic}])
             self.assertEqual(r["state"], "unavailable")
             self.assertIs(r["verified"], False)

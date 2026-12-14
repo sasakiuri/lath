@@ -1,7 +1,7 @@
 //! Per-declaration proof state. The paper linker supplies immutable source,
 //! scope and dependency identities. Only the live completion service can
 //! confer evidence, even on a definition or a previously rendered claim.
-mod projection;
+pub(crate) mod projection;
 #[cfg(test)]
 mod tests;
 

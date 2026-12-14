@@ -13,7 +13,6 @@ use crate::{parser, source::Kind, Error};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashMap};
 
-#[cfg(target_os = "linux")]
 pub(crate) use diagnostics::is_library;
 pub(crate) use expression::signature;
 pub(crate) use logic::alpha;
