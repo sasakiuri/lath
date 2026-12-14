@@ -31,7 +31,7 @@ impl Write for Frame {
     }
 }
 
-fn encode(value: &Value, limit: usize) -> io::Result<Option<Vec<u8>>> {
+pub(super) fn encode(value: &Value, limit: usize) -> io::Result<Option<Vec<u8>>> {
     let mut frame = Frame {
         bytes: Vec::new(),
         limit,
@@ -62,6 +62,7 @@ pub(super) struct Params {
     pub step: Option<String>,
     pub replacement: Option<String>,
     pub draft: Option<bool>,
+    pub check: Option<bool>,
     pub against: Option<String>,
     pub baseline_lean: Option<bool>,
     pub expand: Option<String>,
@@ -122,6 +123,7 @@ impl Params {
             || self.step.is_some() != targeted
             || self.replacement.is_some() != trial
             || self.draft.is_some() && !trial
+            || self.check.is_some() && method != "format"
             || trial && (!cli || method == "apply") && self.revision.is_none()
             || self.against.is_some() && !compare
             || self.against.is_none() && (method == "compare" || self.baseline_lean.is_some())

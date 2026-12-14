@@ -17,6 +17,8 @@ mod evidence;
 #[cfg(target_os = "linux")]
 pub mod explicit;
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+mod formatter;
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 pub mod incremental;
 #[cfg(all(test, feature = "qualification", target_os = "linux"))]
 mod isolation;

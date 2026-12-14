@@ -7,7 +7,7 @@ pub fn handles(command: &str) -> bool {
     METHODS.contains(&command)
         || matches!(
             command,
-            "serve" | "editor" | "agent" | "to-lean" | "from-lean" | "format" | "apply"
+            "serve" | "editor" | "agent" | "to-lean" | "from-lean" | "lsp" | "apply"
         )
 }
 
@@ -51,6 +51,7 @@ fn parse(args: &[String]) -> Result<Options, Fault> {
         };
         match arg {
             "--json" if !stream => (),
+            "--check" if cmd == "format" => params.check = Some(true),
             "--root" if cmd != "capabilities" => session.root = Some(value()?.into()),
             "--protocol" if stream => {
                 session.protocol = Some(match value()? {
@@ -103,12 +104,6 @@ fn parse(args: &[String]) -> Result<Options, Fault> {
             }
             _ => return Err(Fault::params(format!("Unexpected option {arg}"))),
         }
-    }
-    if cmd == "format" {
-        return Err(Fault::new(
-            "migration.command",
-            "Formatting is unavailable in this read-only preview command",
-        ));
     }
     let count = match cmd {
         "serve" | "editor" | "agent" | "capabilities" => 0,
@@ -203,6 +198,9 @@ pub fn run(args: &[String]) -> u8 {
         version: 2,
         ..Call::default()
     };
+    if call.command == "lsp" {
+        return super::lsp::run(args);
+    }
     if call.command == "apply" {
         let reply = match super::repair::Interrupts::install() {
             Ok(guard) => apply(args, guard.flag()),
@@ -225,7 +223,9 @@ pub fn run(args: &[String]) -> u8 {
                     3
                 };
             }
-            text = !options.json && matches!(call.command.as_str(), "to-lean" | "from-lean");
+            text = !options.json
+                && (matches!(call.command.as_str(), "to-lean" | "from-lean")
+                    || (call.command == "format" && options.params.check != Some(true)));
             let result = options
                 .session
                 .process(&mut call, &options.params, options.file.as_deref())

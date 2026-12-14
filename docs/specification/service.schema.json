@@ -72,6 +72,10 @@
       ],
       "oneOf":[
         {"properties":{"method":{"const":"capabilities"},"params":{"maxProperties":0}}},
+        {"properties":{"version":{"const":2},"method":{"const":"format"},"params":{
+          "$ref":"#/$defs/common","unevaluatedProperties":false,
+          "properties":{"check":{"type":"boolean"},"unit":{"not":{"pattern":"\\.lean$"}}}
+        }}},
         {"properties":{"method":{"const":"lint"},"params":{
           "$ref":"#/$defs/common","unevaluatedProperties":false
         }}},
@@ -209,6 +213,55 @@
         "completion":{"type":"object","required":["entries","declarations","evidence","work","budget"],
           "properties":{"evidence":{"const":"checked"}}}
       }
+    },
+    "formatProof":{
+      "type":"object","additionalProperties":false,
+      "required":["id","state","verified","typed","core","audit","before","after"],
+      "properties":{
+        "id":{"$ref":"#/$defs/text"},"state":{"type":"string"},"verified":{"type":"boolean"},
+        "typed":{},"core":{},"audit":{},"before":{},"after":{},
+        "sourceRevision":{"$ref":"#/$defs/sha256"},"candidateRevision":{"$ref":"#/$defs/sha256"}
+      },
+      "oneOf":[
+        {"required":["sourceRevision","candidateRevision"],"properties":{
+          "state":{"const":"verified"},"verified":{"const":true},
+          "typed":{"const":true},"core":{"const":true},"audit":{"const":true},
+          "before":{"$ref":"#/$defs/sha256"},"after":{"$ref":"#/$defs/sha256"}
+        }},
+        {"properties":{
+          "state":{"enum":["axiom","conjecture","incomplete","rejected"]},"verified":{"const":false},
+          "typed":{"type":"null"},"core":{"type":"null"},"audit":{"type":"null"},
+          "before":{"type":"null"},"after":{"type":"null"},
+          "sourceRevision":false,"candidateRevision":false
+        }}
+      ]
+    },
+    "formatResult":{
+      "type":"object","additionalProperties":false,
+      "required":["verified","text","changed","state","revision","formattedRevision","diagnostics","exitCode","evidence"],
+      "properties":{
+        "verified":{"const":false},"text":{"type":"string"},"changed":{"type":"boolean"},
+        "state":{"enum":["formatted","difference"]},"exitCode":{"enum":[0,1]},
+        "revision":{"$ref":"#/$defs/sha256"},"formattedRevision":{"$ref":"#/$defs/sha256"},
+        "diagnostics":{"type":"array","items":{
+          "type":"object","required":["code","message","span"],
+          "properties":{"code":{"const":"format.difference"},"message":{"type":"string"},"span":{"$ref":"#/$defs/span"}}
+        }},
+        "evidence":{
+          "type":"object","additionalProperties":false,
+          "required":["idempotent","structure","obligations","comments","prose","lineEndings","proofs"],
+          "properties":{
+            "idempotent":{"const":true},"structure":{"const":true},"obligations":{"const":true},
+            "comments":{"const":true},"prose":{"const":true},"lineEndings":{"const":true},
+            "proofs":{"type":"array","items":{"$ref":"#/$defs/formatProof"}}
+          }
+        }
+      },
+      "oneOf":[
+        {"properties":{"exitCode":{"const":0},"state":{"const":"formatted"},"diagnostics":{"maxItems":0}}},
+        {"properties":{"exitCode":{"const":1},"state":{"const":"difference"},"changed":{"const":true},
+          "diagnostics":{"minItems":1,"maxItems":1}}}
+      ]
     },
     "diff":{
       "type":"object","additionalProperties":false,
@@ -384,6 +437,15 @@
       ],
       "oneOf":[
         {"properties":{"command":{"const":"capabilities"},"result":{"required":["methods","lean"]}}},
+        {"properties":{"command":{"const":"format"},"result":{"$ref":"#/$defs/formatResult"}},
+          "oneOf":[
+            {"properties":{"exitCode":{"const":0},"diagnostics":{"maxItems":0},
+              "result":{"properties":{"exitCode":{"const":0}}}}},
+            {"properties":{"exitCode":{"const":1},
+              "diagnostics":{"minItems":1,"maxItems":1,"items":{"properties":{"code":{"const":"format.difference"}}}},
+              "result":{"properties":{"exitCode":{"const":1}}}}}
+          ]
+        },
         {"properties":{"command":{"const":"ir"},"result":{
           "required":["revision","declarations","diagnostics","verified"],"properties":{"verified":{"const":false}}
         }}},

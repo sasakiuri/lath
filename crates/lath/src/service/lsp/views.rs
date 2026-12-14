@@ -1,0 +1,268 @@
+//! Presentation of the shared parser, scope checker and v2 proof service.
+use super::{super::select, text::Document};
+use crate::{completion, parser, settings::sha256, source::Kind};
+use serde_json::{json, Value};
+use std::collections::HashMap;
+
+pub(super) const LEGEND: [&str; 9] = [
+    "keyword",
+    "variable",
+    "number",
+    "operator",
+    "comment",
+    "string",
+    "type",
+    "function",
+    "parameter",
+];
+
+pub(super) fn tokens(doc: &Document) -> Option<Value> {
+    let tree = parser::parse(&doc.source, "document").ok()?;
+    // Only a leaf's accepted parent distinguishes e.g. the keyword
+    // 'lemma' from a variable called 'lemma'. Keep recovery leaves visible.
+    let mut parents = HashMap::new();
+    for node in &tree.syntax {
+        for (slot, &index) in node.children.iter().enumerate() {
+            let child = &tree.syntax[index];
+            if child.children.is_empty() {
+                parents.insert(child.span, (node.kind, slot));
+            }
+        }
+    }
+    let mut data = vec![];
+    let (mut last_line, mut last_column) = (0, 0);
+    let (mut line, mut column) = (0usize, 0usize);
+    for leaf in tree.tokens {
+        let text = leaf.text;
+        let length = text.encode_utf16().count();
+        let parent = parents.get(&[leaf.token.start, leaf.token.end]).copied();
+        let kind = match leaf.token.kind {
+            Kind::Newline => {
+                line += 1;
+                column = 0;
+                continue;
+            }
+            Kind::Space | Kind::Unknown => {
+                if text == "\r" {
+                    line += 1;
+                    column = 0;
+                } else {
+                    column += length;
+                }
+                continue;
+            }
+            Kind::Symbol if matches!(text, "ℕ" | "ℝ") => 6,
+            Kind::Symbol => 3,
+            Kind::Name => match (text, parent) {
+                ("Prop" | "Set", Some(("signature" | "codomain" | "value" | "body", _))) => 6,
+                (_, Some(("statement", 0) | ("definition", 1))) => 7,
+                (
+                    _,
+                    None
+                    | Some(
+                        ("reference" | "component" | "invalid", _)
+                        | (
+                            "binding" | "moreName" | "quantified" | "parameter" | "premise"
+                            | "fact" | "action" | "dependency" | "link" | "display",
+                            1,
+                        )
+                        | ("assignment", 0)
+                        | ("body", 5)
+                        | ("witness", 1 | 3)
+                        | ("branches", 1 | 2 | 5 | 7)
+                        | ("induction", 1 | 8 | 9),
+                    ),
+                ) => 1,
+                _ => 0,
+            },
+            Kind::Number => 2,
+            Kind::Comment => 4,
+            Kind::Text => 5,
+            Kind::Hole => 8,
+        };
+        let delta = line - last_line;
+        let start = if delta == 0 {
+            column - last_column
+        } else {
+            column
+        };
+        data.extend([delta, start, length, kind, 0]);
+        last_line = line;
+        last_column = column;
+        column += length;
+    }
+    Some(json!({"resultId":format!("{}:{}",doc.version,doc.snapshot),"data":data}))
+}
+
+pub(super) fn hover(doc: &Document, byte: usize) -> Option<Value> {
+    let report = completion::inspect(&doc.source, &doc.unit, doc.budget);
+    let line = doc.lines.position(&doc.source, byte)?["line"].as_u64()? + 1;
+    let mut owner = None;
+    for entry in select::items(&report["completion"]["entries"]) {
+        let [start, end] = select::span(&entry["source"])?;
+        if !(start..end).contains(&byte) {
+            continue;
+        }
+        let declaration = entry["declaration"].as_str()?;
+        if owner
+            .replace(declaration)
+            .is_some_and(|other| other != declaration)
+        {
+            return None;
+        }
+    }
+    let declaration = owner?;
+    let view = select::select(
+        &doc.source,
+        &doc.unit,
+        &report,
+        declaration,
+        &format!("line:{line}"),
+        false,
+        doc.budget,
+    )
+    .ok()?;
+    let [a, b] = select::span(&view["source"])?;
+    let end = a + doc.source.get(a..b)?.trim_end().len();
+    if !(a..end).contains(&byte) {
+        return None;
+    }
+    let mut lines = vec![format!("{} {}", declaration, view["step"].as_str()?)];
+    for (field, label) in [
+        ("variables", "Variable"),
+        ("assumptions", "Premise"),
+        ("witnesses", "Witness"),
+    ] {
+        for (name, term) in view[field].as_object()? {
+            lines.push(format!("{label}: {name} : {}", term.as_str()?));
+        }
+    }
+    lines.push(format!("Goal: {}", view["goal"].as_str()?));
+    if view["writtenGoal"] != view["goal"] {
+        lines.push(format!("As written: {}", view["writtenGoal"].as_str()?));
+    }
+    Some(
+        json!({"contents":{"kind":"plaintext","value":lines.join("\n")},"range":doc.range([a,end])?,
+        "data":{"step":view["stepId"],"goal":view["typedGoal"],"premises":view["premises"],
+        "version":doc.version,"revision":doc.revision,"snapshot":doc.snapshot,"verified":false}}),
+    )
+}
+
+fn diagnostic(doc: &Document, entry: &Value) -> Value {
+    let range = select::span(&entry["span"])
+        .and_then(|span| doc.range(span))
+        .or_else(|| doc.range([0, 0]));
+    let mut data = entry.clone();
+    data["revision"] = json!(doc.revision);
+    data["snapshot"] = json!(doc.snapshot);
+    data["version"] = json!(doc.version);
+    for suggestion in data["suggestions"].as_array_mut().into_iter().flatten() {
+        if let Some(range) = select::span(&suggestion["span"]).and_then(|span| doc.range(span)) {
+            suggestion["range"] = range;
+        }
+    }
+    let severity = match entry["severity"].as_str() {
+        Some("warning") => 2,
+        Some("information" | "info") => 3,
+        Some("hint") => 4,
+        _ => 1,
+    };
+    json!({"code":entry["code"],"message":entry["message"],"source":"lath","severity":severity,
+        "range":range,"data":data})
+}
+
+pub(super) fn diagnostics(doc: &Document, reply: &Value) -> Value {
+    let report = &reply["result"];
+    let state = match (reply["exitCode"].as_u64(), report["state"].as_str()) {
+        (Some(0), Some("verified"))
+            if report["verified"] == true
+                && report["revision"] == doc.revision
+                && report["unit"] == doc.unit
+                && report["audit"]["audited"] == true
+                && report["statementPreserved"] == true
+                && reply["diagnostics"] == json!([]) =>
+        {
+            "verified"
+        }
+        (Some(1), Some(state @ ("incomplete" | "conditional" | "rejected")))
+            if report["verified"] == false =>
+        {
+            state
+        }
+        (Some(2), _) => "rejected",
+        _ => "unavailable",
+    };
+    let mut result = doc.status(state);
+    let mut entries = select::items(&reply["diagnostics"])
+        .iter()
+        .map(|entry| diagnostic(doc, entry))
+        .collect::<Vec<_>>();
+    if state != "verified" && entries.is_empty() {
+        entries.push(diagnostic(doc, &json!({"code":"evidence.missing","message":"Verification did not return complete evidence","span":null})));
+    }
+    result["diagnostics"] = Value::Array(entries);
+    result["obligations"] = json!(select::items(&report["obligations"]));
+    let mut declarations = select::items(&report["resolution"]["declarations"]).to_vec();
+    for declaration in &mut declarations {
+        if let Some(node) = select::node(report, &declaration["id"]) {
+            declaration["form"] = node["form"].clone();
+        }
+        if state == "verified" {
+            declaration["state"] = json!("verified");
+        }
+    }
+    result["declarations"] = Value::Array(declarations);
+    result
+}
+
+// Formatting can return an edit only after the shared service accepted
+// the entire change, bound both texts and preserved the proof obligations.
+pub(super) fn formatting(doc: &Document, reply: &Value) -> Option<Value> {
+    let result = &reply["result"];
+    let text = result["text"].as_str()?;
+    if reply["exitCode"] != 0
+        || result["state"] != "formatted"
+        || result["exitCode"] != 0
+        || result["revision"] != doc.revision
+        || result["formattedRevision"] != sha256(text.as_bytes())
+        || result["changed"] != (text != doc.source)
+    {
+        return None;
+    }
+    if text == doc.source {
+        return Some(json!([]));
+    }
+    Some(json!([{"range":doc.range([0,doc.source.len()])?,"newText":text}]))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn source_backed_goal_and_highlighting() {
+        let text =
+            "-- 𝔸\r\nlemma keep\r\nlet x : ℕ\r\nshow x = x\r\nproof\r\nby ?reason\r\nend\r\n";
+        let doc = Document::new("file:///keep.lath", 1, text.into()).unwrap();
+        let view = hover(&doc, text.find('?').unwrap()).unwrap();
+        assert!(view["contents"]["value"]
+            .as_str()
+            .unwrap()
+            .contains("Goal: x = x"));
+        assert_eq!(view["data"]["verified"], false);
+        assert_eq!(view["range"]["start"], json!({"line":5,"character":0}));
+        assert!(hover(&doc, 0).is_none());
+        let tokens = tokens(&doc).unwrap();
+        let roles = tokens["data"]
+            .as_array()
+            .unwrap()
+            .chunks_exact(5)
+            .map(|r| r[3].as_u64().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(roles, [4, 0, 7, 0, 1, 3, 6, 0, 1, 3, 1, 0, 0, 8, 0]);
+        assert_eq!(
+            &tokens["data"].as_array().unwrap()[..10],
+            json!([0, 0, 5, 4, 0, 1, 0, 5, 0, 0]).as_array().unwrap()
+        );
+    }
+}

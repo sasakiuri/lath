@@ -7,6 +7,14 @@ explicit local [repair command](repairs.md). The
 individual shapes. Apply the lexical, source and evidence checks below
 as well. Schema validation alone never grants proof status.
 
+For an editor that speaks the Language Server Protocol, start
+`lath-preview lsp` on standard input and output. The
+[language server](lsp.md) uses JSON-RPC with Content-Length framing,
+open buffers and UTF-16 positions. Its `textDocument/formatting` request
+uses the shared formatter and returns either no edits for unchanged text
+or one whole-document edit for the current buffer. Discard stale results
+and let the editor decide whether to apply an edit.
+
 ## Calling the service
 
 Build the provisioned preview with `cargo build --offline --locked --release
@@ -18,6 +26,8 @@ lath-preview inspect examples/strict_bound.lath strict_bound s1 --json
 lath-preview search examples/larger.lath larger line:7 --budget 512 --json
 lath-preview explain examples/strict_bound.lath strict_bound s1 --json
 lath-preview ir examples/strict_bound.lath --json
+lath-preview format examples/strict_bound.lath --check --json
+lath-preview test examples/strict_bound.lath --json
 lath-preview verify examples/strict_bound.lath --expand strict_bound --json
 lath-preview compare examples/strict_bound.lath --against examples/strict_bound.lean --json
 lath-preview serve --timeout 90 --protocol 2
@@ -111,6 +121,7 @@ a step number and budget. All source spans are half-open byte ranges.
 | Method and extra CLI arguments | Additional JSON parameters | Result and negative control |
 | --- | --- | --- |
 | `capabilities` | Empty object | Supported methods and live Lean handshake. Parameters are rejected. |
+| `format [--check]` | Optional v2 boolean `check` | [Checked layout](formatting.md) for one Lath manuscript. Decline the proposal if the checks cannot establish preservation. |
 | `ir` | Optional `lean` | Local resolution with [MIR v2](mir.md) or restricted Lean declarations. Malformed syntax fails before proof checking. |
 | `test` | Common v2 source fields | Run the [mathematical test inventory](testing.md) with complete case observations and no verification credit. |
 | `lint` | Common v2 source fields | [Writing and proof diagnostics](lint.md) on the same locked snapshot. A review cannot confer proof status. |
@@ -130,6 +141,45 @@ approved line. Include `--snapshot HEX` in a project. The command runs
 a fresh trial and keeps the original claims fixed throughout.
 See the [repair contract](repairs.md) and
 [filesystem requirements](repair-storage.md).
+
+### Formatting
+
+Use `format FILE` for a read-only preview. On success it prints the exact
+proposed bytes, including the original line endings and final newline
+choice. Use `--json` for the v2 envelope. The optional `--check` flag
+also selects the envelope and reports a difference with exit 1. Neither
+mode writes the file. A locked project is relinked in memory with the
+proposed text. Both versions use the same settings and dependencies.
+
+In v2 use the common source fields with `method: "format"`. Omit `check`
+or set it to false for a preview. The optional `revision` and `snapshot`
+preconditions identify the original input. Reject Lean files, `lean`,
+`write` and unsupported formatting options. The v1 method list is
+unchanged.
+
+The result contains `text`, `revision`, `formattedRevision`, `changed`,
+`state`, `exitCode`, `diagnostics`, `evidence` and `verified: false`.
+Hash the proposed bytes to check `formattedRevision`. Compare both byte
+strings to check `changed`. The normal state is `formatted` with exit 0,
+including a changed preview. Only `check: true` with a changed proposal
+produces `difference`, exit 1 and one `format.difference` diagnostic
+covering the original file. The proposal and evidence remain available.
+An error such as ambiguous wording, invalid syntax or unavailable evidence
+withholds the proposal.
+
+The [formatting checks](formatting.md#conditions-for-returning-a-proposal)
+cover structure, obligations, comments, prose, line endings and
+idempotence. Read `evidence.proofs` for the whole standalone proof or
+individual claim projections. Each verified row includes the revisions
+of its two proof inputs and the typed, Core and audit comparison results.
+`before` and `after` are SHA-256 digests of the respective first kernel
+results serialized as compact UTF-8 JSON with sorted keys, omitting
+the top-level `timingsNs` and any trailing newline. Unverified rows
+preserve their state and have null comparison fields and digests.
+A document with no declarations can have an empty proof list. Formatting
+cannot close an obligation or certify the document.
+
+### Conversions and proof queries
 
 Use the [mathematical reading](readings.md) for `roundtrip` and for Lean
 verification. The archive records the original, proposed wording and
@@ -177,7 +227,7 @@ return extensive evidence in a result.
 | Exit | Meaning |
 | --- | --- |
 | 0 | Requested query succeeded. Inspection, suggestions and local IR remain unverified. |
-| 1 | Verification incomplete or rejected, changed baseline, unsuccessful trial or conversion. |
+| 1 | Verification incomplete or rejected, changed baseline, unsuccessful trial or conversion, unmet test expectation or a formatting difference in check mode. |
 | 2 | Invocation, syntax, selection, revision, schema or configuration error. |
 | 3 | Unavailable worker or evidence, invalid backend response, cancellation, timeout or infrastructure failure. |
 
@@ -236,7 +286,7 @@ records in the compatibility stream.
 | `--backend reference`, `--backend worker` | Worker is now the default. An unavailable legacy backend returns `migration.backend`. No fallback runs. |
 | `to-lean`, `from-lean`, `from-lean --explicit` | Read-only text previews. Use `--json` for `result.text` and an always false verdict. The importer uses mathematical wording by default. Select `--explicit` for zero search budget and explicit applications. Failed import returns null text and diagnostics. |
 | `try --revision`, `--draft`, `apply` | A revision is optional for a CLI trial and required for a stream trial or a write. A project write also requires the original snapshot. Only an explicitly selected draft permits an isolated step audit to authorize a write. |
-| `format` | The preview returns `migration.command` pending the formatter interface. |
+| `format` | Print a read-only proposal for a Lath manuscript. Use `--check` for byte equality and `--json` to inspect the evidence. The service method requires v2. |
 
 The pre-existing Rust probes, including `tokens`, `term`, `batch`,
 `definition`, `request`, `syntax`, `resolve`, `search-batch`, `settings`,

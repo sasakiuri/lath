@@ -301,6 +301,19 @@ fn classify(command: &str, result: &Value) -> u8 {
                 1
             }
         }
+        "format" => match result["exitCode"].as_u64() {
+            Some(0)
+                if result["verified"] == false
+                    && result["state"] == "formatted"
+                    && result["text"].is_string()
+                    && result["diagnostics"] == json!([])
+                    && result["evidence"]["idempotent"] == true =>
+            {
+                0
+            }
+            Some(1) if !select::items(&result["diagnostics"]).is_empty() => 1,
+            _ => 3,
+        },
         "lint" => match result["exitCode"].as_u64() {
             Some(0)
                 if !select::items(&result["diagnostics"])

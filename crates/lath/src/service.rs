@@ -4,7 +4,9 @@
 mod cli;
 mod compare;
 pub(crate) mod diagnostics;
+mod format;
 mod lint;
+mod lsp;
 mod repair;
 mod select;
 mod testing;
@@ -43,6 +45,7 @@ const METHODS: &[&str] = &[
     "explain",
     "lint",
     "test",
+    "format",
     "try",
     "verify",
     "compare",
@@ -302,6 +305,9 @@ impl Session {
         }
         if call.command == "test" {
             return self.test_file(call, p, file);
+        }
+        if call.command == "format" {
+            return self.format_file(call, p, file);
         }
         self.execute_input(call, p, None)
     }

@@ -528,6 +528,18 @@ class ServiceTests(unittest.TestCase):
             "service::select::tests::unique_local_selectors_and_open_context",
             "service::compare::tests::absent_audit_is_not_an_empty_delta",
             "service::compare::tests::declaration_visibility_and_order_are_semantic",
+            "service::format::tests::aliases_and_rebased_arguments_keep_obligations",
+            "service::format::tests::rejects_changed_relations_reasons_and_trivia",
+            "service::format::tests::refuses_ambiguous_methods_and_missing_audits",
+            "service::format::tests::open_goals_get_no_proof_credit",
+            "service::format::tests::open_claims_reject_unrelated_failures",
+            "service::lsp::rpc::tests::byte_lengths_and_recovery",
+            "service::lsp::text::tests::logical_units_never_open_paths",
+            "service::lsp::text::tests::utf16_roundtrip_and_atomic_changes",
+            "service::lsp::views::tests::source_backed_goal_and_highlighting",
+            "service::lsp::tests::cancellation_is_local_to_one_job",
+            "service::lsp::tests::late_replies_even_after_identical_reopen",
+            "service::lsp::tests::unversioned_change_retires_current_work",
             "service::trial::tests::one_line_keeps_unrelated_bytes",
             "service::trial::tests::isolated_draft_preserves_the_other_goal",
         }
@@ -776,20 +788,45 @@ class ServiceTests(unittest.TestCase):
         self.assertIs(reply["result"]["verified"], True)
         self.assertIs(reply["result"]["applied"], True)
         self.assertEqual(self.main.read_bytes(), BOUND.encode())
-        for command, path, args in (
-            ("format", EXAMPLES / "semantic/methods.lath", ()),
-            ("format", ROOT / "benchmarks/fixtures/explicit/successor.lath", ()),
-            ("verify", EXAMPLES / "strict_bound.lath", ("--backend", "reference")),
-        ):
+        for path in (EXAMPLES / "semantic/methods.lath",
+                     ROOT / "benchmarks/fixtures/explicit/successor.lath"):
             before = path.read_bytes()
-            rejected = self.cli(command, path, *args, exit_code=2)
-            self.assertEqual(path.read_bytes(), before)
-            code = "migration.backend" if command == "verify" else "migration.command"
+            formatted = self.cli("format", path)
+            report = formatted["result"]
+            self.assertEqual((report["state"], report["verified"]), ("formatted", False))
+            self.assertEqual((report["revision"], report["formattedRevision"]),
+                             (digest(before.decode()), digest(report["text"])))
+            self.assertIs(report["changed"], report["text"].encode() != before)
+            evidence = report["evidence"]
+            for field in ("structure", "obligations", "comments", "prose", "lineEndings", "idempotent"):
+                self.assertIs(evidence[field], True)
+            proof, = evidence["proofs"]
+            self.assertEqual((proof["state"], proof["verified"]), ("verified", True))
+            for field in ("typed", "core", "audit"):
+                self.assertIs(proof[field], True)
+            self.assertRegex(proof["before"], "^[0-9a-f]{64}$")
+            self.assertEqual(proof["before"], proof["after"])
+            plain = execute(["format", path])
+            self.assertEqual((plain.returncode, plain.stderr, plain.stdout), (0, b"", report["text"].encode()))
+            check = self.cli("format", path, "--check", exit_code=int(report["changed"]))
+            self.assertEqual(check["snapshot"], formatted["snapshot"])
+            self.assertEqual(check["result"]["evidence"], evidence)
+            self.assertEqual([d["code"] for d in check["diagnostics"]],
+                             ["format.difference"] if report["changed"] else [])
+            rejected = self.cli("format", path, "--write", exit_code=2)
             self.assertIsNone(rejected["result"])
-            self.assertEqual(rejected["error"]["code"], code)
-            self.assertIn("worker" if command == "verify" else "read-only", rejected["error"]["message"])
-            self.assertEqual([(d["category"], d["code"]) for d in rejected["diagnostics"]],
-                             [("migration", code)])
+            self.assertEqual(rejected["error"]["code"], "invalid_params")
+            self.assertEqual(path.read_bytes(), before)
+
+        path = EXAMPLES / "strict_bound.lath"
+        before = path.read_bytes()
+        rejected = self.cli("verify", path, "--backend", "reference", exit_code=2)
+        self.assertEqual(path.read_bytes(), before)
+        self.assertIsNone(rejected["result"])
+        self.assertEqual(rejected["error"]["code"], "migration.backend")
+        self.assertIn("worker", rejected["error"]["message"])
+        self.assertEqual([(d["category"], d["code"]) for d in rejected["diagnostics"]],
+                         [("migration", "migration.backend")])
 
         imports = (
             ("larger.lean", (), ["adding one"]),

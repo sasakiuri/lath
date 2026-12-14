@@ -135,10 +135,26 @@ For a hole, inspect [typed candidates and missing premises](docs/specification/t
 For a project, check [settings](docs/specification/project.md) and
 [import visibility](docs/specification/modules.md). All these probes keep
 `verified` false. The module filesystem checks require Linux x86-64.
-The [Rust worker client](docs/rust-worker.md) currently sends only typed
-unary real definitions.
+The `request` probe emits a [Lean adapter request](docs/protocol.md#lean-adapter)
+for a unary real definition. Use the [proof service](docs/specification/service.md)
+for a complete manuscript. With the pinned Lean and Mathlib environment
+provisioned, try the following read-only commands.
 
-The `request` command emits a [Lean adapter request](docs/protocol.md#lean-adapter) for that definition. Calls to earlier definitions and casts are outside the preview's definition grammar. Use the Python CLI for verification and repairs within the [reference grammar](docs/spec.md). Run `make migration` to test the worker, Rust preview and comparisons across all three languages. Run `make check-all` to include the reference tests and proof benchmarks. The [public evidence guide](docs/evidence/README.md) describes the additional qualification suites.
+```sh
+target/release/lath-preview format examples/strict_bound.lath
+target/release/lath-preview test examples/strict_bound.lath --json
+target/release/lath-preview verify examples/strict_bound.lath --json
+```
+
+[Formatting](docs/specification/formatting.md) prints a proposal. The
+[test report](docs/specification/testing.md) compares observations with
+expectations. Only the verification step can certify the whole manuscript.
+Configure an [LSP client](docs/specification/lsp.md) to use the same
+executable with `lsp` for diagnostics, goal hover, highlighting and
+formatting. The language server works on open standalone buffers.
+Use the Python CLI for the [reference grammar](docs/spec.md).
+
+Run `make migration` to test the worker, Rust preview and comparisons across all three languages. Run `make check-all` to include the reference tests and proof benchmarks. The [public evidence guide](docs/evidence/README.md) describes the additional qualification suites.
 
 ## Repair a single step
 
