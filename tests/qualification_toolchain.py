@@ -614,10 +614,10 @@ class ToolchainTests(unittest.TestCase):
         parsed = expr(term)
         answer = json.loads(self.execute("term", data=term.encode()), object_pairs_hook=unique)
         self.assertEqual(answer, {"expr": syntax_expr(parsed), "text": str(parsed)})
-        bad = json.loads(self.execute("term", data=b"x +"), object_pairs_hook=unique)
+        bad = json.loads(self.execute("term", data=b"x +", status=2), object_pairs_hook=unique)
         self.assertEqual(set(bad), {"error"})
         self.assertEqual(bad["error"]["offset"], 3)
-        self.assertTrue(bad["error"]["message"])
+        self.assertEqual(bad["error"]["message"], "expected an atom")
         self.replay([
             (legacy.ArithmeticDifferentialTests,
              "harvested_terms seeded_terms_and_trailing_garbage binding_power_and_canonicalization "
