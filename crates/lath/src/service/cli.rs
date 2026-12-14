@@ -107,7 +107,7 @@ fn parse(args: &[String]) -> Result<Options, Fault> {
     if cmd == "format" {
         return Err(Fault::new(
             "migration.command",
-            "Formatting is unavailable in this preview",
+            "Formatting is unavailable in this read-only preview command",
         ));
     }
     let count = match cmd {
