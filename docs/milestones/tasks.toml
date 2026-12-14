@@ -371,12 +371,12 @@ title = "Stabilize the machine-readable proof interface"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["N03", "R03", "U01"]
-status = "Implemented"
+status = "Done"
 acceptance = "Version CLI and JSON schemas for context, search, evidence, diagnostics, semantic comparison and trial edits. Replay all public transcripts, including migration and missing-field failures, without network or LLM access. Require matching snapshot identities and exit classifications for CLI, editor and agent services."
 verify = "python3 tools/qualify.py run A01"
-evidence = ""
+evidence = "docs/evidence/A01.md"
 commit = "09bb9449c207818aae09fab792a2beb1355870e6"
-issues = "Replay all transcripts, negative controls and identity checks after retaining the failed preflight at 9c98d239."
+issues = "Version 2 CLI and streams with legacy v1 framing. The 32 MiB stream limit and self-contained proof scope remain explicit. At this revision writes and formatting have migration diagnostics pending A02 and A04."
 weight = 4
 
 [[task]]
@@ -385,12 +385,12 @@ title = "Apply revision-checked local repairs"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["A01", "P02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Check compare-and-swap edits and isolated draft trials. Reject 100% of changed-baseline, stale, concurrent, symlink, cancelled and write-failure cases. Preserve every unrelated byte and audit dependencies after edits."
 verify = "python3 tools/qualify.py run A02"
 evidence = ""
 commit = ""
-issues = "Specify filesystem support before advertising a platform."
+issues = "Codex at 09bb9449c207818aae09fab792a2beb1355870e6 in /workspace/work/r04-verify. Use the shared trial and reject a replaced inode or changed original before a durable repair."
 weight = 3
 
 [[task]]
@@ -427,12 +427,12 @@ title = "Diagnose mathematical writing and proof quality"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["A01", "K03", "P02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Run lath lint on the shared snapshot with positive and negative fixtures for every catalog rule. Match IDs, severity, ranges and fix classes in text and JSON. Reject every suppression of proof, scope, dependency and verification errors. Zero writes or automatic semantic edits."
 verify = "python3 tools/qualify.py run U02"
 evidence = ""
 commit = ""
-issues = "Only report unused premises and vacuity with complete supporting evidence."
+issues = "Codex at 09bb9449c207818aae09fab792a2beb1355870e6 in /workspace/work/index-check. Check every lint with a trigger and a clean control. Reject suppression and false unused-premise findings with incomplete evidence."
 weight = 3
 
 [[task]]
