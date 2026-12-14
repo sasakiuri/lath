@@ -1,0 +1,9 @@
+exit 1 None
+A.lath proof.hole [58, 62] None []
+A.lath axiom.unapproved [67, 116] ['Study.A.extraPremise'] []
+B.lath proof.incomplete_dependency [39, 101] ['Study.B.middle'] []
+B.lath axiom.unapproved [101, 172] ['Study.B.viaAxiom'] []
+C.lath proof.incomplete_dependency [38, 110] ['Study.C.finalClaim'] []
+C.lath proof.incomplete_dependency [38, 110] ['Study.C.finalClaim'] []
+C.lath axiom.unapproved [110, 183] ['Study.C.usesAxiom'] []
+C.lath proof.rejected_dependency [110, 183] ['Study.C.usesAxiom'] []

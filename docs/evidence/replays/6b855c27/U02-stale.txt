@@ -1,0 +1,35 @@
+test_advisories (tests.qualification_lint.LintTests.test_advisories) ... U02 advisory trigger and clean controls lint.automation lint.duplicate_assumption lint.library_names lint.mixed_notation lint.notation lint.procedural lint.redundant_step lint.shorthand lint.unused_assumption lint.unused_variable lint.vacuity
+ok
+test_configuration (tests.qualification_lint.LintTests.test_configuration) ... ok
+test_dependencies (tests.qualification_lint.LintTests.test_dependencies) ... FAIL
+test_evidence (tests.qualification_lint.LintTests.test_evidence) ... ok
+test_mandatory (tests.qualification_lint.LintTests.test_mandatory) ... FAIL
+test_policy (tests.qualification_lint.LintTests.test_policy) ... ok
+test_rust_controls (tests.qualification_lint.LintTests.test_rust_controls) ... U02 Rust controls lint::mandatory::tests::descriptions_include_the_goal_context_and_dependency_path lint::mandatory::tests::direct_mismatch_retains_the_cited_premise lint::mandatory::tests::implication_reports_the_result_of_the_application lint::mandatory::tests::specialization_reports_the_instantiated_type lint::proof::tests::consecutive_applications_respect_proof_blocks
+ok
+test_snapshot (tests.qualification_lint.LintTests.test_snapshot) ... ok
+
+======================================================================
+FAIL: test_dependencies (tests.qualification_lint.LintTests.test_dependencies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/lath/tests/qualification_lint.py", line 405, in test_dependencies
+    self.assertCountEqual([signature(row) for row in issues], [
+AssertionError: Element counts were not equal:
+
+Diff is 936 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_mandatory (tests.qualification_lint.LintTests.test_mandatory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/lath/tests/qualification_lint.py", line 280, in test_mandatory
+    self.assertIn("later → early", rows["proof.incomplete_dependency"]["message"])
+AssertionError: 'later → early' not found in 'The cited declaration has an unfinished proof.'
+
+----------------------------------------------------------------------
+Ran 8 tests in 331.326s
+
+FAILED (failures=2)
+usage: qualify.py [-h] {run,check,verify} ...
+qualify.py: error: Failing or interrupted suite

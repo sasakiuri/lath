@@ -371,12 +371,12 @@ title = "Stabilize the machine-readable proof interface"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["N03", "R03", "U01"]
-status = "Done"
+status = "In Progress"
 acceptance = "Version CLI and JSON schemas for context, search, evidence, diagnostics, semantic comparison and trial edits. Replay all public transcripts, including migration and missing-field failures, without network or LLM access. Require matching snapshot identities and exit classifications for CLI, editor and agent services."
 verify = "python3 tools/qualify.py run A01"
-evidence = "docs/evidence/A01.md"
-commit = "09bb9449c207818aae09fab792a2beb1355870e6"
-issues = "Version 2 CLI and streams with legacy v1 framing. The 32 MiB stream limit and self-contained proof scope remain explicit. At this revision writes and formatting have migration diagnostics pending A02 and A04."
+evidence = ""
+commit = ""
+issues = "Codex at 451268192444e35a82d8848b08336789fcea2c01 in /workspace/lath. The format migration message is fixed. A locked empty directory with a stale snapshot emits an empty revisions object inconsistent with the v2 contract. Retain the counterexample, withhold the unavailable identity, add a schema control and repeat the full service suite."
 weight = 4
 
 [[task]]
@@ -385,12 +385,12 @@ title = "Apply revision-checked local repairs"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["A01", "P02"]
-status = "Done"
+status = "Pending"
 acceptance = "Check compare-and-swap edits and isolated draft trials. Reject 100% of changed-baseline, stale, concurrent, symlink, cancelled and write-failure cases. Preserve every unrelated byte and audit dependencies after edits."
 verify = "python3 tools/qualify.py run A02"
-evidence = "docs/evidence/A02.md"
-commit = "d912c323dc21e895c4d2189cc7e663380f77088f"
-issues = "One approved local step on supported cooperative Linux storage. A project edit requires a self-contained root manuscript and snapshot. Draft verification covers only the selected step."
+evidence = ""
+commit = ""
+issues = "Historical repair replay retained. Repeat against the restored service diagnostic after A01."
 weight = 3
 
 [[task]]
@@ -413,12 +413,12 @@ title = "Ship formatting, highlighting and basic LSP support"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["A02", "A03", "D02"]
-status = "In Progress"
+status = "Pending"
 acceptance = "Exercise open, change, close, diagnostics, goal hover, cancellation and formatting. Round-trip all public examples twice idempotently. Match byte to UTF-16 ranges and discard stale replies in every scripted session. Use the common parser and source maps. Require unchanged typed meaning, proof evidence, prose, comments and line endings after formatting."
 verify = "python3 tools/qualify.py run A04"
 evidence = ""
 commit = ""
-issues = "Codex at d8d14a47f717dabdb6bc6c8d05ed2e3bbb7592e1 in /workspace/work/replay-repairs. Check every public example twice and reject semantic changes. Test stale UTF-16 edits and cancellation. Neither formatting nor the LSP is supported at the base."
+issues = "Quarantined editor work in /workspace/work/replay-repairs. Recheck the unsupported-format control first. Resume only after A02."
 weight = 4
 
 [[task]]
@@ -427,12 +427,12 @@ title = "Diagnose mathematical writing and proof quality"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["A01", "K03", "P02"]
-status = "In Progress"
+status = "Pending"
 acceptance = "Run lath lint on the shared snapshot with positive and negative fixtures for every catalog rule. Match IDs, severity, ranges and fix classes in text and JSON. Reject every suppression of proof, scope, dependency and verification errors. Zero writes or automatic semantic edits."
 verify = "python3 tools/qualify.py run U02"
 evidence = ""
 commit = ""
-issues = "Codex at f25a8db6cc4312d6796d7e8f71da9d3903ffd6d2 in /workspace/work/lint-paths. Preserve the public controls. Add cross-file dependency paths and premise sites. Report the inferred application result for a multi-argument reason, not the first argument type."
+issues = "The diagnostic regression invalidates current promotion. Retain linked lint reruns for comparison and retest after A01."
 weight = 3
 
 [[task]]
@@ -441,12 +441,12 @@ title = "Run mathematical tests with explicit evidence"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["A01", "P03"]
-status = "In Progress"
+status = "Pending"
 acceptance = "Run lath test offline for all nine documented classes with passing and failing controls. Match every case, seed, evidence digest, diagnostic and exit code across human and JSON reports. Reject empty, duplicate, missing and skipped cases. No proof credit from finite samples."
 verify = "python3 tools/qualify.py run U03"
 evidence = ""
 commit = ""
-issues = "Codex at f25a8db6cc4312d6796d7e8f71da9d3903ffd6d2 in /workspace/work/replay-project. Capture the inert case bytes and implement all nine classes through existing services. Reject a skipped case, a wrong witness and an empty inventory. Current test command unavailable."
+issues = "Quarantined tests in /workspace/work/replay-project. Resume integration only after replaying the proof service."
 weight = 4
 
 [[task]]
