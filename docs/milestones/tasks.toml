@@ -371,12 +371,12 @@ title = "Stabilize the machine-readable proof interface"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["N03", "R03", "U01"]
-status = "In Progress"
+status = "Done"
 acceptance = "Version CLI and JSON schemas for context, search, evidence, diagnostics, semantic comparison and trial edits. Replay all public transcripts, including migration and missing-field failures, without network or LLM access. Require matching snapshot identities and exit classifications for CLI, editor and agent services."
 verify = "python3 tools/qualify.py run A01"
-evidence = ""
-commit = ""
-issues = "Codex at 451268192444e35a82d8848b08336789fcea2c01 in /workspace/lath. The format migration message is fixed. A locked empty directory with a stale snapshot emits an empty revisions object inconsistent with the v2 contract. Retain the counterexample, withhold the unavailable identity, add a schema control and repeat the full service suite."
+evidence = "docs/evidence/A01.md"
+commit = "90c00d77adb754c13bd750e62b028039ed5ecfb1"
+issues = "V2 envelopes and v1 framing. Read-only streams have a 32 MiB limit. Proof-service checks cover self-contained declarations. See the current service review for the empty-project and migration regressions."
 weight = 4
 
 [[task]]
@@ -385,12 +385,12 @@ title = "Apply revision-checked local repairs"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["A01", "P02"]
-status = "Pending"
+status = "Done"
 acceptance = "Check compare-and-swap edits and isolated draft trials. Reject 100% of changed-baseline, stale, concurrent, symlink, cancelled and write-failure cases. Preserve every unrelated byte and audit dependencies after edits."
 verify = "python3 tools/qualify.py run A02"
-evidence = ""
-commit = ""
-issues = "Historical repair replay retained. Repeat against the restored service diagnostic after A01."
+evidence = "docs/evidence/A02.md"
+commit = "90c00d77adb754c13bd750e62b028039ed5ecfb1"
+issues = "An explicitly selected step in a self-contained manuscript on supported cooperative Linux storage. Project edits require revision and snapshot approval. A draft grant covers only its isolated step."
 weight = 3
 
 [[task]]
@@ -427,12 +427,12 @@ title = "Diagnose mathematical writing and proof quality"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["A01", "K03", "P02"]
-status = "Pending"
+status = "Done"
 acceptance = "Run lath lint on the shared snapshot with positive and negative fixtures for every catalog rule. Match IDs, severity, ranges and fix classes in text and JSON. Reject every suppression of proof, scope, dependency and verification errors. Zero writes or automatic semantic edits."
 verify = "python3 tools/qualify.py run U02"
-evidence = ""
-commit = ""
-issues = "The diagnostic regression invalidates current promotion. Retain linked lint reruns for comparison and retest after A01."
+evidence = "docs/evidence/U02.md"
+commit = "90c00d77adb754c13bd750e62b028039ed5ecfb1"
+issues = "Read-only diagnostics with the shared verification service. Advisory levels cannot change a required error. Scope and replay evidence remain explicit. No suggestion grants verification or write permission."
 weight = 3
 
 [[task]]
@@ -474,7 +474,7 @@ acceptance = "Install the compiled host and pinned Lean backend with no Python r
 verify = "python3 tools/qualify.py run A05"
 evidence = ""
 commit = ""
-issues = "Keep the Python test harness available for qualification."
+issues = "Retain the Python qualification harness. At 90c00d77 two preview builds contain their respective CARGO_MANIFEST_DIR in the worker and environment guard. Resolve the installed authenticated resources independently of the build root. Require relocation and rejection of substituted imports."
 weight = 3
 
 [[task]]
@@ -516,7 +516,7 @@ acceptance = "Produce a locked build recipe, source and binary inventories, lice
 verify = "python3 tools/qualify.py run Q03"
 evidence = ""
 commit = ""
-issues = "Linux x86-64 is the minimum. Check all shipped and redistributed dependencies."
+issues = "Linux x86-64 is the minimum. Review all shipped dependencies. At 90c00d77 preview binaries from two worktree paths have different digests. Check clean path-independent builds including Cargo sources, preserve raw hashes and never normalize executable contents."
 weight = 3
 
 [[task]]

@@ -1,0 +1,8 @@
+Revision 90c00d77adb754c13bd750e62b028039ed5ecfb1
+SHA-256 d401eda0abd20d3f828de83ab45d50046b7ad0a218af77ffdc721b9d99538567 target/release/lath-preview
+Size 5081200
+Embedded root /workspace/lath/crates/lath/../..
+Revision 90c00d77adb754c13bd750e62b028039ed5ecfb1
+SHA-256 474311917975cfd23e362cbce379fd9adc0d67b16fad4eb638fa3cdb59fefeb7 target/release/lath-preview
+Size 5081288
+Embedded root /workspace/work/k01-test/crates/lath/../..

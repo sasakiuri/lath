@@ -1,0 +1,17 @@
+empty ../work/empty-lint-45126819.log True
+stale ../work/empty-lint-45126819.log False
+empty ../work/empty-project-recheck.log True
+stale ../work/empty-project-recheck.log True
+capabilities 0 schema valid
+inspect 0 schema valid
+search 0 schema valid
+ir 0 schema valid
+explain 0 schema valid
+lint 1 schema valid
+try 0 schema valid
+try 2 schema valid
+verify 0 schema valid
+verify 1 schema valid
+compare 0 schema valid
+roundtrip 0 schema valid
+All 12 requests and replies passed
