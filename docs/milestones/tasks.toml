@@ -357,12 +357,12 @@ title = "Render a status-aware LaTeX paper"
 priority = "P0"
 milestone = "v0.7"
 dependencies = ["D01", "P02", "N03"]
-status = "In Progress"
+status = "Done"
 acceptance = "Compile a two-file paper and bibliography offline with no dangling references or unsafe escapes. Compare every formula to its checked node. Label all hypotheses, axioms, conjectures, holes, conditional and verified results correctly, including backend failure."
 verify = "python3 tools/qualify.py run D02"
-evidence = ""
-commit = ""
-issues = "Codex at 1c53d4214311391d76701173e2ef285a186446eb in /workspace/work/final-check. Typeset a local paper from scoped mathematical nodes and live checks. Reject dangling references and false verified labels on worker failure."
+evidence = "docs/evidence/D02.md"
+commit = "c3fa0abcc6029f796173f29ef77ff2c752cb4675"
+issues = "Offline root-package TeX with a digest-bound JSON bibliography. Unprinted reference targets fail. Unknown glyphs retain scalar codes. Approved closed premises remain conditional."
 weight = 4
 
 [[task]]
