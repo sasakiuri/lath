@@ -1,0 +1,49 @@
+-- The comment mentions calc, <= and by auto. Only actual tokens count.
+lemma twoLinks
+  let x, y : ℕ
+  assume bound : x <= y
+  show x ≤ y
+proof
+  calc
+    x = x  by reflexivity
+      ≤ y  by bound
+end
+
+lemma repeated
+  let m, n : ℕ
+  assume first : m = m
+  assume extra : m = m
+  show m = m
+proof
+  by first
+end
+
+lemma both
+  let P : Prop
+  assume yes : P
+  assume no : ¬P
+  show ⊥
+proof
+  by contradiction no yes
+end
+
+lemma shortProof
+  let a, b, c : ℕ
+  assume weak : a ≤ b
+  assume strict : b < c
+  show a < c
+proof
+  by automatic reasoning
+end
+
+lemma twoApplications
+  let x, y, b, c : ℕ
+  assume reversed : y = x
+  assume lower : y ≤ b
+  assume margin : b < c
+  show x < c
+proof
+  calculation
+    x = y  by Lean Eq.symm reversed
+      < c  by Lean lt_of_le_of_lt lower margin
+end

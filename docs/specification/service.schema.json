@@ -72,6 +72,9 @@
       ],
       "oneOf":[
         {"properties":{"method":{"const":"capabilities"},"params":{"maxProperties":0}}},
+        {"properties":{"method":{"const":"lint"},"params":{
+          "$ref":"#/$defs/common","unevaluatedProperties":false
+        }}},
         {"properties":{"method":{"enum":["ir","roundtrip"]},"params":{
           "$ref":"#/$defs/language","unevaluatedProperties":false
         }}},
@@ -122,6 +125,7 @@
         "span":{"oneOf":[{"$ref":"#/$defs/span"},{"type":"null"}]},
         "related":{"type":"array"},"suggestions":{"type":"array","items":{"$ref":"#/$defs/suggestion"}},
         "revision":{"$ref":"#/$defs/sha256"},
+        "fixClass":{"enum":["none","safe","review","semantic"]},"evidence":{},"path":{},
         "step":{},"declaration":{},"origin":{},"expected":{},"actual":{}
       }
     },
@@ -139,6 +143,10 @@
         "error":{"oneOf":[{"$ref":"#/$defs/error"},{"type":"null"}]}
       },
       "allOf":[
+        {
+          "if":{"properties":{"command":{"const":"lint"}}},
+          "then":{"properties":{"diagnostics":{"items":{"required":["fixClass"]}}}}
+        },
         {
           "if":{"properties":{"snapshot":{"type":"null"}}},
           "then":{"properties":{"identityReason":{"$ref":"#/$defs/text"},"revisions":{"type":"null"}}},
@@ -341,6 +349,12 @@
           "else":{"properties":{"result":{"$ref":"#/$defs/trial","required":["newRevision","newSnapshot"],
             "properties":{"applied":{"const":false},"newRevision":{"type":"null"},"newSnapshot":{"type":"null"}}}}}
         },
+        {"properties":{"command":{"const":"lint"},"result":{
+          "required":["revision","verified","diagnostics","exitCode","lint","check"],
+          "properties":{"verified":{"const":false},"exitCode":{"enum":[0,1,3]},
+            "lint":{"type":"object","required":["version"],"properties":{"version":{"const":1}}},
+            "check":{"type":"object","required":["verified","state","diagnostics"]}}
+        }}},
         {"properties":{"command":{"const":"to-lean"},"result":{
           "required":["revision","verified","text","state"],"properties":{"verified":{"const":false},"text":{"type":["string","null"]}}
         }}},

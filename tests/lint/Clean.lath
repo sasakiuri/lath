@@ -1,0 +1,62 @@
+-- The comment mentions calc, <= and by auto. Only actual tokens count.
+lemma twoLinks
+  let x, y, z : ℕ
+  assume bound : x ≤ y
+  assume upper : y ≤ z
+  show x ≤ z
+proof
+  calculation
+    x ≤ y  by bound
+      ≤ z  by upper
+end
+
+lemma repeated
+  let m, n : ℕ
+  assume first : m = n
+  assume extra : n = m
+  show m = m
+proof
+  calculation
+    m = n  by first
+      = m  by extra
+end
+
+lemma both
+  let P, Q : Prop
+  assume yes : P
+  assume no : ¬Q
+  show P ∧ ¬Q
+proof
+  by conjunction yes no
+end
+
+lemma shortProof
+  let a, b, c : ℕ
+  assume weak : a ≤ b
+  assume strict : b < c
+  show a < c
+proof
+  by transitivity
+end
+
+lemma twoApplications
+  let x, y, b, c : ℕ
+  assume reversed : y = x
+  assume lower : y ≤ b
+  assume margin : b < c
+  show x < c
+proof
+  calculation
+    x = y  by symmetry
+      < c  by transitivity
+end
+
+-- The contradiction here needs a temporary assumption.
+lemma doubleNegation
+  let P : Prop
+  assume twice : ¬¬P
+  show P
+proof
+  contradiction denied
+  by contradiction twice denied
+end

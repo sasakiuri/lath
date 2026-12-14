@@ -37,7 +37,7 @@ fn suggestion(report: &Value, entry: &Value, source: &str, out: &mut Value) -> O
     Some(())
 }
 
-pub(super) fn locate(report: &mut Value, source: &str) {
+pub(crate) fn locate(report: &mut Value, source: &str) {
     let mut issues = report["diagnostics"].take();
     let graph = if report["resolution"].is_object() {
         &report["resolution"]
@@ -173,6 +173,41 @@ fn diagnostic(call: &Call, row: &Value, trial: &Value) -> Value {
         "severity":row["severity"].as_str().unwrap_or("error"),
         "file":file,"span":span,"related":select::items(&row["related"]),
         "suggestions":select::items(&row["suggestions"])});
+    if call.command == "lint" {
+        if let Some(file) = row["file"].as_str() {
+            result["file"] = json!(file);
+            result["span"] = json!(select::span(&row["span"]));
+            if let Some(revision) = call.receipt["revisions"].get(file) {
+                result["revision"] = revision.clone();
+            }
+        } else if code.starts_with("module.") {
+            // Link failures carry a project-relative path but no byte range.
+            // Attribute only an unambiguous member of this exact snapshot.
+            let detail = row["message"]
+                .as_str()
+                .and_then(|s| s.split_once(": "))
+                .map(|(_, s)| s);
+            let mut paths = call.receipt["revisions"]
+                .as_object()
+                .into_iter()
+                .flat_map(|entries| entries.keys())
+                .filter(|key| {
+                    detail
+                        .and_then(|s| s.strip_prefix(key.as_str()))
+                        .is_some_and(|s| s.starts_with(' '))
+                });
+            result["file"] = match (paths.next(), paths.next()) {
+                (Some(file), None) => json!(file),
+                _ => Value::Null,
+            };
+        }
+        for key in ["category", "evidence", "path"] {
+            if let Some(value) = row.get(key) {
+                result[key] = value.clone();
+            }
+        }
+        result["fixClass"] = json!(super::lint::fix_class(&result["suggestions"]));
+    }
     if let Some(revision) = trial["after"]["revision"].as_str() {
         result["revision"] = json!(revision);
     }
@@ -213,6 +248,17 @@ fn classify(command: &str, result: &Value) -> u8 {
                 1
             }
         }
+        "lint" => match result["exitCode"].as_u64() {
+            Some(0)
+                if !select::items(&result["diagnostics"])
+                    .iter()
+                    .any(|row| row["severity"] == "error") =>
+            {
+                0
+            }
+            Some(1) if !select::items(&result["diagnostics"]).is_empty() => 1,
+            _ => 3,
+        },
         "to-lean" | "from-lean" if !result["text"].is_string() => 1,
         _ => 0,
     }
@@ -258,8 +304,10 @@ pub(super) fn envelope(call: &Call, response: Result<Value, Fault>) -> Value {
         }
     }
     issues.sort_by(|a, b| {
-        select::span(&a["span"])
-            .cmp(&select::span(&b["span"]))
+        a["file"]
+            .as_str()
+            .cmp(&b["file"].as_str())
+            .then_with(|| select::span(&a["span"]).cmp(&select::span(&b["span"])))
             .then_with(|| a["code"].as_str().cmp(&b["code"].as_str()))
     });
     let reason = call.receipt["snapshot"].is_null().then(|| {

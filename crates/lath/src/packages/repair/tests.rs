@@ -244,12 +244,11 @@ fn rechecks_project_dependencies() {
     };
     exchange();
     let other = capture.root.capture(None).unwrap();
-    let transient = input::locked(&capture.config, &other, &unit, SOURCE).unwrap();
+    let transient = input::locked(&capture.config, &other, Some((&unit, SOURCE))).unwrap();
     let frozen = input::locked(
         &capture.config,
         capture.project.as_ref().unwrap(),
-        &unit,
-        SOURCE,
+        Some((&unit, SOURCE)),
     )
     .unwrap();
     assert_eq!(frozen, receipt);

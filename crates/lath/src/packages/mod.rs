@@ -5,6 +5,7 @@
 mod files;
 mod input;
 pub(crate) mod repair;
+pub(crate) use input::project_input;
 pub use input::{input, memory};
 #[cfg(test)]
 mod tests;

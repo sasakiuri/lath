@@ -162,7 +162,7 @@ fn layout(
     }))
 }
 
-fn equivalent(left: &Value, right: &Value) -> Result<(), Value> {
+pub(crate) fn equivalent(left: &Value, right: &Value) -> Result<(), Value> {
     for key in ["declarations", "auxiliaryEvidence"] {
         let (Some(a), Some(b)) = (left[key].as_array(), right[key].as_array()) else {
             return Err(issue(

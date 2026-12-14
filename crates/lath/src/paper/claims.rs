@@ -198,7 +198,7 @@ fn check(
     row["proof"] = proof;
 }
 
-pub(super) fn assess(
+pub(crate) fn assess(
     mut worker: Option<&mut Worker>,
     units: &[Unit],
     approvals: &[(&str, &str)],

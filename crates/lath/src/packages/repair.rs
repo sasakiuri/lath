@@ -206,7 +206,9 @@ impl Capture {
             sync(&directory).map_err(failure)?;
             self.inputs()?;
             self.receipt = match &self.project {
-                Some(project) => input::locked(&self.config, project, &self.unit, proposed)?,
+                Some(project) => {
+                    input::locked(&self.config, project, Some((&self.unit, proposed)))?
+                }
                 None => input::memory(proposed, &self.unit, self.config.settings.budget_override)?,
             };
             authorize()?;

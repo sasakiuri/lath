@@ -22,6 +22,8 @@ pub mod incremental;
 mod isolation;
 #[cfg(target_os = "linux")]
 pub mod lean_import;
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+mod lint;
 pub mod mir;
 mod module_files;
 pub mod modules;

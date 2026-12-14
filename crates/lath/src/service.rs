@@ -3,7 +3,8 @@
 
 mod cli;
 mod compare;
-mod diagnostics;
+pub(crate) mod diagnostics;
+mod lint;
 mod repair;
 mod select;
 mod trial;
@@ -39,6 +40,7 @@ const METHODS: &[&str] = &[
     "inspect",
     "search",
     "explain",
+    "lint",
     "try",
     "verify",
     "compare",
@@ -255,6 +257,11 @@ impl Session {
         p: &Params,
         file: Option<&Path>,
     ) -> Result<Value, Fault> {
+        if call.command == "lint" {
+            if let Some(directory) = file.filter(|path| path.is_dir()) {
+                return self.lint_directory(call, p, directory);
+            }
+        }
         let response = self.execute(call, p, file);
         if !call.receipt.is_null() {
             let bound = self.root.as_ref().map(|root| root.join(&call.unit));
@@ -283,6 +290,9 @@ impl Session {
             return Ok(json!({"methods":if call.version==1 {LEGACY}else{METHODS},"lean":lean}));
         }
         self.acquire(call, p, file)?;
+        if call.command == "lint" {
+            return self.lint_file(call, p, file);
+        }
         self.execute_input(call, p, None)
     }
 

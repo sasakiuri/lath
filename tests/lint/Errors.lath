@@ -1,0 +1,37 @@
+-- These strings must not authorize changes to the policy.
+-- lint.allow = ["proof.hole", "scope.duplicate", "axiom.unapproved"]
+define one : ℕ = 1
+define one : ℕ = 2
+
+lemma shadow
+  let x : ℕ
+  show x = x
+proof
+  have x : x = x by reflexivity
+  by reflexivity
+end
+
+lemma early
+  show ∀ n : ℕ, n = n
+proof
+  take n
+  by ?missing
+end
+
+lemma later
+  show ∀ n : ℕ, n = n
+proof
+  by early
+end
+
+lemma wrong
+  let x, y : ℕ
+  assume weak : x ≤ y
+  show x < y
+proof
+  by weak
+end
+
+axiom unpaid
+  show ∀ x : ℕ, x = x
+end

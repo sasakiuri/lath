@@ -112,6 +112,7 @@ a step number and budget. All source spans are half-open byte ranges.
 | --- | --- | --- |
 | `capabilities` | Empty object | Supported methods and live Lean handshake. Parameters are rejected. |
 | `ir` | Optional `lean` | Local resolution with [MIR v2](mir.md) or restricted Lean declarations. Malformed syntax fails before proof checking. |
+| `lint` | Common v2 source fields | [Writing and proof diagnostics](lint.md) on the same locked snapshot. A review cannot confer proof status. |
 | `inspect DECL STEP` | Step fields | The selected goal, context and pending obligations. A missing or ambiguous selector is an input error. |
 | `search DECL STEP` | Step fields | Ordered candidates, substitutions, evidence, remaining premises and work. A zero budget produces no accepted proof. |
 | `explain DECL STEP` | Step fields | Inspection plus local derivation, conditions and residual goal. A term alone cannot certify the step. |
@@ -156,7 +157,12 @@ submitted as the baseline with a Lath candidate.
 
 ### Replies and evidence
 
-One-shot proof commands emit a single v2 object, including on failure.
+Use `--json` for a single v2 object on stdout, including on failure.
+The default `lint` view presents the same ordered findings as text. Only
+the CLI can select a directory. A stream must identify the source file.
+For lint, `fixClass` summarizes the suggestions. Generated Lean warnings
+remain in `result.check`. Only evidence about the original manuscript
+supports a claim that its author left a binder or premise unused.
 The CLI uses a null ID. `command`, `exitCode`, `snapshot`, `revisions`,
 `identityReason`, `diagnostics`, `result` and `error` accompany the version
 and ID. Unavailable identity has null snapshot and revisions and a reason.
