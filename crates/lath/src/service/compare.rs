@@ -8,6 +8,7 @@ use crate::{
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
 
+#[derive(Clone)]
 pub(super) struct Original {
     revision: String,
     lean: bool,

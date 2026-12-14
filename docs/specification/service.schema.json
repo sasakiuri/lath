@@ -75,6 +75,10 @@
         {"properties":{"method":{"const":"lint"},"params":{
           "$ref":"#/$defs/common","unevaluatedProperties":false
         }}},
+        {"properties":{"version":{"const":2},"method":{"const":"test"},"params":{
+          "$ref":"#/$defs/common","properties":{"unit":{"pattern":"\\.lath$"}},
+          "unevaluatedProperties":false
+        }}},
         {"properties":{"method":{"enum":["ir","roundtrip"]},"params":{
           "$ref":"#/$defs/language","unevaluatedProperties":false
         }}},
@@ -144,7 +148,7 @@
       },
       "allOf":[
         {
-          "if":{"properties":{"command":{"const":"lint"}}},
+          "if":{"properties":{"command":{"enum":["lint","test"]}}},
           "then":{"properties":{"diagnostics":{"items":{"required":["fixClass"]}}}}
         },
         {
@@ -253,8 +257,59 @@
             "properties":{"verified":{"const":true},"report":{"$ref":"#/$defs/checkedCompletion"}}}}}
       ]
     },
+    "testCase":{
+      "type":"object","additionalProperties":false,
+      "required":["id","class","file","fileSha256","input","inputSha256","expected","observed",
+        "evidence","evidenceSha256","diagnostics","status","exitCode","passed","verified"],
+      "properties":{
+        "id":{"$ref":"#/$defs/text"},"class":{"type":"string"},
+        "file":{"$ref":"#/$defs/text"},"fileSha256":{"$ref":"#/$defs/sha256"},
+        "input":{"type":"object"},"inputSha256":{"$ref":"#/$defs/sha256"},
+        "expected":{"type":["object","null"]},"observed":{"type":["object","null"]},
+        "evidence":{"type":"object","minProperties":1},"evidenceSha256":{"$ref":"#/$defs/sha256"},
+        "diagnostics":{"type":"array"},"status":{"type":"string"},
+        "exitCode":{"enum":[0,1,2,3]},"passed":{"type":"boolean"},
+        "verified":{"const":false},"unavailable":{"type":"boolean"}
+      },
+      "if":{"properties":{"exitCode":{"enum":[0,1]}}},
+      "then":{"properties":{
+        "class":{"enum":["proof","counterexample","property","rejection","roundTrip",
+          "axiomDependency","semanticPreservation","regression","performance"]},
+        "expected":{"type":"object"},"observed":{"type":"object"},"unavailable":{"const":false}
+      }},
+      "oneOf":[
+        {"properties":{"status":{"const":"passed"},"exitCode":{"const":0},"passed":{"const":true}}},
+        {"properties":{"status":{"const":"failed"},"exitCode":{"const":1},"passed":{"const":false}}},
+        {"properties":{"status":{"const":"invalid"},"exitCode":{"const":2},"passed":{"const":false}}},
+        {"properties":{"status":{"const":"unavailable"},"exitCode":{"const":3},"passed":{"const":false}}}
+      ]
+    },
+    "testResult":{
+      "type":"object","additionalProperties":false,
+      "required":["version","revision","verified","state","exitCode","count","cases","diagnostics"],
+      "properties":{
+        "version":{"const":1},"revision":{"$ref":"#/$defs/sha256"},"verified":{"const":false},
+        "state":{"enum":["passed","failed","invalid","unavailable"]},"exitCode":{"enum":[0,1,2,3]},
+        "count":{"type":"integer","minimum":1},
+        "cases":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/testCase"}},
+        "diagnostics":{"type":"array","items":{"type":"object","required":["code","file","message","severity","span","evidence"]}},
+        "document":{"type":"object","required":["state","verified","revision","diagnostics","completion"]}
+      },
+      "oneOf":[
+        {"properties":{"exitCode":{"const":0},"state":{"const":"passed"},"diagnostics":{"maxItems":0},
+          "cases":{"items":{"properties":{"exitCode":{"const":0}}}}}},
+        {"properties":{"exitCode":{"const":1},"state":{"const":"failed"},"diagnostics":{"minItems":1},
+          "cases":{"items":{"properties":{"exitCode":{"maximum":1}}},"contains":{"properties":{"exitCode":{"const":1}}}}}},
+        {"properties":{"exitCode":{"const":2},"state":{"const":"invalid"},"diagnostics":{"minItems":1},
+          "cases":{"items":{"properties":{"exitCode":{"maximum":2}}},"contains":{"properties":{"exitCode":{"const":2}}}}}},
+        {"properties":{"exitCode":{"const":3},"state":{"const":"unavailable"},"diagnostics":{"minItems":1},
+          "cases":{"contains":{"properties":{"exitCode":{"const":3}}}}}}
+      ]
+    },
     "success":{
-      "properties":{"result":{"type":"object"},"exitCode":{"enum":[0,1,3]}},
+      "properties":{"result":{"type":"object"}},
+      "if":{"properties":{"command":{"not":{"const":"test"}}}},
+      "then":{"properties":{"exitCode":{"enum":[0,1,3]}}},
       "allOf":[
         {
           "if":{"properties":{"command":{"const":"capabilities"}}},
@@ -355,6 +410,14 @@
             "lint":{"type":"object","required":["version"],"properties":{"version":{"const":1}}},
             "check":{"type":"object","required":["verified","state","diagnostics"]}}
         }}},
+        {"properties":{"command":{"const":"test"},"result":{"$ref":"#/$defs/testResult"}},
+          "oneOf":[
+            {"properties":{"exitCode":{"const":0},"diagnostics":{"maxItems":0},"result":{"properties":{"exitCode":{"const":0}}}}},
+            {"properties":{"exitCode":{"const":1},"diagnostics":{"minItems":1},"result":{"properties":{"exitCode":{"const":1}}}}},
+            {"properties":{"exitCode":{"const":2},"diagnostics":{"minItems":1},"result":{"properties":{"exitCode":{"const":2}}}}},
+            {"properties":{"exitCode":{"const":3},"diagnostics":{"minItems":1},"result":{"properties":{"exitCode":{"const":3}}}}}
+          ]
+        },
         {"properties":{"command":{"const":"to-lean"},"result":{
           "required":["revision","verified","text","state"],"properties":{"verified":{"const":false},"text":{"type":["string","null"]}}
         }}},

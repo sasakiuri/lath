@@ -238,7 +238,14 @@ pub fn run(args: &[String]) -> u8 {
         Err(error) => super::diagnostics::envelope(&call, Err(error)),
     };
     let exit = reply["exitCode"].as_u64().unwrap_or(3) as u8;
-    if call.command == "lint"
+    if call.command == "test"
+        && !args
+            .iter()
+            .take_while(|s| *s != "--")
+            .any(|s| s == "--json")
+    {
+        super::testing::print(&reply);
+    } else if call.command == "lint"
         && !args
             .iter()
             .take_while(|s| *s != "--")

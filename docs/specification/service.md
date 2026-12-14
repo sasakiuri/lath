@@ -112,6 +112,7 @@ a step number and budget. All source spans are half-open byte ranges.
 | --- | --- | --- |
 | `capabilities` | Empty object | Supported methods and live Lean handshake. Parameters are rejected. |
 | `ir` | Optional `lean` | Local resolution with [MIR v2](mir.md) or restricted Lean declarations. Malformed syntax fails before proof checking. |
+| `test` | Common v2 source fields | Run the [mathematical test inventory](testing.md) with complete case observations and no verification credit. |
 | `lint` | Common v2 source fields | [Writing and proof diagnostics](lint.md) on the same locked snapshot. A review cannot confer proof status. |
 | `inspect DECL STEP` | Step fields | The selected goal, context and pending obligations. A missing or ambiguous selector is an input error. |
 | `search DECL STEP` | Step fields | Ordered candidates, substitutions, evidence, remaining premises and work. A zero budget produces no accepted proof. |
@@ -158,6 +159,10 @@ submitted as the baseline with a Lath candidate.
 ### Replies and evidence
 
 Use `--json` for a single v2 object on stdout, including on failure.
+The [test report](testing.md#reports-and-failure-handling) preserves
+per-case evidence in both displays. A passing inventory exits 0 with
+`verified: false`. Unmet expectations exit 1, invalid cases exit 2 and
+unavailable evidence exits 3. The highest applicable code wins.
 The default `lint` view presents the same ordered findings as text. Only
 the CLI can select a directory. A stream must identify the source file.
 For lint, `fixClass` summarizes the suggestions. Generated Lean warnings

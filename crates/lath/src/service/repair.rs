@@ -118,7 +118,7 @@ fn missing() -> Fault {
 // The verifier has already checked the independent statement and performed
 // the closure audit. Reconstruct the complete per-root inventories from both
 // endpoints before any bytes can be published.
-fn audited(report: &Value, unit: &str, source: &str) -> Result<(), Fault> {
+pub(super) fn audited(report: &Value, unit: &str, source: &str) -> Result<(), Fault> {
     let audit = &report["audit"];
     let revision = sha256(source.as_bytes());
     if report["verified"] != true

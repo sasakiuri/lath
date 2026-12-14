@@ -226,7 +226,7 @@ fn diagnostic(call: &Call, row: &Value, trial: &Value) -> Value {
         "severity":row["severity"].as_str().unwrap_or("error"),
         "file":file,"span":span,"related":select::items(&row["related"]),
         "suggestions":select::items(&row["suggestions"])});
-    if call.command == "lint" {
+    if matches!(call.command.as_str(), "lint" | "test") {
         if let Some(file) = row["file"].as_str() {
             result["file"] = json!(file);
             result["span"] = json!(select::span(&row["span"]));
@@ -319,6 +319,9 @@ fn classify(command: &str, result: &Value) -> u8 {
 
 pub(super) fn envelope(call: &Call, response: Result<Value, Fault>) -> Value {
     let (exit, result, err) = match response {
+        Ok(result) if call.command == "test" => {
+            (super::testing::classify(call, &result), result, Value::Null)
+        }
         Ok(result) => (classify(&call.command, &result), result, Value::Null),
         Err(f) => {
             let mut err = json!({"code":f.code,"message":f.message});

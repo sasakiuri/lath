@@ -7,6 +7,7 @@ pub(crate) mod diagnostics;
 mod lint;
 mod repair;
 mod select;
+mod testing;
 mod trial;
 mod wire;
 
@@ -41,6 +42,7 @@ const METHODS: &[&str] = &[
     "search",
     "explain",
     "lint",
+    "test",
     "try",
     "verify",
     "compare",
@@ -257,6 +259,11 @@ impl Session {
         p: &Params,
         file: Option<&Path>,
     ) -> Result<Value, Fault> {
+        if call.command == "test" {
+            if let Some(directory) = file.filter(|path| path.is_dir()) {
+                return self.test_directory(call, p, directory);
+            }
+        }
         if call.command == "lint" {
             if let Some(directory) = file.filter(|path| path.is_dir()) {
                 return self.lint_directory(call, p, directory);
@@ -292,6 +299,9 @@ impl Session {
         self.acquire(call, p, file)?;
         if call.command == "lint" {
             return self.lint_file(call, p, file);
+        }
+        if call.command == "test" {
+            return self.test_file(call, p, file);
         }
         self.execute_input(call, p, None)
     }

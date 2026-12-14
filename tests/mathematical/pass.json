@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "proof",
+      "class": "proof",
+      "source": "lemma reverseEquality\n  let x, y : ℕ\n  assume h : x = y\n  show y = x\nproof\n  by symmetry\nend\n",
+      "names": [
+        "reverseEquality"
+      ]
+    },
+    {
+      "id": "counterexample",
+      "class": "counterexample",
+      "claim": "∀ n : ℕ, ¬(n * n + 1 = 10)",
+      "witness": 3
+    },
+    {
+      "id": "property",
+      "class": "property",
+      "definition": "define f(n : ℕ) : ℕ = n * n + 1",
+      "generator": "splitmix64-v1",
+      "seed": 42,
+      "count": 4,
+      "upper": 7,
+      "coefficients": [
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "rejection",
+      "class": "rejection",
+      "source": "lemma selfEqual\n  let n : ℕ\n  show n = n\nproof\n  by ?gap\nend\n",
+      "stage": "resolve",
+      "code": "proof.hole",
+      "span": [
+        54,
+        58
+      ]
+    },
+    {
+      "id": "roundTrip",
+      "class": "roundTrip",
+      "source": "lemma selfEqual\n  let n : ℕ\n  show n = n\nproof\n  by reflexivity\nend\n",
+      "language": "lath",
+      "expectedClass": "natural",
+      "names": [
+        "selfEqual"
+      ]
+    },
+    {
+      "id": "axiomDependency",
+      "class": "axiomDependency",
+      "original": "lemma identity\nlet P : Prop\nassume h : P\nshow P\nproof\nby h\nend\n",
+      "candidate": "lemma identity\nlet P : Prop\nassume h : P\nshow P\nproof\nby Lean h\nend\n",
+      "expected": {
+        "before": {
+          "identity": {
+            "axioms": [],
+            "dependencies": []
+          }
+        },
+        "after": {
+          "identity": {
+            "axioms": [],
+            "dependencies": []
+          }
+        },
+        "axiomDelta": {
+          "identity": {
+            "added": [],
+            "removed": []
+          }
+        },
+        "dependencyDelta": {
+          "identity": {
+            "added": [],
+            "removed": []
+          }
+        }
+      }
+    },
+    {
+      "id": "semanticPreservation",
+      "class": "semanticPreservation",
+      "original": "define next(x : ℕ) : ℕ = x + 1\n",
+      "candidate": "define next(x : ℕ) : ℕ = (x + 1)\n",
+      "mutations": [
+        {
+          "source": "define next(x : ℕ) : ℕ = x + 2\n",
+          "differences": [
+            {
+              "declaration": "next",
+              "code": "definition.changed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "regression",
+      "class": "regression",
+      "failure": "theorem strict_bound\n  let a, b, c ∈ ℝ\n  assume hab : a ≤ b\n  assume hbc : b < c\n  show a < c\nproof\n  calculation\n    a < b  by hab\n      < c  by hbc\nend\n",
+      "corrected": "theorem strict_bound\n  let a, b, c ∈ ℝ\n  assume hab : a ≤ b\n  assume hbc : b < c\n  show a < c\nproof\n  calculation\n    a ≤ b  by hab\n      < c  by hbc\nend\n",
+      "expected": {
+        "state": "rejected",
+        "diagnostics": [
+          {
+            "code": "proof.reason_type_mismatch",
+            "span": [
+              134,
+              137
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "performance",
+      "class": "performance",
+      "source": "lemma selfEqual\n  let n : ℕ\n  show n = n\nproof\n  by reflexivity\nend\n",
+      "samples": 3,
+      "maxNs": 60000000000,
+      "names": [
+        "selfEqual"
+      ],
+      "terms": [
+        "rfl"
+      ]
+    }
+  ]
+}

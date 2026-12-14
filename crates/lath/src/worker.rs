@@ -474,7 +474,7 @@ fn decode(response: &[u8], id: u64) -> Result<Value> {
 
 // serde_json::Value silently keeps the last occurrence of an object key.
 // Decode recursively with serde's normal depth limit and integer numbers only.
-struct Unique(Value);
+pub(crate) struct Unique(pub(crate) Value);
 
 impl<'de> Deserialize<'de> for Unique {
     fn deserialize<D: de::Deserializer<'de>>(de: D) -> std::result::Result<Self, D::Error> {

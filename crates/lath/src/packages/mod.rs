@@ -353,6 +353,33 @@ pub(crate) fn with_project<T>(
         &[Package<'_>],
     ) -> Result<T, Error>,
 ) -> Result<T, Error> {
+    with_resources(path, |receipt, views, book, executable, packages, _| {
+        consume(receipt, views, book, executable, packages)
+    })
+}
+
+/// Keep inert tests in the very same capture as manuscript bytes.
+/// Never reopen a manifest-selected path to collect new expectations.
+pub(crate) fn with_cases<T>(
+    path: &Path,
+    consume: impl FnOnce(Value, modules::Linked, &Path, &BTreeMap<String, Vec<u8>>) -> Result<T, Error>,
+) -> Result<T, Error> {
+    with_resources(path, |receipt, views, _, executable, _, cases| {
+        consume(receipt, views, executable, cases)
+    })
+}
+
+fn with_resources<T>(
+    path: &Path,
+    consume: impl FnOnce(
+        Value,
+        modules::Linked,
+        Option<&[u8]>,
+        &Path,
+        &[Package<'_>],
+        &BTreeMap<String, Vec<u8>>,
+    ) -> Result<T, Error>,
+) -> Result<T, Error> {
     let root = Root::open(path)?;
     let capture = root.capture(None)?;
     let guard = package_environment::Attestation::capture()?;
@@ -369,6 +396,7 @@ pub(crate) fn with_project<T>(
             capture.bibliography.as_deref(),
             &guard.executable(),
             &capture.packages(&capture.members[""].sources),
+            &capture.cases,
         )
     })();
     root.recheck(None, &capture)?;
