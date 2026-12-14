@@ -293,7 +293,13 @@ impl<'a> Logic<'a> {
         }
     }
 
-    fn check_reason(&self, item: &Value, row: &Value, id: &str) -> Result<()> {
+    fn check_reason(
+        &self,
+        item: &Value,
+        row: &Value,
+        id: &str,
+        mismatch: &mut Option<(Value, Value)>,
+    ) -> Result<()> {
         let text = row["value"].as_str().unwrap_or_default();
         let form = row["form"].as_str().unwrap_or_default();
         let uses = self.targets(id, "uses");
@@ -342,7 +348,11 @@ impl<'a> Logic<'a> {
                 text.split_whitespace().next().ok_or(MISSING)?
             };
             let conclusion = self.infer(id, rule, item, &goal)?;
-            return expect(alpha(&conclusion, &goal), MISMATCH);
+            if !alpha(&conclusion, &goal) {
+                *mismatch = Some((goal, conclusion));
+                return Err(MISMATCH);
+            }
+            return Ok(());
         }
         match text {
             "reflexivity" => expect(
@@ -385,6 +395,21 @@ fn successor(x: &Value) -> Value {
     json!(["+", x[1], x, ["number", x[1], "1"]])
 }
 
+/// Recover exactly the types compared by the local checker. Replaying the
+/// scoped obligation also retains the arguments of a specialization.
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+pub(crate) fn reason_types(mir: &Value, item: &Value) -> Option<(Value, Value)> {
+    let logic = Logic::new(mir);
+    let id = item["reason"].as_str()?;
+    let row = logic.nodes.get(id)?;
+    let mut mismatch = None;
+    if logic.check_reason(item, row, id, &mut mismatch) == Err(MISMATCH) {
+        mismatch
+    } else {
+        None
+    }
+}
+
 pub(super) fn check(mir: &Value, obligations: &[Value], diagnostics: &mut Vec<Value>) {
     let logic = Logic::new(mir);
     for item in obligations {
@@ -394,7 +419,7 @@ pub(super) fn check(mir: &Value, obligations: &[Value], diagnostics: &mut Vec<Va
         let Some(row) = logic.nodes.get(id) else {
             continue;
         };
-        if let Err(code) = logic.check_reason(item, row, id) {
+        if let Err(code) = logic.check_reason(item, row, id, &mut None) {
             diagnostics.push(json!({"origin": row["origin"], "code": code}));
         }
     }

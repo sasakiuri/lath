@@ -16,6 +16,8 @@ use std::collections::{BTreeMap, HashMap};
 pub(crate) use diagnostics::is_library;
 pub(crate) use expression::signature;
 pub(crate) use logic::alpha;
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+pub(crate) use logic::reason_types;
 
 #[cfg(target_os = "linux")]
 pub(crate) fn reduce(mir: &Value, term: &Value) -> Result<Value, &'static str> {

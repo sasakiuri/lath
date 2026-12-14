@@ -18,7 +18,7 @@ pub(super) fn span(value: &Value) -> Option<[usize; 2]> {
 }
 
 pub(super) fn node<'a>(report: &'a Value, id: &Value) -> Option<&'a Value> {
-    items(&report["resolution"]["mir"]["nodes"])
+    items(&report.get("resolution").unwrap_or(report)["mir"]["nodes"])
         .iter()
         .find(|n| n["id"] == *id)
 }
@@ -105,7 +105,7 @@ pub(super) fn locate<'a>(
 pub(super) type Names<'a> = BTreeMap<&'a str, &'a str>;
 
 pub(super) fn names(report: &Value) -> Names<'_> {
-    items(&report["resolution"]["mir"]["nodes"])
+    items(&report.get("resolution").unwrap_or(report)["mir"]["nodes"])
         .iter()
         .filter_map(|row| Some((row["id"].as_str()?, row["name"].as_str()?)))
         .collect()
@@ -580,7 +580,7 @@ pub(super) fn select(
         .iter()
         .filter(|o| o["step"] == e["step"])
         .collect::<Vec<_>>();
-    let definitions = items(&report["resolution"]["mir"]["nodes"])
+    let definitions = items(&report.get("resolution").unwrap_or(report)["mir"]["nodes"])
         .iter()
         .filter(|n| n["kind"] == "declaration" && n["form"] == "definition")
         .collect::<Vec<_>>();

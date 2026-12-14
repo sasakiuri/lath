@@ -101,6 +101,27 @@ Generated Lean diagnostics stay available in the underlying check.
 An error in a proof must not turn incidental Lean warnings about the
 generated program into reports about the author's use of premises.
 
+For a linked proof, `evidence.dependencyPath` lists the package-qualified
+declarations from the affected claim to the reported dependency. A
+reference to an intermediate lemma can explain more than one failure.
+For example, suppose `Study.C.finalClaim` cites `B.middle` and that lemma
+cites `A.early`, whose proof has a hole. The original `proof.hole` marks
+the hole in `A.lath`. Two `proof.incomplete_dependency` findings mark the
+bytes of `B.middle` in `C.lath`. One path ends at `Study.B.middle`.
+The other continues to `Study.A.early`. Each finding identifies its
+endpoint in `evidence.dependency`. Its `related` locations point to the
+declaration names along that path, in order after the affected claim.
+Use the file named by each location to interpret its byte range.
+
+The same distinction applies when a proof depends on an unapproved
+axiom. The `axiom.unapproved` path reaches the axiom itself. A separate
+`proof.rejected_dependency` identifies a rejected intermediate lemma.
+Neither the hole nor the axiom gives a dependent claim proof credit.
+When the cited proof is checked but has the wrong type,
+`proof.reason_type_mismatch` marks the written reference in the caller.
+The related location identifies the cited declaration name in its own
+file. The expected and actual typed propositions remain distinct.
+
 Only exact advisory IDs are legal in `[lint.levels]`. The accepted levels
 are `warning` (the default), `off` and `error`. For example, a project can
 require canonical operators while retaining other advice.

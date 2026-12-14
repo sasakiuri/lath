@@ -37,6 +37,59 @@ fn suggestion(report: &Value, entry: &Value, source: &str, out: &mut Value) -> O
     Some(())
 }
 
+/// Explain typed findings with the same scoped names as inspection.
+/// Only the original checker and audit records supply evidence.
+pub(crate) fn describe(report: &Value, row: &mut Value) {
+    let evidence = &row["evidence"];
+    let path = select::items(&evidence["dependencyPath"])
+        .iter()
+        .filter_map(Value::as_str)
+        .collect::<Vec<_>>();
+    if !path.is_empty() {
+        let message = row["message"].as_str().unwrap_or_default();
+        row["message"] = json!(format!("{message} Dependency path {}", path.join(" → ")));
+        return;
+    }
+    let kind = row["code"].as_str();
+    if !matches!(kind, Some("proof.hole" | "proof.reason_type_mismatch")) {
+        return;
+    }
+    let names = select::names(report);
+    let render = |key: &str| select::render(&evidence[key], &names, false);
+    if kind == Some("proof.reason_type_mismatch") {
+        if row["actual"].is_null() {
+            if let (Some(goal), Some(actual)) = (render("expected"), render("actual")) {
+                row["message"] = json!(format!(
+                    "This step needs {goal}. The cited evidence proves {actual}."
+                ));
+            }
+        }
+        return;
+    }
+    let Some(goal) = render("goal") else {
+        return;
+    };
+    let mut context = Vec::new();
+    for value in select::items(&evidence["context"]) {
+        let Some(id) = value.as_str() else { return };
+        let Some(name) = names.get(id) else { return };
+        let ty = if let Some(prop) = evidence["premises"].get(id) {
+            select::render(prop, &names, false)
+        } else {
+            select::node(report, value)
+                .and_then(|n| n["type"].as_str())
+                .map(str::to_owned)
+        };
+        context.push(ty.map_or_else(|| name.to_string(), |ty| format!("{name} : {ty}")));
+    }
+    let goal = if context.is_empty() {
+        format!("Prove {goal}.")
+    } else {
+        format!("Prove {goal} in the context {}.", context.join(", "))
+    };
+    row["message"] = json!(goal);
+}
+
 pub(crate) fn locate(report: &mut Value, source: &str) {
     let mut issues = report["diagnostics"].take();
     let graph = if report["resolution"].is_object() {

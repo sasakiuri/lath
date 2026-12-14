@@ -93,34 +93,138 @@ pub(super) fn explain(doc: &Document<'_>, row: &mut Value) {
     } else if code == "axiom.unapproved" {
         evidence["dependencyPath"] = json!([owner["name"]]);
     }
-    if let Some(entry) = doc
-        .entries()
-        .iter()
-        .find(|e| span(&e["source"]).is_some_and(|s| contains(s, bounds)))
-    {
+    if let Some(entry) = doc.entries().iter().find(|e| {
+        if code == "proof.reason_type_mismatch" {
+            doc.nodes
+                .get(text(&e["reason"]))
+                .is_some_and(|node| node["origin"] == row["origin"])
+        } else {
+            span(&e["source"]).is_some_and(|s| contains(s, bounds))
+        }
+    }) {
         for key in ["goal", "context", "premises", "step", "reason"] {
             evidence[key] = entry[key].clone();
         }
         if code == "proof.reason_type_mismatch" {
-            evidence["expected"] = entry["goal"].clone();
-            for id in doc.targets(text(&entry["reason"]), "uses") {
+            let resolution = &doc.report["resolution"];
+            let reason = text(&entry["reason"]);
+            // The conclusion of an inference need not have the type of
+            // any one operand. Use the checker on this exact obligation,
+            // including its scoped premises and typed arguments.
+            let obligation = items(&resolution["obligations"])
+                .iter()
+                .find(|item| item["reason"] == reason && item["step"] == entry["step"]);
+            if let Some((expected, actual)) =
+                obligation.and_then(|item| crate::mir::reason_types(&resolution["mir"], item))
+            {
+                evidence["expected"] = expected;
+                evidence["actual"] = actual;
+            }
+            let mut references = Vec::new();
+            for id in doc.targets(reason, "uses") {
                 if let [key] = doc.targets(id, "refers") {
-                    if let Some(actual) = entry["premises"].get(*key) {
-                        evidence["actual"] = actual.clone();
-                        evidence["reference"] = json!(key);
+                    if entry["premises"].get(*key).is_some() {
+                        references.push(*key);
                         locations.push(related(
                             doc.unit,
                             doc.range(doc.nodes[key]),
                             "Type of the cited premise",
                         ));
-                        break;
                     }
                 }
             }
+            if let [key] = references.as_slice() {
+                if doc.nodes[reason]["form"] != "logic" {
+                    evidence["reference"] = json!(key);
+                }
+            }
+            evidence["references"] = json!(references);
         }
     }
     if !locations.is_empty() {
         row["related"] = Value::Array(locations);
     }
     row["evidence"] = evidence;
+    crate::service::diagnostics::describe(doc.report, row);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn mismatch(source: &str) -> Value {
+        let mut report = completion::inspect(source, "Mismatch.lath", 512);
+        crate::service::diagnostics::locate(&mut report, source);
+        let mut issue = items(&report["diagnostics"])
+            .iter()
+            .find(|row| row["code"] == "proof.reason_type_mismatch")
+            .unwrap_or_else(|| panic!("{}", report["diagnostics"]))
+            .clone();
+        let receipt = json!({});
+        let doc = Document::new(source, &report, &receipt);
+        explain(&doc, &mut issue);
+        issue
+    }
+
+    #[test]
+    fn implication_reports_the_result_of_the_application() {
+        let row=mismatch("theorem mismatch\nlet P, Q, R : Prop\nassume f : P → Q\nassume p : P\nshow R\nproof\nby implication f p\nend");
+        let evidence = &row["evidence"];
+        let ids = items(&evidence["context"]);
+        assert_eq!(evidence["expected"], json!(["reference", "Prop", ids[2]]));
+        assert_eq!(evidence["actual"], json!(["reference", "Prop", ids[1]]));
+        assert_eq!(evidence["references"], json!([ids[3], ids[4]]));
+        assert_eq!(items(&row["related"]).len(), 2);
+        assert!(evidence.get("reference").is_none());
+        assert!(text(&row["message"]).contains("needs R"));
+        assert!(text(&row["message"]).contains("proves Q"));
+    }
+
+    #[test]
+    fn specialization_reports_the_instantiated_type() {
+        let row=mismatch("theorem mismatch\nlet n : ℕ\nassume h : ∀ i : ℕ, i = i\nshow n < n\nproof\nby specialization h at n\nend");
+        let evidence = &row["evidence"];
+        let n = json!(["reference", "ℕ", evidence["context"][0]]);
+        assert_eq!(evidence["expected"], json!(["<", "Prop", n, n]));
+        assert_eq!(evidence["actual"], json!(["=", "Prop", n, n]));
+    }
+
+    #[test]
+    fn direct_mismatch_retains_the_cited_premise() {
+        let row =
+            mismatch("theorem mismatch\nlet P, Q : Prop\nassume p : P\nshow Q\nproof\nby p\nend");
+        let evidence = &row["evidence"];
+        let ids = items(&evidence["context"]);
+        assert_eq!(evidence["expected"], json!(["reference", "Prop", ids[1]]));
+        assert_eq!(evidence["actual"], json!(["reference", "Prop", ids[0]]));
+        assert_eq!(evidence["reference"], ids[2]);
+        assert_eq!(items(&row["related"]).len(), 1);
+    }
+
+    #[test]
+    fn descriptions_include_the_goal_context_and_dependency_path() {
+        let source = include_str!("../../../../tests/lint/Errors.lath");
+        let mut report = completion::inspect(source, "Errors.lath", 512);
+        crate::service::diagnostics::locate(&mut report, source);
+        let receipt = json!({});
+        let doc = Document::new(source, &report, &receipt);
+        let message = |code: &str| {
+            let mut row = items(&report["diagnostics"])
+                .iter()
+                .find(|row| row["code"] == code)
+                .unwrap()
+                .clone();
+            explain(&doc, &mut row);
+            text(&row["message"]).to_owned()
+        };
+        let hole = message("proof.hole");
+        assert!(hole.contains("n : ℕ") && hole.contains("n = n"), "{hole}");
+        let path = message("proof.incomplete_dependency");
+        assert!(path.contains("later → early"), "{path}");
+        let wrong = message("proof.reason_type_mismatch");
+        assert!(
+            wrong.contains("x < y") && wrong.contains("x ≤ y"),
+            "{wrong}"
+        );
+    }
 }

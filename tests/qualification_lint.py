@@ -277,6 +277,11 @@ class LintTests(unittest.TestCase):
         rows = {issue["code"]: issue for issue in report["diagnostics"]}
         for key in ("scope.duplicate", "scope.capture"):
             self.assertTrue(rows[key]["related"], key)
+        self.assertIn("later → early", rows["proof.incomplete_dependency"]["message"])
+        self.assertIn("n = n", rows["proof.hole"]["message"])
+        self.assertIn("n : ℕ", rows["proof.hole"]["message"])
+        self.assertIn("x < y", rows["proof.reason_type_mismatch"]["message"])
+        self.assertIn("x ≤ y", rows["proof.reason_type_mismatch"]["message"])
         hole = rows["proof.hole"]["evidence"]
         self.assertEqual(hole["goal"][:2], ["=", "Prop"])
         self.assertEqual(hole["goal"][2], hole["goal"][3])
@@ -373,6 +378,113 @@ class LintTests(unittest.TestCase):
         for bounds, row in zip(ranges, located["diagnostics"]):
             self.assertEqual(row["suggestions"], [{"class": "review", "span": bounds, "text": "≤",
                                                    "revision": digest(linked), "verified": False}])
+        # Two independent paths cross the same modules. A repeated spelling
+        # in a comment cannot supply an edge or its source location.
+        c = self.root / "C.lath"
+        statement = "  show ∀ n : ℕ, n = n\n"
+
+        def lemma(name, proof):
+            return f"lemma {name}\n{statement}proof\n  {proof}\nend\n"
+
+        axiom = f"axiom extraPremise\n{statement}end\n"
+        first = (lemma("early", "take n\n  by ?gap") + axiom).encode()
+        second = ("import A\n-- A.early and A.extraPremise\n"
+                  + lemma("middle", "by A.early") + lemma("viaAxiom", "by A.extraPremise")).encode()
+        last = ("import B\n-- B.middle and B.viaAxiom\n"
+                + lemma("finalClaim", "by B.middle") + lemma("usesAxiom", "by B.viaAxiom"))
+        last = last.replace("\n", "\r\n").encode()
+        a.write_bytes(first)
+        b.write_bytes(second)
+        c.write_bytes(last)
+        blocked = self.lint(c, "--root", self.root, status=1)
+        self.assertEqual(blocked["revisions"], {"A.lath": digest(first), "B.lath": digest(second),
+                                                 "C.lath": digest(last)})
+        issues = blocked["diagnostics"]
+        unfinished = "proof.incomplete_dependency"
+        denied = "axiom.unapproved"
+        self.assertCountEqual([signature(row) for row in issues], [
+            ("A.lath", span(first, "?gap"), "proof.hole", "error", "none"),
+            ("A.lath", span(first, axiom), denied, "error", "none"),
+            ("B.lath", span(second, "A.early", "by "), unfinished, "error", "none"),
+            ("B.lath", span(second, "A.extraPremise", "by "), denied, "error", "none"),
+            ("C.lath", span(last, "B.middle", "by "), unfinished, "error", "none"),
+            ("C.lath", span(last, "B.middle", "by "), unfinished, "error", "none"),
+            ("C.lath", span(last, "B.viaAxiom", "by "), denied, "error", "none"),
+            ("C.lath", span(last, "B.viaAxiom", "by "), "proof.rejected_dependency", "error", "none"),
+        ])
+        names = {
+            "Study.A.early": ("A.lath", span(first, "early", "lemma ")),
+            "Study.A.extraPremise": ("A.lath", span(first, "extraPremise", "axiom ")),
+            "Study.B.middle": ("B.lath", span(second, "middle", "lemma ")),
+            "Study.B.viaAxiom": ("B.lath", span(second, "viaAxiom", "lemma ")),
+        }
+        expected = [
+            (unfinished, ["Study.B.middle", "Study.A.early"]),
+            (unfinished, ["Study.C.finalClaim", "Study.B.middle"]),
+            (unfinished, ["Study.C.finalClaim", "Study.B.middle", "Study.A.early"]),
+            (denied, ["Study.A.extraPremise"]),
+            (denied, ["Study.B.viaAxiom", "Study.A.extraPremise"]),
+            (denied, ["Study.C.usesAxiom", "Study.B.viaAxiom", "Study.A.extraPremise"]),
+            ("proof.rejected_dependency", ["Study.C.usesAxiom", "Study.B.viaAxiom"]),
+        ]
+        paths = [r for r in issues if r["code"] != "proof.hole"]
+        self.assertCountEqual([(r["code"], r["evidence"]["dependencyPath"]) for r in paths], expected)
+        for row in paths:
+            route = row["evidence"]["dependencyPath"]
+            self.assertEqual(row["file"], route[0].split(".")[1] + ".lath")
+            self.assertEqual(row["declaration"], route[0].rsplit(".", 1)[1])
+            self.assertEqual(row["revision"], blocked["revisions"][row["file"]])
+            if len(route) > 1:
+                self.assertEqual(row["evidence"]["dependency"], route[-1])
+                self.assertIn(" → ".join(route), row["message"])
+            self.assertEqual([(r["file"], r["span"]) for r in row["related"]],
+                             [names[claim] for claim in route[1:]])
+            self.assertTrue(all(r["message"] for r in row["related"]))
+        claims = blocked["result"]["check"]["claims"]
+        self.assertEqual({key: value["state"] for key, value in claims.items()}, {
+            "Study.A.early": "incomplete", "Study.A.extraPremise": "axiom",
+            "Study.B.middle": "incomplete", "Study.B.viaAxiom": "rejected",
+            "Study.C.finalClaim": "incomplete", "Study.C.usesAxiom": "rejected",
+        })
+        self.assertTrue(all(claim["verified"] is False for claim in claims.values()))
+
+        # A checked imported fact of the wrong type is a mathematical error.
+        # Its related range belongs to the cited file, outside this projection.
+        c.unlink()
+        fact = lemma("selfEqual", "take n\n  by reflexivity").encode()
+        wrong = ("import A\n" + lemma("wrong", "by A.selfEqual").replace("n = n", "n < n")).encode()
+        a.write_bytes(fact)
+        b.write_bytes(wrong)
+        mismatch = self.lint(b, "--root", self.root, status=1)
+        issue, = mismatch["diagnostics"]
+        self.assertEqual(signature(issue), ("B.lath", span(wrong, "A.selfEqual"),
+                                            "proof.reason_type_mismatch", "error", "none"))
+        location, = issue["related"]
+        self.assertEqual((location["file"], location["span"], location["message"]),
+                         ("A.lath", span(fact, "selfEqual", "lemma "), "Type of the cited premise"))
+        for field, relation in (("expected", "<"), ("actual", "=")):
+            term = issue["evidence"][field]
+            n = ["reference", "ℕ", term[2]]
+            self.assertEqual(term, ["∀", "Prop", term[2], "ℕ", [relation, "Prop", n, n]])
+
+        # Suggestions must be usable in the original scope. A projected name
+        # is meaningful only inside the preserved checker evidence.
+        a.write_text("lemma bound\n  show (0 : ℕ) < 0 + 1\nproof\n  by adding one\nend\n")
+        step = "(0 : ℕ) ≤ 0 + 1  by A.bound"
+        calculation = ("import A\nlemma larger\n  show (0 : ℕ) ≤ 0 + 1\nproof\n"
+                       f"  calculation\n    {step}\nend\n").encode()
+        b.write_bytes(calculation)
+        mismatch = self.lint(b, "--root", self.root, status=1)
+        issue, = mismatch["diagnostics"]
+        self.assertEqual(signature(issue), ("B.lath", span(calculation, "A.bound"),
+                                            "proof.reason_type_mismatch", "error", "review"))
+        self.assertEqual(issue["actual"], {"reference": "A.bound", "type": "0 < 0 + 1"})
+        self.assertIn("A.bound", issue["message"])
+        self.assertNotIn("LathPaper", issue["message"])
+        self.assertEqual(issue["suggestions"], [
+            {"class": "review", "span": span(calculation, step), "text": "0 < 0 + 1  by A.bound",
+             "revision": digest(calculation), "verified": False}])
+
         child = package / "Nested"
         child.mkdir()
         (child / "lath.toml").write_text(MANIFEST)
@@ -497,15 +609,22 @@ class LintTests(unittest.TestCase):
                 self.assertIsNone(response["result"])
 
     def test_rust_controls(self):
-        name = "lint::proof::tests::consecutive_applications_respect_proof_blocks"
+        expected = [
+            "lint::proof::tests::consecutive_applications_respect_proof_blocks",
+            "lint::mandatory::tests::implication_reports_the_result_of_the_application",
+            "lint::mandatory::tests::specialization_reports_the_instantiated_type",
+            "lint::mandatory::tests::direct_mismatch_retains_the_cited_premise",
+            "lint::mandatory::tests::descriptions_include_the_goal_context_and_dependency_path",
+        ]
         result = subprocess.run(
             ["cargo", "test", "--offline", "--locked", "--lib", "--release", "--",
-             "--exact", name, "--test-threads=1"],
+             "--exact", *expected, "--test-threads=1"],
             cwd=ROOT, capture_output=True, text=True, timeout=900)
         self.assertEqual(result.returncode, 0, result.stderr[-1000:] + result.stdout[-2000:])
-        self.assertIn(f"test {name} ... ok", result.stdout.splitlines())
-        self.assertIn("1 passed; 0 failed; 0 ignored;", result.stdout)
-        print("U02", name)
+        names = re.findall(r"^test (\S+) \.\.\. ok$", result.stdout, re.MULTILINE)
+        self.assertCountEqual(names, expected)
+        self.assertIn(f"{len(expected)} passed; 0 failed; 0 ignored;", result.stdout)
+        print("U02 Rust controls", *names)
 
     def test_snapshot(self):
         self.main.write_bytes(ERRORS)

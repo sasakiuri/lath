@@ -80,7 +80,7 @@ RUST_INPUTS = (
     "crates/lath/src/service/repair.rs",
     "crates/lath/src/lint.rs",
     "crates/lath/src/lint/advice.rs",
-    "crates/lath/src/lint/mandatory.rs",
+    "crates/lath/src/lint/mandatory.rs", "tests/lint/Errors.lath",
     "crates/lath/src/lint/project.rs",
     "crates/lath/src/lint/proof.rs",
     "crates/lath/src/service/lint.rs",
@@ -591,7 +591,7 @@ SUITES = {
         ),
         (
             *RUST_INPUTS, "crates/lath/src/main.rs", "tests/qualification_modules.py",
-            "tests/lint/Warnings.lath", "tests/lint/Clean.lath", "tests/lint/Errors.lath",
+            "tests/lint/Warnings.lath", "tests/lint/Clean.lath",
             "docs/specification/toolchain.md", "docs/specification/project.md",
             "docs/specification/lint.md", "docs/specification/service.schema.json",
             "docs/specification/service.md", "docs/adr/0003-unified-toolchain.md",
