@@ -3,6 +3,8 @@
 //! initialization and relocking may publish metadata. No proof credit.
 
 mod files;
+mod input;
+pub use input::{input, memory};
 #[cfg(test)]
 mod tests;
 mod write;

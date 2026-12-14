@@ -209,3 +209,41 @@ end";
         assert!(crate::conversion::arrange_for_test(&generated).is_err());
     }
 }
+
+#[test]
+fn explicit_export_keeps_written_applications() {
+    // The control spaces every token so its byte map is independent of
+    // the importer. The inspector supplies the admitted proof boundaries.
+    let source = "import Mathlib.Data.Real.Basic
+
+theorem exchange ( a b : ℕ ) ( h k : a = b ) : b = a := Eq.symm k
+theorem applyProof ( P : Prop ) ( yes : P ) ( no : ¬ P ) : False := no yes
+theorem addSame ( x y : ℝ ) ( h : x = y ) : x + 1 = y + 1 := congr ( congrArg Add.add h ) rfl
+";
+    let declarations = crate::lean_import::inspect(source).unwrap();
+    let mut offset = 0;
+    let mut mapping = vec![];
+    for word in source.split_ascii_whitespace() {
+        let start = offset + source[offset..].find(word).unwrap();
+        offset = start + word.len();
+        mapping.push([[start, offset]; 2]);
+    }
+    let input = json!({"source":source,"mapping":mapping,"declarations":declarations});
+    let text = crate::conversion::natural::explicit_fixture(&input).unwrap();
+    let reasons = text
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("by "))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        reasons,
+        [
+            "Lean Eq.symm k",
+            "Lean no yes",
+            "Lean congr ( congrArg Add.add h ) ( rfl )"
+        ]
+    );
+    let preview = crate::completion::inspect(&text, "Explicit", 0);
+    assert_eq!(preview["state"], "pending", "{}", preview["diagnostics"]);
+    assert_eq!(preview["verified"], false);
+    assert_eq!(preview["derivations"], json!([]));
+}

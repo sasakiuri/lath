@@ -229,12 +229,19 @@ fn mismatch(report: Value, mut problem: Value) -> Value {
     halt(report, state, problem)
 }
 
+#[derive(Clone, Copy)]
+enum Rendering<'a> {
+    Read,
+    Explicit,
+    Compare(&'a str),
+}
+
 fn replay(
     worker: &mut Worker,
     mut report: Value,
     original: Reply,
     unit: &str,
-    candidate: Option<&str>,
+    rendering: Rendering<'_>,
     budget: Option<u16>,
 ) -> Value {
     let endpoint = if report["language"] == "lath" {
@@ -265,25 +272,26 @@ fn replay(
         };
         proposed = reading;
     }
-    let (mut text, mut retry) = match candidate {
-        Some(c) => (c.to_owned(), None),
-        None => match if budget.is_some() {
+    let proposal = match rendering {
+        Rendering::Compare(candidate) => Ok((candidate.to_owned(), None)),
+        Rendering::Explicit => natural::render_explicit(&manuscript).map(|text| (text, None)),
+        Rendering::Read if budget.is_some() => {
             natural::propose(&manuscript, &levels, &mut proposed)
-        } else {
-            manuscript.render().map(|text| (text, None))
-        } {
-            Ok(text) => text,
-            Err(i) => {
-                let mut problem = issue("conversion.opaque", "No faithful Lath representation");
-                problem["span"] = input["declarations"][i]["span"].clone();
-                problem["language"] = json!("lean");
-                if budget.is_some() {
-                    report["reading"] = proposed;
-                }
-                report["lowLevel"] = levels;
-                return halt(report, "retained", problem);
+        }
+        Rendering::Read => manuscript.render().map(|text| (text, None)),
+    };
+    let (mut text, mut retry) = match proposal {
+        Ok(text) => text,
+        Err(i) => {
+            let mut problem = issue("conversion.opaque", "No faithful Lath representation");
+            problem["span"] = input["declarations"][i]["span"].clone();
+            problem["language"] = json!("lean");
+            if budget.is_some() {
+                report["reading"] = proposed;
             }
-        },
+            report["lowLevel"] = levels;
+            return halt(report, "retained", problem);
+        }
     };
     if budget.is_some() {
         report["reading"] = proposed;
@@ -313,7 +321,7 @@ fn replay(
         } else {
             let state = match report["replay"]["state"].as_str() {
                 Some("unavailable") => "unavailable",
-                _ if candidate.is_some() => "rejected",
+                _ if matches!(rendering, Rendering::Compare(_)) => "rejected",
                 _ => "retained",
             };
             let mut problem = issue(
@@ -378,7 +386,7 @@ fn start(
     worker: &mut Worker,
     source: &str,
     unit: &str,
-    candidate: Option<&str>,
+    rendering: Rendering<'_>,
     budget: Option<u16>,
 ) -> Value {
     let mut report = archive(source, unit, "lean");
@@ -389,18 +397,24 @@ fn start(
     report["status"] = imported["status"].clone();
     report["original"] = imported;
     let Some(original) = live else { return report };
-    replay(worker, report, original, unit, candidate, budget)
+    replay(worker, report, original, unit, rendering, budget)
 }
 
 /// Freeze the supported Lean input before recovering any declaration.
 pub fn from_lean(worker: &mut Worker, source: &str, unit: &str) -> Value {
-    start(worker, source, unit, None, None)
+    start(worker, source, unit, Rendering::Read, None)
 }
 
 /// Check a proposed Lath reconstruction against a freshly checked original.
 /// A proof of the same proposition by another argument does not suffice.
 pub fn compare(worker: &mut Worker, source: &str, unit: &str, candidate_lath: &str) -> Value {
-    start(worker, source, unit, Some(candidate_lath), None)
+    start(
+        worker,
+        source,
+        unit,
+        Rendering::Compare(candidate_lath),
+        None,
+    )
 }
 
 /// Start with a checked manuscript, then recover the reverse direction from
@@ -484,7 +498,7 @@ fn reverse(worker: &mut Worker, source: &str, unit: &str, budget: Option<u16>) -
             ),
         );
     }
-    replay(worker, report, imported, unit, None, budget)
+    replay(worker, report, imported, unit, Rendering::Read, budget)
 }
 
 #[cfg(test)]

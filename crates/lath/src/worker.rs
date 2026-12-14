@@ -264,6 +264,26 @@ impl Worker {
         self.process.take();
     }
 
+    /// Return the actual pinned handshake, never a caller-supplied packet.
+    pub(crate) fn capabilities(&mut self) -> Result<Value> {
+        if self.process.is_none() {
+            return Err(WorkerError::new("closed", "The Lean session has ended"));
+        }
+        let mut hello = json!({"version": PROTOCOL, "method": "capabilities", "params": {}});
+        let result = self.exchange(&mut hello).and_then(|capabilities| {
+            evidence::validate_capabilities(&capabilities)
+                .map_err(|e| WorkerError::new("version_mismatch", e))?;
+            self.cancellation.check()?;
+            Ok(capabilities)
+        });
+        if result.is_err() {
+            self.close();
+        } else {
+            self.ready = true;
+        }
+        result
+    }
+
     /// Only typed compiler output crosses the boundary. In particular there
     /// is no public path accepting a command, arbitrary Lean text or JSON.
     pub fn verify(&mut self, definition: &Definition) -> Result<Reply> {
@@ -294,11 +314,7 @@ impl Worker {
         evidence::validate_params(&request["params"])
             .map_err(|e| WorkerError::new("invalid_params", e))?;
         if !self.ready {
-            let mut hello = json!({"version": PROTOCOL, "method": "capabilities", "params": {}});
-            let capabilities = self.exchange(&mut hello)?;
-            evidence::validate_capabilities(&capabilities)
-                .map_err(|e| WorkerError::new("version_mismatch", e))?;
-            self.ready = true;
+            self.capabilities()?;
         }
         let result = self.exchange(&mut request)?;
         evidence::validate_result(&result, &request["params"]).map_err(WorkerError::invalid)?;

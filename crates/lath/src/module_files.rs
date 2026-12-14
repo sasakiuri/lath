@@ -136,7 +136,7 @@ pub(crate) mod linux {
         Ok((expected, data))
     }
 
-    fn load(root: &File, name: &str) -> Result<(Stamp, String), Error> {
+    pub(crate) fn load(root: &File, name: &str) -> Result<(Stamp, String), Error> {
         let (missing, encoding) = if name == "lath.toml" {
             ("project", "project")
         } else {

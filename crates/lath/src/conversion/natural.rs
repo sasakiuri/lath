@@ -10,7 +10,13 @@ use std::collections::{HashMap, HashSet};
 
 /// Reconstruct and check the entire admitted Lean input.
 pub fn from_lean(worker: &mut Worker, source: &str, unit: &str, budget: u16) -> Value {
-    super::start(worker, source, unit, None, Some(budget))
+    super::start(worker, source, unit, super::Rendering::Read, Some(budget))
+}
+
+/// Reconstruct the written applications directly. No inference proposal or
+/// retry runs. The same closed importer, full replay and audit still apply.
+pub fn from_lean_explicit(worker: &mut Worker, source: &str, unit: &str) -> Value {
+    super::start(worker, source, unit, super::Rendering::Explicit, Some(0))
 }
 
 /// Check exactly the supplied reconstruction. Never replace a mismatched
@@ -22,7 +28,13 @@ pub fn compare(
     candidate_lath: &str,
     budget: u16,
 ) -> Value {
-    super::start(worker, source, unit, Some(candidate_lath), Some(budget))
+    super::start(
+        worker,
+        source,
+        unit,
+        super::Rendering::Compare(candidate_lath),
+        Some(budget),
+    )
 }
 
 /// Check a manuscript, reimport the checked Lean bytes, and verify a reading.
@@ -427,6 +439,19 @@ pub(crate) fn explicit_reason(original: String) -> String {
         }
     }
     result.join(" ")
+}
+
+pub(super) fn render_explicit(
+    manuscript: &super::surface::Manuscript<'_>,
+) -> Result<String, usize> {
+    manuscript
+        .render_with(|_, _, original| explicit_reason(original))
+        .map(|parts| parts.join("\n"))
+}
+
+#[cfg(test)]
+pub(crate) fn explicit_fixture(input: &Value) -> Option<String> {
+    render_explicit(&super::surface::Manuscript::read(input)?).ok()
 }
 
 pub(super) fn propose(

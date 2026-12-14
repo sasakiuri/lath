@@ -88,14 +88,18 @@ capability to execute or verify saved evidence.
    at the declaration's `bodyExpr` root through the named Core edges.
    A `node` is a zero-based index in that graph. Application rows identify
    the head, function, argument and binder information. Binding rows give
-   the Core name, source name, domain and premise role. Each use resolves a de Bruijn index to
-   the binder in scope at that occurrence. The `premises` subset identifies
-   uses of the declaration's named hypotheses. Branch-local evidence also
-   appears in the scoped uses. A decision can record branch-local facts in
-   `locals`. A case split reserves the application used to select the case,
+   the Core name, source name, domain and premise role. The `domainHead`
+   field gives the constant at the head of the domain, such as `Not`,
+   or null if no constant heads the domain. Each use resolves a de Bruijn
+   index to the binder in scope at that occurrence. The `premises` subset
+   identifies uses of the declaration's named hypotheses. Each declaration's
+   `branchNames` lists proof assumptions introduced by case analysis or
+   induction. Each decision's `locals` records uses of those assumptions
+   beneath the selected occurrence. A case split reserves the application
+   used to select the case,
    so two branches citing the same hypothesis must have separate evidence
-   paths within their respective branches. Expanding a shared node into its distinct
-   occurrences consumes a work allowance of 32 × 1024 × 1024 units. Each
+   paths within their respective branches. Expanding a shared node into its
+   distinct occurrences consumes a work allowance of 32 × 1024 × 1024 units. Each
    occurrence costs 96 plus its path length and any bound variable index.
    Missing or oversized evidence prevents a reading.
 3. Inspect `reading.decisions` for automatically rendered reasons. Each
@@ -199,6 +203,9 @@ its own calculation with the original typed endpoints. Combining
 consecutive links or dropping an intermediate equality is forbidden.
 At budget zero the methods example must retain all four explicit reasons,
 including the nested congruence application with its separate `rfl` operand.
+In `by Lean congr ( congrArg Add.add sameInput ) ( rfl )`, the second
+pair of parentheses marks `rfl` as a library application occupying one
+argument position. A bare identifier there denotes a local argument.
 
 The separate Lath inventory uses the
 [explicit controls](../../crates/lath/tests/common/explicit_inputs.rs).

@@ -73,6 +73,27 @@ fn submit(
     Ok(reply)
 }
 
+// Freeze the authored task even if a proof in the draft cannot be replayed.
+// This produces only identity propositions and definition bodies. It never
+// creates an assumption out of a missing proof or accepts caller-supplied code.
+pub(crate) fn claims(
+    worker: &mut Worker,
+    source: &str,
+    unit: &str,
+    resolved: bool,
+) -> Result<(Vec<Target>, Reply), Value> {
+    let stage = if resolved { "resolved" } else { "baseline" };
+    let targets = if resolved {
+        let resolution = mir::resolve(source, unit).map_err(|e| local(stage, e))?;
+        target_mir::render(&resolution)
+    } else {
+        baseline::interpret(source)
+    }
+    .map_err(|e| local(stage, e))?;
+    let checked = submit(worker, &targets, stage, true)?;
+    Ok((targets, checked))
+}
+
 fn validate(reply: &Reply, targets: &[Target], stage: &str) -> Result<(), Value> {
     let params = &reply.request["params"];
     evidence::validate_result(&reply.result, params).map_err(|e| invalid(stage, &e))?;

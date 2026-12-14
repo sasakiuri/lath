@@ -168,14 +168,17 @@ fn package_command(command: &str, args: &[String]) -> Result<Value, Error> {
     }
 }
 
-fn dispatch() -> Result<Value, Error> {
-    let args = std::env::args_os()
+fn arguments() -> Result<Vec<String>, Error> {
+    std::env::args_os()
         .skip(1)
         .map(|a| {
             a.into_string()
                 .map_err(|_| Error::new(0, "expected UTF-8 arguments"))
         })
-        .collect::<Result<Vec<_>, _>>()?;
+        .collect()
+}
+
+fn dispatch(args: &[String]) -> Result<Value, Error> {
     let command = args.first().map_or("", String::as_str);
     #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
     if matches!(command, "init" | "build") {
@@ -192,7 +195,19 @@ fn dispatch() -> Result<Value, Error> {
 }
 
 fn main() -> ExitCode {
-    let result = dispatch().unwrap_or_else(|error| json!({"error":error}));
+    let args = arguments();
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    if let Ok(argv) = &args {
+        if argv
+            .first()
+            .is_some_and(|cmd| lath_preview::service::handles(cmd))
+        {
+            return ExitCode::from(lath_preview::service::run(argv));
+        }
+    }
+    let result = args
+        .and_then(|argv| dispatch(&argv))
+        .unwrap_or_else(|error| json!({"error":error}));
     println!("{result}");
     if result["error"]["message"]
         .as_str()

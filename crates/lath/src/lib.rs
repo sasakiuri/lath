@@ -37,6 +37,8 @@ pub mod parser;
 mod reading_tests;
 pub use mir::premises;
 pub mod search;
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+pub mod service;
 pub mod settings;
 pub mod source;
 #[cfg(target_os = "linux")]
