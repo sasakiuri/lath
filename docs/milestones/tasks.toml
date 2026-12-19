@@ -529,8 +529,8 @@ status = "Pending"
 acceptance = "Run make check-all and the entire public qualification matrix on a clean checkout. Require no missing, skipped or failed test, 0 unresolved correctness issues and a digest for every release input. Record exact RC source and payload hashes. Replay all unified commands and compare source and lock hashes before and after read-only workflows. Before scoring, check the signed prospective evaluation manifest with cohort, strata, hashes, independent oracle, budgets and cutoffs for A, B and C. Detect all substitutions and split overlaps before opening any sealed input."
 verify = "make check-all && python3 tools/qualify.py run Q04"
 evidence = "docs/evidence/qualification-preparation.md"
-commit = "f57a5bd1e72c3d02d898360621718954465cbcc2"
-issues = "Codex, public preparation only at f57a5bd1. Run python3 -m tools.candidate PREFIX on the reviewed checkout. Require Q02, Q03, a complete public rehearsal and independently signed prospective commitments. Keep the blind challenge sealed."
+commit = "5319adcf2d9448d12ab2716b6961f4559254f3d3"
+issues = "Codex, development matrix at 5319adcf interrupted by Q01 ENOSPC during concurrent installations. Preserve the failed run. Check space and run installs serially. Require Q02, Q03, a complete clean rehearsal and the independent signed plan before scoring. Keep sealed inputs closed."
 weight = 4
 
 [[task]]

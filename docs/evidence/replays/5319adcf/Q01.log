@@ -1,0 +1,32 @@
+test_coverage (tests.qualification_contracts.ContractTests.test_coverage) ... Q01 traced 44 mandatory obligations across 15 gates 4320fede31d1ab127aca3e6a63f5919a64f9d3bf14b53020fc3822c140118e21
+ok
+test_dispositions (tests.qualification_contracts.ContractTests.test_dispositions) ... Q01 scope O01 O02 O03 O04 O07 O08
+ok
+test_inventory (tests.qualification_contracts.ContractTests.test_inventory) ... Q01 frozen files 45 367b4e77b1c249711b2ae1b2ca7458a751441d323b1214b800fe529c3be420eb
+ok
+test_references (tests.qualification_contracts.ContractTests.test_references) ... Q01 references and schema checked
+ok
+test_walkthrough (tests.qualification_contracts.ContractTests.test_walkthrough) ... ERROR
+
+======================================================================
+ERROR: test_walkthrough (tests.qualification_contracts.ContractTests.test_walkthrough)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/recheck-service/tests/qualification_contracts.py", line 173, in test_walkthrough
+    install.install(prefix)
+  File "/workspace/work/recheck-service/tools/install.py", line 143, in install
+    stage(staged, lean)
+  File "/workspace/work/recheck-service/tools/install.py", line 105, in stage
+    copy(base / rel, root / rel, expected=expected, executable=name == "bin/lean")
+  File "/workspace/work/recheck-service/tools/install.py", line 54, in copy
+    target.parent.mkdir(parents=True, exist_ok=True)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1311, in mkdir
+    os.mkdir(self, mode)
+OSError: [Errno 28] No space left on device: '/tmp/tmpc8yume77/.lath-install-6n2fu227/prefix/lib/lath/lib/lean/Lean/Data/Xml'
+
+----------------------------------------------------------------------
+Ran 5 tests in 14.599s
+
+FAILED (errors=1)
+usage: qualify.py [-h] {run,check,verify} ...
+qualify.py: error: Failing or interrupted suite

@@ -104,3 +104,26 @@ first 12 completed replays and their verification logs.
 | N01, U01, P01 | 24 |
 
 These 77 cases do not constitute the entire public matrix.
+
+### Additional control results and interrupted Q01
+
+The same source passed T01 (3), K03 (4), D02 (7) and P02 (14).
+[Q01 failed](replays/5319adcf/Q01.log) with
+[exit 2 and no report](replays/5319adcf/Q01-result.json). Its
+coverage, P1, inventory and reference checks succeeded. The installed
+walkthrough raised `ENOSPC` while copying the Lean distribution.
+The operator scheduled the suite while the separate two-build Q03
+walkthrough was using the same temporary filesystem. A
+[capacity observation](replays/5319adcf/overlap-5319adcf.json)
+after cleanup of the failed copy, while Q03 was still running, showed
+624,361,472 bytes available for a tree containing 1,497,188,910 file
+bytes before allocation overhead. This observation postdates the
+failure. It is not an instantaneous measurement at the failed syscall.
+
+The public sequence at this revision cannot pass. Preserve the failure.
+It gives no new Q01 or Q04 credit and does not demonstrate a change
+to any previously checked mathematical claim or frozen contract.
+The historical Q01 report concerns its original revision only. Run
+installation workflows serially in fresh roots with checked temporary
+capacity. Keep any later development replay distinct. No release
+candidate or sealed study was involved.
