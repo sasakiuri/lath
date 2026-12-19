@@ -392,7 +392,14 @@ impl Drop for Server {
 
 pub(super) fn run(args: &[String]) -> u8 {
     if args.len() != 1 {
-        eprintln!("Usage: lath-preview lsp");
+        eprintln!(
+            "Usage: {} lsp",
+            if cfg!(feature = "distribution") {
+                "lath"
+            } else {
+                "lath-preview"
+            }
+        );
         return 2;
     }
     let (send, events) = mpsc::sync_channel(8);

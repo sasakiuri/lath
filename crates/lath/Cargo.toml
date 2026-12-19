@@ -14,3 +14,5 @@ toml = { version = "1", default-features = false, features = ["parse", "serde"] 
 [features]
 # Live controls require the provisioned Lean backend. No runtime code is enabled.
 qualification = []
+# Resolve the Linux backend from the installed prefix, never the build tree.
+distribution = []

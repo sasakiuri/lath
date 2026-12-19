@@ -1,7 +1,8 @@
 # Lath
 
-The [unified toolchain design](docs/specification/toolchain.md) describes
-the v1 target. Use the commands below for the current reference and preview.
+Use the [Linux installation guide](docs/installation.md) for the Rust
+`lath` command and pinned Lean backend. The [command contract](docs/specification/toolchain.md)
+describes the v1 target. Release qualification remains separate.
 
 A declarative mathematical language designed to express formal proofs as naturally as mathematicians write them, with bidirectional interoperability with Lean.
 
@@ -71,7 +72,24 @@ proof
 end
 ```
 
-## Run the examples
+## Use the installed command
+
+On a [provisioned Linux x86-64 checkout](docs/installation.md), choose
+a fresh installation directory. Run these commands from the repository root.
+
+```sh
+make install PREFIX="$PWD/target/lath-local"
+export PATH="$PWD/target/lath-local/bin:$PATH"
+lath doctor --json
+lath check examples/strict_bound.lath --json
+lath verify examples/strict_bound.lath --json
+```
+
+The installed command runs offline. Use `verify` for a claim's mathematical
+evidence. The [installation walkthrough](docs/installation.md) also covers
+formatting, lint, tests, audits, project locks and read-only CI.
+
+## Replay the Python reference
 
 Run these commands from the repository root on Linux. Conversion, inspection, and unit tests only need Python 3.11 or later and its standard library.
 
@@ -114,7 +132,7 @@ python3 -m lath serve
 
 Send a [JSON Lines request](docs/protocol.md) to `serve` for each operation. EOF ends the session. The worker reuses its imported modules and checks the whole document on each request. A single CLI invocation pays the full startup cost. See the [matching benchmarks and migration plan](docs/architecture.md).
 
-## Try the Rust preview
+## Work on the Rust preview
 
 The preview reads UTF-8 on standard input. Inspect a [lossless syntax tree](docs/specification/parser.md)
 or trace a [typed obligation](docs/specification/lowering.md) back to the

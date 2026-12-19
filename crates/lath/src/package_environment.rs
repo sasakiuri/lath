@@ -1,4 +1,4 @@
-//! The provisioned Linux preview. No discovery from project files and no
+//! The provisioned Linux toolchain. No discovery from project files and no
 //! subprocesses. Compare the lock to the compiled policy before hashing the
 //! live toolchain. A lock update cannot approve a different dependency.
 use crate::{settings::sha256, Error};
@@ -13,7 +13,10 @@ use std::path::{Path, PathBuf};
 
 const IMPORTS: &str = include_str!("../package-imports.sha256");
 const MANIFEST: &[u8] = include_bytes!("../../../lake-manifest.json");
-const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
+
+fn installation() -> Result<PathBuf, Error> {
+    crate::worker::resource_root().map_err(|_| invalid("compiler installation"))
+}
 
 fn invalid(item: &str) -> Error {
     Error::new(
@@ -103,13 +106,18 @@ pub(crate) fn pins() -> Result<Value, Error> {
 
 // Match the first executable searched by the worker. Do not invoke a user
 // wrapper, an installer or an arbitrary program to discover its sysroot.
-fn lean_root() -> Result<PathBuf, Error> {
+fn lean_root(resources: &Path) -> Result<PathBuf, Error> {
     for key in ["LD_PRELOAD", "LD_AUDIT", "LEAN_SYSROOT", "LEAN_PATH"] {
         if env::var_os(key).is_some_and(|v| !v.is_empty()) {
             return Err(invalid(key));
         }
     }
-    for dir in env::split_paths(&env::var_os("PATH").ok_or_else(|| invalid("PATH"))?) {
+    let dirs = if cfg!(all(feature = "distribution", not(test))) {
+        vec![resources.join("bin")]
+    } else {
+        env::split_paths(&env::var_os("PATH").ok_or_else(|| invalid("PATH"))?).collect()
+    };
+    for dir in dirs {
         if !dir.is_absolute() {
             return Err(invalid("relative PATH"));
         }
@@ -128,6 +136,9 @@ fn lean_root() -> Result<PathBuf, Error> {
             .ancestors()
             .nth(2)
             .ok_or_else(|| invalid("Lean sysroot"))?;
+        if cfg!(all(feature = "distribution", not(test))) && root != resources {
+            return Err(invalid("Lean sysroot"));
+        }
         let mut dirs = vec![root.join("lib")];
         if let Some(value) = env::var_os("LD_LIBRARY_PATH") {
             dirs.extend(env::split_paths(&value));
@@ -242,8 +253,8 @@ impl Attestation {
 
     pub(crate) fn capture() -> Result<Self, Error> {
         let search = Self::search();
-        let root = fs::canonicalize(ROOT).map_err(|_| invalid("compiler installation"))?;
-        let lean = lean_root()?;
+        let root = installation()?;
+        let lean = lean_root(&root)?;
         let mut entries = Vec::new();
         let mut owners = BTreeSet::new();
         for (name, bytes) in [
@@ -307,8 +318,7 @@ impl Attestation {
     }
 
     pub(crate) fn check(&self) -> Result<(), Error> {
-        if Self::search() != self.search || fs::canonicalize(ROOT).ok().as_ref() != Some(&self.root)
-        {
+        if Self::search() != self.search || installation()? != self.root {
             return Err(invalid("search path"));
         }
         check_search(&self.root, &self.lean, &self.owners)?;
@@ -317,7 +327,7 @@ impl Attestation {
                 return Err(invalid(name));
             }
         }
-        if lean_root()? != self.lean {
+        if lean_root(&self.root)? != self.lean {
             return Err(invalid("Lean executable"));
         }
         Ok(())

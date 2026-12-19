@@ -43,3 +43,11 @@ check-all: check migration
 measure: backend rust-test
 	python3 -m benchmarks.syntax --repeats 7
 	python3 -m benchmarks.worker --repeats 3
+
+.PHONY: distribution install
+
+distribution:
+	python3 tools/install.py --build-only
+
+install:
+	python3 tools/install.py --prefix "$$PREFIX"

@@ -8,14 +8,35 @@ use std::fmt;
 use std::fs::{self, File};
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::os::unix::process::CommandExt;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc};
 use std::thread;
 use std::time::{Duration, Instant};
 
-const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
+/// Both the import guard and the worker must resolve the same installation.
+/// Keep the checkout fallback out of the installed binary. The Cargo test
+/// harness exercises development peers. Qualify the installed ELF separately.
+#[cfg(any(test, not(feature = "distribution")))]
+pub(crate) fn resource_root() -> io::Result<PathBuf> {
+    fs::canonicalize(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."))
+}
+
+#[cfg(all(feature = "distribution", not(test)))]
+pub(crate) fn resource_root() -> io::Result<PathBuf> {
+    let invalid = || io::Error::other("Expected an installed bin/lath and lib/lath");
+    let exe = std::env::current_exe()?;
+    if !exe.ends_with("bin/lath") || !exe.is_absolute() {
+        return Err(invalid());
+    }
+    let base = exe.ancestors().nth(2).ok_or_else(invalid)?.join("lib/lath");
+    if base.to_str().is_none_or(|p| p.contains(':')) || fs::canonicalize(&base)? != base {
+        return Err(invalid());
+    }
+    Ok(base)
+}
+
 const MAX_FRAME: usize = 32 * 1024 * 1024;
 const PROTOCOL: u64 = 2;
 
@@ -132,10 +153,15 @@ impl Drop for Worker {
 }
 
 impl Worker {
-    /// Launch the adapter from the trusted development checkout. The first
-    /// verification performs the version and import handshake under deadline.
+    /// Only the development preview may start an unprovisioned worker.
+    #[cfg(any(test, not(feature = "distribution")))]
     pub fn start(timeout: Duration) -> Result<Self> {
         Self::start_at(timeout, Path::new("lean"))
+    }
+
+    #[cfg(all(feature = "distribution", not(test), target_arch = "x86_64"))]
+    pub fn start(timeout: Duration) -> Result<Self> {
+        Self::start_provisioned(timeout)
     }
 
     // A resident session has already authenticated the executable. Never
@@ -171,6 +197,7 @@ impl Worker {
     fn start_at(timeout: Duration, executable: &Path) -> Result<Self> {
         // Run Lean directly so it is our child to reap, even on cancellation.
         // Use only the locked search roots in Lake's dependency-first order.
+        let root = resource_root()?;
         let manifest = include_bytes!("../../../lake-manifest.json");
         for (name, bytes) in [
             ("lake-manifest.json", manifest.as_slice()),
@@ -187,7 +214,7 @@ impl Worker {
                 include_bytes!("../../../backends/lean/Search.lean").as_slice(),
             ),
         ] {
-            if fs::read(Path::new(ROOT).join(name))? != bytes {
+            if fs::read(root.join(name))? != bytes {
                 return Err(WorkerError::new(
                     "version_mismatch",
                     format!("Changed worker input {name}"),
@@ -209,7 +236,12 @@ impl Worker {
         }
         paths.push(".lake/build/lib/lean".to_string());
         let mut command = Command::new(executable);
+        // Lean.findSysroot would otherwise launch another lean through PATH.
+        // Use the attested absolute executable and its own sysroot throughout.
+        #[cfg(all(feature = "distribution", not(test)))]
+        command.env_clear().env("LEAN_SYSROOT", &root);
         command
+            .current_dir(&root)
             .env("LEAN_PATH", paths.join(":"))
             .args(["--run", "backends/lean/Main.lean"]);
         Self::launch(command, timeout)
@@ -225,7 +257,6 @@ impl Worker {
         let mut seed = [0; 8];
         File::open("/dev/urandom")?.read_exact(&mut seed)?;
         let mut child = command
-            .current_dir(ROOT)
             .process_group(0)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -536,7 +567,8 @@ mod tests {
 
     fn peer(fault: &str, deadline: Duration) -> Worker {
         let mut cmd = Command::new("python3");
-        cmd.args(["-I", "-u", "tests/worker_peer.py", fault]);
+        cmd.current_dir(resource_root().unwrap())
+            .args(["-I", "-u", "tests/worker_peer.py", fault]);
         Worker::launch(cmd, deadline).unwrap()
     }
 

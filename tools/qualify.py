@@ -888,6 +888,31 @@ SUITES = {
     ),
 }
 
+# Exercise the installed host against the complete, unchanged U04 inventory.
+SUITES["A05"] = Suite(
+    "tests.qualification_distribution",
+    (
+        "ArchiveTests.test_oracle",
+        "ArchiveTests.test_collision",
+        "ArchiveTests.test_trace",
+        "DistributionTests.test_tree",
+        "DistributionTests.test_offline",
+        "DistributionTests.test_project",
+        "DistributionTests.test_substitution",
+        "DistributionTests.test_shared",
+    ),
+    (
+        *SUITES["U04"].inputs, "tests/qualification_ci.py", "tools/install.py", "Makefile",
+        "LICENSE", "docs/baseline/python-oracle-979aec4.tar.gz", "docs/installation.md",
+    ),
+    binaries=(
+        "target/distribution/release/lath-preview",
+        ".lake/build/lib/lean/backends/lean/Search.olean",
+        ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Data/Real/Basic.olean",
+    ),
+    executables=(*SUITES["U04"].executables, "strace"),
+)
+
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()

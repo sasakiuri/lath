@@ -1,4 +1,4 @@
-//! Narrow frontend preview. All offsets refer to the original UTF-8 input.
+//! Command entry point. All offsets refer to the original UTF-8 input.
 use lath_preview::{definition::Definition, parser, source, term, Error};
 use serde_json::{json, Value};
 use std::io::{self, Read};
@@ -193,11 +193,38 @@ fn dispatch(args: &[String]) -> Result<Value, Error> {
     run(command, &input)
 }
 
+#[cfg(feature = "distribution")]
+const HELP: &str = "Usage: lath COMMAND [ARGUMENTS] [--json]
+
+Project      init build doctor
+Manuscript   check verify format lint test ir audit ci doc
+Proof step   inspect search prove explain try apply
+Exchange     import export roundtrip
+Services     serve lsp
+
+Start with lath doctor --json or lath verify Main.lath --json.
+For read-only project checks use lath ci DIR --json.
+Use lath serve --protocol 2 for JSON Lines.";
+
 fn main() -> ExitCode {
     let args = arguments();
     #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
     match &args {
         Ok(argv) => {
+            #[cfg(feature = "distribution")]
+            if let [flag] = argv.as_slice() {
+                match flag.as_str() {
+                    "--help" | "-h" => {
+                        println!("{HELP}");
+                        return ExitCode::SUCCESS;
+                    }
+                    "--version" => {
+                        println!("lath {}", env!("CARGO_PKG_VERSION"));
+                        return ExitCode::SUCCESS;
+                    }
+                    _ => {}
+                }
+            }
             let command = argv.first().map_or("", String::as_str);
             let legacy = matches!(command, "init" | "build") && !argv.iter().any(|a| a == "--json");
             if !legacy && !probe(command) {
