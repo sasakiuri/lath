@@ -116,12 +116,9 @@ def wait_for_exit(proc, start):
         os.close(fd)
 
 
-def sample(host, work, group, raw, record, *, worker=False):
-    """Run exactly one fresh process. Wall time includes spawn, output and exit."""
-    argv = [host, "serve", "--protocol", "2"] if worker else [host, "verify", STRICT.name, "--json"]
-    if worker:
-        packets = handshake.requests(work / STRICT.name)
-        raw.with_suffix(".requests").write_bytes(b"".join(packets))
+@contextmanager
+def child_placement(group):
+    """Move only the newly forked process before it starts the installed host."""
     fd = os.open(group / "cgroup.procs", os.O_WRONLY | os.O_CLOEXEC)
     try:
         def enter():
@@ -131,11 +128,23 @@ def sample(host, work, group, raw, record, *, worker=False):
                 raise OSError("Failed to enter the measurement cgroup")
             os.close(fd)
 
+        yield dict(pass_fds=(fd,), preexec_fn=enter)
+    finally:
+        os.close(fd)
+
+
+def sample(host, work, group, raw, record, *, worker=False):
+    """Run exactly one fresh process. Wall time includes spawn, output and exit."""
+    argv = [host, "serve", "--protocol", "2"] if worker else [host, "verify", STRICT.name, "--json"]
+    if worker:
+        packets = handshake.requests(work / STRICT.name)
+        raw.with_suffix(".requests").write_bytes(b"".join(packets))
+    with child_placement(group) as placement:
         with raw.open("xb") as output, raw.with_suffix(".stderr").open("xb") as error:
             start = time.monotonic_ns()
             try:
                 with subprocess.Popen(argv, cwd=work, env={"PATH": str(host.parent)},
-                                      pass_fds=(fd,), preexec_fn=enter,
+                                      **placement,
                                       stdin=subprocess.PIPE if worker else subprocess.DEVNULL,
                                       stdout=subprocess.PIPE if worker else output, stderr=error) as proc:
                     try:
@@ -152,8 +161,6 @@ def sample(host, work, group, raw, record, *, worker=False):
                         raise
             finally:
                 record["wallNs"] = time.monotonic_ns() - start
-    finally:
-        os.close(fd)
     record["memory"] = memory(group)
     record["stdoutSha256"] = digest(raw)
     record["stderrSha256"] = digest(raw.with_suffix(".stderr"))
@@ -184,11 +191,7 @@ def finish(output, rows, workload="cold"):
         raise ValueError(f"{workload} limits exceeded: " + ", ".join(breaches))
 
 
-def run(prefix, parent, output, workload="cold"):
-    if workload not in ("cold", "worker"):
-        raise ValueError("Unknown startup workload")
-    job = next(job for job in PLAN if job.name == workload)
-    worker = job.name == "worker"
+def prepare(prefix, parent, output, workload):
     output.mkdir()
     observed = probe()
     (output / "probe.json").write_text(json.dumps(observed, sort_keys=True) + "\n")
@@ -209,7 +212,19 @@ def run(prefix, parent, output, workload="cold"):
                    "commit": commit, "sourceSha256": SOURCE, "platform": platform.platform(),
                    "workload": workload, "clock": "monotonic_ns", "cache": "fresh process, retained OS caches",
                    "memory": "fresh cgroup v2 memory.peak, including descendant charges and file cache"}
+    if workload in ("warm", "edit"):
+        environment["cache"] = "one full warmup, resident worker, retained OS caches"
+        environment["memory"] = "per-fd cgroup v2 memory.peak reset plus lifetime tree peak"
     (output / "environment.json").write_text(json.dumps(environment, sort_keys=True) + "\n")
+    return host, pin, files, commit
+
+
+def run(prefix, parent, output, workload="cold"):
+    if workload not in ("cold", "worker"):
+        raise ValueError("Unknown startup workload")
+    job = next(job for job in PLAN if job.name == workload)
+    worker = job.name == "worker"
+    host, pin, files, commit = prepare(prefix, parent, output, workload)
     observations = []
     with TemporaryDirectory() as temp, (output / "samples.jsonl").open("x") as log:
         work = Path(temp)
@@ -236,7 +251,7 @@ def run(prefix, parent, output, workload="cold"):
             finally:
                 log.write(json.dumps(row, sort_keys=True) + "\n")
                 log.flush()
-    if clean_revision() != commit or inventory(prefix) != files:
+    if clean_revision() != commit or inventory(host.parent.parent) != files:
         raise ValueError("Measurement inputs changed during collection")
     finish(output, observations, workload)
     return observations

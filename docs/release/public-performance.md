@@ -115,3 +115,44 @@ Keep the original request and response pairs. Validate the capabilities,
 proof, inventory, worker exit and whole-tree peak before counting the
 observation. The first-result clock includes the handshake. Never combine
 samples from separate processes or subtract internal import timings.
+
+## Resident checks
+
+The [resident driver](../../benchmarks/resident.py) starts a separate
+installed worker for each series. Perform one full verification warmup
+on the unchanged `strict_bound.lath` before the 100 timed requests in
+each series. Warm verification repeats the entire check. The edit series
+alternates the first calculation step between `a ≤ b  by auto` and
+`a ≤ b  by hab`. Each request supplies the exact previous revision and
+uses `try` to check both manuscripts without writing either to disk.
+Only a verified full proof with unchanged statement, obligations, axioms
+and dependencies can advance the sequence. Both forms must yield the
+same reviewed A04 proof endpoint. Require fresh ordered worker request
+IDs even when the text repeats.
+
+```sh
+python3 -m tests.performance_resident "$PREFIX"
+python3 -m benchmarks.resident "$PREFIX" "$DELEGATION" "$WARM_OUTPUT" --workload warm
+python3 -m benchmarks.resident "$PREFIX" "$DELEGATION" "$EDIT_OUTPUT" --workload edit
+```
+
+The first command is an unscored live control. The measurement commands
+require a dedicated runner and separate fresh output directories. Prepare
+the request outside the clock. Time from sending the request through the
+last byte of the response, including transfer to the local output stream.
+Validate the raw response before continuing. Keep the warmup, each request
+and response, the event log, final process status and memory records.
+Allow space for hundreds of full proof reports.
+
+For a resident worker, moving only the parent between cgroups would lose
+the existing Lean process and memory charges. Keep all processes inside
+one fresh leaf for the entire series. For each request open a new
+`memory.peak` descriptor, reset its private peak with a nonempty write
+and read through that same descriptor after the response. This includes
+resident charges carried into the sample. Check the lifetime maximum
+independently after shutdown, including startup and warmup. No window
+may exceed this maximum. The entire lifetime must stay within 4 GiB.
+An unsupported reset, missing accounting or pressure event fails the run.
+This use of kernel peak windows requires review as an equivalent native
+measurement before any qualification credit. The driver cannot approve
+its own accounting method.

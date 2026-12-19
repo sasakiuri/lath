@@ -48,28 +48,32 @@ def capabilities(line):
     return timings["imports"]
 
 
-def exchange(proc, packets, start, output, row):
-    """Timestamp complete response lines before parsing. Include all transport costs."""
+def transmit(proc, packet, start, output):
+    """Stop the clock only after receiving a complete transport frame."""
     events = select.poll()
     events.register(proc.stdout, select.POLLIN)
+    if len(packet) > select.PIPE_BUF or os.write(proc.stdin.fileno(), packet) != len(packet):
+        raise ValueError("Incomplete public request")
+    size = 0
+    while True:
+        remaining = 600_000_000_000 - (time.monotonic_ns() - start)
+        if remaining <= 0 or not events.poll((remaining + 999_999) // 1_000_000):
+            raise subprocess.TimeoutExpired(proc.args, 600)
+        block = os.read(proc.stdout.fileno(), 65536)
+        if not block:
+            raise ValueError("Truncated worker response")
+        size += len(block)
+        output.write(block)
+        if size > MAX_FRAME or b"\n" in block[:-1]:
+            raise ValueError("Malformed or oversized worker response")
+        if block.endswith(b"\n"):
+            return time.monotonic_ns() - start
+
+
+def exchange(proc, packets, start, output, row):
+    """Timestamp complete response lines before parsing. Include all transport costs."""
     try:
         for label, packet in zip(("handshakeNs", "firstNs"), packets, strict=True):
-            if len(packet) > select.PIPE_BUF or os.write(proc.stdin.fileno(), packet) != len(packet):
-                raise ValueError("Incomplete public request")
-            size = 0
-            while True:
-                remaining = 600_000_000_000 - (time.monotonic_ns() - start)
-                if remaining <= 0 or not events.poll((remaining + 999_999) // 1_000_000):
-                    raise subprocess.TimeoutExpired(proc.args, 600)
-                block = os.read(proc.stdout.fileno(), 65536)
-                if not block:
-                    raise ValueError("Truncated worker response")
-                size += len(block)
-                output.write(block)
-                if size > MAX_FRAME or b"\n" in block[:-1]:
-                    raise ValueError("Malformed or oversized worker response")
-                if block.endswith(b"\n"):
-                    row[label] = time.monotonic_ns() - start
-                    break
+            row[label] = transmit(proc, packet, start, output)
     finally:
         proc.stdin.close()
