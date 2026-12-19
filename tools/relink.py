@@ -141,13 +141,14 @@ def run(command, cwd, log):
 
 
 def link(work, toolchain, objects, mode, log):
-    if mode not in ("static", "dynamic"):
+    if mode not in ("static", "dynamic", "rebuilt"):
         raise ValueError("Unknown link control")
     base = work / mode
     for path in BOOT:
         install.copy(toolchain / path, base / path, executable=path.startswith("bin/"))
     library = base / "lib/lean/libleanshared.so"
-    gmp = GMP if mode == "dynamic" else toolchain / "lib/libgmp.a"
+    gmp = {"dynamic": GMP, "static": toolchain / "lib/libgmp.a",
+           "rebuilt": work / "gmp-6.1.2/.libs/libgmp.a"}[mode]
     run([toolchain / "bin/clang", "-fuse-ld=lld", "-shared", "-Wl,-z,defs",
          "-Wl,-rpath,$ORIGIN/..:$ORIGIN", "-Wl,-u,initialize_Lean", "-o", library,
          *objects, "-Wl,--start-group", *(toolchain / f for f in ARCHIVES), "-Wl,--end-group",

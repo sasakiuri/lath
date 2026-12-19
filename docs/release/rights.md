@@ -188,3 +188,46 @@ modified file hash and reject any additional clock reference. Compile
 the allocator with `-Werror=date-time`. No original source or installed
 object is edited. Keep both build inventories. Neither result is an
 installed artifact.
+
+### Rebuild the static archive from source
+
+An additional study checks a new GNU MP archive built directly from the
+pinned tarball. It needs the same inputs and a fresh destination. Provision
+[Debian bookworm amd64 m4 1.4.19-3](https://deb.debian.org/debian/pool/main/m/m4/m4_1.4.19-3_amd64.deb)
+with SHA-256 `b2dd7bfca426712416e651bb5ff6dabe7d05e4caebbac61d714dbe261b31e4c3`.
+The [builder](../../tools/gmp_rebuild.py) checks the archive, extracts
+it privately and checks the executable. The [tool pins](linux-gmp.json)
+cover the local GCC, binutils, make and extraction commands. These tools
+and all study outputs stay outside the installation.
+
+```sh
+python3 -m unittest -v tests.test_gmp_rebuild tests.test_relink
+python3 -m tests.relink_offline "$(lean --print-prefix)" "$PREFIX" \
+  "$LEAN_SOURCE" "$MIMALLOC_SOURCE" "$LIBUV_SOURCE" \
+  "$CXX_HEADERS_DEB" "$GMP_SOURCE_BZ2" "$SOURCE_OUTPUT" --m4 "$M4_DEB"
+```
+
+The Lean [Linux release job](https://github.com/leanprover/lean4/blob/6caaee842e9495688c1567e78c0e68dbb96942aa/.github/workflows/ci.yml#L156-L165)
+selects [oldGlibc](https://github.com/leanprover/lean4/blob/6caaee842e9495688c1567e78c0e68dbb96942aa/flake.nix#L77-L79).
+The [locked dependency](https://github.com/leanprover/lean4/blob/6caaee842e9495688c1567e78c0e68dbb96942aa/flake.lock)
+selects the older Nixpkgs revision above. Its GNU MP derivation enables
+fat x86 code and position independent code. The Lean override keeps
+the static archive. That derivation has no explicit patch list. The
+compiler and generic Nix build machinery are also inputs.
+
+The local experiment uses GCC 14 and a static build with C++ enabled.
+GCC 14 defaults to `-fno-common`. Use `-fcommon` for the C build to
+match the supplied GCC 7 archive's common symbols in `mp_bpl.o` and
+`rands.o`. Require every upstream check to pass and the ordered list
+of test paths to match its digest. Compare all 629 member names and
+824 defined external symbols, including their owning member and type.
+Retain both empty members. The local compiler emits a symbol table
+even for these members. The supplied objects lack that table.
+
+Link the same application objects once more with the newly built
+archive and run the same direct worker comparison. Repeat in a
+second clean directory. Require identical outputs across the two
+builds of each variant. Symbol agreement does not prove the identity
+of machine instructions, upstream build provenance or mathematical
+equivalence beyond the checked inputs. The study leaves the installed
+artifact pins, distribution hold and independent review unchanged.

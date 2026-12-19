@@ -11,7 +11,7 @@ from benchmarks.handshake import validate_backend
 from lath.backend import checked_result
 from tests.qualification_explicit import check_inventory
 from tests.qualification_modules import unique
-from tools import install, relink
+from tools import gmp_rebuild, install, relink
 
 
 NAME = "product_control"
@@ -140,7 +140,13 @@ def exercise(args):
             objects = relink.compile_objects(work, toolchain, headers, trees, log)
             results = dict(gmpSource=source, objects={o: install.digest(work / o) for o in objects},
                            worker=expected, environment=relink.PROFILE)
-            for mode in ("static", "dynamic"):
+            modes = ["static", "dynamic"]
+            if args.m4:
+                archive, report = gmp_rebuild.build(work, toolchain, args.gmp, args.m4, folder, log)
+                results["sourceBuild"] = report
+                print("Compared source archive", report, flush=True)
+                modes.append("rebuilt")
+            for mode in modes:
                 record = relink.link(work, toolchain, objects, mode, log)
                 actual = worker(runtime, work / mode, folder, mode, packets)
                 if actual != expected:
@@ -148,7 +154,9 @@ def exercise(args):
                 results[mode] = record
                 print("Matched", mode, record, flush=True)
             original = pins["tools"]["lib/lean/libleanshared.so"]
-            if len({original, results["static"]["sha256"], results["dynamic"]["sha256"]}) != 3:
+            if args.m4 and install.digest(archive) != report["archiveSha256"]:
+                raise ValueError("GNU MP archive changed during the study")
+            if len({original, *(results[mode]["sha256"] for mode in modes)}) != len(modes) + 1:
                 raise ValueError("Indistinguishable link controls")
         (folder / "study.json").write_text(json.dumps(results, sort_keys=True, indent=2) + "\n")
         if baseline is not None and results != baseline:
@@ -163,4 +171,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("toolchain", "prefix", "lean", "mimalloc", "libuv", "headers", "gmp", "output"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--m4", type=Path, help="Pinned Debian m4 archive for a third, source-built control")
     exercise(parser.parse_args())
