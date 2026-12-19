@@ -57,3 +57,46 @@ owner must also authenticate the actual runners, review their
 independence, retrieve and check all referenced evidence and confirm
 both installations succeeded. Two directories on one machine cannot
 satisfy this condition.
+
+## C02 through C04 arithmetic
+
+Run `python3 -m unittest -v tests.test_trials` for disposable boundary
+checks. [The reducers](../../tools/trials.py) take already authenticated
+records. They do not read sealed files. The independent custodian must
+verify their provenance, bind every raw record to the same candidate
+and signed plan, and run all required tests. Use the exact index by case
+ID from the validated plan. Preserve all raw rows and failures even
+when a reducer stops. Use no participant names.
+
+* C02 calls `correctness` separately per native target. The 500 rows bind
+  the original source, proof and axiom oracle commitments, diagnostic
+  and dependency inventories and evidence. For negative cases compare
+  the actual reason commitment with the precommitted label. Include
+  generated-case totals, the discrepancy count and a directly authored
+  Lean pair and mutation record for every required judgment. Check
+  actual expressions, claims, all endpoints and every dependency in the
+  underlying records. Equal digests alone cannot establish correctness.
+* C03 calls `conversions` on the original 100 pairs and 50 library
+  entries. Use the least natural level in each declaration, two ordered
+  first-attempt mask results, and the original reference-step counts.
+  Independently check source recovery, candidate order, absence of model
+  calls and the 512-unit, depth-eight setup. `cohort` uses the signed
+  slot order and three adjudicated Boolean rubric items in the order
+  assumptions, conclusion and decisive inference. It reports paired
+  differences in total points per participant and the sample standard
+  error of their mean. Charge unsuccessful writing and editing attempts
+  the full time limit. Preserve both the original time and charged time.
+  `agents` consumes cumulative trials as arrays of per-submission deltas
+  in milliseconds, checks and source tokens, including failed attempts.
+  Validate the tokenizer and every submission separately. Use the full
+  token budget for unsolved generation tasks in the median comparison.
+  Preserve each arm, ID, domain, raw totals and undefined repair rates.
+* C04 calls `platforms` with the authenticated platform set and separate
+  ordered observation streams. Independently verify the raw transcript,
+  frozen inputs, timing boundaries, accounting and serial comparisons
+  first. The [same section C reducer](../../benchmarks/performance.py)
+  checks exact counts, unrounded percentiles and peak budgets per target.
+  No pooling or sample replacement is allowed.
+
+These arithmetic checks cannot replace the signed study reports, raw
+evidence, per-domain reporting or review of every discrepancy.
