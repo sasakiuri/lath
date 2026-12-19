@@ -31,6 +31,70 @@ def revision():
     return command("git", "rev-parse", "--verify", "HEAD^{commit}").decode().strip()
 
 
+class Records:
+    """Keep the public replay outside both temporary installations, even on failure."""
+
+    def __init__(self, root):
+        self.root = root
+        self.sums = {}
+
+    def __enter__(self):
+        self.root.mkdir()
+        return self
+
+    def save(self, name, data):
+        path = self.root / name
+        with path.open("xb") as stream:
+            stream.write(data)
+        self.sums[name] = sha256(data).hexdigest()
+
+    def save_json(self, name, value):
+        self.save(name, (json.dumps(value, sort_keys=True, indent=2) + "\n").encode())
+
+    def capture(self, name, args, *, cwd, env, timeout, expected=0, data=b"", trace=None,
+                umask=-1):
+        """Save bytes before interpreting exit codes, syscalls, JSON or proof results."""
+        (self.root / name).mkdir(parents=True)
+        self.save_json(f"{name}/request.json", {
+            "argv": list(map(str, args)), "cwd": str(cwd), "env": env, "umask": umask,
+            "expectedExit": expected, "timeoutSeconds": timeout,
+        })
+        self.save(f"{name}/stdin", data)
+        try:
+            proc = subprocess.run(args, cwd=cwd, env=env, input=data, capture_output=True,
+                                  timeout=timeout, umask=umask)
+        except subprocess.TimeoutExpired as error:
+            self.save(f"{name}/stdout", error.stdout or b"")
+            self.save(f"{name}/stderr", error.stderr or b"")
+            self.save_json(f"{name}/outcome.json", {"timeout": True})
+            raise
+        except OSError as error:
+            self.save_json(f"{name}/outcome.json", {"launchError": str(error)})
+            raise
+        else:
+            self.save(f"{name}/stdout", proc.stdout)
+            self.save(f"{name}/stderr", proc.stderr)
+            self.save_json(f"{name}/outcome.json", {"returncode": proc.returncode})
+            return proc
+        finally:
+            if trace is not None and trace.exists():
+                self.save(f"{name}/trace", trace.read_bytes())
+
+    def __exit__(self, *exc):
+        # A checksum list also covers incomplete runs. It is never a pass verdict.
+        with (self.root / "SHA256SUMS").open("x") as out:
+            for name, digest in sorted(self.sums.items()):
+                out.write(f"{digest}  {name}\n")
+        actual = {}
+        for path in self.root.rglob("*"):
+            if path.is_symlink() or not (path.is_file() or path.is_dir()):
+                raise ValueError(f"Unexpected replay object {path}")
+            if path.is_file() and path != self.root / "SHA256SUMS":
+                actual[path.relative_to(self.root).as_posix()] = install.digest(path)
+        if actual != self.sums:
+            raise ValueError("Missing, changed or unexpected replay files")
+
+
 def materialize(source, rev):
     """Start from the recorded tree. No working files, Git metadata or build cache."""
     source.mkdir()
@@ -166,7 +230,7 @@ def check_recipe(source, tools, profile, dependencies):
 
 
 @contextmanager
-def rebuild(rev, label):
+def rebuild(rev, label, records):
     with TemporaryDirectory(prefix=f"lath-{label}-") as temp:
         base = Path(temp)
         source, cargo, prefix = base / "source", base / "cargo", base / "install"
@@ -175,9 +239,12 @@ def rebuild(rev, label):
         tools, env = build_environment(base, cargo)
         profile = linux_profile()
         lock = check_recipe(source, tools, profile, dependencies)
-        subprocess.run([sys.executable, "tools/install.py", "--prefix", prefix],
-                       cwd=source, env=env, check=True, timeout=1800,
-                       stdout=sys.stderr, umask=0o022)
+        proc = records.capture(f"{label}/install",
+                               [sys.executable, "tools/install.py", "--prefix", prefix],
+                               cwd=source, env=env, timeout=1800, umask=0o022)
+        for stream in (proc.stderr, proc.stdout):
+            sys.stderr.buffer.write(stream)
+        proc.check_returncode()
         files = inventory(prefix)
         for name in ("bin/lath", "SHA256SUMS"):
             if files[name]["sha256"] != lock["artifacts"][name]:
@@ -199,21 +266,20 @@ def compare(first, second):
 
 def run(folder, exercise=None):
     rev = revision()
-    folder.mkdir()
     first = None
-    for label in ("a", "second-path"):
-        with rebuild(rev, label) as (prefix, report):
-            with (folder / f"{label}.json").open("x") as out:
-                json.dump(report, out, sort_keys=True, indent=2)
-                out.write("\n")
-            if first is None:
-                first = report
-            else:
-                compare(first, report)
-            if exercise is not None:
-                exercise(prefix)
-    if revision() != rev:
-        raise ValueError("Source revision changed during rebuild")
+    with Records(folder) as records:
+        records.save_json("run.json", {"sourceCommit": rev, "walkthrough": exercise is not None})
+        for label in ("a", "second-path"):
+            with rebuild(rev, label, records) as (prefix, report):
+                records.save_json(f"{label}.json", report)
+                if first is None:
+                    first = report
+                else:
+                    compare(first, report)
+                if exercise is not None:
+                    exercise(prefix, records, label)
+        if revision() != rev:
+            raise ValueError("Source revision changed during rebuild")
     print("Two identical local builds", rev)
 
 

@@ -27,7 +27,8 @@ pdfLaTeX with the pinned classes, packages, fonts and format, and
 pdftotext. The Lath renderer handles the locked bibliography itself.
 The paper test runs two passes with shell escape disabled. There is no
 external bibliography command. Allow space for a complete installation,
-a fresh build tree, the imported objects and both JSON records.
+a fresh build tree, the imported objects, both JSON inventories and the
+raw streams from two walkthroughs.
 Disconnect the runner from the network after provisioning.
 
 ## Compare the two copies
@@ -68,6 +69,25 @@ python3 -m tests.rebuild_offline /tmp/lath-walkthrough
    package diamond and a cited article. Retain the raw logs, both JSON
    inventories and their checksums even on failure. A partial inventory
    provides no successful result.
+
+## Inspect a replay
+
+Keep the command's console output and exit status alongside the fresh
+output directory. Inside that directory, check `sha256sum --check SHA256SUMS`
+and compare `a.json` and `second-path.json` with `cmp`. Read `run.json` for
+the source commit and whether the walkthrough was requested.
+
+Each build has an `install` directory under `a` or `second-path`. Numbered
+siblings record installed commands in execution order. Each request
+records its argument vector, working directory, isolated environment,
+umask setting, deadline and expected exit code. The recorder saves raw
+stdin, stdout, stderr and the installed command's syscall trace before
+checking the response. A timeout retains available partial streams.
+A launch failure may have no trace or output. Inspect `outcome.json` for
+the process result and the console log for later assertion failures.
+Checksums also cover partial runs, including a zero exit followed by
+an invalid trace or proof response. Never infer success from the checksum
+list or an individual process exit. Retain failed attempts separately.
 
 Run `python3 -m unittest -v tests.test_rebuild` to exercise changed
 bytes with recomputed manifests, altered modes, unexpected objects,
