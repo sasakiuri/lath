@@ -95,13 +95,18 @@ class RepairTests(unittest.TestCase):
             self.assertIs(r["after"][field], True)
         self.assertEqual(r["after"]["comparison"]["differences"], [])
         self.assertEqual(r["after"]["baselineRevision"], digest(old))
-        replay = execute(["verify", self.path, "--snapshot", r["newSnapshot"], "--json"])
+        # Expansion selects the repaired manuscript in the same locked snapshot.
+        # Unqualified verify also checks its siblings (see test_project).
+        query = ["--expand", "strict_bound"] if "--root" in args else []
+        replay = execute(["verify", self.path, "--snapshot", r["newSnapshot"], *query, "--json"])
         self.assertEqual(replay.returncode, 1 if draft else 0, replay.stdout[:500])
         observed = json.loads(replay.stdout, object_pairs_hook=unique)
         self.oracle.envelope(observed)
         self.assertEqual(observed["snapshot"], r["newSnapshot"])
         self.assertEqual(observed["revisions"], reply["revisions"] | {self.path.name: digest(expected)})
         self.assertEqual(observed["result"]["state"], r["state"])
+        if query:
+            self.assertTrue(observed["result"]["lean"]["expansions"]["strict_bound"])
         if not draft:
             for endpoint in ("first", "second"):
                 audit = r["after"]["audit"]["inventories"][endpoint]
@@ -218,7 +223,43 @@ class RepairTests(unittest.TestCase):
         sibling.write_text("define one : ℕ = 2\n")
         current = capture()
         self.assertNotEqual(token, current)
-        self.publish(MISTAKE, BOUND, "--root", self.root, "--snapshot", current)
+        edit = self.publish(MISTAKE, BOUND, "--root", self.root, "--snapshot", current)
+        before = snapshot(self.root)
+        replay = execute(["verify", self.path, "--snapshot", edit["newSnapshot"], "--json"])
+        self.assertEqual(snapshot(self.root), before)
+        self.assertEqual((replay.returncode, replay.stderr), (0, b""), replay.stdout[:500])
+        observed = json.loads(replay.stdout, object_pairs_hook=unique)
+        self.assertEqual(set(observed), service.KEYS)
+        self.assertEqual((observed["version"], observed["id"], observed["command"],
+                          observed["exitCode"], observed["error"]), (2, None, "verify", 0, None))
+        self.assertEqual(observed["diagnostics"], [])
+        self.assertIsNone(observed["identityReason"])
+        self.assertEqual(observed["snapshot"], edit["newSnapshot"])
+        revisions = {"Main.lath": digest(BOUND), "Support.lath": digest("define one : ℕ = 2\n")}
+        self.assertEqual(observed["revisions"], revisions)
+        result = observed["result"]
+        self.assertEqual(result["revision"], edit["newRevision"])
+        self.assertIs(result["verified"], True)
+        self.assertEqual(result["state"], "passed")
+        keys = ["Study.Main.strict_bound", "Study.Support.one"]
+        self.assertEqual(set(result["summary"]), {"compilation", "verification", "axioms", "obligations"})
+        for stage in result["summary"].values():
+            self.assertIs(stage["passed"], True)
+            self.assertEqual((stage["exitCode"], stage["count"]), (0, len(keys)))
+            self.assertEqual([row["id"] for row in stage["declarations"]], keys)
+        claims = result["assessment"]["claims"]
+        self.assertEqual(set(claims), set(keys))
+        for key, path in zip(keys, revisions, strict=True):
+            claim = claims[key]
+            self.assertEqual((claim["id"], claim["path"], claim["revision"]), (key, path, revisions[path]))
+            self.assertEqual(claim["state"], "verified")
+            self.assertIs(claim["verified"], True)
+            self.oracle.checked(claim["proof"])
+        projected = claims[keys[0]]["proof"]
+        self.assertEqual(projected["emission"]["names"], ["LathPaper0XDecl0"])
+        for endpoint in ("first", "second"):
+            audit = edit["after"]["audit"]["inventories"][endpoint]["strict_bound"]
+            self.assertEqual(projected["audit"]["inventories"][endpoint], {"LathPaper0XDecl0": audit})
         self.path.write_text(MISTAKE)
         (self.root / "lath.lock").write_bytes(b"{}\n")
         self.refuse(arguments(self.path, MISTAKE, FIX, "--snapshot", current), 2)
