@@ -79,13 +79,18 @@ class ResidentTests(unittest.TestCase):
     def test_resident_memory_never_ignores_the_lifetime_peak(self):
         job = next(job for job in PLAN if job.name == "edit")
         rows = [Observation("edit", index, (750_000_000,), 4 * GIB, True) for index in range(100)]
-        resident.check_lifetime(job, rows, {"peakBytes": 4 * GIB})
-        for bad in [4 * GIB + 1, 4 * GIB - 1]:
+        windows = [dict(peakBytes=4 * GIB, stats=dict(anon=1, file=0, kernel=1)) for _ in range(101)]
+        resident.check_lifetime(job, rows, {"peakBytes": 4 * GIB}, windows)
+        for bad in [4 * GIB + 1, 4 * GIB - 1, 4.0 * GIB, True, None]:
             with self.assertRaises(ValueError):
-                resident.check_lifetime(job, rows, {"peakBytes": bad})
+                resident.check_lifetime(job, rows, {"peakBytes": bad}, windows)
+        for broken in [windows[:-1], windows + [windows[0]], [dict(windows[0], peakBytes=4 * GIB + 1),
+                                                             *windows[1:]]]:
+            with self.assertRaises(ValueError):
+                resident.check_lifetime(job, rows, {"peakBytes": 4 * GIB}, broken)
         rows[1] = replace(rows[1], peak_bytes=4 * GIB + 1)
         with self.assertRaises(ValueError):
-            resident.check_lifetime(job, rows, {"peakBytes": 4 * GIB})
+            resident.check_lifetime(job, rows, {"peakBytes": 4 * GIB}, windows)
 
     def test_fail_without_launch_when_accounting_is_unavailable(self):
         with patch.object(cold, "probe", return_value={"obstacles": ["accounting"]}), \

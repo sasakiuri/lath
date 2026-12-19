@@ -38,7 +38,7 @@ def synthetic(folder, job, observations, profile=None):
             else:
                 row.update(wallNs=elapsed)
         else:
-            row.update(warmup=i == -1, peakBytes=obs.peak_bytes)
+            row.update(warmup=i == -1, peakBytes=obs.peak_bytes, stats=dict(anon=1, file=0, kernel=1))
             if name in ("leaf", "dependency"):
                 row.update(index=i, responseSha256="reply", serialSha256="clean", verificationNs=elapsed,
                            serialMemory={"peakBytes": obs.peak_bytes})
@@ -104,6 +104,30 @@ class SeriesTests(unittest.TestCase):
                     suite.confirm(job, [replace(r, peak_bytes=r.peak_bytes+1) for r in rows],
                                   folder, "fixture", {})
             self.assertIsNone(next(sequence, None))
+
+    def test_untimed_windows_still_need_consistent_peaks_and_counters(self):
+        with TemporaryDirectory() as temp:
+            for job in performance.PLAN:
+                if job.name in ("cold", "worker", "project"):
+                    continue
+                folder = Path(temp) / job.name
+                rows = [r for r in controls() if r.workload == job.name]
+                raw = synthetic(folder, job, rows)
+                for pos in range(2 if job.name == "semantic" else 1):
+                    with self.subTest(workload=job.name, position=pos):
+                        original = raw[pos]
+                        for peak in (None, False, 0, original["peakBytes"] + 1):
+                            raw[pos] = dict(original, peakBytes=peak)
+                            store(folder, raw)
+                            with self.assertRaisesRegex(ValueError, "memory window"):
+                                suite.confirm(job, rows, folder, "fixture", {})
+                        for stats in (None, {"anon": 1}, dict(anon=0, file=True, kernel=1),
+                                      dict(anon=1, file=0, kernel=-1)):
+                            raw[pos] = dict(original, stats=stats)
+                            store(folder, raw)
+                            with self.assertRaisesRegex(ValueError, "memory statistics"):
+                                suite.confirm(job, rows, folder, "fixture", {})
+                        raw[pos] = original
 
     def test_dispatch_exact_sequence(self):
         with TemporaryDirectory() as temp:

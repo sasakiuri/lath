@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 import time
 
 from benchmarks import cold, handshake
-from benchmarks.performance import PLAN, GIB, Observation
+from benchmarks.performance import PLAN, GIB, Observation, positive
 from tests import qualification_service as service, qualification_toolchain as commands
 from tests.qualification_modules import unique
 from tools.install import digest
@@ -144,12 +144,32 @@ def series(proc, group, job, output):
     return observations
 
 
-def check_lifetime(job, observations, lifetime):
-    peak = lifetime["peakBytes"]
+def read_samples(folder):
+    return [json.loads(line, object_pairs_hook=unique)
+            for line in (folder / "samples.jsonl").read_bytes().splitlines()]
+
+
+def check_lifetime(job, observations, lifetime, records):
+    """Include every window, even a handshake or warmup outside the timed series."""
+    peak = lifetime.get("peakBytes")
+    if not positive(peak):
+        raise ValueError("Missing resident lifetime peak")
     if peak > job.peak_gib * GIB:
         raise ValueError("Process tree exceeded the memory budget")
-    if peak < max(row.peak_bytes for row in observations):
-        raise ValueError("Inconsistent resident memory accounting")
+    extra = 2 if job.name == "semantic" else 1
+    if len(records) != job.samples + extra or len(observations) != job.samples:
+        raise ValueError("Missing resident memory window")
+    for position, record in enumerate(records):
+        window = record.get("peakBytes")
+        if not positive(window) or window > peak:
+            raise ValueError("Inconsistent resident memory window")
+        stats = record.get("stats")
+        if (not isinstance(stats, dict) or not {"anon", "file", "kernel"} <= stats.keys()
+                or any(type(value) is not int or value < 0 for value in stats.values())):
+            raise ValueError("Missing or invalid resident memory statistics")
+        index = position - extra
+        if index >= 0 and window != observations[index].peak_bytes:
+            raise ValueError("Inconsistent resident memory accounting")
 
 
 def capture(argv, path, parent, output, job, collect, *, cwd=None, env=None):
@@ -177,7 +197,7 @@ def capture(argv, path, parent, output, job, collect, *, cwd=None, env=None):
         lifetime = cold.memory(group)
         with (output / "lifetime.json").open("x") as file:
             print(json.dumps(lifetime, sort_keys=True), file=file)
-        check_lifetime(job, observations, lifetime)
+        check_lifetime(job, observations, lifetime, read_samples(output))
         if list(Path(temp).iterdir()):
             raise ValueError("Resident process wrote files")
     return observations

@@ -124,8 +124,7 @@ def confirm(job, observations, folder, commit, profile):
     if (environment["commit"] != commit or environment["workload"] != name
             or canonical(read(folder / "probe.json")) != canonical(profile)):
         raise ValueError("Changed measurement environment")
-    rows = [json.loads(line, object_pairs_hook=unique)
-            for line in (folder / "samples.jsonl").read_bytes().splitlines()]
+    rows = resident.read_samples(folder)
     extra = 0 if name in COLD else (2 if name == "semantic" else 1)
     if len(rows) != extra + job.samples:
         raise ValueError("Wrong raw sample count")
@@ -164,7 +163,7 @@ def confirm(job, observations, folder, commit, profile):
         expected_files["process.stderr"] = exit_record["stderrSha256"]
         if type(exit_record["exitCode"]) is not int or exit_record["exitCode"] != 0:
             raise ValueError("Resident process failed")
-        resident.check_lifetime(job, observations, read(folder / "lifetime.json"))
+        resident.check_lifetime(job, observations, read(folder / "lifetime.json"), rows)
     return expected_files
 
 
