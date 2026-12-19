@@ -1,0 +1,42 @@
+test_bytes_modes_and_names (tests.test_rebuild.RebuildTests.test_bytes_modes_and_names) ... ok
+test_paper_lock_uses_only_installed_cli (tests.test_rebuild.RebuildTests.test_paper_lock_uses_only_installed_cli) ... ok
+test_paper_snapshots_are_independent (tests.test_rebuild.RebuildTests.test_paper_snapshots_are_independent) ... ok
+test_recipe_mismatch (tests.test_rebuild.RebuildTests.test_recipe_mismatch) ... ok
+test_reject_links_and_unlisted_files (tests.test_rebuild.RebuildTests.test_reject_links_and_unlisted_files) ... ok
+test_runtime_notices (tests.test_rebuild.RebuildTests.test_runtime_notices) ... ok
+test_changed_replay_cannot_finish (tests.test_rebuild.ReplayTests.test_changed_replay_cannot_finish) ... ok
+test_launch_error_without_trace (tests.test_rebuild.ReplayTests.test_launch_error_without_trace) ... ok
+test_malformed_response_after_clean_trace (tests.test_rebuild.ReplayTests.test_malformed_response_after_clean_trace) ... ok
+test_no_trace_reuse_after_success (tests.test_rebuild.ReplayTests.test_no_trace_reuse_after_success) ... ok
+test_raw_records_for_both_installs (tests.test_rebuild.ReplayTests.test_raw_records_for_both_installs) ... ok
+test_revocation_is_logged_and_stops_the_walkthrough (tests.test_rebuild.ReplayTests.test_revocation_is_logged_and_stops_the_walkthrough) ... ok
+test_timeout_with_partial_bytes (tests.test_rebuild.ReplayTests.test_timeout_with_partial_bytes) ... ok
+test_zero_exit_with_network_trace (tests.test_rebuild.ReplayTests.test_zero_exit_with_network_trace) ... ok
+test_changed_input_or_unrecognized_link (tests.test_relink.RelinkTests.test_changed_input_or_unrecognized_link) ... ok
+test_expected_integer_and_altered_conclusion (tests.test_relink.RelinkTests.test_expected_integer_and_altered_conclusion) ... ok
+test_source_pins_and_unsafe_links (tests.test_relink.RelinkTests.test_source_pins_and_unsafe_links) ... ok
+test_stamp_only_the_expected_build_message (tests.test_relink.RelinkTests.test_stamp_only_the_expected_build_message) ... ok
+test_capture_members_without_exported_symbols (tests.test_gmp_rebuild.SourceStudyTests.test_capture_members_without_exported_symbols) ... ok
+test_complete_external_symbol_inventory (tests.test_gmp_rebuild.SourceStudyTests.test_complete_external_symbol_inventory) ... ok
+test_unpinned_tool_or_macro_processor (tests.test_gmp_rebuild.SourceStudyTests.test_unpinned_tool_or_macro_processor) ... ok
+test_upstream_checks_must_pass (tests.test_gmp_rebuild.SourceStudyTests.test_upstream_checks_must_pass) ... ok
+test_cli_summary_full_json_and_lookup (tools.test_roadmap.RoadmapTests.test_cli_summary_full_json_and_lookup) ... ok
+test_graph_export (tools.test_roadmap.RoadmapTests.test_graph_export) ... ok
+test_invalid_graphs (tools.test_roadmap.RoadmapTests.test_invalid_graphs) ... ok
+test_only_done_satisfies_dependencies (tools.test_roadmap.RoadmapTests.test_only_done_satisfies_dependencies) ... ok
+test_parallel_work_remaining_weight_and_ties (tools.test_roadmap.RoadmapTests.test_parallel_work_remaining_weight_and_ties) ... ok
+test_schema_status_and_evidence_checks (tools.test_roadmap.RoadmapTests.test_schema_status_and_evidence_checks) ... ok
+test_absent_empty_and_substituted_files (tests.test_qualification.QualificationTests.test_absent_empty_and_substituted_files) ... ok
+test_duplicate_key_and_malformed_json (tests.test_qualification.QualificationTests.test_duplicate_key_and_malformed_json) ... ok
+test_empty_partial_duplicate_and_wrong_cases (tests.test_qualification.QualificationTests.test_empty_partial_duplicate_and_wrong_cases) ... ok
+test_failed_skipped_error_and_expected_failures (tests.test_qualification.QualificationTests.test_failed_skipped_error_and_expected_failures) ... ok
+test_passing_control_and_cli (tests.test_qualification.QualificationTests.test_passing_control_and_cli) ... ok
+test_registered_case_order_matches_discovery (tests.test_qualification.QualificationTests.test_registered_case_order_matches_discovery) ... ok
+test_stale_input_binary_policy_or_revision (tests.test_qualification.QualificationTests.test_stale_input_binary_policy_or_revision) ... ok
+test_tampered_report_even_with_recomputed_result_hash (tests.test_qualification.QualificationTests.test_tampered_report_even_with_recomputed_result_hash) ... ok
+test_unknown_never_dispatches (tests.test_qualification.QualificationTests.test_unknown_never_dispatches) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 3.394s
+
+OK

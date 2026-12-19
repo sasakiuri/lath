@@ -1,0 +1,43 @@
+test_bytes_modes_and_names (tests.test_rebuild.RebuildTests.test_bytes_modes_and_names) ... ok
+test_paper_lock_uses_only_installed_cli (tests.test_rebuild.RebuildTests.test_paper_lock_uses_only_installed_cli) ... ok
+test_paper_snapshots_are_independent (tests.test_rebuild.RebuildTests.test_paper_snapshots_are_independent) ... ok
+test_recipe_mismatch (tests.test_rebuild.RebuildTests.test_recipe_mismatch) ... ok
+test_reject_links_and_unlisted_files (tests.test_rebuild.RebuildTests.test_reject_links_and_unlisted_files) ... ok
+test_runtime_notices (tests.test_rebuild.RebuildTests.test_runtime_notices) ... ok
+test_changed_replay_cannot_finish (tests.test_rebuild.ReplayTests.test_changed_replay_cannot_finish) ... ok
+test_launch_error_without_trace (tests.test_rebuild.ReplayTests.test_launch_error_without_trace) ... ok
+test_malformed_response_after_clean_trace (tests.test_rebuild.ReplayTests.test_malformed_response_after_clean_trace) ... ok
+test_no_trace_reuse_after_success (tests.test_rebuild.ReplayTests.test_no_trace_reuse_after_success) ... ok
+test_raw_records_for_both_installs (tests.test_rebuild.ReplayTests.test_raw_records_for_both_installs) ... FAIL
+test_revocation_is_logged_and_stops_the_walkthrough (tests.test_rebuild.ReplayTests.test_revocation_is_logged_and_stops_the_walkthrough) ... ok
+test_timeout_with_partial_bytes (tests.test_rebuild.ReplayTests.test_timeout_with_partial_bytes) ... ok
+test_zero_exit_with_network_trace (tests.test_rebuild.ReplayTests.test_zero_exit_with_network_trace) ... ok
+test_changed_input_or_unrecognized_link (tests.test_relink.RelinkTests.test_changed_input_or_unrecognized_link) ... ok
+test_expected_integer_and_altered_conclusion (tests.test_relink.RelinkTests.test_expected_integer_and_altered_conclusion) ... ok
+test_source_pins_and_unsafe_links (tests.test_relink.RelinkTests.test_source_pins_and_unsafe_links) ... ok
+test_stamp_only_the_expected_build_message (tests.test_relink.RelinkTests.test_stamp_only_the_expected_build_message) ... ok
+test_capture_members_without_exported_symbols (tests.test_gmp_rebuild.SourceStudyTests.test_capture_members_without_exported_symbols) ... ok
+test_complete_external_symbol_inventory (tests.test_gmp_rebuild.SourceStudyTests.test_complete_external_symbol_inventory) ... ok
+test_unpinned_tool_or_macro_processor (tests.test_gmp_rebuild.SourceStudyTests.test_unpinned_tool_or_macro_processor) ... ok
+test_upstream_checks_must_pass (tests.test_gmp_rebuild.SourceStudyTests.test_upstream_checks_must_pass) ... ok
+
+======================================================================
+FAIL: test_raw_records_for_both_installs (tests.test_rebuild.ReplayTests.test_raw_records_for_both_installs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/q03-fixed/tests/test_rebuild.py", line 200, in test_raw_records_for_both_installs
+    self.check_sums()
+  File "/workspace/work/q03-fixed/tests/test_rebuild.py", line 173, in check_sums
+    self.assertEqual(sums.read_text().splitlines(), [
+AssertionError: Lists differ: ['e737119f73e374e895ab1bb9a0b30123d9151a8ed[2006 chars]out'] != ['1e3f6691f455051e8adb15d961e4bf3c7a17e83dd[2006 chars]son']
+
+First differing element 0:
+'e737119f73e374e895ab1bb9a0b30123d9151a8ed[27 chars]json'
+'1e3f6691f455051e8adb15d961e4bf3c7a17e83dd[38 chars]json'
+
+Diff is 2600 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.184s
+
+FAILED (failures=1)

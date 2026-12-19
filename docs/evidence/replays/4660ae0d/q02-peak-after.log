@@ -1,0 +1,11 @@
+warm warmup rejected: Inconsistent resident memory window
+edit warmup rejected: Inconsistent resident memory window
+parse warmup rejected: Inconsistent resident memory window
+compile warmup rejected: Inconsistent resident memory window
+local warmup rejected: Inconsistent resident memory window
+semantic capabilities rejected: Inconsistent resident memory window
+semantic warmup rejected: Inconsistent resident memory window
+forward warmup rejected: Inconsistent resident memory window
+reverse warmup rejected: Inconsistent resident memory window
+leaf warmup rejected: Inconsistent resident memory window
+dependency warmup rejected: Inconsistent resident memory window

@@ -1,0 +1,8 @@
+Rejected: Unexpected system call or trace record: 42 socket(AF_INET, SOCK_STREAM, 0) = 3
+Raw trace retained: False Raw reply retained: False
+Captured stderr bytes: 0
+Traceback (most recent call last):
+  File "/workspace/work/q03-fixed/../q03-retention-control.py", line 35, in <module>
+    assert trace in blobs and out in blobs
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

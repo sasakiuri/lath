@@ -501,8 +501,8 @@ status = "Blocked"
 acceptance = "Implement the C measurement protocol and meet all C budgets on the public twin. Include cold and warm startup, both conversions, total tree memory, full and incremental builds. Confirm full-serial equivalence."
 verify = "python3 tools/qualify.py run Q02"
 evidence = "docs/evidence/Q02-runner.md"
-commit = "42745935287a24824b51ddd2c9f2fce50c46ec1a"
-issues = "Codex, public controls through 42745935. All 13 drivers refuse the current host. Runner operator must supply exclusive fixed-mode four-core Linux x86-64 with 32 GiB RAM, local SSD and a private cgroup v2 delegation. Run python3 -m benchmarks.performance DELEGATION and python3 -m benchmarks.accounting DELEGATION CONTROL_OUTPUT. Review descendant and per-descriptor accounting before python3 -m benchmarks.section_c PREFIX DELEGATION PUBLIC_RUN. Require all budgets and full fresh serial comparisons. Formal qualification remains open."
+commit = "4660ae0d5d4c8221cc668e5945f47ad5c2f996ac"
+issues = "Codex, public controls through 4660ae0d. Runner operator must provide exclusive fixed-mode four-core Linux x86-64, 32 GiB RAM, local SSD and delegated cgroup v2. Run python3 -m benchmarks.performance DELEGATION and python3 -m benchmarks.accounting DELEGATION CONTROL_OUTPUT. Obtain independent accounting review before python3 -m benchmarks.section_c PREFIX DELEGATION PUBLIC_RUN. Require every limit and serial comparison."
 weight = 4
 
 [[task]]
@@ -515,8 +515,8 @@ status = "Blocked"
 acceptance = "Produce a locked build recipe, source and binary inventories, license and notice review and checksums. Require two clean installs per claimed platform, identical normalized artifacts and successful offline tutorial and example runs."
 verify = "python3 tools/qualify.py run Q03"
 evidence = "docs/evidence/Q03-builds.md"
-commit = "29dae5a968009d03a6bfbd647c8993e4c001c709"
-issues = "Codex, two local installations from 75a8cfcf and two source relinks at 29dae5a9. The replacement archive differs from the supplied one. The initial traced lint failure lacked worker state records and remains unexplained. Release owner and independent rights reviewer must establish exact provenance, usable relinking materials and delivery, close rights findings and require independent native reproduction. Follow docs/release/rights.md and run python3 -m tests.rebuild_offline FRESH_OUTPUT. Require a reviewed complete suite. Hold redistribution."
+commit = "f30bddc3dd224f845b48013055a05e85991de784"
+issues = "Codex, raw walkthrough controls at f30bddc3. Source-built GNU MP differs from the supplied archive and the original trace failure remains unexplained. The release owner and independent rights reviewer must establish provenance, usable relinking and delivery, close rights findings and obtain independent native reproduction. Follow docs/release/rights.md and run python3 -m tests.rebuild_offline FRESH_OUTPUT. Keep redistribution on hold."
 weight = 3
 
 [[task]]
@@ -528,9 +528,9 @@ dependencies = ["Q01", "Q02", "Q03"]
 status = "Pending"
 acceptance = "Run make check-all and the entire public qualification matrix on a clean checkout. Require no missing, skipped or failed test, 0 unresolved correctness issues and a digest for every release input. Record exact RC source and payload hashes. Replay all unified commands and compare source and lock hashes before and after read-only workflows. Before scoring, check the signed prospective evaluation manifest with cohort, strata, hashes, independent oracle, budgets and cutoffs for A, B and C. Detect all substitutions and split overlaps before opening any sealed input."
 verify = "make check-all && python3 tools/qualify.py run Q04"
-evidence = ""
-commit = ""
-issues = "This rehearsal must not consume the blind challenge."
+evidence = "docs/evidence/qualification-preparation.md"
+commit = "f57a5bd1e72c3d02d898360621718954465cbcc2"
+issues = "Codex, public preparation only at f57a5bd1. Run python3 -m tools.candidate PREFIX on the reviewed checkout. Require Q02, Q03, a complete public rehearsal and independently signed prospective commitments. Keep the blind challenge sealed."
 weight = 4
 
 [[task]]
@@ -542,9 +542,9 @@ dependencies = ["Q04"]
 status = "Pending"
 acceptance = "Rebuild the immutable candidate on two independent clean runners per target. Verify normalized digests, lockfiles, notices and install transcript. Bind all subsequent reports to the same candidate identity."
 verify = "python3 tools/qualify.py run C01"
-evidence = ""
-commit = ""
-issues = "A code, fixture, build or dependency change invalidates affected evidence."
+evidence = "docs/evidence/qualification-preparation.md"
+commit = "f57a5bd1e72c3d02d898360621718954465cbcc2"
+issues = "Codex, public preparation only at f57a5bd1. Require Q04, two independent native builds per platform, actual offline walkthrough evidence and a sealed common identity. Separate local paths cannot establish independence."
 weight = 2
 
 [[task]]
@@ -556,9 +556,9 @@ dependencies = ["C01"]
 status = "Pending"
 acceptance = "On every supported platform pass all A thresholds and all required tests for the exact artifact. Publish per-item verdicts, dependencies, diagnostics and mutation outcomes. Investigate every discrepancy. Have a separate reviewer encode expected typed signatures, bodies, structures and allowed dependencies directly in Lean. Provide at least one pair and a mutation per judgment form. Never derive the expected side from generated source."
 verify = "python3 tools/qualify.py run C02"
-evidence = ""
-commit = ""
-issues = "An independent custodian must release the sealed cases only for scoring."
+evidence = "docs/evidence/qualification-preparation.md"
+commit = "c83ca91b671007a01de7c9f10d869ef2adbea38c"
+issues = "Codex, public preparation only at c83ca91b. Require C01, independently authored direct Lean targets, complete per-item evidence and all A controls. Only the custodian can release sealed cases for scoring."
 weight = 4
 
 [[task]]
@@ -570,9 +570,9 @@ dependencies = ["C01"]
 status = "Pending"
 acceptance = "Meet the B thresholds and publish anonymized per-domain denominators, completion, edits, timings, tokens and paired scores. Record refusals, timeouts and missing responses as defined in the frozen plan."
 verify = "python3 tools/qualify.py run C03"
-evidence = ""
-commit = ""
-issues = "Requires independent human readers, comparable model access and unexposed questions."
+evidence = "docs/evidence/qualification-preparation.md"
+commit = "c83ca91b671007a01de7c9f10d869ef2adbea38c"
+issues = "Codex, public preparation only at c83ca91b. Require C01, independent readers, fresh questions, comparable model access and actual results for both arms. Preserve failed attempts and all denominators."
 weight = 5
 
 [[task]]
@@ -584,9 +584,9 @@ dependencies = ["C01"]
 status = "Pending"
 acceptance = "Run the frozen C workloads on every declared target. Keep raw distributions, resource peaks and fixture digests. Require every budget and clean versus incremental comparison to pass."
 verify = "python3 tools/qualify.py run C04"
-evidence = ""
-commit = ""
-issues = "Do not pool platforms, omit failed runs or substitute hot starts."
+evidence = "docs/evidence/qualification-preparation.md"
+commit = "c83ca91b671007a01de7c9f10d869ef2adbea38c"
+issues = "Codex, public preparation only at c83ca91b. Require C01 and complete authorized native measurements and serial comparisons on each declared target. Retain every attempt and never pool platforms."
 weight = 3
 
 [[task]]
@@ -598,9 +598,9 @@ dependencies = ["C02", "C03", "C04"]
 status = "Pending"
 acceptance = "Review semantics, translation rules, trust boundaries, provenance, installation, external dependencies and results. Require signed independent findings for this digest and zero unresolved blockers."
 verify = "python3 tools/qualify.py run C05"
-evidence = ""
-commit = ""
-issues = "Implementers cannot approve their own changes. A replacement candidate requires a new audit."
+evidence = "docs/evidence/qualification-preparation.md"
+commit = "5319adcf2d9448d12ab2716b6961f4559254f3d3"
+issues = "Codex, public preparation only at 5319adcf. Require C02 through C04, an independent audit signed for the same candidate and verified findings. Implementers and scorers cannot approve their own work."
 weight = 4
 
 [[task]]
@@ -612,9 +612,9 @@ dependencies = ["C05"]
 status = "Pending"
 acceptance = "Check G01 through G15 against the same immutable artifact and source. Require every predecessor Done, no failed or unknown gate, independent sign-off and complete checksummed release notes. Prepare a release-ready bundle without publishing."
 verify = "python3 tools/qualify.py run V01"
-evidence = ""
-commit = ""
-issues = "Record Done only after review of the decision packet. Publishing and tagging require separate authorization."
+evidence = "docs/evidence/qualification-preparation.md"
+commit = "5319adcf2d9448d12ab2716b6961f4559254f3d3"
+issues = "Codex, public preparation only at 5319adcf. Run python3 -m tools.decision to inspect incomplete predecessors. Require a complete verified packet, independent review, all gates and final ledger closure. No tagging or publication."
 weight = 2
 
 [[task]]

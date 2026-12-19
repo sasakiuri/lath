@@ -249,3 +249,28 @@ matched the original worker after excluding only validated clocks.
 The supplied archive and local build differ in bytes. Independent
 confirmation of exact provenance, recipient usability and distribution
 rights remains mandatory. Hold redistribution.
+
+## Preserving incomplete walkthroughs
+
+On `c8b06c2391e67dbdde4fa4d63720cd83735e47ba` a
+[synthetic network trace](replays/f30bddc3/q03-retention-control.py.txt)
+caused the expected rejection despite a zero process exit. Both
+[original streams disappeared](replays/f30bddc3/q03-retention-before.log)
+when the temporary installation was removed. No network request was made.
+An early two-label test [failed](replays/f30bddc3/q03-keep-final-dev.log)
+because its expected ordering compared path components instead of serialized
+relative names. The test now sorts the actual serialized spellings.
+
+At `f30bddc3dd224f845b48013055a05e85991de784` the
+[same control](replays/f30bddc3/q03-retention-after.log) still rejected
+the trace and retained both original streams. The recorder captures
+each invocation in its own directory before checking exits, trace records,
+JSON or proof results. Failed launches, timeouts and partially written
+data remain failures. See [the procedure](../release/rebuilding.md).
+Run `python3 -m unittest -v tests.test_rebuild` for the controls.
+The [records](replays/f30bddc3/SHA256SUMS) cover 37 focused tests
+and a clean `make check-all` including 287 Python, 12 Lean integration,
+11 worker, 199 Rust library, one binary, nine differential and one
+Rust-to-Lean test. The [formal invocation](replays/f30bddc3/q03-verify-f30bddc3.log)
+exited 2 for the unregistered suite. No distribution rights, independent
+reproduction or historical worker-state finding follows from these tests.

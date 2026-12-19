@@ -1,0 +1,28 @@
+"""Exercise the public supervisor on synthetic startup peaks only."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import sys
+sys.path.insert(0,str(Path.cwd()))
+from tests.test_section_c import synthetic,controls,store
+from benchmarks import performance,section_c
+errors=[]
+with TemporaryDirectory() as root:
+    for job in performance.PLAN:
+        if job.name in ('cold','worker','project'):continue
+        folder=Path(root)/job.name
+        observations=[x for x in controls() if x.workload == job.name]
+        raw=synthetic(folder,job,observations)
+        section_c.confirm(job, observations, folder,'fixture',{})
+        for i in range(len(raw)-job.samples):
+            raw[i]['peakBytes']+=1
+            store(folder,raw)
+            label='capabilities' if job.name=='semantic' and i==0 else 'warmup'
+            try:
+                section_c.confirm(job, observations, folder,'fixture',{})
+            except ValueError as e:
+                print(job.name,label,'rejected:',str(e))
+            else:
+                print(job.name,label,'accepted peak above lifetime maximum')
+                errors.append((job.name,label))
+            raw[i]['peakBytes']-=1
+assert not errors,errors

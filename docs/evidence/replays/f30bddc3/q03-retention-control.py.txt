@@ -1,0 +1,35 @@
+"""Check if a rejected walkthrough preserves the exact response and trace."""
+from contextlib import redirect_stderr
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+import io, subprocess, sys
+sys.path.insert(0,str(Path.cwd()))
+from tests.rebuild_offline import Walkthrough
+from tools import rebuild
+with TemporaryDirectory() as root:
+    dest=Path(root)/'result'
+    trace=b'42 execve("/sample/bin/lath", [], []) = 0\n42 socket(AF_INET, SOCK_STREAM, 0) = 3\n'
+    out=b'{"record":"public response"}\n'
+    def fake(args, **options):
+        Path(args[args.index('-o')+1]).write_bytes(trace)
+        return subprocess.CompletedProcess(args, 0, out, b'')
+    walk=Walkthrough()
+    walk.examples=lambda:walk.invoke('serve','--protocol','2',data=b'{}\n')
+    msg=io.StringIO()
+    try:
+        with patch('subprocess.run',side_effect=fake) as launch, redirect_stderr(msg):
+            if hasattr(rebuild,'Records'):
+                with rebuild.Records(dest) as records:
+                    walk.exercise(Path('/sample'), records, 'a')
+            else:
+                walk.exercise(Path('/sample'))
+        raise RuntimeError('unexpected success')
+    except AssertionError as e:
+        print('Rejected:',str(e))
+        assert 'socket(' in str(e)
+    launch.assert_called_once()
+    blobs=[p.read_bytes() for p in dest.rglob('*') if p.is_file()]
+    print('Raw trace retained:',trace in blobs,'Raw reply retained:',out in blobs)
+    print('Captured stderr bytes:',len(msg.getvalue()))
+    assert trace in blobs and out in blobs

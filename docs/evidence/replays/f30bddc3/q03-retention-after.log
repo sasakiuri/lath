@@ -1,0 +1,3 @@
+Rejected: Unexpected system call or trace record: 42 socket(AF_INET, SOCK_STREAM, 0) = 3
+Raw trace retained: True Raw reply retained: True
+Captured stderr bytes: 0

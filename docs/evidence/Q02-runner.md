@@ -293,3 +293,27 @@ Run `python3 tools/qualify.py run Q01` on the provisioned revision.
 The [stored report check](replays/42745935/Q01-verify.log) used
 `python3 tools/qualify.py verify Q01 REPORT TRUSTED_SHA256` with the
 digest above. This is a development replay of Q01 only.
+
+## Untimed memory windows
+
+On `f30bddc3dd224f845b48013055a05e85991de784` the
+[synthetic control](replays/4660ae0d/q02-peak-control.py.txt)
+found that all ten warmups and the separate semantic capability
+exchange could [exceed the reported lifetime maximum by one byte](replays/4660ae0d/q02-peak-before.log)
+without failing the aggregate check. This exercised the supervisor
+only. No cgroup measurement or score was involved.
+
+At `4660ae0d5d4c8221cc668e5945f47ad5c2f996ac` both the individual
+resident driver and the supervisor check every recorded window
+against the process-tree lifetime peak. Require positive integer
+byte counts, anonymous, file and kernel counters, exact window counts,
+and agreement with every timed observation. Startup windows remain
+outside the percentile denominators. Run
+`python3 -m unittest -v tests.test_resident tests.test_section_c`.
+All [eleven excesses](replays/4660ae0d/q02-peak-after.log) were
+rejected. The [replay inventory](replays/4660ae0d/SHA256SUMS) covers
+65 focused controls and 288 Python tests. The
+[probe](replays/4660ae0d/q02-host-4660ae0d.json) exited 3.
+[Formal Q02](replays/4660ae0d/q02-verify-4660ae0d.log) exited 2
+because the suite is unregistered. The runner, accounting review,
+full measurements and serial comparisons remain outstanding.

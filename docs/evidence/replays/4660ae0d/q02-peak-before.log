@@ -1,0 +1,16 @@
+warm warmup accepted peak above lifetime maximum
+edit warmup accepted peak above lifetime maximum
+parse warmup accepted peak above lifetime maximum
+compile warmup accepted peak above lifetime maximum
+local warmup accepted peak above lifetime maximum
+semantic capabilities accepted peak above lifetime maximum
+semantic warmup accepted peak above lifetime maximum
+forward warmup accepted peak above lifetime maximum
+reverse warmup accepted peak above lifetime maximum
+leaf warmup accepted peak above lifetime maximum
+dependency warmup accepted peak above lifetime maximum
+Traceback (most recent call last):
+  File "/workspace/work/q02-meter/../q02-peak-control.py", line 28, in <module>
+    assert not errors,errors
+           ^^^^^^^^^^
+AssertionError: [('warm', 'warmup'), ('edit', 'warmup'), ('parse', 'warmup'), ('compile', 'warmup'), ('local', 'warmup'), ('semantic', 'capabilities'), ('semantic', 'warmup'), ('forward', 'warmup'), ('reverse', 'warmup'), ('leaf', 'warmup'), ('dependency', 'warmup')]
