@@ -100,8 +100,16 @@ has eight passing stages and `verified: false`. To try a negative control
 in a separate copy, replace `by reflexivity` with `by ?gap`. Verification
 and CI must exit 1 with an open obligation.
 
-For a local project, run `lath init . --name Study --json`, then
-`lath build . --json` and `lath ci . --json` in the same directory.
+For a local project, use the actual directory path. The project resolver
+rejects dot components, including a bare `.`. Run the following in the
+same directory as the original passing `Main.lath`.
+
+```sh
+lath init "$PWD" --name Study --json
+lath build "$PWD" --json
+lath ci "$PWD" --json
+```
+
 Plain `verify Main.lath` now checks the linked project. See
 [project setup](specification/setup.md) for lock handling and
 [CI](specification/ci.md) for stage evidence. CI never refreshes the lock.
@@ -112,7 +120,7 @@ Replace the executable name `lath-preview` in the [service examples](specificati
 with `lath`. The two executables have distinct hashes. A project lock
 binds the exact compiler, including the internal Cargo package identity
 `lath-preview` and its version. After reviewing a compiler or dependency
-change, refresh locks explicitly with `lath build . --lock --json` in
+change, refresh locks explicitly with `lath build "$PWD" --lock --json` in
 dependency order. Moving an unchanged distribution preserves its identity.
 
 The [Python oracle archive](baseline/python-oracle-979aec4.tar.gz) contains
