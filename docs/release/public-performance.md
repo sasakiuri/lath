@@ -1,0 +1,62 @@
+# Public performance controls
+
+Use the [section C workload and limits](../evaluation.md#c-performance-and-memory)
+unchanged. These are development controls for Q02. Keep the sealed cases
+closed. No result from these helpers qualifies a machine or candidate.
+
+## Reproduce the inputs
+
+From a provisioned checkout run the following offline.
+
+```sh
+cargo build --locked --offline --release --bin lath-preview
+python3 -m unittest -v tests.test_performance tests.test_public_project
+python3 -m unittest -v tests.performance_project
+python3 -m benchmarks.performance
+```
+
+The [generator](../../benchmarks/public_project.py) has no random seed
+or external corpus. Use `inventory()` for individual SHA-256 values.
+The [input tests](../../tests/test_public_project.py) pin the ordered
+inventory and exercise every edit. The [live checks](../../tests/performance_project.py)
+run the Rust host, build locks from the bottom up, validate the linked
+graph and compare the restored graph with the original. They also run
+`check` on a standalone batch and `verify` on a representative module.
+
+* The fixed batch has 100 declarations, 20 each for logic, sets, natural
+  numbers, algebra and analysis. Its five groups have no imports.
+* The project has 50 logical modules with four lemmas per domain in each
+  module. The two branch packages Left and Right each lock an identical
+  copy of Base. The root joins them at M03. Count 51 physical manuscripts
+  and exactly 1,000 linked declarations. Each import supplies evidence.
+* Start each edit series from the original warm build. Edit the first
+  natural-number proof in M19 for the leaf series and in M10 for the
+  dependency series. M11 through M19 cite M10. The latter edit affects
+  exactly ten modules including the edited module. Each series alternates
+  direct reflexivity and the original cited proof for 100 consecutive
+  edits. Require all original signatures to stay fixed.
+* A link receipt alone carries `verified: false`. For each measured edit
+  require a full kernel audit and compare all results to a separate clean
+  serial check, including the changed dependencies. A link-only result or
+  an unobserved invalidation makes the sample ineligible.
+
+## Accounting
+
+The [reducer](../../benchmarks/performance.py) checks 1,080 ordered
+observations and 1,110 timing values across 14 metrics. Only the two
+worker startup clocks share a process and a memory sample. They start at
+launch and stop at the handshake and at the first verified result.
+Use monotonic nanoseconds and retain the original observations. Warmups
+are separate. The nearest rank is the ceiling of 0.95 times the sample
+count, indexed from one. Check each p95 before rounding. Compare the
+maximum process-tree peak against the applicable 4 or 8 GiB limit.
+Any breach fails. A successful unit test of this arithmetic conveys no
+information about the speed or memory usage of Lath.
+
+The last command only reads local Linux limits. Exit 3 indicates an
+observed obstacle. Even an empty obstacle list needs operator confirmation
+of dedicated physical cores, memory, CPU mode, local SSD, isolation, cache
+state and toolchain identity. Require fresh cgroup v2 peak accounting
+per sample including Lean and all descendants, or a reviewed equivalent
+with the same coverage. A cumulative worker peak, RSS snapshot or
+per-child high-water mark cannot discharge that requirement.
