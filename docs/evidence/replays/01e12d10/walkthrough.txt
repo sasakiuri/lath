@@ -1,0 +1,22 @@
+python3 tools/install.py --prefix "$PREFIX"
+    Finished `release` profile [optimized] target(s) in 0.03s
+Host SHA-256 e9c539c74034b668c8aaca4365025e9cd97e5515b95f29e6d5d4a61bf4b7c111
+Installed /workspace/work/tmp93_39nbu/installation with spaces/bin/lath
+Installed manifests match 520834c305928233e183d90610eea6b0d0b3d5e5128abfc8a18264a8ed59ca0f
+Usage: lath COMMAND [ARGUMENTS] [--json]
+
+Project      init build doctor
+Manuscript   check verify format lint test ir audit ci doc
+Proof step   inspect search prove explain try apply
+Exchange     import export roundtrip
+Services     serve lsp
+
+Start with lath doctor --json or lath verify Main.lath --json.
+For read-only project checks use lath ci DIR --json.
+Use lath serve --protocol 2 for JSON Lines.
+lath 0.1.0
+doctor () None False
+check ('examples/strict_bound.lath',) 9cb57f1be45c6a2c9a70ada64dcc5bf125c82ca4e701925210d4d8e70e321056 False
+verify ('examples/strict_bound.lath',) 9cb57f1be45c6a2c9a70ada64dcc5bf125c82ca4e701925210d4d8e70e321056 True
+verify ('examples/strict_bound.lath', '--against', 'examples/strict_bound.lean', '--expand', 'strict_bound') 9cb57f1be45c6a2c9a70ada64dcc5bf125c82ca4e701925210d4d8e70e321056 True
+Read-only examples and installation unchanged

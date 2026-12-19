@@ -1,0 +1,31 @@
+    Finished `release` profile [optimized] target(s) in 0.13s
+Host SHA-256 e9c539c74034b668c8aaca4365025e9cd97e5515b95f29e6d5d4a61bf4b7c111
+Installed /tmp/tmps_e8owjp/initial/bin/lath
+A05 relocated e9c539c74034b668c8aaca4365025e9cd97e5515b95f29e6d5d4a61bf4b7c111 520834c305928233e183d90610eea6b0d0b3d5e5128abfc8a18264a8ed59ca0f
+test_project (tests.qualification_distribution.DistributionTests.test_project) ... FAIL
+
+======================================================================
+FAIL: test_project (tests.qualification_distribution.DistributionTests.test_project)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/lath/tests/qualification_distribution.py", line 195, in test_project
+    self.command("init", ".", "--name", "Study")
+  File "/workspace/lath/tests/qualification_distribution.py", line 127, in command
+    self.assertEqual((p.returncode, p.stderr), (status, b""), (args, p.stdout[:400]))
+AssertionError: Tuples differ: (2, b'') != (0, b'')
+
+First differing element 0:
+2
+0
+
+- (2, b'')
+?  ^
+
++ (0, b'')
+?  ^
+ : (('init', '.', '--name', 'Study'), b'{"command":"init","diagnostics":[{"category":"package","code":"package.unsafe_path","file":null,"message":"package.unsafe_path: root","related":[],"severity":"error","span":null,"suggestions":[]}],"error":{"code":"package.unsafe_path","message":"package.unsafe_path: root"},"exitCode":2,"id":null,"identityReason":"package.unsafe_path: root","result":null,"revisions":null,"snapshot":null,"version":2')
+
+----------------------------------------------------------------------
+Ran 1 test in 36.700s
+
+FAILED (failures=1)

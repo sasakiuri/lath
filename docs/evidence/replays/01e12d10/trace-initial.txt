@@ -1,0 +1,22 @@
+    Finished `release` profile [optimized] target(s) in 0.05s
+Host SHA-256 9804cc072f249e61839665ff4d9c6fab92ca02191219bbd9142259acf3806bb4
+Installed /tmp/tmpyf5istdk/initial/bin/lath
+A05 relocated 9804cc072f249e61839665ff4d9c6fab92ca02191219bbd9142259acf3806bb4 56cfca7e4319bc36187f2bdb5ed214bff850dcd09d0e95ec59757fc8b53f5a68
+test_tree (tests.qualification_distribution.DistributionTests.test_tree) ... ok
+test_offline (tests.qualification_distribution.DistributionTests.test_offline) ... FAIL
+test_substitution (tests.qualification_distribution.DistributionTests.test_substitution) ... ok
+
+======================================================================
+FAIL: test_offline (tests.qualification_distribution.DistributionTests.test_offline)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/k01-test/tests/qualification_distribution.py", line 154, in test_offline
+    self.assertIsNotNone(match, line[:256])
+AssertionError: unexpectedly None : 50179 +++ killed by SIGKILL +++
+
+----------------------------------------------------------------------
+Ran 3 tests in 120.692s
+
+FAILED (failures=1)
+A05 inventory 2033 files, 1949 pinned backend inputs
+A05 rejected missing, linked and substituted backend files and ambient overrides

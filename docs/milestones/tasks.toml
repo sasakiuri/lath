@@ -469,12 +469,12 @@ title = "Switch the public CLI to the Rust distribution"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["A04", "P03", "U04"]
-status = "Pending"
+status = "Done"
 acceptance = "Install the compiled host and pinned Lean backend with no Python runtime dependency. Reproduce all documented commands and shared behavioral tests. Archive the Python oracle revision and document incompatibilities. Ship one lath entry point with offline check, lint, test, audit and ci workflows and explicit Lean and Mathlib dependencies."
 verify = "python3 tools/qualify.py run A05"
-evidence = ""
-commit = ""
-issues = "Retain the Python qualification harness. At 90c00d77 two preview builds contain their respective CARGO_MANIFEST_DIR in the worker and environment guard. Resolve the installed authenticated resources independently of the build root. Require relocation and rejection of substituted imports."
+evidence = "docs/evidence/A05.md"
+commit = "01e12d10cb7373a56c5c12031759a830e92f76a8"
+issues = "Linux x86-64 glibc development install. Relocated offline replay and full U04 transcripts passed with the private pinned Lean runtime. Python remains an archived development oracle. Q03 owns clean builds and redistribution rights."
 weight = 3
 
 [[task]]

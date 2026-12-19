@@ -1,0 +1,19 @@
+======================================================================
+FAIL: test_registered_case_order_matches_discovery (tests.test_qualification.QualificationTests.test_registered_case_order_matches_discovery) (suite='A05')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/k01-test/tests/test_qualification.py", line 57, in test_registered_case_order_matches_discovery
+    self.assertEqual(list(cases(suite)), [f"{spec.module}.{c}" for c in spec.cases])
+AssertionError: Lists differ: ['tes[43 chars]test_collision', 'tests.qualification_distribu[422 chars]ree'] != ['tes[43 chars]test_oracle', 'tests.qualification_distributio[422 chars]red']
+
+First differing element 0:
+'tests.qualification_distribution.ArchiveTests.test_collision'
+'tests.qualification_distribution.ArchiveTests.test_oracle'
+
+Diff is 956 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 31 tests in 4.471s
+
+FAILED (failures=1)
+A05 oracle 979aec4e7e348fee3384ca8a806e9cb33f372608 d42980b8b94483783676c5cccb73b2151b65e36f13cea799eb625c22ed26a30a 19

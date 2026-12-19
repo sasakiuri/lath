@@ -1,0 +1,12 @@
+Two local build directories on the same Linux machine.
+
+Build root /workspace/work/k01-test
+Host SHA-256 e9c539c74034b668c8aaca4365025e9cd97e5515b95f29e6d5d4a61bf4b7c111
+Installed SHA256SUMS digest 520834c305928233e183d90610eea6b0d0b3d5e5128abfc8a18264a8ed59ca0f
+
+Build root /workspace/lath
+Host SHA-256 e9c539c74034b668c8aaca4365025e9cd97e5515b95f29e6d5d4a61bf4b7c111
+Installed SHA256SUMS digest 520834c305928233e183d90610eea6b0d0b3d5e5128abfc8a18264a8ed59ca0f
+
+Both checks used the implementation at 01e12d10.
+The first installation is recorded in A05.txt and the second in walkthrough.txt.
