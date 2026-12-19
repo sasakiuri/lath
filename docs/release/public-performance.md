@@ -156,3 +156,44 @@ An unsupported reset, missing accounting or pressure event fails the run.
 This use of kernel peak windows requires review as an equivalent native
 measurement before any qualification credit. The driver cannot approve
 its own accounting method.
+
+## Parsing and compilation
+
+The [Rust batch client](../../crates/lath/examples/batch_probe.rs)
+accepts exactly the reviewed 8,980 bytes. It calls the production
+`parser::parse` or `derive::compile` directly, with a document root or
+a 512-unit budget respectively. Both operations begin with the original
+UTF-8 source. The compiler receives no cached tree. Its clock includes
+resolution, proof construction and Lean emission. Neither clock includes
+JSON serialization, transport, the independent checks or kernel replay.
+
+```sh
+cargo build --offline --locked --release --example batch_probe
+python3 -m unittest -v tests.test_batch tests.performance_batch
+python3 -m benchmarks.batch "$DELEGATION" "$PARSE_OUTPUT" --workload parse
+python3 -m benchmarks.batch "$DELEGATION" "$COMPILE_OUTPUT" --workload compile
+```
+
+The first two commands are unscored. The last two need the dedicated
+runner, independent output directories and the same reviewed resident
+memory accounting described above. The driver records the client,
+source and revision, requires one audited warmup, then takes 100 samples
+in one process. Keep all 101 responses per series. Validate the Rust
+monotonic interval against the enclosing transport interval. Every result
+must match the independently checked warmup, including all source ranges
+and generated text. Only the serial number and timing are outside this
+comparison. Keep the lifetime memory check in addition to all windows.
+
+The [independent checks](../../benchmarks/batch.py) exercise the grammar
+and tokens, MIR, source judgments, derivations and emission origins.
+The S03 reference predates the general symmetry method. This fixture
+extends it with a single local equality premise and checks that the
+conclusion reverses exactly that equality. A hash restricts the Lean
+connection to the reviewed compiler output. Separately check all 100
+declarations against hand-written Lean families, including types,
+bodies, instances, dependencies and axioms. For set inclusion, Mathlib's
+`Set.Subset` has a strict-implicit element binder. Natural-number
+reflexivity uses `rfl`. Keep the negative controls with an explicit
+element binder and an `Eq.refl` proof, even though the two alternative
+proofs establish the same propositions. A benchmark record never grants
+a manuscript a verified status.

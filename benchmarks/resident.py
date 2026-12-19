@@ -152,24 +152,20 @@ def check_lifetime(job, observations, lifetime):
         raise ValueError("Inconsistent resident memory accounting")
 
 
-def run(prefix, parent, output, workload):
-    if workload not in ("warm", "edit"):
-        raise ValueError("Unknown resident workload")
-    job = next(job for job in PLAN if job.name == workload)
-    host, pin, files, commit = cold.prepare(prefix, parent, output, workload)
-    errors = output / "worker.stderr"
+def capture(argv, path, parent, output, job, collect):
+    """Apply the same process supervision to each public warm workload."""
+    errors = output / "process.stderr"
     with TemporaryDirectory() as temp, cold.fresh_leaf(parent, 0) as group:
         with cold.child_placement(group) as placement, errors.open("xb") as stderr:
-            with subprocess.Popen([host, "serve", "--protocol", "2"], cwd=temp,
-                                  env={"PATH": str(host.parent)}, **placement,
+            with subprocess.Popen(argv, cwd=temp, env={"PATH": path}, **placement,
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stderr) as proc:
                 try:
-                    observations = series(proc, group, job, output)
+                    observations = collect(proc, group, job, output)
                     proc.stdin.close()
                     cold.wait_for_exit(proc, time.monotonic_ns())
                     os.set_blocking(proc.stdout.fileno(), False)
                     if proc.wait() or os.read(proc.stdout.fileno(), 1) or errors.stat().st_size:
-                        raise ValueError("Unexpected worker exit or extra output")
+                        raise ValueError("Unexpected process exit or extra output")
                 except BaseException:
                     proc.kill()
                     raise
@@ -182,7 +178,17 @@ def run(prefix, parent, output, workload):
             print(json.dumps(lifetime, sort_keys=True), file=file)
         check_lifetime(job, observations, lifetime)
         if list(Path(temp).iterdir()):
-            raise ValueError("Resident worker wrote files")
+            raise ValueError("Resident process wrote files")
+    return observations
+
+
+def run(prefix, parent, output, workload):
+    if workload not in ("warm", "edit"):
+        raise ValueError("Unknown resident workload")
+    job = next(job for job in PLAN if job.name == workload)
+    host, pin, files, commit = cold.prepare(prefix, parent, output, workload)
+    observations = capture([host, "serve", "--protocol", "2"], str(host.parent),
+                           parent, output, job, series)
     if (digest(host) != pin or cold.clean_revision() != commit
             or cold.inventory(host.parent.parent) != files):
         raise ValueError("Resident measurement inputs changed")
