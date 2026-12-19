@@ -57,6 +57,11 @@ These labels group work by outcome. A milestone number does not imply a publishe
 
 ## Release checklist
 
+**Next milestone — [Q04 public rehearsal](docs/milestones/q04.md).**
+Target 25 December 2026 for a complete set of public results on one clean
+Linux x86-64 revision. Q04 also requires an independently signed evaluation
+plan and a successful review before C01 can seal a candidate.
+
 The ledger assigns release-only work to `Release`. Keep the B03 measurement
 baseline, A05 distribution, Q01 contract freeze, Q04 public rehearsal,
 C01–C05 independent qualification and V01 decision outside development

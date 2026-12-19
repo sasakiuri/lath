@@ -502,7 +502,7 @@ acceptance = "Run make check-all and the entire public qualification matrix on a
 verify = "make check-all && python3 tools/qualify.py run Q04"
 evidence = "docs/evidence/qualification-preparation.md"
 commit = "914a25b69bcab70cbea94a125d704a307b2577c4"
-issues = "Codex, release checklist only. Preserve the three failed public runs at 5319adcf and the separate controls at 914a25b6. Rehearse the full matrix on a clean revision with the signed prospective plan before scoring. Keep sealed inputs closed."
+issues = "Codex, release checklist only. Follow docs/milestones/q04.md. First implement and register the Q04 suite with rejection controls. Preserve the three failed public runs at 5319adcf and the separate controls at 914a25b6. Rehearse the full matrix on a clean revision and authenticate the signed prospective plan before scoring. Keep sealed inputs closed."
 weight = 4
 
 [[task]]
