@@ -1,0 +1,47 @@
+test_a_denominators_and_rejection_categories (tests.test_trials.TrialTests.test_a_denominators_and_rejection_categories) ... ok
+test_agent_budgets_and_undefined_rate (tests.test_trials.TrialTests.test_agent_budgets_and_undefined_rate) ... ok
+test_agent_terminal_failures_keep_raw_costs_and_end_the_task (tests.test_trials.TrialTests.test_agent_terminal_failures_keep_raw_costs_and_end_the_task) ... ok
+test_anonymous_allocation_and_charged_time (tests.test_trials.TrialTests.test_anonymous_allocation_and_charged_time) ... ok
+test_c_budgets_apply_to_each_platform (tests.test_trials.TrialTests.test_c_budgets_apply_to_each_platform) ... ok
+test_conversion_and_completion_boundaries (tests.test_trials.TrialTests.test_conversion_and_completion_boundaries) ... ok
+test_gate_names_and_producers_match_release_policy (tests.test_decision.DecisionTests.test_gate_names_and_producers_match_release_policy) ... ok
+test_no_aliases_in_object_store (tests.test_decision.DecisionTests.test_no_aliases_in_object_store) ... ok
+test_no_early_closing_and_no_missing_role_pins (tests.test_decision.DecisionTests.test_no_early_closing_and_no_missing_role_pins) ... ok
+test_reject_incomplete_audit (tests.test_decision.DecisionTests.test_reject_incomplete_audit) ... ok
+test_reject_partial_mixed_and_unknown_gates (tests.test_decision.DecisionTests.test_reject_partial_mixed_and_unknown_gates) ... ok
+test_reviewers_cannot_score_or_implement (tests.test_decision.DecisionTests.test_reviewers_cannot_score_or_implement) ... ok
+test_build_substitution_and_reuse (tests.test_candidate.CandidateTests.test_build_substitution_and_reuse) ... ok
+test_guard_serializes_rebuilds_and_public_installations (tests.test_candidate.CandidateTests.test_guard_serializes_rebuilds_and_public_installations) ... Installation space {}
+ok
+test_installation_space_before_dispatch (tests.test_candidate.CandidateTests.test_installation_space_before_dispatch) ... ok
+test_matrix_is_derived_from_ledger (tests.test_candidate.CandidateTests.test_matrix_is_derived_from_ledger) ... ok
+test_matrix_rejects_drift_before_during_and_after_verification (tests.test_candidate.CandidateTests.test_matrix_rejects_drift_before_during_and_after_verification) ... ok
+test_no_changed_snapshot_or_unknown_suite (tests.test_candidate.CandidateTests.test_no_changed_snapshot_or_unknown_suite) ... Installation space {}
+ok
+test_no_plan_without_authentication (tests.test_candidate.CandidateTests.test_no_plan_without_authentication) ... ok
+test_public_binaries_include_every_shared_input_once (tests.test_candidate.CandidateTests.test_public_binaries_include_every_shared_input_once) ... ok
+test_public_identity_binds_inputs_and_support_matrix (tests.test_candidate.CandidateTests.test_public_identity_binds_inputs_and_support_matrix) ... ok
+test_allocation_reuse_counterbalancing_and_denominators (tests.test_evaluation_manifest.ManifestTests.test_allocation_reuse_counterbalancing_and_denominators) ... ok
+test_exact_and_family_overlap_or_duplicate_variant (tests.test_evaluation_manifest.ManifestTests.test_exact_and_family_overlap_or_duplicate_variant) ... ok
+test_no_unpinned_or_substituted_artifact (tests.test_evaluation_manifest.ManifestTests.test_no_unpinned_or_substituted_artifact) ... ok
+test_optional_packet_checks_committed_bytes (tests.test_evaluation_manifest.ManifestTests.test_optional_packet_checks_committed_bytes) ... ok
+test_policy_cutoffs_and_platform_cannot_drift (tests.test_evaluation_manifest.ManifestTests.test_policy_cutoffs_and_platform_cannot_drift) ... ok
+test_public_inventory_and_complete_strata (tests.test_evaluation_manifest.ManifestTests.test_public_inventory_and_complete_strata) ... ok
+test_published_search_and_method_inputs_cannot_be_scored (tests.test_evaluation_manifest.ManifestTests.test_published_search_and_method_inputs_cannot_be_scored) ... ok
+test_required_oracles_mutations_and_distribution (tests.test_evaluation_manifest.ManifestTests.test_required_oracles_mutations_and_distribution) ... ok
+test_rfc8032_vector_and_tampering (tests.test_evaluation_manifest.ManifestTests.test_rfc8032_vector_and_tampering) ... ok
+test_exact_inventory_and_cutoffs (tests.test_performance.PerformanceTests.test_exact_inventory_and_cutoffs) ... ok
+test_missing_duplicate_reordered_and_unchecked_samples (tests.test_performance.PerformanceTests.test_missing_duplicate_reordered_and_unchecked_samples) ... ok
+test_rank_and_tree_peak (tests.test_performance.PerformanceTests.test_rank_and_tree_peak) ... ok
+test_unreadable_controller_is_unknown (tests.test_performance.PerformanceTests.test_unreadable_controller_is_unknown) ... ok
+test_cli_summary_full_json_and_lookup (tools.test_roadmap.RoadmapTests.test_cli_summary_full_json_and_lookup) ... ok
+test_graph_export (tools.test_roadmap.RoadmapTests.test_graph_export) ... ok
+test_invalid_graphs (tools.test_roadmap.RoadmapTests.test_invalid_graphs) ... ok
+test_only_done_satisfies_dependencies (tools.test_roadmap.RoadmapTests.test_only_done_satisfies_dependencies) ... ok
+test_parallel_work_remaining_weight_and_ties (tools.test_roadmap.RoadmapTests.test_parallel_work_remaining_weight_and_ties) ... ok
+test_schema_status_and_evidence_checks (tools.test_roadmap.RoadmapTests.test_schema_status_and_evidence_checks) ... ok
+
+----------------------------------------------------------------------
+Ran 40 tests in 9.902s
+
+OK

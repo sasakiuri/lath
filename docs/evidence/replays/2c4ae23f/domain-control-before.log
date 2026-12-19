@@ -1,0 +1,7 @@
+author time fields ['chargedMs', 'checks', 'tokens', 'verified']
+rejected a sixth check after exhaustion False
+Traceback (most recent call last):
+  File "/workspace/work/trial-controls/../domain-control.py", line 18, in <module>
+    assert result.get("elapsedMs")==90 and result["chargedMs"]==900000 and rejected
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

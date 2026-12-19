@@ -213,3 +213,40 @@ The [report](replays/05914fff/incremental-A03-05914fff.json) passed
 [consistency verification](replays/05914fff/incremental-verify-05914fff.log)
 with SHA-256 `298eb2a30937ad5a410f820b46f0f8b850f59764896db1867e8b84d74d00010f`.
 This control does not repair the earlier sequence or establish Q04.
+
+### Pinned binaries for public suites
+
+On 5319adcf, [T02](replays/5319adcf/T02.json) passed five cases
+with a [validated report](replays/5319adcf/T02-verify.log). The
+subtotal is 21 suites and 136 cases. The three failures remain.
+
+At `914a25b69bcab70cbea94a125d704a307b2577c4` the
+[command control](replays/914a25b6/isolation-control.py.txt)
+captured Cargo arguments without launching a trial. It showed the
+[shared target](replays/914a25b6/isolation-control-before.log)
+and then [separate targets](replays/914a25b6/isolation-control-after.log)
+for the public host and incremental tests. The new inventory hashes
+all registered public binaries before execution, checks every
+report against those hashes and rechecks the live binaries. Run
+`python3 -m unittest -v tests.test_incremental_runner tests.test_candidate`.
+The [records](replays/914a25b6/SHA256SUMS) include 40 focused tests
+and 313 Python tests. Controls reject an aliased build directory,
+a changed host, an inconsistent report and a late substitution.
+These unit checks make no claim about a complete public rehearsal.
+
+### Public arithmetic for C03
+
+At `2c4ae23fba50da410b832d93e39a5e3c15676262` run
+`python3 -m unittest -v tests.test_trials`. On the
+[disposable control](replays/2c4ae23f/domain-control.py.txt) the
+[earlier reducer](replays/2c4ae23f/domain-control-before.log)
+omitted the actual elapsed time of an unsuccessful editing exercise
+and allowed a further submission after all five checks were used.
+The [new reducer](replays/2c4ae23f/domain-control-after.log) retains
+90 ms alongside the 900,000 ms charge in that control and rejects
+the extra submission. It reports each language's raw and charged
+costs with pooled and per-domain counts. Conversion counts retain
+zero categories. Undefined repair rates remain undefined.
+The [records](replays/2c4ae23f/SHA256SUMS) include 40 focused tests
+and 314 Python tests. These are arithmetic boundary checks. No
+participant outcomes or scored agent attempts were collected.

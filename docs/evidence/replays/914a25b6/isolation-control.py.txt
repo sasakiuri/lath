@@ -1,0 +1,14 @@
+"""Capture the real A03 argv without invoking Cargo or producing qualification evidence."""
+import sys,subprocess
+from pathlib import Path
+from unittest.mock import patch
+sys.path.insert(0,str(Path.cwd()))
+from tests import qualification_incremental as suite
+stub = subprocess.CompletedProcess([],0,"test stub ... ok\n1 passed; 0 failed; 0 ignored\n","")
+with patch.object(suite,'execute',return_value=stub) as command:
+ for args in [['--test','incremental'],['--lib']]:
+  suite.run(args,['stub'])
+  options=command.call_args.args[0]
+  print(options,flush=True)
+  assert '--target-dir' in options
+  assert options[options.index('--target-dir')+1]=='target/qualification-incremental'

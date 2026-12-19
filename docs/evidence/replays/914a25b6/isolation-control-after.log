@@ -1,0 +1,2 @@
+['cargo', 'test', '--locked', '--offline', '--release', '--features', 'qualification', '--target-dir', 'target/qualification-incremental', '--test', 'incremental', '--', '--test-threads=1', '--show-output', '--exact', 'stub']
+['cargo', 'test', '--locked', '--offline', '--release', '--features', 'qualification', '--target-dir', 'target/qualification-incremental', '--lib', '--', '--test-threads=1', '--show-output', '--exact', 'stub']

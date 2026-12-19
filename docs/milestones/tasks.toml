@@ -529,8 +529,8 @@ status = "Pending"
 acceptance = "Run make check-all and the entire public qualification matrix on a clean checkout. Require no missing, skipped or failed test, 0 unresolved correctness issues and a digest for every release input. Record exact RC source and payload hashes. Replay all unified commands and compare source and lock hashes before and after read-only workflows. Before scoring, check the signed prospective evaluation manifest with cohort, strata, hashes, independent oracle, budgets and cutoffs for A, B and C. Detect all substitutions and split overlaps before opening any sealed input."
 verify = "make check-all && python3 tools/qualify.py run Q04"
 evidence = "docs/evidence/qualification-preparation.md"
-commit = "05914fff424a44a101f3c10b8f22c1c01f228b90"
-issues = "Codex, control 05914fff passed all four A03 checks separately. The 5319adcf matrix remains failed on Q01 capacity, an A03 timeout and U03 input drift. Isolate the Cargo integration target and recheck the host. Require Q02, Q03, a clean complete rehearsal and a signed prospective plan before scoring. Keep sealed inputs closed."
+commit = "914a25b69bcab70cbea94a125d704a307b2577c4"
+issues = "Codex, public inventory controls at 914a25b6 isolate the A03 build and bind local suite binaries. The 5319adcf sequence remains failed on Q01, A03 and U03. Keep distinct controls separate. Require Q02, Q03, a complete clean rehearsal and the signed prospective plan before scoring. Keep sealed inputs closed."
 weight = 4
 
 [[task]]
@@ -571,8 +571,8 @@ status = "Pending"
 acceptance = "Meet the B thresholds and publish anonymized per-domain denominators, completion, edits, timings, tokens and paired scores. Record refusals, timeouts and missing responses as defined in the frozen plan."
 verify = "python3 tools/qualify.py run C03"
 evidence = "docs/evidence/qualification-preparation.md"
-commit = "c83ca91b671007a01de7c9f10d869ef2adbea38c"
-issues = "Codex, public preparation only at c83ca91b. Require C01, independent readers, fresh questions, comparable model access and actual results for both arms. Preserve failed attempts and all denominators."
+commit = "2c4ae23fba50da410b832d93e39a5e3c15676262"
+issues = "Codex, public arithmetic controls only at 2c4ae23f. Preserve elapsed and charged costs by domain and reject extra attempts after exhaustion. Require C01, the signed allocation, independent readers, fresh questions, comparable model access and actual outcomes for both arms."
 weight = 5
 
 [[task]]

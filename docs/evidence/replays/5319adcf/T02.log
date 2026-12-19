@@ -1,0 +1,233 @@
+test_lean (tests.qualification_conversion.ConversionTests.test_lean) ... T02 lean larger structured
+T02 lean split natural
+T02 lean step structured
+T02 lean strict natural
+T02 lean successor structured
+T02 lean direct structured
+T02 lean refl structured
+T02 lean quoted structured
+T02 lean indented structured
+T02 lean wrapped natural
+T02 lean intro structured
+T02 lean predicate natural
+T02 lean cast natural
+T02 lean comprehension natural
+T02 lean intersection natural
+T02 lean conjunction natural
+T02 lean tuple natural
+T02 lean nested_application structured
+T02 lean calculation_terms structured
+T02 lean function structured
+T02 premise left 1
+T02 premise right 0
+T02 comments structured
+T02 reverse structured
+T02 opaque retained
+T02 mixed retained
+ok
+test_mathlib (tests.qualification_conversion.ConversionTests.test_mathlib) ... T02 sample Function.mt unsupported 0 Unsupported declaration kind
+T02 sample congr_arg_heq unsupported 23 Unsupported Lean token
+T02 sample Set.mem_of_mem_of_subset unsupported 34 Unsupported Lean token
+T02 sample SetCoe.forall unsupported 31 Unsupported Lean token
+T02 sample Nat.exists_dvd_of_not_prime2 unsupported 90 Unsupported Lean token
+T02 sample Nat.Prime.eq_two_or_odd unsupported 67 Unsupported Lean token
+T02 sample mul_left_comm unsupported 73 Unsupported Lean token
+T02 sample inv_unique unsupported 25 Unknown name or unsupported application
+T02 sample Real.continuous_exp unsupported 25 Unknown name or unsupported application
+T02 sample Real.tendsto_exp_atTop unsupported 182 Unsupported Lean token
+ok
+test_mismatches (tests.qualification_conversion.ConversionTests.test_mismatches) ... T02 conversion::tests::locates_all_items_outside_the_standalone_conversion
+T02 conversion::tests::rejects_changed_or_missing_proof_evidence
+T02 conversion::tests::checks_archive_identity_without_trusting_verdicts
+T02 conversion::tests::rejects_stale_or_reordered_sessions
+T02 unchanged converted
+T02 candidate_title retained
+T02 mismatch premise
+T02 mismatch visibility
+T02 mismatch assumption
+T02 mismatch definition
+T02 mismatch cast
+T02 mismatch order
+T02 mismatch omission
+ok
+test_preflight (tests.qualification_conversion.ConversionTests.test_preflight) ... T02 unsupported empty
+T02 unsupported reserved_local
+T02 unsupported reserved_class
+T02 unsupported reserved_infix
+T02 unsupported forward_ref
+T02 unsupported shadow
+T02 unsupported bad_tuple
+T02 unsupported bad_cast
+T02 unsupported bad_set
+T02 unsupported bad_function
+T02 unsupported bad_power
+T02 unsupported bad_reflexivity
+T02 unsupported late_directive
+T02 unsupported no_import
+T02 unsupported wrong_import
+T02 unsupported extra_import
+T02 unsupported suffix_import
+T02 unsupported no_declaration
+T02 unsupported axiom
+T02 unsupported opaque
+T02 unsupported unsafe
+T02 unsupported instance
+T02 unsupported modifier
+T02 unsupported namespace
+T02 unsupported options
+T02 unsupported initializer
+T02 unsupported macro
+T02 unsupported directive
+T02 unsupported after_valid
+T02 unsupported duplicate
+T02 unsupported after_comment
+T02 unsupported block_comment
+T02 unsupported smuggled
+T02 unsupported admission
+T02 unsupported alias
+T02 unsupported admission_term
+T02 unsupported quoted_head
+T02 unsupported nested
+T02 unsupported native
+T02 unsupported tactic
+T02 unsupported embedded
+T02 unsupported tactic_term
+T02 unsupported def_type
+T02 unsupported def_body
+T02 unsupported quoted_injection
+T02 unsupported literal
+T02 unsupported unfinished
+T02 unsupported refl_tail
+T02 unsupported refl_trailing
+T02 unsupported no_reason
+T02 unsupported broken_header
+T02 unsupported placeholder
+T02 unsupported hidden_direct
+T02 unsupported no_intro_name
+T02 unsupported witness_admission
+T02 unsupported branch_tactic
+T02 unsupported branch_extra
+T02 unsupported induction_rule
+T02 unsupported case_tactic
+T02 unsupported calc_tactic
+T02 unsupported empty_link
+T02 unsupported def_command
+T02 unsupported long_name
+T02 unsupported long_number
+T02 unsupported deep_term
+T02 unsupported oversize
+T02 legacy_lean done
+T02 legacy_lean sorry
+T02 legacy_lean axiom
+T02 legacy_lean def
+T02 legacy_lean block
+T02 legacy_lean trailing
+T02 zero_unsupported_requests
+T02 rejected bad_proof
+T02 rejected unexpected_auxiliary
+T02 closed unavailable
+ok
+test_reverse (tests.qualification_conversion.ConversionTests.test_reverse) ... T02 lath constant converted
+T02 lath equality converted
+T02 private retained
+T02 title retained
+T02 lath larger retained
+T02 lath split_bound retained
+T02 lath step_bound retained
+T02 lath strict_bound retained
+T02 lath successor retained
+T02 lath logic retained
+T02 lath sets retained
+T02 lath witnesses retained
+T02 lath algebra retained
+T02 lath alternate_choice retained
+T02 lath wrong_premise rejected
+T02 lath reversed_subset rejected
+T02 lath escaped_branch rejected
+T02 lath changed_witness rejected
+T02 lath early_witness rejected
+T02 lath swapped_pair rejected
+T02 lath wrong_part rejected
+T02 lath wrong_direction rejected
+T02 lath wrong_choice rejected
+T02 lath wrong_contradiction rejected
+T02 lath wrong_induction rejected
+T02 lath chain_gap rejected
+T02 lath changed_body rejected
+T02 lath wrong_application rejected
+T02 lath unknown_name rejected
+T02 lath capture rejected
+T02 lath unapproved_axiom rejected
+T02 lath command rejected
+T02 lath ambiguous_argument rejected
+T02 lath named_hole incomplete
+T02 lath sorry incomplete
+T02 lath admit incomplete
+T02 lath unfinished_dependency incomplete
+T02 legacy_lath larger.0
+T02 legacy_lath larger.1
+T02 legacy_lath larger.2
+T02 legacy_lath larger.3
+T02 legacy_lath larger.4
+T02 legacy_lath larger.5
+T02 legacy_lath larger.6
+T02 legacy_lath larger.7
+T02 legacy_lath split_bound.0
+T02 legacy_lath split_bound.1
+T02 legacy_lath split_bound.2
+T02 legacy_lath split_bound.3
+T02 legacy_lath split_bound.4
+T02 legacy_lath split_bound.5
+T02 legacy_lath split_bound.6
+T02 legacy_lath split_bound.7
+T02 legacy_lath split_bound.8
+T02 legacy_lath split_bound.9
+T02 legacy_lath split_bound.10
+T02 legacy_lath split_bound.11
+T02 legacy_lath split_bound.12
+T02 legacy_lath split_bound.13
+T02 legacy_lath split_bound.14
+T02 legacy_lath split_bound.15
+T02 legacy_lath step_bound.0
+T02 legacy_lath step_bound.1
+T02 legacy_lath step_bound.2
+T02 legacy_lath step_bound.3
+T02 legacy_lath step_bound.4
+T02 legacy_lath step_bound.5
+T02 legacy_lath step_bound.6
+T02 legacy_lath step_bound.7
+T02 legacy_lath step_bound.8
+T02 legacy_lath step_bound.9
+T02 legacy_lath step_bound.10
+T02 legacy_lath step_bound.11
+T02 legacy_lath strict_bound.0
+T02 legacy_lath strict_bound.1
+T02 legacy_lath strict_bound.2
+T02 legacy_lath strict_bound.3
+T02 legacy_lath strict_bound.4
+T02 legacy_lath strict_bound.5
+T02 legacy_lath strict_bound.6
+T02 legacy_lath strict_bound.7
+T02 legacy_lath strict_bound.8
+T02 legacy_lath strict_bound.9
+T02 legacy_lath successor.0
+T02 legacy_lath successor.1
+T02 legacy_lath successor.2
+T02 legacy_lath successor.3
+T02 legacy_lath successor.4
+T02 legacy_lath successor.5
+T02 legacy_lath successor.6
+T02 legacy_lath successor.7
+T02 legacy_lath omission
+T02 legacy_lath partial
+T02 legacy_lath break.13
+T02 legacy_lath break.133
+T02 legacy_lath break.8232
+T02 legacy_lath break.8233
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 804.205s
+
+OK
+Report SHA-256 7c244050faa0c21572d879466f90f461ba2d0c3bac4dc820f44120854d4ce34d

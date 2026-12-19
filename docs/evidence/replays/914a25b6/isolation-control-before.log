@@ -1,0 +1,6 @@
+['cargo', 'test', '--locked', '--offline', '--release', '--features', 'qualification', '--test', 'incremental', '--', '--test-threads=1', '--show-output', '--exact', 'stub']
+Traceback (most recent call last):
+  File "/workspace/work/decision-prep/../isolation-control.py", line 13, in <module>
+    assert '--target-dir' in options
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

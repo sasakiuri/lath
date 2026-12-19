@@ -1,0 +1,18 @@
+"""Check the arithmetic on a disposable input. No actual trial or participant."""
+from pathlib import Path
+import sys
+sys.path.insert(0,str(Path.cwd()))
+from tools import trials
+from tests.test_evaluation_manifest import token
+row=dict(elapsedMs=90,checks=5,tokens=3,verified=False,evidence=token('arithmetic'))
+result=trials.writing(row,"editing")
+print("author time fields",sorted(result),flush=True)
+extra=dict(row,unchanged=True)
+try:
+ trials.attempts([extra,extra])
+except ValueError:
+ rejected=True
+else:
+ rejected=False
+print("rejected a sixth check after exhaustion",rejected,flush=True)
+assert result.get("elapsedMs")==90 and result["chargedMs"]==900000 and rejected

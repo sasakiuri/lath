@@ -1,0 +1,2 @@
+author time fields ['chargedMs', 'checks', 'elapsedMs', 'tokens', 'verified']
+rejected a sixth check after exhaustion True
