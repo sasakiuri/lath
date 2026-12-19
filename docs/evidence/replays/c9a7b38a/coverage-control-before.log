@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/workspace/work/trial-controls/../coverage-control.py", line 22, in <module>
+    raise AssertionError("missing task evidence accepted by structural gate checks")
+AssertionError: missing task evidence accepted by structural gate checks

@@ -250,3 +250,29 @@ zero categories. Undefined repair rates remain undefined.
 The [records](replays/2c4ae23f/SHA256SUMS) include 40 focused tests
 and 314 Python tests. These are arithmetic boundary checks. No
 participant outcomes or scored agent attempts were collected.
+
+### V01 evidence coverage
+
+Revision `c9a7b38a112baa0a269533e510dc6600aba50b13` checks the
+[Q01 map](../release/coverage.md) against its frozen hash. The 44
+mandatory tasks have 106 entries across the 15 gates. Require named
+evidence for the 104 predecessor entries and a consistent digest
+where one task feeds multiple gates. V01's own two entries concern
+G01 predecessor closure and G15 decision materials. Neither requires
+the hash of the enclosing decision.
+
+An [unbacked metadata control](replays/c9a7b38a/coverage-control.py.txt)
+provided only unnamed hashes. The [previous structural check](replays/c9a7b38a/coverage-control-before.log)
+accepted those placeholders without identifying any task. The
+[revised check](replays/c9a7b38a/coverage-control-after.log) rejects
+them at G01. Neither control included a signed packet or an approval.
+Run `python3 -m unittest -v tests.test_decision`. The
+[records](replays/c9a7b38a/SHA256SUMS) include 39 focused checks
+and 315 Python tests. The controls remove named U01 through U04 and
+P02 inputs, substitute one of several U04 references and change the
+pinned coverage map. All these changes are rejected.
+
+Both `python3 -m tools.decision` and `python3 -m tools.decision --final`
+reported hold and exited 3. The [first inventory](replays/c9a7b38a/coverage-preliminary-c9a7b38a.json)
+has eight unfinished predecessors. The [closing inventory](replays/c9a7b38a/coverage-final-c9a7b38a.json)
+also includes V01. No gate received credit.

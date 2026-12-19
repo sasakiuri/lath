@@ -613,8 +613,8 @@ status = "Pending"
 acceptance = "Check G01 through G15 against the same immutable artifact and source. Require every predecessor Done, no failed or unknown gate, independent sign-off and complete checksummed release notes. Prepare a release-ready bundle without publishing."
 verify = "python3 tools/qualify.py run V01"
 evidence = "docs/evidence/qualification-preparation.md"
-commit = "5319adcf2d9448d12ab2716b6961f4559254f3d3"
-issues = "Codex, public preparation only at 5319adcf. Run python3 -m tools.decision to inspect incomplete predecessors. Require a complete verified packet, independent review, all gates and final ledger closure. No tagging or publication."
+commit = "c9a7b38a112baa0a269533e510dc6600aba50b13"
+issues = "Codex, public controls at c9a7b38a check named evidence against the frozen Q01 map. Both tools.decision inventories hold. Require all predecessors, a signed independent audit, reviewed decision materials and G01 through G15 for one identity before final ledger closure. No publication."
 weight = 2
 
 [[task]]

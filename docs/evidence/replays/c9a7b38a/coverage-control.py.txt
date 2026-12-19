@@ -1,0 +1,22 @@
+"""Unbacked placeholders must fail gate metadata checks. No packet or signature."""
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path.cwd()))
+from tools import decision as d
+from tests.test_evaluation_manifest import token
+tasks,_=d.roadmap.load()
+candidate=token("control")
+source="a"*40
+rows={}
+for key,(name,producers) in d.GATES.items():
+ rows[key]=dict(gate=key,entry=name,candidate=candidate,sourceCommit=source,
+  commands={k:tasks[k]["verify"] for k in producers.split()},runner=token("runner"),
+  environment=token("env"),reviewer=token("reviewer"),inputs={"probe":token("input")},
+  outputs={"probe":token(key)},started="2025-01-01T00:00:00.000000+00:00",
+  finished="2025-01-01T00:00:01.000000+00:00",verdict="passed",openIssues=[])
+try:
+ d.gates(rows,candidate,source,tasks)
+except ValueError as exc:
+ print("rejected unnamed placeholders",exc,flush=True)
+else:
+ raise AssertionError("missing task evidence accepted by structural gate checks")
