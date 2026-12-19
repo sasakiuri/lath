@@ -1,0 +1,4554 @@
+{
+  "2fac_ui.o": [
+    [
+      "__gmpz_2fac_ui",
+      "T"
+    ]
+  ],
+  "abs.o": [
+    [
+      "__gmpf_abs",
+      "T"
+    ]
+  ],
+  "add.o": [
+    [
+      "__gmpf_add",
+      "T"
+    ]
+  ],
+  "add_1.o": [
+    [
+      "__gmpn_add_1",
+      "T"
+    ]
+  ],
+  "add_err1_n.o": [
+    [
+      "__gmpn_add_err1_n",
+      "T"
+    ]
+  ],
+  "add_err2_n.o": [
+    [
+      "__gmpn_add_err2_n",
+      "T"
+    ]
+  ],
+  "add_err3_n.o": [
+    [
+      "__gmpn_add_err3_n",
+      "T"
+    ]
+  ],
+  "add_n_sub_n.o": [
+    [
+      "__gmpn_add_n_sub_n",
+      "T"
+    ]
+  ],
+  "add_ui.o": [
+    [
+      "__gmpf_add_ui",
+      "T"
+    ]
+  ],
+  "addaddmul_1msb0.o": [
+    [
+      "__gmpn_addaddmul_1msb0",
+      "T"
+    ]
+  ],
+  "addlsh_n.o": [
+    [
+      "__gmpn_addlsh_n",
+      "T"
+    ]
+  ],
+  "and.o": [
+    [
+      "__gmpz_and",
+      "T"
+    ]
+  ],
+  "and_n.o": [
+    [
+      "__gmpn_and_n",
+      "T"
+    ]
+  ],
+  "andn_n.o": [
+    [
+      "__gmpn_andn_n",
+      "T"
+    ]
+  ],
+  "aors.o": [
+    [
+      "__gmpq_add",
+      "T"
+    ],
+    [
+      "__gmpq_sub",
+      "T"
+    ]
+  ],
+  "aorsmul.o": [
+    [
+      "__gmpz_addmul",
+      "T"
+    ],
+    [
+      "__gmpz_submul",
+      "T"
+    ]
+  ],
+  "aorsmul_i.o": [
+    [
+      "__gmpz_addmul_ui",
+      "T"
+    ],
+    [
+      "__gmpz_aorsmul_1",
+      "T"
+    ],
+    [
+      "__gmpz_submul_ui",
+      "T"
+    ]
+  ],
+  "array_init.o": [
+    [
+      "__gmpz_array_init",
+      "T"
+    ]
+  ],
+  "asprintf.o": [
+    [
+      "__gmp_asprintf",
+      "T"
+    ]
+  ],
+  "asprntffuns.o": [
+    [
+      "__gmp_asprintf_final",
+      "T"
+    ],
+    [
+      "__gmp_asprintf_memory",
+      "T"
+    ],
+    [
+      "__gmp_asprintf_reps",
+      "T"
+    ]
+  ],
+  "assert.o": [
+    [
+      "__gmp_assert_fail",
+      "T"
+    ],
+    [
+      "__gmp_assert_header",
+      "T"
+    ]
+  ],
+  "atom_add_n.o": [
+    [
+      "__gmpn_add_n_atom",
+      "T"
+    ],
+    [
+      "__gmpn_add_nc_atom",
+      "T"
+    ]
+  ],
+  "atom_addlsh1_n.o": [
+    [
+      "__gmpn_addlsh1_n_atom",
+      "T"
+    ],
+    [
+      "__gmpn_addlsh1_nc_atom",
+      "T"
+    ]
+  ],
+  "atom_addlsh2_n.o": [
+    [
+      "__gmpn_addlsh2_n_atom",
+      "T"
+    ]
+  ],
+  "atom_addmul_1.o": [
+    [
+      "__gmpn_addmul_1_atom",
+      "T"
+    ]
+  ],
+  "atom_addmul_2.o": [
+    [
+      "__gmpn_addmul_2_atom",
+      "T"
+    ]
+  ],
+  "atom_com.o": [
+    [
+      "__gmpn_com_atom",
+      "T"
+    ]
+  ],
+  "atom_copyd.o": [
+    [
+      "__gmpn_copyd_atom",
+      "T"
+    ]
+  ],
+  "atom_copyi.o": [
+    [
+      "__gmpn_copyi_atom",
+      "T"
+    ]
+  ],
+  "atom_dive_1.o": [
+    [
+      "__gmpn_divexact_1_atom",
+      "T"
+    ]
+  ],
+  "atom_lshift.o": [
+    [
+      "__gmpn_lshift_atom",
+      "T"
+    ]
+  ],
+  "atom_lshiftc.o": [
+    [
+      "__gmpn_lshiftc_atom",
+      "T"
+    ]
+  ],
+  "atom_mul_1.o": [
+    [
+      "__gmpn_mul_1_atom",
+      "T"
+    ],
+    [
+      "__gmpn_mul_1c_atom",
+      "T"
+    ]
+  ],
+  "atom_redc_1.o": [
+    [
+      "__gmpn_redc_1_atom",
+      "T"
+    ]
+  ],
+  "atom_rshift.o": [
+    [
+      "__gmpn_rshift_atom",
+      "T"
+    ]
+  ],
+  "atom_sub_n.o": [
+    [
+      "__gmpn_sub_n_atom",
+      "T"
+    ],
+    [
+      "__gmpn_sub_nc_atom",
+      "T"
+    ]
+  ],
+  "atom_sublsh1_n.o": [
+    [
+      "__gmpn_sublsh1_n_atom",
+      "T"
+    ],
+    [
+      "__gmpn_sublsh1_nc_atom",
+      "T"
+    ]
+  ],
+  "atom_submul_1.o": [
+    [
+      "__gmpn_submul_1_atom",
+      "T"
+    ]
+  ],
+  "bd1_addlsh1_n.o": [
+    [
+      "__gmpn_addlsh1_n_bd1",
+      "T"
+    ],
+    [
+      "__gmpn_addlsh1_nc_bd1",
+      "T"
+    ]
+  ],
+  "bd1_addmul_1.o": [
+    [
+      "__gmpn_addmul_1_bd1",
+      "T"
+    ]
+  ],
+  "bd1_com.o": [
+    [
+      "__gmpn_com_bd1",
+      "T"
+    ]
+  ],
+  "bd1_copyd.o": [
+    [
+      "__gmpn_copyd_bd1",
+      "T"
+    ]
+  ],
+  "bd1_copyi.o": [
+    [
+      "__gmpn_copyi_bd1",
+      "T"
+    ]
+  ],
+  "bd1_gcd_1.o": [
+    [
+      "__gmpn_gcd_1_bd1",
+      "T"
+    ]
+  ],
+  "bd1_mul_1.o": [
+    [
+      "__gmpn_mul_1_bd1",
+      "T"
+    ],
+    [
+      "__gmpn_mul_1c_bd1",
+      "T"
+    ]
+  ],
+  "bd1_mul_basecase.o": [
+    [
+      "__gmpn_mul_basecase_bd1",
+      "T"
+    ]
+  ],
+  "bd1_sublsh1_n.o": [
+    [
+      "__gmpn_sublsh1_n_bd1",
+      "T"
+    ],
+    [
+      "__gmpn_sublsh1_nc_bd1",
+      "T"
+    ]
+  ],
+  "bd1_submul_1.o": [
+    [
+      "__gmpn_submul_1_bd1",
+      "T"
+    ]
+  ],
+  "bdiv_q.o": [
+    [
+      "__gmpn_bdiv_q",
+      "T"
+    ],
+    [
+      "__gmpn_bdiv_q_itch",
+      "T"
+    ]
+  ],
+  "bdiv_q_1.o": [
+    [
+      "__gmpn_bdiv_q_1",
+      "T"
+    ],
+    [
+      "__gmpn_pi1_bdiv_q_1",
+      "T"
+    ]
+  ],
+  "bdiv_qr.o": [
+    [
+      "__gmpn_bdiv_qr",
+      "T"
+    ],
+    [
+      "__gmpn_bdiv_qr_itch",
+      "T"
+    ]
+  ],
+  "bin_ui.o": [
+    [
+      "__gmpz_bin_ui",
+      "T"
+    ]
+  ],
+  "bin_uiui.o": [
+    [
+      "__gmpz_bin_uiui",
+      "T"
+    ]
+  ],
+  "binvert.o": [
+    [
+      "__gmpn_binvert",
+      "T"
+    ],
+    [
+      "__gmpn_binvert_itch",
+      "T"
+    ]
+  ],
+  "bobcat_add_n.o": [
+    [
+      "__gmpn_add_n_bobcat",
+      "T"
+    ],
+    [
+      "__gmpn_add_nc_bobcat",
+      "T"
+    ]
+  ],
+  "bobcat_addmul_1.o": [
+    [
+      "__gmpn_addmul_1_bobcat",
+      "T"
+    ]
+  ],
+  "bobcat_copyd.o": [
+    [
+      "__gmpn_copyd_bobcat",
+      "T"
+    ]
+  ],
+  "bobcat_copyi.o": [
+    [
+      "__gmpn_copyi_bobcat",
+      "T"
+    ]
+  ],
+  "bobcat_mul_1.o": [
+    [
+      "__gmpn_mul_1_bobcat",
+      "T"
+    ],
+    [
+      "__gmpn_mul_1c_bobcat",
+      "T"
+    ]
+  ],
+  "bobcat_mul_basecase.o": [
+    [
+      "__gmpn_mul_basecase_bobcat",
+      "T"
+    ]
+  ],
+  "bobcat_redc_1.o": [
+    [
+      "__gmpn_redc_1_bobcat",
+      "T"
+    ]
+  ],
+  "bobcat_sqr_basecase.o": [
+    [
+      "__gmpn_sqr_basecase_bobcat",
+      "T"
+    ]
+  ],
+  "bobcat_sub_n.o": [
+    [
+      "__gmpn_sub_n_bobcat",
+      "T"
+    ],
+    [
+      "__gmpn_sub_nc_bobcat",
+      "T"
+    ]
+  ],
+  "bobcat_submul_1.o": [
+    [
+      "__gmpn_submul_1_bobcat",
+      "T"
+    ]
+  ],
+  "broot.o": [
+    [
+      "__gmpn_broot",
+      "T"
+    ],
+    [
+      "__gmpn_broot_invm1",
+      "T"
+    ]
+  ],
+  "brootinv.o": [
+    [
+      "__gmpn_brootinv",
+      "T"
+    ]
+  ],
+  "bsqrt.o": [
+    [
+      "__gmpn_bsqrt",
+      "T"
+    ]
+  ],
+  "bsqrtinv.o": [
+    [
+      "__gmpn_bsqrtinv",
+      "T"
+    ]
+  ],
+  "canonicalize.o": [
+    [
+      "__gmpq_canonicalize",
+      "T"
+    ]
+  ],
+  "cdiv_q.o": [
+    [
+      "__gmpz_cdiv_q",
+      "T"
+    ]
+  ],
+  "cdiv_q_ui.o": [
+    [
+      "__gmpz_cdiv_q_ui",
+      "T"
+    ]
+  ],
+  "cdiv_qr.o": [
+    [
+      "__gmpz_cdiv_qr",
+      "T"
+    ]
+  ],
+  "cdiv_qr_ui.o": [
+    [
+      "__gmpz_cdiv_qr_ui",
+      "T"
+    ]
+  ],
+  "cdiv_r.o": [
+    [
+      "__gmpz_cdiv_r",
+      "T"
+    ]
+  ],
+  "cdiv_r_ui.o": [
+    [
+      "__gmpz_cdiv_r_ui",
+      "T"
+    ]
+  ],
+  "cdiv_ui.o": [
+    [
+      "__gmpz_cdiv_ui",
+      "T"
+    ]
+  ],
+  "ceilfloor.o": [
+    [
+      "__gmpf_ceil",
+      "T"
+    ],
+    [
+      "__gmpf_floor",
+      "T"
+    ]
+  ],
+  "cfdiv_q_2exp.o": [
+    [
+      "__gmpz_cdiv_q_2exp",
+      "T"
+    ],
+    [
+      "__gmpz_fdiv_q_2exp",
+      "T"
+    ]
+  ],
+  "cfdiv_r_2exp.o": [
+    [
+      "__gmpz_cdiv_r_2exp",
+      "T"
+    ],
+    [
+      "__gmpz_fdiv_r_2exp",
+      "T"
+    ]
+  ],
+  "clear.o": [
+    [
+      "__gmpf_clear",
+      "T"
+    ]
+  ],
+  "clears.o": [
+    [
+      "__gmpf_clears",
+      "T"
+    ]
+  ],
+  "clrbit.o": [
+    [
+      "__gmpz_clrbit",
+      "T"
+    ]
+  ],
+  "cmp.o": [
+    [
+      "__gmpf_cmp",
+      "T"
+    ]
+  ],
+  "cmp_d.o": [
+    [
+      "__gmpf_cmp_d",
+      "T"
+    ]
+  ],
+  "cmp_si.o": [
+    [
+      "__gmpf_cmp_si",
+      "T"
+    ]
+  ],
+  "cmp_ui.o": [
+    [
+      "__gmpf_cmp_ui",
+      "T"
+    ]
+  ],
+  "cmp_z.o": [
+    [
+      "__gmpf_cmp_z",
+      "T"
+    ]
+  ],
+  "cmpabs.o": [
+    [
+      "__gmpz_cmpabs",
+      "T"
+    ]
+  ],
+  "cmpabs_d.o": [
+    [
+      "__gmpz_cmpabs_d",
+      "T"
+    ]
+  ],
+  "cmpabs_ui.o": [
+    [
+      "__gmpz_cmpabs_ui",
+      "T"
+    ]
+  ],
+  "cnd_swap.o": [
+    [
+      "__gmpn_cnd_swap",
+      "T"
+    ]
+  ],
+  "com.o": [
+    [
+      "__gmpz_com",
+      "T"
+    ]
+  ],
+  "comb_tables.o": [
+    [
+      "__gmp_fac2cnt_table",
+      "R"
+    ],
+    [
+      "__gmp_limbroots_table",
+      "R"
+    ],
+    [
+      "__gmp_odd2fac_table",
+      "R"
+    ],
+    [
+      "__gmp_oddfac_table",
+      "R"
+    ]
+  ],
+  "combit.o": [
+    [
+      "__gmpz_combit",
+      "T"
+    ]
+  ],
+  "compat.o": [
+    [
+      "__gmpn_divexact_by3",
+      "T"
+    ],
+    [
+      "__gmpn_divmod_1",
+      "T"
+    ],
+    [
+      "__gmpz_legendre",
+      "T"
+    ]
+  ],
+  "cong.o": [
+    [
+      "__gmpz_congruent_p",
+      "T"
+    ]
+  ],
+  "cong_2exp.o": [
+    [
+      "__gmpz_congruent_2exp_p",
+      "T"
+    ]
+  ],
+  "cong_ui.o": [
+    [
+      "__gmpz_congruent_ui_p",
+      "T"
+    ]
+  ],
+  "core2_add_n.o": [
+    [
+      "__gmpn_add_n_core2",
+      "T"
+    ],
+    [
+      "__gmpn_add_nc_core2",
+      "T"
+    ]
+  ],
+  "core2_addlsh1_n.o": [
+    [
+      "__gmpn_addlsh1_n_core2",
+      "T"
+    ]
+  ],
+  "core2_addlsh2_n.o": [
+    [
+      "__gmpn_addlsh2_n_core2",
+      "T"
+    ]
+  ],
+  "core2_addmul_1.o": [
+    [
+      "__gmpn_addmul_1_core2",
+      "T"
+    ],
+    [
+      "__gmpn_addmul_1c_core2",
+      "T"
+    ]
+  ],
+  "core2_copyd.o": [
+    [
+      "__gmpn_copyd_core2",
+      "T"
+    ]
+  ],
+  "core2_copyi.o": [
+    [
+      "__gmpn_copyi_core2",
+      "T"
+    ]
+  ],
+  "core2_divrem_1.o": [
+    [
+      "__gmpn_divrem_1_core2",
+      "T"
+    ],
+    [
+      "__gmpn_preinv_divrem_1_core2",
+      "T"
+    ]
+  ],
+  "core2_gcd_1.o": [
+    [
+      "__gmpn_gcd_1_core2",
+      "T"
+    ]
+  ],
+  "core2_lshift.o": [
+    [
+      "__gmpn_lshift_core2",
+      "T"
+    ]
+  ],
+  "core2_lshiftc.o": [
+    [
+      "__gmpn_lshiftc_core2",
+      "T"
+    ]
+  ],
+  "core2_mul_basecase.o": [
+    [
+      "__gmpn_mul_basecase_core2",
+      "T"
+    ]
+  ],
+  "core2_mullo_basecase.o": [
+    [
+      "__gmpn_mullo_basecase_core2",
+      "T"
+    ]
+  ],
+  "core2_redc_1.o": [
+    [
+      "__gmpn_redc_1_core2",
+      "T"
+    ]
+  ],
+  "core2_rshift.o": [
+    [
+      "__gmpn_rshift_core2",
+      "T"
+    ]
+  ],
+  "core2_sqr_basecase.o": [
+    [
+      "__gmpn_sqr_basecase_core2",
+      "T"
+    ]
+  ],
+  "core2_sub_n.o": [
+    [
+      "__gmpn_sub_n_core2",
+      "T"
+    ],
+    [
+      "__gmpn_sub_nc_core2",
+      "T"
+    ]
+  ],
+  "core2_sublsh1_n.o": [
+    [
+      "__gmpn_sublsh1_n_core2",
+      "T"
+    ]
+  ],
+  "core2_submul_1.o": [
+    [
+      "__gmpn_submul_1_core2",
+      "T"
+    ],
+    [
+      "__gmpn_submul_1c_core2",
+      "T"
+    ]
+  ],
+  "coreibwl_addmul_1.o": [
+    [
+      "__gmpn_addmul_1_coreibwl",
+      "T"
+    ]
+  ],
+  "coreibwl_mul_1.o": [
+    [
+      "__gmpn_mul_1_coreibwl",
+      "T"
+    ]
+  ],
+  "coreibwl_mul_basecase.o": [
+    [
+      "__gmpn_mul_basecase_coreibwl",
+      "T"
+    ]
+  ],
+  "coreibwl_sqr_basecase.o": [
+    [
+      "__gmpn_sqr_basecase_coreibwl",
+      "T"
+    ]
+  ],
+  "coreihwl_addmul_1.o": [
+    [
+      "__gmpn_addmul_1_coreihwl",
+      "T"
+    ]
+  ],
+  "coreihwl_addmul_2.o": [
+    [
+      "__gmpn_addmul_2_coreihwl",
+      "T"
+    ]
+  ],
+  "coreihwl_mul_1.o": [
+    [
+      "__gmpn_mul_1_coreihwl",
+      "T"
+    ]
+  ],
+  "coreihwl_mul_basecase.o": [
+    [
+      "__gmpn_mul_basecase_coreihwl",
+      "T"
+    ]
+  ],
+  "coreihwl_mullo_basecase.o": [
+    [
+      "__gmpn_mullo_basecase_coreihwl",
+      "T"
+    ]
+  ],
+  "coreihwl_redc_1.o": [
+    [
+      "__gmpn_redc_1_coreihwl",
+      "T"
+    ]
+  ],
+  "coreihwl_sqr_basecase.o": [
+    [
+      "__gmpn_sqr_basecase_coreihwl",
+      "T"
+    ]
+  ],
+  "coreihwl_submul_1.o": [
+    [
+      "__gmpn_submul_1_coreihwl",
+      "T"
+    ]
+  ],
+  "coreinhm_addmul_1.o": [
+    [
+      "__gmpn_addmul_1_coreinhm",
+      "T"
+    ]
+  ],
+  "coreinhm_redc_1.o": [
+    [
+      "__gmpn_redc_1_coreinhm",
+      "T"
+    ]
+  ],
+  "coreinhm_submul_1.o": [
+    [
+      "__gmpn_submul_1_coreinhm",
+      "T"
+    ]
+  ],
+  "coreisbr_add_n.o": [
+    [
+      "__gmpn_add_n_coreisbr",
+      "T"
+    ],
+    [
+      "__gmpn_add_nc_coreisbr",
+      "T"
+    ]
+  ],
+  "coreisbr_addlsh1_n.o": [
+    [
+      "__gmpn_addlsh1_n_coreisbr",
+      "T"
+    ],
+    [
+      "__gmpn_addlsh1_nc_coreisbr",
+      "T"
+    ]
+  ],
+  "coreisbr_addlsh2_n.o": [
+    [
+      "__gmpn_addlsh2_n_coreisbr",
+      "T"
+    ],
+    [
+      "__gmpn_addlsh2_nc_coreisbr",
+      "T"
+    ]
+  ],
+  "coreisbr_addmul_1.o": [
+    [
+      "__gmpn_addmul_1_coreisbr",
+      "T"
+    ]
+  ],
+  "coreisbr_addmul_2.o": [
+    [
+      "__gmpn_addmul_2_coreisbr",
+      "T"
+    ]
+  ],
+  "coreisbr_divrem_1.o": [
+    [
+      "__gmpn_divrem_1_coreisbr",
+      "T"
+    ],
+    [
+      "__gmpn_preinv_divrem_1_coreisbr",
+      "T"
+    ]
+  ],
+  "coreisbr_lshift.o": [
+    [
+      "__gmpn_lshift_coreisbr",
+      "T"
+    ]
+  ],
+  "coreisbr_lshiftc.o": [
+    [
+      "__gmpn_lshiftc_coreisbr",
+      "T"
+    ]
+  ],
+  "coreisbr_mul_1.o": [
+    [
+      "__gmpn_mul_1_coreisbr",
+      "T"
+    ]
+  ],
+  "coreisbr_mul_basecase.o": [
+    [
+      "__gmpn_mul_basecase_coreisbr",
+      "T"
+    ]
+  ],
+  "coreisbr_mullo_basecase.o": [
+    [
+      "__gmpn_mullo_basecase_coreisbr",
+      "T"
+    ]
+  ],
+  "coreisbr_redc_1.o": [
+    [
+      "__gmpn_redc_1_coreisbr",
+      "T"
+    ]
+  ],
+  "coreisbr_rshift.o": [
+    [
+      "__gmpn_rshift_coreisbr",
+      "T"
+    ]
+  ],
+  "coreisbr_sqr_basecase.o": [
+    [
+      "__gmpn_sqr_basecase_coreisbr",
+      "T"
+    ]
+  ],
+  "coreisbr_sub_n.o": [
+    [
+      "__gmpn_sub_n_coreisbr",
+      "T"
+    ],
+    [
+      "__gmpn_sub_nc_coreisbr",
+      "T"
+    ]
+  ],
+  "coreisbr_submul_1.o": [
+    [
+      "__gmpn_submul_1_coreisbr",
+      "T"
+    ]
+  ],
+  "dcpi1_bdiv_q.o": [
+    [
+      "__gmpn_dcpi1_bdiv_q",
+      "T"
+    ],
+    [
+      "__gmpn_dcpi1_bdiv_q_n",
+      "T"
+    ],
+    [
+      "__gmpn_dcpi1_bdiv_q_n_itch",
+      "T"
+    ]
+  ],
+  "dcpi1_bdiv_qr.o": [
+    [
+      "__gmpn_dcpi1_bdiv_qr",
+      "T"
+    ],
+    [
+      "__gmpn_dcpi1_bdiv_qr_n",
+      "T"
+    ],
+    [
+      "__gmpn_dcpi1_bdiv_qr_n_itch",
+      "T"
+    ]
+  ],
+  "dcpi1_div_q.o": [
+    [
+      "__gmpn_dcpi1_div_q",
+      "T"
+    ]
+  ],
+  "dcpi1_div_qr.o": [
+    [
+      "__gmpn_dcpi1_div_qr",
+      "T"
+    ],
+    [
+      "__gmpn_dcpi1_div_qr_n",
+      "T"
+    ]
+  ],
+  "dcpi1_divappr_q.o": [
+    [
+      "__gmpn_dcpi1_divappr_q",
+      "T"
+    ],
+    [
+      "__gmpn_dcpi1_divappr_q_n",
+      "T"
+    ]
+  ],
+  "div.o": [
+    [
+      "__gmpf_div",
+      "T"
+    ]
+  ],
+  "div_2exp.o": [
+    [
+      "__gmpf_div_2exp",
+      "T"
+    ]
+  ],
+  "div_q.o": [
+    [
+      "__gmpn_div_q",
+      "T"
+    ]
+  ],
+  "div_qr_1.o": [
+    [
+      "__gmpn_div_qr_1",
+      "T"
+    ]
+  ],
+  "div_qr_1n_pi1.o": [
+    [
+      "__gmpn_div_qr_1n_pi1",
+      "T"
+    ]
+  ],
+  "div_qr_2.o": [
+    [
+      "__gmpn_div_qr_2",
+      "T"
+    ]
+  ],
+  "div_qr_2n_pi1.o": [
+    [
+      "__gmpn_div_qr_2n_pi1",
+      "T"
+    ]
+  ],
+  "div_qr_2u_pi1.o": [
+    [
+      "__gmpn_div_qr_2u_pi1",
+      "T"
+    ]
+  ],
+  "div_ui.o": [
+    [
+      "__gmpf_div_ui",
+      "T"
+    ]
+  ],
+  "dive_ui.o": [
+    [
+      "__gmpz_divexact_ui",
+      "T"
+    ]
+  ],
+  "diveby3.o": [
+    [
+      "__gmpn_divexact_by3c",
+      "T"
+    ]
+  ],
+  "divegcd.o": [
+    [
+      "__gmpz_divexact_gcd",
+      "T"
+    ]
+  ],
+  "divexact.o": [
+    [
+      "__gmpz_divexact",
+      "T"
+    ]
+  ],
+  "divis.o": [
+    [
+      "__gmpz_divisible_p",
+      "T"
+    ]
+  ],
+  "divis_2exp.o": [
+    [
+      "__gmpz_divisible_2exp_p",
+      "T"
+    ]
+  ],
+  "divis_ui.o": [
+    [
+      "__gmpz_divisible_ui_p",
+      "T"
+    ]
+  ],
+  "divrem.o": [
+    [
+      "__gmpn_divrem",
+      "T"
+    ]
+  ],
+  "divrem_2.o": [
+    [
+      "__gmpn_divrem_2",
+      "T"
+    ]
+  ],
+  "doprnt.o": [
+    [
+      "__gmp_doprnt",
+      "T"
+    ]
+  ],
+  "doprntf.o": [
+    [
+      "__gmp_doprnt_mpf2",
+      "T"
+    ]
+  ],
+  "doprnti.o": [
+    [
+      "__gmp_doprnt_integer",
+      "T"
+    ]
+  ],
+  "doscan.o": [
+    [
+      "__gmp_doscan",
+      "T"
+    ]
+  ],
+  "dump.o": [
+    [
+      "__gmpf_dump",
+      "T"
+    ]
+  ],
+  "eq.o": [
+    [
+      "__gmpf_eq",
+      "T"
+    ]
+  ],
+  "equal.o": [
+    [
+      "__gmpq_equal",
+      "T"
+    ]
+  ],
+  "errno.o": [
+    [
+      "__gmp_divide_by_zero",
+      "T"
+    ],
+    [
+      "__gmp_errno",
+      "B"
+    ],
+    [
+      "__gmp_exception",
+      "T"
+    ],
+    [
+      "__gmp_sqrt_of_negative",
+      "T"
+    ]
+  ],
+  "export.o": [
+    [
+      "__gmpz_export",
+      "T"
+    ]
+  ],
+  "extract-dbl.o": [
+    [
+      "__gmp_extract_double",
+      "T"
+    ]
+  ],
+  "fac_ui.o": [
+    [
+      "__gmpz_fac_ui",
+      "T"
+    ]
+  ],
+  "fat.o": [
+    [
+      "__gmpn_cpuvec",
+      "D"
+    ],
+    [
+      "__gmpn_cpuvec_init",
+      "T"
+    ],
+    [
+      "__gmpn_cpuvec_initialized",
+      "B"
+    ]
+  ],
+  "fat_entry.o": [
+    [
+      "__gmpn_add_n",
+      "T"
+    ],
+    [
+      "__gmpn_add_n_init",
+      "T"
+    ],
+    [
+      "__gmpn_addlsh1_n",
+      "T"
+    ],
+    [
+      "__gmpn_addlsh1_n_init",
+      "T"
+    ],
+    [
+      "__gmpn_addlsh2_n",
+      "T"
+    ],
+    [
+      "__gmpn_addlsh2_n_init",
+      "T"
+    ],
+    [
+      "__gmpn_addmul_1",
+      "T"
+    ],
+    [
+      "__gmpn_addmul_1_init",
+      "T"
+    ],
+    [
+      "__gmpn_addmul_2",
+      "T"
+    ],
+    [
+      "__gmpn_addmul_2_init",
+      "T"
+    ],
+    [
+      "__gmpn_bdiv_dbm1c",
+      "T"
+    ],
+    [
+      "__gmpn_bdiv_dbm1c_init",
+      "T"
+    ],
+    [
+      "__gmpn_cnd_add_n",
+      "T"
+    ],
+    [
+      "__gmpn_cnd_add_n_init",
+      "T"
+    ],
+    [
+      "__gmpn_cnd_sub_n",
+      "T"
+    ],
+    [
+      "__gmpn_cnd_sub_n_init",
+      "T"
+    ],
+    [
+      "__gmpn_com",
+      "T"
+    ],
+    [
+      "__gmpn_com_init",
+      "T"
+    ],
+    [
+      "__gmpn_copyd",
+      "T"
+    ],
+    [
+      "__gmpn_copyd_init",
+      "T"
+    ],
+    [
+      "__gmpn_copyi",
+      "T"
+    ],
+    [
+      "__gmpn_copyi_init",
+      "T"
+    ],
+    [
+      "__gmpn_cpuid",
+      "T"
+    ],
+    [
+      "__gmpn_divexact_1",
+      "T"
+    ],
+    [
+      "__gmpn_divexact_1_init",
+      "T"
+    ],
+    [
+      "__gmpn_divrem_1",
+      "T"
+    ],
+    [
+      "__gmpn_divrem_1_init",
+      "T"
+    ],
+    [
+      "__gmpn_gcd_1",
+      "T"
+    ],
+    [
+      "__gmpn_gcd_1_init",
+      "T"
+    ],
+    [
+      "__gmpn_lshift",
+      "T"
+    ],
+    [
+      "__gmpn_lshift_init",
+      "T"
+    ],
+    [
+      "__gmpn_lshiftc",
+      "T"
+    ],
+    [
+      "__gmpn_lshiftc_init",
+      "T"
+    ],
+    [
+      "__gmpn_mod_1",
+      "T"
+    ],
+    [
+      "__gmpn_mod_1_1p",
+      "T"
+    ],
+    [
+      "__gmpn_mod_1_1p_cps",
+      "T"
+    ],
+    [
+      "__gmpn_mod_1_1p_cps_init",
+      "T"
+    ],
+    [
+      "__gmpn_mod_1_1p_init",
+      "T"
+    ],
+    [
+      "__gmpn_mod_1_init",
+      "T"
+    ],
+    [
+      "__gmpn_mod_1s_2p",
+      "T"
+    ],
+    [
+      "__gmpn_mod_1s_2p_cps",
+      "T"
+    ],
+    [
+      "__gmpn_mod_1s_2p_cps_init",
+      "T"
+    ],
+    [
+      "__gmpn_mod_1s_2p_init",
+      "T"
+    ],
+    [
+      "__gmpn_mod_1s_4p",
+      "T"
+    ],
+    [
+      "__gmpn_mod_1s_4p_cps",
+      "T"
+    ],
+    [
+      "__gmpn_mod_1s_4p_cps_init",
+      "T"
+    ],
+    [
+      "__gmpn_mod_1s_4p_init",
+      "T"
+    ],
+    [
+      "__gmpn_mod_34lsub1",
+      "T"
+    ],
+    [
+      "__gmpn_mod_34lsub1_init",
+      "T"
+    ],
+    [
+      "__gmpn_modexact_1c_odd",
+      "T"
+    ],
+    [
+      "__gmpn_modexact_1c_odd_init",
+      "T"
+    ],
+    [
+      "__gmpn_mul_1",
+      "T"
+    ],
+    [
+      "__gmpn_mul_1_init",
+      "T"
+    ],
+    [
+      "__gmpn_mul_basecase",
+      "T"
+    ],
+    [
+      "__gmpn_mul_basecase_init",
+      "T"
+    ],
+    [
+      "__gmpn_mullo_basecase",
+      "T"
+    ],
+    [
+      "__gmpn_mullo_basecase_init",
+      "T"
+    ],
+    [
+      "__gmpn_preinv_divrem_1",
+      "T"
+    ],
+    [
+      "__gmpn_preinv_divrem_1_init",
+      "T"
+    ],
+    [
+      "__gmpn_preinv_mod_1",
+      "T"
+    ],
+    [
+      "__gmpn_preinv_mod_1_init",
+      "T"
+    ],
+    [
+      "__gmpn_redc_1",
+      "T"
+    ],
+    [
+      "__gmpn_redc_1_init",
+      "T"
+    ],
+    [
+      "__gmpn_redc_2",
+      "T"
+    ],
+    [
+      "__gmpn_redc_2_init",
+      "T"
+    ],
+    [
+      "__gmpn_rshift",
+      "T"
+    ],
+    [
+      "__gmpn_rshift_init",
+      "T"
+    ],
+    [
+      "__gmpn_sqr_basecase",
+      "T"
+    ],
+    [
+      "__gmpn_sqr_basecase_init",
+      "T"
+    ],
+    [
+      "__gmpn_sub_n",
+      "T"
+    ],
+    [
+      "__gmpn_sub_n_init",
+      "T"
+    ],
+    [
+      "__gmpn_sublsh1_n",
+      "T"
+    ],
+    [
+      "__gmpn_sublsh1_n_init",
+      "T"
+    ],
+    [
+      "__gmpn_submul_1",
+      "T"
+    ],
+    [
+      "__gmpn_submul_1_init",
+      "T"
+    ]
+  ],
+  "fat_mod_1.o": [
+    [
+      "__gmpn_mod_1_fat",
+      "T"
+    ]
+  ],
+  "fat_mul_basecase.o": [
+    [
+      "__gmpn_mul_basecase_fat",
+      "T"
+    ]
+  ],
+  "fat_mullo_basecase.o": [
+    [
+      "__gmpn_mullo_basecase_fat",
+      "T"
+    ]
+  ],
+  "fat_redc_1.o": [
+    [
+      "__gmpn_redc_1_fat",
+      "T"
+    ]
+  ],
+  "fat_redc_2.o": [
+    [
+      "__gmpn_redc_2_fat",
+      "T"
+    ]
+  ],
+  "fat_sqr_basecase.o": [
+    [
+      "__gmpn_sqr_basecase_fat",
+      "T"
+    ]
+  ],
+  "fdiv_q.o": [
+    [
+      "__gmpz_fdiv_q",
+      "T"
+    ]
+  ],
+  "fdiv_q_ui.o": [
+    [
+      "__gmpz_fdiv_q_ui",
+      "T"
+    ]
+  ],
+  "fdiv_qr.o": [
+    [
+      "__gmpz_fdiv_qr",
+      "T"
+    ]
+  ],
+  "fdiv_qr_ui.o": [
+    [
+      "__gmpz_fdiv_qr_ui",
+      "T"
+    ]
+  ],
+  "fdiv_r.o": [
+    [
+      "__gmpz_fdiv_r",
+      "T"
+    ]
+  ],
+  "fdiv_r_ui.o": [
+    [
+      "__gmpz_fdiv_r_ui",
+      "T"
+    ]
+  ],
+  "fdiv_ui.o": [
+    [
+      "__gmpz_fdiv_ui",
+      "T"
+    ]
+  ],
+  "fib2_ui.o": [
+    [
+      "__gmpz_fib2_ui",
+      "T"
+    ]
+  ],
+  "fib_table.o": [
+    [
+      "__gmp_fib_table",
+      "R"
+    ]
+  ],
+  "fib_ui.o": [
+    [
+      "__gmpz_fib_ui",
+      "T"
+    ]
+  ],
+  "fits_sint.o": [
+    [
+      "__gmpf_fits_sint_p",
+      "T"
+    ]
+  ],
+  "fits_slong.o": [
+    [
+      "__gmpf_fits_slong_p",
+      "T"
+    ]
+  ],
+  "fits_sshort.o": [
+    [
+      "__gmpf_fits_sshort_p",
+      "T"
+    ]
+  ],
+  "fits_uint.o": [
+    [
+      "__gmpf_fits_uint_p",
+      "T"
+    ]
+  ],
+  "fits_ulong.o": [
+    [
+      "__gmpf_fits_ulong_p",
+      "T"
+    ]
+  ],
+  "fits_ushort.o": [
+    [
+      "__gmpf_fits_ushort_p",
+      "T"
+    ]
+  ],
+  "fprintf.o": [
+    [
+      "__gmp_fprintf",
+      "T"
+    ]
+  ],
+  "fscanf.o": [
+    [
+      "__gmp_fscanf",
+      "T"
+    ]
+  ],
+  "fscanffuns.o": [
+    [
+      "__gmp_fscanf_funs",
+      "D"
+    ]
+  ],
+  "gcd.o": [
+    [
+      "__gmpz_gcd",
+      "T"
+    ]
+  ],
+  "gcd_subdiv_step.o": [
+    [
+      "__gmpn_gcd_subdiv_step",
+      "T"
+    ]
+  ],
+  "gcd_ui.o": [
+    [
+      "__gmpz_gcd_ui",
+      "T"
+    ]
+  ],
+  "gcdext.o": [
+    [
+      "__gmpz_gcdext",
+      "T"
+    ]
+  ],
+  "gcdext_1.o": [
+    [
+      "__gmpn_gcdext_1",
+      "T"
+    ]
+  ],
+  "gcdext_lehmer.o": [
+    [
+      "__gmpn_gcdext_hook",
+      "T"
+    ],
+    [
+      "__gmpn_gcdext_lehmer_n",
+      "T"
+    ]
+  ],
+  "get_d.o": [
+    [
+      "__gmpf_get_d",
+      "T"
+    ]
+  ],
+  "get_d_2exp.o": [
+    [
+      "__gmpf_get_d_2exp",
+      "T"
+    ]
+  ],
+  "get_den.o": [
+    [
+      "__gmpq_get_den",
+      "T"
+    ]
+  ],
+  "get_dfl_prec.o": [
+    [
+      "__gmpf_get_default_prec",
+      "T"
+    ]
+  ],
+  "get_num.o": [
+    [
+      "__gmpq_get_num",
+      "T"
+    ]
+  ],
+  "get_prc.o": [
+    [
+      "__gmpf_get_prec",
+      "T"
+    ]
+  ],
+  "get_si.o": [
+    [
+      "__gmpf_get_si",
+      "T"
+    ]
+  ],
+  "get_str.o": [
+    [
+      "__gmpf_get_str",
+      "T"
+    ]
+  ],
+  "get_ui.o": [
+    [
+      "__gmpf_get_ui",
+      "T"
+    ]
+  ],
+  "getlimbn.o": [
+    [
+      "__gmpz_getlimbn",
+      "T"
+    ]
+  ],
+  "hamdist.o": [
+    [
+      "__gmpz_hamdist",
+      "T"
+    ]
+  ],
+  "hgcd.o": [
+    [
+      "__gmpn_hgcd",
+      "T"
+    ],
+    [
+      "__gmpn_hgcd_itch",
+      "T"
+    ]
+  ],
+  "hgcd2.o": [
+    [
+      "__gmpn_hgcd2",
+      "T"
+    ],
+    [
+      "__gmpn_hgcd_mul_matrix1_vector",
+      "T"
+    ]
+  ],
+  "hgcd2_jacobi.o": [
+    [
+      "__gmpn_hgcd2_jacobi",
+      "T"
+    ]
+  ],
+  "hgcd_appr.o": [
+    [
+      "__gmpn_hgcd_appr",
+      "T"
+    ],
+    [
+      "__gmpn_hgcd_appr_itch",
+      "T"
+    ]
+  ],
+  "hgcd_jacobi.o": [
+    [
+      "__gmpn_hgcd_jacobi",
+      "T"
+    ]
+  ],
+  "hgcd_matrix.o": [
+    [
+      "__gmpn_hgcd_matrix_adjust",
+      "T"
+    ],
+    [
+      "__gmpn_hgcd_matrix_init",
+      "T"
+    ],
+    [
+      "__gmpn_hgcd_matrix_mul",
+      "T"
+    ],
+    [
+      "__gmpn_hgcd_matrix_mul_1",
+      "T"
+    ],
+    [
+      "__gmpn_hgcd_matrix_update_q",
+      "T"
+    ]
+  ],
+  "hgcd_reduce.o": [
+    [
+      "__gmpn_hgcd_reduce",
+      "T"
+    ],
+    [
+      "__gmpn_hgcd_reduce_itch",
+      "T"
+    ]
+  ],
+  "hgcd_step.o": [
+    [
+      "__gmpn_hgcd_step",
+      "T"
+    ]
+  ],
+  "import.o": [
+    [
+      "__gmpz_import",
+      "T"
+    ]
+  ],
+  "init.o": [
+    [
+      "__gmpf_init",
+      "T"
+    ]
+  ],
+  "init2.o": [
+    [
+      "__gmpf_init2",
+      "T"
+    ]
+  ],
+  "inits.o": [
+    [
+      "__gmpf_inits",
+      "T"
+    ]
+  ],
+  "inp_raw.o": [
+    [
+      "__gmpz_inp_raw",
+      "T"
+    ]
+  ],
+  "inp_str.o": [
+    [
+      "__gmpf_inp_str",
+      "T"
+    ]
+  ],
+  "int_p.o": [
+    [
+      "__gmpf_integer_p",
+      "T"
+    ]
+  ],
+  "inv.o": [
+    [
+      "__gmpq_inv",
+      "T"
+    ]
+  ],
+  "invalid.o": [
+    [
+      "__gmp_invalid_operation",
+      "T"
+    ]
+  ],
+  "invert.o": [
+    [
+      "__gmpz_invert",
+      "T"
+    ]
+  ],
+  "invert_limb.o": [
+    [
+      "__gmpn_invert_limb",
+      "T"
+    ]
+  ],
+  "invert_limb_table.o": [
+    [
+      "__gmpn_invert_limb_table",
+      "R"
+    ]
+  ],
+  "invertappr.o": [
+    [
+      "__gmpn_invertappr",
+      "T"
+    ],
+    [
+      "__gmpn_ni_invertappr",
+      "T"
+    ]
+  ],
+  "ior.o": [
+    [
+      "__gmpz_ior",
+      "T"
+    ]
+  ],
+  "ior_n.o": [
+    [
+      "__gmpn_ior_n",
+      "T"
+    ]
+  ],
+  "iorn_n.o": [
+    [
+      "__gmpn_iorn_n",
+      "T"
+    ]
+  ],
+  "iset.o": [
+    [
+      "__gmpf_init_set",
+      "T"
+    ]
+  ],
+  "iset_d.o": [
+    [
+      "__gmpf_init_set_d",
+      "T"
+    ]
+  ],
+  "iset_si.o": [
+    [
+      "__gmpf_init_set_si",
+      "T"
+    ]
+  ],
+  "iset_str.o": [
+    [
+      "__gmpf_init_set_str",
+      "T"
+    ]
+  ],
+  "iset_ui.o": [
+    [
+      "__gmpf_init_set_ui",
+      "T"
+    ]
+  ],
+  "jacbase.o": [
+    [
+      "__gmpn_jacobi_base",
+      "T"
+    ]
+  ],
+  "jacobi.o": [
+    [
+      "__gmpz_jacobi",
+      "T"
+    ]
+  ],
+  "jacobi_2.o": [
+    [
+      "__gmpn_jacobi_2",
+      "T"
+    ]
+  ],
+  "k10_gcd_1.o": [
+    [
+      "__gmpn_gcd_1_k10",
+      "T"
+    ]
+  ],
+  "k10_lshift.o": [
+    [
+      "__gmpn_lshift_k10",
+      "T"
+    ]
+  ],
+  "k10_lshiftc.o": [
+    [
+      "__gmpn_lshiftc_k10",
+      "T"
+    ]
+  ],
+  "k10_rshift.o": [
+    [
+      "__gmpn_rshift_k10",
+      "T"
+    ]
+  ],
+  "k8_mul_basecase.o": [
+    [
+      "__gmpn_mul_basecase_k8",
+      "T"
+    ]
+  ],
+  "k8_mullo_basecase.o": [
+    [
+      "__gmpn_mullo_basecase_k8",
+      "T"
+    ]
+  ],
+  "k8_redc_1.o": [
+    [
+      "__gmpn_redc_1_k8",
+      "T"
+    ]
+  ],
+  "k8_sqr_basecase.o": [
+    [
+      "__gmpn_sqr_basecase_k8",
+      "T"
+    ]
+  ],
+  "kronsz.o": [
+    [
+      "__gmpz_si_kronecker",
+      "T"
+    ]
+  ],
+  "kronuz.o": [
+    [
+      "__gmpz_ui_kronecker",
+      "T"
+    ]
+  ],
+  "kronzs.o": [
+    [
+      "__gmpz_kronecker_si",
+      "T"
+    ]
+  ],
+  "kronzu.o": [
+    [
+      "__gmpz_kronecker_ui",
+      "T"
+    ]
+  ],
+  "lcm.o": [
+    [
+      "__gmpz_lcm",
+      "T"
+    ]
+  ],
+  "lcm_ui.o": [
+    [
+      "__gmpz_lcm_ui",
+      "T"
+    ]
+  ],
+  "limbs_finish.o": [
+    [
+      "__gmpz_limbs_finish",
+      "T"
+    ]
+  ],
+  "limbs_modify.o": [
+    [
+      "__gmpz_limbs_modify",
+      "T"
+    ]
+  ],
+  "limbs_read.o": [
+    [
+      "__gmpz_limbs_read",
+      "T"
+    ]
+  ],
+  "limbs_write.o": [
+    [
+      "__gmpz_limbs_write",
+      "T"
+    ]
+  ],
+  "lt1-abs.o": [
+    [
+      "__gmpz_abs",
+      "T"
+    ]
+  ],
+  "lt10-dump.o": [
+    [
+      "__gmpz_dump",
+      "T"
+    ]
+  ],
+  "lt100-get_d.o": [
+    [
+      "__gmpn_get_d",
+      "T"
+    ]
+  ],
+  "lt101-invert.o": [
+    [
+      "__gmpn_invert",
+      "T"
+    ]
+  ],
+  "lt102-divexact.o": [
+    [
+      "__gmpn_divexact",
+      "T"
+    ]
+  ],
+  "lt103-powm.o": [
+    [
+      "__gmpn_powm",
+      "T"
+    ]
+  ],
+  "lt104-remove.o": [
+    [
+      "__gmpn_remove",
+      "T"
+    ]
+  ],
+  "lt11-fits_sint.o": [
+    [
+      "__gmpz_fits_sint_p",
+      "T"
+    ]
+  ],
+  "lt12-fits_slong.o": [
+    [
+      "__gmpz_fits_slong_p",
+      "T"
+    ]
+  ],
+  "lt13-fits_sshort.o": [
+    [
+      "__gmpz_fits_sshort_p",
+      "T"
+    ]
+  ],
+  "lt14-fits_uint.o": [
+    [
+      "__gmpz_fits_uint_p",
+      "T"
+    ]
+  ],
+  "lt15-fits_ulong.o": [
+    [
+      "__gmpz_fits_ulong_p",
+      "T"
+    ]
+  ],
+  "lt16-fits_ushort.o": [
+    [
+      "__gmpz_fits_ushort_p",
+      "T"
+    ]
+  ],
+  "lt17-get_d.o": [
+    [
+      "__gmpz_get_d",
+      "T"
+    ]
+  ],
+  "lt18-get_d_2exp.o": [
+    [
+      "__gmpz_get_d_2exp",
+      "T"
+    ]
+  ],
+  "lt19-get_si.o": [
+    [
+      "__gmpz_get_si",
+      "T"
+    ]
+  ],
+  "lt2-add.o": [
+    [
+      "__gmpz_add",
+      "T"
+    ]
+  ],
+  "lt20-get_str.o": [
+    [
+      "__gmpz_get_str",
+      "T"
+    ]
+  ],
+  "lt21-get_ui.o": [
+    [
+      "__gmpz_get_ui",
+      "T"
+    ]
+  ],
+  "lt22-init.o": [
+    [
+      "__gmpz_init",
+      "T"
+    ]
+  ],
+  "lt23-init2.o": [
+    [
+      "__gmpz_init2",
+      "T"
+    ]
+  ],
+  "lt24-inits.o": [
+    [
+      "__gmpz_inits",
+      "T"
+    ]
+  ],
+  "lt25-inp_str.o": [
+    [
+      "__gmpz_inp_str",
+      "T"
+    ],
+    [
+      "__gmpz_inp_str_nowhite",
+      "T"
+    ]
+  ],
+  "lt26-iset.o": [
+    [
+      "__gmpz_init_set",
+      "T"
+    ]
+  ],
+  "lt27-iset_d.o": [
+    [
+      "__gmpz_init_set_d",
+      "T"
+    ]
+  ],
+  "lt28-iset_si.o": [
+    [
+      "__gmpz_init_set_si",
+      "T"
+    ]
+  ],
+  "lt29-iset_str.o": [
+    [
+      "__gmpz_init_set_str",
+      "T"
+    ]
+  ],
+  "lt3-add_ui.o": [
+    [
+      "__gmpz_add_ui",
+      "T"
+    ]
+  ],
+  "lt30-iset_ui.o": [
+    [
+      "__gmpz_init_set_ui",
+      "T"
+    ]
+  ],
+  "lt31-mul.o": [
+    [
+      "__gmpz_mul",
+      "T"
+    ]
+  ],
+  "lt32-mul_2exp.o": [
+    [
+      "__gmpz_mul_2exp",
+      "T"
+    ]
+  ],
+  "lt33-mul_ui.o": [
+    [
+      "__gmpz_mul_ui",
+      "T"
+    ]
+  ],
+  "lt34-neg.o": [
+    [
+      "__gmpz_neg",
+      "T"
+    ]
+  ],
+  "lt35-nextprime.o": [
+    [
+      "__gmpz_nextprime",
+      "T"
+    ]
+  ],
+  "lt36-out_str.o": [
+    [
+      "__gmpz_out_str",
+      "T"
+    ]
+  ],
+  "lt37-pow_ui.o": [
+    [
+      "__gmpz_pow_ui",
+      "T"
+    ]
+  ],
+  "lt38-random2.o": [
+    [
+      "__gmpz_random2",
+      "T"
+    ]
+  ],
+  "lt39-set.o": [
+    [
+      "__gmpz_set",
+      "T"
+    ]
+  ],
+  "lt4-clear.o": [
+    [
+      "__gmpz_clear",
+      "T"
+    ]
+  ],
+  "lt40-set_d.o": [
+    [
+      "__gmpz_set_d",
+      "T"
+    ]
+  ],
+  "lt41-set_q.o": [
+    [
+      "__gmpz_set_q",
+      "T"
+    ]
+  ],
+  "lt42-set_si.o": [
+    [
+      "__gmpz_set_si",
+      "T"
+    ]
+  ],
+  "lt43-set_str.o": [
+    [
+      "__gmpz_set_str",
+      "T"
+    ]
+  ],
+  "lt44-set_ui.o": [
+    [
+      "__gmpz_set_ui",
+      "T"
+    ]
+  ],
+  "lt45-size.o": [
+    [
+      "__gmpz_size",
+      "T"
+    ]
+  ],
+  "lt46-sqrt.o": [
+    [
+      "__gmpz_sqrt",
+      "T"
+    ]
+  ],
+  "lt47-sub.o": [
+    [
+      "__gmpz_sub",
+      "T"
+    ]
+  ],
+  "lt48-sub_ui.o": [
+    [
+      "__gmpz_sub_ui",
+      "T"
+    ]
+  ],
+  "lt49-swap.o": [
+    [
+      "__gmpz_swap",
+      "T"
+    ]
+  ],
+  "lt5-clears.o": [
+    [
+      "__gmpz_clears",
+      "T"
+    ]
+  ],
+  "lt50-ui_sub.o": [
+    [
+      "__gmpz_ui_sub",
+      "T"
+    ]
+  ],
+  "lt51-urandomb.o": [
+    [
+      "__gmpz_urandomb",
+      "T"
+    ]
+  ],
+  "lt52-abs.o": [
+    [
+      "__gmpq_abs",
+      "T"
+    ]
+  ],
+  "lt53-clear.o": [
+    [
+      "__gmpq_clear",
+      "T"
+    ]
+  ],
+  "lt54-clears.o": [
+    [
+      "__gmpq_clears",
+      "T"
+    ]
+  ],
+  "lt55-cmp.o": [
+    [
+      "__gmpq_cmp",
+      "T"
+    ],
+    [
+      "__gmpq_cmp_z",
+      "T"
+    ]
+  ],
+  "lt56-cmp_si.o": [
+    [
+      "__gmpq_cmp_si",
+      "T"
+    ]
+  ],
+  "lt57-cmp_ui.o": [
+    [
+      "__gmpq_cmp_ui",
+      "T"
+    ]
+  ],
+  "lt58-div.o": [
+    [
+      "__gmpq_div",
+      "T"
+    ]
+  ],
+  "lt59-get_d.o": [
+    [
+      "__gmpq_get_d",
+      "T"
+    ]
+  ],
+  "lt6-cmp.o": [
+    [
+      "__gmpz_cmp",
+      "T"
+    ]
+  ],
+  "lt60-get_str.o": [
+    [
+      "__gmpq_get_str",
+      "T"
+    ]
+  ],
+  "lt61-init.o": [
+    [
+      "__gmpq_init",
+      "T"
+    ]
+  ],
+  "lt62-inits.o": [
+    [
+      "__gmpq_inits",
+      "T"
+    ]
+  ],
+  "lt63-inp_str.o": [
+    [
+      "__gmpq_inp_str",
+      "T"
+    ]
+  ],
+  "lt64-mul.o": [
+    [
+      "__gmpq_mul",
+      "T"
+    ]
+  ],
+  "lt65-neg.o": [
+    [
+      "__gmpq_neg",
+      "T"
+    ]
+  ],
+  "lt66-out_str.o": [
+    [
+      "__gmpq_out_str",
+      "T"
+    ]
+  ],
+  "lt67-set.o": [
+    [
+      "__gmpq_set",
+      "T"
+    ]
+  ],
+  "lt68-set_si.o": [
+    [
+      "__gmpq_set_si",
+      "T"
+    ]
+  ],
+  "lt69-set_str.o": [
+    [
+      "__gmpq_set_str",
+      "T"
+    ]
+  ],
+  "lt7-cmp_d.o": [
+    [
+      "__gmpz_cmp_d",
+      "T"
+    ]
+  ],
+  "lt70-set_ui.o": [
+    [
+      "__gmpq_set_ui",
+      "T"
+    ]
+  ],
+  "lt71-set_z.o": [
+    [
+      "__gmpq_set_z",
+      "T"
+    ]
+  ],
+  "lt72-set_d.o": [
+    [
+      "__gmpq_set_d",
+      "T"
+    ]
+  ],
+  "lt73-set_f.o": [
+    [
+      "__gmpq_set_f",
+      "T"
+    ]
+  ],
+  "lt74-swap.o": [
+    [
+      "__gmpq_swap",
+      "T"
+    ]
+  ],
+  "lt75-add.o": [
+    [
+      "__gmpn_add",
+      "T"
+    ]
+  ],
+  "lt76-sub.o": [
+    [
+      "__gmpn_sub",
+      "T"
+    ]
+  ],
+  "lt77-neg.o": [
+    [
+      "__gmpn_neg",
+      "T"
+    ]
+  ],
+  "lt78-divis.o": [
+    [
+      "__gmpn_divisible_p",
+      "T"
+    ]
+  ],
+  "lt79-fib2_ui.o": [
+    [
+      "__gmpn_fib2_ui",
+      "T"
+    ]
+  ],
+  "lt8-cmp_si.o": [
+    [
+      "__gmpz_cmp_si",
+      "T"
+    ]
+  ],
+  "lt80-dump.o": [
+    [
+      "__gmpn_dump",
+      "T"
+    ]
+  ],
+  "lt81-mul.o": [
+    [
+      "__gmpn_mul",
+      "T"
+    ]
+  ],
+  "lt82-random.o": [
+    [
+      "__gmpn_random",
+      "T"
+    ]
+  ],
+  "lt83-random2.o": [
+    [
+      "__gmpn_random2",
+      "T"
+    ]
+  ],
+  "lt84-rootrem.o": [
+    [
+      "__gmpn_rootrem",
+      "T"
+    ]
+  ],
+  "lt85-sqrtrem.o": [
+    [
+      "__gmpn_sqrtrem",
+      "T"
+    ]
+  ],
+  "lt86-sizeinbase.o": [
+    [
+      "__gmpn_sizeinbase",
+      "T"
+    ]
+  ],
+  "lt87-get_str.o": [
+    [
+      "__gmpn_get_str",
+      "T"
+    ]
+  ],
+  "lt88-set_str.o": [
+    [
+      "__gmpn_bc_set_str",
+      "T"
+    ],
+    [
+      "__gmpn_dc_set_str",
+      "T"
+    ],
+    [
+      "__gmpn_set_str",
+      "T"
+    ],
+    [
+      "__gmpn_set_str_compute_powtab",
+      "T"
+    ]
+  ],
+  "lt89-scan0.o": [
+    [
+      "__gmpn_scan0",
+      "T"
+    ]
+  ],
+  "lt9-cmp_ui.o": [
+    [
+      "__gmpz_cmp_ui",
+      "T"
+    ]
+  ],
+  "lt90-scan1.o": [
+    [
+      "__gmpn_scan1",
+      "T"
+    ]
+  ],
+  "lt91-popcount.o": [
+    [
+      "__gmpn_popcount",
+      "T"
+    ]
+  ],
+  "lt92-hamdist.o": [
+    [
+      "__gmpn_hamdist",
+      "T"
+    ]
+  ],
+  "lt93-cmp.o": [
+    [
+      "__gmpn_cmp",
+      "T"
+    ]
+  ],
+  "lt94-perfsqr.o": [
+    [
+      "__gmpn_perfect_square_p",
+      "T"
+    ]
+  ],
+  "lt95-perfpow.o": [
+    [
+      "__gmpn_perfect_power_p",
+      "T"
+    ]
+  ],
+  "lt96-gcd.o": [
+    [
+      "__gmpn_gcd",
+      "T"
+    ]
+  ],
+  "lt97-gcdext.o": [
+    [
+      "__gmpn_gcdext",
+      "T"
+    ]
+  ],
+  "lt98-tdiv_qr.o": [
+    [
+      "__gmpn_tdiv_qr",
+      "T"
+    ]
+  ],
+  "lt99-jacobi.o": [
+    [
+      "__gmp_jacobi_table",
+      "R"
+    ],
+    [
+      "__gmpn_jacobi_n",
+      "T"
+    ]
+  ],
+  "lucnum2_ui.o": [
+    [
+      "__gmpz_lucnum2_ui",
+      "T"
+    ]
+  ],
+  "lucnum_ui.o": [
+    [
+      "__gmpz_lucnum_ui",
+      "T"
+    ]
+  ],
+  "matrix22_mul.o": [
+    [
+      "__gmpn_matrix22_mul",
+      "T"
+    ],
+    [
+      "__gmpn_matrix22_mul_itch",
+      "T"
+    ],
+    [
+      "__gmpn_matrix22_mul_strassen",
+      "T"
+    ]
+  ],
+  "matrix22_mul1_inverse_vector.o": [
+    [
+      "__gmpn_matrix22_mul1_inverse_vector",
+      "T"
+    ]
+  ],
+  "md_2exp.o": [
+    [
+      "__gmpq_div_2exp",
+      "T"
+    ],
+    [
+      "__gmpq_mul_2exp",
+      "T"
+    ]
+  ],
+  "memory.o": [
+    [
+      "__gmp_allocate_func",
+      "D"
+    ],
+    [
+      "__gmp_default_allocate",
+      "T"
+    ],
+    [
+      "__gmp_default_free",
+      "T"
+    ],
+    [
+      "__gmp_default_reallocate",
+      "T"
+    ],
+    [
+      "__gmp_free_func",
+      "D"
+    ],
+    [
+      "__gmp_reallocate_func",
+      "D"
+    ]
+  ],
+  "mfac_uiui.o": [
+    [
+      "__gmpz_mfac_uiui",
+      "T"
+    ]
+  ],
+  "millerrabin.o": [
+    [
+      "__gmpz_millerrabin",
+      "T"
+    ]
+  ],
+  "mod.o": [
+    [
+      "__gmpz_mod",
+      "T"
+    ]
+  ],
+  "mod_1_3.o": [
+    [
+      "__gmpn_mod_1s_3p",
+      "T"
+    ],
+    [
+      "__gmpn_mod_1s_3p_cps",
+      "T"
+    ]
+  ],
+  "mp_bases.o": [
+    [
+      "__gmpn_bases",
+      "R"
+    ]
+  ],
+  "mp_bpl.o": [
+    [
+      "__gmp_0",
+      "R"
+    ],
+    [
+      "__gmp_bits_per_limb",
+      "R"
+    ],
+    [
+      "__gmp_junk",
+      "C"
+    ]
+  ],
+  "mp_clz_tab.o": [],
+  "mp_dv_tab.o": [
+    [
+      "__gmp_digit_value_tab",
+      "R"
+    ]
+  ],
+  "mp_get_fns.o": [
+    [
+      "__gmp_get_memory_functions",
+      "T"
+    ]
+  ],
+  "mp_minv_tab.o": [
+    [
+      "__gmp_binvert_limb_table",
+      "R"
+    ]
+  ],
+  "mp_set_fns.o": [
+    [
+      "__gmp_set_memory_functions",
+      "T"
+    ]
+  ],
+  "mu_bdiv_q.o": [
+    [
+      "__gmpn_mu_bdiv_q",
+      "T"
+    ],
+    [
+      "__gmpn_mu_bdiv_q_itch",
+      "T"
+    ]
+  ],
+  "mu_bdiv_qr.o": [
+    [
+      "__gmpn_mu_bdiv_qr",
+      "T"
+    ],
+    [
+      "__gmpn_mu_bdiv_qr_itch",
+      "T"
+    ]
+  ],
+  "mu_div_q.o": [
+    [
+      "__gmpn_mu_div_q",
+      "T"
+    ],
+    [
+      "__gmpn_mu_div_q_itch",
+      "T"
+    ]
+  ],
+  "mu_div_qr.o": [
+    [
+      "__gmpn_mu_div_qr",
+      "T"
+    ],
+    [
+      "__gmpn_mu_div_qr_choose_in",
+      "T"
+    ],
+    [
+      "__gmpn_mu_div_qr_itch",
+      "T"
+    ],
+    [
+      "__gmpn_preinv_mu_div_qr",
+      "T"
+    ],
+    [
+      "__gmpn_preinv_mu_div_qr_itch",
+      "T"
+    ]
+  ],
+  "mu_divappr_q.o": [
+    [
+      "__gmpn_mu_divappr_q",
+      "T"
+    ],
+    [
+      "__gmpn_mu_divappr_q_choose_in",
+      "T"
+    ],
+    [
+      "__gmpn_mu_divappr_q_itch",
+      "T"
+    ],
+    [
+      "__gmpn_preinv_mu_divappr_q",
+      "T"
+    ]
+  ],
+  "mul.o": [
+    [
+      "__gmpf_mul",
+      "T"
+    ]
+  ],
+  "mul_2.o": [
+    [
+      "__gmpn_mul_2",
+      "T"
+    ]
+  ],
+  "mul_2exp.o": [
+    [
+      "__gmpf_mul_2exp",
+      "T"
+    ]
+  ],
+  "mul_fft.o": [
+    [
+      "__gmpn_fft_best_k",
+      "T"
+    ],
+    [
+      "__gmpn_fft_next_size",
+      "T"
+    ],
+    [
+      "__gmpn_mul_fft",
+      "T"
+    ]
+  ],
+  "mul_n.o": [
+    [
+      "__gmpn_mul_n",
+      "T"
+    ]
+  ],
+  "mul_si.o": [
+    [
+      "__gmpz_mul_si",
+      "T"
+    ]
+  ],
+  "mul_ui.o": [
+    [
+      "__gmpf_mul_ui",
+      "T"
+    ]
+  ],
+  "mullo_n.o": [
+    [
+      "__gmpn_mullo_n",
+      "T"
+    ]
+  ],
+  "mulmid.o": [
+    [
+      "__gmpn_mulmid",
+      "T"
+    ]
+  ],
+  "mulmid_basecase.o": [
+    [
+      "__gmpn_mulmid_basecase",
+      "T"
+    ]
+  ],
+  "mulmid_n.o": [
+    [
+      "__gmpn_mulmid_n",
+      "T"
+    ]
+  ],
+  "mulmod_bnm1.o": [
+    [
+      "__gmpn_bc_mulmod_bnm1",
+      "T"
+    ],
+    [
+      "__gmpn_mulmod_bnm1",
+      "T"
+    ],
+    [
+      "__gmpn_mulmod_bnm1_next_size",
+      "T"
+    ]
+  ],
+  "n_pow_ui.o": [
+    [
+      "__gmpz_n_pow_ui",
+      "T"
+    ]
+  ],
+  "nand_n.o": [
+    [
+      "__gmpn_nand_n",
+      "T"
+    ]
+  ],
+  "nano_copyd.o": [
+    [
+      "__gmpn_copyd_nano",
+      "T"
+    ]
+  ],
+  "nano_copyi.o": [
+    [
+      "__gmpn_copyi_nano",
+      "T"
+    ]
+  ],
+  "nano_dive_1.o": [
+    [
+      "__gmpn_divexact_1_nano",
+      "T"
+    ]
+  ],
+  "nano_gcd_1.o": [
+    [
+      "__gmpn_gcd_1_nano",
+      "T"
+    ]
+  ],
+  "neg.o": [
+    [
+      "__gmpf_neg",
+      "T"
+    ]
+  ],
+  "nextprime.o": [
+    [
+      "__gmp_init_primesieve",
+      "T"
+    ],
+    [
+      "__gmp_nextprime",
+      "T"
+    ]
+  ],
+  "nior_n.o": [
+    [
+      "__gmpn_nior_n",
+      "T"
+    ]
+  ],
+  "nussbaumer_mul.o": [
+    [
+      "__gmpn_nussbaumer_mul",
+      "T"
+    ]
+  ],
+  "obprintf.o": [
+    [
+      "__gmp_obstack_printf",
+      "T"
+    ]
+  ],
+  "obprntffuns.o": [
+    [
+      "__gmp_obstack_printf_funs",
+      "D"
+    ]
+  ],
+  "obvprintf.o": [
+    [
+      "__gmp_obstack_vprintf",
+      "T"
+    ]
+  ],
+  "oddfac_1.o": [
+    [
+      "__gmpz_oddfac_1",
+      "T"
+    ]
+  ],
+  "out_raw.o": [
+    [
+      "__gmpz_out_raw",
+      "T"
+    ]
+  ],
+  "out_str.o": [
+    [
+      "__gmpf_out_str",
+      "T"
+    ]
+  ],
+  "p4_add_n.o": [
+    [
+      "__gmpn_add_n_pentium4",
+      "T"
+    ],
+    [
+      "__gmpn_add_nc_pentium4",
+      "T"
+    ]
+  ],
+  "p4_addlsh1_n.o": [
+    [
+      "__gmpn_addlsh1_n_pentium4",
+      "T"
+    ]
+  ],
+  "p4_addlsh2_n.o": [
+    [
+      "__gmpn_addlsh2_n_pentium4",
+      "T"
+    ]
+  ],
+  "p4_lshift.o": [
+    [
+      "__gmpn_lshift_pentium4",
+      "T"
+    ]
+  ],
+  "p4_lshiftc.o": [
+    [
+      "__gmpn_lshiftc_pentium4",
+      "T"
+    ]
+  ],
+  "p4_mod_34lsub1.o": [
+    [
+      "__gmpn_mod_34lsub1_pentium4",
+      "T"
+    ]
+  ],
+  "p4_rshift.o": [
+    [
+      "__gmpn_rshift_pentium4",
+      "T"
+    ]
+  ],
+  "p4_sub_n.o": [
+    [
+      "__gmpn_sub_n_pentium4",
+      "T"
+    ],
+    [
+      "__gmpn_sub_nc_pentium4",
+      "T"
+    ]
+  ],
+  "p4_sublsh1_n.o": [
+    [
+      "__gmpn_sublsh1_n_pentium4",
+      "T"
+    ]
+  ],
+  "perfpow.o": [
+    [
+      "__gmpz_perfect_power_p",
+      "T"
+    ]
+  ],
+  "perfsqr.o": [
+    [
+      "__gmpz_perfect_square_p",
+      "T"
+    ]
+  ],
+  "popcount.o": [
+    [
+      "__gmpz_popcount",
+      "T"
+    ]
+  ],
+  "pow_1.o": [
+    [
+      "__gmpn_pow_1",
+      "T"
+    ]
+  ],
+  "pow_ui.o": [
+    [
+      "__gmpf_pow_ui",
+      "T"
+    ]
+  ],
+  "powlo.o": [
+    [
+      "__gmpn_powlo",
+      "T"
+    ]
+  ],
+  "powm.o": [
+    [
+      "__gmpz_powm",
+      "T"
+    ]
+  ],
+  "powm_sec.o": [
+    [
+      "__gmpz_powm_sec",
+      "T"
+    ]
+  ],
+  "powm_ui.o": [
+    [
+      "__gmpz_powm_ui",
+      "T"
+    ]
+  ],
+  "pprime_p.o": [
+    [
+      "__gmpz_probab_prime_p",
+      "T"
+    ]
+  ],
+  "primesieve.o": [
+    [
+      "__gmp_primesieve",
+      "T"
+    ]
+  ],
+  "primorial_ui.o": [
+    [
+      "__gmpz_primorial_ui",
+      "T"
+    ]
+  ],
+  "printf.o": [
+    [
+      "__gmp_printf",
+      "T"
+    ]
+  ],
+  "printffuns.o": [
+    [
+      "__gmp_fprintf_funs",
+      "D"
+    ]
+  ],
+  "prodlimbs.o": [
+    [
+      "__gmpz_prodlimbs",
+      "T"
+    ]
+  ],
+  "rand.o": [
+    [
+      "__gmp_randinit",
+      "T"
+    ]
+  ],
+  "randbui.o": [
+    [
+      "__gmp_urandomb_ui",
+      "T"
+    ]
+  ],
+  "randclr.o": [
+    [
+      "__gmp_randclear",
+      "T"
+    ]
+  ],
+  "randdef.o": [
+    [
+      "__gmp_randinit_default",
+      "T"
+    ]
+  ],
+  "randiset.o": [
+    [
+      "__gmp_randinit_set",
+      "T"
+    ]
+  ],
+  "randlc2s.o": [
+    [
+      "__gmp_randinit_lc_2exp_size",
+      "T"
+    ]
+  ],
+  "randlc2x.o": [
+    [
+      "__gmp_randinit_lc_2exp",
+      "T"
+    ]
+  ],
+  "randmt.o": [
+    [
+      "__gmp_mt_recalc_buffer",
+      "T"
+    ],
+    [
+      "__gmp_randclear_mt",
+      "T"
+    ],
+    [
+      "__gmp_randget_mt",
+      "T"
+    ],
+    [
+      "__gmp_randinit_mt_noseed",
+      "T"
+    ],
+    [
+      "__gmp_randiset_mt",
+      "T"
+    ]
+  ],
+  "randmts.o": [
+    [
+      "__gmp_randinit_mt",
+      "T"
+    ]
+  ],
+  "randmui.o": [
+    [
+      "__gmp_urandomm_ui",
+      "T"
+    ]
+  ],
+  "random.o": [
+    [
+      "__gmpz_random",
+      "T"
+    ]
+  ],
+  "random2.o": [
+    [
+      "__gmpf_random2",
+      "T"
+    ]
+  ],
+  "rands.o": [
+    [
+      "__gmp_rands",
+      "C"
+    ],
+    [
+      "__gmp_rands_initialized",
+      "B"
+    ]
+  ],
+  "randsd.o": [
+    [
+      "__gmp_randseed",
+      "T"
+    ]
+  ],
+  "randsdui.o": [
+    [
+      "__gmp_randseed_ui",
+      "T"
+    ]
+  ],
+  "realloc.o": [
+    [
+      "__gmpz_realloc",
+      "T"
+    ]
+  ],
+  "realloc2.o": [
+    [
+      "__gmpz_realloc2",
+      "T"
+    ]
+  ],
+  "redc_n.o": [
+    [
+      "__gmpn_redc_n",
+      "T"
+    ]
+  ],
+  "reldiff.o": [
+    [
+      "__gmpf_reldiff",
+      "T"
+    ]
+  ],
+  "remove.o": [
+    [
+      "__gmpz_remove",
+      "T"
+    ]
+  ],
+  "repl-vsnprintf.o": [],
+  "roinit_n.o": [
+    [
+      "__gmpz_roinit_n",
+      "T"
+    ]
+  ],
+  "root.o": [
+    [
+      "__gmpz_root",
+      "T"
+    ]
+  ],
+  "rootrem.o": [
+    [
+      "__gmpz_rootrem",
+      "T"
+    ]
+  ],
+  "rrandomb.o": [
+    [
+      "__gmpz_rrandomb",
+      "T"
+    ]
+  ],
+  "rsblsh1_n.o": [
+    [
+      "__gmpn_rsblsh1_n",
+      "T"
+    ]
+  ],
+  "rsblsh2_n.o": [
+    [
+      "__gmpn_rsblsh2_n",
+      "T"
+    ]
+  ],
+  "rsblsh_n.o": [
+    [
+      "__gmpn_rsblsh_n",
+      "T"
+    ]
+  ],
+  "rsh1add_n.o": [
+    [
+      "__gmpn_rsh1add_n",
+      "T"
+    ],
+    [
+      "__gmpn_rsh1add_nc",
+      "T"
+    ]
+  ],
+  "rsh1sub_n.o": [
+    [
+      "__gmpn_rsh1sub_n",
+      "T"
+    ],
+    [
+      "__gmpn_rsh1sub_nc",
+      "T"
+    ]
+  ],
+  "sbpi1_bdiv_q.o": [
+    [
+      "__gmpn_sbpi1_bdiv_q",
+      "T"
+    ]
+  ],
+  "sbpi1_bdiv_qr.o": [
+    [
+      "__gmpn_sbpi1_bdiv_qr",
+      "T"
+    ]
+  ],
+  "sbpi1_div_q.o": [
+    [
+      "__gmpn_sbpi1_div_q",
+      "T"
+    ]
+  ],
+  "sbpi1_div_qr.o": [
+    [
+      "__gmpn_sbpi1_div_qr",
+      "T"
+    ]
+  ],
+  "sbpi1_divappr_q.o": [
+    [
+      "__gmpn_sbpi1_divappr_q",
+      "T"
+    ]
+  ],
+  "scan0.o": [
+    [
+      "__gmpz_scan0",
+      "T"
+    ]
+  ],
+  "scan1.o": [
+    [
+      "__gmpz_scan1",
+      "T"
+    ]
+  ],
+  "scanf.o": [
+    [
+      "__gmp_scanf",
+      "T"
+    ]
+  ],
+  "sec_add_1.o": [
+    [
+      "__gmpn_sec_add_1",
+      "T"
+    ],
+    [
+      "__gmpn_sec_add_1_itch",
+      "T"
+    ]
+  ],
+  "sec_div_qr.o": [
+    [
+      "__gmpn_sec_div_qr",
+      "T"
+    ],
+    [
+      "__gmpn_sec_div_qr_itch",
+      "T"
+    ]
+  ],
+  "sec_div_r.o": [
+    [
+      "__gmpn_sec_div_r",
+      "T"
+    ],
+    [
+      "__gmpn_sec_div_r_itch",
+      "T"
+    ]
+  ],
+  "sec_invert.o": [
+    [
+      "__gmpn_sec_invert",
+      "T"
+    ],
+    [
+      "__gmpn_sec_invert_itch",
+      "T"
+    ]
+  ],
+  "sec_mul.o": [
+    [
+      "__gmpn_sec_mul",
+      "T"
+    ],
+    [
+      "__gmpn_sec_mul_itch",
+      "T"
+    ]
+  ],
+  "sec_pi1_div_qr.o": [
+    [
+      "__gmpn_sec_pi1_div_qr",
+      "T"
+    ]
+  ],
+  "sec_pi1_div_r.o": [
+    [
+      "__gmpn_sec_pi1_div_r",
+      "T"
+    ]
+  ],
+  "sec_powm.o": [
+    [
+      "__gmpn_sec_powm",
+      "T"
+    ],
+    [
+      "__gmpn_sec_powm_itch",
+      "T"
+    ]
+  ],
+  "sec_sqr.o": [
+    [
+      "__gmpn_sec_sqr",
+      "T"
+    ],
+    [
+      "__gmpn_sec_sqr_itch",
+      "T"
+    ]
+  ],
+  "sec_sub_1.o": [
+    [
+      "__gmpn_sec_sub_1",
+      "T"
+    ],
+    [
+      "__gmpn_sec_sub_1_itch",
+      "T"
+    ]
+  ],
+  "sec_tabselect.o": [
+    [
+      "__gmpn_sec_tabselect",
+      "T"
+    ]
+  ],
+  "set.o": [
+    [
+      "__gmpf_set",
+      "T"
+    ]
+  ],
+  "set_d.o": [
+    [
+      "__gmpf_set_d",
+      "T"
+    ]
+  ],
+  "set_den.o": [
+    [
+      "__gmpq_set_den",
+      "T"
+    ]
+  ],
+  "set_dfl_prec.o": [
+    [
+      "__gmp_default_fp_limb_precision",
+      "D"
+    ],
+    [
+      "__gmpf_set_default_prec",
+      "T"
+    ]
+  ],
+  "set_f.o": [
+    [
+      "__gmpz_set_f",
+      "T"
+    ]
+  ],
+  "set_num.o": [
+    [
+      "__gmpq_set_num",
+      "T"
+    ]
+  ],
+  "set_prc.o": [
+    [
+      "__gmpf_set_prec",
+      "T"
+    ]
+  ],
+  "set_prc_raw.o": [
+    [
+      "__gmpf_set_prec_raw",
+      "T"
+    ]
+  ],
+  "set_q.o": [
+    [
+      "__gmpf_set_q",
+      "T"
+    ]
+  ],
+  "set_si.o": [
+    [
+      "__gmpf_set_si",
+      "T"
+    ]
+  ],
+  "set_str.o": [
+    [
+      "__gmpf_set_str",
+      "T"
+    ]
+  ],
+  "set_ui.o": [
+    [
+      "__gmpf_set_ui",
+      "T"
+    ]
+  ],
+  "set_z.o": [
+    [
+      "__gmpf_set_z",
+      "T"
+    ]
+  ],
+  "setbit.o": [
+    [
+      "__gmpz_setbit",
+      "T"
+    ]
+  ],
+  "size.o": [
+    [
+      "__gmpf_size",
+      "T"
+    ]
+  ],
+  "sizeinbase.o": [
+    [
+      "__gmpz_sizeinbase",
+      "T"
+    ]
+  ],
+  "snprintf.o": [
+    [
+      "__gmp_snprintf",
+      "T"
+    ]
+  ],
+  "snprntffuns.o": [
+    [
+      "__gmp_snprintf_funs",
+      "D"
+    ]
+  ],
+  "sprintf.o": [
+    [
+      "__gmp_sprintf",
+      "T"
+    ]
+  ],
+  "sprintffuns.o": [
+    [
+      "__gmp_sprintf_funs",
+      "D"
+    ]
+  ],
+  "sqr.o": [
+    [
+      "__gmpn_sqr",
+      "T"
+    ]
+  ],
+  "sqr_diag_addlsh1.o": [
+    [
+      "__gmpn_sqr_diag_addlsh1",
+      "T"
+    ]
+  ],
+  "sqrlo.o": [
+    [
+      "__gmpn_sqrlo",
+      "T"
+    ]
+  ],
+  "sqrlo_basecase.o": [
+    [
+      "__gmpn_sqrlo_basecase",
+      "T"
+    ]
+  ],
+  "sqrmod_bnm1.o": [
+    [
+      "__gmpn_sqrmod_bnm1",
+      "T"
+    ],
+    [
+      "__gmpn_sqrmod_bnm1_next_size",
+      "T"
+    ]
+  ],
+  "sqrt.o": [
+    [
+      "__gmpf_sqrt",
+      "T"
+    ]
+  ],
+  "sqrt_ui.o": [
+    [
+      "__gmpf_sqrt_ui",
+      "T"
+    ]
+  ],
+  "sqrtrem.o": [
+    [
+      "__gmpz_sqrtrem",
+      "T"
+    ]
+  ],
+  "sscanf.o": [
+    [
+      "__gmp_sscanf",
+      "T"
+    ]
+  ],
+  "sscanffuns.o": [
+    [
+      "__gmp_sscanf_funs",
+      "D"
+    ]
+  ],
+  "sub.o": [
+    [
+      "__gmpf_sub",
+      "T"
+    ]
+  ],
+  "sub_1.o": [
+    [
+      "__gmpn_sub_1",
+      "T"
+    ]
+  ],
+  "sub_err1_n.o": [
+    [
+      "__gmpn_sub_err1_n",
+      "T"
+    ]
+  ],
+  "sub_err2_n.o": [
+    [
+      "__gmpn_sub_err2_n",
+      "T"
+    ]
+  ],
+  "sub_err3_n.o": [
+    [
+      "__gmpn_sub_err3_n",
+      "T"
+    ]
+  ],
+  "sub_ui.o": [
+    [
+      "__gmpf_sub_ui",
+      "T"
+    ]
+  ],
+  "swap.o": [
+    [
+      "__gmpf_swap",
+      "T"
+    ]
+  ],
+  "tal-reent.o": [
+    [
+      "__gmp_tmp_reentrant_alloc",
+      "T"
+    ],
+    [
+      "__gmp_tmp_reentrant_free",
+      "T"
+    ]
+  ],
+  "tdiv_q.o": [
+    [
+      "__gmpz_tdiv_q",
+      "T"
+    ]
+  ],
+  "tdiv_q_2exp.o": [
+    [
+      "__gmpz_tdiv_q_2exp",
+      "T"
+    ]
+  ],
+  "tdiv_q_ui.o": [
+    [
+      "__gmpz_tdiv_q_ui",
+      "T"
+    ]
+  ],
+  "tdiv_qr.o": [
+    [
+      "__gmpz_tdiv_qr",
+      "T"
+    ]
+  ],
+  "tdiv_qr_ui.o": [
+    [
+      "__gmpz_tdiv_qr_ui",
+      "T"
+    ]
+  ],
+  "tdiv_r.o": [
+    [
+      "__gmpz_tdiv_r",
+      "T"
+    ]
+  ],
+  "tdiv_r_2exp.o": [
+    [
+      "__gmpz_tdiv_r_2exp",
+      "T"
+    ]
+  ],
+  "tdiv_r_ui.o": [
+    [
+      "__gmpz_tdiv_r_ui",
+      "T"
+    ]
+  ],
+  "tdiv_ui.o": [
+    [
+      "__gmpz_tdiv_ui",
+      "T"
+    ]
+  ],
+  "toom22_mul.o": [
+    [
+      "__gmpn_toom22_mul",
+      "T"
+    ]
+  ],
+  "toom2_sqr.o": [
+    [
+      "__gmpn_toom2_sqr",
+      "T"
+    ]
+  ],
+  "toom32_mul.o": [
+    [
+      "__gmpn_toom32_mul",
+      "T"
+    ]
+  ],
+  "toom33_mul.o": [
+    [
+      "__gmpn_toom33_mul",
+      "T"
+    ]
+  ],
+  "toom3_sqr.o": [
+    [
+      "__gmpn_toom3_sqr",
+      "T"
+    ]
+  ],
+  "toom42_mul.o": [
+    [
+      "__gmpn_toom42_mul",
+      "T"
+    ]
+  ],
+  "toom42_mulmid.o": [
+    [
+      "__gmpn_toom42_mulmid",
+      "T"
+    ]
+  ],
+  "toom43_mul.o": [
+    [
+      "__gmpn_toom43_mul",
+      "T"
+    ]
+  ],
+  "toom44_mul.o": [
+    [
+      "__gmpn_toom44_mul",
+      "T"
+    ]
+  ],
+  "toom4_sqr.o": [
+    [
+      "__gmpn_toom4_sqr",
+      "T"
+    ]
+  ],
+  "toom52_mul.o": [
+    [
+      "__gmpn_toom52_mul",
+      "T"
+    ]
+  ],
+  "toom53_mul.o": [
+    [
+      "__gmpn_toom53_mul",
+      "T"
+    ]
+  ],
+  "toom54_mul.o": [
+    [
+      "__gmpn_toom54_mul",
+      "T"
+    ]
+  ],
+  "toom62_mul.o": [
+    [
+      "__gmpn_toom62_mul",
+      "T"
+    ]
+  ],
+  "toom63_mul.o": [
+    [
+      "__gmpn_toom63_mul",
+      "T"
+    ]
+  ],
+  "toom6_sqr.o": [
+    [
+      "__gmpn_toom6_sqr",
+      "T"
+    ]
+  ],
+  "toom6h_mul.o": [
+    [
+      "__gmpn_toom6h_mul",
+      "T"
+    ]
+  ],
+  "toom8_sqr.o": [
+    [
+      "__gmpn_toom8_sqr",
+      "T"
+    ]
+  ],
+  "toom8h_mul.o": [
+    [
+      "__gmpn_toom8h_mul",
+      "T"
+    ]
+  ],
+  "toom_couple_handling.o": [
+    [
+      "__gmpn_toom_couple_handling",
+      "T"
+    ]
+  ],
+  "toom_eval_dgr3_pm1.o": [
+    [
+      "__gmpn_toom_eval_dgr3_pm1",
+      "T"
+    ]
+  ],
+  "toom_eval_dgr3_pm2.o": [
+    [
+      "__gmpn_toom_eval_dgr3_pm2",
+      "T"
+    ]
+  ],
+  "toom_eval_pm1.o": [
+    [
+      "__gmpn_toom_eval_pm1",
+      "T"
+    ]
+  ],
+  "toom_eval_pm2.o": [
+    [
+      "__gmpn_toom_eval_pm2",
+      "T"
+    ]
+  ],
+  "toom_eval_pm2exp.o": [
+    [
+      "__gmpn_toom_eval_pm2exp",
+      "T"
+    ]
+  ],
+  "toom_eval_pm2rexp.o": [
+    [
+      "__gmpn_toom_eval_pm2rexp",
+      "T"
+    ]
+  ],
+  "toom_interpolate_12pts.o": [
+    [
+      "__gmpn_toom_interpolate_12pts",
+      "T"
+    ]
+  ],
+  "toom_interpolate_16pts.o": [
+    [
+      "__gmpn_toom_interpolate_16pts",
+      "T"
+    ]
+  ],
+  "toom_interpolate_5pts.o": [
+    [
+      "__gmpn_toom_interpolate_5pts",
+      "T"
+    ]
+  ],
+  "toom_interpolate_6pts.o": [
+    [
+      "__gmpn_toom_interpolate_6pts",
+      "T"
+    ]
+  ],
+  "toom_interpolate_7pts.o": [
+    [
+      "__gmpn_toom_interpolate_7pts",
+      "T"
+    ]
+  ],
+  "toom_interpolate_8pts.o": [
+    [
+      "__gmpn_toom_interpolate_8pts",
+      "T"
+    ]
+  ],
+  "trialdiv.o": [
+    [
+      "__gmpn_trialdiv",
+      "T"
+    ]
+  ],
+  "trunc.o": [
+    [
+      "__gmpf_trunc",
+      "T"
+    ]
+  ],
+  "tstbit.o": [
+    [
+      "__gmpz_tstbit",
+      "T"
+    ]
+  ],
+  "ui_div.o": [
+    [
+      "__gmpf_ui_div",
+      "T"
+    ]
+  ],
+  "ui_pow_ui.o": [
+    [
+      "__gmpz_ui_pow_ui",
+      "T"
+    ]
+  ],
+  "ui_sub.o": [
+    [
+      "__gmpf_ui_sub",
+      "T"
+    ]
+  ],
+  "urandomb.o": [
+    [
+      "__gmpf_urandomb",
+      "T"
+    ]
+  ],
+  "urandomm.o": [
+    [
+      "__gmpz_urandomm",
+      "T"
+    ]
+  ],
+  "vasprintf.o": [
+    [
+      "__gmp_asprintf_funs",
+      "D"
+    ],
+    [
+      "__gmp_vasprintf",
+      "T"
+    ]
+  ],
+  "version.o": [
+    [
+      "__gmp_version",
+      "D"
+    ]
+  ],
+  "vfprintf.o": [
+    [
+      "__gmp_vfprintf",
+      "T"
+    ]
+  ],
+  "vfscanf.o": [
+    [
+      "__gmp_vfscanf",
+      "T"
+    ]
+  ],
+  "vprintf.o": [
+    [
+      "__gmp_vprintf",
+      "T"
+    ]
+  ],
+  "vscanf.o": [
+    [
+      "__gmp_vscanf",
+      "T"
+    ]
+  ],
+  "vsnprintf.o": [
+    [
+      "__gmp_vsnprintf",
+      "T"
+    ]
+  ],
+  "vsprintf.o": [
+    [
+      "__gmp_vsprintf",
+      "T"
+    ]
+  ],
+  "vsscanf.o": [
+    [
+      "__gmp_vsscanf",
+      "T"
+    ]
+  ],
+  "x86_64_add_n.o": [
+    [
+      "__gmpn_add_n_x86_64",
+      "T"
+    ],
+    [
+      "__gmpn_add_nc_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_addlsh1_n.o": [
+    [
+      "__gmpn_addlsh1_n_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_addlsh2_n.o": [
+    [
+      "__gmpn_addlsh2_n_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_addmul_1.o": [
+    [
+      "__gmpn_addmul_1_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_addmul_2.o": [
+    [
+      "__gmpn_addmul_2_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_bdiv_dbm1c.o": [
+    [
+      "__gmpn_bdiv_dbm1c_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_cnd_add_n.o": [
+    [
+      "__gmpn_cnd_add_n_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_cnd_sub_n.o": [
+    [
+      "__gmpn_cnd_sub_n_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_com.o": [
+    [
+      "__gmpn_com_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_copyd.o": [
+    [
+      "__gmpn_copyd_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_copyi.o": [
+    [
+      "__gmpn_copyi_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_dive_1.o": [
+    [
+      "__gmpn_divexact_1_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_divrem_1.o": [
+    [
+      "__gmpn_divrem_1_x86_64",
+      "T"
+    ],
+    [
+      "__gmpn_preinv_divrem_1_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_gcd_1.o": [
+    [
+      "__gmpn_gcd_1_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_lshift.o": [
+    [
+      "__gmpn_lshift_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_lshiftc.o": [
+    [
+      "__gmpn_lshiftc_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_mod_1_1.o": [
+    [
+      "__gmpn_mod_1_1p_cps_x86_64",
+      "T"
+    ],
+    [
+      "__gmpn_mod_1_1p_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_mod_1_2.o": [
+    [
+      "__gmpn_mod_1s_2p_cps_x86_64",
+      "T"
+    ],
+    [
+      "__gmpn_mod_1s_2p_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_mod_1_4.o": [
+    [
+      "__gmpn_mod_1s_4p_cps_x86_64",
+      "T"
+    ],
+    [
+      "__gmpn_mod_1s_4p_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_mod_34lsub1.o": [
+    [
+      "__gmpn_mod_34lsub1_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_mode1o.o": [
+    [
+      "__gmpn_modexact_1_odd_x86_64",
+      "T"
+    ],
+    [
+      "__gmpn_modexact_1c_odd_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_mul_1.o": [
+    [
+      "__gmpn_mul_1_x86_64",
+      "T"
+    ],
+    [
+      "__gmpn_mul_1c_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_rshift.o": [
+    [
+      "__gmpn_rshift_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_sub_n.o": [
+    [
+      "__gmpn_sub_n_x86_64",
+      "T"
+    ],
+    [
+      "__gmpn_sub_nc_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_sublsh1_n.o": [
+    [
+      "__gmpn_sublsh1_n_x86_64",
+      "T"
+    ]
+  ],
+  "x86_64_submul_1.o": [
+    [
+      "__gmpn_submul_1_x86_64",
+      "T"
+    ]
+  ],
+  "xnor_n.o": [
+    [
+      "__gmpn_xnor_n",
+      "T"
+    ]
+  ],
+  "xor.o": [
+    [
+      "__gmpz_xor",
+      "T"
+    ]
+  ],
+  "xor_n.o": [
+    [
+      "__gmpn_xor_n",
+      "T"
+    ]
+  ],
+  "zero.o": [
+    [
+      "__gmpn_zero",
+      "T"
+    ]
+  ],
+  "zero_p.o": [
+    [
+      "__gmpn_zero_p",
+      "T"
+    ]
+  ]
+}

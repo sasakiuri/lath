@@ -1,0 +1,5 @@
+Archive ea4fe11982ad333950e94fa8caf04ec674ca87491984727ad98106a1ad16fbd7
+Members 629 exports 824 digest 62444fd243b01d6b87823bdddd8c68f6ffa3af32c5cc9a8b10e8484517a819a2
+mp_bpl.o [['__gmp_0', 'R'], ['__gmp_bits_per_limb', 'R'], ['__gmp_junk', 'C']] [['__gmp_0', 'R'], ['__gmp_bits_per_limb', 'R'], ['__gmp_junk', 'B']]
+rands.o [['__gmp_rands', 'C'], ['__gmp_rands_initialized', 'B']] [['__gmp_rands', 'B'], ['__gmp_rands_initialized', 'B']]
+Refused GNU MP member or symbol inventory mismatch

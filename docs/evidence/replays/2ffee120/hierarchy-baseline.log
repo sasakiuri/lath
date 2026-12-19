@@ -1,0 +1,14 @@
+test_supervisor_cannot_hide_a_lower_limit (tests.test_controller_paths.ControllerTests.test_supervisor_cannot_hide_a_lower_limit) ... FAIL
+
+======================================================================
+FAIL: test_supervisor_cannot_hide_a_lower_limit (tests.test_controller_paths.ControllerTests.test_supervisor_cannot_hide_a_lower_limit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/q02-meter/tests/test_controller_paths.py", line 52, in test_supervisor_cannot_hide_a_lower_limit
+    self.assertTrue(perf.probe()["obstacles"])
+AssertionError: [] is not true
+
+----------------------------------------------------------------------
+Ran 1 test in 0.018s
+
+FAILED (failures=1)

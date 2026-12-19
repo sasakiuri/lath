@@ -501,8 +501,8 @@ status = "Blocked"
 acceptance = "Implement the C measurement protocol and meet all C budgets on the public twin. Include cold and warm startup, both conversions, total tree memory, full and incremental builds. Confirm full-serial equivalence."
 verify = "python3 tools/qualify.py run Q02"
 evidence = "docs/evidence/Q02-runner.md"
-commit = "b8e543a702300e2f5be1ce99f9d67e75aac49c1b"
-issues = "Codex, public controls through b8e543a7. All 13 drivers stop before measurement on this host. Four-module edits matched fresh serial proofs. Full cold and incremental series outstanding. Runner operator must supply an exclusive fixed-mode four-core Linux x86-64 host with 32 GiB RAM, local SSD and delegated cgroup v2 and review per-descriptor resets. Run python3 -m benchmarks.performance then python3 -m benchmarks.section_c PREFIX DELEGATION FRESH_OUTPUT. Keep every C limit and review the full suite."
+commit = "42745935287a24824b51ddd2c9f2fce50c46ec1a"
+issues = "Codex, public controls through 42745935. All 13 drivers refuse the current host. Runner operator must supply exclusive fixed-mode four-core Linux x86-64 with 32 GiB RAM, local SSD and a private cgroup v2 delegation. Run python3 -m benchmarks.performance DELEGATION and python3 -m benchmarks.accounting DELEGATION CONTROL_OUTPUT. Review descendant and per-descriptor accounting before python3 -m benchmarks.section_c PREFIX DELEGATION PUBLIC_RUN. Require all budgets and full fresh serial comparisons. Formal qualification remains open."
 weight = 4
 
 [[task]]
@@ -515,8 +515,8 @@ status = "Blocked"
 acceptance = "Produce a locked build recipe, source and binary inventories, license and notice review and checksums. Require two clean installs per claimed platform, identical normalized artifacts and successful offline tutorial and example runs."
 verify = "python3 tools/qualify.py run Q03"
 evidence = "docs/evidence/Q03-builds.md"
-commit = "e9fb365fe426bebf6e852c0afe24d5161eadd3c7"
-issues = "Codex, two local installs from 75a8cfcf and matching isolated study builds at e9fb365f. At a55d961f the delayed control read tracing stops and revoked the result. The initial walkthrough lacked that trace and remains unexplained. Release owner and independent rights reviewer must establish exact corresponding sources, usable relinking materials and delivery, close rights findings and require independent native reproduction. Run python3 -m tests.rebuild_offline FRESH_OUTPUT and follow docs/release/rights.md. Hold redistribution pending review."
+commit = "29dae5a968009d03a6bfbd647c8993e4c001c709"
+issues = "Codex, two local installations from 75a8cfcf and two source relinks at 29dae5a9. The replacement archive differs from the supplied one. The initial traced lint failure lacked worker state records and remains unexplained. Release owner and independent rights reviewer must establish exact provenance, usable relinking materials and delivery, close rights findings and require independent native reproduction. Follow docs/release/rights.md and run python3 -m tests.rebuild_offline FRESH_OUTPUT. Require a reviewed complete suite. Hold redistribution."
 weight = 3
 
 [[task]]

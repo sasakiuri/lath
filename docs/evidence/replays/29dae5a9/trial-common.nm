@@ -1,0 +1,5 @@
+../isolated/mp_bpl.o: __gmp_0 R 0 4
+../isolated/mp_bpl.o: __gmp_bits_per_limb R 4 4
+../isolated/mp_bpl.o: __gmp_junk C 4 4
+../isolated/rands.o: __gmp_rands C 20 20
+../isolated/rands.o: __gmp_rands_initialized B 0 1

@@ -1,0 +1,110 @@
+42745935287a24824b51ddd2c9f2fce50c46ec1a
+test_capture_members_without_exported_symbols (tests.test_gmp_rebuild.SourceStudyTests.test_capture_members_without_exported_symbols) ... ok
+test_complete_external_symbol_inventory (tests.test_gmp_rebuild.SourceStudyTests.test_complete_external_symbol_inventory) ... ok
+test_unpinned_tool_or_macro_processor (tests.test_gmp_rebuild.SourceStudyTests.test_unpinned_tool_or_macro_processor) ... ok
+test_upstream_checks_must_pass (tests.test_gmp_rebuild.SourceStudyTests.test_upstream_checks_must_pass) ... ok
+test_changed_input_or_unrecognized_link (tests.test_relink.RelinkTests.test_changed_input_or_unrecognized_link) ... ok
+test_expected_integer_and_altered_conclusion (tests.test_relink.RelinkTests.test_expected_integer_and_altered_conclusion) ... ok
+test_source_pins_and_unsafe_links (tests.test_relink.RelinkTests.test_source_pins_and_unsafe_links) ... ok
+test_stamp_only_the_expected_build_message (tests.test_relink.RelinkTests.test_stamp_only_the_expected_build_message) ... ok
+test_failure_record_and_refusal (tests.test_accounting.AccountingTests.test_failure_record_and_refusal) ... ok
+test_live_descendant_with_synthetic_controller_files (tests.test_accounting.AccountingTests.test_live_descendant_with_synthetic_controller_files) ... ok
+test_missing_charge_or_cumulative_reader (tests.test_accounting.AccountingTests.test_missing_charge_or_cumulative_reader) ... ok
+test_wrong_phase_and_process_tree (tests.test_accounting.AccountingTests.test_wrong_phase_and_process_tree) ... ok
+test_controls_on_both_paths (tests.test_controller_paths.ControllerTests.test_controls_on_both_paths) ... ok
+test_nested_limit_stops_every_driver_before_launch (tests.test_controller_paths.ControllerTests.test_nested_limit_stops_every_driver_before_launch) ... ok
+test_supervisor_cannot_hide_a_lower_limit (tests.test_controller_paths.ControllerTests.test_supervisor_cannot_hide_a_lower_limit) ... ok
+test_unified_root_and_inherited_controller (tests.test_controller_paths.ControllerTests.test_unified_root_and_inherited_controller) ... ok
+test_unknown_limits_or_misdirected_accounting (tests.test_controller_paths.ControllerTests.test_unknown_limits_or_misdirected_accounting) ... ok
+test_all_layouts_compare_with_live_rows (tests.test_section_c.SeriesTests.test_all_layouts_compare_with_live_rows) ... ok
+test_complete_synthetic_order_and_late_tampering (tests.test_section_c.SeriesTests.test_complete_synthetic_order_and_late_tampering) ... ok
+test_cpu_quota_and_hardware_threads (tests.test_section_c.SeriesTests.test_cpu_quota_and_hardware_threads) ... ok
+test_dispatch_exact_sequence (tests.test_section_c.SeriesTests.test_dispatch_exact_sequence) ... ok
+test_expected_control_records_and_missing_serial_memory (tests.test_section_c.SeriesTests.test_expected_control_records_and_missing_serial_memory) ... ok
+test_no_collection_or_inventory_links (tests.test_section_c.SeriesTests.test_no_collection_or_inventory_links) ... ok
+test_no_dispatch_on_bad_peak_control (tests.test_section_c.SeriesTests.test_no_dispatch_on_bad_peak_control) ... ok
+test_stop_on_first_failure_and_never_overwrite (tests.test_section_c.SeriesTests.test_stop_on_first_failure_and_never_overwrite) ... ok
+test_affected_inventory_for_entire_public_series (tests.test_linked.LinkedTests.test_affected_inventory_for_entire_public_series) ... ok
+test_development_copy_preserves_production_text (tests.test_linked.LinkedTests.test_development_copy_preserves_production_text) ... ok
+test_only_four_volatile_exchanges (tests.test_linked.LinkedTests.test_only_four_volatile_exchanges) ... ok
+test_serial_must_be_fresh_and_equivalent (tests.test_linked.LinkedTests.test_serial_must_be_fresh_and_equivalent) ... ok
+test_small_cross_module_reference (tests.test_linked.LinkedTests.test_small_cross_module_reference) ... ok
+test_unqualified_machine_cannot_start (tests.test_linked.LinkedTests.test_unqualified_machine_cannot_start) ... ok
+test_collector_refuses_before_project_or_lean (tests.test_project_evidence.ProjectEvidenceTests.test_collector_refuses_before_project_or_lean) ... ok
+test_no_original_without_accepted_lean (tests.test_project_evidence.ProjectEvidenceTests.test_no_original_without_accepted_lean) ... ok
+test_parse_every_claim_exactly_once (tests.test_project_evidence.ProjectEvidenceTests.test_parse_every_claim_exactly_once) ... ok
+test_semantic_inventory (tests.test_project_evidence.ProjectEvidenceTests.test_semantic_inventory) ... ok
+test_unchecked_edit_and_affected_projections (tests.test_project_evidence.ProjectEvidenceTests.test_unchecked_edit_and_affected_projections) ... ok
+test_only_clock_reads_inserted (tests.test_translation.TranslationTests.test_only_clock_reads_inserted) ... ok
+test_phase_accounting (tests.test_translation.TranslationTests.test_phase_accounting) ... ok
+test_refuse_before_build_or_verification (tests.test_translation.TranslationTests.test_refuse_before_build_or_verification) ... ok
+test_changed_or_stale_input (tests.test_lookup.LookupTests.test_changed_or_stale_input) ... ok
+test_definitional_alternatives_and_premises (tests.test_lookup.LookupTests.test_definitional_alternatives_and_premises) ... ok
+test_refuse_before_launch (tests.test_lookup.LookupTests.test_refuse_before_launch) ... ok
+test_same_ordered_typed_goals (tests.test_lookup.LookupTests.test_same_ordered_typed_goals) ... ok
+test_changed_emission_refused_before_lean (tests.test_batch.BatchTests.test_changed_emission_refused_before_lean) ... ok
+test_missing_clock_or_changed_result (tests.test_batch.BatchTests.test_missing_clock_or_changed_result) ... ok
+test_names_and_source_judgments (tests.test_batch.BatchTests.test_names_and_source_judgments) ... ok
+test_refuse_unqualified_machine_before_building (tests.test_batch.BatchTests.test_refuse_unqualified_machine_before_building) ... ok
+test_symmetry_must_reverse_the_local_equality (tests.test_batch.BatchTests.test_symmetry_must_reverse_the_local_equality) ... ok
+test_accounting_requires_a_complete_idle_leaf (tests.test_cold.ColdTests.test_accounting_requires_a_complete_idle_leaf) ... ok
+test_deadline_and_busy_or_stale_leaf (tests.test_cold.ColdTests.test_deadline_and_busy_or_stale_leaf) ... ok
+test_exact_limits_and_no_incomplete_summary (tests.test_cold.ColdTests.test_exact_limits_and_no_incomplete_summary) ... ok
+test_failed_child_still_leaves_raw_output (tests.test_cold.ColdTests.test_failed_child_still_leaves_raw_output) ... ok
+test_incomplete_audit_and_changed_identity (tests.test_cold.ColdTests.test_incomplete_audit_and_changed_identity) ... ok
+test_refuse_bad_delegation_and_machine_without_launch (tests.test_cold.ColdTests.test_refuse_bad_delegation_and_machine_without_launch) ... ok
+test_clock_and_transport (tests.test_handshake.HandshakeTests.test_clock_and_transport) ... ok
+test_incomplete_handshake (tests.test_handshake.HandshakeTests.test_incomplete_handshake) ... ok
+test_edit_chain (tests.test_resident.ResidentTests.test_edit_chain) ... ok
+test_fail_without_launch_when_accounting_is_unavailable (tests.test_resident.ResidentTests.test_fail_without_launch_when_accounting_is_unavailable) ... ok
+test_fresh_descriptor_for_each_window (tests.test_resident.ResidentTests.test_fresh_descriptor_for_each_window) ... ok
+test_require_new_endpoint_ids (tests.test_resident.ResidentTests.test_require_new_endpoint_ids) ... ok
+test_resident_memory_never_ignores_the_lifetime_peak (tests.test_resident.ResidentTests.test_resident_memory_never_ignores_the_lifetime_peak) ... ok
+test_exact_inventory_and_cutoffs (tests.test_performance.PerformanceTests.test_exact_inventory_and_cutoffs) ... ok
+test_missing_duplicate_reordered_and_unchecked_samples (tests.test_performance.PerformanceTests.test_missing_duplicate_reordered_and_unchecked_samples) ... ok
+test_rank_and_tree_peak (tests.test_performance.PerformanceTests.test_rank_and_tree_peak) ... ok
+test_unreadable_controller_is_unknown (tests.test_performance.PerformanceTests.test_unreadable_controller_is_unknown) ... ok
+test_diamond_and_domains (tests.test_public_project.PublicProjectTests.test_diamond_and_domains) ... ok
+test_edits_preserve_claims_and_affect_exact_clients (tests.test_public_project.PublicProjectTests.test_edits_preserve_claims_and_affect_exact_clients) ... ok
+test_pinned_sources (tests.test_public_project.PublicProjectTests.test_pinned_sources) ... ok
+test_cli_summary_full_json_and_lookup (tools.test_roadmap.RoadmapTests.test_cli_summary_full_json_and_lookup) ... ok
+test_graph_export (tools.test_roadmap.RoadmapTests.test_graph_export) ... ok
+test_invalid_graphs (tools.test_roadmap.RoadmapTests.test_invalid_graphs) ... ok
+test_only_done_satisfies_dependencies (tools.test_roadmap.RoadmapTests.test_only_done_satisfies_dependencies) ... ok
+test_parallel_work_remaining_weight_and_ties (tools.test_roadmap.RoadmapTests.test_parallel_work_remaining_weight_and_ties) ... ok
+test_schema_status_and_evidence_checks (tools.test_roadmap.RoadmapTests.test_schema_status_and_evidence_checks) ... ok
+test_absent_empty_and_substituted_files (tests.test_qualification.QualificationTests.test_absent_empty_and_substituted_files) ... ok
+test_duplicate_key_and_malformed_json (tests.test_qualification.QualificationTests.test_duplicate_key_and_malformed_json) ... ok
+test_empty_partial_duplicate_and_wrong_cases (tests.test_qualification.QualificationTests.test_empty_partial_duplicate_and_wrong_cases) ... ok
+test_failed_skipped_error_and_expected_failures (tests.test_qualification.QualificationTests.test_failed_skipped_error_and_expected_failures) ... ok
+test_passing_control_and_cli (tests.test_qualification.QualificationTests.test_passing_control_and_cli) ... ok
+test_registered_case_order_matches_discovery (tests.test_qualification.QualificationTests.test_registered_case_order_matches_discovery) ... ok
+test_stale_input_binary_policy_or_revision (tests.test_qualification.QualificationTests.test_stale_input_binary_policy_or_revision) ... ok
+test_tampered_report_even_with_recomputed_result_hash (tests.test_qualification.QualificationTests.test_tampered_report_even_with_recomputed_result_hash) ... ok
+test_unknown_never_dispatches (tests.test_qualification.QualificationTests.test_unknown_never_dispatches) ... ok
+
+----------------------------------------------------------------------
+Ran 83 tests in 32.355s
+
+OK
+Unqualified machine: No four-core affinity, Read-only cgroup filesystem, Measurement requires a private delegation, Four distinct physical cores not established, Memory limit below 32 GiB or unavailable at /
+Unqualified machine: No four-core affinity, Read-only cgroup filesystem, Measurement requires a private delegation, Four distinct physical cores not established, Memory limit below 32 GiB or unavailable at /
+cold refused before measurements
+worker refused before measurements
+warm refused before measurements
+edit refused before measurements
+parse refused before measurements
+compile refused before measurements
+local refused before measurements
+semantic refused before measurements
+forward refused before measurements
+reverse refused before measurements
+project refused before measurements
+leaf refused before measurements
+dependency refused before measurements
+
+----------------------------------------------------------------------
+Ran 280 tests in 44.275s
+
+OK
+## HEAD (no branch)

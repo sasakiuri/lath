@@ -1,0 +1,15 @@
+test_complete_synthetic_order_and_late_tampering (tests.test_section_c.SeriesTests.test_complete_synthetic_order_and_late_tampering) ... FAIL
+
+======================================================================
+FAIL: test_complete_synthetic_order_and_late_tampering (tests.test_section_c.SeriesTests.test_complete_synthetic_order_and_late_tampering)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/q02-meter/tests/test_section_c.py", line 188, in test_complete_synthetic_order_and_late_tampering
+    with self.assertRaisesRegex(ValueError, "Changed raw"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.854s
+
+FAILED (failures=1)

@@ -204,3 +204,92 @@ build, 20 cold project observations and each series of 100 edits with
 fresh serial comparisons are outstanding. Retain all 1,080 observations,
 1,110 timing values, original transcripts and failures. Preserve every
 budget. The formal Q02 suite and G09 remain open.
+
+## Controller checks before dispatch
+
+At `84ff14f23535dff8dce47b7668aa2fa35a2b3004` a synthetic supervisor
+below a 16 GiB domain under a 32 GiB mount point
+[escaped detection](replays/2ffee120/hierarchy-baseline.log). No
+measurements used that hierarchy. At
+`2ffee120afafea1684d96d3620d74599d2c995f1` the [replay](replays/2ffee120/series-verify-2ffee120.log)
+passed 69 focused controls and [270 Python tests](replays/2ffee120/series-python-2ffee120.log).
+A nested three-core limit stopped the supervisor and all individual
+drivers. Both the supervisor's domain and the target subtree are
+checked, including shared ancestors, effective CPU sets and applicable
+controller limits. The [inventory](replays/2ffee120/SHA256SUMS)
+includes the separate supervisor and delegation probes.
+
+At `f2b54ad6805f9048a4f8bdff043d33507d219d92` the
+[replay](replays/f2b54ad6/series-verify-f2b54ad6.log) passed 74 focused
+checks and [275 Python tests](replays/f2b54ad6/series-python-f2b54ad6.log).
+The live helper created a descendant that touched a 64 MiB region,
+unmapped it and touched a new 8 MiB region. Tests used ordinary files
+with synthetic readings for the controller interface. They rejected
+missing charges, a cumulative second peak, an inconsistent lifetime
+peak and changed process membership. A failed control prevented dispatch.
+
+In a clean checkout run the following with separate fresh output paths.
+The deliberately invalid delegation here is the read-only mount root.
+
+```sh
+python3 -m unittest -v tests.test_controller_paths tests.test_accounting tests.test_section_c
+python3 -m benchmarks.performance
+python3 -m benchmarks.performance /sys/fs/cgroup
+python3 -m benchmarks.accounting /sys/fs/cgroup "$CONTROL_OUTPUT"
+python3 -m benchmarks.section_c "$PREFIX" /sys/fs/cgroup "$PUBLIC_RUN"
+```
+
+Both [supervisor](replays/f2b54ad6/supervisor-f2b54ad6.json) and
+[delegation](replays/f2b54ad6/series-host-f2b54ad6.json) probes exited 3.
+The standalone control, combined supervisor and each individual
+collector refused the environment. The [inventory](replays/f2b54ad6/SHA256SUMS)
+contains their observations. No measurement leaf was created.
+Use the [private delegation procedure](../release/public-performance.md#check-peak-accounting-before-collection)
+on the reference machine. The operator must review the kernel, namespace
+limits and independent peak accounting there. This local control cannot
+replace that review or any section C observation.
+
+The clean [make check-all replay](replays/f2b54ad6/accounting-suite-f2b54ad6.log)
+at the same revision passed 275 Python tests, 12 Lean integration
+tests, 11 worker tests, 199 Rust library tests, one binary test,
+nine differential tests and the Rust-to-Lean definition comparison.
+The pilot, normalization and completion checks also passed. These
+results provide no performance qualification.
+
+## Control records at the end of a series
+
+On the previous supervisor a synthetic change to `warm/lifetime.json`
+during the last workload [escaped the final comparison](replays/42745935/retention-baseline.log).
+The earlier digest comparison covered the main responses and sampled
+logs but omitted some auxiliary records. No public series was scored.
+
+At `42745935287a24824b51ddd2c9f2fce50c46ec1a` the supervisor records
+the complete expected file set and supporting hashes for each workload,
+including retained error streams for fresh comparisons, lock results,
+independent originals, startup packets, compiler identities, inputs,
+exit and lifetime records. The aggregate comparison requires an exact
+file inventory and rejects aliases. It verifies the progress log against
+the sequence actually written and checks the separate serial peak for
+each edit and warmup.
+
+The [83 focused controls](replays/42745935/series-verify-42745935.log)
+and [280 Python tests](replays/42745935/series-python-42745935.log)
+passed. Run `python3 -m unittest -v tests.test_section_c` to exercise
+missing and changed files, duplicate links, a missing or excessive
+serial peak, reordered observations and a complete synthetic sequence.
+The [records](replays/42745935/SHA256SUMS) also cover both probes, the
+accounting refusal and every driver. The hardware and independent
+accounting requirements remain open.
+
+The separate [make check-all run](replays/42745935/accounting-suite-42745935.log)
+on the clean revision passed 280 Python tests, 12 Lean integration tests,
+11 worker tests, 199 Rust library tests, one binary test, nine differential
+tests and one Rust-to-Lean comparison. The pilot and completion checks
+passed. The [Q01 run](replays/42745935/Q01.log) covered the 44 P0
+requirements, 15 gates, six P1 decisions and 45 frozen files, then
+exercised the installed examples and the protocol. The [report](replays/42745935/Q01.json)
+has SHA-256 `6678e0dfabcdb95a19e783067f555d3fe4c09bee6cab5eaf24a161a8c94ec14b`.
+Run `python3 tools/qualify.py run Q01` on the provisioned revision.
+The [stored report check](replays/42745935/Q01-verify.log) used
+`python3 tools/qualify.py verify Q01 REPORT TRUSTED_SHA256` with the
+digest above. This is a development replay of Q01 only.

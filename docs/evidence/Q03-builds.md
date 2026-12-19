@@ -179,3 +179,73 @@ matching checked endpoints for `selfEqual`. Lint itself reported
 failure. There is no worker state trace for the original failure at
 47dda047. Its cause remains open. Neither diagnostic replaces a failed
 walkthrough. Keep revocation on any unobservable or stopped worker.
+
+## Rebuilding GNU MP from the source archive
+
+Use the [source build procedure](../release/rights.md#rebuild-the-static-archive-from-source)
+with the original pinned inputs and the additional Debian m4 archive.
+The Debian bookworm amd64 index used for both the headers and m4 had
+SHA-256 `9e0b5aabb2465b3d2e7a7fe27f9913846277833f7a2826e7767acccff5b588c5`.
+Check InRelease with the Debian archive keyring, match the compressed
+Packages index against the signed release and verify the archive
+digests before extraction. No system package was installed.
+
+### Differences found during development
+
+With the default GNU MP C flags on GCC 14 the local static archive
+had SHA-256 `ea4fe11982ad333950e94fa8caf04ec674ca87491984727ad98106a1ad16fbd7`.
+The [comparison](replays/29dae5a9/trial-compare.log) failed. Although
+the archive had 629 members and 824 defined external symbols, two
+symbols used BSS storage. The supplied archive marks both as common. Preserve the
+[configuration](replays/29dae5a9/trial-configure.log.gz),
+[build](replays/29dae5a9/trial-compile.log.gz) and
+[upstream checks](replays/29dae5a9/trial-check.log.gz). The 190
+passing checks do not excuse the inventory difference.
+
+[Isolated recompilation](replays/29dae5a9/trial-common.nm) with
+`-fcommon` restored the storage class for `__gmp_junk` in `mp_bpl.o`
+and `__gmp_rands` in `rands.o`. The initial symbol reader also
+expected identical diagnostics about members without any symbols.
+The [ELF section comparison](replays/29dae5a9/trial-members.log)
+shows that the supplied `mp_clz_tab.o` and `repl-vsnprintf.o` lack a
+symbol table. Their local counterparts have tables without any external
+definitions. The reader checks the exact diagnostics separately for
+each input and requires both named members on each side. Retain the
+GCC pedantic warning about the empty translation unit in
+`repl-vsnprintf.c` in the build logs.
+
+### Source and installed controls
+
+The source experiment used `29dae5a968009d03a6bfbd647c8993e4c001c709`
+and the original pinned Linux installation. Run
+`python3 -m unittest -v tests.test_gmp_rebuild tests.test_relink`
+and the documented relink command with `--m4` and an unused output path.
+
+The [replay](replays/29dae5a9/study-29dae5a9.log) passed 41 focused
+checks and [279 Python tests](replays/29dae5a9/study-python-29dae5a9.log).
+Each fresh build passed the same 190 upstream tests. The
+[first](replays/29dae5a9/build-1-study.json) and
+[second](replays/29dae5a9/build-2-study.json) reports are byte-identical.
+The [inventory](replays/29dae5a9/SHA256SUMS) includes the build and
+test logs, tool invocations, input pins, member and symbol records,
+test paths, raw requests and all seven sets of replies. The inventories
+of defined external symbols match, including the owning archive
+member and type of every entry.
+
+| Compared output | SHA-256 |
+| --- | --- |
+| Source-built GNU MP archive | `dbd0d523b6758ef51b29d827f04ebcf371f6551c7918c620b882267d0dca1893` |
+| Generated GNU MP header | `7d87bc6fad61f30b8ab23d5a0075062a9d6ef81eb8cc3916a26fec80dbe903cc` |
+| Stored symbol inventory JSON for either archive | `b40427257b7c74d1c82e18864f7685c4784c858ab1314bf2f1b314bdd4c0096d` |
+| Lean library with the source-built archive | `bcd2b41e3c22e1d3cc934083457551830cde3778c669e6fd633fd454e4731068` |
+
+The compact canonical symbol map in the study report uses a different
+serialization from the indented inventory files. The original static
+and dynamic study hashes and the worker digest match the preceding
+study. The third library differs from both. It uses the same application
+objects, compiled with the pinned development headers. All three
+variants checked the public product, rejected the altered goal and
+matched the original worker after excluding only validated clocks.
+The supplied archive and local build differ in bytes. Independent
+confirmation of exact provenance, recipient usability and distribution
+rights remains mandatory. Hold redistribution.

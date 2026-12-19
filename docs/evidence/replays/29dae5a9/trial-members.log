@@ -1,0 +1,16 @@
+payload mp_clz_tab.o
+  [ 4] .comment          PROGBITS        0000000000000000 000040 000012 01  MS  0   0  1
+  [ 6] .shstrtab         STRTAB          0000000000000000 000052 000035 00      0   0  1
+source mp_clz_tab.o
+  [ 4] .comment          PROGBITS        0000000000000000 000040 000020 01  MS  0   0  1
+  [ 6] .symtab           SYMTAB          0000000000000000 000060 000030 18      7   2  8
+  [ 7] .strtab           STRTAB          0000000000000000 000090 00000e 00      0   0  1
+  [ 8] .shstrtab         STRTAB          0000000000000000 00009e 000045 00      0   0  1
+payload repl-vsnprintf.o
+  [ 4] .comment          PROGBITS        0000000000000000 000040 000012 01  MS  0   0  1
+  [ 6] .shstrtab         STRTAB          0000000000000000 000052 000035 00      0   0  1
+source repl-vsnprintf.o
+  [ 4] .comment          PROGBITS        0000000000000000 000040 000020 01  MS  0   0  1
+  [ 6] .symtab           SYMTAB          0000000000000000 000060 000030 18      7   2  8
+  [ 7] .strtab           STRTAB          0000000000000000 000090 000012 00      0   0  1
+  [ 8] .shstrtab         STRTAB          0000000000000000 0000a2 000045 00      0   0  1
