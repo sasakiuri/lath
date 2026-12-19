@@ -1,0 +1,47 @@
+{
+  "commits": {
+    "lean": "6caaee842e9495688c1567e78c0e68dbb96942aa",
+    "libuv": "e9f29cb984231524e3931aa0ae2c5dae1a32884e",
+    "mimalloc": "94036de6fe20bfd8a73d4a6d142fcf532ea604d9"
+  },
+  "leanHeaders": "07b7886c98817c20d2e61f96f5f6c0abcd2aab6361764e836cf3a622c236eb0d",
+  "libcxxHeaders": "f8f31ba20b00fd5f834cb64b4c592fe263928c9be6ef82ef5c154f63875d5234",
+  "sources": {
+    "lean": {
+      "files": 163,
+      "sha256": "3fc0837c4b2ce40d4c70dde29f242dda7d892ed8bd3b4d1072f03cfbc6a9f070"
+    },
+    "libuv": {
+      "files": 14,
+      "sha256": "0451257d80207a2c61de52218608920b877e0519ecfdcf66b92e3a573a83d5b5"
+    },
+    "mimalloc": {
+      "files": 42,
+      "sha256": "45e3829b02dc1260c827f0f5f9e9c4ecc5f08a628b51d75101f1e999c39cfbe5"
+    }
+  },
+  "system": {
+    "/usr/include/x86_64-linux-gnu/gmp.h": "164265d6203c26cc550437b6a50ec21212e4fe99af8657be70a2a900a326ede6",
+    "/usr/lib/x86_64-linux-gnu/libgmp.so.10": "d15e1585c6c267296459570c8ac217ca9123044bcd4e896d2f686b32333445d2"
+  },
+  "tools": {
+    "bin/clang": "48c8e81f91e48749438c6ef92543f5a46b8bc71c88a6aaacc047ac4edeee65e2",
+    "bin/ld.lld": "e334e6e1bccf45c3efe0d078712a602f01ccad56a04c601f959e39bc69f802de",
+    "bin/lean": "92c3d35b5bfaa5e0fea413a775d504cf46cd95e1345df61c2274f76779e7e023",
+    "lib/lean/libInit.a": "d50f0f30e78509dfd672ad08da0491a695e0ec3fa9fed4b13bdbd223728f3f02",
+    "lib/lean/libInit_shared.so": "44bc5837306f8e24a5db0db56d56ca3114415bd65e3b107426d3c93e21d20098",
+    "lib/lean/libLean.a": "aafa430f11ad574f3126dc8a62e115192aea5c88019b7efd1f43a9f252814b9e",
+    "lib/lean/libStd.a": "ba75db582f5079052faaebcb8995b7ebe2182fc3af691c4c10259a21cb71c860",
+    "lib/lean/libleancpp.a": "1d02703c40b60e340e4f088b89a773d106ca2b98aea95d91db81a443d89cfcc0",
+    "lib/lean/libleanrt.a": "1459d81b9bee0ac0cc0693238165fa605d22ed63e43755d49c97122fe3ade8ce",
+    "lib/lean/libleanshared.so": "2ab605c74c78f9ba4431a7b5305a4b28a9071d8a826f223eb14fe5530f78e14d",
+    "lib/lean/libleanshared_1.so": "44bc5837306f8e24a5db0db56d56ca3114415bd65e3b107426d3c93e21d20098",
+    "lib/libLLVM-15.so": "822f719c121e82b5bd6422edacb1f94633b7c5c9bfdc2fa5b01df9cd62c13ae0",
+    "lib/libc++.a": "a1280e0604664633122e0c0189b5edfdd40db42788435bb11157346eb7beeec7",
+    "lib/libc++abi.a": "0951a97e3de791e1ffde5bb8d86b6b08ca0771a2a11b76f7f74711e76215086d",
+    "lib/libclang-cpp.so.15": "7e22feee8175f519340ef33721b88a34b1763ce8aa8b1bbe014912fd6159e858",
+    "lib/libgmp.a": "7883a20369b35b0b3012c30a408c07ab03eab0dc912061a93d4caa809c91410c",
+    "lib/libunwind.a": "394f2036bfdef11f6a3552578759416684c7572c90eb962954bae26eb9df7058",
+    "lib/libuv.a": "f5b243e37f7ef8087e9bc075401bf799f2ae40fa0fbc17d33d8df641e5d91c40"
+  }
+}
