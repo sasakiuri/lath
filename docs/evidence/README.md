@@ -1,5 +1,8 @@
 # Replaying development evidence
 
+Read the [development acceptance report](development.md) for the tested
+revision, ordinary regressions and the separate release decision.
+
 Use the [task ledger](../milestones/tasks.toml) to find each reviewed
 source revision, evidence path and outstanding issue. Run
 `python3 tools/roadmap.py --json` for the live dependency graph. Evidence

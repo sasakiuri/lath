@@ -1,0 +1,170 @@
+test_collision (tests.qualification_distribution.ArchiveTests.test_collision) ... ok
+test_oracle (tests.qualification_distribution.ArchiveTests.test_oracle) ... A05 oracle 979aec4e7e348fee3384ca8a806e9cb33f372608 d42980b8b94483783676c5cccb73b2151b65e36f13cea799eb625c22ed26a30a 19
+ok
+test_trace (tests.qualification_distribution.ArchiveTests.test_trace) ... ok
+    Finished `release` profile [optimized] target(s) in 0.20s
+Host SHA-256 e9c539c74034b668c8aaca4365025e9cd97e5515b95f29e6d5d4a61bf4b7c111
+Installed /tmp/tmpmhwlfmv1/initial/bin/lath
+A05 relocated e9c539c74034b668c8aaca4365025e9cd97e5515b95f29e6d5d4a61bf4b7c111 8fd480689b914189d48dbc0dcb43ecab1a842839254bb9afa38666a25eb95f06
+test_offline (tests.qualification_distribution.DistributionTests.test_offline) ... A05 offline doctor host and private Lean only None
+A05 offline check host and private Lean only b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627
+A05 offline lint host and private Lean only b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627
+A05 offline test host and private Lean only b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627
+A05 offline audit host and private Lean only b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627
+A05 offline verify host and private Lean only b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627
+U04 CI 0 b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627 ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+A05 offline ci host and private Lean only b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627
+ok
+test_project (tests.qualification_distribution.DistributionTests.test_project) ... U04 CI 0 93ab2793aa3582de01489703c9ab0670aa4eca6039c842a555655087e9b2117c ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+A05 project 93ab2793aa3582de01489703c9ab0670aa4eca6039c842a555655087e9b2117c open obligation refused
+ok
+test_shared (tests.qualification_distribution.DistributionTests.test_shared) ... test_cancellation (tests.qualification_ci.CiTests.test_cancellation) ... U04 CI 3 b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627 ['unavailable', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked'] ['ci.cancelled']
+ok
+test_diamond (tests.qualification_ci.CiTests.test_diamond) ... U04 CI 0 06ea2b52a30ec1d980b59990b4c0b7e5b0be55d8914463bc4872dec55445d39f ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+U04 CI 2 None ['invalid', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked'] ['package.conflict']
+ok
+test_named_cases (tests.qualification_ci.CiTests.test_named_cases) ... U04 CI 0 d55f43ce78b0e16f7639c4bff12b42ab17dd6b694f5a9291cfac31203b316299 ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+U04 CI 1 c57bb8498f6a2bcd94256f00bd5d0ee857061b904010d2ca568aef7a779e1c72 ['passed', 'passed', 'passed', 'passed', 'passed', 'failed', 'passed', 'passed'] ['test.failed']
+ok
+test_project (tests.qualification_ci.CiTests.test_project) ... U04 CI 0 884132f0f97bdeb7ea9efd1d62567a9ab7216c9652ef856bc6c6ea2b9464ada9 ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+U04 CI 0 884132f0f97bdeb7ea9efd1d62567a9ab7216c9652ef856bc6c6ea2b9464ada9 ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+U04 CI 0 884132f0f97bdeb7ea9efd1d62567a9ab7216c9652ef856bc6c6ea2b9464ada9 ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+U04 CI 0 884132f0f97bdeb7ea9efd1d62567a9ab7216c9652ef856bc6c6ea2b9464ada9 ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+U04 CI 1 387f052f14e7221a56ae5b09487b0a5c21468061beb8a69944b154de0f5c8e68 ['passed', 'failed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] ['format.difference']
+U04 CI 1 387f052f14e7221a56ae5b09487b0a5c21468061beb8a69944b154de0f5c8e68 ['passed', 'failed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] ['format.difference']
+U04 CI 1 387f052f14e7221a56ae5b09487b0a5c21468061beb8a69944b154de0f5c8e68 ['passed', 'failed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] ['format.difference']
+U04 CI 2 None ['invalid', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked'] ['package.lock_mismatch']
+U04 CI 2 None ['invalid', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked'] ['package.lock_mismatch']
+U04 CI 2 None ['invalid', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked'] ['package.lock_mismatch']
+ok
+test_stage_controls (tests.qualification_ci.CiTests.test_stage_controls) ... U04 live stage mutations rejected dependencies formatting lint compilation verification tests axioms obligations
+ok
+test_stale (tests.qualification_ci.CiTests.test_stale) ... U04 CI 2 b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627 ['invalid', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked'] ['edit.conflict']
+U04 CI 2 b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627 ['invalid', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked'] ['edit.conflict']
+U04 CI 2 b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627 ['invalid', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked'] ['edit.conflict']
+ok
+test_standalone (tests.qualification_ci.CiTests.test_standalone) ... U04 CI 0 b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627 ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+U04 CI 0 b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627 ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+U04 CI 0 b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627 ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+U04 CI 1 63d53926e604ed0e9dfe4b9149a44df57308a79420e926b437145dae1f34fd06 ['passed', 'passed', 'failed', 'failed', 'failed', 'failed', 'failed', 'failed'] ['test.failed', 'proof.hole', 'proof.hole']
+U04 CI 1 63d53926e604ed0e9dfe4b9149a44df57308a79420e926b437145dae1f34fd06 ['passed', 'passed', 'failed', 'failed', 'failed', 'failed', 'failed', 'failed'] ['test.failed', 'proof.hole', 'proof.hole']
+U04 CI 1 63d53926e604ed0e9dfe4b9149a44df57308a79420e926b437145dae1f34fd06 ['passed', 'passed', 'failed', 'failed', 'failed', 'failed', 'failed', 'failed'] ['test.failed', 'proof.hole', 'proof.hole']
+U04 CI 1 93b4020802386e1bd9ceeb2f488771a6bdbdac8a4351f9d13421749207667b16 ['passed', 'failed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] ['format.difference']
+ok
+test_article (tests.qualification_ci.ToolchainTests.test_article) ... U04 doc 0 4486ce45711fe164a06675739b387377906d30e27c67c5d3ce05be1893e16c16
+U04 doc 2 4486ce45711fe164a06675739b387377906d30e27c67c5d3ce05be1893e16c16 document.output
+U04 doc 0 ac37e02708dcf3ab8f754076063bad59c8d24aa38955a1863810271fde21a645
+U04 doc 2 41165c02794996b25a04ff0cfd8b41626d1ad70adbfceb5f0f767bd8399e0b6b document.unresolved
+ok
+test_commands (tests.qualification_ci.ToolchainTests.test_commands) ... U04 ci 0 b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627
+U04 ci 1 63d53926e604ed0e9dfe4b9149a44df57308a79420e926b437145dae1f34fd06 test.failed proof.hole proof.hole
+ok
+test_compatibility (tests.qualification_ci.ToolchainTests.test_compatibility) ... A01 version 1 serve add_comm x y
+A01 version 1 editor add_comm x y
+A01 version 1 agent add_comm x y
+A01 malformed 23 per stream
+A01 repair 35c482441f83483f84f72b8b88c0ab8679550a7a0e895b23c1236b75d8b5c9a2 69c4b8ed2242b0fa0f7cffef9fd3b6207e58b7a9fe516a8b376f895895cdc89d
+A01 unresolved, exhausted and completed premise controls
+A01 Python v1 reference capabilities search verify inspect try verify ir roundtrip
+Traceback (most recent call last):
+  File "/workspace/work/recheck-service/tools/qualify.py", line 1136, in <module>
+    main()
+  File "/workspace/work/recheck-service/tools/qualify.py", line 1128, in main
+    data = run("E01" if args.command == "check" else args.suite)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/recheck-service/tools/qualify.py", line 1104, in run
+    results = execute(tests, snapshot["cases"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/recheck-service/tools/qualify.py", line 1041, in execute
+    outcome = runner.run(tests)
+              ^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/runner.py", line 240, in run
+    test(result)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/suite.py", line 122, in run
+    test(result)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/suite.py", line 122, in run
+    test(result)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py", line 690, in __call__
+    return self.run(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py", line 634, in run
+    self._callTestMethod(testMethod)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py", line 589, in _callTestMethod
+    if method() is not None:
+       ^^^^^^^^
+  File "/workspace/work/recheck-service/tests/qualification_distribution.py", line 265, in test_shared
+    execute(tests, names)
+  File "/workspace/work/recheck-service/tools/qualify.py", line 1041, in execute
+    outcome = runner.run(tests)
+              ^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/runner.py", line 240, in run
+    test(result)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/suite.py", line 122, in run
+    test(result)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/suite.py", line 122, in run
+    test(result)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py", line 690, in __call__
+    return self.run(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py", line 634, in run
+    self._callTestMethod(testMethod)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py", line 589, in _callTestMethod
+    if method() is not None:
+       ^^^^^^^^
+  File "/workspace/work/recheck-service/tests/qualification_toolchain.py", line 621, in test_compatibility
+    self.replay([
+  File "/workspace/work/recheck-service/tests/qualification_toolchain.py", line 564, in replay
+    results = runner.run(unittest.TestSuite(cases))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/runner.py", line 240, in run
+    test(result)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/suite.py", line 122, in run
+    test(result)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py", line 690, in __call__
+    return self.run(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py", line 634, in run
+    self._callTestMethod(testMethod)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py", line 589, in _callTestMethod
+    if method() is not None:
+       ^^^^^^^^
+  File "/workspace/work/recheck-service/tests/qualification_service.py", line 856, in test_public
+    text = preview("from-lean", EXAMPLES / file, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/recheck-service/tests/qualification_service.py", line 690, in preview
+    reply = self.cli(command, path, *options)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/recheck-service/tests/qualification_service.py", line 137, in cli
+    p = execute([command, *args, "--json"])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/recheck-service/tests/qualification_service.py", line 52, in execute
+    return subprocess.run([BINARY, *args], cwd=ROOT, input=stdin,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 2115, in _communicate
+    ready = selector.select(timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/selectors.py", line 415, in select
+    fd_event_list = self._selector.poll(timeout)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

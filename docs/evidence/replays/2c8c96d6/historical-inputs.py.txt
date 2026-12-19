@@ -1,0 +1,24 @@
+import tomllib, json, hashlib,subprocess, pathlib, sys
+sha=lambda b:hashlib.sha256(b).hexdigest()
+def read(path):return pathlib.Path(path).read_bytes()
+def blob(rev,path):return subprocess.check_output(['git','cat-file','blob',f'{rev}:{path}'])
+for t in tomllib.loads(read("docs/milestones/tasks.toml").decode())['task']:
+ if t['status'] not in ['Done','Blocked']:continue
+ i,s=t['id'],t['commit']
+ subprocess.run(['git','merge-base','--is-ancestor',s,'HEAD'],check=True)
+ review=read(t['evidence']).decode()
+ assert review.strip(),t
+ if not pathlib.Path('docs/evidence/'+i+'.json').exists():
+  print(i,s,sha(review.encode()),'manual record')
+  continue
+ b=read('docs/evidence/'+i+'.json')
+ report=json.loads(b)
+ manifest=report['manifest']
+ assert manifest['baseCommit']==s and manifest['suite']==i and report['verdict']=='passed'
+ assert sha(b) in review,(i,sha(b))
+ assert manifest["cases"]==[c['case'] for c in report['results'] if c['status']=='passed'] and len(report['results'])==len(manifest['cases'])
+ assert sha((json.dumps(report['results'],sort_keys=True,ensure_ascii=False)+'\n').encode())==report['resultsSha256']
+ for section in ['policy','inputs']:
+  for path,digest in manifest[section].items():
+   assert sha(blob(s,path))==digest,(path,s)
+ print(i,s,sha(b),'ok',len(manifest['cases']),len(manifest['inputs']))

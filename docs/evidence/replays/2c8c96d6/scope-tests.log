@@ -1,0 +1,33 @@
+test_cannot_hide_work_or_add_a_release_dependency (tests.test_development.DevelopmentTests.test_cannot_hide_work_or_add_a_release_dependency) ... ok
+test_development_target_runs_regressions_without_public_qualification (tests.test_development.DevelopmentTests.test_development_target_runs_regressions_without_public_qualification) ... ok
+test_disjoint_scopes_cover_all_mandatory_tasks (tests.test_development.DevelopmentTests.test_disjoint_scopes_cover_all_mandatory_tasks) ... ok
+test_ledger_exit_is_independent_of_release_approval (tests.test_development.DevelopmentTests.test_ledger_exit_is_independent_of_release_approval) ... ok
+test_cli_summary_full_json_and_lookup (tools.test_roadmap.RoadmapTests.test_cli_summary_full_json_and_lookup) ... ok
+test_graph_export (tools.test_roadmap.RoadmapTests.test_graph_export) ... ok
+test_invalid_graphs (tools.test_roadmap.RoadmapTests.test_invalid_graphs) ... ok
+test_only_done_satisfies_dependencies (tools.test_roadmap.RoadmapTests.test_only_done_satisfies_dependencies) ... ok
+test_parallel_work_remaining_weight_and_ties (tools.test_roadmap.RoadmapTests.test_parallel_work_remaining_weight_and_ties) ... ok
+test_schema_status_and_evidence_checks (tools.test_roadmap.RoadmapTests.test_schema_status_and_evidence_checks) ... ok
+test_coverage_requires_the_frozen_map_and_all_p0_tasks (tests.test_decision.DecisionTests.test_coverage_requires_the_frozen_map_and_all_p0_tasks) ... ok
+test_gate_names_and_producers_match_release_policy (tests.test_decision.DecisionTests.test_gate_names_and_producers_match_release_policy) ... ok
+test_no_aliases_in_object_store (tests.test_decision.DecisionTests.test_no_aliases_in_object_store) ... ok
+test_no_early_closing_and_no_missing_role_pins (tests.test_decision.DecisionTests.test_no_early_closing_and_no_missing_role_pins) ... ok
+test_reject_incomplete_audit (tests.test_decision.DecisionTests.test_reject_incomplete_audit) ... ok
+test_reject_partial_mixed_and_unknown_gates (tests.test_decision.DecisionTests.test_reject_partial_mixed_and_unknown_gates) ... ok
+test_reviewers_cannot_score_or_implement (tests.test_decision.DecisionTests.test_reviewers_cannot_score_or_implement) ... ok
+test_build_substitution_and_reuse (tests.test_candidate.CandidateTests.test_build_substitution_and_reuse) ... ok
+test_guard_serializes_rebuilds_and_public_installations (tests.test_candidate.CandidateTests.test_guard_serializes_rebuilds_and_public_installations) ... Installation space {}
+ok
+test_installation_space_before_dispatch (tests.test_candidate.CandidateTests.test_installation_space_before_dispatch) ... ok
+test_matrix_is_derived_from_ledger (tests.test_candidate.CandidateTests.test_matrix_is_derived_from_ledger) ... ok
+test_matrix_rejects_drift_before_during_and_after_verification (tests.test_candidate.CandidateTests.test_matrix_rejects_drift_before_during_and_after_verification) ... ok
+test_no_changed_snapshot_or_unknown_suite (tests.test_candidate.CandidateTests.test_no_changed_snapshot_or_unknown_suite) ... Installation space {}
+ok
+test_no_plan_without_authentication (tests.test_candidate.CandidateTests.test_no_plan_without_authentication) ... ok
+test_public_binaries_include_every_shared_input_once (tests.test_candidate.CandidateTests.test_public_binaries_include_every_shared_input_once) ... ok
+test_public_identity_binds_inputs_and_support_matrix (tests.test_candidate.CandidateTests.test_public_identity_binds_inputs_and_support_matrix) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.489s
+
+OK

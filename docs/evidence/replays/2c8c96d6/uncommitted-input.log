@@ -1,0 +1,58 @@
+test_cli_summary_full_json_and_lookup (tools.test_roadmap.RoadmapTests.test_cli_summary_full_json_and_lookup) ... ok
+test_graph_export (tools.test_roadmap.RoadmapTests.test_graph_export) ... ok
+test_invalid_graphs (tools.test_roadmap.RoadmapTests.test_invalid_graphs) ... ok
+test_only_done_satisfies_dependencies (tools.test_roadmap.RoadmapTests.test_only_done_satisfies_dependencies) ... ok
+test_parallel_work_remaining_weight_and_ties (tools.test_roadmap.RoadmapTests.test_parallel_work_remaining_weight_and_ties) ... ok
+test_schema_status_and_evidence_checks (tools.test_roadmap.RoadmapTests.test_schema_status_and_evidence_checks) ... ok
+test_coverage_requires_the_frozen_map_and_all_p0_tasks (tests.test_decision.DecisionTests.test_coverage_requires_the_frozen_map_and_all_p0_tasks) ... ok
+test_gate_names_and_producers_match_release_policy (tests.test_decision.DecisionTests.test_gate_names_and_producers_match_release_policy) ... ok
+test_no_aliases_in_object_store (tests.test_decision.DecisionTests.test_no_aliases_in_object_store) ... ok
+test_no_early_closing_and_no_missing_role_pins (tests.test_decision.DecisionTests.test_no_early_closing_and_no_missing_role_pins) ... ok
+test_reject_incomplete_audit (tests.test_decision.DecisionTests.test_reject_incomplete_audit) ... ok
+test_reject_partial_mixed_and_unknown_gates (tests.test_decision.DecisionTests.test_reject_partial_mixed_and_unknown_gates) ... ok
+test_reviewers_cannot_score_or_implement (tests.test_decision.DecisionTests.test_reviewers_cannot_score_or_implement) ... ok
+test_build_substitution_and_reuse (tests.test_candidate.CandidateTests.test_build_substitution_and_reuse) ... ok
+test_guard_serializes_rebuilds_and_public_installations (tests.test_candidate.CandidateTests.test_guard_serializes_rebuilds_and_public_installations) ... Installation space {}
+ok
+test_installation_space_before_dispatch (tests.test_candidate.CandidateTests.test_installation_space_before_dispatch) ... ok
+test_matrix_is_derived_from_ledger (tests.test_candidate.CandidateTests.test_matrix_is_derived_from_ledger) ... ok
+test_matrix_rejects_drift_before_during_and_after_verification (tests.test_candidate.CandidateTests.test_matrix_rejects_drift_before_during_and_after_verification) ... ok
+test_no_changed_snapshot_or_unknown_suite (tests.test_candidate.CandidateTests.test_no_changed_snapshot_or_unknown_suite) ... Installation space {}
+ok
+test_no_plan_without_authentication (tests.test_candidate.CandidateTests.test_no_plan_without_authentication) ... ok
+test_public_binaries_include_every_shared_input_once (tests.test_candidate.CandidateTests.test_public_binaries_include_every_shared_input_once) ... ok
+test_public_identity_binds_inputs_and_support_matrix (tests.test_candidate.CandidateTests.test_public_identity_binds_inputs_and_support_matrix) ... ok
+setUpClass (tests.test_qualification.QualificationTests) ... ERROR
+test_coverage (tests.qualification_contracts.ContractTests.test_coverage) ... Q01 traced 42 mandatory obligations across 15 gates 308d61b8cfeb8e20ef1c7f5269f0fa1d231cdcd113d988965d60268d04484025
+ok
+test_dispositions (tests.qualification_contracts.ContractTests.test_dispositions) ... Q01 scope O01 O02 O03 O04 O07 O08
+ok
+test_inventory (tests.qualification_contracts.ContractTests.test_inventory) ... Q01 frozen files 45 b95bfef690a5bfd71ad2703dc3dde7c2683b2749d0f29a0bf837a9a8f4b4b344
+ok
+test_references (tests.qualification_contracts.ContractTests.test_references) ... Q01 references and schema checked
+ok
+
+======================================================================
+ERROR: setUpClass (tests.test_qualification.QualificationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/k01-test/tests/test_qualification.py", line 22, in setUpClass
+    cls.data = q.run("E01")
+               ^^^^^^^^^^^^
+  File "/workspace/work/k01-test/tools/qualify.py", line 1094, in run
+    snapshot = manifest(task)
+               ^^^^^^^^^^^^^^
+  File "/workspace/work/k01-test/tools/qualify.py", line 1018, in manifest
+    **source_snapshot(
+      ^^^^^^^^^^^^^^^^
+  File "/workspace/work/k01-test/tools/qualify.py", line 1002, in source_snapshot
+    "inputs": inventory(("tools/qualify.py", *inputs), revision=revision),
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/k01-test/tools/qualify.py", line 978, in inventory
+    raise ValueError(f"Uncommitted or changed qualification input: {name}")
+ValueError: Uncommitted or changed qualification input: tools/test_roadmap.py
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.503s
+
+FAILED (errors=1)

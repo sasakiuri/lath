@@ -1,0 +1,61 @@
+test_layout (tests.qualification_editor.EditorTests.test_layout) ... ok
+test_lsp (tests.qualification_editor.EditorTests.test_lsp) ... A04 LSP UTF-16, six versions, cancellation, recovery and close
+ok
+test_project (tests.qualification_editor.EditorTests.test_project) ... A04 linked Result Base.lath 6fc84ade984a29fd022fb8a1635d53369019b623eab33b7617fdbf9034317f28 2
+A04 linked Result Result.lath 12369b67a17b79aa414b372a3945fbcc0fd49a2f7c7f9210e99058fada724ee5 2
+A04 linked Claims Base.lath 6fc84ade984a29fd022fb8a1635d53369019b623eab33b7617fdbf9034317f28 8
+A04 linked Claims Result.lath f07a5b9a741f602ef62f3bd44798752eff4c326cf107620ae8b505508ae7efc3 8
+A04 linked Number Seed.lath bad4471f7c5926f9ced6eb84ba2ba4fed8badf2104f07e54bd46a5bc73798b3a 7
+A04 linked Scale Base.lath b210fc102a5fffd91028aff8f89fa12c030c4076692247381b7d3211a2046da0 2
+A04 linked Study Notes/Tools.lath edf90ee42ee3686d9ea29ccfd17110f71cd96048fce0184be26268e4aa5d3029 13
+A04 linked Study Conclusion.lath da6875ac87f29094cf42f2392d2032e1baf557d8d2ea6ddbc223ca0d45313a77 13
+ok
+test_public (tests.qualification_editor.EditorTests.test_public) ... A04 formatted examples/larger.lath 196a9d50521560e18e10dbab6c6957d887dc85955808bc8c3da10d52f76cf558 344ce6689aef6f21b1b3631e9adc572d3959c609a10f4caaa53d899bec719c93
+A04 formatted examples/split_bound.lath e3d4395ebdd048d6380de85a410032472262fad9143dbeb98948c407a2347761 79684cb4ec0f714509ada2bc959f4459a1442f5d6f0a9b34ef78e87d908d6a85
+A04 formatted examples/step_bound.lath a3e45e828f541c885ccdc3583e1197a252560756219c31a082f55e3bd08716ca 0e9ac42784bdc4f894830da95e0871fd1f503a44476131f40a8fe4d859f8d543
+A04 formatted examples/strict_bound.lath 03f63a2e7e0627f4f375dd362e3838018502381de3a7b5d262d9665e72c267de 1f57c1e6e09125b942a7f9462a53ff4701621b3d6c1d557a2b1f61a6ee28a9c4
+A04 formatted examples/successor.lath bb23a8756583a1fb010ce1eaef8ea72579fd570d469ec8c19f5c9e4fdf3e6319 0fed2b847c90fe0e5e2cef606468aafc5b9f33528b148742db38e1e46f456015
+Traceback (most recent call last):
+  File "/workspace/work/k01-test/tools/qualify.py", line 1136, in <module>
+    main()
+  File "/workspace/work/k01-test/tools/qualify.py", line 1128, in main
+    data = run("E01" if args.command == "check" else args.suite)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/k01-test/tools/qualify.py", line 1104, in run
+    results = execute(tests, snapshot["cases"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/k01-test/tools/qualify.py", line 1041, in execute
+    outcome = runner.run(tests)
+              ^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/runner.py", line 240, in run
+    test(result)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/suite.py", line 122, in run
+    test(result)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/suite.py", line 122, in run
+    test(result)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py", line 690, in __call__
+    return self.run(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py", line 634, in run
+    self._callTestMethod(testMethod)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py", line 589, in _callTestMethod
+    if method() is not None:
+       ^^^^^^^^
+  File "/workspace/work/k01-test/tests/qualification_editor.py", line 273, in test_public
+    row = receive()
+          ^^^^^^^^^
+  File "/workspace/work/k01-test/tests/qualification_editor.py", line 145, in receive
+    response = pending.get(timeout=900)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py", line 359, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
