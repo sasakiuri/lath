@@ -17,16 +17,36 @@ the transitive Q04 prerequisites. It requires the installed host and
 checksum list to match the recipe. The two snapshots around inspection
 check input stability only.
 
-During a rehearsal save `tools.qualify.encode(tools.candidate.snapshot(prefix))`
-before the public commands. Keep the bytes with the transcript. Call
+After provisioning all tools, save the canonical bytes of both inventories
+before running any suite. Use fresh output paths outside the checkout.
+
+```python
+from tools.candidate import encode, public_binaries, snapshot
+
+inputs = snapshot(prefix)
+initial_binaries = public_binaries(inputs["matrix"])
+with source_path.open("xb") as stream:
+    stream.write(encode(inputs))
+with binaries_path.open("xb") as stream:
+    stream.write(encode(initial_binaries))
+```
+
+The second inventory hashes every registered suite's local artifacts and
+executables, including the development host outside the installed tree.
+It does not count an unregistered prerequisite as covered.
+Keep both inventories with the transcript. Call
 `readonly(before, after)` on the snapshots around each read-only workflow.
+Compare `initial_binaries` with a fresh `public_binaries(inputs["matrix"])`
+using the same function, including on failure. Do not share mutable
+build outputs between concurrent commands.
 Include each project's working sources, configuration and lockfiles in
 the per-workflow comparisons even when outside the checkout. Capture all
 commands, exits, logs and findings. Run `make check-all`, every standalone
 check and every reviewed public suite. Never execute strings from task
-data. Use `verify_matrix(snapshot, reports, pins)` with raw report bytes
+data. Use `verify_matrix(inputs, reports, pins, initial_binaries)` with raw report bytes
 and separately trusted SHA-256 values indexed by registered prerequisite.
-It checks registered reports against the live provisioned checkout.
+It checks each report against the initial hashes and the live checkout,
+then checks the provisioned binaries again.
 Missing registrations fail. Standalone transcripts, installed command
 coverage, input comparisons and zero unresolved correctness defects still
 need separate review.
@@ -174,11 +194,13 @@ or closing ledger procedure. It never modifies the ledger or publishes.
 
 In the provisioned A03 tree compile the locked Rust tests before the
 public rehearsal. Include both targets with the qualification feature.
+Cargo integration tests also build the CLI. Keep the separate target
+directory below so that they cannot replace the ordinary release host.
 Compilation alone provides no result. Preserve the 900-second deadline
 on each test command and inspect every failed run.
 
 ```sh
-cargo test --locked --offline --release --features qualification --no-run --test incremental --lib
+cargo test --locked --offline --release --features qualification --target-dir target/qualification-incremental --no-run --test incremental --lib
 python3 tools/qualify.py run A03
 ```
 

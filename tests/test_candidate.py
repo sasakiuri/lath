@@ -82,7 +82,52 @@ class CandidateTests(TestCase):
             del c.qualify.SUITES["U04"]
             incomplete = c.public_matrix(tasks)
             with self.assertRaisesRegex(ValueError, "Unregistered"):
-                c.verify_matrix({"matrix": incomplete}, {}, {})
+                c.verify_matrix({"matrix": incomplete}, {}, {}, {})
+
+    def test_public_binaries_include_every_shared_input_once(self):
+        matrix = c.public_matrix(c.roadmap.load()[0])
+        host = "target/release/lath-preview"
+
+        def inventory(paths, tools):
+            self.assertEqual(paths.count(host), 1)
+            self.assertEqual(tools.count("lean"), 1)
+            return {k: c.digest(k.encode()) for k in ("python", *paths, *tools)}
+
+        with patch.object(c.qualify, "binary_hashes", side_effect=inventory) as check:
+            pins = c.public_binaries(matrix)
+            check.assert_called_once()
+        self.assertEqual(set(pins), {k for k, row in matrix.items() if row.get("suite")})
+        self.assertEqual(pins["U03"][host], pins["U02"][host])
+        self.assertNotIn(host, pins["A03"])
+        self.assertIn("python", pins["E01"])
+        with self.assertRaisesRegex(ValueError, "Empty"):
+            c.public_binaries({"absent": {"suite": None}})
+        matrix["U03"]["suite"]["binaries"] = ("lean",)
+        with self.assertRaisesRegex(ValueError, "Ambiguous"):
+            c.public_binaries(matrix)
+
+    def test_matrix_rejects_drift_before_during_and_after_verification(self):
+        matrix = {"E01": {"suite": {"binaries": (), "executables": ()}}}
+        revision = self.snapshot["sourceCommit"]
+        snapshot = dict(self.snapshot, matrix=matrix)
+        original = {"E01": {"python": "a" * 64}}
+        changed = {"E01": {"python": "b" * 64}}
+        with patch.object(c.rebuild, "revision", return_value=revision), \
+                patch.object(c, "public_matrix", return_value=matrix), \
+                patch.object(c, "public_binaries") as inspect, patch.object(c.qualify, "verify"):
+            for index in (None, 0, 1, 2):
+                observations = [original, original, original]
+                if index is not None:
+                    observations[index] = changed
+                before, report, after = observations
+                inspect.side_effect = [before, after]
+                raw = c.encode({"manifest": {"baseCommit": revision, "binaries": report["E01"]}})
+                args = snapshot, {"E01": raw}, {"E01": c.digest(raw)}, original
+                if index is None:
+                    c.verify_matrix(*args)
+                else:
+                    with self.subTest(index=index), self.assertRaisesRegex(ValueError, "changed|Changed"):
+                        c.verify_matrix(*args)
 
     def test_no_plan_without_authentication(self):
         with patch.object(c.plan, "verify_packet") as check, self.assertRaises(ValueError):

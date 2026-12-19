@@ -11,6 +11,7 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+TARGET = "target/qualification-incremental"
 TOOLCHAIN = "leanprover/lean4:v4.19.0"
 POLICY = ["Classical.choice", "Quot.sound", "propext"]
 SEED = 0x4C415448A03
@@ -105,8 +106,13 @@ def execute(args, timeout):
 
 
 def run(target, names):
+    # Integration tests also build the feature-enabled CLI. Never replace the public host.
+    output = ROOT / TARGET / "release"
+    if output.resolve() != output:
+        raise ValueError("Aliased incremental build directory")
     result = execute(["cargo", "test", "--locked", "--offline", "--release", "--features",
-                      "qualification", *target, "--", "--test-threads=1", "--show-output",
+                      "qualification", "--target-dir", TARGET, *target,
+                      "--", "--test-threads=1", "--show-output",
                       "--exact", *names], timeout=900)
     lines = result.stdout.splitlines()
     if result.returncode or sorted(x for x in lines if x.startswith("test ") and " ... " in x) != sorted(

@@ -3,9 +3,11 @@
 from contextlib import redirect_stderr
 import io
 import os
+from pathlib import Path
 import signal
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -39,6 +41,7 @@ class IncrementalRunnerTests(unittest.TestCase):
             self.assertEqual(command.call_args.kwargs, {"timeout": 900})
             self.assertEqual(command.call_args.args[0], [
                 "cargo", "test", "--locked", "--offline", "--release", "--features", "qualification",
+                "--target-dir", "target/qualification-incremental",
                 "--lib", "--", "--test-threads=1", "--show-output", "--exact", "check"])
         with patch.object(suite, "run", side_effect=[["first"], ["next"]]) as run:
             Control.setUpClass()
@@ -47,6 +50,23 @@ class IncrementalRunnerTests(unittest.TestCase):
             Control.setUpClass()
             self.assertEqual(Control.public_run(), ["next"])
             self.assertEqual(run.call_count, 2)
+
+    def test_integration_does_not_share_the_public_release_target(self):
+        with TemporaryDirectory() as temp, patch.object(suite, "ROOT", Path(temp)), \
+                patch.object(suite, "execute") as command:
+            command.return_value = subprocess.CompletedProcess(
+                [], 0, "test stream ... ok\n1 passed; 0 failed; 0 ignored\n", "")
+            suite.run(["--test", "incremental"], ["stream"])
+            args = command.call_args.args[0]
+            self.assertEqual(args[args.index("--target-dir"):args.index("--")],
+                             ["--target-dir", "target/qualification-incremental", "--test", "incremental"])
+            command.reset_mock()
+            target = Path(temp) / "target"
+            (target / "release").mkdir(parents=True)
+            (target / "qualification-incremental").symlink_to(target, target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, "Aliased"):
+                suite.run(["--test", "incremental"], ["stream"])
+            command.assert_not_called()
 
     def test_real_timeout_keeps_partial_output_and_stops_own_session(self):
         code = ("import os,signal; print(os.getpid(), os.getpgrp(), flush=True); "

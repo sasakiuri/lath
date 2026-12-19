@@ -71,10 +71,23 @@ def snapshot(prefix):
 
 
 def readonly(before, after):
-    require(encode(before) == encode(after), "Source, lock, suite or installation changed")
+    require(encode(before) == encode(after), "Source, lock, suite, binary or installation changed")
 
 
-def verify_matrix(snapshot, reports, pins):
+def public_binaries(matrix):
+    """Pin the provisioned inputs for each registered suite before running any of them."""
+    suites = {key: row["suite"] for key, row in matrix.items() if row.get("suite")}
+    require(suites, "Empty public suite inventory")
+    artifacts = sorted({path for suite in suites.values() for path in suite["binaries"]})
+    tools = sorted({name for suite in suites.values() for name in suite["executables"]})
+    names = ["python", *artifacts, *tools]
+    require(len(set(names)) == len(names), "Ambiguous public binary name")
+    pins = qualify.binary_hashes(artifacts, tools)
+    return {key: {name: pins[name] for name in ("python", *suite["binaries"], *suite["executables"])}
+            for key, suite in suites.items()}
+
+
+def verify_matrix(snapshot, reports, pins, initial_binaries):
     """Verify each registered report on its own provisioned revision and environment."""
     expected = {key for key, row in snapshot["matrix"].items() if "suite" in row}
     require(expected and all(snapshot["matrix"][k]["suite"] for k in expected),
@@ -84,10 +97,13 @@ def verify_matrix(snapshot, reports, pins):
     hashes(pins, expected)
     require(snapshot["sourceCommit"] == rebuild.revision(), "Wrong public report checkout")
     readonly(snapshot["matrix"], public_matrix(roadmap.load()[0]))
+    readonly(initial_binaries, public_binaries(snapshot["matrix"]))
     for key in sorted(expected):
         qualify.verify(reports[key], key, pins[key])
-        require(plan.canonical(reports[key])["manifest"]["baseCommit"] == snapshot["sourceCommit"],
-                "Mixed source revisions")
+        manifest = plan.canonical(reports[key])["manifest"]
+        require(manifest["baseCommit"] == snapshot["sourceCommit"], "Mixed source revisions")
+        require(manifest["binaries"] == initial_binaries[key], f"Changed suite binaries: {key}")
+    readonly(initial_binaries, public_binaries(snapshot["matrix"]))
 
 
 def signed_plan(external_pin):
