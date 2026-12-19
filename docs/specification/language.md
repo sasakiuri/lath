@@ -3,7 +3,7 @@
 The normative target consists of the [grammar and syntax pairs](grammar.toml),
 [closed catalog](catalog.md), [method contracts](../naming.md#method-catalog)
 and the judgments below. They specify one source language across all tools.
-See the [reference grammar](../spec.md) for what runs today. The public
+See the [installed command](../release/contracts.md) and the [historical Python grammar](../spec.md). The public
 [judgment pairs](judgments.toml) include deliberate semantic errors that
 must survive parsing. They supply test inputs, never verification evidence.
 

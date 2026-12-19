@@ -1,6 +1,6 @@
 # Unified Lath toolchain
 
-This is the target contract for the Rust distribution. See the [current CLI](../../lath/__main__.py) and [session protocol](../protocol.md) for runnable commands. The [ledger](../milestones/tasks.toml) records delivery and optional scope.
+Use the [installed Rust command](../release/contracts.md) and [proof service](service.md) for P0 operations. The [Python CLI](../../lath/__main__.py) is a migration oracle. The [ledger](../milestones/tasks.toml) records delivery and optional scope.
 
 ## One command surface
 

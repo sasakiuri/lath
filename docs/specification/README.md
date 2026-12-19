@@ -4,11 +4,14 @@ The [master roadmap](../../ROADMAP.md) schedules the work. The [release criteria
 
 Run `python3 -m unittest -v tests.test_specification` for the public syntax, signature, alias, capture and reference controls. The [grammar interpreter](../../tools/specification.py) exercises the shared specification on public fixtures. Its successful parse supplies no evidence of theorem validity. The [semantic variations](judgments.toml) deliberately retain valid syntax so later checking suites must reject the intended mathematical change.
 
-## Reading the current implementation
+## Installed command and historical reference
 
-At `8e7b9c5`, the [grammar and semantics](../spec.md#3-grammar-and-semantics) describe the Python reference. The [naming guide](../naming.md) defines preferred wording, inference conditions and legacy spellings. Those two documents remain the references for runnable source.
+Use the [public reference](../release/contracts.md) for the installed Rust
+command, client contracts, migration, supported fragment and current limits.
 
-The current fragment includes unary real definitions, arithmetic over reals and naturals, restricted quantification, equality and order chains, a weak inequality split and natural induction. The [Lean importer](../spec.md#4-scope-of-conversion-and-verification) accepts selected proof layouts under one import. The [mathematical IR](../mir.md) is a read-only export. The [agent protocol](../protocol.md) processes documents in memory. Rust covers a subset of source operations. The v1 targets for first-order proofs, packages and paper generation extend this reference.
+At `8e7b9c5`, the [grammar and semantics](../spec.md#3-grammar-and-semantics) describe the Python reference. The [naming guide](../naming.md) defines preferred wording, inference conditions and legacy spellings. Use those two documents when replaying the Python baseline.
+
+That historical fragment includes unary real definitions, arithmetic over reals and naturals, restricted quantification, equality and order chains, a weak inequality split and natural induction. The [Lean importer](../spec.md#4-scope-of-conversion-and-verification) accepts selected proof layouts under one import. The [mathematical IR](../mir.md) is a read-only export. The [agent protocol](../protocol.md) processes documents in memory. The early Rust preview covered a subset of source operations. The v1 targets for first-order proofs, packages and paper generation extend this reference.
 
 ## P0 language requirements
 

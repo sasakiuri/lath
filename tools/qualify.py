@@ -914,6 +914,31 @@ SUITES["A05"] = Suite(
 )
 
 
+SUITES["Q01"] = Suite(
+    "tests.qualification_contracts",
+    (
+        "ContractTests.test_coverage",
+        "ContractTests.test_dispositions",
+        "ContractTests.test_inventory",
+        "ContractTests.test_references",
+        "ContractTests.test_walkthrough",
+    ),
+    (
+        *SUITES["A05"].inputs, "docs/milestones/tasks.toml", "docs/release/contracts.md",
+        "docs/release/coverage.md", "docs/release/scope.md", "docs/baseline/8e7b9c5.md",
+        "docs/mathlib-sample.md", "docs/spec.md", "docs/specification/audit.md",
+        "docs/specification/conversion.md", "docs/specification/correspondence.md",
+        "docs/specification/incremental.md", "docs/specification/judgments.toml",
+        "docs/specification/lean-import.md", "docs/specification/lint.md",
+        "docs/specification/modules.md", "docs/specification/parser.md",
+        "docs/specification/project-conversion.md", "docs/specification/scope.md",
+        "docs/specification/theorem-index.md", "docs/release/public-contracts.sha256",
+    ),
+    binaries=SUITES["A05"].binaries,
+    executables=SUITES["A05"].executables,
+)
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 

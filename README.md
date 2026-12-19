@@ -1,8 +1,9 @@
 # Lath
 
 Use the [Linux installation guide](docs/installation.md) for the Rust
-`lath` command and pinned Lean backend. The [command contract](docs/specification/toolchain.md)
-describes the v1 target. Release qualification remains separate.
+`lath` command and pinned Lean backend. See the [v1 public reference](docs/release/contracts.md) for the language,
+command examples, API, proof policy, version migration and limits.
+The [test map](docs/release/coverage.md) identifies the release checks.
 
 A declarative mathematical language designed to express formal proofs as naturally as mathematicians write them, with bidirectional interoperability with Lean.
 
@@ -25,6 +26,8 @@ end
 ```
 
 The shorter [version](examples/semantic/clearly.lath) ends with `clearly x < y` after choosing the witness. Both versions require a proof. Search checks the types, matches expressions and premises, and builds a Lean proof term. A missing premise or an exhausted budget leaves an open goal.
+
+For the installed executable see [Use the installed command](#use-the-installed-command). These comparison commands replay the Python reference.
 
 ```sh
 python3 -m lath search examples/semantic/larger.lath larger s1
