@@ -96,3 +96,53 @@ one Cargo build job and no Cargo incremental compilation. It passed
 binary, nine differential and one Rust to Lean integration test. The
 log also contains the pilot and completion runs. These are functional
 controls only. The later lookup commit has the separate checks above.
+
+## Conversion and project controls
+
+These two clean revisions add three public workload drivers. All eleven
+drivers exercised so far refused the local machine before collection.
+No percentile, memory compliance, full project verdict or G09 result
+follows. The [reproduction guide](../release/public-performance.md)
+distinguishes live development commands from collection on the runner.
+
+* `5011cbd1a8d1dc8e1408849168e993bc9c290a8c` passed
+  [47 focused tests, both live conversions](replays/5011cbd1/translation.log)
+  and [244 Python tests](replays/5011cbd1/python.log).
+  The disposable client built from the recorded tree has SHA-256
+  `97ef75ee37735dc71ed16f0ed9bb624569739077e13c7e85d5a4ca5765c53de1`.
+  Both warmup and replay matched the [direct Lean original](replays/5011cbd1/original.request)
+  through both endpoints. Each direction rejected stale IDs, seven
+  mutations and the wrong original. The [inventory](replays/5011cbd1/SHA256SUMS)
+  includes both probes and gzip-compressed, unscored transcripts. The
+  transcript hashes in the log are for their decompressed contents.
+* `48a90465a4dbc8fc0dd1cb11e759b578bd2da396` passed
+  [52 focused tests and the live controls](replays/48a90465/project.log)
+  and [249 Python tests](replays/48a90465/python.log). The installed CLI
+  verified 40 claims in two modules, including a cross-module citation.
+  All declarations matched the independently checked proof families.
+  The stage summary SHA-256 was
+  `b55389dff43214173819c48f176c19e3837fe8b02161d89459f4a473f0f3ecd5`.
+  The log records the digest of the large CLI response. Eight altered
+  project proofs were rejected. Both startup checks still agreed.
+  For the full input, only the 50-module graph and all 1,000 independent
+  Lean originals were checked. The [inventory](replays/48a90465/SHA256SUMS)
+  includes the ten reference batches, the smaller control and probe.
+  The build result remains unchecked. A complete installed cold series
+  and both incremental series with fresh serial comparisons remain open.
+
+### Rejected development attempts
+
+The [original Lean input](replays/48a90465/rejected-binder.lean)
+produced [unused binder diagnostics](replays/48a90465/rejected-binder.json)
+and [failed](replays/48a90465/project-originals.log). Naming that unused
+strict implicit argument `_z` preserves the binder kind. The checker
+continues to require zero diagnostics. The [first projection comparison](replays/48a90465/project-validate.log)
+omitted the terminating newline in the expected range. The independent
+specification parser gives source range `[0,72)` and projected range
+`[0,79)`. Both spans are now tested. The
+[corrected comparison](replays/48a90465/project-validate-2.log) and
+[streaming comparison](replays/48a90465/project-stream.log) agree.
+The [rehearsal at fe79c9d9](replays/48a90465/project-replay-fe79c9d9.log)
+stopped on a misspelled import before original checking. The corrected
+revision loads the reference function when the module is imported and
+tests a rejected original. No failed attempt contributes a sample.

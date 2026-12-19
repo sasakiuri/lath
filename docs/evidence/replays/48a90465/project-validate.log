@@ -1,0 +1,22 @@
+checked 50 modules lock
+checked two module lock
+projection 0 {'origins': [{'assumptions': [], 'id': 'Study.M00.logic00_0', 'name': 'LathPaper0XDecl0', 'path': 'M00.lath', 'projected': [0, 79], 'revision': 'd817e31606e3e5e267d8ed208456f014bff62e84a8ed1f644f1132b5d4ccd135', 'source': [0, 72]}], 'source': 'lemma LathPaper0XDecl0\n  let P : Prop\n  assume p : P\n  show P\nproof\n  by p\nend\n\n'}
+expected {'source': 'lemma LathPaper0XDecl0\n  let P : Prop\n  assume p : P\n  show P\nproof\n  by p\nend\n', 'origins': [{'id': 'Study.M00.logic00_0', 'revision': 'd817e31606e3e5e267d8ed208456f014bff62e84a8ed1f644f1132b5d4ccd135', 'path': 'M00.lath', 'name': 'LathPaper0XDecl0', 'source': [0, 71], 'assumptions': [], 'projected': [0, 78]}]}
+proof Study.M00.logic00_0 []
+declarations ['LathPaper0XDecl0']
+stages {'obligations': {'checked': 1, 'complete': True, 'holes': [], 'id': 'Study.M00.logic00_0', 'open': []}}
+projection 22 {'origins': [{'assumptions': [], 'id': 'Study.M00.natural00_0', 'name': 'LathPaper0XDecl2', 'path': 'M00.lath', 'projected': [0, 85], 'revision': 'd817e31606e3e5e267d8ed208456f014bff62e84a8ed1f644f1132b5d4ccd135', 'source': [199, 279]}, {'assumptions': [], 'id': 'Study.M01.natural01_0', 'name': 'LathPaper0XDecl22', 'path': 'M01.lath', 'projected': [86, 168], 'revision': '6cadd388b3d1fd74dc7d2942c502e8542e7aab397c9f1cb916480869499e25ca', 'source': [210, 285]}], 'source': 'lemma LathPaper0XDecl2\n  show ∀ n : ℕ, n = n\nproof\n  take n\n  by reflexivity\nend\n\nlemma LathPaper0XDecl22\n  show ∀ n : ℕ, n = n\nproof\n  by LathPaper0XDecl2\nend\n\n'}
+expected {'source': 'lemma LathPaper0XDecl2\n  show ∀ n : ℕ, n = n\nproof\n  take n\n  by reflexivity\nend\nlemma LathPaper0XDecl22\n  show ∀ n : ℕ, n = n\nproof\n  by LathPaper0XDecl2\nend\n', 'origins': [{'id': 'Study.M00.natural00_0', 'revision': 'd817e31606e3e5e267d8ed208456f014bff62e84a8ed1f644f1132b5d4ccd135', 'path': 'M00.lath', 'name': 'LathPaper0XDecl2', 'source': [199, 278], 'assumptions': [], 'projected': [0, 84]}, {'id': 'Study.M01.natural01_0', 'revision': '6cadd388b3d1fd74dc7d2942c502e8542e7aab397c9f1cb916480869499e25ca', 'path': 'M01.lath', 'name': 'LathPaper0XDecl22', 'source': [210, 284], 'assumptions': [], 'projected': [85, 166]}]}
+proof Study.M01.natural01_0 []
+declarations ['LathPaper0XDecl2', 'LathPaper0XDecl22']
+stages {'obligations': {'checked': 1, 'complete': True, 'holes': [], 'id': 'Study.M01.natural01_0', 'open': []}}
+Traceback (most recent call last):
+  File "/workspace/work/q02-meter/../project-validate.py", line 25, in <module>
+    print(e.validate(reply,files,modules,rows,originals,linked))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/q02-meter/benchmarks/project_evidence.py", line 245, in validate
+    last, stages_by_id = check_claim(test, rows, i, claims[item.identifier], originals, last)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/q02-meter/benchmarks/project_evidence.py", line 190, in check_claim
+    raise ValueError(f"Invalid projection or claim {row.identifier}")
+ValueError: Invalid projection or claim Study.M00.logic00_0

@@ -1,0 +1,13 @@
+checked 50 modules lock
+checked two module lock
+projection 0 {'origins': [{'assumptions': [], 'id': 'Study.M00.logic00_0', 'name': 'LathPaper0XDecl0', 'path': 'M00.lath', 'projected': [0, 79], 'revision': 'd817e31606e3e5e267d8ed208456f014bff62e84a8ed1f644f1132b5d4ccd135', 'source': [0, 72]}], 'source': 'lemma LathPaper0XDecl0\n  let P : Prop\n  assume p : P\n  show P\nproof\n  by p\nend\n\n'}
+expected {'source': 'lemma LathPaper0XDecl0\n  let P : Prop\n  assume p : P\n  show P\nproof\n  by p\nend\n\n', 'origins': [{'id': 'Study.M00.logic00_0', 'revision': 'd817e31606e3e5e267d8ed208456f014bff62e84a8ed1f644f1132b5d4ccd135', 'path': 'M00.lath', 'name': 'LathPaper0XDecl0', 'source': [0, 72], 'assumptions': [], 'projected': [0, 79]}]}
+proof Study.M00.logic00_0 []
+declarations ['LathPaper0XDecl0']
+stages {'obligations': {'checked': 1, 'complete': True, 'holes': [], 'id': 'Study.M00.logic00_0', 'open': []}}
+projection 22 {'origins': [{'assumptions': [], 'id': 'Study.M00.natural00_0', 'name': 'LathPaper0XDecl2', 'path': 'M00.lath', 'projected': [0, 85], 'revision': 'd817e31606e3e5e267d8ed208456f014bff62e84a8ed1f644f1132b5d4ccd135', 'source': [199, 279]}, {'assumptions': [], 'id': 'Study.M01.natural01_0', 'name': 'LathPaper0XDecl22', 'path': 'M01.lath', 'projected': [86, 168], 'revision': '6cadd388b3d1fd74dc7d2942c502e8542e7aab397c9f1cb916480869499e25ca', 'source': [210, 285]}], 'source': 'lemma LathPaper0XDecl2\n  show ∀ n : ℕ, n = n\nproof\n  take n\n  by reflexivity\nend\n\nlemma LathPaper0XDecl22\n  show ∀ n : ℕ, n = n\nproof\n  by LathPaper0XDecl2\nend\n\n'}
+expected {'source': 'lemma LathPaper0XDecl2\n  show ∀ n : ℕ, n = n\nproof\n  take n\n  by reflexivity\nend\n\nlemma LathPaper0XDecl22\n  show ∀ n : ℕ, n = n\nproof\n  by LathPaper0XDecl2\nend\n\n', 'origins': [{'id': 'Study.M00.natural00_0', 'revision': 'd817e31606e3e5e267d8ed208456f014bff62e84a8ed1f644f1132b5d4ccd135', 'path': 'M00.lath', 'name': 'LathPaper0XDecl2', 'source': [199, 279], 'assumptions': [], 'projected': [0, 85]}, {'id': 'Study.M01.natural01_0', 'revision': '6cadd388b3d1fd74dc7d2942c502e8542e7aab397c9f1cb916480869499e25ca', 'path': 'M01.lath', 'name': 'LathPaper0XDecl22', 'source': [210, 285], 'assumptions': [], 'projected': [86, 168]}]}
+proof Study.M01.natural01_0 []
+declarations ['LathPaper0XDecl2', 'LathPaper0XDecl22']
+stages {'obligations': {'checked': 1, 'complete': True, 'holes': [], 'id': 'Study.M01.natural01_0', 'open': []}}
+{'snapshot': 'c3a36f8950228aa24168ef97a9724f7f6fecbef00e604168342710f79a7ac845', 'unitsSha256': '7dbc9be423d30d6b4531852d84b4ad3e6e1a592d7a769d67df31ca37b11742fd', 'claims': 40, 'lastWorkerId': 770230931270325855, 'summarySha256': 'b55389dff43214173819c48f176c19e3837fe8b02161d89459f4a473f0f3ecd5'}

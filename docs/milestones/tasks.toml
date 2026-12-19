@@ -501,8 +501,8 @@ status = "Blocked"
 acceptance = "Implement the C measurement protocol and meet all C budgets on the public twin. Include cold and warm startup, both conversions, total tree memory, full and incremental builds. Confirm full-serial equivalence."
 verify = "python3 tools/qualify.py run Q02"
 evidence = "docs/evidence/Q02-runner.md"
-commit = "9fd1cfb50e3e6c60901e05e2eea5ead5fcb469da"
-issues = "Codex, public controls through 9fd1cfb5. Eight of thirteen public drivers have unscored checks. Continue conversion timing in work/q02-replay, then full projects and clean serial comparisons for linked edits. Require a dedicated four-core fixed-mode Linux x86-64 runner with 32 GiB RAM, local SSD and delegated cgroup v2 memory accounting from the runner operator. Review per-descriptor resets before scoring. Recheck with python3 -m benchmarks.performance. Retain every C limit."
+commit = "48a90465a4dbc8fc0dd1cb11e759b578bd2da396"
+issues = "Codex, public controls through 48a90465. Eleven of thirteen drivers have unscored checks. Continue linked edits and fresh serial comparisons in work/recheck-service. A complete installed 1000-claim cold series is outstanding. Require a dedicated four-core fixed-mode Linux x86-64 runner with 32 GiB RAM, local SSD and delegated cgroup v2 memory accounting from the runner operator. Review per-descriptor resets before scoring. Recheck with python3 -m benchmarks.performance. Retain every C limit."
 weight = 4
 
 [[task]]

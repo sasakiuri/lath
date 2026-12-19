@@ -1,0 +1,1 @@
+{"version": 2, "id": 1, "method": "verify", "params": {"names": ["larger"], "code": "import Mathlib.Data.Real.Basic\n\ntheorem larger : ∀ x : ℝ, ∃ y : ℝ, x < y := by\n  intro x\n  refine ⟨x + 1, ?_⟩\n  calc\n    x < x + 1 := lt_add_one x\n"}}

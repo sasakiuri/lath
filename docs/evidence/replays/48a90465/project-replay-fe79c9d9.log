@@ -1,0 +1,71 @@
+fe79c9d9fb1267264280f03f4490fbc4a1047f11
+test_collector_refuses_before_project_or_lean (tests.test_project_evidence.ProjectEvidenceTests.test_collector_refuses_before_project_or_lean) ... ok
+test_parse_every_claim_exactly_once (tests.test_project_evidence.ProjectEvidenceTests.test_parse_every_claim_exactly_once) ... ok
+test_semantic_inventory (tests.test_project_evidence.ProjectEvidenceTests.test_semantic_inventory) ... ok
+test_unchecked_edit_and_affected_projections (tests.test_project_evidence.ProjectEvidenceTests.test_unchecked_edit_and_affected_projections) ... ok
+test_only_clock_reads_inserted (tests.test_translation.TranslationTests.test_only_clock_reads_inserted) ... ok
+test_phase_accounting (tests.test_translation.TranslationTests.test_phase_accounting) ... ok
+test_refuse_before_build_or_verification (tests.test_translation.TranslationTests.test_refuse_before_build_or_verification) ... ok
+test_changed_or_stale_input (tests.test_lookup.LookupTests.test_changed_or_stale_input) ... ok
+test_definitional_alternatives_and_premises (tests.test_lookup.LookupTests.test_definitional_alternatives_and_premises) ... ok
+test_refuse_before_launch (tests.test_lookup.LookupTests.test_refuse_before_launch) ... ok
+test_same_ordered_typed_goals (tests.test_lookup.LookupTests.test_same_ordered_typed_goals) ... ok
+test_changed_emission_refused_before_lean (tests.test_batch.BatchTests.test_changed_emission_refused_before_lean) ... ok
+test_missing_clock_or_changed_result (tests.test_batch.BatchTests.test_missing_clock_or_changed_result) ... ok
+test_names_and_source_judgments (tests.test_batch.BatchTests.test_names_and_source_judgments) ... ok
+test_refuse_unqualified_machine_before_building (tests.test_batch.BatchTests.test_refuse_unqualified_machine_before_building) ... ok
+test_symmetry_must_reverse_the_local_equality (tests.test_batch.BatchTests.test_symmetry_must_reverse_the_local_equality) ... ok
+test_accounting_requires_a_complete_idle_leaf (tests.test_cold.ColdTests.test_accounting_requires_a_complete_idle_leaf) ... ok
+test_deadline_and_busy_or_stale_leaf (tests.test_cold.ColdTests.test_deadline_and_busy_or_stale_leaf) ... ok
+test_exact_limits_and_no_incomplete_summary (tests.test_cold.ColdTests.test_exact_limits_and_no_incomplete_summary) ... ok
+test_failed_child_still_leaves_raw_output (tests.test_cold.ColdTests.test_failed_child_still_leaves_raw_output) ... ok
+test_incomplete_audit_and_changed_identity (tests.test_cold.ColdTests.test_incomplete_audit_and_changed_identity) ... ok
+test_refuse_bad_delegation_and_machine_without_launch (tests.test_cold.ColdTests.test_refuse_bad_delegation_and_machine_without_launch) ... ok
+test_clock_and_transport (tests.test_handshake.HandshakeTests.test_clock_and_transport) ... ok
+test_incomplete_handshake (tests.test_handshake.HandshakeTests.test_incomplete_handshake) ... ok
+test_edit_chain (tests.test_resident.ResidentTests.test_edit_chain) ... ok
+test_fail_without_launch_when_accounting_is_unavailable (tests.test_resident.ResidentTests.test_fail_without_launch_when_accounting_is_unavailable) ... ok
+test_fresh_descriptor_for_each_window (tests.test_resident.ResidentTests.test_fresh_descriptor_for_each_window) ... ok
+test_require_new_endpoint_ids (tests.test_resident.ResidentTests.test_require_new_endpoint_ids) ... ok
+test_resident_memory_never_ignores_the_lifetime_peak (tests.test_resident.ResidentTests.test_resident_memory_never_ignores_the_lifetime_peak) ... ok
+test_exact_inventory_and_cutoffs (tests.test_performance.PerformanceTests.test_exact_inventory_and_cutoffs) ... ok
+test_missing_duplicate_reordered_and_unchecked_samples (tests.test_performance.PerformanceTests.test_missing_duplicate_reordered_and_unchecked_samples) ... ok
+test_rank_and_tree_peak (tests.test_performance.PerformanceTests.test_rank_and_tree_peak) ... ok
+test_unreadable_controller_is_unknown (tests.test_performance.PerformanceTests.test_unreadable_controller_is_unknown) ... ok
+test_diamond_and_domains (tests.test_public_project.PublicProjectTests.test_diamond_and_domains) ... ok
+test_edits_preserve_claims_and_affect_exact_clients (tests.test_public_project.PublicProjectTests.test_edits_preserve_claims_and_affect_exact_clients) ... ok
+test_pinned_sources (tests.test_public_project.PublicProjectTests.test_pinned_sources) ... ok
+test_cli_summary_full_json_and_lookup (tools.test_roadmap.RoadmapTests.test_cli_summary_full_json_and_lookup) ... ok
+test_graph_export (tools.test_roadmap.RoadmapTests.test_graph_export) ... ok
+test_invalid_graphs (tools.test_roadmap.RoadmapTests.test_invalid_graphs) ... ok
+test_only_done_satisfies_dependencies (tools.test_roadmap.RoadmapTests.test_only_done_satisfies_dependencies) ... ok
+test_parallel_work_remaining_weight_and_ties (tools.test_roadmap.RoadmapTests.test_parallel_work_remaining_weight_and_ties) ... ok
+test_schema_status_and_evidence_checks (tools.test_roadmap.RoadmapTests.test_schema_status_and_evidence_checks) ... ok
+test_absent_empty_and_substituted_files (tests.test_qualification.QualificationTests.test_absent_empty_and_substituted_files) ... ok
+test_duplicate_key_and_malformed_json (tests.test_qualification.QualificationTests.test_duplicate_key_and_malformed_json) ... ok
+test_empty_partial_duplicate_and_wrong_cases (tests.test_qualification.QualificationTests.test_empty_partial_duplicate_and_wrong_cases) ... ok
+test_failed_skipped_error_and_expected_failures (tests.test_qualification.QualificationTests.test_failed_skipped_error_and_expected_failures) ... ok
+test_passing_control_and_cli (tests.test_qualification.QualificationTests.test_passing_control_and_cli) ... ok
+test_registered_case_order_matches_discovery (tests.test_qualification.QualificationTests.test_registered_case_order_matches_discovery) ... ok
+test_stale_input_binary_policy_or_revision (tests.test_qualification.QualificationTests.test_stale_input_binary_policy_or_revision) ... ok
+test_tampered_report_even_with_recomputed_result_hash (tests.test_qualification.QualificationTests.test_tampered_report_even_with_recomputed_result_hash) ... ok
+test_unknown_never_dispatches (tests.test_qualification.QualificationTests.test_unknown_never_dispatches) ... ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 6.497s
+
+OK
+Unqualified machine: No four-core affinity, Memory limit below 32 GiB or unavailable, Fresh cgroup v2 memory.peak accounting unavailable
+Public project control fe79c9d9fb1267264280f03f4490fbc4a1047f11
+Linked 40 46506038cbea75ad2517ea76c18a3a04130f107c6a2cb200a0f875e5324e63fe verified False
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/work/q02-meter/tests/performance_full_project.py", line 106, in <module>
+    exercise(Path(sys.argv[1]).resolve(strict=True), Path(sys.argv[2]).resolve())
+  File "/workspace/work/q02-meter/tests/performance_full_project.py", line 85, in exercise
+    originals = evidence.independent(worker, rows, folder)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/q02-meter/benchmarks/project_evidence.py", line 113, in independent
+    from tests.qualification_derivations import mmapference
+ImportError: cannot import name 'mmapference' from 'tests.qualification_derivations' (/workspace/work/q02-meter/tests/qualification_derivations.py)

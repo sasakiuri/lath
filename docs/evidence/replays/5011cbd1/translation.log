@@ -1,0 +1,97 @@
+5011cbd1a8d1dc8e1408849168e993bc9c290a8c
+test_only_clock_reads_inserted (tests.test_translation.TranslationTests.test_only_clock_reads_inserted) ... ok
+test_phase_accounting (tests.test_translation.TranslationTests.test_phase_accounting) ... ok
+test_refuse_before_build_or_verification (tests.test_translation.TranslationTests.test_refuse_before_build_or_verification) ... ok
+test_changed_or_stale_input (tests.test_lookup.LookupTests.test_changed_or_stale_input) ... ok
+test_definitional_alternatives_and_premises (tests.test_lookup.LookupTests.test_definitional_alternatives_and_premises) ... ok
+test_refuse_before_launch (tests.test_lookup.LookupTests.test_refuse_before_launch) ... ok
+test_same_ordered_typed_goals (tests.test_lookup.LookupTests.test_same_ordered_typed_goals) ... ok
+test_changed_emission_refused_before_lean (tests.test_batch.BatchTests.test_changed_emission_refused_before_lean) ... ok
+test_missing_clock_or_changed_result (tests.test_batch.BatchTests.test_missing_clock_or_changed_result) ... ok
+test_names_and_source_judgments (tests.test_batch.BatchTests.test_names_and_source_judgments) ... ok
+test_refuse_unqualified_machine_before_building (tests.test_batch.BatchTests.test_refuse_unqualified_machine_before_building) ... ok
+test_symmetry_must_reverse_the_local_equality (tests.test_batch.BatchTests.test_symmetry_must_reverse_the_local_equality) ... ok
+test_accounting_requires_a_complete_idle_leaf (tests.test_cold.ColdTests.test_accounting_requires_a_complete_idle_leaf) ... ok
+test_deadline_and_busy_or_stale_leaf (tests.test_cold.ColdTests.test_deadline_and_busy_or_stale_leaf) ... ok
+test_exact_limits_and_no_incomplete_summary (tests.test_cold.ColdTests.test_exact_limits_and_no_incomplete_summary) ... ok
+test_failed_child_still_leaves_raw_output (tests.test_cold.ColdTests.test_failed_child_still_leaves_raw_output) ... ok
+test_incomplete_audit_and_changed_identity (tests.test_cold.ColdTests.test_incomplete_audit_and_changed_identity) ... ok
+test_refuse_bad_delegation_and_machine_without_launch (tests.test_cold.ColdTests.test_refuse_bad_delegation_and_machine_without_launch) ... ok
+test_clock_and_transport (tests.test_handshake.HandshakeTests.test_clock_and_transport) ... ok
+test_incomplete_handshake (tests.test_handshake.HandshakeTests.test_incomplete_handshake) ... ok
+test_edit_chain (tests.test_resident.ResidentTests.test_edit_chain) ... ok
+test_fail_without_launch_when_accounting_is_unavailable (tests.test_resident.ResidentTests.test_fail_without_launch_when_accounting_is_unavailable) ... ok
+test_fresh_descriptor_for_each_window (tests.test_resident.ResidentTests.test_fresh_descriptor_for_each_window) ... ok
+test_require_new_endpoint_ids (tests.test_resident.ResidentTests.test_require_new_endpoint_ids) ... ok
+test_resident_memory_never_ignores_the_lifetime_peak (tests.test_resident.ResidentTests.test_resident_memory_never_ignores_the_lifetime_peak) ... ok
+test_exact_inventory_and_cutoffs (tests.test_performance.PerformanceTests.test_exact_inventory_and_cutoffs) ... ok
+test_missing_duplicate_reordered_and_unchecked_samples (tests.test_performance.PerformanceTests.test_missing_duplicate_reordered_and_unchecked_samples) ... ok
+test_rank_and_tree_peak (tests.test_performance.PerformanceTests.test_rank_and_tree_peak) ... ok
+test_unreadable_controller_is_unknown (tests.test_performance.PerformanceTests.test_unreadable_controller_is_unknown) ... ok
+test_diamond_and_domains (tests.test_public_project.PublicProjectTests.test_diamond_and_domains) ... ok
+test_edits_preserve_claims_and_affect_exact_clients (tests.test_public_project.PublicProjectTests.test_edits_preserve_claims_and_affect_exact_clients) ... ok
+test_pinned_sources (tests.test_public_project.PublicProjectTests.test_pinned_sources) ... ok
+test_cli_summary_full_json_and_lookup (tools.test_roadmap.RoadmapTests.test_cli_summary_full_json_and_lookup) ... ok
+test_graph_export (tools.test_roadmap.RoadmapTests.test_graph_export) ... ok
+test_invalid_graphs (tools.test_roadmap.RoadmapTests.test_invalid_graphs) ... ok
+test_only_done_satisfies_dependencies (tools.test_roadmap.RoadmapTests.test_only_done_satisfies_dependencies) ... ok
+test_parallel_work_remaining_weight_and_ties (tools.test_roadmap.RoadmapTests.test_parallel_work_remaining_weight_and_ties) ... ok
+test_schema_status_and_evidence_checks (tools.test_roadmap.RoadmapTests.test_schema_status_and_evidence_checks) ... ok
+test_absent_empty_and_substituted_files (tests.test_qualification.QualificationTests.test_absent_empty_and_substituted_files) ... ok
+test_duplicate_key_and_malformed_json (tests.test_qualification.QualificationTests.test_duplicate_key_and_malformed_json) ... ok
+test_empty_partial_duplicate_and_wrong_cases (tests.test_qualification.QualificationTests.test_empty_partial_duplicate_and_wrong_cases) ... ok
+test_failed_skipped_error_and_expected_failures (tests.test_qualification.QualificationTests.test_failed_skipped_error_and_expected_failures) ... ok
+test_passing_control_and_cli (tests.test_qualification.QualificationTests.test_passing_control_and_cli) ... ok
+test_registered_case_order_matches_discovery (tests.test_qualification.QualificationTests.test_registered_case_order_matches_discovery) ... ok
+test_stale_input_binary_policy_or_revision (tests.test_qualification.QualificationTests.test_stale_input_binary_policy_or_revision) ... ok
+test_tampered_report_even_with_recomputed_result_hash (tests.test_qualification.QualificationTests.test_tampered_report_even_with_recomputed_result_hash) ... ok
+test_unknown_never_dispatches (tests.test_qualification.QualificationTests.test_unknown_never_dispatches) ... ok
+
+----------------------------------------------------------------------
+Ran 47 tests in 10.513s
+
+OK
+Unqualified machine: No four-core affinity, Memory limit below 32 GiB or unavailable, Fresh cgroup v2 memory.peak accounting unavailable
+Unqualified machine: No four-core affinity, Memory limit below 32 GiB or unavailable, Fresh cgroup v2 memory.peak accounting unavailable
+Public conversion checks 5011cbd1a8d1dc8e1408849168e993bc9c290a8c
+   Compiling serde_core v1.0.230
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling typenum v1.20.1
+   Compiling hybrid-array v0.4.16
+   Compiling zmij v1.0.23
+   Compiling cpufeatures v0.3.2
+   Compiling syn v3.0.10
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.2
+   Compiling serde v1.0.230
+   Compiling winnow v1.0.5
+   Compiling serde_json v1.0.157
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling digest v0.11.3
+   Compiling serde_derive v1.0.230
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling serde_spanned v1.1.3
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.4
+   Compiling cfg-if v1.0.5
+   Compiling sha2 v0.11.3
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling lath-preview v0.1.0 (/tmp/tmplcsi2puy/source/crates/lath)
+    Finished `release` profile [optimized] target(s) in 4m 38s
+{"binarySha256": "97ef75ee37735dc71ed16f0ed9bb624569739077e13c7e85d5a4ca5765c53de1", "build": ["cargo", "build", "--release", "--locked", "--offline", "--example", "translation_probe", "--target-dir", "target"], "instrumented": {"examples/translation_probe.rs": "fe468947dfaecd0d367d651f73dad14d1dfef6356639ba9290cfe352ebfd2575", "src/conversion.rs": "b4f68bb0abaeb72e61b129264a8b7e96f3fff8d9f5b806cd5bad12ec7026d1ac", "src/explicit/mod.rs": "43ee516dd055a626859857ae6aab9a8249ce549e887c99ccc8947ed521f4c95c", "src/lib.rs": "8d1fbebabe2b1544a7823f4bd906d15809bc68083b56d3127c527d204accbc6d", "src/translation_clock.rs": "709c23acc81961fa0d12ad018deb2a18f0b2909ab0b62405eac1697afd25658e"}}
+forward checked warmup and replay, target SHA-256 950d17cfcf16dfe9088e0d5f395b46960f86ef40fb68c50915b0dad102ad7e36
+forward refused stale IDs, seven mutations and a different original. No score.
+reverse checked warmup and replay, target SHA-256 212b559a787190709c9080a1dd2fbd1e2d4b63307f1b3591a843fa680f0e239f
+reverse refused stale IDs, seven mutations and a different original. No score.
+b3c4ce21533e7cb786670384f40166e6996b112e03999bb3b4555d77245a68c2  ../translation-5011cbd1/forward.jsonl
+0188c9f44afad7f4022877307b89eb7de8339035e1889a2519d15e78b3c00b0e  ../translation-5011cbd1/reverse.jsonl
+b7b907bef18f7aacf2b2a803c621a57d61e3f2178568e386039012aa2a50eaeb  ../translation-5011cbd1/original.request
+7ce6578f233228f58ac54dec1a1879326cd979b19666686407bb9a872cc1cec5  ../translation-5011cbd1/original.json
+
+----------------------------------------------------------------------
+Ran 244 tests in 10.071s
+
+OK
+## HEAD (no branch)

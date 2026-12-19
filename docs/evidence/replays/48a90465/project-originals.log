@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/workspace/work/q02-meter/../project-originals.py", line 13, in <module>
+    answers=e.independent(worker,rows,target)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/q02-meter/benchmarks/project_evidence.py", line 121, in independent
+    raise ValueError("Incomplete Lean project original")
+ValueError: Incomplete Lean project original
