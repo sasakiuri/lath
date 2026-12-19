@@ -1,0 +1,20 @@
+ok 0 logic04_0
+mismatch 0 sets04_0 4fb76c5b48695c5dda4ab3
+ : ('sets04_0', 'bodyExpr')
+lambda((Set Real)).lambda((Set Real)).lambda(Real).lambda((((((Membership.mem Real) (Set Real)) (Set.instMembership Real)) 2) 0)).(((Or.inl (((((Membership.mem Real) (Set Real)) (Set.instMembership Real)) 3) 1)) (((((Membership.mem Real) (Set Real)) (Set.instMembership Real)) 2) 1)) 0)
+lambda((Set Real)).lambda((Set Real)).lambda(Real).lambda((((((Membership.mem Real) (Set Real)) (Set.instMembership Real)) 2) 0)).(((Or.inl (((((Membership.mem Real) (Set Real)) (Set.instMembership Real)) 3) 1)) (((((Membership.mem Real) (Set Real)) (Set.instMembership Real)) 2) 1)) 0)
+mismatch 0 natural04_0 Eq.refl', 'Nat'] : ('natural04_0', 'dependencies')
+lambda(Nat).((Eq.refl Nat) 0)
+lambda(Nat).((rfl Nat) 0)
+ok 0 algebra04_0
+ok 0 analysis04_0
+ok 1 logic04_0
+mismatch 1 sets04_0 4fb76c5b48695c5dda4ab3
+ : ('sets04_0', 'bodyExpr')
+lambda((Set Real)).lambda((Set Real)).lambda(Real).lambda((((((Membership.mem Real) (Set Real)) (Set.instMembership Real)) 2) 0)).(((Or.inl (((((Membership.mem Real) (Set Real)) (Set.instMembership Real)) 3) 1)) (((((Membership.mem Real) (Set Real)) (Set.instMembership Real)) 2) 1)) 0)
+lambda((Set Real)).lambda((Set Real)).lambda(Real).lambda((((((Membership.mem Real) (Set Real)) (Set.instMembership Real)) 2) 0)).(((Or.inl (((((Membership.mem Real) (Set Real)) (Set.instMembership Real)) 3) 1)) (((((Membership.mem Real) (Set Real)) (Set.instMembership Real)) 2) 1)) 0)
+mismatch 1 natural04_0 Eq.refl', 'Nat'] : ('natural04_0', 'dependencies')
+lambda(Nat).((Eq.refl Nat) 0)
+lambda(Nat).((rfl Nat) 0)
+ok 1 algebra04_0
+ok 1 analysis04_0

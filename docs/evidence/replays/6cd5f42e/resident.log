@@ -1,0 +1,5 @@
+Audited warm -1 verify 1f57c1e6e09125b942a7f9462a53ff4701621b3d6c1d557a2b1f61a6ee28a9c4
+Audited warm 0 verify 1f57c1e6e09125b942a7f9462a53ff4701621b3d6c1d557a2b1f61a6ee28a9c4
+Audited edit 0 try 1f57c1e6e09125b942a7f9462a53ff4701621b3d6c1d557a2b1f61a6ee28a9c4
+Audited edit 1 try 1f57c1e6e09125b942a7f9462a53ff4701621b3d6c1d557a2b1f61a6ee28a9c4
+Verified both edits and refused all four replayed responses. No performance result.

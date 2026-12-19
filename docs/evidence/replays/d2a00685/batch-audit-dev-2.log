@@ -1,0 +1,20 @@
+Confirmed independent source graph and judgments 100
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+  File "/workspace/work/q02-meter/benchmarks/batch.py", line 106, in audit
+    raise ValueError("Bad emission span")
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/lath/tests/qualification_explicit.py", line 320, in compare_result
+    compare_declaration(self, before, after)
+  File "/workspace/lath/tests/qualification_explicit.py", line 157, in compare_declaration
+    test.assertEqual(core(actual[field], actual["instances"][field]),
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py", line 885, in assertEqual
+    assertion_func(first, second, msg=msg)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py", line 1251, in assertMultiLineEqual
+    self.fail(self._formatMessage(msg, standardMsg))
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py", line 715, in fail
+    raise self.failureException(msg)
+AssertionError: '42916ec427378481634d3928d9da04c1b8bb06e600b8e08c962ca1e259e9e4b6' != 'bf9bab91b8f411dd8a7ef9321530f49fe54b566d0e4fb76c5b48695c5dda4ab3'
+- 42916ec427378481634d3928d9da04c1b8bb06e600b8e08c962ca1e259e9e4b6
++ bf9bab91b8f411dd8a7ef9321530f49fe54b566d0e4fb76c5b48695c5dda4ab3
+ : ('sets04_0', 'bodyExpr')

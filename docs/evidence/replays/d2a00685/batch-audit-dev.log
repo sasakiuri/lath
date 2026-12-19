@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "<stdin>", line 6, in <module>
+  File "/workspace/work/q02-meter/benchmarks/batch.py", line 82, in check_compilation
+    if resolution["declarations"] != judgments(source):
+                                     ^^^^^^^^^^^^^^^^^
+  File "/workspace/work/q02-meter/benchmarks/batch.py", line 64, in judgments
+    raise ValueError("Unresolved batch proof step")
+ValueError: Unresolved batch proof step
