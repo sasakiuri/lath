@@ -1209,6 +1209,568 @@ commit = ""
 issues = "Demonstrate the full review from editable source through a corrected second edition. Keep historical evidence separate from the fresh replay."
 weight = 4
 
+# Mathematical proof and proof assistance against Lean and Mathlib.
+
+[[task]]
+id = "BC01"
+title = "Inventory mathematical declarations and proof operations on the Lean pin"
+priority = "P2"
+milestone = "v0.31"
+dependencies = ["K03", "T03", "U04"]
+status = "Pending"
+acceptance = "Record toolchain, Mathlib, editor and module hashes. Classify every declaration kind, expression and level constructor, mathematical command, method and editor action with a native target and a reproducer. Diff two independent enumerations. Missing, duplicate and unclassified entries must fail."
+verify = "python3 tools/qualify.py run BC01"
+evidence = ""
+commit = ""
+issues = "Start with LeanParity.lean and the ten public Mathlib examples. Label infrastructure separately and include every dependency of mathematical declarations."
+weight = 3
+
+[[task]]
+id = "BC02"
+title = "Compare a proof and an editing session in both systems"
+priority = "P2"
+milestone = "v0.31"
+dependencies = ["BC01", "A04"]
+status = "Pending"
+acceptance = "Replay public positive, changed-statement, missing-premise, stale-edit and timeout pairs. Preserve separate formal, native, assistance and timing outcomes for every input. Detect a forged success, a dropped failure, fallback, an empty group and a leaked solution."
+verify = "python3 tools/qualify.py run BC02"
+evidence = ""
+commit = ""
+issues = "Freeze imports, allowed lemmas, expected claims, resource budgets and user actions before replay. Keep public examples outside fresh comparisons."
+weight = 4
+
+[[task]]
+id = "DT01"
+title = "Quantify over universes and dependent functions"
+priority = "P2"
+milestone = "v0.32"
+dependencies = ["BC01", "TY01"]
+status = "Pending"
+acceptance = "Round-trip Prop, Sort, Type, universe parameters, successors, max and imax through nested dependent products, lambdas and local lets. Preserve binder kinds, shadowing and universe instantiations. Reject capture, escaping locals and inconsistent levels."
+verify = "python3 tools/qualify.py run DT01"
+evidence = ""
+commit = ""
+issues = "Define a family over two distinct universes. Check impredicative predicates alongside a type-valued product."
+weight = 4
+
+[[task]]
+id = "DT02"
+title = "Transport evidence across indexed families"
+priority = "P2"
+milestone = "v0.32"
+dependencies = ["DT01", "ST02"]
+status = "Pending"
+acceptance = "Construct dependent pairs, subtype projections and dependent equality eliminations. Prove the generic transport law and congr_arg_heq with the original codomains. Distinguish equality, heterogeneous equality and proof irrelevance. Reject a mismatched fiber or a missing equality."
+verify = "python3 tools/qualify.py run DT02"
+evidence = ""
+commit = ""
+issues = "Vary the endpoint family in the path example. Compare motive, witness and type of the transported term."
+weight = 4
+
+[[task]]
+id = "EL01"
+title = "Infer implicit arguments from goals and subterms"
+priority = "P2"
+milestone = "v0.33"
+dependencies = ["DT02", "L02"]
+status = "Pending"
+acceptance = "Match Lean on bidirectional checking, higher-order patterns, expected types, overloaded literals and postponed constraints. Display remaining elaboration problems with source locations. Reject cyclic assignments, escaped locals and unsolved metavariables on export."
+verify = "python3 tools/qualify.py run EL01"
+evidence = ""
+commit = ""
+issues = "Delegate unification to the pinned Lean adapter. Show explicit arguments that resolve a deliberately underconstrained term."
+weight = 5
+
+[[task]]
+id = "EL02"
+title = "Define structures and resolve instances and coercions"
+priority = "P2"
+milestone = "v0.33"
+dependencies = ["EL01", "AL02", "M02"]
+status = "Pending"
+acceptance = "Build an inherited structure with projections, default fields and updates. Match instance priorities, local and scoped overrides, output parameters, coercion chains and diamond choices on the pin. Detect a changed instance or cast and bound looping searches."
+verify = "python3 tools/qualify.py run EL02"
+evidence = ""
+commit = ""
+issues = "Compare the two inferred additions on a shared carrier, then pin the intended instance and inspect its arguments."
+weight = 5
+
+[[task]]
+id = "IN01"
+title = "Declare indexed, nested and mutual inductive families"
+priority = "P2"
+milestone = "v0.34"
+dependencies = ["DT02"]
+status = "Pending"
+acceptance = "Elaborate Path and nested and mutual examples with parameters and indices. Compare constructors, recursors, universe restrictions and generated declarations. Reject negative occurrences, an invalid result index and forbidden elimination from Prop."
+verify = "python3 tools/qualify.py run IN01"
+evidence = ""
+commit = ""
+issues = "Start with the stop and step constructors. Retain the generated recursor and constructor equalities in the expected environment."
+weight = 5
+
+[[task]]
+id = "IN02"
+title = "Match on evidence and refine dependent cases"
+priority = "P2"
+milestone = "v0.34"
+dependencies = ["IN01", "EL01"]
+status = "Pending"
+acceptance = "Check dependent motives, inaccessible patterns, refined indices, impossible cases, simultaneous matches and no-confusion arguments against Lean. Report a missing reachable branch and reject an ill-typed branch even if the other branches close."
+verify = "python3 tools/qualify.py run IN02"
+evidence = ""
+commit = ""
+issues = "Split a path at its first edge. Verify which endpoints become equal in the empty case."
+weight = 5
+
+[[task]]
+id = "RC01"
+title = "Define total functions by recursion"
+priority = "P2"
+milestone = "v0.35"
+dependencies = ["IN02", "EL02"]
+status = "Pending"
+acceptance = "Define path composition and weight, a mutual traversal and a nonstructural recursion with a well-founded measure. Replay generated equations and termination proofs. Reject a nondecreasing call or missing proof and expose any remaining decrease obligation."
+verify = "python3 tools/qualify.py run RC01"
+evidence = ""
+commit = ""
+issues = "Record structural and well-founded equations separately. Use a decreasing pair of natural numbers for the second route."
+weight = 5
+
+[[task]]
+id = "RC02"
+title = "Use quotient types and classical constructions"
+priority = "P2"
+milestone = "v0.35"
+dependencies = ["DT02", "EL02"]
+status = "Pending"
+acceptance = "Construct Quot and Quotient lifts, prove representative independence and use a noncomputable choice with its exact dependencies. Check classLength and refute the arbitrary cost lift. Reject absent compatibility evidence and undeclared axioms."
+verify = "python3 tools/qualify.py run RC02"
+evidence = ""
+commit = ""
+issues = "Add a setoid example and inspect the axiom report before and after introducing choice."
+weight = 4
+
+[[task]]
+id = "KT01"
+title = "Represent every kernel expression as editable typed Lath"
+priority = "P2"
+milestone = "v0.36"
+dependencies = ["DT02", "EL01", "BC02"]
+status = "Pending"
+acceptance = "Give a compositional translation and a checked round-trip proof on the scoped expression and universe model. Cover every pinned constructor, literal, projection, metadata and binder. Compare actual adapter output on constructor fixtures. Reject loose indices, unresolved metavariables and opaque source escapes."
+verify = "python3 tools/qualify.py run KT01"
+evidence = ""
+commit = ""
+issues = "Define the equivalence relation, renaming and substitution lemmas first. Track kernel-irrelevant metadata separately from proof structure."
+weight = 5
+
+[[task]]
+id = "KT02"
+title = "Rebuild complete declaration groups in a clean Lean environment"
+priority = "P2"
+milestone = "v0.36"
+dependencies = ["KT01", "RC01", "RC02"]
+status = "Pending"
+acceptance = "Reconstruct all inventoried mathematical declaration forms including opaque bodies, generated auxiliaries, mutual groups and kernel primitives under the fixed trust policy. Replay with only predecessor imports. Compare ordered signatures, values, reducibility, recursors and dependencies. Reject a self-citation or changed body."
+verify = "python3 tools/qualify.py run KT02"
+evidence = ""
+commit = ""
+issues = "Specify the bootstrap environment and source map. Extend the round-trip argument to ordered declaration environments and document trusted implementation boundaries."
+weight = 5
+
+[[task]]
+id = "LB01"
+title = "Index the complete pinned mathematical environment"
+priority = "P2"
+milestone = "v0.37"
+dependencies = ["BC01", "ML02", "EL02"]
+status = "Pending"
+acceptance = "Reconcile source module and loaded declaration inventories across Mathlib, imported libraries and core. Preserve private and generated dependencies, attributes, visibility, universe parameters and origin. Report per-module totals. Detect missing modules, duplicate identities and stale artifacts."
+verify = "python3 tools/qualify.py run LB01"
+evidence = ""
+commit = ""
+issues = "Grow from the ten sample declarations to the root import graph and all remaining mathematical modules. Separate tool implementation from mathematical content."
+weight = 5
+
+[[task]]
+id = "LB02"
+title = "Find and apply library results with their original hypotheses"
+priority = "P2"
+milestone = "v0.37"
+dependencies = ["LB01", "IN02", "RC02"]
+status = "Pending"
+acceptance = "Resolve every visible mathematical entry by qualified name in its original scope. Search by pattern, goal and premises. Apply all ten calibration results plus cross-module examples, exposing unsolved arguments. Reject private references, irrelevant overloads and stale indexes."
+verify = "python3 tools/qualify.py run LB02"
+evidence = ""
+commit = ""
+issues = "Exercise filters, subtypes and typeclass arguments at their original generality. Record rankings and work budgets for later comparisons."
+weight = 5
+
+[[task]]
+id = "PJ01"
+title = "Build mixed Lean and Lath modules with locked dependencies"
+priority = "P2"
+milestone = "v0.38"
+dependencies = ["J02", "LB01", "KT02"]
+status = "Pending"
+acceptance = "Build an approved Lean library, a Lath extension and a downstream Lean consumer through Lake offline in two roots. Preserve namespaces, sections, attributes, visibility and generated names. Reject cycles, shadow imports, unapproved code and mismatched toolchain or object hashes."
+verify = "python3 tools/qualify.py run PJ01"
+evidence = ""
+commit = ""
+issues = "Expose a Lath path construction to a Lean user. Track module identity independently of absolute checkout paths."
+weight = 5
+
+[[task]]
+id = "PJ02"
+title = "Reconstruct every mathematical module from its dependencies"
+priority = "P2"
+milestone = "v0.38"
+dependencies = ["PJ01", "LB02"]
+status = "Pending"
+acceptance = "Replay the full inventory in dependency order through editable Lath and Lean. Compare each group to separately captured originals, including proof terms and private dependencies. Require zero skipped groups, fallback bodies, audit gaps or changed consumers. Detect a removed instance and a stale descendant."
+verify = "python3 tools/qualify.py run PJ02"
+evidence = ""
+commit = ""
+issues = "Shard by module with bounded memory. Reconcile all shard manifests against the original inventory after a clean serial run."
+weight = 5
+
+[[task]]
+id = "PS01"
+title = "Refine a proof interactively with named subgoals"
+priority = "P2"
+milestone = "v0.39"
+dependencies = ["EL01", "H02", "L02"]
+status = "Pending"
+acceptance = "Introduce and generalize binders, apply or refine a lemma, choose constructors and witnesses, and focus or defer named subgoals. Compare contexts, dependent goals and shared assignments after every action. Reject cross-branch capture and export with any open goal."
+verify = "python3 tools/qualify.py run PS01"
+evidence = ""
+commit = ""
+issues = "Record the goal tree for a dependent pair whose second goal depends on the first witness. Replay the same edits through the editor and agent API."
+weight = 4
+
+[[task]]
+id = "PS02"
+title = "Write dependent inductions and calculations"
+priority = "P2"
+milestone = "v0.39"
+dependencies = ["PS01", "RC01"]
+status = "Pending"
+acceptance = "Prove weight_join by dependent induction, generalize an index, perform strong induction and chain equalities and inequalities. Replay all branches and induction hypotheses. Reject a restricted hypothesis, an omitted case and a broken transitivity step."
+verify = "python3 tools/qualify.py run PS02"
+evidence = ""
+commit = ""
+issues = "Compare the dependent type of the remaining path before and after splitting the first path."
+weight = 4
+
+[[task]]
+id = "SM01"
+title = "Rewrite selected subterms under binders and in hypotheses"
+priority = "P2"
+milestone = "v0.40"
+dependencies = ["PS01", "W02", "DT02"]
+status = "Pending"
+acceptance = "Match forward and reverse rewriting, targeted conversion, congruence, substitution, definitional reduction and extensionality. Preserve unaffected occurrences, dependent hypotheses and binder identities. Reject a captured name and leave generated side conditions visible."
+verify = "python3 tools/qualify.py run SM01"
+evidence = ""
+commit = ""
+issues = "Contrast changing one subexpression with changing the entire goal. Record source spans and proof terms for both."
+weight = 4
+
+[[task]]
+id = "SM02"
+title = "Simplify using library attributes and local rules"
+priority = "P2"
+milestone = "v0.40"
+dependencies = ["SM01", "LB02"]
+status = "Pending"
+acceptance = "Replay conditional simplification under congruence with local, scoped, excluded and explicitly selected rules. Show used lemmas, discharges, normalized goals and remaining conditions. Bound a rewrite loop and reject a stale rule set or unsolved premise."
+verify = "python3 tools/qualify.py run SM02"
+evidence = ""
+commit = ""
+issues = "Replay the two weight_join branches. Compare a minimal explanation with the original simplification and test a removed rule."
+weight = 5
+
+[[task]]
+id = "AU01"
+title = "Solve arithmetic and ordered algebra with checked evidence"
+priority = "P2"
+milestone = "v0.41"
+dependencies = ["SM02", "IQ02"]
+status = "Pending"
+acceptance = "Replay integer arithmetic, exact numerals, casts, ring identities, rational functions, positivity, linear and nonlinear inequalities and monotonicity. Match paired Lean successes under fixed budgets. Keep nonzero and sign premises visible and reject a corrupted certificate."
+verify = "python3 tools/qualify.py run AU01"
+evidence = ""
+commit = ""
+issues = "Include Nat subtraction, mixed rings, strict inequalities and zero denominators. Separate failure to find a proof from a checked refutation."
+weight = 5
+
+[[task]]
+id = "AU02"
+title = "Compose logical search and domain-specific methods"
+priority = "P2"
+milestone = "v0.41"
+dependencies = ["SM02", "PS02"]
+status = "Pending"
+acceptance = "Replay propositional, first-order and rule-based search plus continuity, measurability and differentiability examples. Match Lean successes on the paired set. Record rule choices, branches, premises and costs. Check deterministic replay after exhaustion and reject an invalid subproof."
+verify = "python3 tools/qualify.py run AU02"
+evidence = ""
+commit = ""
+issues = "Start with competing introduction and elimination rules. Exercise backtracking, local facts, a false goal, cancellation and a near miss."
+weight = 5
+
+[[task]]
+id = "EX01"
+title = "Define scoped notation and mathematical syntax extensions"
+priority = "P2"
+milestone = "v0.42"
+dependencies = ["EL02", "IN02", "PJ01"]
+status = "Pending"
+acceptance = "Define an infix path operation, a binder and a hygienic mathematical macro in a library. Preserve precedence, scope, source origins and pretty-print round trips for clients. Reject capture, conflicting scopes and unauthorized extension loading."
+verify = "python3 tools/qualify.py run EX01"
+evidence = ""
+commit = ""
+issues = "Compare the expanded term independently with the ordinary path definition. Inspect edits inside nested notation."
+weight = 4
+
+[[task]]
+id = "EX02"
+title = "Package reusable proof methods and diagnostics"
+priority = "P2"
+milestone = "v0.42"
+dependencies = ["EX01", "AU02"]
+status = "Pending"
+acceptance = "Author, compose and distribute a parameterized method using goal inspection, checked refinement, local rules, branching, rollback and custom messages. A second package must use it without changing the compiler. Reject nonprogress loops, forged results and undeclared effects."
+verify = "python3 tools/qualify.py run EX02"
+evidence = ""
+commit = ""
+issues = "Package a path simplifier. Show its individual proof steps and expose the remaining goals through the standard services."
+weight = 5
+
+[[task]]
+id = "ED01"
+title = "Explore live goals, terms and library definitions"
+priority = "P2"
+milestone = "v0.43"
+dependencies = ["PS02", "J02", "LB02"]
+status = "Pending"
+acceptance = "Show all goal states at the cursor, local bindings, inferred terms, instances, tactic traces, documentation, references and source navigation across unsaved files. Match scripted Lean editor sessions and clear stale results on edits, Unicode shifts and cancellation."
+verify = "python3 tools/qualify.py run ED01"
+evidence = ""
+commit = ""
+issues = "Expose an interactive proof view over the shared snapshot. Follow the induction hypothesis and the inferred addition to their declarations."
+weight = 4
+
+[[task]]
+id = "ED02"
+title = "Complete holes and repair broken proofs from the editor"
+priority = "P2"
+milestone = "v0.43"
+dependencies = ["ED01", "AU01", "AU02", "RF02"]
+status = "Pending"
+acceptance = "Offer context-sensitive completion, proof or rewrite search, missing cases and smaller simplification sets with previews. Recheck accepted patches and undo exactly. Preserve unrelated text and reject stale, meaning-changing and fallback suggestions. Compare top-k results with Lean."
+verify = "python3 tools/qualify.py run ED02"
+evidence = ""
+commit = ""
+issues = "Remove the last step of weight_join, change the available lemmas and recover a checked proof. Repeat via the same agent request."
+weight = 5
+
+[[task]]
+id = "PF01"
+title = "Recheck large workspaces incrementally"
+priority = "P2"
+milestone = "v0.44"
+dependencies = ["ED01", "PJ01", "A03"]
+status = "Pending"
+acceptance = "Compare incremental and fresh serial outcomes across at least 1,000 edits to a mixed project, including imports, attributes, instances and cancellation races. Require identical final goals, evidence and diagnostics with no stale success. Recover from a worker restart."
+verify = "python3 tools/qualify.py run PF01"
+evidence = ""
+commit = ""
+issues = "Measure recomputation by module and declaration. Include a high fan-out definition and a leaf-only edit."
+weight = 5
+
+[[task]]
+id = "PF02"
+title = "Profile and compare interactive and batch costs"
+priority = "P2"
+milestone = "v0.44"
+dependencies = ["PF01", "ED02", "EX02"]
+status = "Pending"
+acceptance = "Export per-operation wall time, peak memory, allocation or work counters and cache state. Meet the paired cold and warm budgets in the parity plan on small and large projects. Account for every timeout and fail a deliberately delayed or incomplete run."
+verify = "python3 tools/qualify.py run PF02"
+evidence = ""
+commit = ""
+issues = "Pin hardware, sample sizes and operation boundaries. Show where elaboration, simplification, search and external replay spend time."
+weight = 4
+
+[[task]]
+id = "AB01"
+title = "Develop foundations, order theory and abstract algebra"
+priority = "P2"
+milestone = "v0.45"
+dependencies = ["PS02", "SM02", "EX02", "RC02"]
+status = "Pending"
+acceptance = "Write native articles on dependent choice of witnesses, a Galois connection and a quotient homomorphism with its universal property. Reuse each result outside its module. Reject a missing compatibility condition and an unlicensed classical assumption."
+verify = "python3 tools/qualify.py run AB01"
+evidence = ""
+commit = ""
+issues = "Use path length to motivate descent. Generalize to kernels, normal subgroups, rings and modules while retaining the original assumptions."
+weight = 5
+
+[[task]]
+id = "AB02"
+title = "Formalize discrete mathematics, arithmetic and linear algebra"
+priority = "P2"
+milestone = "v0.45"
+dependencies = ["AU01", "PS02", "MX02"]
+status = "Pending"
+acceptance = "Prove a double count, a divisibility lemma by strong induction and rank-nullity over a field with explicit dimension hypotheses. Recheck consumers after a change of basis. Reject double counting a repeated witness and dropping finite dimensionality where required."
+verify = "python3 tools/qualify.py run AB02"
+evidence = ""
+commit = ""
+issues = "Construct a counting bijection first. Compare a basis proof with an argument via the kernel and range."
+weight = 5
+
+[[task]]
+id = "AN01"
+title = "Prove results in topology and real and complex analysis"
+priority = "P2"
+milestone = "v0.46"
+dependencies = ["AU01", "AU02", "DF02"]
+status = "Pending"
+acceptance = "Write native filter proofs, prove continuity of a bounded linear map and derive a complex power series identity inside its convergence disk. Reuse the real specialization. Reject an unjustified boundary substitution and missing boundedness."
+verify = "python3 tools/qualify.py run AN01"
+evidence = ""
+commit = ""
+issues = "Compare epsilon and filter proofs for a limit. Retain all completeness and convergence assumptions on the space."
+weight = 5
+
+[[task]]
+id = "AN02"
+title = "Work with measures, integrals and probability"
+priority = "P2"
+milestone = "v0.46"
+dependencies = ["AN01", "EX02"]
+status = "Pending"
+acceptance = "Derive an integral limit by dominated convergence and an expectation identity for independent variables in native Lath. Inspect measurability, integrability, domination and almost-everywhere conditions. Reject a missing majorant and an unjustified pointwise conclusion."
+verify = "python3 tools/qualify.py run AN02"
+evidence = ""
+commit = ""
+issues = "Start with simple functions. Track the measure and sigma algebra across a pushforward and a product."
+weight = 5
+
+[[task]]
+id = "CT01"
+title = "Prove categorical universal properties across universes"
+priority = "P2"
+milestone = "v0.47"
+dependencies = ["AB01", "EX02"]
+status = "Pending"
+acceptance = "Construct the category of paths, a functor and a natural transformation. Derive the canonical isomorphism between two products from the universal properties. Preserve universe levels, composition order and naturality. Reject a reversed square."
+verify = "python3 tools/qualify.py run CT01"
+evidence = ""
+commit = ""
+issues = "Prove left and right identities and associativity by path induction. Reuse them to check the universal mapping property of the free category."
+weight = 5
+
+[[task]]
+id = "CT02"
+title = "Combine geometry and homological algebra in multi-file projects"
+priority = "P2"
+milestone = "v0.47"
+dependencies = ["CT01", "AB02", "AN01", "PJ01"]
+status = "Pending"
+acceptance = "Prove invariance of an affine construction under a change of coordinates, then construct a map on homology from a chain map in a separate project. Export both to Lean. Reject a dimension mismatch and a map that fails to preserve boundaries."
+verify = "python3 tools/qualify.py run CT02"
+evidence = ""
+commit = ""
+issues = "Give each project a downstream user. Include geometric and homological changes that force different consumers to rebuild."
+weight = 5
+
+[[task]]
+id = "PA01"
+title = "Establish formal coverage against the pinned Lean kernel"
+priority = "P2"
+milestone = "v0.48"
+dependencies = ["PJ02", "BC02"]
+status = "Pending"
+acceptance = "Reconcile the expression and declaration round-trip argument with implementation checks and every pinned mathematical module. Require all formal cases and negative controls to match, no missing dependency and zero unexpected axioms or fallback. Publish remaining trust assumptions and the complete inventory."
+verify = "python3 tools/qualify.py run PA01"
+evidence = ""
+commit = ""
+issues = "Separate the representation argument from the finite replay evidence. Withhold formal coverage on any unsupported form, silent change or unresolved discrepancy."
+weight = 5
+
+[[task]]
+id = "PA02"
+title = "Demonstrate native mathematical authoring across fields"
+priority = "P2"
+milestone = "v0.48"
+dependencies = ["PA01", "AN02", "CT02", "PK02"]
+status = "Pending"
+acceptance = "Complete every required native operation and fresh article pair across all domain groups in the plan. Confirm independent statements, proof provenance and negative controls. Reject any embedded Lean escape, copied proof body, circular citation or missing field. Publish field-level outcomes."
+verify = "python3 tools/qualify.py run PA02"
+evidence = ""
+commit = ""
+issues = "Prepare equivalent new problems and consumers without exposing the target proofs. Record all unresolved cases, including the weakest field."
+weight = 5
+
+[[task]]
+id = "UX01"
+title = "Compare proof assistance action by action"
+priority = "P2"
+milestone = "v0.49"
+dependencies = ["BC02", "PF02"]
+status = "Pending"
+acceptance = "Replay every required action and recovery scenario in matched Lean and Lath projects. Meet per-action success, suggestion rank, latency and cost thresholds from the parity plan with zero stale or incorrect acceptances. Preserve raw events and negative cases."
+verify = "python3 tools/qualify.py run UX01"
+evidence = ""
+commit = ""
+issues = "Include an unsaved import edit, dependent holes, failed search, a failed coercion and an interrupted recheck. Exercise every extension and standard method in the inventory."
+weight = 5
+
+[[task]]
+id = "UX02"
+title = "Compare proof writing and repair with mathematicians"
+priority = "P2"
+milestone = "v0.49"
+dependencies = ["UX01", "PA02"]
+status = "Pending"
+acceptance = "Run the balanced paired study defined in the parity plan using fresh equivalent tasks. Meet completion, time and intervention criteria in every group. Count abandonments, record uncertainty and invalidate contaminated or underpowered comparisons."
+verify = "python3 tools/qualify.py run UX02"
+evidence = ""
+commit = ""
+issues = "Separate experienced Lean users and new proof assistant users. Include finding a lemma, completing a proof and repairing a changed definition."
+weight = 5
+
+[[task]]
+id = "EQ01"
+title = "Resolve all measured gaps on a single revision"
+priority = "P2"
+milestone = "v0.50"
+dependencies = ["PA01", "PA02", "UX02"]
+status = "Pending"
+acceptance = "Reconcile all inventory rows and all three verdicts on one candidate and reference pair. Reproduce in clean environments, rerun repaired cases and their dependents, and publish failures by capability. Require no unresolved discrepancy, exclusion without classification or missing evidence."
+verify = "python3 tools/qualify.py run EQ01"
+evidence = ""
+commit = ""
+issues = "File the smallest failing example against its owning task. Preserve earlier results and use fresh comparison problems after material changes."
+weight = 5
+
+[[task]]
+id = "EQ02"
+title = "Repeat the comparison on the current supported Lean and Mathlib pair"
+priority = "P2"
+milestone = "v0.50"
+dependencies = ["EQ01"]
+status = "Pending"
+acceptance = "Diff the reference inventory against the latest compatible stable pair at assessment time. Cover each addition and rerun all three comparisons on that pair, plus regression checks on the original pin. Publish versioned results and a replay recipe. Withhold a current claim on version lag or any failed comparison."
+verify = "python3 tools/qualify.py run EQ02"
+evidence = ""
+commit = ""
+issues = "Exercise an actual upgrade in a separate locked workspace. Reopen affected tasks when the reference changes or a counterexample appears."
+weight = 5
+
 # Other optional and post-release work.
 
 [[task]]

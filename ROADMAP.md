@@ -8,6 +8,12 @@ the proof in the editor. The [editing milestones](docs/milestones/features.md)
 lead into a [worked research article](docs/milestones/research.md) that
 connects abstract algebra, finite sums, linear algebra and analysis.
 
+**Long-term goal.** A mathematician who can state, prove, explore and
+maintain a result in Lean and Mathlib can do the same in Lath. The
+[Lean comparison plan](docs/milestones/lean-parity.md) defines how to
+test formal expressiveness, native authorship and interactive assistance.
+Start the comparison inventory (BC01) alongside proof selection (H01).
+
 | Development goal | Demonstration |
 | --- | --- |
 | [v0.9–v0.14 · Write and edit](docs/milestones/features.md) | Choose a proof step, change a dependency and see the correct state in the paper. |
@@ -15,12 +21,19 @@ connects abstract algebra, finite sums, linear algebra and analysis.
 | [v0.19–v0.22 · Prove a result](docs/milestones/research.md#the-best-slope) | Fit a line through the origin and prove exactly when the slope is unique. |
 | [v0.23–v0.26 · Generalize the proof](docs/milestones/research.md#geometry-and-analysis) | Derive the matrix result and distinguish a stationary point from a minimum. |
 | [v0.27–v0.30 · Review and reproduce](docs/milestones/research.md#review-and-reproduction) | Find a counterexample to a bad edit and recheck the corrected article offline. |
+| [v0.31–v0.36 · Express Lean mathematics](docs/milestones/lean-parity.md#formal-language) | Define indexed paths, prove a law by induction and explain why a proposed quotient operation fails. |
+| [v0.37–v0.38 · Use Mathlib](docs/milestones/lean-parity.md#libraries-and-projects) | Rebuild mathematical modules and use a new Lath theorem in a Lean project. |
+| [v0.39–v0.44 · Develop proofs interactively](docs/milestones/lean-parity.md#proof-assistance) | Inspect a dependent goal, find a lemma, repair a proof and share a new method. |
+| [v0.45–v0.47 · Write mathematics across fields](docs/milestones/lean-parity.md#mathematical-articles) | Develop new results from algebra to probability, geometry and homology. |
+| [v0.48–v0.50 · Compare with Lean](docs/milestones/lean-parity.md#acceptance-criteria) | Reproduce the formal, native and assistance comparisons on a named Lean and Mathlib pair. |
 
 The version numbers give a proposed order. Revisit the next group after
 each demonstration. Independent tasks can start earlier when their own
 dependencies are complete. Run `python3 tools/roadmap.py --features` for
 all groups, `python3 tools/roadmap.py --features v0.22` for one milestone
-or `python3 tools/roadmap.py --task H01` for the first task. The
+or `python3 tools/roadmap.py --task H01` for the first task. Run
+`python3 tools/roadmap.py --parity` for comparison checkpoints and
+available work across all groups. The
 [release checklist](#release-checklist) stays separate.
 
 ### Writing and editing
@@ -69,6 +82,41 @@ or `python3 tools/roadmap.py --task H01` for the first task. The
 | v0.28 | Extract a lemma and move it between files with a reviewed patch | RF01, RF02 |
 | v0.29 | Compare changes to claims, proofs and prose across human and agent proposals | RV01, RV02 |
 | v0.30 | Bundle an article and replay its claims offline in a fresh project | PK01, PK02 |
+
+### Formal language and library coverage
+
+| Milestone | What an author can do | Tasks |
+| --- | --- | --- |
+| v0.31 | Compare the same claim, proof and editing session against a pinned Lean reference | BC01, BC02 |
+| v0.32 | Quantify over universes, form dependent pairs and transport evidence between fibers | DT01, DT02 |
+| v0.33 | Infer implicit arguments, define structures and inspect selected instances and casts | EL01, EL02 |
+| v0.34 | Define indexed, nested and mutual inductive types and analyze their possible cases | IN01, IN02 |
+| v0.35 | Define recursive functions, justify termination and lift operations to quotients | RC01, RC02 |
+| v0.36 | Express checked terms and rebuild entire declaration groups in editable Lath | KT01, KT02 |
+| v0.37 | Find and use results across Mathlib with their original hypotheses and instances | LB01, LB02 |
+| v0.38 | Build mixed projects with Lake and replay the mathematical library module by module | PJ01, PJ02 |
+
+### Interactive proof development
+
+| Milestone | What an author can do | Tasks |
+| --- | --- | --- |
+| v0.39 | Refine holes, focus subgoals and write dependent inductions and calculations | PS01, PS02 |
+| v0.40 | Rewrite under binders and simplify with local or imported rules | SM01, SM02 |
+| v0.41 | Solve arithmetic, logical and analytic goals and inspect the generated evidence | AU01, AU02 |
+| v0.42 | Publish scoped notation and reusable proof methods in a local package | EX01, EX02 |
+| v0.43 | Inspect live proof states, navigate to lemmas and preview checked repairs | ED01, ED02 |
+| v0.44 | Recheck large workspaces incrementally and locate slow proof steps | PF01, PF02 |
+
+### Mathematical practice and comparison with Lean
+
+| Milestone | What an author or evaluator can do | Tasks |
+| --- | --- | --- |
+| v0.45 | Prove universal properties, counting identities and results about dimension | AB01, AB02 |
+| v0.46 | Work with filters, complex series, integrals and expectations | AN01, AN02 |
+| v0.47 | Construct a free category, change coordinates and induce a map on homology | CT01, CT02 |
+| v0.48 | Check full formal coverage and independent native authorship separately | PA01, PA02 |
+| v0.49 | Compare proof assistance on matched editing traces and with mathematicians | UX01, UX02 |
+| v0.50 | Close measured gaps and repeat all comparisons on the current compatible stable pair | EQ01, EQ02 |
 
 ## Current v1 scope
 

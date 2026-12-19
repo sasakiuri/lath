@@ -273,3 +273,10 @@ The surrounding prose still needs a reader.
 - Counterexample search and proof editing can start with small examples.
   The final review joins the two mathematical arguments, the checked
   counterexamples and the change history in one article.
+
+## Beyond one article
+
+The [comparison with Lean](lean-parity.md) begins with a second worked
+example. Paths in a graph require dependent types, recursion, induction
+and quotients. The later milestones apply the same tools to Mathlib and
+to new articles across mathematical fields.

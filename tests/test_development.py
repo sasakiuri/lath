@@ -79,6 +79,37 @@ class DevelopmentTests(unittest.TestCase):
         expected = [(v, ", ".join(group["tasks"])) for v, group in self.summary["features"].items()]
         self.assertEqual(rows, expected)
 
+    def test_lean_comparison_reaches_every_planned_feature(self):
+        checkpoints = {key: roadmap.feature_dependencies(self.tasks, key)
+                       for key in roadmap.PARITY_CHECKPOINTS}
+        expected = {key for key, row in self.tasks.items() if row["milestone"] in roadmap.FEATURES}
+        self.assertEqual(checkpoints["EQ02"], expected)
+        self.assertTrue(checkpoints["PA01"] < checkpoints["PA02"] < checkpoints["UX02"]
+                        < checkpoints["EQ02"])
+        self.assertIn("PJ02", checkpoints["PA01"])
+        self.assertNotIn("UX01", checkpoints["PA01"])
+        self.assertIn("UX01", checkpoints["UX02"])
+
+    def test_lean_comparison_reports_ready_prerequisites_only_once(self):
+        tasks = deepcopy(self.tasks)
+        for row in tasks.values():
+            if row["milestone"] in roadmap.FEATURES:
+                row["status"] = "Pending"
+        tasks["H01"]["status"] = "Ready"
+        tasks["BC01"]["status"] = "Done"
+        summary = roadmap.summarize(tasks)
+        with patch.object(roadmap, "load", return_value=(tasks, summary)), \
+                redirect_stdout(io.StringIO()) as output:
+            roadmap.main(["--parity"])
+        text = output.getvalue()
+        self.assertRegex(text, r"EQ02  1/\d+ done")
+        self.assertEqual(text.count("v0.9  H01"), 1)
+        self.assertIn("v0.31  BC02", text)
+        self.assertNotIn("v0.32  DT01", text)
+        self.assertNotIn("Q04", text)
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            roadmap.main(["--parity", "--task", "BC01"])
+
     def test_cannot_hide_work_or_add_a_release_dependency(self):
         altered = deepcopy(self.tasks)
         altered["U04"]["dependencies"].append("B03")

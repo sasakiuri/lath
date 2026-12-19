@@ -12,6 +12,9 @@ Lath checks proof steps locally, translates the manuscript into Lean, and asks L
 See the [feature roadmap](ROADMAP.md#next-feature-milestones) for planned
 proof editing, Mathlib search and linear algebra. The [least squares
 example](docs/milestones/research.md) shows how these features fit together.
+The [long-term plan for Lean parity](docs/milestones/lean-parity.md)
+sets targets for mathematical expressiveness, Mathlib coverage and
+interactive proof development through v0.50.
 
 ## Writing a proof
 

@@ -13,7 +13,8 @@ LEDGER = "docs/milestones/tasks.toml"
 FINAL = "V01"
 PRIORITIES = ("P0", "P1", "P2", "Post-1.0")
 DEVELOPMENT = tuple(f"v0.{i}" for i in range(1, 9))
-FEATURES = tuple(f"v0.{i}" for i in range(9, 31))
+FEATURES = tuple(f"v0.{i}" for i in range(9, 51))
+PARITY_CHECKPOINTS = ("PA01", "PA02", "UX02", "EQ02")
 RELEASE = "Release"
 MILESTONES = (*DEVELOPMENT, *FEATURES, RELEASE, "Post-1.0")
 STATUSES = (
@@ -104,6 +105,11 @@ def summarize(tasks):
     except CycleError as error:
         raise ValueError("Dependency cycle through " + " -> ".join(error.args[1])) from error
     development = {name for name in p0 if tasks[name]["milestone"] in DEVELOPMENT}
+    for name in p0:
+        if tasks[name]["milestone"] == "Post-1.0":
+            raise ValueError(f"Mandatory task {name} cannot be postponed beyond release")
+        if name in development and not development.issuperset(graph[name]):
+            raise ValueError(f"Development task {name} depends on release qualification")
     features = {name for name, row in tasks.items() if row["milestone"] in FEATURES}
     for name in features:
         if tasks[name]["priority"] != "P2":
@@ -111,11 +117,6 @@ def summarize(tasks):
         for dep in graph[name]:
             if dep not in development and dep not in features:
                 raise ValueError(f"Feature task {name} depends on work outside development: {dep}")
-    for name in p0:
-        if tasks[name]["milestone"] == "Post-1.0":
-            raise ValueError(f"Mandatory task {name} cannot be postponed beyond release")
-        if name in development and not development.issuperset(graph[name]):
-            raise ValueError(f"Development task {name} depends on release qualification")
     required = {FINAL}
     for name in reversed(order):
         if name in required:
@@ -188,6 +189,19 @@ def load(root=ROOT):
     return tasks, summarize(tasks)
 
 
+def feature_dependencies(tasks, target):
+    """Include the target and its transitive feature prerequisites once each."""
+    required = set()
+    pending = [target]
+    while pending:
+        name = pending.pop()
+        if name in required or tasks[name]["milestone"] not in FEATURES:
+            continue
+        required.add(name)
+        pending.extend(tasks[name]["dependencies"])
+    return required
+
+
 def main(argv=None, *, root=ROOT):
     parser = argparse.ArgumentParser(description=__doc__)
     output = parser.add_mutually_exclusive_group()
@@ -195,6 +209,8 @@ def main(argv=None, *, root=ROOT):
     output.add_argument("--dot", action="store_true", help="print all dependencies as Graphviz DOT")
     output.add_argument("--features", nargs="?", const="all", choices=("all", *FEATURES),
                         metavar="VERSION", help="show feature tasks for all milestones or one version")
+    output.add_argument("--parity", action="store_true",
+                        help="show Lean comparison checkpoints and available feature work")
     output.add_argument("--development", action="store_true",
                         help="require all development P0 records to be Done, without judging release")
     parser.add_argument("--task", metavar="ID", help="select one task after validating the ledger")
@@ -221,6 +237,22 @@ def main(argv=None, *, root=ROOT):
                 if waiting:
                     status += " after " + ", ".join(waiting)
                 print(f"  {name}  {task['title']}  [{status}]")
+    elif args.parity:
+        if args.task:
+            parser.error("--parity describes all comparison checkpoints")
+        print("Lean mathematics plan (overlapping feature counts, no proof verdict)")
+        for target in PARITY_CHECKPOINTS:
+            if target not in tasks or tasks[target]["milestone"] not in FEATURES:
+                parser.error(f"Missing feature checkpoint {target}")
+            required = feature_dependencies(tasks, target)
+            done = sum(tasks[name]["status"] == "Done" for name in required)
+            print(f"  {target}  {done}/{len(required)} done  {tasks[target]['title']}")
+        scope = feature_dependencies(tasks, PARITY_CHECKPOINTS[-1])
+        print("Ready or eligible in milestone order")
+        for version, group in summary["features"].items():
+            for name in group["actionable"]:
+                if name in scope:
+                    print(f"  {version}  {name}  {tasks[name]['title']}")
     elif args.development:
         if args.task:
             parser.error("--development checks all development milestones")

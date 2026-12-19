@@ -6,7 +6,9 @@ Read the [master roadmap](../../ROADMAP.md) for scope and [tasks.toml](tasks.tom
 
 Start with [v0.9 through v0.14](features.md) for proof editing and follow
 [v0.15 through v0.30](research.md) from reusable mathematics to a paper
-that another reader can check offline.
+that another reader can check offline. The [Lean comparison plan](lean-parity.md)
+in v0.31 through v0.50 extends these features to mathematical proof
+development across Mathlib. Begin its reference inventory alongside v0.9.
 Run `python3 tools/roadmap.py --features` to see each task and its
 outstanding dependencies. Add a version such as `--features v0.22` to
 inspect one milestone. The ledger uses P2 for features outside the frozen v1
@@ -34,6 +36,7 @@ Use Python 3.11 or newer. From the repository root run the following.
 ```sh
 python3 tools/roadmap.py
 python3 tools/roadmap.py --development
+python3 tools/roadmap.py --parity
 python3 tools/roadmap.py --task E01
 python3 tools/roadmap.py --json
 python3 tools/roadmap.py --dot
@@ -41,6 +44,11 @@ python3 -m unittest -v tools.test_roadmap
 ```
 
 Each record has a unique `id`, `title`, `priority`, `milestone`, immediate `dependencies`, `status`, measurable `acceptance`, verification command `verify`, evidence path `evidence`, tested SHA `commit`, remaining work or decision `issues` and relative effort `weight`. Blank evidence or commit means there is no record yet. Use weights 1 for a small replay, 2 for assembly, 3 for a contained feature, 4 for an integration and 5 for a broad change. They estimate effort and assume independent staffing. They do not predict elapsed time or include reviewer availability.
+
+`--parity` counts each checkpoint and its transitive feature prerequisites
+once per checkpoint. The sets overlap. The counts track work and cannot
+establish mathematical parity. The listed next steps are Ready or eligible
+Pending tasks on the path to EQ02.
 
 The DOT export represents the full graph for Graphviz. A dashed node is optional. Blue nodes show one longest remaining mandatory path.
 
