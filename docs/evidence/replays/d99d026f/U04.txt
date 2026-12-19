@@ -1,0 +1,107 @@
+test_cancellation (tests.qualification_ci.CiTests.test_cancellation) ... U04 CI 3 9225b27b7d38e5fc63c945752a22a4c6d49a06e6df089c67af08cd709cf33f05 ['unavailable', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked'] ['ci.cancelled']
+ok
+test_diamond (tests.qualification_ci.CiTests.test_diamond) ... U04 CI 0 3b3ccf34a744a63d83b4391a92ce342526b8e54cec66fb9a63cbeed6f1093143 ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+U04 CI 2 None ['invalid', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked'] ['package.conflict']
+ok
+test_named_cases (tests.qualification_ci.CiTests.test_named_cases) ... U04 CI 0 b7525bf6cefca1c483370c357c7d0d2bbb9757dded90a916db61d3cf08ad2116 ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+U04 CI 1 a9090b1bdcdc68d647a9091d65a004c175bd6d9957e92563b9734c25a1e423b8 ['passed', 'passed', 'passed', 'passed', 'passed', 'failed', 'passed', 'passed'] ['test.failed']
+ok
+test_project (tests.qualification_ci.CiTests.test_project) ... U04 CI 0 afaba10e2b212c32c5a1c4330a277815058643f4ad962b4b45123cab30adce75 ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+U04 CI 0 afaba10e2b212c32c5a1c4330a277815058643f4ad962b4b45123cab30adce75 ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+U04 CI 0 afaba10e2b212c32c5a1c4330a277815058643f4ad962b4b45123cab30adce75 ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+U04 CI 0 afaba10e2b212c32c5a1c4330a277815058643f4ad962b4b45123cab30adce75 ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+U04 CI 1 c7d4c09eef8e903ef536694d0b2ce211dc1e2a46157f0a1ec7d805769603c3e0 ['passed', 'failed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] ['format.difference']
+U04 CI 1 c7d4c09eef8e903ef536694d0b2ce211dc1e2a46157f0a1ec7d805769603c3e0 ['passed', 'failed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] ['format.difference']
+U04 CI 1 c7d4c09eef8e903ef536694d0b2ce211dc1e2a46157f0a1ec7d805769603c3e0 ['passed', 'failed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] ['format.difference']
+U04 CI 2 None ['invalid', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked'] ['package.lock_mismatch']
+U04 CI 2 None ['invalid', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked'] ['package.lock_mismatch']
+U04 CI 2 None ['invalid', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked'] ['package.lock_mismatch']
+ok
+test_stage_controls (tests.qualification_ci.CiTests.test_stage_controls) ... U04 live stage mutations rejected dependencies formatting lint compilation verification tests axioms obligations
+ok
+test_stale (tests.qualification_ci.CiTests.test_stale) ... U04 CI 2 9225b27b7d38e5fc63c945752a22a4c6d49a06e6df089c67af08cd709cf33f05 ['invalid', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked'] ['edit.conflict']
+U04 CI 2 9225b27b7d38e5fc63c945752a22a4c6d49a06e6df089c67af08cd709cf33f05 ['invalid', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked'] ['edit.conflict']
+U04 CI 2 9225b27b7d38e5fc63c945752a22a4c6d49a06e6df089c67af08cd709cf33f05 ['invalid', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked', 'blocked'] ['edit.conflict']
+ok
+test_standalone (tests.qualification_ci.CiTests.test_standalone) ... U04 CI 0 9225b27b7d38e5fc63c945752a22a4c6d49a06e6df089c67af08cd709cf33f05 ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+U04 CI 0 9225b27b7d38e5fc63c945752a22a4c6d49a06e6df089c67af08cd709cf33f05 ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+U04 CI 0 9225b27b7d38e5fc63c945752a22a4c6d49a06e6df089c67af08cd709cf33f05 ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+U04 CI 1 77f6d8fe9cb75e225391b453ce31fe59b5b2e5f1b14c852e8d0b22b3230cb3fd ['passed', 'passed', 'failed', 'failed', 'failed', 'failed', 'failed', 'failed'] ['test.failed', 'proof.hole', 'proof.hole']
+U04 CI 1 77f6d8fe9cb75e225391b453ce31fe59b5b2e5f1b14c852e8d0b22b3230cb3fd ['passed', 'passed', 'failed', 'failed', 'failed', 'failed', 'failed', 'failed'] ['test.failed', 'proof.hole', 'proof.hole']
+U04 CI 1 77f6d8fe9cb75e225391b453ce31fe59b5b2e5f1b14c852e8d0b22b3230cb3fd ['passed', 'passed', 'failed', 'failed', 'failed', 'failed', 'failed', 'failed'] ['test.failed', 'proof.hole', 'proof.hole']
+U04 CI 1 bff09de02bb67c57cb39496c17379223015d5e61d861cb34a4e62eff320a8b10 ['passed', 'failed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] ['format.difference']
+ok
+test_article (tests.qualification_ci.ToolchainTests.test_article) ... U04 doc 0 ee261aa462b58841a6bb5446f403cb1dc7d6ffb18f492108fa3c2ae55b4e4e9a
+U04 doc 2 ee261aa462b58841a6bb5446f403cb1dc7d6ffb18f492108fa3c2ae55b4e4e9a document.output
+U04 doc 0 16bdcbeadf65c93d6b3c8c3b674a40b6dd010909264d43f86a27816bd5393dfc
+U04 doc 2 0259c218e600b76f138a6760c543421d3afebf8d13687c96dc51a06418bfc843 document.unresolved
+ok
+test_commands (tests.qualification_ci.ToolchainTests.test_commands) ... U04 ci 0 9225b27b7d38e5fc63c945752a22a4c6d49a06e6df089c67af08cd709cf33f05
+U04 ci 1 77f6d8fe9cb75e225391b453ce31fe59b5b2e5f1b14c852e8d0b22b3230cb3fd test.failed proof.hole proof.hole
+ok
+test_compatibility (tests.qualification_ci.ToolchainTests.test_compatibility) ... A01 version 1 serve add_comm x y
+A01 version 1 editor add_comm x y
+A01 version 1 agent add_comm x y
+A01 malformed 23 per stream
+A01 repair 35c482441f83483f84f72b8b88c0ab8679550a7a0e895b23c1236b75d8b5c9a2 69c4b8ed2242b0fa0f7cffef9fd3b6207e58b7a9fe516a8b376f895895cdc89d
+A01 unresolved, exhausted and completed premise controls
+A01 Python v1 reference capabilities search verify inspect try verify ir roundtrip
+A02 historical repair 35c482441f83483f84f72b8b88c0ab8679550a7a0e895b23c1236b75d8b5c9a2 69c4b8ed2242b0fa0f7cffef9fd3b6207e58b7a9fe516a8b376f895895cdc89d
+U04 transcripts tests.rust_differential.ArithmeticDifferentialTests.test_harvested_terms tests.rust_differential.ArithmeticDifferentialTests.test_seeded_terms_and_trailing_garbage tests.rust_differential.ArithmeticDifferentialTests.test_binding_power_and_canonicalization tests.rust_differential.ArithmeticDifferentialTests.test_invalid_terms tests.rust_differential.ArithmeticDifferentialTests.test_reference_limits tests.rust_differential.LosslessSourceTests.test_contiguous_utf8_spans_rebuild_exact_input tests.rust_differential.LosslessSourceTests.test_hidden_line_break_is_not_part_of_a_comment tests.rust_differential.DefinitionDifferentialTests.test_ir_and_emitted_request tests.rust_differential.DefinitionDifferentialTests.test_rejects_beyond_the_migration_subset tests.qualification_service.ServiceTests.test_protocol tests.qualification_service.ServiceTests.test_recovery tests.qualification_service.ServiceTests.test_repair tests.qualification_service.ServiceTests.test_semantics tests.qualification_service.ServiceTests.test_schema tests.qualification_service.ServiceTests.test_guides tests.qualification_service.ServiceTests.test_python_oracle tests.qualification_service.ServiceTests.test_public tests.qualification_service.ServiceTests.test_roundtrip tests.qualification_repairs.RepairTests.test_transcript tests.qualification_repairs.RepairTests.test_draft
+ok
+test_conversions (tests.qualification_ci.ToolchainTests.test_conversions) ... U04 import 0 206555249327e2e439ddb142c85627d7985fa5031db3173d37d9e0bc621d8c5b
+U04 export 0 0b86a02f1e2bdf6ac3a7d8bba57f78427e1dd7d4b7840b5701de36eb1fbb5993
+U04 roundtrip 0 0b86a02f1e2bdf6ac3a7d8bba57f78427e1dd7d4b7840b5701de36eb1fbb5993
+U04 import 1 49ecc795c4a21fb046beed45e5bacd7513cbbcae34efea9a6d7a678be8656574 conversion.unsupported
+U04 export 1 77f6d8fe9cb75e225391b453ce31fe59b5b2e5f1b14c852e8d0b22b3230cb3fd proof.hole
+U04 roundtrip 1 77f6d8fe9cb75e225391b453ce31fe59b5b2e5f1b14c852e8d0b22b3230cb3fd proof.hole
+U04 roundtrip 0 41e6eec509c0718b1c3d6d10a7e0f7464ee30045c8db5f6e4d641e368ce13933
+U04 roundtrip 2 d622c26a78d1582b25288c4456b8d1c1d079af5bd78df50acc9ee40626eb64b6 invalid_params
+ok
+test_manuscript (tests.qualification_ci.ToolchainTests.test_manuscript) ... U04 ir 0 9225b27b7d38e5fc63c945752a22a4c6d49a06e6df089c67af08cd709cf33f05
+U04 check 0 9225b27b7d38e5fc63c945752a22a4c6d49a06e6df089c67af08cd709cf33f05
+U04 audit 0 9225b27b7d38e5fc63c945752a22a4c6d49a06e6df089c67af08cd709cf33f05
+U04 verify 0 9225b27b7d38e5fc63c945752a22a4c6d49a06e6df089c67af08cd709cf33f05
+U04 test 0 9225b27b7d38e5fc63c945752a22a4c6d49a06e6df089c67af08cd709cf33f05
+U04 format 0 9225b27b7d38e5fc63c945752a22a4c6d49a06e6df089c67af08cd709cf33f05
+U04 lint 0 9225b27b7d38e5fc63c945752a22a4c6d49a06e6df089c67af08cd709cf33f05
+U04 check 1 77f6d8fe9cb75e225391b453ce31fe59b5b2e5f1b14c852e8d0b22b3230cb3fd proof.hole
+U04 lint 1 77f6d8fe9cb75e225391b453ce31fe59b5b2e5f1b14c852e8d0b22b3230cb3fd proof.hole
+U04 verify 1 77f6d8fe9cb75e225391b453ce31fe59b5b2e5f1b14c852e8d0b22b3230cb3fd proof.hole
+U04 test 1 77f6d8fe9cb75e225391b453ce31fe59b5b2e5f1b14c852e8d0b22b3230cb3fd test.failed
+U04 audit 1 b83d7324e7705511d667aa5904e4ead17f4eea9861173d4c56c8438cef349cc5 axiom.unapproved
+U04 format 1 bcc41189071154904721e598fbcac8a7f977ac4b287cccf220515513329e14bb format.difference
+U04 ir 2 09a247927f9bc0a203f07c81052b96275d9fd2733427f6b86181786e95829f2c syntax.unsupported
+U04 verify 0 41e6eec509c0718b1c3d6d10a7e0f7464ee30045c8db5f6e4d641e368ce13933
+U04 verify 1 f329b33505cd478011d65d227be7be631b9fbfcf276ff707026b0a87075a7e87 rejected proof.rejected
+ok
+test_setup (tests.qualification_ci.ToolchainTests.test_setup) ... U04 init 0 930bef54114afaee175bbddf19898c93969445765ef1d922c480b23d3786a9c4
+U04 init 2 None project.exists
+U04 build 0 c3631956f577b5e222b4699dc28d3a68e85ff3401d4113124fb8931f59fdae4f
+U04 doctor 0 46c4ecfd94b124c35f264e894ef273e558a12de913ee224dc51b248654ab0631
+U04 doctor 0 None
+U04 build 2 None package.lock_mismatch
+U04 doctor 2 None package.lock_mismatch
+ok
+test_steps (tests.qualification_ci.ToolchainTests.test_steps) ... U04 inspect 0 ea1dde9be24622092fe889162c4dbc0fb0303e240d6c03ceb9fb5e26898bb53b proof.hole
+U04 inspect 2 ea1dde9be24622092fe889162c4dbc0fb0303e240d6c03ceb9fb5e26898bb53b step.missing
+U04 search 0 ea1dde9be24622092fe889162c4dbc0fb0303e240d6c03ceb9fb5e26898bb53b proof.hole
+U04 search 2 ea1dde9be24622092fe889162c4dbc0fb0303e240d6c03ceb9fb5e26898bb53b step.missing
+U04 explain 0 ea1dde9be24622092fe889162c4dbc0fb0303e240d6c03ceb9fb5e26898bb53b proof.hole
+U04 explain 2 ea1dde9be24622092fe889162c4dbc0fb0303e240d6c03ceb9fb5e26898bb53b step.missing
+U04 prove 1 74c1e066057ee05f244c1ae4287cedb78b9c3aea4c8399e29eea269fd7ed0db4 proof.hole proof.search_limit
+U04 prove 0 ea1dde9be24622092fe889162c4dbc0fb0303e240d6c03ceb9fb5e26898bb53b
+U04 try 1 ea1dde9be24622092fe889162c4dbc0fb0303e240d6c03ceb9fb5e26898bb53b proof.reason_type_mismatch
+U04 try 0 ea1dde9be24622092fe889162c4dbc0fb0303e240d6c03ceb9fb5e26898bb53b
+U04 apply 0 ea1dde9be24622092fe889162c4dbc0fb0303e240d6c03ceb9fb5e26898bb53b
+U04 apply 2 ef7b04b58c92a1c82ac4e1ec4b71e8edd462f6c16c512d671cda6f9c136eb48e edit.conflict
+ok
+test_streams (tests.qualification_ci.ToolchainTests.test_streams) ... A04 LSP UTF-16, six versions, cancellation, recovery and close
+U04 transcripts tests.qualification_editor.EditorTests.test_lsp
+ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 3961.176s
+
+OK
+Report SHA-256 415cde879ec5d6b006f307eb4eb288c05f52a3d28e9434f57690574fe0d8135f
