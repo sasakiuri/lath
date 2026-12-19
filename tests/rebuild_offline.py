@@ -31,6 +31,26 @@ EXAMPLES = {
 }
 
 
+def article_receipt(build, reply):
+    """Check the v2 input capture and the linked D02 receipt separately."""
+    report = reply["result"]
+    original = {field: build[field] for field in (
+        "version", "manifestSha256", "lockSha256", "settings", "settingsSha256",
+        "environmentSha256", "revisions", "inputs",
+    )}
+    expected = service.digest(commands.canonical(dict(original, mode="project")))
+    if (reply["snapshot"] != expected or report["snapshot"] != expected
+            or reply["revisions"] != build["revisions"]):
+        raise ValueError("Changed article input")
+    if (report["paperSnapshot"] != build["snapshot"]
+            or report["lockSha256"] != build["lockSha256"]):
+        raise ValueError("Changed article linkage")
+    if report["texSha256"] != service.digest(report["tex"]):
+        raise ValueError("Changed generated TeX")
+    # D02 sees the pre-CLI result, whose snapshot describes the linked paper.
+    return dict(report, snapshot=report["paperSnapshot"])
+
+
 class Walkthrough(unittest.TestCase):
     def exercise(self, prefix):
         with TemporaryDirectory() as temp:
@@ -159,23 +179,20 @@ class Walkthrough(unittest.TestCase):
         self.assertEqual(len(row["result"]["stages"][0]["evidence"]["modules"]), 4)
 
     def article(self):
-        oracle = paper.TypesettingTests()
+        # Keep D02's independent paper checks, replacing only its transport.
+        # Neither the development probe nor its checkout may supply the lock.
+        class InstalledPaper(paper.TypesettingTests):
+            def run_probe(inner, mode):
+                if mode == "lock":
+                    return self.cli("build", inner.root, "--lock", write=True)["result"]
+                self.assertEqual(mode, "render")
+                return article_receipt(inner.build, self.cli("doc", inner.root))
+
+        oracle = InstalledPaper()
         try:
             oracle.root = self.work / "Article"
             oracle.root.mkdir()
-            oracle.project()
-            self.cli("build", oracle.root, "--lock", write=True)
-            result = self.cli("doc", oracle.root)["result"]
-            self.assertEqual(result["state"], "verified")
-            self.assertIs(result["verified"], True)
-            oracle.formulas(result, 4)
-            oracle.book_links(result)
-            self.assertEqual(set(result["claims"]), {"Study.Base.next", "Study.Result.higher"})
-            for claim in result["claims"].values():
-                oracle.proof(claim, "verified")
-            text = oracle.pdf(result)
-            self.assertIn("Verified", text)
-            self.assertIn(paper.CITATION, text)
+            oracle.test_checked_paper()
         finally:
             self.assertTrue(oracle.doCleanups())
 

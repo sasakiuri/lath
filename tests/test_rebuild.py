@@ -83,3 +83,60 @@ class RebuildTests(unittest.TestCase):
             replacement[field] = {}
             with self.assertRaises(ValueError):
                 rebuild.check_recipe(install.ROOT, *replacement)
+
+    def test_paper_lock_uses_only_installed_cli(self):
+        from unittest.mock import patch
+        from tests.rebuild_offline import Walkthrough, paper
+
+        walk = Walkthrough()
+        walk.work = self.prefix
+        article = walk.work / "Article"
+        calls = []
+
+        def invoke(command, root, *args, write=False):
+            calls.append((command, root, args, write))
+            if command == "doc":
+                raise RuntimeError("stop before rendering")
+            payload = b"test lock"
+            (root / "lath.lock").write_bytes(payload)
+            return {"result": {"verified": False, "order": ["Study.Base", "Study.Result"],
+                               "lockSha256": paper.digest(payload)}}
+
+        walk.cli = invoke
+        with patch.object(paper.TypesettingTests, "run_probe",
+                          side_effect=AssertionError("development probe used")):
+            with self.assertRaisesRegex(RuntimeError, "stop before rendering"):
+                walk.article()
+        self.assertEqual(calls, [("build", article, ("--lock",), True),
+                                 ("doc", article, (), False)])
+        self.assertEqual((article / "Base.lath").read_bytes(), paper.BASE.encode())
+        self.assertEqual((article / "Result.lath").read_bytes(), paper.RESULT.encode())
+
+    def test_paper_snapshots_are_independent(self):
+        import json
+        from hashlib import sha256
+        from tests.rebuild_offline import article_receipt
+
+        def digest(s):
+            return sha256(s.encode()).hexdigest()
+
+        source = dict(version=1, manifestSha256=digest("manifest"), lockSha256=digest("lock"),
+                      settings={}, settingsSha256=digest("{}"), environmentSha256=digest("env"),
+                      revisions={"A.lath": digest("body")}, inputs={"B.bib": digest("bib")})
+        build = dict(source, snapshot=digest("link"))
+        inputs = digest(json.dumps(dict(source, mode="project"), sort_keys=True, separators=(",", ":")))
+        doc = dict(snapshot=inputs, paperSnapshot=build["snapshot"], lockSha256=build["lockSha256"],
+                   tex="text", texSha256=digest("text"))
+        reply = dict(snapshot=inputs, revisions=source["revisions"], result=doc)
+        self.assertEqual(article_receipt(build, reply)["snapshot"], digest("link"))
+        self.assertEqual(reply["result"]["snapshot"], inputs)
+        for key in doc:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                article_receipt(build, dict(reply, result={**doc, key: digest("wrong")}))
+        for change in [dict(inputs={}), dict(revisions={}), dict(settings={"extra": True})]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                article_receipt({**build, **change}, reply)
+        with self.assertRaises(ValueError):
+            article_receipt(build, dict(reply, snapshot=digest("link")))
+        with self.assertRaises(ValueError):
+            article_receipt(build, dict(reply, revisions={}))
