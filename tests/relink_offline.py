@@ -131,22 +131,31 @@ def exercise(args):
         raise ValueError("Changed public arithmetic control")
     negative_controls((output / "original.jsonl").read_bytes())
     print("Original worker", expected, "rejected all six altered reports", flush=True)
-    with TemporaryDirectory() as temp, (output / "commands.log").open("x") as log:
-        work = Path(temp)
-        objects = relink.compile_objects(work, toolchain, headers, trees, log)
-        results = {"gmpSource": source, "objects": {o: install.digest(work / o) for o in objects}, "worker": expected}
-        for mode in ("static", "dynamic"):
-            record = relink.link(work, toolchain, objects, mode, log)
-            actual = worker(runtime, work / mode, output, mode, packets)
-            if actual != expected:
-                raise ValueError(f"{mode} worker evidence differs")
-            results[mode] = record
-            print("Matched", mode, record, flush=True)
-        original = pins["tools"]["lib/lean/libleanshared.so"]
-        if len({original, results["static"]["sha256"], results["dynamic"]["sha256"]}) != 3:
-            raise ValueError("Indistinguishable link controls")
+    baseline = None
+    for number in (1, 2):
+        folder = output / f"build-{number}"
+        folder.mkdir()
+        with TemporaryDirectory() as temp, (folder / "commands.log").open("x") as log:
+            work = Path(temp)
+            objects = relink.compile_objects(work, toolchain, headers, trees, log)
+            results = dict(gmpSource=source, objects={o: install.digest(work / o) for o in objects},
+                           worker=expected, environment=relink.PROFILE)
+            for mode in ("static", "dynamic"):
+                record = relink.link(work, toolchain, objects, mode, log)
+                actual = worker(runtime, work / mode, folder, mode, packets)
+                if actual != expected:
+                    raise ValueError(f"{mode} worker evidence differs")
+                results[mode] = record
+                print("Matched", mode, record, flush=True)
+            original = pins["tools"]["lib/lean/libleanshared.so"]
+            if len({original, results["static"]["sha256"], results["dynamic"]["sha256"]}) != 3:
+                raise ValueError("Indistinguishable link controls")
+        (folder / "study.json").write_text(json.dumps(results, sort_keys=True, indent=2) + "\n")
+        if baseline is not None and results != baseline:
+            raise ValueError("Relink outputs differ between fresh builds")
+        baseline = results
     verify_inputs()
-    (output / "study.json").write_text(json.dumps(results, sort_keys=True, indent=2) + "\n")
+    print("Matched all object and library hashes across two isolated builds.")
     print("Relink study only. No installation, redistribution approval or release verdict.")
 
 

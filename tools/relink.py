@@ -24,7 +24,8 @@ ARCHIVES = ("lib/lean/libInit.a", "lib/lean/libStd.a", "lib/lean/libLean.a",
 BOOT = ("bin/lean", "lib/lean/libInit_shared.so", "lib/lean/libleanshared_1.so")
 INPUTS = (*ARCHIVES, *BOOT, "bin/clang", "bin/ld.lld", "lib/libgmp.a", "lib/libLLVM-15.so",
           "lib/libclang-cpp.so.15", "lib/lean/libleanshared.so")
-PROFILE = {"PATH": "/usr/bin:/bin", "LC_ALL": "C"}
+# The Lean source commit time fixes mimalloc's __DATE__ and __TIME__ strings.
+PROFILE = {"PATH": "/usr/bin:/bin", "LC_ALL": "C", "SOURCE_DATE_EPOCH": "1746069190"}
 
 
 def fingerprint(files):
