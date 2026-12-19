@@ -169,3 +169,22 @@ The command checks signatures, identities, roles, references, file
 integrity and gate consistency. It cannot establish the truth of signed
 findings or replace the producing suites, human review, release archive
 or closing ledger procedure. It never modifies the ledger or publishes.
+
+### Shared incremental transcript
+
+In the provisioned A03 tree compile the locked Rust tests before the
+public rehearsal. Include both targets with the qualification feature.
+Compilation alone provides no result. Preserve the 900-second deadline
+on each test command and inspect every failed run.
+
+```sh
+cargo test --locked --offline --release --features qualification --no-run --test incremental --lib
+python3 tools/qualify.py run A03
+```
+
+The edit, project and ticket checks share one execution per suite.
+Failure of that execution invalidates all three checks. The independent
+integrity group still runs. On timeout the launcher reports available
+partial streams, stops the private Cargo process group and waits for
+its leader. Keep the worker lifecycle checks for separate Lean groups.
+Do not reuse an interrupted transcript or splice another run into it.

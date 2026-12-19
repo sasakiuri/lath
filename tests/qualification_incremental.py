@@ -1,11 +1,13 @@
 """Require the entire public A03 stream, differential oracle and fault controls."""
 
 from collections import Counter
-from functools import cache
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
+import signal
 import subprocess
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -82,12 +84,30 @@ def expected_rows():
             yield f"edit {i * 20 + j} {n} {name} {state} {hits} {revision}"
 
 
+def execute(args, timeout):
+    """Keep Cargo and its test binary in a private process group for bounded cleanup."""
+    with subprocess.Popen(args, cwd=ROOT, start_new_session=True, text=True,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
+        try:
+            stdout, stderr = proc.communicate(timeout=timeout)
+        except BaseException as error:
+            if proc.returncode is None:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                proc.wait()
+            if isinstance(error, subprocess.TimeoutExpired):
+                print("A03 partial stdout", error.stdout, file=sys.stderr)
+                print("A03 partial stderr", error.stderr, file=sys.stderr)
+            raise
+        return subprocess.CompletedProcess(args, proc.returncode, stdout, stderr)
+
+
 def run(target, names):
-    result = subprocess.run(
-        ["cargo", "test", "--locked", "--offline", "--release", "--features", "qualification",
-         *target, "--", "--test-threads=1", "--show-output", "--exact", *names],
-        cwd=ROOT, timeout=900, text=True, capture_output=True,
-    )
+    result = execute(["cargo", "test", "--locked", "--offline", "--release", "--features",
+                      "qualification", *target, "--", "--test-threads=1", "--show-output",
+                      "--exact", *names], timeout=900)
     lines = result.stdout.splitlines()
     if result.returncode or sorted(x for x in lines if x.startswith("test ") and " ... " in x) != sorted(
         f"test {name} ... ok" for name in names
@@ -98,30 +118,40 @@ def run(target, names):
     return [line[4:] for line in lines if line.startswith("A03 ")]
 
 
-@cache
-def public_run():
-    # Share the two test outputs across the three public inventories.
-    return run(["--test", "incremental"], ["serial_equivalence", "ticket_and_package_controls"])
-
-
 class IncrementalTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.transcript = None
+        cls.attempted = False
+
+    @classmethod
+    def public_run(cls):
+        # Share one outcome, including failure. A success-only cache retries on exceptions.
+        if not cls.attempted:
+            cls.attempted = True
+            cls.transcript = run(["--test", "incremental"],
+                                 ["serial_equivalence", "ticket_and_package_controls"])
+        if cls.transcript is None:
+            raise AssertionError("A03 shared transcript failed earlier in this suite")
+        return cls.transcript
+
     def test_edits(self):
         expected = list(expected_rows())
         self.assertEqual(len(expected), 1000)
         self.assertEqual(len({line.split()[-1] for line in expected}), 1000)
-        observed = [line for line in public_run() if line.startswith("edit ")]
+        observed = [line for line in self.public_run() if line.startswith("edit ")]
         self.assertEqual(observed, expected)
         self.assertEqual(Counter(line.split()[4] for line in observed),
                          {"verified": 250, "incomplete": 250, "rejected": 450, "unavailable": 50})
         self.assertEqual(sum(int(line.split()[5]) for line in observed), 150)
-        self.assertEqual([line for line in public_run() if line.startswith("total ")],
+        self.assertEqual([line for line in self.public_run() if line.startswith("total ")],
                          ["total 1000 250 250 450 50"])
         digest = sha256(("\n".join(observed) + "\n").encode()).hexdigest()
         self.assertEqual(digest, "f4e31fcf2f4167beacef9ca0e377b898f47c14b13c927fae065a70f1accbff25")
         print(f"A03 seed={SEED:x} edits=1000 reused=150 sha256={digest}")
 
     def test_project(self):
-        self.assertEqual([line for line in public_run() if line.startswith("package ")],
+        self.assertEqual([line for line in self.public_run() if line.startswith("package ")],
                          ["package " + name for name in ("initial", "unchanged", "modified", "renewed", "deleted")])
 
     def test_tickets(self):
@@ -132,7 +162,7 @@ class IncrementalTests(unittest.TestCase):
             "syntax rejected recover", "cycle rejected recover", "project-switch",
             "budget-switch", "instance_switch", "changed_dependency", "paper", "linked_reuse deletion", "closed",
         ]
-        self.assertEqual([line for line in public_run() if line.startswith("ticket ")],
+        self.assertEqual([line for line in self.public_run() if line.startswith("ticket ")],
                          ["ticket " + name for name in expected])
 
     def test_integrity(self):
