@@ -1,10 +1,10 @@
 # Optional format for prospective evaluation commitments
 
-This format lets an independent custodian share a signed study plan for
-inspection. Development uses public inputs and requires no external packet.
-Q04 checks the [evaluation protocol](../evaluation.md#freeze-before-testing)
-before any scored trial. The [release criteria](../release/v1.0.0.md)
-apply regardless of the format used. Running this helper gives no proof
+The [evaluation protocol](../evaluation.md#freeze-before-testing) fixes
+the manifest at C01. Development and Q04 use public controls only. The
+following packet is optional for teams exchanging a signed copy. The
+[release criteria](../release/v1.0.0.md) apply regardless of the format
+used. Running this helper gives no proof
 or study credit.
 
 ## Custody and verification
@@ -46,10 +46,10 @@ section 7.1 test vector 2. It uses no human outcomes or study signatures.
 The second explicitly checks a supplied packet. It requires the external
 trust pin and checks the committed files, policies and verifier hashes
 before and after validation. A missing artifact, invalid signature,
-mismatch or detected split overlap fails this check. Q04 still requires
-the independent review and complete exposure checks under the
-[evaluation protocol](../evaluation.md). Keep private cases closed until C01. Only the custodian
-may run C02–C04 against the sealed candidate and compare the actual inputs and
+mismatch or detected split overlap fails this check. Complete the exposure
+review under the [evaluation protocol](../evaluation.md) before scoring.
+Keep private cases closed until C01. Only the custodian may run C02–C04
+against the sealed candidate and compare the actual inputs and
 outputs with every commitment. Exposure requires disclosure, independent
 review and a fresh preregistered split under the same thresholds.
 

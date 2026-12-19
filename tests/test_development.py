@@ -27,6 +27,40 @@ class DevelopmentTests(unittest.TestCase):
         self.assertEqual(set(self.tasks["E01"]["dependencies"]), {"B02"})
         self.assertEqual(len(decision.coverage(self.tasks)), 15)
 
+    def test_feature_progress_and_display_follow_dependencies(self):
+        tasks = deepcopy(self.tasks)
+        tasks["H01"]["status"] = "Ready"
+        tasks["H02"]["status"] = "Pending"
+        summary = roadmap.summarize(tasks)
+        features = summary["features"]
+        self.assertEqual(tuple(features), roadmap.FEATURES)
+        self.assertEqual(features["v0.9"]["actionable"], ["H01"])
+        self.assertEqual(features["v0.9"]["remaining"], ["H01", "H02"])
+        with patch.object(roadmap, "load", return_value=(tasks, summary)), \
+                redirect_stdout(io.StringIO()) as output:
+            roadmap.main(["--features"])
+        text = output.getvalue()
+        self.assertLess(text.index("v0.9"), text.index("v0.10"))
+        self.assertIn("Pending after H01", text)
+        self.assertNotIn("Q04", text)
+        tasks["H01"]["status"] = "Done"
+        after = roadmap.summarize(tasks)
+        self.assertEqual(after["features"]["v0.9"]["actionable"], ["H02"])
+        self.assertEqual(after["features"]["v0.9"]["done"], 1)
+        for field in ("development", "release_only", "actionable_p0", "critical_path"):
+            self.assertEqual(after[field], summary[field])
+
+    def test_feature_tasks_stay_independent_of_release(self):
+        tasks = deepcopy(self.tasks)
+        tasks["H02"]["status"] = "Pending"
+        tasks["H02"]["dependencies"].append("Q04")
+        with self.assertRaisesRegex(ValueError, "outside development"):
+            roadmap.summarize(tasks)
+        tasks = deepcopy(self.tasks)
+        tasks["H01"]["priority"] = "P0"
+        with self.assertRaisesRegex(ValueError, "must be P2"):
+            roadmap.summarize(tasks)
+
     def test_cannot_hide_work_or_add_a_release_dependency(self):
         altered = deepcopy(self.tasks)
         altered["U04"]["dependencies"].append("B03")

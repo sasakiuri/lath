@@ -2,6 +2,10 @@
 
 ## Resume from the ledger
 
+For feature work, see the [next milestones](docs/milestones/features.md)
+and run `python3 tools/roadmap.py --features`. Begin with H01 for proof
+selection. The release checklist runs separately.
+
 Read [GOAL.md](GOAL.md), [AGENTS.md](AGENTS.md) and the [master roadmap](ROADMAP.md). The [task ledger](docs/milestones/tasks.toml) is authoritative. This page records the starting audit and recovery procedure. It does not mirror live task state.
 
 ```sh
@@ -20,7 +24,7 @@ Inspect In Progress and Blocked rows and their `issues` first. Check the recorde
 
 **First handoff at plan creation.** The two independent starting points were E01 (validate a passing and six bad suite reports) and S01 (ratify production judgments and fixture pairs). Use the live report on subsequent runs. No candidate, sealed cohort, accepted P1 waiver or independent release review existed at the planning baseline.
 
-**Development and qualification.** Use public cases to develop the independent typed comparison. This keeps blind material out of development. Q04 checks the [signed evaluation plan and split](docs/evaluation.md#freeze-before-testing) before scoring. C02 requires a separate reviewer's Lean examples and mutations for every judgment.
+**Development and qualification.** Use public cases to develop the independent typed comparison. This keeps blind material out of development. Q04 rehearses public checks. C01 binds the [evaluation plan and split](docs/evaluation.md#freeze-before-testing) before scoring. C02 requires a separate reviewer's Lean examples and mutations for every judgment.
 
 ## Branch audit before planning
 

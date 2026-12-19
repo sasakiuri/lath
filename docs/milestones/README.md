@@ -1,10 +1,20 @@
 # Implementation plan by milestone
 
-Read the [master roadmap](../../ROADMAP.md) for scope and [tasks.toml](tasks.toml) for exact task edges, evidence, acceptance tests and commands. Each section below groups implementation work by the first milestone that needs it. These are planning labels, without a requirement to tag each one. An individual task may start as soon as its own prerequisites are Done. A milestone closes only after all its P0 tasks and earlier P0 milestones close. An open milestone may provide reviewed inputs to parallel branches.
+Read the [master roadmap](../../ROADMAP.md) for scope and [tasks.toml](tasks.toml) for exact task edges, evidence, acceptance tests and commands. Milestone numbers are planning labels. An individual task may start as soon as its own prerequisites are Done. A mandatory development milestone closes only after all its P0 tasks and earlier P0 milestones close. An open milestone may provide reviewed inputs to parallel branches.
+
+## Feature milestones
+
+Start with [v0.9 through v0.14](features.md) for new functionality.
+Run `python3 tools/roadmap.py --features` to see each task and its
+dependencies. The ledger uses P2 for features outside the frozen v1
+release requirements. Within each feature milestone, every listed task
+must reach Done and its demonstration must pass. Use the same evidence
+and review process below. Each task delivers its planned verification
+suite. Keep the existing v1 behavior available when introducing new syntax.
 
 ## Development and release decisions
 
-Development milestones cover v0.1 through v0.8. Run `make check-development`
+Mandatory development milestones cover v0.1 through v0.8. Run `make check-development`
 to check the mandatory development rows and ordinary regressions on the
 same revision. A failed check or an incomplete development row prevents
 a pass. Keep the mathematical invariants in force throughout development.
@@ -112,7 +122,7 @@ On a regression reopen the affected task and invalidate dependent claims in the 
 
 **Inputs and objective.** S02 enables a document model and R02 enables module identities. U01 can start after E01 and S01. Its shared settings feed P02 and A01. P03 also requires T03. Demonstrate one usable research workflow.
 
-**Sequence.** U01 resolves defaults and explicit project settings. P01 resolves module names and access. P02 locks local packages and transitive imports. P03 checks project conversions. D01 binds sections, citations and formulas to the same nodes. D02 renders status-aware LaTeX. O05 is optional.
+**Sequence.** U01 resolves defaults and explicit project settings. P01 resolves module names and access. P02 locks local packages and transitive imports. P03 checks project conversions. D01 binds sections, citations and formulas to the same nodes. D02 renders status-aware LaTeX. O05 extends this work in v0.14.
 
 **Decision and risk.** Use immutable local dependencies, explicit visibility and an offline bibliography. Retain the proof state on each rendered claim. A changed dependency or stale rendering could present an unfinished claim as proven.
 
@@ -122,7 +132,7 @@ On a regression reopen the affected task and invalidate dependent claims in the 
 
 **Inputs and objective.** N03 and R03 provide a common proof interface. P02 provides project identity for repairs and invalidation.
 
-**Sequence.** A01 versions the CLI and JSON contracts. A02 adds revision-checked local trials. A03 compares incremental and serial outcomes. A04 ships formatting, highlighting and language server support. U02 consumes audited declarations for lint. U03 uses P03 and A01 to test all nine mathematical test classes. U04 joins both with A04 for the read-only CI path. O06–O09 remain optional. See the [command matrix](../specification/toolchain.md) for the boundaries between P0, P1 and P2.
+**Sequence.** A01 versions the CLI and JSON contracts. A02 adds revision-checked local trials. A03 compares incremental and serial outcomes. A04 ships formatting, highlighting and language server support. U02 consumes audited declarations for lint. U03 uses P03 and A01 to test all nine mathematical test classes. U04 joins both with A04 for the read-only CI path. O06–O08 remain optional. O09 joins the v0.14 preview. See the [command matrix](../specification/toolchain.md) for the boundaries between P0, P1 and P2.
 
 **Decision and risk.** Use conservative invalidation and full rechecking whenever an input is uncertain. Reconcile Unicode ranges, cancellation and races before trusting a write.
 
@@ -137,14 +147,14 @@ Demonstrate the release runtime without Python, network or model access
 after provisioning. At Q01 freeze the public contracts, trace every
 mandatory task and record each conditional disposition. Combine that
 review with the B03 baseline at Q04. Run the full public rehearsal.
-Authenticate the independent custodian's signed prospective plan and
-check split overlap and substitution before opening any sealed input.
+Use public controls to detect substitutions and overlapping evaluation
+cases. Keep private inputs sealed until C01.
 
 ### Independent qualification
 
 **Inputs and objective.** Q04 provides the rehearsed input set. Keep all release evidence tied to one immutable source and payload.
 
-**Sequence.** C01 seals and reproduces artifacts. C02, C03 and C04 independently score correctness, usability and performance. In C02 a separate reviewer writes the expected signatures, bodies, structures and allowed dependencies directly in Lean and checks at least one pair and one mutation per judgment. C05 commissions independent review of the exact candidate, including the trust boundary, negative controls and reports. C01 requires the locked build recipe, matching inventories and offline installation transcripts. C04 retains the public workload controls and all frozen time, memory and serial equivalence limits. C05 includes a review of licenses, corresponding sources, notices and redistribution rights.
+**Sequence.** C01 binds the frozen evaluation manifest to the candidate, checks the public and private splits, and seals and reproduces artifacts. C02, C03 and C04 independently score correctness, usability and performance. In C02 a separate reviewer writes the expected signatures, bodies, structures and allowed dependencies directly in Lean and checks at least one pair and one mutation per judgment. C05 commissions independent review of the exact candidate, including the trust boundary, negative controls and reports. C01 requires the locked build recipe, matching inventories and offline installation transcripts. C04 retains the public workload controls and all frozen time, memory and serial equivalence limits. C05 includes a review of licenses, corresponding sources, notices and redistribution rights.
 
 **Decision and risk.** Require independent custody and reviewers. A failed audit or exposed blind split cannot be repaired by changing a cutoff or quietly retesting the same material.
 

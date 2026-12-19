@@ -1,6 +1,11 @@
 # Autonomous development goal
 
-For a development-only goal, use the development rows in
+For a feature goal, use the [feature milestones](docs/milestones/features.md)
+and run `python3 tools/roadmap.py --features`. Select the first available
+feature in milestone order unless the user names a different goal. Use the
+[ledger](docs/milestones/tasks.toml) for acceptance and evidence.
+
+For the existing v1 development checks, use the development rows in
 [the ledger](docs/milestones/tasks.toml) and run `make check-development`.
 Report the tested revision, remaining development work and any failures.
 Keep performance qualification, reproducible installations, distribution

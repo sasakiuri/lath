@@ -17,7 +17,7 @@ from tools import install, qualify
 ROOT = qualify.ROOT
 RELEASE = ROOT / "docs/release"
 LEDGER = ROOT / "docs/milestones/tasks.toml"
-REQUIREMENTS = "308d61b8cfeb8e20ef1c7f5269f0fa1d231cdcd113d988965d60268d04484025"
+REQUIREMENTS = "b7ca1634516894bcd13382cc60f2c4ec9337935d25355ddeb4dbd82d33a42215"
 BASELINE = {"B01": "make check-all", "B02": "pilot, completion, vocabulary",
             "B03": "architecture, worker, syntax", "S01": "tests.test_specification"}
 LATER = {"Q04", "C01", "C02", "C03", "C04", "C05", "V01"}

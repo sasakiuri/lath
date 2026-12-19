@@ -1,4 +1,27 @@
-# Lath v1.0.0 master roadmap
+# Lath roadmap
+
+## Next feature milestones
+
+**Start with v0.9.** When two hypotheses prove the same goal, let the
+author choose which one to cite, inspect the proposed change and replay
+the proof in the editor. The [feature plan](docs/milestones/features.md)
+includes demonstrations and acceptance criteria for each milestone.
+
+| Milestone | What an author can do | Tasks |
+| --- | --- | --- |
+| v0.9 | Choose a reason for an open step, preview the edit and check it in place | H01, H02 |
+| v0.10 | Rewrite one occurrence with a named equality and inspect each simplification | W01, W02 |
+| v0.11 | Prove identities involving negative integers, exact fractions and explicit casts | M01, M02 |
+| v0.12 | Bring a Lean proof with intermediate facts into Lath and preserve the chosen premises on export | L01, L02 |
+| v0.13 | Jump to definitions and references across modules and see which proofs an unsaved change affects | J01, J02 |
+| v0.14 | Read an offline HTML paper and follow a claim back to its source and dependencies during edits | O05, O09 |
+
+Run `python3 tools/roadmap.py --features` for current progress and
+`python3 tools/roadmap.py --task H01` for the first implementation task.
+These labels describe planned features. Each can proceed on public examples
+independently of [release qualification](#release-checklist).
+
+## Current v1 scope
 
 **Release objective.** A mathematician can write a multi-file argument, check it against the intended definitions and hypotheses, inspect an omitted inference, repair a single step, exchange a supported proof with Lean and produce a LaTeX paper. A reviewer can trace each displayed claim to its formal evidence. The same rules apply to human and agent submissions. Ordinary use needs no model service.
 
@@ -57,13 +80,8 @@ These labels group work by outcome. A milestone number does not imply a publishe
 
 ## Release checklist
 
-**Next milestone — [Q04 public rehearsal](docs/milestones/q04.md).**
-Target 25 December 2026 for a complete set of public results on one clean
-Linux x86-64 revision. Q04 also requires an independently signed evaluation
-plan and a successful review before C01 can seal a candidate.
-
 The ledger assigns release-only work to `Release`. Keep the B03 measurement
-baseline, A05 distribution, Q01 contract freeze, Q04 public rehearsal,
+baseline, A05 distribution, Q01 contract freeze, [Q04 public rehearsal](docs/milestones/q04.md),
 C01–C05 independent qualification and V01 decision outside development
 milestones. The [release decision](docs/release/v1.0.0.md) requires all
 mandatory work in both groups and all fifteen gates on one candidate.
@@ -82,7 +100,7 @@ Recompute it after each ledger change.
 | R01 parser, D01 paper tree and S03 scope analysis | Start after S02. K01 and R03 can proceed on the protocol separately. K02 joins S03 and K01 to compare typed meanings independently on public cases. |
 | N01 indexing, T01 importer and P01 namespaces | Share resolved identities. T01 also needs K02. Generated proofs, fallback and packages join explicit checking at R04. |
 | T03 reconstruction, D02 LaTeX, A01 agent API and A03 invalidation | Work on disjoint consumers. A04 joins repair, incremental checks and paper tooling. U02 uses checked evidence and U03 exercises converted projects. U04 joins both with A04 before A05. |
-| Q01 contracts and B03 baseline | Q04 requires both, a clean public rehearsal and validation of the independently signed plan and split before any scoring. |
+| Q01 contracts and B03 baseline | Q04 repeats the public checks on one clean revision. C01 binds the frozen evaluation inputs to the candidate before scoring. |
 | C02 correctness, C03 understanding and C04 performance | Isolate data, reviewers and runners. At C02 a separate reviewer writes and checks Lean targets and mutations for every judgment. C05 requires all three tracks on the identical candidate. |
 
 U01 can run alongside S02 after E01 and S01. The development graph

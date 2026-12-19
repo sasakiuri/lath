@@ -105,7 +105,7 @@ qualification probes are development interfaces outside the client ABI.
   material. See [evaluation](../evaluation.md) for every denominator,
   including 100 paired manuscripts, 50 library declarations and the
   paired generation and repair arms. Publish outcomes only for the
-  reviewed candidate under the signed plan.
+  reviewed candidate under the frozen evaluation plan.
 
 Verify the [frozen reference inventory](public-contracts.sha256) from
 the repository root with `sha256sum --check docs/release/public-contracts.sha256`.

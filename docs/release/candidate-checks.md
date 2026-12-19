@@ -70,16 +70,20 @@ additional headroom for the build, staging, metadata and transcripts.
 The check reserves no storage. Never replace a failed run or count
 any partial output. Recheck a successful report on its source revision.
 
-Use `signed_plan(external_pin)` for the existing [public commitment
-format](../milestones/custody.md). The pin comes from an independently
-authenticated channel. This path checks the signature, approved verifier,
-chronology, published inventory, split, oracle commitments, quotas,
-assignment and thresholds without resolving any private identifier.
-No blind inputs or independently authored answers belong in development.
+Exercise the substitution and split checks with public fixtures at Q04.
+Keep blind inputs and independent answers outside development.
 
 ## C01 comparison
 
-Only after successful rehearsal, bind the signed plan and source snapshot
+Record the [evaluation manifest](../evaluation.md#freeze-before-testing)
+and its digest before sealing the candidate. Check the committed bytes
+and validate the chronology, public inventory, split, oracle commitments,
+allocations, budgets and cutoffs with `tools.evaluation_manifest.validate`.
+If exchanging an optional [signed packet](../milestones/custody.md),
+use `signed_plan(external_pin)` with its independently authenticated pin.
+Reject any invalid packet.
+
+Only after successful rehearsal, bind the frozen plan and source snapshot
 using the SHA-256 of the canonical bytes of `identity(snapshot, manifest)`.
 The current inventory adapter covers Linux x86-64 only. Any additional
 target needs its own native adapter. Preserve the full payload tree,
@@ -103,7 +107,7 @@ Run `python3 -m unittest -v tests.test_trials` for disposable boundary
 checks. [The reducers](../../tools/trials.py) take already authenticated
 records. They do not read sealed files. The independent custodian must
 verify their provenance, bind every raw record to the same candidate
-and signed plan, and run all required tests. Use the exact index by case
+and frozen plan, and run all required tests. Use the exact index by case
 ID from the validated plan. Preserve all raw rows and failures even
 when a reducer stops. Use no participant names.
 
@@ -119,7 +123,7 @@ when a reducer stops. Use no participant names.
   entries. Use the least natural level in each declaration, two ordered
   first-attempt mask results, and the original reference-step counts.
   Independently check source recovery, candidate order, absence of model
-  calls and the 512-unit, depth-eight setup. `cohort` uses the signed
+  calls and the 512-unit, depth-eight setup. `cohort` uses the frozen
   slot order and three adjudicated Boolean rubric items in the order
   assumptions, conclusion and decisive inference. It reports paired
   differences in total points per participant and the sample standard

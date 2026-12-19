@@ -51,8 +51,8 @@ B01 through B03 are anchored to the [baseline](../baseline/8e7b9c5.md).
 | U04 | tests.qualification_ci | Command transcripts, eight CI stages and read-only snapshots | G03 G07 G11 |
 | A05 | tests.qualification_distribution | Relocated host, private Lean, installed workflows and archived oracle | G07 G11 |
 | Q01 | tests.qualification_contracts | Normative documents, P0 trace, P1 scope and installed examples | G01 G07 G13 |
-| Q04 | Q04 | Full public rehearsal, signed prospective plan, substitutions and split disjointness | G03 G15 |
-| C01 | C01 | Immutable candidate identity, locked recipe, independent clean builds, installed inventories and offline walkthroughs | G08 G10 G11 G15 |
+| Q04 | Q04 | Full public rehearsal and public controls for substitutions and split overlap | G03 G15 |
+| C01 | C01 | Immutable candidate identity, frozen evaluation inputs, locked recipe, independent clean builds, installed inventories and offline walkthroughs | G08 G10 G11 G15 |
 | C02 | C02 | All A controls, separately authored Lean targets and mutations per judgment | G02 G03 G04 G05 G06 G08 |
 | C03 | C03 | Complete B studies, denominators, token accounting and paired scores | G13 |
 | C04 | C04 | Public C twins, frozen native distributions, tails, total tree memory and serial equivalence | G09 |
@@ -61,5 +61,5 @@ B01 through B03 are anchored to the [baseline](../baseline/8e7b9c5.md).
 
 Apply all ten [vetoes](v1.0.0.md#invariants-with-veto-power) across the
 matrix. Every command still requires its full acceptance review. A public
-development replay cannot replace the independent judgments, signed
-prospective plan, human studies or native performance runs.
+development replay cannot replace the independent judgments, frozen
+evaluation inputs, human studies or native performance runs.

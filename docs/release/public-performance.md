@@ -493,7 +493,7 @@ Hashing can require a complete additional read of the large project
 transcripts. Inspect changes against the same workload pins on the
 previous revision. Report any regression independently of the hard
 limits. A complete public run supplies development evidence for review.
-Registration, an approved machine and a separate signed evaluation
+Registration, an approved machine and the full C04 measurements
 remain required for the corresponding release decisions.
 
 Require the complete file inventory when closing the sequence. Record

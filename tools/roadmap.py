@@ -1,4 +1,4 @@
-"""Validate the v1.0.0 task ledger offline and report the remaining release work."""
+"""Validate the Lath ledger offline and report feature milestones and release work."""
 
 import argparse
 import json
@@ -13,8 +13,9 @@ LEDGER = "docs/milestones/tasks.toml"
 FINAL = "V01"
 PRIORITIES = ("P0", "P1", "P2", "Post-1.0")
 DEVELOPMENT = tuple(f"v0.{i}" for i in range(1, 9))
+FEATURES = tuple(f"v0.{i}" for i in range(9, 15))
 RELEASE = "Release"
-MILESTONES = (*DEVELOPMENT, RELEASE, "Post-1.0")
+MILESTONES = (*DEVELOPMENT, *FEATURES, RELEASE, "Post-1.0")
 STATUSES = (
     "Pending",
     "Ready",
@@ -103,6 +104,13 @@ def summarize(tasks):
     except CycleError as error:
         raise ValueError("Dependency cycle through " + " -> ".join(error.args[1])) from error
     development = {name for name in p0 if tasks[name]["milestone"] in DEVELOPMENT}
+    features = {name for name, row in tasks.items() if row["milestone"] in FEATURES}
+    for name in features:
+        if tasks[name]["priority"] != "P2":
+            raise ValueError(f"Feature task {name} must be P2")
+        for dep in graph[name]:
+            if dep not in development and dep not in features:
+                raise ValueError(f"Feature task {name} depends on work outside development: {dep}")
     for name in p0:
         if tasks[name]["milestone"] == "Post-1.0":
             raise ValueError(f"Mandatory task {name} cannot be postponed beyond release")
@@ -140,12 +148,23 @@ def summarize(tasks):
     def progress(names):
         return {"total": len(names), "done": len(names & done), "remaining": sorted(names - done)}
 
+    milestones = {}
+    for version in FEATURES:
+        names = {name for name in features if tasks[name]["milestone"] == version}
+        if names:
+            milestones[version] = {
+                **progress(names),
+                "tasks": sorted(names),
+                "actionable": sorted(names & (ready | eligible)),
+            }
+
     return {
         "total": len(tasks),
         "by_status": {s: statuses[s] for s in STATUSES},
         "by_priority": {p: priorities[p] for p in PRIORITIES},
         "p0_done": len(p0 & done),
         "development": progress(development),
+        "features": milestones,
         "release_only": progress(p0 - development),
         "actionable_p0": sorted(p0 & (ready | eligible)),
         "eligible_pending": sorted(eligible),
@@ -174,6 +193,8 @@ def main(argv=None, *, root=ROOT):
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--json", action="store_true", help="include the summary and task records")
     output.add_argument("--dot", action="store_true", help="print all dependencies as Graphviz DOT")
+    output.add_argument("--features", action="store_true",
+                        help="show feature milestones, task status and outstanding dependencies")
     output.add_argument("--development", action="store_true",
                         help="require all development P0 records to be Done, without judging release")
     parser.add_argument("--task", metavar="ID", help="select one task after validating the ledger")
@@ -186,7 +207,19 @@ def main(argv=None, *, root=ROOT):
         parser.error(f"Unknown task ID {args.task!r}")
     dev = summary["development"]
     release = summary["release_only"]
-    if args.development:
+    if args.features:
+        if args.task:
+            parser.error("--features lists all feature milestones and cannot select one task")
+        for version, group in summary["features"].items():
+            print(f"{version}    {group['done']}/{group['total']} done")
+            for name in group["tasks"]:
+                task = tasks[name]
+                waiting = [d for d in task["dependencies"] if tasks[d]["status"] != "Done"]
+                status = task["status"]
+                if waiting:
+                    status += " after " + ", ".join(waiting)
+                print(f"  {name}  {task['title']}  [{status}]")
+    elif args.development:
         if args.task:
             parser.error("--development checks all development milestones")
         print(f"Development ledger: {dev['done']}/{dev['total']} P0 done")
@@ -217,6 +250,10 @@ def main(argv=None, *, root=ROOT):
             print(f"{key:<14} {(', '.join(value) if isinstance(value, list) else value) or '—'}")
     else:
         p0 = summary["by_priority"]["P0"]
+        for version, group in summary["features"].items():
+            if group["actionable"]:
+                print(f"Next feature work    {version}    {', '.join(group['actionable'])}    (--features)")
+                break
         print(f"Development milestones    {dev['done']}/{dev['total']} P0 done")
         print(f"Release checklist only    {release['done']}/{release['total']} P0 done")
         print(f"All release prerequisites    {summary['p0_done']}/{p0} P0 done")

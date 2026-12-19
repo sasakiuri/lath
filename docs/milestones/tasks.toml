@@ -498,11 +498,11 @@ priority = "P0"
 milestone = "Release"
 dependencies = ["Q01", "B03"]
 status = "Pending"
-acceptance = "Run make check-all and the entire public qualification matrix on a clean checkout. Require no missing, skipped or failed test, 0 unresolved correctness issues and a digest for every release input. Record exact RC source and payload hashes. Replay all unified commands and compare source and lock hashes before and after read-only workflows. Before scoring, check the signed prospective evaluation manifest with cohort, strata, hashes, independent oracle, budgets and cutoffs for A, B and C. Detect all substitutions and split overlaps before opening any sealed input."
+acceptance = "Run make check-all and the entire public qualification matrix on a clean checkout. Require no missing, skipped or failed test, 0 unresolved correctness issues and a digest for every release input. Record exact RC source and payload hashes. Replay all unified commands and compare source and lock hashes before and after read-only workflows. Use public controls to detect every substitution and split overlap. Keep sealed inputs closed throughout the rehearsal."
 verify = "make check-all && python3 tools/qualify.py run Q04"
 evidence = "docs/evidence/qualification-preparation.md"
 commit = "914a25b69bcab70cbea94a125d704a307b2577c4"
-issues = "Codex, release checklist only. Follow docs/milestones/q04.md. First implement and register the Q04 suite with rejection controls. Preserve the three failed public runs at 5319adcf and the separate controls at 914a25b6. Rehearse the full matrix on a clean revision and authenticate the signed prospective plan before scoring. Keep sealed inputs closed."
+issues = "Codex, release checklist only. Follow docs/milestones/q04.md. First implement and register the Q04 suite with rejection controls. Preserve the three failed public runs at 5319adcf and the separate controls at 914a25b6. Rehearse the full matrix on a clean revision using public controls. Keep sealed inputs closed."
 weight = 4
 
 [[task]]
@@ -512,11 +512,11 @@ priority = "P0"
 milestone = "Release"
 dependencies = ["Q04"]
 status = "Pending"
-acceptance = "Rebuild the immutable candidate on two independent clean runners per target. Verify normalized digests, lockfiles, notices and install transcript. Bind all subsequent reports to the same candidate identity."
+acceptance = "Rebuild the immutable candidate on two independent clean runners per target. Verify normalized digests, lockfiles, notices and install transcript. Freeze the evaluation manifest, including cohort, strata, hashes, independent oracle, budgets and cutoffs for A, B and C. Check for substitutions and split overlaps before opening sealed inputs or scoring. Bind all subsequent reports to the same candidate identity."
 verify = "python3 tools/qualify.py run C01"
 evidence = "docs/evidence/qualification-preparation.md"
 commit = "f57a5bd1e72c3d02d898360621718954465cbcc2"
-issues = "Codex, public preparation only at f57a5bd1. Require Q04, the locked recipe, two independent native builds and clean installs per platform, matching inventories, actual offline walkthroughs and a sealed common identity. Separate local paths cannot establish independence."
+issues = "Codex, public preparation only at f57a5bd1. Require Q04, the frozen evaluation manifest and split checks, the locked recipe, two independent native builds and clean installs per platform, matching inventories, actual offline walkthroughs and a sealed common identity. Separate local paths cannot establish independence."
 weight = 2
 
 [[task]]
@@ -544,7 +544,7 @@ acceptance = "Meet the B thresholds and publish anonymized per-domain denominato
 verify = "python3 tools/qualify.py run C03"
 evidence = "docs/evidence/qualification-preparation.md"
 commit = "2c4ae23fba50da410b832d93e39a5e3c15676262"
-issues = "Codex, public arithmetic controls only at 2c4ae23f. Preserve elapsed and charged costs by domain and reject extra attempts after exhaustion. Require C01, the signed allocation, independent readers, fresh questions, comparable model access and actual outcomes for both arms."
+issues = "Codex, public arithmetic controls only at 2c4ae23f. Preserve elapsed and charged costs by domain and reject extra attempts after exhaustion. Require C01, the frozen allocation, independent readers, fresh questions, comparable model access and actual outcomes for both arms."
 weight = 5
 
 [[task]]
@@ -588,6 +588,178 @@ evidence = "docs/evidence/qualification-preparation.md"
 commit = "c9a7b38a112baa0a269533e510dc6600aba50b13"
 issues = "Codex, public controls at c9a7b38a check named evidence against the frozen Q01 map. Both tools.decision inventories hold. Require all predecessors, a signed independent audit, reviewed decision materials and G01 through G15 for one identity before final ledger closure. No publication."
 weight = 2
+
+# Feature milestones. See features.md for the demonstration in each group.
+
+[[task]]
+id = "H01"
+title = "Select a specific proof candidate"
+priority = "P2"
+milestone = "v0.9"
+dependencies = ["A01", "N03"]
+status = "Ready"
+acceptance = "Show distinct scoped alternatives with premise identities, source ranges and missing conditions. Replay either of two equal-typed premises by choice while keeping the first-candidate default. Reject unknown, incomplete or stale selections without a write or a substitute proof."
+verify = "python3 tools/qualify.py run H01"
+evidence = ""
+commit = ""
+issues = "Start with the two-premise keep example in docs/milestones/features.md. Compare the chosen binder in Lean and the trial report."
+weight = 3
+
+[[task]]
+id = "H02"
+title = "Preview a reason as an editor code action"
+priority = "P2"
+milestone = "v0.9"
+dependencies = ["H01", "A02", "A04"]
+status = "Pending"
+acceptance = "Return the selected reason as a versioned edit of the hole alone. Match the CLI trial and the checked result for the edited document. Preserve comments, Unicode and CRLF. Reject a stale or cancelled action and keep other holes visible."
+verify = "python3 tools/qualify.py run H02"
+evidence = ""
+commit = ""
+issues = "Use the shared Rust trial service. The editor owns the buffer and decides whether to apply the edit."
+weight = 3
+
+[[task]]
+id = "W01"
+title = "Rewrite a selected occurrence using a named equality"
+priority = "P2"
+milestone = "v0.10"
+dependencies = ["S03", "R04", "N03"]
+status = "Pending"
+acceptance = "Check both directions and both occurrences of x in x + x given x = y. Record the chosen equality and typed occurrence. Reject ambiguous, out-of-scope and capturing substitutions. Verify the Lean proof and both conversion endpoints against the original claim."
+verify = "python3 tools/qualify.py run W01"
+evidence = ""
+commit = ""
+issues = "Start with equality under addition and multiplication on naturals and reals. Keep the broader O02 scope separate."
+weight = 4
+
+[[task]]
+id = "W02"
+title = "Show each step of a bounded simplification"
+priority = "P2"
+milestone = "v0.10"
+dependencies = ["W01", "T03"]
+status = "Pending"
+acceptance = "Demonstrate removal of additive zero and multiplicative one on both sides over ℕ and ℝ. Replay each prefix with the original goal, show residual obligations on exhaustion and preserve the ordered premises in a round trip. Reject the false identity x * 0 = x."
+verify = "python3 tools/qualify.py run W02"
+evidence = ""
+commit = ""
+issues = "Use a terminating list of identities and the shared search budget."
+weight = 3
+
+[[task]]
+id = "M01"
+title = "Add integer expressions and explicit natural casts"
+priority = "P2"
+milestone = "v0.11"
+dependencies = ["S01", "R04", "T03"]
+status = "Pending"
+acceptance = "Support ℤ literals, unary negation, integer and natural subtraction and explicit casts from ℕ. Check that 2 - 5 gives -3 in ℤ and 0 in ℕ. Reject accidental coercions. Preserve types, operations and chosen instances in Lean round trips and displayed formulas."
+verify = "python3 tools/qualify.py run M01"
+evidence = ""
+commit = ""
+issues = "Add typed fixtures and independently written Lean targets for each new form. Preserve the existing natural-number grammar."
+weight = 5
+
+[[task]]
+id = "M02"
+title = "Check exact fractions and rational cancellation"
+priority = "P2"
+milestone = "v0.11"
+dependencies = ["M01"]
+status = "Pending"
+acceptance = "Represent ℚ literals, fractions and explicit integer casts exactly. Verify 1/3 + 1/6 = 1/2 and round-trip its types. Require evidence of x ≠ 0 for x / x = 1. Leave a missing premise open and reject zero-denominator fraction literals."
+verify = "python3 tools/qualify.py run M02"
+evidence = ""
+commit = ""
+issues = "Distinguish a written fraction from division by a variable. Follow Lean division semantics."
+weight = 5
+
+[[task]]
+id = "L01"
+title = "Import typed local facts from Lean proofs"
+priority = "P2"
+milestone = "v0.12"
+dependencies = ["T03", "K03"]
+status = "Pending"
+acceptance = "Import a typed have with an admitted proof term followed by exact or calc. Preserve local scope, proof uses and source locations in both directions. Reject escaping references and preserve unsupported source without running general tactics."
+verify = "python3 tools/qualify.py run L01"
+evidence = ""
+commit = ""
+issues = "Begin with a single local fact. Exercise nesting only after its scope is explicit."
+weight = 4
+
+[[task]]
+id = "L02"
+title = "Recover a named reason without switching premises"
+priority = "P2"
+milestone = "v0.12"
+dependencies = ["L01", "H01"]
+status = "Pending"
+acceptance = "Recover two proofs using Eq.symm h and Eq.symm k as distinct readings. Preserve the selected premise and local fact across both conversion directions. Detect a swapped operand and retain the explicit application when natural wording cannot preserve it."
+verify = "python3 tools/qualify.py run L02"
+evidence = ""
+commit = ""
+issues = "Use the premise identity selected by the original proof, even if several candidates have equal types."
+weight = 3
+
+[[task]]
+id = "J01"
+title = "Navigate definitions and references across a locked project"
+priority = "P2"
+milestone = "v0.13"
+dependencies = ["P02", "P03", "A04"]
+status = "Pending"
+acceptance = "On the four-file project fixture, follow conclusion to selected and fixed. Resolve both qualified value declarations independently. Give exact UTF-16 ranges for visible references and exclude private declarations. Keep standalone sessions isolated."
+verify = "python3 tools/qualify.py run J01"
+evidence = ""
+commit = ""
+issues = "Require an explicit project root. Use shared module identities for definitions, references and hover."
+weight = 4
+
+[[task]]
+id = "J02"
+title = "Preview proof impact across unsaved modules"
+priority = "P2"
+milestone = "v0.13"
+dependencies = ["J01", "A03", "H02"]
+status = "Pending"
+acceptance = "Overlay two open files without changing disk sources or locks. Show the dependency path from an edited lemma to affected claims. Match clean checks after edit, undo and close. Discard late, cancelled and stale results and retain unrelated outcomes."
+verify = "python3 tools/qualify.py run J02"
+evidence = ""
+commit = ""
+issues = "Use full project rechecking whenever dependency information is incomplete."
+weight = 4
+
+[[task]]
+id = "O05"
+title = "Produce an accessible HTML reading view"
+priority = "P2"
+milestone = "v0.14"
+dependencies = ["D02"]
+status = "Pending"
+acceptance = "Match every formula, proof state and link in the LaTeX fixtures and pass keyboard navigation tests."
+verify = "python3 tools/qualify.py run O05"
+evidence = ""
+commit = ""
+issues = "Render the linked paper tree offline. Keep status text and links usable from the keyboard."
+weight = 3
+
+[[task]]
+id = "O09"
+title = "Preview live papers and dependency graphs"
+priority = "P2"
+milestone = "v0.14"
+dependencies = ["O05", "J02"]
+status = "Pending"
+acceptance = "Run dev offline on the linked paper fixture. Match every displayed formula, status and dependency to the active snapshot through edits, cancellation and worker failure."
+verify = "python3 tools/qualify.py run O09"
+evidence = ""
+commit = ""
+issues = "Use the same in-memory revision for the reading view and dependency graph. Exercise a missing lemma, a cancelled check and recovery."
+weight = 4
+
+# Other optional and post-release work.
 
 [[task]]
 id = "O01"
@@ -646,20 +818,6 @@ issues = "Defer pending native file locking and a reproducible Windows runner. D
 weight = 5
 
 [[task]]
-id = "O05"
-title = "Produce an accessible HTML reading view"
-priority = "P2"
-milestone = "v0.7"
-dependencies = ["D02"]
-status = "Deferred"
-acceptance = "Match every formula, proof state and link in the LaTeX fixtures and pass keyboard navigation tests."
-verify = "python3 tools/qualify.py run O05"
-evidence = ""
-commit = ""
-issues = "LaTeX satisfies the initial publishing workflow."
-weight = 3
-
-[[task]]
 id = "O06"
 title = "Explore parallel scheduling"
 priority = "P2"
@@ -700,20 +858,6 @@ evidence = ""
 commit = ""
 issues = "Use explicit checks and qualification measurements until invalidation and measurement controls pass. Revisit at Q01."
 weight = 3
-
-[[task]]
-id = "O09"
-title = "Preview live papers and dependency graphs"
-priority = "P2"
-milestone = "Release"
-dependencies = ["A05"]
-status = "Deferred"
-acceptance = "Run dev offline on the linked paper fixture. Match every displayed formula, status and dependency to the active snapshot through edits, cancellation and worker failure."
-verify = "python3 tools/qualify.py run O09"
-evidence = ""
-commit = ""
-issues = "Use the editor, inspect and doc until revision-safe previews are available."
-weight = 4
 
 [[task]]
 id = "F01"
