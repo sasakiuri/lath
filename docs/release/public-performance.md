@@ -238,3 +238,53 @@ the enclosing transport time for each request. The worker checks the
 original declaration and its audit outside the search interval. All
 audit failures invalidate the observation. Never subtract a separately
 estimated audit cost or count the surrounding verification as a lookup.
+
+## Single-declaration translation
+
+Use `examples/larger.lath` and the hand-written `examples/larger.lean`.
+Check the reviewed source digests before any worker call with these
+inputs. The intended witness is `x + 1` and the strict inequality uses
+`lt_add_one`. Elaborate the original Lean declaration in a separate
+installed process before starting the series. Compare the checked type,
+proof body, instances, dependencies and axioms against this independent
+original in each direction. Preserve the full import, replay and audit.
+A retained source or successful text reconstruction alone fails.
+
+```sh
+python3 -m unittest -v tests.test_translation
+python3 -m tests.performance_translation "$PREFIX" "$CONTROLS"
+python3 -m benchmarks.translation "$PREFIX" "$DELEGATION" "$FORWARD" --workload forward
+python3 -m benchmarks.translation "$PREFIX" "$DELEGATION" "$REVERSE" --workload reverse
+```
+
+Use fresh output paths. The first two commands perform functional checks.
+The latter two require the qualified offline runner and separate warm
+sessions. Use the same resident memory procedure as above. Capture the
+whole worker tree through the last endpoint audit, including the memory
+used for every phase outside the conversion clock.
+
+The [build helper](../../benchmarks/translation_build.py) extracts the
+exact commit in a disposable tree. It checks the original file hashes
+and inserts only monotonic clock readings at unique reviewed source
+lines. The [client](../../benchmarks/translation_probe.rs) invokes the
+ordinary natural conversions with the default 512-unit budget and the
+installed private Lean executable and imports. Keep the executable
+digest, instrumented file digests, raw phase offsets, enclosing transport
+times, all evidence and memory records. The client is a release-profile
+development build. It is never installed. The installed CLI and its
+sources remain unchanged. Changes to the measurement boundaries or
+measured source require review.
+
+* Forward time sums three disjoint intervals. Count input processing
+  through the start of independent baseline capture, derivation through
+  emission, and completion plus presentation through the start of
+  reverse import. The original baseline and endpoint checks execute
+  in the same invocation, outside those intervals.
+* Reverse time starts before the original Lean import and ends immediately
+  before verifying the proposed Lath text. It includes original
+  elaboration, dependency analysis and construction of the reading.
+* Require the complete ordered event sequence through final verification,
+  including the original checks in the forward direction. Reject repeated
+  proposals, missing phases, stale worker IDs, changed manuscripts,
+  conditional verdicts and incomplete evidence. Do not retry failures.
+  Retain one warmup and 100 subsequent responses per direction.

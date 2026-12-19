@@ -215,7 +215,11 @@ def prepare(prefix, parent, output, workload):
     if workload == "semantic":
         from benchmarks.goals import INVENTORY
         environment.update(sourceSha256=INVENTORY, clock="Lean IO.monoNanosNow search")
-    if workload in ("warm", "edit", "semantic"):
+    if workload in ("forward", "reverse"):
+        from benchmarks.translation_build import PAIR
+        name = "larger.lath" if workload == "forward" else "larger.lean"
+        environment.update(sourceSha256=PAIR[name], pair=PAIR, clock="Rust Instant phase boundaries")
+    if workload in ("warm", "edit", "semantic", "forward", "reverse"):
         environment["cache"] = "one full warmup, resident worker, retained OS caches"
         environment["memory"] = "per-fd cgroup v2 memory.peak reset plus lifetime tree peak"
     (output / "environment.json").write_text(json.dumps(environment, sort_keys=True) + "\n")
