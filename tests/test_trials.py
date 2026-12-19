@@ -70,6 +70,11 @@ class TrialTests(TestCase):
         result = t.conversions(cases, results)
         self.assertEqual(result["pooled"]["hits"], 170)
         self.assertEqual(result["pooled"]["mathlib.checked"], 30)
+        for counts in [result["pooled"], *result["domains"].values()]:
+            self.assertIn("mathlib.unsupported", counts)
+            self.assertIn("fresh.opaque", counts)
+            self.assertEqual(counts["mathlib.unsupported"], 0)
+        self.assertEqual(result["pooled"]["mathlib.opaque"], 20)
         key = next(iter(results))
         for change in (dict(steps=0), dict(librarySteps=2), dict(firstHits=[True, False]),
                        dict(workUnits=513), dict(depth=7), dict(modelCalls=1),
@@ -100,6 +105,24 @@ class TrialTests(TestCase):
         report = t.cohort(cases, slots, data, papers)
         self.assertEqual(report["Lath"]["rubric"], [60] * 3)
         self.assertEqual(report["pairedMeanStandardError"], 0)
+        for arm in t.ARMS:
+            for summary in report[arm]["domains"].values():
+                self.assertEqual(summary, {"count": 12, "rubric": [12] * 3})
+            for activity in ("writing", "editing"):
+                summary = report[arm][activity]
+                self.assertEqual(summary["count"], 12)
+                self.assertEqual(sum(r["count"] for r in summary["domains"].values()), 12)
+                self.assertEqual(sorted(r["verified"] for r in summary["domains"].values()),
+                                 [2, 2, 2, 3, 3])
+        partial = deepcopy(data)
+        partial[0]["editing"][0]["result"].update(verified=False, elapsedMs=90)
+        editing = t.cohort(cases, slots, partial, papers)["Lath"]["editing"]
+        self.assertEqual(editing["elapsedMs"], 11 * 600000 + 90)
+        self.assertEqual(editing["chargedMs"], 11 * 600000 + 900000)
+        self.assertEqual(editing["medianMs"], 600000)
+        self.assertEqual(editing["verified"], 11)
+        self.assertEqual(editing["records"][0]["elapsedMs"], 90)
+        self.assertEqual(sum(r["chargedMs"] for r in editing["domains"].values()), editing["chargedMs"])
         for activity, limit in (("writing", 1800000), ("editing", 900000)):
             self.assertEqual(t.writing(dict(author, verified=False), activity)["chargedMs"], limit)
             with self.assertRaises(ValueError):
@@ -138,7 +161,17 @@ class TrialTests(TestCase):
         cases = index()
         results = {k: {"Lath": [dict(row, tokens=1250)], "Lean": [row]}
                    for k, v in cases.items() if v["pool"] in ("generation", "repair")}
-        self.assertIsNone(t.agents(cases, results)["Lath"]["spontaneousRepairRate"])
+        report = t.agents(cases, results)
+        self.assertIsNone(report["Lath"]["spontaneousRepairRate"])
+        for arm, tokens in (("Lean", 1000), ("Lath", 1250)):
+            for pool in ("generation", "repair"):
+                totals = report[arm]["totals"][pool]
+                self.assertEqual((totals["count"], totals["tokens"]), (50, 50 * tokens))
+                self.assertEqual((totals["checks"], totals["elapsedMs"]), (100, 15000000))
+                for summary in report[arm]["domains"][pool].values():
+                    self.assertEqual(summary["count"], 10)
+                    self.assertEqual(summary["initialFailures"], 0)
+                    self.assertIsNone(summary["spontaneousRepairRate"])
         for case in results.values():
             case["Lath"][0]["tokens"] += 1
         with self.assertRaisesRegex(ValueError, "ratio"):
@@ -146,6 +179,24 @@ class TrialTests(TestCase):
         results.popitem()
         with self.assertRaises(ValueError):
             t.agents(cases, results)
+
+    def test_agent_terminal_failures_keep_raw_costs_and_end_the_task(self):
+        failed = dict(tokens=1, checks=1, elapsedMs=1, verified=False, unchanged=True,
+                      evidence=token("trial"))
+        for change in (dict(tokens=2000), dict(checks=5), dict(elapsedMs=600000), dict(tokens=2001)):
+            with self.subTest(change=change):
+                exhausted = dict(failed, **change)
+                with self.assertRaisesRegex(ValueError, "exhaustion"):
+                    t.attempts([exhausted, failed])
+                result = t.attempts([exhausted])
+                self.assertFalse(result["solved"])
+                self.assertEqual(result["tokens"], exhausted["tokens"])
+                self.assertEqual(result["charged"], 2000)
+        success = dict(failed, verified=True)
+        counts = t.agent_summary([t.attempts([success]), t.attempts([failed, success]),
+                                  t.attempts([failed])])
+        self.assertEqual((counts["initialFailures"], counts["spontaneousRepairRate"]), (2, 0.5))
+        self.assertEqual((counts["tokens"], counts["charged"]), (4, 2003))
 
     def test_c_budgets_apply_to_each_platform(self):
         profiles = {"linux-x86_64": {}, "macos-arm64": {}}

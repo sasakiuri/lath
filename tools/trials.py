@@ -15,6 +15,7 @@ from tools.evaluation_manifest import fields, hashes, require
 A, B, C = (plan.REQUIREMENTS[k] for k in "ABC")
 ARMS = ("Lath", "Lean")
 LIBRARY = ("mathlibSupported", "mathlibBoundary")
+LEVELS = ("natural", "structured", "opaque", "unsupported")
 METRICS = ("coldCLI", "handshake", "firstResult", "warm", "warmEdit", "parse", "compile",
            "lookup", "semanticLookup", "forward", "reverse", "project", "leafEdit", "dependencyEdit")
 
@@ -75,7 +76,9 @@ def correctness(index, outcomes, generated, judgments):
 def conversions(index, results):
     cases = select(index, ("fresh", *LIBRARY))
     fields(results, cases)
-    totals = {domain: Counter() for domain in plan.DOMAINS}
+    # Keep zero categories in the published denominators, including after pooling.
+    levels = {f"{group}.{level}": 0 for group in ("fresh", "mathlib") for level in LEVELS}
+    totals = {domain: Counter(levels) for domain in plan.DOMAINS}
     for key, case in cases.items():
         row = results[key]
         fresh = case["pool"] == "fresh"
@@ -85,8 +88,7 @@ def conversions(index, results):
         hashes(row, ("evidence",))
         level = row["level"]
         checked = level in ("natural", "structured")
-        require(level in ("natural", "structured", "opaque", "unsupported")
-                and row["checked"] is checked, "Wrong conversion credit")
+        require(level in LEVELS and row["checked"] is checked, "Wrong conversion credit")
         require(bit(row["recovered"]) or checked, "Lost fallback source")
         require(checked or case["pool"] == "mathlibBoundary", "Unsupported required conversion")
         group = "fresh" if fresh else "mathlib"
@@ -104,8 +106,9 @@ def conversions(index, results):
             require(row["masks"] == case["masks"] and type(row["firstHits"]) is list
                     and len(row["firstHits"]) == B["masksPerPair"], "Missing or substituted mask")
             domain["hits"] += sum(map(bit, row["firstHits"]))
-    pooled = sum(totals.values(), Counter())
+    pooled = Counter()
     for domain in totals.values():
+        pooled.update(domain)
         require(domain["mathlib.natural"] >= B["naturalMathlibPerDomain"]
                 and domain["hits"] >= B["hitsPerDomain"], "Domain conversion or completion shortfall")
     for group in ("fresh", "mathlib"):
@@ -126,8 +129,23 @@ def writing(row, activity):
     elapsed = count(row["elapsedMs"])
     tokens, checks = count(row["tokens"]), count(row["checks"])
     require(not verified or (0 < elapsed <= limit and tokens and checks), "Invalid author credit")
-    return {"verified": verified, "chargedMs": elapsed if verified else limit,
+    return {"verified": verified, "elapsedMs": elapsed, "chargedMs": elapsed if verified else limit,
             "tokens": tokens, "checks": checks}
+
+
+def by_domain(records, summarize):
+    return {d: summarize([row for row in records if row["domain"] == d]) for d in plan.DOMAINS}
+
+
+def reading_summary(records):
+    return {"count": len(records), "rubric": [sum(v) for v in zip(
+        *(r["items"] for r in records), strict=True)]}
+
+
+def author_summary(records):
+    summary = {k: sum(row[k] for row in records)
+               for k in ("verified", "tokens", "checks", "elapsedMs", "chargedMs")}
+    return dict(summary, count=len(records), medianMs=median(row["chargedMs"] for row in records))
 
 
 def cohort(index, schedule, outcomes, papers):
@@ -167,18 +185,20 @@ def cohort(index, schedule, outcomes, papers):
     report = {}
     for arm in ARMS:
         require(len(ratings[arm]) == B["readingsPerLanguage"], "Wrong reading denominator")
-        items = [sum(v) for v in zip(*(r["items"] for r in ratings[arm]), strict=True)]
-        report[arm] = {"rubric": items, "ratings": ratings[arm]}
+        report[arm] = dict(reading_summary(ratings[arm]), ratings=ratings[arm],
+                           domains=by_domain(ratings[arm], reading_summary))
+        items = report[arm]["rubric"]
         if arm == "Lath":
             require(sum(items) >= B["rubricPoints"] and items[2] >= B["decisive"],
                     "Reading threshold missed")
         for activity, metric in (("writing", "writeMedianMinutes"), ("editing", "repairMedianMinutes")):
             records = authors[activity][arm]
-            n = sum(r["verified"] for r in records)
-            elapsed = median(r["chargedMs"] for r in records)
-            report[arm][activity] = {"records": records, "verified": n, "medianMs": elapsed}
+            summary = author_summary(records)
+            report[arm][activity] = dict(summary, records=records,
+                                         domains=by_domain(records, author_summary))
             if arm == "Lath":
-                require(n >= B["verifiedPerActivity"] and elapsed <= 60000 * B[metric],
+                require(summary["verified"] >= B["verifiedPerActivity"]
+                        and summary["medianMs"] <= 60000 * B[metric],
                         "Author threshold missed")
     report["pairedPointDifferences"] = paired
     report["pairedMeanStandardError"] = (variance(paired) / len(paired)) ** 0.5
@@ -194,6 +214,8 @@ def attempts(rows):
         fields(row, ("tokens", "checks", "elapsedMs", "verified", "unchanged", "evidence"))
         hashes(row, ("evidence",))
         require(not solved, "Extra submission after solution")
+        require(tokens < B["tokens"] and checks < B["checks"] and elapsed < B["seconds"] * 1000,
+                "Extra submission after budget exhaustion")
         tokens += count(row["tokens"])
         checks += count(row["checks"])
         elapsed += count(row["elapsedMs"])
@@ -207,6 +229,16 @@ def attempts(rows):
             "checks": checks, "elapsedMs": elapsed, "charged": tokens if solved else B["tokens"]}
 
 
+def agent_summary(records):
+    first = sum(r["first"] for r in records)
+    solved = sum(r["solved"] for r in records)
+    failures = len(records) - first
+    raw = {k: sum(row[k] for row in records) for k in ("tokens", "checks", "elapsedMs", "charged")}
+    return dict(raw, count=len(records), first=first, solved=solved, initialFailures=failures,
+                spontaneousRepairRate=(solved - first) / failures if failures else None,
+                medianTokens=median(row["charged"] for row in records))
+
+
 def agents(index, results):
     cases = select(index, ("generation", "repair"))
     fields(results, cases)
@@ -216,14 +248,14 @@ def agents(index, results):
         for key, case in cases.items():
             fields(results[key], ARMS)
             groups[case["pool"]].append(dict(attempts(results[key][arm]), domain=case["domain"], id=key))
-        generation = groups["generation"]
-        first = sum(r["first"] for r in generation)
-        solved = sum(r["solved"] for r in generation)
-        repairs = sum(r["solved"] for r in groups["repair"])
-        failures = len(generation) - first
-        report[arm] = dict(groups, first=first, solved=solved, repairs=repairs,
-                           spontaneousRepairRate=(solved - first) / failures if failures else None,
-                           medianTokens=median(r["charged"] for r in generation))
+        totals = {pool: agent_summary(rows) for pool, rows in groups.items()}
+        domains = {pool: by_domain(rows, agent_summary) for pool, rows in groups.items()}
+        generation = totals["generation"]
+        report[arm] = dict(groups, totals=totals, domains=domains,
+                           first=generation["first"], solved=generation["solved"],
+                           repairs=totals["repair"]["solved"],
+                           spontaneousRepairRate=generation["spontaneousRepairRate"],
+                           medianTokens=generation["medianTokens"])
     result = report["Lath"]
     require(result["first"] >= B["agentFirst"] and result["solved"] >= B["agentGeneration"]
             and result["repairs"] >= B["agentRepair"], "Agent target missed")

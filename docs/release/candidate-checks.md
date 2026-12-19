@@ -130,6 +130,12 @@ when a reducer stops. Use no participant names.
   Validate the tokenizer and every submission separately. Use the full
   token budget for unsolved generation tasks in the median comparison.
   Preserve each arm, ID, domain, raw totals and undefined repair rates.
+  Keep the first over-budget submission in the record. Refuse further
+  submissions after a solution or exhaustion of any budget. The summaries
+  separate actual consumption from the amounts charged for failures.
+  Retain per-domain and pooled counts for each language and activity,
+  including zero conversion categories. Compute threshold medians from
+  individual charged records, never from the domain medians.
 * C04 calls `platforms` with the authenticated platform set and separate
   ordered observation streams. Independently verify the raw transcript,
   frozen inputs, timing boundaries, accounting and serial comparisons
