@@ -1,0 +1,13 @@
+test_budgets (tests.qualification_search.SearchTests.test_budgets) ... ok
+test_lean_signatures (tests.qualification_search.SearchTests.test_lean_signatures) ... Kernel checked 46 specializations with Lean 6caaee842e9495688c1567e78c0e68dbb96942aa, Mathlib c44e0c8ee63ca166450922a373c7409c5d26b00b, extraction SHA-256 72162cc58f4a11ebb20059e4a847ff527876558a26ccb8c4e318b75971a49957
+ok
+test_negative_controls (tests.qualification_search.SearchTests.test_negative_controls) ... ok
+test_pending_evidence (tests.qualification_search.SearchTests.test_pending_evidence) ... ok
+test_public_goals (tests.qualification_search.SearchTests.test_public_goals) ... ok
+test_three_processes (tests.qualification_search.SearchTests.test_three_processes) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 18.680s
+
+OK
+Report SHA-256 e91f3392f0b3555afcec04b1c9a3ad14a6fb1240975f6f4dcb18865fd6e29952

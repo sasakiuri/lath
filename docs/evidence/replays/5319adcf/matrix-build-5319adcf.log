@@ -1,0 +1,14 @@
+   Compiling lath-preview v0.1.0 (/workspace/work/recheck-service/crates/lath)
+    Finished `release` profile [optimized] target(s) in 5m 37s
+python3 tools/install.py --build-only
+    Finished `release` profile [optimized] target(s) in 0.25s
+Host SHA-256 e9c539c74034b668c8aaca4365025e9cd97e5515b95f29e6d5d4a61bf4b7c111
+0302ea4bee0955a55dc9e1bfe5319c843806db2c9b78d8ee1506921e526ceb6c  target/release/lath-preview
+62f15f214c9267536a3189446d52f5e0fe4ed31df31d2bfd79013143c604eadb  target/release/examples/completion_probe
+25443f86968f6e9b5d149c5655e14cd68f62279091f7f6aff7a564cd381ade1a  target/release/examples/derive_probe
+3e4c0f1e3c36210e434332a0e191f4991cf950483be103730d118a1a4da37098  target/release/examples/explicit_probe
+b2a4413833f2e13720a6cfe16184e74adf0cabdbd7d05f22e777e8ce7f2a966d  target/release/examples/linked_probe
+df5956e4c3ad4a4afdb81249d5b0085143e11c700632e0d8a7820dc3459dc452  target/release/examples/paper_probe
+f85f93fef694dd405eeac1cc40c8ddffc4bc0a56a47c8c388fcf3756cae652c5  target/release/examples/project_conversion_probe
+b122889660e1d10a54937fcfa23074eb2e6b2177c11024034726ebc44b40df01  target/release/examples/worker_probe
+e9c539c74034b668c8aaca4365025e9cd97e5515b95f29e6d5d4a61bf4b7c111  target/distribution/release/lath-preview

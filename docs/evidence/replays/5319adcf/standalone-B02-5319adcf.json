@@ -1,0 +1,98 @@
+{
+  "method": [
+    "Historical inputs are the completion corpus with five examples frozen at 8c54210.",
+    "Natural reprints use the same explicit Lean targets. Current examples use paired Lean files.",
+    "Each step has one reason category. Legacy auto is also a structural abbreviation.",
+    "Named methods are a subset of natural reasons, which also include automatic reasoning and prose.",
+    "Lean terms include rfl. Explicit Lean escapes are counted separately.",
+    "Reconstruction compares complete materialized documents and reparsed Lean with the target.",
+    "These are local structural measurements. They do not establish kernel acceptance or readability."
+  ],
+  "historical": {
+    "steps": 16,
+    "legacyAbbreviations": {
+      "calc": 12,
+      "case lt": 1,
+      "case eq": 1,
+      "case succ": 1,
+      "by auto": 0
+    },
+    "reasons": {
+      "leanTerms": 10,
+      "leanFallbacks": 0,
+      "localNames": 6,
+      "natural": 0,
+      "legacyAuto": 0,
+      "unfinished": 0
+    },
+    "namedMethods": {},
+    "reconstructedDocuments": [
+      10,
+      10
+    ],
+    "mismatches": []
+  },
+  "reprinted": {
+    "steps": 16,
+    "legacyAbbreviations": {
+      "calc": 0,
+      "case lt": 0,
+      "case eq": 0,
+      "case succ": 0,
+      "by auto": 0
+    },
+    "reasons": {
+      "leanTerms": 0,
+      "leanFallbacks": 0,
+      "localNames": 6,
+      "natural": 10,
+      "legacyAuto": 0,
+      "unfinished": 0
+    },
+    "namedMethods": {
+      "adding one": 2,
+      "reflexivity": 1,
+      "nonnegativity of natural numbers": 1,
+      "monotonicity of the successor": 1,
+      "commutativity of addition": 1,
+      "associativity of multiplication": 1,
+      "definition of a square": 1,
+      "left distributivity": 1,
+      "transitivity": 1
+    },
+    "reconstructedDocuments": [
+      10,
+      10
+    ],
+    "mismatches": []
+  },
+  "current": {
+    "steps": 11,
+    "legacyAbbreviations": {
+      "calc": 0,
+      "case lt": 0,
+      "case eq": 0,
+      "case succ": 0,
+      "by auto": 0
+    },
+    "reasons": {
+      "leanTerms": 0,
+      "leanFallbacks": 0,
+      "localNames": 6,
+      "natural": 5,
+      "legacyAuto": 0,
+      "unfinished": 0
+    },
+    "namedMethods": {
+      "adding one": 2,
+      "reflexivity": 1,
+      "nonnegativity of natural numbers": 1,
+      "monotonicity of the successor": 1
+    },
+    "reconstructedDocuments": [
+      5,
+      5
+    ],
+    "mismatches": []
+  }
+}

@@ -56,3 +56,51 @@ Q04, C01, C02, C03, C04, C05 and V01 exited 2 for an unregistered
 suite. These refusals are retained separately. No signature check on
 an actual candidate, complete gate assessment or release decision
 has taken place.
+
+## Public development replay at 5319adcf
+
+Use the full C05 and V01 preparation revision above for these results.
+[The public input snapshot](replays/5319adcf/public-inputs.json)
+has SHA-256 `af56f3951d98188322aca69a59a41e8b250e338cfbb6f365a4db41f76d59c3ca`.
+It lists the actual inventory from the private development installation.
+Its directory and checksum-file modes differ from those of the locked
+builds. Do not use it as a candidate payload. The Rust preview and
+[probe hashes](replays/5319adcf/matrix-build-5319adcf.log) are distinct
+from the installed distribution host. Run the following on the
+provisioned source revision with an offline Cargo cache.
+
+```sh
+cargo build --locked --offline --release --bin lath-preview \
+  --example completion_probe --example derive_probe --example explicit_probe \
+  --example worker_probe --example paper_probe --example project_conversion_probe
+make distribution
+```
+
+The separate [make check-all](replays/5319adcf/decision-make-all-5319adcf.log)
+covered B01, 303 Python tests, 12 Lean integrations, 11 worker tests,
+199 Rust library tests, one binary test, nine differential tests and
+one Rust-to-Lean check. B02 used the pilot and completion commands in
+that run plus [vocabulary](replays/5319adcf/standalone-B02-5319adcf.json).
+B03 ran the [architecture](replays/5319adcf/standalone-B03-architecture-5319adcf.json)
+and [worker](replays/5319adcf/standalone-B03-worker-5319adcf.json) controls
+with three repeats each and [syntax](replays/5319adcf/standalone-B03-syntax-5319adcf.json)
+with seven. Other development checks shared the host. No section C
+timing or memory claim follows from these raw records.
+
+For the registered public checks run `python3 tools/qualify.py run ID`
+and retain stdout, stderr, status and report digest separately.
+Recheck each successful report with
+`python3 tools/qualify.py verify ID REPORT TRUSTED_SHA256` on the same
+provisioned revision. Each local verification used the captured digest
+to check consistency. No external authentication is implied.
+The [inventory](replays/5319adcf/SHA256SUMS) includes the following
+first 12 completed replays and their verification logs.
+
+| Suites | Passed cases |
+| --- | ---: |
+| E01, S02, S03, D01 | 28 |
+| K01, K02 | 8 |
+| R01, R02, R03 | 17 |
+| N01, U01, P01 | 24 |
+
+These 77 cases do not constitute the entire public matrix.

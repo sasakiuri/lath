@@ -1,0 +1,12 @@
+test_defaults (tests.qualification_settings.SettingsTests.test_defaults) ... ok
+test_discovery (tests.qualification_settings.SettingsTests.test_discovery) ... ok
+test_fingerprints (tests.qualification_settings.SettingsTests.test_fingerprints) ... ok
+test_invalid_manifests (tests.qualification_settings.SettingsTests.test_invalid_manifests) ... ok
+test_paths (tests.qualification_settings.SettingsTests.test_paths) ... ok
+test_policy (tests.qualification_settings.SettingsTests.test_policy) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.432s
+
+OK
+Report SHA-256 d57307fe0a912338e451c66b2122c7d23d19a5ef37b5c54e6cdd4d9b15b76cda

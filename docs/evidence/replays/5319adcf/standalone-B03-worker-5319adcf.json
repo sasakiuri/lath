@@ -1,0 +1,296 @@
+{
+  "environment": {
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "pythonSourceSha256": "c13926dffd32bd105daa67c60b1e8ca058fecaa886c28aed8f53cb05443b51b9",
+    "leanToolchain": "leanprover/lean4:v4.19.0",
+    "mathlibManifestRev": "c44e0c8ee63ca166450922a373c7409c5d26b00b",
+    "architectureSha256": "6d1838cf4b3ef8bd1a09d5edb851d2eb97bc53ccddcd05381378b02dbb80c709",
+    "benchmarkSha256": "b9921544dcb59aab63822a09786ae4855d83ae3b94b70d2d2c72514fd5028347",
+    "workerSourceSha256": {
+      "Main.lean": "3d8dd24728e7306fe89a5e135b6209d516e3a149e6b9a395a2416d6c4ef97c3a",
+      "Search.lean": "9bc21f653c352ecde51f915dccd55c13b72d85a0c578822958f9b797618a305f"
+    },
+    "lean": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+    "lake": "Lake version 5.0.0-6caaee8 (Lean version 4.19.0)",
+    "worker": {
+      "trustLevel": 0,
+      "methods": [
+        "capabilities",
+        "verify"
+      ],
+      "leanVersion": "4.19.0",
+      "imports": [
+        "Mathlib.Data.Real.Basic"
+      ],
+      "features": [
+        "collectAxioms",
+        "typeExpr",
+        "bodyExpr",
+        "instances",
+        "expand",
+        "search"
+      ]
+    }
+  },
+  "input": {
+    "path": "examples/strict_bound.lath",
+    "lathSha256": "03f63a2e7e0627f4f375dd362e3838018502381de3a7b5d262d9665e72c267de",
+    "statement": "\u2200 a : \u211d, \u2200 b : \u211d, \u2200 c : \u211d, a \u2264 b \u2192 b < c \u2192 a < c"
+  },
+  "repeats": 3,
+  "stages": {
+    "mirExport": {
+      "count": 3,
+      "samplesNs": [
+        1464697,
+        10257410,
+        1214914
+      ],
+      "medianNs": 1464697
+    },
+    "freshVerify": {
+      "count": 3,
+      "samplesNs": [
+        7700524231,
+        6829956169,
+        7071354827
+      ],
+      "medianNs": 7071354827
+    },
+    "freshEditAndReverify": {
+      "count": 3,
+      "samplesNs": [
+        7740312767,
+        5672645881,
+        5798185098
+      ],
+      "medianNs": 5798185098
+    },
+    "workerLaunch": {
+      "count": 1,
+      "samplesNs": [
+        24779183902
+      ],
+      "medianNs": 24779183902,
+      "reported": {
+        "imports": {
+          "count": 1,
+          "samplesNs": [
+            12145847641
+          ],
+          "medianNs": 12145847641
+        }
+      }
+    },
+    "firstVerify": {
+      "count": 1,
+      "samplesNs": [
+        521327208
+      ],
+      "medianNs": 521327208,
+      "reported": {
+        "elaboration": {
+          "count": 1,
+          "samplesNs": [
+            133769269
+          ],
+          "medianNs": 133769269
+        },
+        "audit": {
+          "count": 1,
+          "samplesNs": [
+            368350563
+          ],
+          "medianNs": 368350563
+        }
+      }
+    },
+    "workerVerify": {
+      "count": 3,
+      "samplesNs": [
+        453982656,
+        599908514,
+        434505125
+      ],
+      "medianNs": 453982656,
+      "reported": {
+        "elaboration": {
+          "count": 3,
+          "samplesNs": [
+            85331693,
+            69594863,
+            173542920
+          ],
+          "medianNs": 85331693
+        },
+        "audit": {
+          "count": 3,
+          "samplesNs": [
+            358064148,
+            515143703,
+            243758389
+          ],
+          "medianNs": 358064148
+        }
+      }
+    },
+    "workerEditAndReverify": {
+      "count": 3,
+      "samplesNs": [
+        677857222,
+        432319499,
+        572880344
+      ],
+      "medianNs": 572880344,
+      "reported": {
+        "elaboration": {
+          "count": 3,
+          "samplesNs": [
+            76878078,
+            100023819,
+            81977104
+          ],
+          "medianNs": 81977104
+        },
+        "audit": {
+          "count": 3,
+          "samplesNs": [
+            560832001,
+            322406717,
+            466227590
+          ],
+          "medianNs": 466227590
+        }
+      }
+    },
+    "workerVerifyWithSearch": {
+      "count": 3,
+      "samplesNs": [
+        615301385,
+        768273040,
+        854341503
+      ],
+      "medianNs": 768273040,
+      "reported": {
+        "elaboration": {
+          "count": 3,
+          "samplesNs": [
+            42746112,
+            82362591,
+            111595990
+          ],
+          "medianNs": 82362591
+        },
+        "audit": {
+          "count": 3,
+          "samplesNs": [
+            394420131,
+            407642979,
+            597679041
+          ],
+          "medianNs": 407642979
+        },
+        "search": {
+          "count": 3,
+          "samplesNs": [
+            162315290,
+            235785546,
+            122002844
+          ],
+          "medianNs": 162315290
+        }
+      }
+    }
+  },
+  "memory": {
+    "peakAfterFresh": {
+      "pythonBytes": 16384000,
+      "largestChildBytes": 946900992
+    },
+    "workerLaunch": [
+      {
+        "name": "python3",
+        "rssBytes": 16560128,
+        "peakBytes": 16560128
+      }
+    ],
+    "firstVerify": [
+      {
+        "name": "python3",
+        "rssBytes": 16609280,
+        "peakBytes": 16609280
+      }
+    ],
+    "workerVerify": [
+      {
+        "name": "python3",
+        "rssBytes": 16613376,
+        "peakBytes": 16613376
+      }
+    ],
+    "workerEditAndReverify": [
+      {
+        "name": "python3",
+        "rssBytes": 16613376,
+        "peakBytes": 16613376
+      }
+    ],
+    "workerVerifyWithSearch": [
+      {
+        "name": "python3",
+        "rssBytes": 16617472,
+        "peakBytes": 16617472
+      }
+    ],
+    "peakAfterBoth": {
+      "pythonBytes": 16515072,
+      "largestChildBytes": 2018496512
+    }
+  },
+  "method": [
+    "Serial wall times. Fresh Lean runs precede one worker session. OS caches are not cleared.",
+    "Both paths fully verify the original, then alternate s1 auto/hab against the original.",
+    "Worker launch includes imports and the capabilities exchange. First verify follows it.",
+    "Worker timings are nested in wall time. Elaboration includes parsing and kernel checks.",
+    "Only the separate search stage requests candidates. These suggestions are unverified.",
+    "MIR export includes local analysis of a parsed document after one untimed warmup.",
+    "Live RSS snapshots use Linux procfs. Peaks are per-process lifetime high-water marks.",
+    "Child peaks from getrusage are cumulative across finished children, never summed."
+  ],
+  "mirVersion": 1,
+  "axioms": {
+    "strict_bound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "search": [
+    {
+      "status": "found",
+      "work": 32,
+      "budget": 512,
+      "metaChecked": [
+        "lt_of_le_of_lt"
+      ]
+    },
+    {
+      "status": "found",
+      "work": 32,
+      "budget": 512,
+      "metaChecked": [
+        "lt_of_le_of_lt"
+      ]
+    },
+    {
+      "status": "found",
+      "work": 32,
+      "budget": 512,
+      "metaChecked": [
+        "lt_of_le_of_lt"
+      ]
+    }
+  ]
+}

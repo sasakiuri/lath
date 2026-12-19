@@ -1,0 +1,170 @@
+{
+  "environment": {
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "pythonSourceSha256": "c13926dffd32bd105daa67c60b1e8ca058fecaa886c28aed8f53cb05443b51b9",
+    "benchmarkSha256": "6d1838cf4b3ef8bd1a09d5edb851d2eb97bc53ccddcd05381378b02dbb80c709",
+    "leanToolchain": "leanprover/lean4:v4.19.0",
+    "mathlibManifestRev": "c44e0c8ee63ca166450922a373c7409c5d26b00b",
+    "lean": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+    "lake": "Lake version 5.0.0-6caaee8 (Lean version 4.19.0)"
+  },
+  "input": {
+    "path": "examples/strict_bound",
+    "lathSha256": "03f63a2e7e0627f4f375dd362e3838018502381de3a7b5d262d9665e72c267de",
+    "leanSha256": "507d30dd336ceeb0ce792e75bdd61da323113b290aa77dfe1634401c76ae87b9",
+    "searchGoal": "a < c",
+    "searchBudget": 512
+  },
+  "repeats": 3,
+  "localOnly": false,
+  "stages": {
+    "parseLathAst": {
+      "samplesNs": [
+        194856,
+        179134,
+        181478
+      ],
+      "medianNs": 181478
+    },
+    "parseLeanAst": {
+      "samplesNs": [
+        1526522,
+        339784,
+        211179
+      ],
+      "medianNs": 339784
+    },
+    "localAnalysis": {
+      "samplesNs": [
+        1679757,
+        441976,
+        342170
+      ],
+      "medianNs": 441976
+    },
+    "candidates": {
+      "samplesNs": [
+        2529743,
+        1151275,
+        3485821
+      ],
+      "medianNs": 2529743
+    },
+    "searchWithTerm": {
+      "samplesNs": [
+        4091379,
+        1252662,
+        2849608
+      ],
+      "medianNs": 2849608
+    },
+    "renderLean": {
+      "samplesNs": [
+        30248,
+        17139,
+        10514
+      ],
+      "medianNs": 17139
+    },
+    "renderLath": {
+      "samplesNs": [
+        30956,
+        21904,
+        16254
+      ],
+      "medianNs": 21904
+    },
+    "lathToLean": {
+      "samplesNs": [
+        214447,
+        347718,
+        358161
+      ],
+      "medianNs": 347718
+    },
+    "leanToLath": {
+      "samplesNs": [
+        287837,
+        236532,
+        3780232
+      ],
+      "medianNs": 287837
+    },
+    "cliToLean": {
+      "samplesNs": [
+        202926094,
+        187764633,
+        186012463
+      ],
+      "medianNs": 187764633
+    },
+    "leanVersion": {
+      "samplesNs": [
+        178727959,
+        147117639,
+        180861865
+      ],
+      "medianNs": 178727959
+    },
+    "lakeLeanEmpty": {
+      "samplesNs": [
+        2820212816,
+        4781884964,
+        3431063354
+      ],
+      "medianNs": 3431063354
+    },
+    "lakeLeanMathlib": {
+      "samplesNs": [
+        9648338921,
+        5509036316,
+        5303318558
+      ],
+      "medianNs": 5509036316
+    },
+    "verify": {
+      "samplesNs": [
+        5655075965,
+        7123396097,
+        7619461756
+      ],
+      "medianNs": 7123396097
+    },
+    "editAndReverify": {
+      "samplesNs": [
+        9046065869,
+        5492815561,
+        9862030043
+      ],
+      "medianNs": 9046065869
+    }
+  },
+  "method": [
+    "One untimed warmup per in-process stage. Samples are wall time per call.",
+    "Parsing builds the AST. There is no separate Python IR or type inference pass.",
+    "Search includes candidate matching and term construction. Stage times overlap.",
+    "Conversion includes parsing and rendering. Render-only inputs are pre-parsed.",
+    "External samples use fresh processes with no warmup. OS caches are not cleared.",
+    "Lean version includes toolchain launch. The stdin controls both include Lake.",
+    "Mathlib overhead is a difference of medians, not an isolated loader trace.",
+    "Verification includes elaboration, kernel checking and axiom audit.",
+    "Edits alternate s1 between auto and hab, then fully reverify against the original.",
+    "RSS is the lifetime peak for Python and the largest child, not a stage delta."
+  ],
+  "localProofTerm": "lt_of_le_of_lt hab hbc",
+  "mathlibImport": "import Mathlib.Data.Real.Basic",
+  "estimatedImportOverheadNs": 2077972962,
+  "axioms": {
+    "strict_bound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "peakRss": {
+    "pythonBytes": 16384000,
+    "largestChildBytes": 944504832
+  }
+}
