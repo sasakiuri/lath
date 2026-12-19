@@ -190,7 +190,8 @@ class ReplayTests(unittest.TestCase):
                                    env={}, timeout=5, data=b"test")
             self.assertEqual(proc.stdout, b"test")
 
-        with patch.object(rebuild, "rebuild", build), redirect_stdout(io.StringIO()):
+        with patch.object(rebuild, "rebuild", build), redirect_stdout(io.StringIO()), \
+                patch.object(rebuild, "gettempdir", return_value=self.folder.parent):
             rebuild.run(self.folder, check)
         for label in ("a", "second-path"):
             self.assertEqual((self.folder / label / "install/stdout").read_bytes(), label.encode())

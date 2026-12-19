@@ -31,6 +31,25 @@ Missing registrations fail. Standalone transcripts, installed command
 coverage, input comparisons and zero unresolved correctness defects still
 need separate review.
 
+Run installation checks serially. For Q01 and A05, use the following
+wrapper with a new report path for each attempt. It invokes exactly the
+registered command and compares the checkout and reference install on
+both sides of the run. Capture stderr separately.
+
+```sh
+python3 -m tools.candidate "$PREFIX" --walkthrough Q01 > "$REPORT"
+```
+
+Use the same temporary root and user for this wrapper and the two-build
+replay. Both acquire the same nonblocking advisory lock. A competing
+invocation stops before creating another installation. Direct calls to
+the suite runner and other users or temporary roots do not share this
+guard. The wrapper checks available blocks and inodes for one tree
+using its actual file sizes and the destination fragment size. Allow
+additional headroom for the build, staging, metadata and transcripts.
+The check reserves no storage. Never replace a failed run or count
+any partial output. Recheck a successful report on its source revision.
+
 Use `signed_plan(external_pin)` for the existing [public commitment
 format](../milestones/custody.md). The pin comes from an independently
 authenticated channel. This path checks the signature, approved verifier,

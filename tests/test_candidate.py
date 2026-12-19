@@ -3,6 +3,10 @@
 from copy import deepcopy
 from dataclasses import replace
 import json
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -10,6 +14,57 @@ from tools import candidate as c
 
 
 class CandidateTests(TestCase):
+    def test_installation_space_before_dispatch(self):
+        files = {"bin": {}, "bin/host": {"size": 4097}, "notice": {"size": 1}}
+        stats = SimpleNamespace(f_frsize=4096, f_bavail=5, f_files=50, f_favail=4)
+        with patch.object(c.os, "statvfs", return_value=stats):
+            self.assertEqual(c.installation_space(files, "/tmp")["treeEstimate"], 5 * 4096)
+            stats.f_favail = 3
+            with self.assertRaisesRegex(ValueError, "inodes"):
+                c.installation_space(files, "/tmp")
+            stats.f_favail = 4
+            stats.f_bavail = 4
+            with self.assertRaisesRegex(ValueError, "space"):
+                c.installation_space(files, "/tmp")
+
+    def test_guard_serializes_rebuilds_and_public_installations(self):
+        with TemporaryDirectory() as temp, patch.object(c.rebuild, "gettempdir", return_value=temp), \
+                patch.object(c.rebuild, "revision", return_value=self.snapshot["sourceCommit"]), \
+                patch.object(c, "snapshot", return_value=self.snapshot), \
+                patch.object(c, "installation_space") as capacity, \
+                patch.object(c.subprocess, "run") as run:
+            with c.rebuild.installation_slot():
+                with self.assertRaisesRegex(ValueError, "Another"):
+                    c.walkthrough(Path(temp), "A05")
+                output = Path(temp) / "new"
+                with self.assertRaisesRegex(ValueError, "Another"):
+                    c.rebuild.run(output)
+                self.assertFalse(output.exists())
+            capacity.side_effect = ValueError("Insufficient temporary space")
+            with self.assertRaisesRegex(ValueError, "space"):
+                c.walkthrough(Path(temp), "Q01")
+            run.assert_not_called()
+            capacity.side_effect = None
+            capacity.return_value = {}
+            run.side_effect = subprocess.CalledProcessError(2, ["test"])
+            with self.assertRaises(subprocess.CalledProcessError):
+                c.walkthrough(Path(temp), "Q01")
+            run.assert_called_once()
+            with c.rebuild.installation_slot() as free:
+                self.assertEqual(free, Path(temp))
+
+    def test_no_changed_snapshot_or_unknown_suite(self):
+        with TemporaryDirectory() as temp, patch.object(c.rebuild, "gettempdir", return_value=temp), \
+                patch.object(c, "snapshot", side_effect=[self.snapshot, {}]), \
+                patch.object(c, "installation_space", return_value={}), \
+                patch.object(c.subprocess, "run") as run:
+            with self.assertRaisesRegex(ValueError, "Unexpected"):
+                c.walkthrough(Path(temp), "other")
+            run.assert_not_called()
+            with self.assertRaisesRegex(ValueError, "changed"):
+                c.walkthrough(Path(temp), "A05")
+            run.assert_called_once()
+
     def test_matrix_is_derived_from_ledger(self):
         tasks, _ = c.roadmap.load()
         matrix = c.public_matrix(tasks)

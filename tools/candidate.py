@@ -3,6 +3,7 @@
 import argparse
 from dataclasses import asdict
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -156,11 +157,48 @@ def inspect(prefix):
     return summary
 
 
+def installation_space(installed, temporary):
+    """Estimate one fresh copy, rounding each file to target allocation units."""
+    info = os.statvfs(temporary)
+    unit = info.f_frsize
+    require(unit > 0 and installed, "Unknown allocation size or empty installation")
+    blocks = 1  # installation root
+    for entry in installed.values():
+        blocks += (entry["size"] + unit - 1) // unit if "size" in entry else 1
+    required = blocks * unit
+    available = info.f_bavail * unit
+    require(available >= required,
+            f"Insufficient temporary space: {available} available, {required} estimated bytes")
+    require(not info.f_files or info.f_favail >= len(installed) + 1, "Insufficient temporary inodes")
+    return {"temporaryRoot": str(temporary), "availableBytes": available, "treeEstimate": required}
+
+
+def walkthrough(prefix, task):
+    """Run one reviewed installation suite without a retry or a second overlapping copy."""
+    require(task in ("Q01", "A05"), "Unexpected installation suite")
+    with rebuild.installation_slot() as temporary:
+        before = snapshot(prefix)
+        space = installation_space(before["installed"], temporary)
+        print("Installation space", json.dumps(space, sort_keys=True), file=sys.stderr, flush=True)
+        try:
+            proc = subprocess.run([sys.executable, "tools/qualify.py", "run", task], cwd=ROOT,
+                                  stdout=subprocess.PIPE, check=True)
+        finally:
+            readonly(before, snapshot(prefix))
+        require(proc.stdout, "Missing installation suite report")
+        return proc.stdout
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("prefix", type=Path)
+    parser.add_argument("--walkthrough", choices=("A05", "Q01"))
+    args = parser.parse_args()
     try:
-        result = inspect(parser.parse_args().prefix)
+        if args.walkthrough:
+            sys.stdout.buffer.write(walkthrough(args.prefix, args.walkthrough))
+            sys.exit(0)
+        result = inspect(args.prefix)
     except (KeyError, ValueError, OSError, subprocess.SubprocessError) as exc:
         sys.exit(f"Inventory failed: {exc}")
     sys.stdout.buffer.write(encode(result))

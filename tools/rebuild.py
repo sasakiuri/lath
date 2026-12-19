@@ -8,11 +8,11 @@ import json
 import os
 from pathlib import Path
 import shutil
-from stat import S_IMODE
+from stat import S_IMODE, S_ISREG
 import subprocess
 import sys
 import tarfile
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, gettempdir
 import tomllib
 
 
@@ -264,10 +264,32 @@ def compare(first, second):
         raise ValueError("Clean build inventories differ")
 
 
+@contextmanager
+def installation_slot():
+    """Serialize Linux qualification installs sharing the same temporary root and user."""
+    import fcntl
+
+    path = Path(gettempdir()) / f"lath-qualification-{os.getuid()}.lock"
+    fd = os.open(path, os.O_RDONLY | os.O_CREAT | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK,
+                 0o600)
+    try:
+        info = os.fstat(fd)
+        if not S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_nlink != 1:
+            raise ValueError("Unexpected installation lock")
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise ValueError("Another qualification installation is using this temporary root") from exc
+        # Leave the inode in place. Unlinking it can split two contenders across locks.
+        yield path.parent
+    finally:
+        os.close(fd)
+
+
 def run(folder, exercise=None):
     rev = revision()
     first = None
-    with Records(folder) as records:
+    with installation_slot(), Records(folder) as records:
         records.save_json("run.json", {"sourceCommit": rev, "walkthrough": exercise is not None})
         for label in ("a", "second-path"):
             with rebuild(rev, label, records) as (prefix, report):
