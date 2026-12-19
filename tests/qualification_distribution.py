@@ -159,6 +159,8 @@ class DistributionTests(unittest.TestCase):
         for name in ("Lath/LICENSE", "Lean/LICENSE", "Lean/LICENSES", "mathlib/LICENSE",
                      "Rust/COPYRIGHT-library.html"):
             self.assertIn("share/licenses/" + name, files)
+        for name, pin in install.RUNTIME_NOTICES.items():
+            self.assertEqual(files["share/licenses/" + name], pin)
         print("A05 inventory", len(files), "files, 1949 pinned backend inputs")
 
     def test_offline(self):

@@ -1,0 +1,31 @@
+Additional notices for the Linux x86-64 Lean 4.19.0 runtime
+
+Lath uses the unmodified, locally provisioned Lean runtime. The installed
+copy includes libleanshared.so. Its bundled components include the following.
+
+* mimalloc 2.2.3. See mimalloc/LICENSE.
+  https://github.com/microsoft/mimalloc/tree/v2.2.3
+* libuv 1.48.0. See libuv/LICENSE and libuv/LICENSE-extra, including
+  the BSD notice in libuv/tree-license.txt and ISC notice in
+  libuv/inet-license.txt.
+  https://github.com/libuv/libuv/tree/v1.48.0
+* GNU MP 6.1.2. The library is covered by the GNU Lesser General
+  Public License version 3. The LGPL terms are reproduced in
+  Lean/LICENSES. The incorporated GNU General Public License version 3
+  is in Rust/licenses/GPL-3.0-or-later.txt.
+  https://ftp.gnu.org/gnu/gmp/gmp-6.1.2.tar.bz2
+
+See Lean/LICENSE and Lean/LICENSES for the Lean distribution notices.
+Lean's Linux build uses a static GNU MP archive. The sources and build
+steps for the combined work, including the corresponding GNU MP source
+and material for relinking, need separate review before redistribution.
+This notice is not a source offer. No condition here restricts modification
+or reverse engineering for debugging changes to those libraries.
+The Lath verification policy checks the identity of the approved toolchain.
+A changed toolchain requires new evidence.
+
+Source references
+https://github.com/leanprover/lean4/tree/v4.19.0
+https://github.com/leanprover/lean4/blob/v4.19.0/flake.nix
+https://github.com/leanprover/lean4/blob/v4.19.0/script/prepare-llvm-linux.sh
+https://github.com/NixOS/nixpkgs/blob/0b307aa73804bbd7a7172899e59ae0b8c347a62d/pkgs/development/libraries/gmp/6.x.nix

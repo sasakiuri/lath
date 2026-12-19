@@ -904,6 +904,12 @@ SUITES["A05"] = Suite(
     (
         *SUITES["U04"].inputs, "tests/qualification_ci.py", "tools/install.py", "Makefile",
         "LICENSE", "docs/baseline/python-oracle-979aec4.tar.gz", "docs/installation.md",
+        "docs/licenses/Lean-runtime.txt",
+        "docs/licenses/libuv/LICENSE",
+        "docs/licenses/libuv/LICENSE-extra",
+        "docs/licenses/libuv/inet-license.txt",
+        "docs/licenses/libuv/tree-license.txt",
+        "docs/licenses/mimalloc/LICENSE",
     ),
     binaries=(
         "target/distribution/release/lath-preview",

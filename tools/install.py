@@ -15,6 +15,14 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "target/distribution"
 HOST = TARGET / "release/lath-preview"
+RUNTIME_NOTICES = {
+    "Lean-runtime.txt": "5051bf0dab6f637e3ae2158eeaf8a13e682b6432fd2ece21bfa83312dac9ecfa",
+    "libuv/LICENSE": "16de0c32b265cb7d46a6d3bd614f259dd4d693a5e26b3407b04aae8d73041f0c",
+    "libuv/LICENSE-extra": "262c44bd2cdba037e6d2a82fba15f5800d292bc993a6f5d6b6ea487744d02836",
+    "libuv/inet-license.txt": "94c9ea5ff8756fbd01e307e0a3d44f2a0369df9d7ddc86abb278790e4a63ba0d",
+    "libuv/tree-license.txt": "05504284dee75c47d712644e7b06c6c1b1ebbaee5d03dd660646716c8be3e5c3",
+    "mimalloc/LICENSE": "82ade5d7d9b029044b5fbbc326207fc47c2d44ee4dd71e8a559c36d728217de9",
+}
 PINS = "crates/lath/package-imports.sha256"
 INPUTS = (PINS, "backends/lean/Main.lean", "backends/lean/Search.lean", "lake-manifest.json",
           "lakefile.toml", "lean-toolchain", "rust-toolchain.toml", "docs/protocol.md")
@@ -55,6 +63,8 @@ def notices(target, lean):
     copy(ROOT / "LICENSE", target / "Lath/LICENSE")
     for name in ("LICENSE", "LICENSES"):
         copy(lean / name, target / "Lean" / name)
+    for name, pin in RUNTIME_NOTICES.items():
+        copy(ROOT / "docs/licenses" / name, target / name, expected=pin)
     for pkg in json.loads((ROOT / "lake-manifest.json").read_bytes())["packages"]:
         name = pkg["name"]
         if not name.isascii() or not name.isalnum():
