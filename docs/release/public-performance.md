@@ -60,3 +60,36 @@ state and toolchain identity. Require fresh cgroup v2 peak accounting
 per sample including Lean and all descendants, or a reviewed equivalent
 with the same coverage. A cumulative worker peak, RSS snapshot or
 per-child high-water mark cannot discharge that requirement.
+
+## Cold CLI development run
+
+On a dedicated qualified runner, provide the clean
+[installed tree](rebuilding.md), a new output path outside the checkout
+and an existing, private cgroup v2 delegation with the memory controller
+enabled for children. The single-threaded supervisor needs permission
+to put its own child in a new leaf. Run offline from a clean checkout.
+This example assumes Linux with pidfds and the required memory counters.
+
+```sh
+python3 -m benchmarks.cold "$PREFIX" "$DELEGATION" "$OUTPUT"
+```
+
+The [cold driver](../../benchmarks/cold.py) checks the installation
+inventory before and after the series. Each child enters an unused leaf
+before exec. The supervisor stays outside. The clock covers process
+creation through exit including JSON output. The driver waits for exit
+with a pidfd. Each run uses a new process with retained OS caches.
+This includes warming the installed files during inventory checks.
+Never report these as cold disk reads.
+
+Retain the host probe, environment, 30 stdout and stderr pairs, ordered
+JSON Lines observations and cold summary together. The cgroup peak
+includes charged anonymous memory, kernel memory and file cache of the
+CLI and descendants. The final memory statistics describe the empty
+leaf after exit. They cannot decompose the lifetime peak. Pages already
+charged to other cgroups are outside this accounting. A resident worker,
+pressure events, missing counters, timeouts, changed inputs or unmatched
+proof endpoint fail the run. Require the A04 source and proof identities,
+both audits, the input snapshot and the unchanged budgets. The output
+covers only the cold workload. It cannot establish any other metric or
+complete Q02.

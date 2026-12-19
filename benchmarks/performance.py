@@ -62,9 +62,21 @@ def positive(value):
 
 def summarize(rows):
     """Reduce one uninterrupted series. Keep all limit violations."""
+    return _reduce(PLAN, rows)
+
+
+def summarize_workload(name, rows):
+    """Apply the same controls to a single public development run."""
+    job = next((job for job in PLAN if job.name == name), None)
+    if job is None:
+        raise ValueError("Unknown workload")
+    return _reduce((job,), rows)
+
+
+def _reduce(plan, rows):
     rows = iter(rows)
     metrics, breaches = {}, []
-    for job in PLAN:
+    for job in plan:
         series = [[] for _ in job.limits_ms]
         peak = 0
         for index in range(job.samples):
