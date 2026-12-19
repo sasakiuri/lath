@@ -142,7 +142,7 @@ def inventory(folder):
 
 def run(prefix, parent, output):
     output.mkdir()
-    profile = cold.probe()
+    profile = cold.probe(parent)
     save(output / "probe.json", profile)
     if profile["obstacles"]:
         raise ValueError("Unqualified machine: " + ", ".join(profile["obstacles"]))
@@ -163,7 +163,7 @@ def run(prefix, parent, output):
                 files.update({f"{job.name}/{k}": v for k, v in checked.items()})
                 for key in ("samples.jsonl", "environment.json", "probe.json", f"{job.name}-summary.json"):
                     files[f"{job.name}/{key}"] = digest(folder / key)
-                if cold.clean_revision() != commit or cold.probe() != profile:
+                if cold.clean_revision() != commit or cold.probe(parent) != profile:
                     raise ValueError("Changed host or revision")
                 rows.extend(live)
                 marker.update(complete=True, samples=len(live))

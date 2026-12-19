@@ -179,7 +179,7 @@ def run(parent, output, workload):
         raise ValueError("Unknown compiler workload")
     job = next(job for job in PLAN if job.name == workload)
     output.mkdir()
-    observed = cold.probe()
+    observed = cold.probe(parent)
     (output / "probe.json").write_text(json.dumps(observed, sort_keys=True) + "\n")
     if observed["obstacles"]:
         raise ValueError("Unqualified machine: " + ", ".join(observed["obstacles"]))

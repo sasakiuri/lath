@@ -53,8 +53,21 @@ maximum process-tree peak against the applicable 4 or 8 GiB limit.
 Any breach fails. A successful unit test of this arithmetic conveys no
 information about the speed or memory usage of Lath.
 
-The last command only reads local Linux limits. Exit 3 indicates an
-observed obstacle. Even an empty obstacle list needs operator confirmation
+The last command reads local Linux limits for the supervisor. Before
+collecting any data, also pass the absolute delegation path to
+`python3 -m benchmarks.performance "$DELEGATION"`. The drivers use
+this second form. Record both paths up to the visible cgroup v2 root.
+Check every applicable CPU quota, memory ceiling and effective CPU set.
+An unlimited child cannot remove a parent's restriction. At a native
+hierarchy root the non-root limit files are absent by design. When a
+namespace exposes a constrained domain at the mount point, check
+that domain too. Reject unknown membership, obscured mounts,
+unreadable required limits or a delegation containing the supervisor.
+Keep the supervisor and delegated subtree in the same visible hierarchy.
+The operator must check constraints outside that view.
+
+Exit 3 indicates an observed obstacle. Even an empty obstacle list
+needs operator confirmation
 of dedicated physical cores, memory, CPU mode, local SSD, isolation, cache
 state and toolchain identity. Require fresh cgroup v2 peak accounting
 per sample including Lean and all descendants, or a reviewed equivalent
@@ -423,7 +436,7 @@ delegation from its own group.
 
 ```sh
 python3 -m unittest -v tests.test_performance tests.test_section_c
-python3 -m benchmarks.performance
+python3 -m benchmarks.performance "$DELEGATION"
 python3 -m benchmarks.section_c "$PREFIX" "$DELEGATION" "$PUBLIC_RUN"
 ```
 

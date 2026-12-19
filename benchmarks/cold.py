@@ -199,7 +199,7 @@ def finish(output, rows, workload="cold"):
 
 def prepare(prefix, parent, output, workload):
     output.mkdir()
-    observed = probe()
+    observed = probe(parent)
     (output / "probe.json").write_text(json.dumps(observed, sort_keys=True) + "\n")
     if observed["obstacles"]:
         raise ValueError("Unqualified machine: " + ", ".join(observed["obstacles"]))
