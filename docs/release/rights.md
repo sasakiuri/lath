@@ -181,4 +181,10 @@ both shared library hashes across the two builds. Set
 `SOURCE_DATE_EPOCH=1746069190` from the pinned Lean commit timestamp.
 The [allocator version message](https://github.com/microsoft/mimalloc/blob/94036de6fe20bfd8a73d4a6d142fcf532ea604d9/src/options.c#L215)
 would otherwise embed the current date and time in the combined library.
-Keep both build inventories. Neither result is an installed artifact.
+The provisioned Clang 15 ignores this environment variable. In the
+temporary source tree replace the unique date and time arguments in
+the version message with the corresponding UTC literals. Record the
+modified file hash and reject any additional clock reference. Compile
+the allocator with `-Werror=date-time`. No original source or installed
+object is edited. Keep both build inventories. Neither result is an
+installed artifact.

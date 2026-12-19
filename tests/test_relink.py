@@ -55,3 +55,10 @@ class RelinkTests(unittest.TestCase):
             study.validate(b"{}\n")
         with self.assertRaises(ValueError):
             study.validate(study.requests())
+
+    def test_stamp_only_the_expected_build_message(self):
+        pattern = b"version(x, __DATE__, __TIME__);"
+        self.assertEqual(relink.banner(pattern), b'version(x, "May  1 2025", "03:13:10");')
+        for bad in (b"", pattern * 2, pattern + b" __TIME__", b"__TIMESTAMP__" + pattern):
+            with self.assertRaises(ValueError):
+                relink.banner(bad)

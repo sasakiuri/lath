@@ -1,6 +1,7 @@
 """Isolated Linux Lean relink study. Never install a modified worker or grant release credit."""
 
 from hashlib import sha256
+import datetime
 import json
 from pathlib import Path
 import re
@@ -24,7 +25,7 @@ ARCHIVES = ("lib/lean/libInit.a", "lib/lean/libStd.a", "lib/lean/libLean.a",
 BOOT = ("bin/lean", "lib/lean/libInit_shared.so", "lib/lean/libleanshared_1.so")
 INPUTS = (*ARCHIVES, *BOOT, "bin/clang", "bin/ld.lld", "lib/libgmp.a", "lib/libLLVM-15.so",
           "lib/libclang-cpp.so.15", "lib/lean/libleanshared.so")
-# The Lean source commit time fixes mimalloc's __DATE__ and __TIME__ strings.
+# Fixed to the Lean source commit time, in UTC.
 PROFILE = {"PATH": "/usr/bin:/bin", "LC_ALL": "C", "SOURCE_DATE_EPOCH": "1746069190"}
 
 
@@ -86,10 +87,28 @@ def gmp_source(path):
     return dict(sha256=pin, nix=nix, files=terms)
 
 
+def banner(data):
+    # The provisioned Clang 15 ignores SOURCE_DATE_EPOCH. Only the temporary
+    # copy of the build banner may change. Keep all compiler warnings active.
+    stamp = datetime.datetime.fromtimestamp(int(PROFILE["SOURCE_DATE_EPOCH"]), datetime.UTC)
+    month = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()[stamp.month-1]
+    date = f"{month} {stamp.day:2} {stamp.year}"
+    pattern = b", __DATE__, __TIME__);"
+    if data.count(pattern) != 1:
+        raise ValueError("Unrecognized allocator banner")
+    edited = data.replace(pattern, f', "{date}", "{stamp:%H:%M:%S}");'.encode())
+    if any(token in edited for token in (b"__DATE__", b"__TIME__", b"__TIMESTAMP__")):
+        raise ValueError("Additional build time reference")
+    return edited
+
+
 def compile_objects(work, toolchain, headers, trees, log):
     for component, (base, files) in trees.items():
         for name, pin in files.items():
             install.copy(base / name, work / component / name, expected=pin)
+    options = work / "mimalloc/src/options.c"
+    options.write_bytes(banner(options.read_bytes()))
+    print(json.dumps({"scratchBannerSourceSha256": install.digest(options)}), file=log, flush=True)
     template = (work / "lean/src/githash.h.in").read_text()
     (work / "githash.h").write_text(template.replace("@GIT_SHA1@", LEAN))
     run(["dpkg-deb", "-x", headers, "headers"], work, log)
@@ -105,7 +124,7 @@ def compile_objects(work, toolchain, headers, trees, log):
         name = Path(unit).name + ".o"
         run([*flags, "-c", f"lean/src/{unit}.cpp", "-o", name], work, log)
         objects.append(name)
-    run([*flags, "-DMI_SHARED_LIB", "-DMI_SHARED_LIB_EXPORT", "-DMI_WIN_NOREDIRECT",
+    run([*flags, "-Werror=date-time", "-DMI_SHARED_LIB", "-DMI_SHARED_LIB_EXPORT", "-DMI_WIN_NOREDIRECT",
          "-O3", "-c", "mimalloc/src/static.c", "-o", "mimalloc.o"], work, log)
     return sorted(objects + ["mimalloc.o"])
 
