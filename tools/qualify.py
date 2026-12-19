@@ -892,14 +892,14 @@ SUITES = {
 SUITES["A05"] = Suite(
     "tests.qualification_distribution",
     (
-        "ArchiveTests.test_oracle",
         "ArchiveTests.test_collision",
+        "ArchiveTests.test_oracle",
         "ArchiveTests.test_trace",
-        "DistributionTests.test_tree",
         "DistributionTests.test_offline",
         "DistributionTests.test_project",
-        "DistributionTests.test_substitution",
         "DistributionTests.test_shared",
+        "DistributionTests.test_substitution",
+        "DistributionTests.test_tree",
     ),
     (
         *SUITES["U04"].inputs, "tests/qualification_ci.py", "tools/install.py", "Makefile",
