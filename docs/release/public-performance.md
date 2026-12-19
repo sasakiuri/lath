@@ -335,3 +335,80 @@ order to validate fresh worker IDs. Keep the session identities and
 require a new session per launch. Compare the snapshot, graph digest,
 claim count and stage digest across cold launches. A changed wire format
 requires review before collecting new observations.
+
+## Linked proof edits
+
+Use dedicated output directories. The two collection commands require
+the approved offline runner. Plan for both a resident and a clean serial
+response for every input, including warmup. At several GiB each this
+can require over a terabyte for both series. Preserve every response.
+
+```sh
+python3 -m unittest -v tests.test_linked tests.test_project_evidence
+python3 -m tests.performance_linked "$PREFIX" "$LINKED_CONTROLS"
+python3 -m benchmarks.linked "$PREFIX" "$DELEGATION" "$LEAF" --workload leaf
+python3 -m benchmarks.linked "$PREFIX" "$DELEGATION" "$DEPENDENCY" --workload dependency
+```
+
+The live control uses four declarations in four local modules. It checks
+one leaf edit and one upstream edit with a single client. It also tries
+a false goal against the populated cache and a changed lock. This is
+a functional control only. The collection commands each use a new
+process, a complete warm build and the 100 public edits described above.
+
+### Development client
+
+The [builder](../../benchmarks/linked_build.py) extracts the exact Git
+revision into a new directory. Three reviewed Rust source hashes guard
+the only extensions. Append the development session module, access to
+the ordinary service's unit construction and a call to the existing
+per-declaration proof checker. Build with the locked offline release
+profile. Copy the pinned Lean objects into the disposable tree and run
+the installed private Lean executable. Record the source and binary
+digests. Only the development executable prepares the locks it consumes.
+Verify the entire environment against the installed pin, allowing the
+exact measured client digest in the compiler field. Never substitute
+one host's lock for another's.
+
+The [session](../../benchmarks/linked/project.rs) is specific to fully
+verified, unconditional public inputs. It supplies no project certificate
+and makes no change to the installed host or the A03 editor API.
+Reopen and recheck the locked project, Lean environment and worker
+on every call. Rebuild the module graph, paper metadata, declaration
+catalog, origins and projections. Reuse requires the same environment,
+settings, manifest, lock, dependency files, resources, file inventory,
+module order, module and searched import fingerprints, resolved unit,
+declaration position, identity and exact projection. A changed module
+invalidates all its declarations and every importing module transitively.
+Check the private seal over the key and complete serialized claim on
+each hit. An entry with a mismatched seal must be verified again.
+
+For each miss require the ordinary completion checks, independent
+correspondence, ordered kernel exchanges, matching inventories and
+axiom policy before retaining a record. Bound the aggregate stored
+claim bytes to 4 GiB. A storage failure aborts the operation. This
+internal bound gives no evidence of compliance with the separate
+8 GiB whole-process-tree limit. Do not publish partial results or
+retain entries from a failed call.
+
+### Collection and comparison
+
+Time the complete synchronous library call with Rust `Instant` after
+the public edit is on disk. This includes locked capture, verification,
+cache validation and publication of all claim bytes in memory. Record
+the enclosing request and output time separately. Use the resident
+memory procedure through the last response byte. Start a new process
+and worker for every clean serial comparison, outside the edit clock,
+with its own fresh leaf and memory record. Reject timeouts, incomplete
+or extra records, input changes and memory failures. Never retry a run.
+
+The [comparison](../../benchmarks/linked_evidence.py) requires the exact
+ordered recheck and reuse lists. Require an unchanged byte digest for
+every reused record and strictly increasing worker IDs for new evidence.
+Check every claim in both results against the appropriate independent
+Lean originals, including dependencies, proof terms, origins, instances
+and axioms. Compare the entire linked receipt and all claim fields.
+Only the validated request IDs and timing counters in the four worker
+exchanges may vary. Keep those fields in the raw data. Fail the series
+on any disagreement or replay. Each collector is a development tool.
+Its inclusion in a reviewed qualification plan remains outstanding.

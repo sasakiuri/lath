@@ -218,7 +218,7 @@ def prepare(prefix, parent, output, workload):
                    "commit": commit, "sourceSha256": SOURCE, "platform": platform.platform(),
                    "workload": workload, "clock": "monotonic_ns", "cache": "fresh process, retained OS caches",
                    "memory": "fresh cgroup v2 memory.peak, including descendant charges and file cache"}
-    if workload == "project":
+    if workload in ("project", "leaf", "dependency"):
         from benchmarks.project_evidence import INPUTS
         environment.update(sourceSha256=INPUTS)
     if workload == "semantic":
@@ -228,7 +228,9 @@ def prepare(prefix, parent, output, workload):
         from benchmarks.translation_build import PAIR
         name = "larger.lath" if workload == "forward" else "larger.lean"
         environment.update(sourceSha256=PAIR[name], pair=PAIR, clock="Rust Instant phase boundaries")
-    if workload in ("warm", "edit", "semantic", "forward", "reverse"):
+    if workload in ("leaf", "dependency"):
+        environment.update(clock="Rust Instant around the complete locked project library call")
+    if workload in ("warm", "edit", "semantic", "forward", "reverse", "leaf", "dependency"):
         environment["cache"] = "one full warmup, resident worker, retained OS caches"
         environment["memory"] = "per-fd cgroup v2 memory.peak reset plus lifetime tree peak"
     (output / "environment.json").write_text(json.dumps(environment, sort_keys=True) + "\n")

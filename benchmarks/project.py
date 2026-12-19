@@ -20,11 +20,18 @@ ENVIRONMENT = "b3a9d54ea6473d3ec93680a6c6cf569a7ad81d3416ba88a7e0773c2784bc882f"
 
 
 def check_lock(root, files, linked):
+    if linked["diagnostics"] != [] or linked["revision"] != linked["snapshot"]:
+        raise ValueError("Unexpected build diagnostics or revision")
+    check_environment_lock(root, files, linked, ENVIRONMENT)
+
+
+def check_environment_lock(root, files, linked, expected_environment):
     lock = linked["lock"]
     environment = lock["environment"]
-    if (evidence.digest(environment) != ENVIRONMENT or linked["environmentSha256"] != ENVIRONMENT
+    if (evidence.digest(environment) != expected_environment
+            or linked["environmentSha256"] != expected_environment
             or linked["verified"] is not False or linked["complete"] is not True
-            or linked["proofState"] != "unchecked" or linked["diagnostics"]):
+            or linked["proofState"] != "unchecked"):
         raise ValueError("Unrecognized link receipt")
     packages = []
     if "vendor/Left/lath.toml" in files:
