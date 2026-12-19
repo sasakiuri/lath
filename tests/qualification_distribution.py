@@ -136,7 +136,10 @@ class DistributionTests(unittest.TestCase):
                          f"lath {version}\n")
         help_text = subprocess.check_output([self.host, "--help"], env=self.env, text=True)
         sections = help_text.split("\n\n")[1].splitlines()
-        self.assertCountEqual([name for row in sections for name in row.split()[1:]],
+        groups = [re.split(r" {2,}", row, maxsplit=1) for row in sections]
+        self.assertEqual([title for title, _ in groups],
+                         ["Project", "Manuscript", "Proof step", "Exchange", "Services"])
+        self.assertCountEqual([name for _, names in groups for name in names.split()],
                               [name for group in commands.COMMANDS.values() for name in group])
         self.assertFalse(any(self.prefix.rglob("*.py*")))
         self.assertNotIn(os.fsencode(ROOT), self.host.read_bytes())
