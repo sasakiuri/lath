@@ -1,0 +1,24 @@
+======================================================================
+ERROR: setUpClass (tests.test_qualification.QualificationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/lath/tests/test_qualification.py", line 22, in setUpClass
+    cls.data = q.run("E01")
+               ^^^^^^^^^^^^
+  File "/workspace/lath/tools/qualify.py", line 1087, in run
+    snapshot = manifest(task)
+               ^^^^^^^^^^^^^^
+  File "/workspace/lath/tools/qualify.py", line 1011, in manifest
+    **source_snapshot(
+      ^^^^^^^^^^^^^^^^
+  File "/workspace/lath/tools/qualify.py", line 995, in source_snapshot
+    "inputs": inventory(("tools/qualify.py", *inputs), revision=revision),
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/lath/tools/qualify.py", line 971, in inventory
+    raise ValueError(f"Uncommitted or changed qualification input: {name}")
+ValueError: Uncommitted or changed qualification input: tools/qualify.py
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.991s
+
+FAILED (errors=1)

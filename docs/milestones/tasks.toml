@@ -483,12 +483,12 @@ title = "Freeze the release surface and resolve optional scope"
 priority = "P0"
 milestone = "v0.9"
 dependencies = ["A05"]
-status = "In Progress"
+status = "Done"
 acceptance = "Publish normative language, CLI, API, schema, axiom policy, installation tutorial, migration and limits. Trace 100% of P0 requirements to suites. Resolve each P1 by evidence of completion or recorded impact, mitigation and owner."
 verify = "python3 tools/qualify.py run Q01"
-evidence = ""
-commit = ""
-issues = "Codex in /workspace/lath from 94df73147b335be3f13ea76727432662563010df. Freeze the production reference and map obligations to checked suites. Reject an omitted mandatory task, missing disposition or substituted contract. No change to study scopes or blind inputs."
+evidence = "docs/evidence/Q01.md"
+commit = "d4f682e42e844a60006d635db6a298a48d419028"
+issues = "Public contract freeze only. The test map covers 44 P0 obligations. See docs/release/scope.md for owner, reviewer, impact, mitigation and reopening criteria for all six deferred P1 tasks. Candidate, native qualification and independent signoff remain separate."
 weight = 3
 
 [[task]]
