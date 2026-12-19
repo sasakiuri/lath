@@ -96,8 +96,48 @@ def timestamp(raw):
     return value
 
 
+def coverage(tasks):
+    """Read Q01's pinned task-to-gate map independently of the producer commands."""
+    name = "docs/release/coverage.md"
+    raw = (ROOT / name).read_bytes()
+    pins = (ROOT / "docs/release/public-contracts.sha256").read_text().splitlines()
+    require([line for line in pins if line.endswith("  " + name)] == [digest(raw) + "  " + name],
+            "Changed Q01 coverage map")
+    expected = {k for k, row in tasks.items() if row["priority"] == "P0"}
+    obligations = {key: set() for key in GATES}
+    seen = set()
+    for line in raw.decode().splitlines():
+        if not re.match(r"^\| [A-Z][0-9]{2} ", line):
+            continue
+        task, suite, observation, gates = (s.strip() for s in line.strip("|").split("|"))
+        keys = gates.split()
+        require(task in expected - seen and suite and observation and keys
+                and len(keys) == len(set(keys)) and set(keys) <= GATES.keys(),
+                f"Invalid coverage for {task}")
+        seen.add(task)
+        for key in keys:
+            obligations[key].add(task)
+    require(seen == expected, "Incomplete P0 coverage")
+    for key, (_, producers) in GATES.items():
+        require(set(producers.split()) <= obligations[key], f"Missing gate producer at {key}")
+    return obligations
+
+
+def task_evidence(row, tasks):
+    """Each named task points to one immutable report or index across the decision."""
+    found = {}
+    for part in ("inputs", "outputs"):
+        for name, pin in row[part].items():
+            if re.fullmatch(r"[A-Z][0-9]{2}", name):
+                require(name in tasks and name not in found, f"Unexpected or repeated task: {name}")
+                found[name] = pin
+    return found
+
+
 def gates(reports, candidate, source, tasks):
     fields(reports, GATES)
+    obligations = coverage(tasks)
+    evidence = {}
     blobs = set()
     for key, (name, producers) in GATES.items():
         row = reports[key]
@@ -118,6 +158,13 @@ def gates(reports, candidate, source, tasks):
                     f"Empty evidence for {key}")
             hashes(items, items)
             blobs.update(items.values())
+        # G01 checks V01's prerequisites. G15 checks the actual decision materials.
+        # Neither may refer to the digest of the enclosing signed decision.
+        required = obligations[key] - {"V01"}
+        found = task_evidence(row, required)
+        require(found.keys() == required, f"Missing task evidence at {key}: {sorted(required - found.keys())}")
+        for task, pin in found.items():
+            require(evidence.setdefault(task, pin) == pin, f"Different evidence for {task} at {key}")
     return blobs
 
 
@@ -166,12 +213,11 @@ def verify(folder, candidate, source, pins, *, final=False):
     hashes(decision, ("releaseNotes", "rollback"))
     for key, signer in (("G14", auditor), ("G15", reviewer)):
         require(decision["gates"][key]["reviewer"] == signer, "Different gate signer")
-    for key, (_, producers) in GATES.items():
-        item = decision["gates"][key]
-        evidence = set(item["inputs"].values()) | set(item["outputs"].values())
-        for producer in set(producers.split()) & set(TRIALS):
-            require(decision["trials"][producer] in evidence, f"Different trial at {key}")
-    require(review_hash in decision["gates"]["G14"]["outputs"].values(), "Different signed audit")
+    for key, item in decision["gates"].items():
+        evidence = task_evidence(item, tasks)
+        for trial in evidence.keys() & set(TRIALS):
+            require(decision["trials"][trial] == evidence[trial], f"Different trial at {key}")
+    require(review_hash == decision["gates"]["G14"]["outputs"].get("C05"), "Different signed audit")
     materials = set(decision["gates"]["G15"]["outputs"].values())
     require({decision["releaseNotes"], decision["rollback"]} <= materials, "Missing decision materials")
     refs.update((decision["releaseNotes"], decision["rollback"]))

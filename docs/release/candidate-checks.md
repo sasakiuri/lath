@@ -176,9 +176,17 @@ or blind inputs belong in the checkout.
   immutable payload. No object should include its own digest.
 * Each gate must name its exact entry and producer commands, environment,
   runner, UTC interval with microseconds, reviewer and input and output
-  digests. Include the applicable C01 through C04 reports. G14 includes
-  the signed audit as an output. G15 includes the release notes and
-  rollback record. Store referenced raw objects as regular files in
+  digests. Use the [frozen coverage table](coverage.md) for the
+  obligations that feed each gate. In either `inputs` or `outputs`
+  name each applicable predecessor by task ID exactly once. Use the
+  same digest of its report or evidence index in every applicable gate.
+  For example, G03, G07 and G11 all reference the same U04 evidence.
+  Reserve task IDs for these references. Use descriptive keys for other
+  objects. C01 through C04 must match the signed trial index. G14 names
+  the signed audit as output `C05`, matching the G12 reference.
+  V01 checks the predecessor inventory at G01 and includes the release
+  notes and rollback record at G15. Omit any self-reference to V01.
+  Store referenced raw objects as regular files in
   `objects/SHA256` with the actual lowercase digest as the filename.
 
 Use the independently established candidate identity and full source
