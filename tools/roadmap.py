@@ -12,7 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 LEDGER = "docs/milestones/tasks.toml"
 FINAL = "V01"
 PRIORITIES = ("P0", "P1", "P2", "Post-1.0")
-MILESTONES = (*(f"v0.{i}" for i in range(1, 10)), "v1.0.0-rc.1", "v1.0.0", "Post-1.0")
+DEVELOPMENT = tuple(f"v0.{i}" for i in range(1, 9))
+RELEASE = "Release"
+MILESTONES = (*DEVELOPMENT, RELEASE, "Post-1.0")
 STATUSES = (
     "Pending",
     "Ready",
@@ -85,8 +87,8 @@ def check_task(task, root):
 def summarize(tasks):
     graph = {name: task["dependencies"] for name, task in tasks.items()}
     p0 = {name for name, task in tasks.items() if task["priority"] == "P0"}
-    if FINAL not in p0 or tasks[FINAL]["milestone"] != "v1.0.0":
-        raise ValueError(f"Expected the P0 release task {FINAL} at v1.0.0")
+    if FINAL not in p0 or tasks[FINAL]["milestone"] != RELEASE:
+        raise ValueError(f"Expected the P0 release task {FINAL} in the release checklist")
     for name, deps in graph.items():
         status = tasks[name]["status"]
         for dep in deps:
@@ -100,6 +102,12 @@ def summarize(tasks):
         order = list(TopologicalSorter(graph).static_order())
     except CycleError as error:
         raise ValueError("Dependency cycle through " + " -> ".join(error.args[1])) from error
+    development = {name for name in p0 if tasks[name]["milestone"] in DEVELOPMENT}
+    for name in p0:
+        if tasks[name]["milestone"] == "Post-1.0":
+            raise ValueError(f"Mandatory task {name} cannot be postponed beyond release")
+        if name in development and not development.issuperset(graph[name]):
+            raise ValueError(f"Development task {name} depends on release qualification")
     required = {FINAL}
     for name in reversed(order):
         if name in required:
@@ -128,11 +136,17 @@ def summarize(tasks):
     ready = {name for name, t in tasks.items() if t["status"] == "Ready"}
     statuses = Counter(t["status"] for t in tasks.values())
     priorities = Counter(t["priority"] for t in tasks.values())
+
+    def progress(names):
+        return {"total": len(names), "done": len(names & done), "remaining": sorted(names - done)}
+
     return {
         "total": len(tasks),
         "by_status": {s: statuses[s] for s in STATUSES},
         "by_priority": {p: priorities[p] for p in PRIORITIES},
         "p0_done": len(p0 & done),
+        "development": progress(development),
+        "release_only": progress(p0 - development),
         "actionable_p0": sorted(p0 & (ready | eligible)),
         "eligible_pending": sorted(eligible),
         "critical_path": paths[FINAL][1],
@@ -160,6 +174,8 @@ def main(argv=None, *, root=ROOT):
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--json", action="store_true", help="include the summary and task records")
     output.add_argument("--dot", action="store_true", help="print all dependencies as Graphviz DOT")
+    output.add_argument("--development", action="store_true",
+                        help="require all development P0 records to be Done, without judging release")
     parser.add_argument("--task", metavar="ID", help="select one task after validating the ledger")
     args = parser.parse_args(argv)
     try:
@@ -168,7 +184,16 @@ def main(argv=None, *, root=ROOT):
         parser.error(str(error))
     if args.task is not None and args.task not in tasks:
         parser.error(f"Unknown task ID {args.task!r}")
-    if args.dot:
+    dev = summary["development"]
+    release = summary["release_only"]
+    if args.development:
+        if args.task:
+            parser.error("--development checks all development milestones")
+        print(f"Development ledger: {dev['done']}/{dev['total']} P0 done")
+        if not dev["total"] or dev["remaining"]:
+            print("Development hold:", ", ".join(dev["remaining"]) or "empty scope")
+            raise SystemExit(3)
+    elif args.dot:
         if args.task:
             parser.error("--dot describes the full graph and cannot select one task")
         print("digraph Lath {")
@@ -192,7 +217,9 @@ def main(argv=None, *, root=ROOT):
             print(f"{key:<14} {(', '.join(value) if isinstance(value, list) else value) or '—'}")
     else:
         p0 = summary["by_priority"]["P0"]
-        print(f"{summary['total']} tasks    {summary['p0_done']}/{p0} P0 done")
+        print(f"Development milestones    {dev['done']}/{dev['total']} P0 done")
+        print(f"Release checklist only    {release['done']}/{release['total']} P0 done")
+        print(f"All release prerequisites    {summary['p0_done']}/{p0} P0 done")
         for counts in (summary["by_priority"], summary["by_status"]):
             print("    ".join(f"{label} {count}" for label, count in counts.items()))
         print("Actionable P0   ", ", ".join(summary["actionable_p0"]) or "none")

@@ -2,12 +2,25 @@
 
 Read the [master roadmap](../../ROADMAP.md) for scope and [tasks.toml](tasks.toml) for exact task edges, evidence, acceptance tests and commands. Each section below groups implementation work by the first milestone that needs it. These are planning labels, without a requirement to tag each one. An individual task may start as soon as its own prerequisites are Done. A milestone closes only after all its P0 tasks and earlier P0 milestones close. An open milestone may provide reviewed inputs to parallel branches.
 
+## Development and release decisions
+
+Development milestones cover v0.1 through v0.8. Run `make check-development`
+to check the mandatory development rows and ordinary regressions on the
+same revision. A failed check or an incomplete development row prevents
+a pass. Keep the mathematical invariants in force throughout development.
+
+Rows assigned to `Release` belong to a separate checklist. Development
+tasks cannot depend on them. A release requires all mandatory rows across
+both groups, independent evidence and a reviewed decision. The two groups
+share one task ledger and one set of status transitions.
+
 ## Operating the ledger
 
 Use Python 3.11 or newer. From the repository root run the following.
 
 ```sh
 python3 tools/roadmap.py
+python3 tools/roadmap.py --development
 python3 tools/roadmap.py --task E01
 python3 tools/roadmap.py --json
 python3 tools/roadmap.py --dot
@@ -39,11 +52,11 @@ On a regression reopen the affected task and invalidate dependent claims in the 
 
 **Inputs and objective.** Use a pinned Python checkout, Lean, Mathlib and Rust to distinguish measured behavior from desired extensions.
 
-**Sequence.** B01 runs the existing suite. B02 replays the published proofs and B03 records raw serial timings. E01 builds the qualification harness with versioned results and fail-closed fixture selection.
+**Sequence.** B01 runs the existing suite. B02 replays paired proofs and wording controls. E01 builds the qualification harness with versioned results and fail-closed fixture selection.
 
 **Decision and risk.** Archive the Python behavior of this subset. A tiny green arithmetic corpus cannot qualify a new mathematical domain.
 
-**Exit.** Reproduce the [three measured controls](../baseline/8e7b9c5.md) and run E01's positive and six rejection classes. Advance with a runner that cannot turn missing evidence into a pass.
+**Exit.** Reproduce the [reference and proof controls](../baseline/8e7b9c5.md) and run E01's positive and six rejection classes. Advance with a runner that cannot turn missing evidence into a pass.
 
 ## v0.2 · Define meaning before lowering
 
@@ -107,35 +120,37 @@ On a regression reopen the affected task and invalidate dependent claims in the 
 
 ## v0.8 · Make editing and repair dependable
 
-**Inputs and objective.** N03 and R03 provide a common proof interface. P02 provides project identity for repairs and invalidation. A05 waits for the paper, project conversion, editor and unified CI paths.
+**Inputs and objective.** N03 and R03 provide a common proof interface. P02 provides project identity for repairs and invalidation.
 
-**Sequence.** A01 versions the CLI and JSON contracts. A02 adds revision-checked local trials. A03 compares incremental and serial outcomes. A04 ships formatting, highlighting and language server support. U02 consumes audited declarations for lint. U03 uses P03 and A01 to test all nine mathematical test classes. U04 joins both with A04 for the read-only CI path. A05 changes the distribution default. O06–O09 remain optional. See the [command matrix](../specification/toolchain.md) for the boundaries between P0, P1 and P2.
+**Sequence.** A01 versions the CLI and JSON contracts. A02 adds revision-checked local trials. A03 compares incremental and serial outcomes. A04 ships formatting, highlighting and language server support. U02 consumes audited declarations for lint. U03 uses P03 and A01 to test all nine mathematical test classes. U04 joins both with A04 for the read-only CI path. O06–O09 remain optional. See the [command matrix](../specification/toolchain.md) for the boundaries between P0, P1 and P2.
 
 **Decision and risk.** Use conservative invalidation and full rechecking whenever an input is uncertain. Reconcile Unicode ranges, cancellation and races before trusting a write.
 
-**Exit.** Require negative and positive controls for every lint rule, complete test inventories and eight CI stages on one snapshot with zero false successes. Zero unauthorized edits or discrepancies across the fault matrix and 1,000 edits. Reformat twice without changes. Reproduce all CLI and editor transcripts and archived aliases. Demonstrate the release runtime without Python, network or model access after provisioning.
+**Exit.** Require negative and positive controls for every lint rule, complete test inventories and eight CI stages on one snapshot with zero false successes. Zero unauthorized edits or discrepancies across the fault matrix and 1,000 edits. Reformat twice without changes. Reproduce all CLI and editor transcripts and archived aliases.
 
-## v0.9 · Freeze public contracts and rehearse
+## Release checklist outside development milestones
 
-**Inputs and objective.** A05 supplies the release distribution. Demonstrate all workflows on public inputs. Q02 also uses the B03 baseline.
+### Contracts and rehearsal
 
-**Sequence.** Run Q01 documentation and scope review, Q02 profiling on public twins and Q03 packaging in parallel. Decide O03 and O04 before claiming platform support. Review O07 and O08 with the other P1 decisions at Q01. Q04 performs the clean public rehearsal and records release inputs. Before any scoring, Q04 must verify the independent custodian's [signed prospective plan](../evaluation.md#freeze-before-testing) and detect all substitutions and split overlaps while the private cases remain sealed.
+A05 requires the paper, project conversion, editor and unified CI paths.
+Demonstrate the release runtime without Python, network or model access
+after provisioning. At Q01 freeze the public contracts, trace every
+mandatory task and record each conditional disposition. Combine that
+review with the B03 baseline at Q04. Run the full public rehearsal.
+Authenticate the independent custodian's signed prospective plan and
+check split overlap and substitution before opening any sealed input.
 
-**Decision and risk.** Freeze public behavior, platform list, lockfiles and policy. Resolve every conditional deferral. Changes to optimize timing must preserve verification and evidence.
-
-**Exit.** Two clean installs per target, zero missing required tests, all C budgets met on public twins, complete license inventory, no open correctness issue and 100% P0 test mapping. A failed rehearsal returns to the owning task.
-
-## v1.0.0-rc.1 · Independently qualify one candidate
+### Independent qualification
 
 **Inputs and objective.** Q04 provides the rehearsed input set. Keep all release evidence tied to one immutable source and payload.
 
-**Sequence.** C01 seals and reproduces artifacts. C02, C03 and C04 independently score correctness, usability and performance. In C02 a separate reviewer writes the expected signatures, bodies, structures and allowed dependencies directly in Lean and checks at least one pair and one mutation per judgment. C05 commissions independent review of the exact candidate, including the trust boundary, negative controls and reports.
+**Sequence.** C01 seals and reproduces artifacts. C02, C03 and C04 independently score correctness, usability and performance. In C02 a separate reviewer writes the expected signatures, bodies, structures and allowed dependencies directly in Lean and checks at least one pair and one mutation per judgment. C05 commissions independent review of the exact candidate, including the trust boundary, negative controls and reports. C01 requires the locked build recipe, matching inventories and offline installation transcripts. C04 retains the public workload controls and all frozen time, memory and serial equivalence limits. C05 includes a review of licenses, corresponding sources, notices and redistribution rights.
 
 **Decision and risk.** Require independent custody and reviewers. A failed audit or exposed blind split cannot be repaired by changing a cutoff or quietly retesting the same material.
 
 **Exit.** Require every [A, B and C criterion](../evaluation.md), two clean runners per target and a signed audit with zero unresolved blockers. Record failures publicly. Issue a new candidate identity after any material change and renew affected evidence.
 
-## v1.0.0 · Decide readiness
+### Release decision
 
 **Inputs and objective.** After C05, V01 checks the exact audited payload against the [15 release gates](../release/v1.0.0.md).
 

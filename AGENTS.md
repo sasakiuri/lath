@@ -47,6 +47,7 @@ Run the focused test first, then the relevant suite from the repository root.
 | Command | Scope |
 | --- | --- |
 | `python3 tools/roadmap.py` and `python3 -m unittest -v tools.test_roadmap` | Ledger, dependencies, evidence paths and scheduling tests |
+| `make check-development` | Development P0 closure, Python, Lean, worker, Rust and differential regressions |
 | `make test` | Python standard-library unit tests |
 | `make check` | Reference compiler, pinned Mathlib, Lean integration and proof benchmarks |
 | `make worker-test` | Live Lean adapter and round trips |

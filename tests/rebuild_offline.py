@@ -84,11 +84,11 @@ class Walkthrough(unittest.TestCase):
                                     env={"HOME": str(self.home), "PATH": str(self.prefix / "bin")})
         calls = (self.records.root / name / "trace").read_text()
         if proc.returncode != status or proc.stderr:
-            print("Q03 unexpected process result", args, proc.returncode,
+            print("Offline install unexpected process result", args, proc.returncode,
                   "stdout SHA-256", sha256(proc.stdout).hexdigest(),
                   "stderr SHA-256", sha256(proc.stderr).hexdigest(), file=sys.stderr)
-            print("Q03 trace", calls, file=sys.stderr)
-            print("Q03 stdout prefix", proc.stdout[:4096], file=sys.stderr)
+            print("Offline install trace", calls, file=sys.stderr)
+            print("Offline install stdout prefix", proc.stdout[:4096], file=sys.stderr)
         self.assertEqual((proc.returncode, proc.stderr), (status, b""), (args, proc.stdout[:250]))
         processes = launched(calls)
         host, backend = self.prefix / "bin/lath", self.prefix / "lib/lath/bin/lean"
@@ -103,7 +103,7 @@ class Walkthrough(unittest.TestCase):
         output = self.invoke(cmd, *args, "--json", status=status, write=write)
         reply = json.loads(output, object_pairs_hook=unique)
         commands.ToolchainTests().envelope(reply, cmd, status)
-        print("Q03 CLI", cmd, status, reply["snapshot"], flush=True)
+        print("Offline install CLI", cmd, status, reply["snapshot"], flush=True)
         return reply
 
     def examples(self):
@@ -124,7 +124,7 @@ class Walkthrough(unittest.TestCase):
             self.assertEqual(row["revisions"], {params["unit"]: service.digest(params["source"])})
             service.ServiceTests().envelope(row)
             digest = commands.ToolchainTests().checked(row["result"], names)
-            print("Q03 example", req["id"], *names, digest, flush=True)
+            print("Offline install example", req["id"], *names, digest, flush=True)
 
     def tutorial(self):
         source = self.work / "Main.lath"

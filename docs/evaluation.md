@@ -4,7 +4,7 @@ The [measured baseline](baseline/8e7b9c5.md) covers a provisioned Linux checkout
 
 ## Freeze before testing
 
-The [qualification runner](milestones/qualification.md) validates registered public suites. Use public inputs for development, Q01 contract review and Q02 profiling. Exercise K02's independently implemented typed comparison on public examples and mutations. This keeps private cases and reviewer answers out of development and gives no credit toward the scored trials.
+The [qualification runner](milestones/qualification.md) validates registered public suites. Use public inputs for development, Q01 contract review and release performance controls. Exercise K02's independently implemented typed comparison on public examples and mutations. This keeps private cases and reviewer answers out of development and gives no credit toward the scored trials.
 
 An independent custodian must commit a signed, versioned manifest **before any scored execution**. It fixes task IDs, domains, source and environment hashes, inclusion classes, generators and seeds, proof and axiom oracles, invalid variants, scoring code, timeouts, budgets, machine profiles, platforms, cohort allocation, model revision, prompts, example order and cutoffs for A, B and C. Commit hashes of sealed inputs and a public disjoint development set. Keep the answers outside the development checkout. The custodian checks for shared statements, renamings, equivalent variants and leaked solutions. Require a reviewed independent Lean formalization and label for each case.
 

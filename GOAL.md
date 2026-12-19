@@ -1,5 +1,14 @@
 # Autonomous development goal
 
+For a development-only goal, use the development rows in
+[the ledger](docs/milestones/tasks.toml) and run `make check-development`.
+Report the tested revision, remaining development work and any failures.
+Keep performance qualification, reproducible installations, distribution
+review and public rehearsal on the separate release checklist. Keep all
+mathematical invariants and ordinary regression tests in force.
+
+## Release-ready candidate goal
+
 Copy the following English prompt into Goal when authorizing implementation. It describes the release boundary. Creating this plan does not start a Goal, tag a version or authorize an external publication.
 
 ```text

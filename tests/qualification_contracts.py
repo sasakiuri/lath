@@ -17,10 +17,10 @@ from tools import install, qualify
 ROOT = qualify.ROOT
 RELEASE = ROOT / "docs/release"
 LEDGER = ROOT / "docs/milestones/tasks.toml"
-REQUIREMENTS = "4320fede31d1ab127aca3e6a63f5919a64f9d3bf14b53020fc3822c140118e21"
+REQUIREMENTS = "308d61b8cfeb8e20ef1c7f5269f0fa1d231cdcd113d988965d60268d04484025"
 BASELINE = {"B01": "make check-all", "B02": "pilot, completion, vocabulary",
             "B03": "architecture, worker, syntax", "S01": "tests.test_specification"}
-LATER = {"Q02", "Q03", "Q04", "C01", "C02", "C03", "C04", "C05", "V01"}
+LATER = {"Q04", "C01", "C02", "C03", "C04", "C05", "V01"}
 GATES = {f"G{n:02d}" for n in range(1, 16)}
 
 
@@ -45,7 +45,7 @@ class ContractTests(unittest.TestCase):
 
     def trace(self, rows):
         mandatory = {t["id"]: t for t in self.ledger if t["priority"] == "P0"}
-        self.assertEqual(len(mandatory), 44)
+        self.assertEqual(len(mandatory), 42)
         self.assertCountEqual([r[0] for r in rows], list(mandatory))
         self.assertEqual(requirements(self.ledger), REQUIREMENTS)
         observed = set()

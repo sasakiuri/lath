@@ -11,7 +11,10 @@ git branch -avv
 git log -5 --oneline
 python3 tools/roadmap.py
 python3 tools/roadmap.py --json
+python3 tools/roadmap.py --development
 ```
+
+Use `make check-development` for a development verdict. Inspect the separate release checklist with `python3 -m tools.decision --final`. A complete development ledger alone gives no release approval.
 
 Inspect In Progress and Blocked rows and their `issues` first. Check the recorded owner, base SHA, worktree, next action, failing control and evidence. Compare the actual commits and dirty paths. Keep unrelated work intact and isolate new work when ownership is unclear. For a candidate task inspect the record with `python3 tools/roadmap.py --task ID`. Check the recorded SHA with `git show --stat SHA` and read the evidence on the revision that contains it. Missing history or an unreviewed claim cannot establish a pass.
 

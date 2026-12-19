@@ -20,7 +20,7 @@ completion: mathlib
 mathlib:
 	lake build Mathlib.Data.Real.Basic
 
-.PHONY: backend worker-test rust-test migration check-all measure
+.PHONY: backend worker-test rust-test migration check-development check-all measure
 
 backend:
 	lake build Mathlib.Data.Real.Basic LathBackend
@@ -37,6 +37,11 @@ rust-test:
 
 migration: worker-test rust-test
 	python3 -m unittest -v tests.rust_lean
+
+check-development: test lean migration
+	python3 -m unittest -v tools.test_roadmap
+	python3 tools/roadmap.py --development
+	@echo 'Development checks passed. Release approval is separate.'
 
 check-all: check migration
 

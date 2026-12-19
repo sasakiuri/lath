@@ -175,6 +175,8 @@ executable with `lsp` for diagnostics, goal hover, highlighting and
 formatting. The language server works on open standalone buffers.
 Use the Python CLI for the [reference grammar](docs/spec.md).
 
+Run `make check-development` to check the development milestones and ordinary regressions. Performance measurements, independent builds, installation and public qualification belong to the separate [release checklist](ROADMAP.md#release-checklist).
+
 Run `make migration` to test the worker, Rust preview and comparisons across all three languages. Run `make check-all` to include the reference tests and proof benchmarks. The [public evidence guide](docs/evidence/README.md) describes the additional qualification suites.
 
 ## Repair a single step

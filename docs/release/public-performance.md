@@ -1,7 +1,7 @@
 # Public performance controls
 
 Use the [section C workload and limits](../evaluation.md#c-performance-and-memory)
-unchanged. These are development controls for Q02. Keep the sealed cases
+unchanged. These controls belong to the release checklist for C04. Keep the sealed cases
 closed. No result from these helpers qualifies a machine or candidate.
 
 ## Reproduce the inputs
@@ -105,7 +105,7 @@ pressure events, missing counters, timeouts, changed inputs or unmatched
 proof endpoint fail the run. Require the A04 source and proof identities,
 both audits, the input snapshot and the unchanged budgets. The output
 covers only the cold workload. It cannot establish any other metric or
-complete Q02.
+complete C04.
 
 ## Worker startup
 

@@ -15,7 +15,7 @@ def task(name, *deps, **fields):
         "id": name,
         "title": f"Test {name}",
         "priority": "P0",
-        "milestone": "v1.0.0" if name == "V01" else "v0.1",
+        "milestone": "Release" if name == "V01" else "v0.1",
         "dependencies": list(deps),
         "status": "Pending",
         "acceptance": "All examples pass",

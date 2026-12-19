@@ -51,14 +51,12 @@ B01 through B03 are anchored to the [baseline](../baseline/8e7b9c5.md).
 | U04 | tests.qualification_ci | Command transcripts, eight CI stages and read-only snapshots | G03 G07 G11 |
 | A05 | tests.qualification_distribution | Relocated host, private Lean, installed workflows and archived oracle | G07 G11 |
 | Q01 | tests.qualification_contracts | Normative documents, P0 trace, P1 scope and installed examples | G01 G07 G13 |
-| Q02 | Q02 | Public C twins, timing tails, full-tree memory and serial comparison | G09 |
-| Q03 | Q03 | Two clean installs, notices, reproducibility, paper and offline workflows | G08 G10 G11 G12 |
 | Q04 | Q04 | Full public rehearsal, signed prospective plan, substitutions and split disjointness | G03 G15 |
-| C01 | C01 | Immutable candidate identity, independent native builds and installed payload | G08 G10 G11 G15 |
+| C01 | C01 | Immutable candidate identity, locked recipe, independent clean builds, installed inventories and offline walkthroughs | G08 G10 G11 G15 |
 | C02 | C02 | All A controls, separately authored Lean targets and mutations per judgment | G02 G03 G04 G05 G06 G08 |
 | C03 | C03 | Complete B studies, denominators, token accounting and paired scores | G13 |
-| C04 | C04 | Frozen native C distributions, tails, memory and clean equivalence | G09 |
-| C05 | C05 | Independent signed audit, rights, trust boundary and outstanding findings | G12 G14 |
+| C04 | C04 | Public C twins, frozen native distributions, tails, total tree memory and serial equivalence | G09 |
+| C05 | C05 | Independent signed audit, source and binary licenses, notices, redistribution rights, trust boundary and outstanding findings | G12 G14 |
 | V01 | V01 | All fifteen gates, common identity, decision, release notes and rollback | G01 G15 |
 
 Apply all ten [vetoes](v1.0.0.md#invariants-with-veto-power) across the

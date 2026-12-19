@@ -33,34 +33,43 @@ Use a research argument such as the [inclusion and positive image example](docs/
 
 A failed proof search leaves a goal open. A kernel verdict establishes acceptance of the submitted Lean declaration. Matching the intended mathematics requires the [separate comparison and mutation checks](docs/adr/0002-semantic-preservation.md). No performance target overrides the [ten invariants](docs/release/v1.0.0.md#invariants-with-veto-power).
 
-## Delivery sequence
+## Development milestones
+
+Run `make check-development` from a provisioned checkout. A development pass
+requires every development P0 row to be Done and all ordinary Python,
+Lean, worker, Rust, differential and integration checks to succeed.
+Preserve the original claims, dependency closures and verification policy.
+The ledger command `python3 tools/roadmap.py --development` checks task
+completion only. No development result approves a distribution.
 
 These labels group work by outcome. A milestone number does not imply a published version or a global barrier between independent tasks.
 
 | Milestone | Task groups | Result needed for downstream work |
 | --- | --- | --- |
-| v0.1 | B01–B03, E01 | Measured Python, Lean and Rust controls, qualification runner and evidence schema |
+| v0.1 | B01–B02, E01 | Reference behavior, paired proofs, runner and evidence schema |
 | v0.2 | S01–S03 | Normative judgments, scoped representation and public typing and substitution tests |
 | v0.3 | K01–K03 | Isolated Lean checks and complete typed evidence for the original task |
 | v0.4 | R01–R04 | Rust compilation of explicit documents under differential and independent tests |
 | v0.5 | N01–N03 | Search by mathematical content, checked completion and transparent failure |
 | v0.6 | T01–T03 | Verified conversion with explicit coverage boundaries |
 | v0.7 | U01, P01–P03, D01–D02 | Reproducible packages and a linked mathematical paper |
-| v0.8 | A01–A05, U02–U04 | Lint, mathematical tests, CI, repair, agent and editor workflows, incremental checking and Rust distribution |
-| v0.9 | Q01–Q04 | Frozen public contracts, performance rehearsal, license and build inventory, validated signed evaluation plan |
-| v1.0.0-rc.1 | C01–C05 | Reproduced candidate, three independent evaluation tracks and external review |
-| v1.0.0 | V01 | Evidence-backed decision for the unchanged payload |
+| v0.8 | A01–A04, U02–U04 | Lint, mathematical tests, CI, repair, agent and editor workflows and incremental checking |
+
+## Release checklist
+
+The ledger assigns release-only work to `Release`. Keep the B03 measurement
+baseline, A05 distribution, Q01 contract freeze, Q04 public rehearsal,
+C01–C05 independent qualification and V01 decision outside development
+milestones. The [release decision](docs/release/v1.0.0.md) requires all
+mandatory work in both groups and all fifteen gates on one candidate.
+Read `python3 -m tools.decision --final` for the outstanding release inputs.
 
 ## Dependencies and critical path
 
-Edges point from prerequisite to consumer. The ledger stores every immediate predecessor. Export the full graph with `python3 tools/roadmap.py --dot`. At the planning baseline the longest remaining chain has **69 relative work units**. E01 and S01 tie at the first join. Both must finish. This initial estimate assumes parallel staffing, counts each unfinished task at full weight and excludes external wait times. Recompute it after every ledger change.
-
-```text
-E01 ─┐
-     ├→ S02 → S03 → K02 → K03 → R04 → N02 → N03 → A01 → A02
-S01 ─┘                                                      │
-      V01 ← C05 ← C03 ← C01 ← Q04 ← Q02 ← A05 ← A04 ←───────┘
-```
+The ledger stores every immediate predecessor. Export all edges with
+`python3 tools/roadmap.py --dot`. The longest remaining path includes
+release work, uses relative effort and excludes external wait times.
+Recompute it after each ledger change.
 
 | Parallel work | Join and coordination |
 | --- | --- |
@@ -68,13 +77,10 @@ S01 ─┘                                                      │
 | R01 parser, D01 paper tree and S03 scope analysis | Start after S02. K01 and R03 can proceed on the protocol separately. K02 joins S03 and K01 to compare typed meanings independently on public cases. |
 | N01 indexing, T01 importer and P01 namespaces | Share resolved identities. T01 also needs K02. Generated proofs, fallback and packages join explicit checking at R04. |
 | T03 reconstruction, D02 LaTeX, A01 agent API and A03 invalidation | Work on disjoint consumers. A04 joins repair, incremental checks and paper tooling. U02 uses checked evidence and U03 exercises converted projects. U04 joins both with A04 before A05. |
-| Q01 contracts, Q02 profiling and Q03 reproducibility | Use public inputs. Q04 requires all three, a clean public rehearsal and validation of the independently signed plan and split before any scoring. |
+| Q01 contracts and B03 baseline | Q04 requires both, a clean public rehearsal and validation of the independently signed plan and split before any scoring. |
 | C02 correctness, C03 understanding and C04 performance | Isolate data, reviewers and runners. At C02 a separate reviewer writes and checks Lean targets and mutations for every judgment. C05 requires all three tracks on the identical candidate. |
 
-The unified toolchain adds four mandatory tasks. In the revised graph,
-a longest path through T03 and P03 continues through U03 and U04 before
-the distribution switch. U01 can run alongside S02 after E01 and S01.
-Recompute the live path from the ledger. The earlier diagram records
-the planning baseline only.
+U01 can run alongside S02 after E01 and S01. The development graph
+ends at U04. A05 joins it to the release checklist along with A04 and P03.
 
 The critical path is sensitive to the cost of independent interpretation, typed import coverage and reader recruitment. Defer optional scope before reducing evidence. The [decision packet](docs/release/v1.0.0.md#evidence-for-one-candidate) must account for every mandatory gate. A stable tag or public announcement is a separate operation.
