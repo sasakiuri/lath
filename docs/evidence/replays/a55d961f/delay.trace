@@ -1,0 +1,21 @@
+164192 execve("/workspace/work/q02-runtime/bin/lath", ["/workspace/work/q02-runtime/bin/lath", "lint", "Main.lath", "--json"], 0x7ffdb82045d8 /* 2 vars */) = 0
+164212 execve("/workspace/work/q02-runtime/lib/lath/bin/lean", ["/workspace/work/q02-runtime/lib/lath/bin/lean", "--run", "backends/lean/Main.lean"], 0x55c49f104640 /* 2 vars */ <unfinished ...>
+164212 <... execve resumed>)            = 0 (DELAYED)
+164192 readlink("/proc/164212/exe", "/workspace/work/q02-runtime/lib/lath/bin/lean", 256) = 45
+164192 read(3</proc/164212/stat>, "164212 (lean) t 164192 164212 16", 32) = 32
+164192 read(3</proc/164212/stat>, "4181 0 -1 4194560 6 0 0 0 0 0 0 ", 32) = 32
+164192 read(3</proc/164212/stat>, "0 20 0 1 0 2148308 413696 0 18446744073709551615 94810907572384 ", 64) = 64
+164192 read(3</proc/164212/stat>, "94810907572880 140730972538832 0 0 0 0 0 0 1 0 0 17 4 0 0 0 0 0 94810907581656 94810907581728 94811543674880 140730972544406 140", 128) = 128
+164192 read(3</proc/164212/stat>, "730972544482 140730972544482 140730972544970 0\n", 256) = 47
+164192 read(3</proc/164212/stat>, "", 209) = 0
+164192 readlink("/proc/164212/exe", "/workspace/work/q02-runtime/lib/lath/bin/lean", 256) = 45
+164192 read(3</proc/164212/stat>, "164212 (lean) t 164192 164212 16", 32) = 32
+164192 read(3</proc/164212/stat>, "4181 0 -1 4194560 6 0 0 0 0 0 0 ", 32) = 32
+164192 read(3</proc/164212/stat>, "0 20 0 1 0 2148308 413696 0 18446744073709551615 94810907572384 ", 64) = 64
+164192 read(3</proc/164212/stat>, "94810907572880 140730972538832 0 0 0 0 0 0 1 0 0 17 4 0 0 0 0 0 94810907581656 94810907581728 94811543674880 140730972544406 140", 128) = 128
+164192 read(3</proc/164212/stat>, "730972544482 140730972544482 140730972544970 0\n", 256) = 47
+164192 read(3</proc/164212/stat>, "", 209) = 0
+164192 kill(-164212, SIGKILL)           = 0
+164192 kill(164212, SIGKILL)            = 0
+164212 +++ killed by SIGKILL +++
+164192 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=164212, si_uid=1000, si_status=SIGKILL, si_utime=0, si_stime=0} ---

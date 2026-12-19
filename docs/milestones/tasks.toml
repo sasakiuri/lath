@@ -516,7 +516,7 @@ acceptance = "Produce a locked build recipe, source and binary inventories, lice
 verify = "python3 tools/qualify.py run Q03"
 evidence = "docs/evidence/Q03-builds.md"
 commit = "e9fb365fe426bebf6e852c0afe24d5161eadd3c7"
-issues = "Codex, two local installs from 75a8cfcf and matching isolated study builds at e9fb365f. Earlier traced lint revocation remains unexplained. Release owner and independent rights reviewer must establish corresponding sources, usable relinking materials and delivery for the exact combination and close all rights findings before redistribution. Require independent native reproduction and a reviewed complete suite. Run python3 -m tests.rebuild_offline FRESH_OUTPUT and follow docs/release/rights.md."
+issues = "Codex, two local installs from 75a8cfcf and matching isolated study builds at e9fb365f. At a55d961f the delayed control read tracing stops and revoked the result. The initial walkthrough lacked that trace and remains unexplained. Release owner and independent rights reviewer must establish exact corresponding sources, usable relinking materials and delivery, close rights findings and require independent native reproduction. Run python3 -m tests.rebuild_offline FRESH_OUTPUT and follow docs/release/rights.md. Hold redistribution pending review."
 weight = 3
 
 [[task]]

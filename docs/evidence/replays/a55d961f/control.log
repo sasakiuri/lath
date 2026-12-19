@@ -1,0 +1,4 @@
+delay-1 3 573 b'/usr/bin/strace: dispatch_event: pid 164212 has delayed wait data set already\n'
+{'code': 'evidence.revoked', 'message': 'The attested Lean session is no longer live'}
+plain-1 0 27089 b''
+None

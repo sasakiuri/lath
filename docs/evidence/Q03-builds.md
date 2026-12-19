@@ -141,3 +141,41 @@ All six altered reports failed the controls. This covers one arithmetic
 case. It does not establish general equivalence, reproduction of the
 installed binary, usability under the installed pins or a right to
 redistribute. The release hold and earlier traced failure remain open.
+
+## Worker state at the point of revocation
+
+At `a55d961f4ee73ecb41d60057e13fc337d1dede90` recheck the installed
+checksum list, host and tracer against the [recipe lock](../release/linux-build.json).
+Use the U04 `CLEAN` bytes from [the command controls](../../tests/qualification_toolchain.py)
+as `Main.lath` in a separate empty directory per invocation. Set only
+`HOME` to that directory and `PATH` to the private installation's bin
+directory in the tracee environment. Use empty stdin. Capture stderr,
+stdout, status and calls separately. Run one diagnostic with the delay
+below and a separate control without the injection option.
+
+```sh
+/usr/bin/strace --seccomp-bpf -qq -f -s 128 -y -o "$CALLS" \
+  -e trace=%network,execve,execveat,readlink,readlinkat,read,kill \
+  -e inject=execve:delay_exit=6s "$PREFIX/bin/lath" lint Main.lath --json
+```
+
+The [record](replays/a55d961f/SHA256SUMS) contains the complete replies
+and trace excerpts for exec, the host's child image and stat reads, and
+termination. The [check log](replays/a55d961f/diagnosis-checked.log)
+records the full trace digests. Both runs selected the same child image
+and input snapshot. The [delayed host](replays/a55d961f/delay.trace)
+read state `t` (tracing stop) twice for its Lean child before cleanup.
+[Worker::live](../../crates/lath/src/worker.rs) requires the expected
+executable and state R, S or D for an uncancelled session. The
+[response](replays/a55d961f/delay.json) had exit 3, `evidence.revoked`
+and no result, byte-identical to the earlier delayed control. Keep the
+[tracer warning](replays/a55d961f/delay.stderr) as a failure of the
+empty-stderr requirement.
+
+The [ordinary host](replays/a55d961f/plain.trace) read R and S.
+The [reply](replays/a55d961f/plain.json) had exit 0, no diagnostics and
+matching checked endpoints for `selfEqual`. Lint itself reported
+`verified: false`. This identifies a sufficient cause for the injected
+failure. There is no worker state trace for the original failure at
+47dda047. Its cause remains open. Neither diagnostic replaces a failed
+walkthrough. Keep revocation on any unobservable or stopped worker.

@@ -1,0 +1,29 @@
+164234 execve("/workspace/work/q02-runtime/bin/lath", ["/workspace/work/q02-runtime/bin/lath", "lint", "Main.lath", "--json"], 0x7ffec886ab28 /* 2 vars */) = 0
+164251 execve("/workspace/work/q02-runtime/lib/lath/bin/lean", ["/workspace/work/q02-runtime/lib/lath/bin/lean", "--run", "backends/lean/Main.lean"], 0x5653f15a8640 /* 2 vars */ <unfinished ...>
+164251 <... execve resumed>)            = 0
+164234 readlink("/proc/164251/exe", "/workspace/work/q02-runtime/lib/lath/bin/lean", 256) = 45
+164234 read(3</proc/164251/stat>, "164251 (lean) R 164234 164251 16", 32) = 32
+164234 read(3</proc/164251/stat>, "4181 0 -1 4194560 298 0 0 0 0 0 ", 32) = 32
+164234 read(3</proc/164251/stat>, "0 0 20 0 1 0 2149466 1209982976 1234 18446744073709551615 948671", 64) = 64
+164234 read(3</proc/164251/stat>, "83065248 94867183065744 140722805931072 0 0 0 0 0 0 0 0 0 17 0 0 0 0 0 0 94867183074520 94867183074592 94867899387904 1407228059", 128) = 128
+164234 read(3</proc/164251/stat>, "39606 140722805939682 140722805939682 140722805940170 0\n", 256) = 56
+164234 read(3</proc/164251/stat>, "", 200) = 0
+164234 readlink("/proc/164251/exe", "/workspace/work/q02-runtime/lib/lath/bin/lean", 256) = 45
+164234 read(3</proc/164251/stat>, "164251 (lean) S 164234 164251 16", 32) = 32
+164234 read(3</proc/164251/stat>, "4181 0 -1 4194560 271316 0 0 0 1", 32) = 32
+164234 read(3</proc/164251/stat>, "047 1338 0 0 20 0 8 0 2149466 4034588672 593971 1844674407370955", 64) = 64
+164234 read(3</proc/164251/stat>, "1615 94867183065248 94867183065744 140722805931072 0 0 0 0 4096 1088 0 0 0 17 4 0 0 0 0 0 94867183074520 94867183074592 94867899", 128) = 128
+164234 read(3</proc/164251/stat>, "387904 140722805939606 140722805939682 140722805939682 140722805940170 0\n", 256) = 73
+164234 read(3</proc/164251/stat>, "", 183) = 0
+164234 kill(-164251, SIGKILL)           = 0
+164234 kill(164251, SIGKILL <unfinished ...>
+164255 +++ killed by SIGKILL +++
+164254 +++ killed by SIGKILL +++
+164234 <... kill resumed>)              = 0
+164257 +++ killed by SIGKILL +++
+164256 +++ killed by SIGKILL +++
+164252 +++ killed by SIGKILL +++
+164259 +++ killed by SIGKILL +++
+164258 +++ killed by SIGKILL +++
+164251 +++ killed by SIGKILL +++
+164234 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=164251, si_uid=1000, si_status=SIGKILL, si_utime=717 /* 7.17 s */, si_stime=924 /* 9.24 s */} ---
