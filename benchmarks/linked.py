@@ -187,6 +187,7 @@ def run(prefix, parent, output, workload):
             or cold.inventory(host.parent.parent) != installed):
         raise ValueError("Changed measurement inputs")
     cold.finish(output, observations, workload)
+    return observations
 
 
 if __name__ == "__main__":

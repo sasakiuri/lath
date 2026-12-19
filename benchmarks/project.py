@@ -141,6 +141,7 @@ def run(prefix, parent, output):
             or cold.inventory(host.parent.parent) != installed):
         raise ValueError("Changed project inputs")
     cold.finish(output, observations, job.name)
+    return observations
 
 
 if __name__ == "__main__":

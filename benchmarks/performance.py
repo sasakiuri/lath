@@ -118,6 +118,21 @@ def read_limit(path):
         return None
 
 
+def cpu_obstacles(quota, cores):
+    reasons = []
+    fields = (quota or "").split()
+    if (len(fields) != 2 or not fields[1].isascii() or not fields[1].isdecimal()
+            or int(fields[1]) <= 0 or (fields[0] != "max" and
+            (not fields[0].isascii() or not fields[0].isdecimal()
+             or int(fields[0]) < 4 * int(fields[1])))):
+        reasons.append("CPU quota below four cores or unavailable")
+    if (len(cores) != 4 or any(not v or not v.isascii() or not v.isdecimal()
+                               for pair in cores for v in pair)
+            or len({tuple(map(int, pair)) for pair in cores if len(pair) == 2}) != 4):
+        reasons.append("Four distinct physical cores not established")
+    return reasons
+
+
 def probe():
     """Read-only Linux observations. No mutation of the host controller."""
     machine = dict(system=platform.system(), machine=platform.machine(),
@@ -129,7 +144,11 @@ def probe():
                    current=read_limit(Path("/proc/self/cgroup")),
                    memoryPeak=(CGROUP / "memory.peak").is_file(),
                    readOnly=bool(os.statvfs(CGROUP).f_flag & os.ST_RDONLY))
-    reasons = []
+    ids = machine["processorIds"]
+    cores = [[read_limit(Path(f"/sys/devices/system/cpu/cpu{n}/topology") / key)
+              for key in ("physical_package_id", "core_id")] for n in ids]
+    machine["physicalCores"] = cores
+    reasons = cpu_obstacles(machine["cpuMax"], cores)
     if machine["system"] != "Linux" or machine["machine"] != "x86_64":
         reasons.append("Requires Linux x86-64")
     if len(machine["processorIds"]) != 4:

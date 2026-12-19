@@ -209,6 +209,7 @@ def run(parent, output, workload):
     if digest(BINARY) != executable or cold.clean_revision() != commit:
         raise ValueError("Compiler measurement inputs changed")
     cold.finish(output, observations, workload)
+    return observations
 
 
 if __name__ == "__main__":

@@ -147,6 +147,7 @@ def run(prefix, parent, output):
             or cold.inventory(host.parent.parent) != files):
         raise ValueError("Semantic measurement inputs changed")
     cold.finish(output, observations, job.name)
+    return observations
 
 
 if __name__ == "__main__":

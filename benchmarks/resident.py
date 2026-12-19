@@ -194,6 +194,7 @@ def run(prefix, parent, output, workload):
             or cold.inventory(host.parent.parent) != files):
         raise ValueError("Resident measurement inputs changed")
     cold.finish(output, observations, workload)
+    return observations
 
 
 if __name__ == "__main__":

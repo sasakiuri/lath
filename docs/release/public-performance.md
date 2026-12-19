@@ -412,3 +412,44 @@ Only the validated request IDs and timing counters in the four worker
 exchanges may vary. Keep those fields in the raw data. Fail the series
 on any disagreement or replay. Each collector is a development tool.
 Its inclusion in a reviewed qualification plan remains outstanding.
+
+## Complete public sequence
+
+After runner approval use one empty destination outside the checkout,
+with space for all the raw responses described above. The destination
+must not yet exist. Run from one clean, provisioned revision with no
+competing work. The supervisor uses a single thread and a separate
+delegation from its own group.
+
+```sh
+python3 -m unittest -v tests.test_performance tests.test_section_c
+python3 -m benchmarks.performance
+python3 -m benchmarks.section_c "$PREFIX" "$DELEGATION" "$PUBLIC_RUN"
+```
+
+The [supervisor](../../benchmarks/section_c.py) invokes the existing
+drivers in section C order, waiting for each process tree to finish.
+The initial probe rejects a reported CPU quota below four cores or
+an affinity mask without four distinct physical package and core
+identities. It cannot establish exclusive use, the physical machine
+behind a virtual CPU, a fixed frequency policy, SSD placement or
+available RAM. The runner operator must document those conditions
+and confirm accounting equivalence on the actual kernel.
+
+Keep the session, progress, environment and workload records together.
+The reducer uses the checked observations returned directly by the
+drivers. It cannot import a prior run. Cross-check their identities,
+raw log order, warmups, measured intervals, memory peaks and individual
+summaries. Require 1,080 observations across 13 workloads, including
+both worker clocks. The semantic capabilities response and all warmups
+stay outside the 1,110 timing values. Keep every failure. Never resume
+a partial run, remove a failed sample or retry automatically.
+
+The final inventory checks the retained transcript and log digests
+after measurement. Preserve the inventory and its own digest separately.
+Hashing can require a complete additional read of the large project
+transcripts. Inspect changes against the same workload pins on the
+previous revision. Report any regression independently of the hard
+limits. A complete public run supplies development evidence for review.
+Registration, an approved machine and a separate signed evaluation
+remain required for the corresponding release decisions.
