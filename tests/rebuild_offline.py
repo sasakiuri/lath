@@ -1,0 +1,186 @@
+"""Exercise each isolated installation with the public tutorial and research workflows."""
+
+import argparse
+import json
+from pathlib import Path
+import shutil
+import subprocess
+from tempfile import TemporaryDirectory
+import unittest
+
+from tests import qualification_ci as ci, qualification_service as service
+from tests import qualification_toolchain as commands, qualification_typesetting as paper
+from tests.qualification_distribution import launched
+from tests.qualification_explicit import compare_declaration
+from tests.qualification_modules import snapshot, unique
+from tests.qualification_packages import diamond
+from tools import rebuild
+
+
+EXAMPLES = {
+    "larger": ["larger"],
+    "split_bound": ["split_bound"],
+    "step_bound": ["step_bound"],
+    "strict_bound": ["strict_bound"],
+    "successor": ["bump", "bump_larger"],
+    "semantic/clearly": ["larger"],
+    "semantic/larger": ["larger"],
+    "semantic/maps": ["embed", "reflect"],
+    "semantic/methods": ["nextValue", "next_below_limit"],
+    "semantic/reasoning": ["square", "expand_square", "ordered", "increase", "binomial"],
+}
+
+
+class Walkthrough(unittest.TestCase):
+    def exercise(self, prefix):
+        with TemporaryDirectory() as temp:
+            self.base = Path(temp)
+            self.prefix = prefix
+            self.home = self.base / "home"
+            self.home.mkdir()
+            self.work = self.base / "work"
+            self.work.mkdir()
+            self.examples()
+            self.tutorial()
+            self.exchange()
+            self.trial()
+            self.packages()
+            self.article()
+            self.assertEqual(list(self.home.iterdir()), [])
+
+    def invoke(self, *args, data=b"", status=0, write=False):
+        before = snapshot(self.work)
+        trace = self.base / "calls"
+        cmd = [shutil.which("strace"), "--seccomp-bpf", "-qq", "-f", "-s", "4096", "-o", trace,
+               "-e", "trace=%network,execve,execveat", self.prefix / "bin/lath", *args]
+        proc = subprocess.run(cmd, cwd=self.work, capture_output=True, input=data, timeout=1200,
+                              env={"HOME": str(self.home), "PATH": str(self.prefix / "bin")})
+        self.assertEqual((proc.returncode, proc.stderr), (status, b""), (args, proc.stdout[:250]))
+        processes = launched(trace.read_text())
+        host, backend = self.prefix / "bin/lath", self.prefix / "lib/lath/bin/lean"
+        self.assertEqual(processes[0], host)
+        self.assertTrue(all(p == backend for p in processes[1:]))
+        if not write:
+            self.assertEqual(snapshot(self.work), before)
+        return proc.stdout
+
+    def cli(self, cmd, *args, status=0, write=False):
+        output = self.invoke(cmd, *args, "--json", status=status, write=write)
+        reply = json.loads(output, object_pairs_hook=unique)
+        commands.ToolchainTests().envelope(reply, cmd, status)
+        print("Q03 CLI", cmd, status, reply["snapshot"], flush=True)
+        return reply
+
+    def examples(self):
+        files = {str(p.relative_to(service.EXAMPLES).with_suffix("")): p
+                 for p in service.EXAMPLES.rglob("*.lath")}
+        self.assertEqual(set(files), set(EXAMPLES))
+        requests = []
+        for i, name in enumerate(EXAMPLES):
+            params = {"source": files[name].read_bytes().decode(), "unit": files[name].name}
+            requests.append(service.frame("verify", params, identifier=i))
+        data = "".join(map(service.encode, requests)).encode()
+        output = self.invoke("serve", "--protocol", "2", data=data)
+        for packet, req, names in zip(output.splitlines(), requests, EXAMPLES.values(), strict=True):
+            row = json.loads(packet, object_pairs_hook=unique)
+            self.assertEqual((row["id"], row["command"], row["exitCode"]),
+                             (req["id"], "verify", 0), row["diagnostics"][:1])
+            params = req["params"]
+            self.assertEqual(row["revisions"], {params["unit"]: service.digest(params["source"])})
+            service.ServiceTests().envelope(row)
+            digest = commands.ToolchainTests().checked(row["result"], names)
+            print("Q03 example", req["id"], *names, digest, flush=True)
+
+    def tutorial(self):
+        source = self.work / "Main.lath"
+        text = (rebuild.ROOT / "docs/installation.md").read_text().split("```text\n", 1)[1].split("```", 1)[0]
+        self.assertEqual(text, commands.CLEAN)
+        source.write_text(text)
+        self.assertEqual(self.cli("doctor")["result"]["state"], "ready")
+        ids = set()
+        for op in ("check", "lint", "test", "audit", "verify", "ci"):
+            row = self.cli(op, source)
+            self.assertEqual(row["revisions"], {source.name: service.digest(text)})
+            self.assertIs(row["result"]["verified"], op == "verify")
+            if op == "ci":
+                ci.CiTests().report(row, 0)
+            if op == "verify":
+                commands.ToolchainTests().checked(row["result"], ["selfEqual"])
+            ids.add(row["snapshot"])
+        self.assertEqual(len(ids), 1)
+        source.write_text(commands.OPEN)
+        for op in ("verify", "ci"):
+            row = self.cli(op, source, status=1)
+            self.assertIn("proof.hole", [d["code"] for d in row["diagnostics"]])
+        source.write_text(text)
+        study = self.work / "Study"
+        study.mkdir()
+        (study / source.name).write_text(text)
+        self.cli("init", study, "--name", "Study", write=True)
+        self.assertEqual(self.cli("build", study)["result"]["order"], ["Study.Main"])
+        ci.CiTests().report(self.cli("ci", study), 0)
+
+    def exchange(self):
+        claims = []
+        for cmd, language in (("import", "lean"), ("export", "lath"), ("roundtrip", "lath")):
+            path = self.work / ("larger." + language)
+            shutil.copyfile(service.EXAMPLES / path.name, path)
+            row = self.cli(cmd, path)
+            claim = commands.ToolchainTests().converted(row["result"], language,
+                                                       path.read_text(), "larger")
+            claims.append(claim)
+        for claim in claims[1:]:
+            compare_declaration(self, claims[0], claim)
+
+    def trial(self):
+        path = self.work / "Draft.lath"
+        path.write_text(service.MISTAKE.replace("  calculation\n", "  calc\n"))
+        self.assertEqual(service.digest(path.read_text()), service.BAD_REVISION)
+        args = (path, "strict_bound", "s1", service.FIX, "--revision")
+        row = self.cli("try", *args, service.BAD_REVISION)
+        service.ServiceTests().envelope(row)
+        self.assertIs(row["result"]["verified"], True)
+        self.assertIs(row["result"]["applied"], False)
+        self.assertIs(row["result"]["after"]["statementPreserved"], True)
+        self.assertEqual(row["result"]["source"], service.BOUND.replace("  calculation\n", "  calc\n"))
+        conflict = self.cli("try", *args, "0" * 64, status=2)
+        self.assertEqual(conflict["error"]["code"], "edit.conflict")
+
+    def packages(self):
+        study = self.work / "Diamond"
+        for name, data in diamond().items():
+            path = study / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data if isinstance(data, bytes) else data.encode())
+        self.cli("build", study, "--lock", write=True)
+        row = self.cli("ci", study)
+        ci.CiTests().report(row, 0)
+        self.assertEqual(len(row["revisions"]), 5)
+        self.assertEqual(len(row["result"]["stages"][0]["evidence"]["modules"]), 4)
+
+    def article(self):
+        oracle = paper.TypesettingTests()
+        try:
+            oracle.root = self.work / "Article"
+            oracle.root.mkdir()
+            oracle.project()
+            self.cli("build", oracle.root, "--lock", write=True)
+            result = self.cli("doc", oracle.root)["result"]
+            self.assertEqual(result["state"], "verified")
+            self.assertIs(result["verified"], True)
+            oracle.formulas(result, 4)
+            oracle.book_links(result)
+            self.assertEqual(set(result["claims"]), {"Study.Base.next", "Study.Result.higher"})
+            for claim in result["claims"].values():
+                oracle.proof(claim, "verified")
+            text = oracle.pdf(result)
+            self.assertIn("Verified", text)
+            self.assertIn(paper.CITATION, text)
+        finally:
+            self.assertTrue(oracle.doCleanups())
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    rebuild.run(parser.parse_args().output, Walkthrough().exercise)
