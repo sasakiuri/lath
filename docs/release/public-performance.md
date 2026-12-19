@@ -495,3 +495,13 @@ previous revision. Report any regression independently of the hard
 limits. A complete public run supplies development evidence for review.
 Registration, an approved machine and a separate signed evaluation
 remain required for the corresponding release decisions.
+
+Require the complete file inventory when closing the sequence. Record
+the small supporting files at the end of each workload. These include
+startup packets, batch inputs, exit and lifetime counters, instrumentation
+identities, locks, direct Lean originals and fresh serial error streams.
+Keep empty error streams as files. Check the serial control memory bound
+for the warmup and every measured edit. Check progress against the
+records written by the supervisor. Fail on missing, additional, linked
+or changed files before producing the summary. The checksum list
+includes the final summary and excludes its own bytes.

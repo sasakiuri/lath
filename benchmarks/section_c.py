@@ -2,12 +2,13 @@
 
 import argparse
 from dataclasses import asdict
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
 
 from benchmarks import accounting, batch, cold, linked, project, resident, semantic, translation
-from benchmarks.performance import PLAN, summarize, summarize_workload
+from benchmarks.performance import GIB, PLAN, positive, summarize, summarize_workload
 from tests.qualification_modules import unique
 from tools.install import digest
 
@@ -63,6 +64,39 @@ def trace(name, index, row):
     return {f"{index+1:03}.json": row["rawSha256"]}
 
 
+def supporting(job):
+    """Files separate from the primary per-sample transcript hashes."""
+    name = job.name
+    paths = {"samples.jsonl", "environment.json", "probe.json", f"{name}-summary.json"}
+    if name not in COLD:
+        paths.update(("exit.json", "lifetime.json"))
+    if name == "worker":
+        paths.update(f"{i:02}.requests" for i in range(job.samples))
+    if name in BATCH:
+        paths.add("queries.json" if name == "local" else batch.UNIT)
+    if name in ("forward", "reverse"):
+        paths.update(("instrumentation.json", "original.request", "original.json", "original.stderr"))
+    if name in ("project", "leaf", "dependency"):
+        paths.update(f"lock-{i}.{ext}" for i in range(5) for ext in ("json", "stderr"))
+        if name != "project":
+            paths.add("instrumentation.json")
+            paths.update(f"{i:03}-serial.stderr" for i in range(job.samples + 1))
+        for base in (("",) if name == "project" else ("original/", "alternate/")):
+            paths.update(f"{base}reference-{i:02}.{ext}" for i in range(10) for ext in ("lean", "json"))
+    return paths
+
+
+def supporting_hashes(job, folder):
+    files = {}
+    for name in sorted(supporting(job)):
+        path = folder / name
+        if (path.is_symlink() or not path.is_file() or path.stat().st_nlink != 1
+                or (path.stat().st_size == 0) != name.endswith(".stderr")):
+            raise ValueError(f"Missing or invalid control record {job.name}/{name}")
+        files[name] = digest(path)
+    return files
+
+
 def clocks(name):
     if name in BATCH:
         return ("elapsedNs",)
@@ -108,6 +142,10 @@ def confirm(job, observations, folder, commit, profile):
                     raise ValueError("Invalid resident sequence")
             elif type(row["serial"]) is not int or row["serial"] != index + 1:
                 raise ValueError("Invalid series sequence")
+        if name in ("leaf", "dependency"):
+            serial_peak = row["serialMemory"]["peakBytes"]
+            if not positive(serial_peak) or serial_peak > job.peak_gib * GIB:
+                raise ValueError("Missing or excessive serial memory peak")
         expected_files.update(trace(name, index, row))
         if index < 0:
             if any(field in row for field in ("elapsed_ns", "peak_bytes", "workload")):
@@ -136,6 +174,8 @@ def inventory(folder):
         if path.is_symlink() or not (path.is_file() or path.is_dir()):
             raise ValueError("Unexpected evidence entry")
         if path.is_file():
+            if path.stat().st_nlink != 1:
+                raise ValueError("Unexpected evidence alias")
             out[path.relative_to(folder).as_posix()] = digest(path)
     return out
 
@@ -158,6 +198,7 @@ def run(prefix, parent, output):
     if cold.clean_revision() != commit or cold.probe(parent) != profile:
         raise ValueError("Changed host or revision after accounting control")
     rows = []
+    progress = sha256()
     with (output / "progress.jsonl").open("x") as log:
         for job in PLAN:
             folder = output / job.name
@@ -165,9 +206,8 @@ def run(prefix, parent, output):
             try:
                 live = dispatch(job.name, prefix, parent, folder)
                 checked = confirm(job, live, folder, commit, profile)
+                checked.update(supporting_hashes(job, folder))
                 files.update({f"{job.name}/{k}": v for k, v in checked.items()})
-                for key in ("samples.jsonl", "environment.json", "probe.json", f"{job.name}-summary.json"):
-                    files[f"{job.name}/{key}"] = digest(folder / key)
                 if cold.clean_revision() != commit or cold.probe(parent) != profile:
                     raise ValueError("Changed host or revision")
                 rows.extend(live)
@@ -176,12 +216,15 @@ def run(prefix, parent, output):
                 marker["error"] = f"{type(failure).__name__}: {failure}"
                 raise
             finally:
-                print(canonical(marker), file=log, flush=True)
+                line = canonical(marker)
+                print(line, file=log, flush=True)
+                progress.update((line + "\n").encode())
+    files["progress.jsonl"] = progress.hexdigest()
     metrics, breaches = summarize(rows)
     if breaches or cold.inventory(prefix) != installed:
         raise ValueError("Budget breach or changed installation")
     archive = inventory(output)
-    if any(archive.get(k) != v for k, v in files.items()):
+    if archive != files:
         raise ValueError("Changed raw transcript or log")
     save(output / "summary.json", dict(commit=commit, metrics=metrics, observations=len(rows),
                                        scope="public development"))

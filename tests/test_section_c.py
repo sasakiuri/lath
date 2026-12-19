@@ -40,7 +40,8 @@ def synthetic(folder, job, observations, profile=None):
         else:
             row.update(warmup=i == -1, peakBytes=obs.peak_bytes)
             if name in ("leaf", "dependency"):
-                row.update(index=i, responseSha256="reply", serialSha256="clean", verificationNs=elapsed)
+                row.update(index=i, responseSha256="reply", serialSha256="clean", verificationNs=elapsed,
+                           serialMemory={"peakBytes": obs.peak_bytes})
             elif name in ("warm", "edit"):
                 row.update(index=i, requestSha256="in", responseSha256="out", wallNs=elapsed)
             elif name == "semantic":
@@ -150,7 +151,7 @@ class SeriesTests(unittest.TestCase):
     def test_complete_synthetic_order_and_late_tampering(self):
         # No observations or artifacts leave this unit test.
         profile = {"obstacles": [], "fixture": True}
-        for tamper in (False, True):
+        for tamper in ("warm/lifetime.json", "cold/00.json", "leaf/000-serial.stderr", "extra", None):
             sequence = controls()
             order = []
 
@@ -173,8 +174,13 @@ class SeriesTests(unittest.TestCase):
                     (output / "process.stderr").write_bytes(b"")
                     (output / "exit.json").write_text(json.dumps(
                         dict(exitCode=0, stderrSha256=sha256(b"").hexdigest())))
+                for key in suite.supporting(job):
+                    path = output / key
+                    if not path.exists():
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        path.write_bytes(b"" if key.endswith(".stderr") else b"fixture")
                 if tamper and name == "dependency":
-                    (output.parent / "cold/00.json").write_bytes(b"changed")
+                    (output.parent / tamper).write_bytes(b"changed")
                 return observations
 
             with TemporaryDirectory() as temp, patch.object(suite.accounting, "control", self.synthetic_accounting), \
@@ -211,3 +217,42 @@ class SeriesTests(unittest.TestCase):
                 suite.run(root, root, output)
             dispatch.assert_not_called()
             self.assertFalse((output / "progress.jsonl").exists())
+
+    def test_expected_control_records_and_missing_serial_memory(self):
+        sizes = {"cold": 4, "worker": 34, "warm": 6, "edit": 6, "parse": 7,
+                 "compile": 7, "local": 7, "semantic": 6, "forward": 10, "reverse": 10,
+                 "project": 34, "leaf": 158, "dependency": 158}
+        for job in performance.PLAN:
+            self.assertEqual(len(suite.supporting(job)), sizes[job.name])
+        with TemporaryDirectory() as temp:
+            folder = Path(temp) / "leaf"
+            job = next(job for job in performance.PLAN if job.name == "leaf")
+            rows = [r for r in controls() if r.workload == job.name]
+            raw = synthetic(folder, job, rows)
+            for bad in (None, True, 0, (8 << 30) + 1):
+                raw[0]["serialMemory"]["peakBytes"] = bad
+                store(folder, raw)
+                with self.assertRaisesRegex(ValueError, "serial memory"):
+                    suite.confirm(job, rows, folder, "fixture", {})
+            paths = suite.supporting(job)
+            self.assertTrue({"original/reference-00.lean", "alternate/reference-09.json",
+                             "lock-4.stderr", "100-serial.stderr", "instrumentation.json"} <= paths)
+            for name in paths:
+                path = folder / name
+                path.parent.mkdir(exist_ok=True, parents=True)
+                if not path.exists():
+                    path.write_bytes(b"" if name.endswith(".stderr") else b"record")
+            suite.supporting_hashes(job, folder)
+            for name in ("original/reference-00.lean", "100-serial.stderr"):
+                path = folder / name
+                content = path.read_bytes()
+                path.unlink()
+                with self.assertRaises(ValueError):
+                    suite.supporting_hashes(job, folder)
+                path.write_bytes(b"" if content else b"unexpected")
+                with self.assertRaises(ValueError):
+                    suite.supporting_hashes(job, folder)
+                path.write_bytes(content)
+            (folder / "alias").hardlink_to(folder / "lifetime.json")
+            with self.assertRaises(ValueError):
+                suite.inventory(folder)
