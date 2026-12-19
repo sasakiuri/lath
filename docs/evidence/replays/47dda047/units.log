@@ -1,0 +1,46 @@
+test_bytes_modes_and_names (tests.test_rebuild.RebuildTests.test_bytes_modes_and_names) ... ok
+test_paper_lock_uses_only_installed_cli (tests.test_rebuild.RebuildTests.test_paper_lock_uses_only_installed_cli) ... ok
+test_paper_snapshots_are_independent (tests.test_rebuild.RebuildTests.test_paper_snapshots_are_independent) ... ok
+test_recipe_mismatch (tests.test_rebuild.RebuildTests.test_recipe_mismatch) ... ok
+test_reject_links_and_unlisted_files (tests.test_rebuild.RebuildTests.test_reject_links_and_unlisted_files) ... ok
+test_runtime_notices (tests.test_rebuild.RebuildTests.test_runtime_notices) ... ok
+test_absent_empty_and_substituted_files (tests.test_qualification.QualificationTests.test_absent_empty_and_substituted_files) ... ok
+test_duplicate_key_and_malformed_json (tests.test_qualification.QualificationTests.test_duplicate_key_and_malformed_json) ... ok
+test_empty_partial_duplicate_and_wrong_cases (tests.test_qualification.QualificationTests.test_empty_partial_duplicate_and_wrong_cases) ... ok
+test_failed_skipped_error_and_expected_failures (tests.test_qualification.QualificationTests.test_failed_skipped_error_and_expected_failures) ... ok
+test_passing_control_and_cli (tests.test_qualification.QualificationTests.test_passing_control_and_cli) ... ok
+test_registered_case_order_matches_discovery (tests.test_qualification.QualificationTests.test_registered_case_order_matches_discovery) ... ok
+test_stale_input_binary_policy_or_revision (tests.test_qualification.QualificationTests.test_stale_input_binary_policy_or_revision) ... ok
+test_tampered_report_even_with_recomputed_result_hash (tests.test_qualification.QualificationTests.test_tampered_report_even_with_recomputed_result_hash) ... ok
+test_unknown_never_dispatches (tests.test_qualification.QualificationTests.test_unknown_never_dispatches) ... ok
+test_exact_inventory_and_cutoffs (tests.test_performance.PerformanceTests.test_exact_inventory_and_cutoffs) ... ok
+test_missing_duplicate_reordered_and_unchecked_samples (tests.test_performance.PerformanceTests.test_missing_duplicate_reordered_and_unchecked_samples) ... ok
+test_rank_and_tree_peak (tests.test_performance.PerformanceTests.test_rank_and_tree_peak) ... ok
+test_unreadable_controller_is_unknown (tests.test_performance.PerformanceTests.test_unreadable_controller_is_unknown) ... ok
+test_diamond_and_domains (tests.test_public_project.PublicProjectTests.test_diamond_and_domains) ... ok
+test_edits_preserve_claims_and_affect_exact_clients (tests.test_public_project.PublicProjectTests.test_edits_preserve_claims_and_affect_exact_clients) ... ok
+test_pinned_sources (tests.test_public_project.PublicProjectTests.test_pinned_sources) ... ok
+test_closed_signatures (tests.spec_catalog.CatalogTests.test_closed_signatures) ... ok
+test_each_phrase_selects_the_expected_evidence_in_both_directions (tests.spec_catalog.CatalogTests.test_each_phrase_selects_the_expected_evidence_in_both_directions) ... ok
+test_legacy_raw_proofs_require_exact_evidence (tests.spec_catalog.CatalogTests.test_legacy_raw_proofs_require_exact_evidence) ... ok
+test_legacy_spelling_preserves_the_rule_and_its_failure (tests.spec_catalog.CatalogTests.test_legacy_spelling_preserves_the_rule_and_its_failure) ... ok
+test_no_implicit_cast_reverse_cast_or_type_collapse (tests.spec_catalog.CatalogTests.test_no_implicit_cast_reverse_cast_or_type_collapse) ... ok
+test_numerals_need_one_unambiguous_type (tests.spec_catalog.CatalogTests.test_numerals_need_one_unambiguous_type) ... ok
+test_byte_offsets_and_trivia (tests.test_specification.SpecificationTests.test_byte_offsets_and_trivia) ... ok
+test_complete_grammar (tests.test_specification.SpecificationTests.test_complete_grammar) ... ok
+test_every_production_accepts_and_rejects (tests.test_specification.SpecificationTests.test_every_production_accepts_and_rejects) ... ok
+test_existing_manuscripts_and_method_priority (tests.test_specification.SpecificationTests.test_existing_manuscripts_and_method_priority) ... ok
+test_judgment_mutations_are_grammatical (tests.test_specification.SpecificationTests.test_judgment_mutations_are_grammatical) ... ok
+test_lexical_rules (tests.test_specification.SpecificationTests.test_lexical_rules) ... ok
+test_precedence_and_binder_extent (tests.test_specification.SpecificationTests.test_precedence_and_binder_extent) ... ok
+test_cli_summary_full_json_and_lookup (tools.test_roadmap.RoadmapTests.test_cli_summary_full_json_and_lookup) ... ok
+test_graph_export (tools.test_roadmap.RoadmapTests.test_graph_export) ... ok
+test_invalid_graphs (tools.test_roadmap.RoadmapTests.test_invalid_graphs) ... ok
+test_only_done_satisfies_dependencies (tools.test_roadmap.RoadmapTests.test_only_done_satisfies_dependencies) ... ok
+test_parallel_work_remaining_weight_and_ties (tools.test_roadmap.RoadmapTests.test_parallel_work_remaining_weight_and_ties) ... ok
+test_schema_status_and_evidence_checks (tools.test_roadmap.RoadmapTests.test_schema_status_and_evidence_checks) ... ok
+
+----------------------------------------------------------------------
+Ran 41 tests in 4.811s
+
+OK

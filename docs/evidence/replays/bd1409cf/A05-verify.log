@@ -1,0 +1,35 @@
+python3 tools/install.py --build-only
+    Finished `release` profile [optimized] target(s) in 0.08s
+Host SHA-256 e9c539c74034b668c8aaca4365025e9cd97e5515b95f29e6d5d4a61bf4b7c111
+Built bd1409cf89ff351591a93d84f6baf00241e1f43d e9c539c74034b668c8aaca4365025e9cd97e5515b95f29e6d5d4a61bf4b7c111
+Verifying A05 bd1409cf89ff351591a93d84f6baf00241e1f43d
+Validated A05 evidence 74f8906a114d8fe63695d183e6bc58dc5e3e48c7b7c4caa3de28f44cf85ad57f
+earch_limit
+U04 prove 0 412b82bce107b8f62f6b8bbbd30a294b95bd48007574ec10d647d3804d857730
+U04 try 1 412b82bce107b8f62f6b8bbbd30a294b95bd48007574ec10d647d3804d857730 proof.reason_type_mismatch
+U04 try 0 412b82bce107b8f62f6b8bbbd30a294b95bd48007574ec10d647d3804d857730
+U04 apply 0 412b82bce107b8f62f6b8bbbd30a294b95bd48007574ec10d647d3804d857730
+U04 apply 2 e810c8be37d178a559705e52bf712e3948abd092f76605ba3ed9bd5159f7889e edit.conflict
+ok
+test_streams (tests.qualification_ci.ToolchainTests.test_streams) ... A04 LSP UTF-16, six versions, cancellation, recovery and close
+U04 transcripts tests.qualification_editor.EditorTests.test_lsp
+ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 3826.405s
+
+OK
+A05 installed U04 cases tests.qualification_ci.CiTests.test_cancellation tests.qualification_ci.CiTests.test_diamond tests.qualification_ci.CiTests.test_named_cases tests.qualification_ci.CiTests.test_project tests.qualification_ci.CiTests.test_stage_controls tests.qualification_ci.CiTests.test_stale tests.qualification_ci.CiTests.test_standalone tests.qualification_ci.ToolchainTests.test_article tests.qualification_ci.ToolchainTests.test_commands tests.qualification_ci.ToolchainTests.test_compatibility tests.qualification_ci.ToolchainTests.test_conversions tests.qualification_ci.ToolchainTests.test_manuscript tests.qualification_ci.ToolchainTests.test_setup tests.qualification_ci.ToolchainTests.test_steps tests.qualification_ci.ToolchainTests.test_streams
+ok
+test_substitution (tests.qualification_distribution.DistributionTests.test_substitution) ... A05 rejected missing, linked and substituted backend files and ambient overrides
+ok
+test_tree (tests.qualification_distribution.DistributionTests.test_tree) ... A05 inventory 2039 files, 1949 pinned backend inputs
+ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 4180.300s
+
+OK
+Report SHA-256 74f8906a114d8fe63695d183e6bc58dc5e3e48c7b7c4caa3de28f44cf85ad57f
+
+Verified A05 bd1409cf89ff351591a93d84f6baf00241e1f43d e9c539c74034b668c8aaca4365025e9cd97e5515b95f29e6d5d4a61bf4b7c111

@@ -1,0 +1,13 @@
+111480 execve("/workspace/work/q02-runtime/bin/lath", ["/workspace/work/q02-runtime/bin/lath", "lint", "Main.lath", "--json"], 0x7ffc3e469100 /* 2 vars */) = 0
+111483 execve("/workspace/work/q02-runtime/lib/lath/bin/lean", ["/workspace/work/q02-runtime/lib/lath/bin/lean", "--run", "backends/lean/Main.lean"], 0x564a8bba4640 /* 2 vars */) = 0
+111536 +++ killed by SIGKILL +++
+111535 +++ killed by SIGKILL +++
+111490 +++ killed by SIGKILL +++
+111487 +++ killed by SIGKILL +++
+111486 +++ killed by SIGKILL +++
+111484 +++ killed by SIGKILL +++
+111489 +++ killed by SIGKILL +++
+111488 +++ killed by SIGKILL +++
+111491 +++ killed by SIGKILL +++
+111483 +++ killed by SIGKILL +++
+111480 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=111483, si_uid=1000, si_status=SIGKILL, si_utime=758 /* 7.58 s */, si_stime=267 /* 2.67 s */} ---

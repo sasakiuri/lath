@@ -1,0 +1,5 @@
+lint trace 0 27090 b9a356bd54befcd1e4a4c5605134dedf4cc98324839ae0e927bb632e0b60f6b4 b''
+status 0 None result absent False
+executables [PosixPath('/workspace/work/q02-runtime/bin/lath'), PosixPath('/workspace/work/q02-runtime/lib/lath/bin/lean')]
+lint direct 0 27094 32b9b1b3274a30bf24e88e5c33b324d8f342a6ef2872b693e2fda951174cc803 b''
+status 0 None result absent False

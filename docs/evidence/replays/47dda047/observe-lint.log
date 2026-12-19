@@ -1,0 +1,6 @@
+lint delay 3 573 24a85e8c6fcce3da2d0e657a8fdc9b16b6ab3bdb6d6b46f96efd83047df4c7fe b'/usr/bin/strace: dispatch_event: pid 111298 has delayed wait data set already\n'
+Traceback (most recent call last):
+  File "/workspace/work/q02-replay/../observe-lint.py", line 21, in <module>
+    assert p.read_text()==commands.CLEAN and not result.stderr
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

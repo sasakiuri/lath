@@ -1,0 +1,129 @@
+   Compiling serde_core v1.0.230
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling typenum v1.20.1
+   Compiling hybrid-array v0.4.16
+   Compiling zmij v1.0.23
+   Compiling cpufeatures v0.3.2
+   Compiling syn v3.0.10
+   Compiling block-buffer v0.12.2
+   Compiling crypto-common v0.2.2
+   Compiling winnow v1.0.5
+   Compiling serde v1.0.230
+   Compiling serde_json v1.0.157
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling digest v0.11.3
+   Compiling serde_derive v1.0.230
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling serde_spanned v1.1.3
+   Compiling cfg-if v1.0.5
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.4
+   Compiling sha2 v0.11.3
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling lath-preview v0.1.0 (/tmp/lath-a-cuhh6l2o/source/crates/lath)
+    Finished `release` profile [optimized] target(s) in 4m 57s
+Host SHA-256 e9c539c74034b668c8aaca4365025e9cd97e5515b95f29e6d5d4a61bf4b7c111
+Installed /tmp/lath-a-cuhh6l2o/install/bin/lath
+a source 75a8cfcf0036df8bfce7e6f5334aca5abeb2c1d1 host e9c539c74034b668c8aaca4365025e9cd97e5515b95f29e6d5d4a61bf4b7c111 manifest 8fd480689b914189d48dbc0dcb43ecab1a842839254bb9afa38666a25eb95f06
+Q03 example 0 larger 344ce6689aef6f21b1b3631e9adc572d3959c609a10f4caaa53d899bec719c93
+Q03 example 1 split_bound 79684cb4ec0f714509ada2bc959f4459a1442f5d6f0a9b34ef78e87d908d6a85
+Q03 example 2 step_bound 0e9ac42784bdc4f894830da95e0871fd1f503a44476131f40a8fe4d859f8d543
+Q03 example 3 strict_bound 1f57c1e6e09125b942a7f9462a53ff4701621b3d6c1d557a2b1f61a6ee28a9c4
+Q03 example 4 bump bump_larger 0fed2b847c90fe0e5e2cef606468aafc5b9f33528b148742db38e1e46f456015
+Q03 example 5 larger 344ce6689aef6f21b1b3631e9adc572d3959c609a10f4caaa53d899bec719c93
+Q03 example 6 larger 951a7fbfd752dc96ee4ca2aad45e691486067f89d80ae2e947da4be2fdd1a297
+Q03 example 7 embed reflect ecc7b5ec728b58c3e07ea20c03f1aa8d76bb6def43e90e114b59a9e598e68a21
+Q03 example 8 nextValue next_below_limit fcdbb8da3ad112ec3326d3135dbc2c03a4f1e35625816926aa2134f12433fdb8
+Q03 example 9 square expand_square ordered increase binomial 5f3d5fe7233acd7f46916c518fdf1c195a6a70914a8b190a15dcfa9349d2b3bf
+Q03 CLI doctor 0 None
+Q03 CLI check 0 b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627
+Q03 CLI lint 0 b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627
+Q03 CLI test 0 b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627
+Q03 CLI audit 0 b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627
+Q03 CLI verify 0 b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627
+Q03 CLI ci 0 b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627
+U04 CI 0 b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627 ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+Q03 CLI verify 1 63d53926e604ed0e9dfe4b9149a44df57308a79420e926b437145dae1f34fd06
+Q03 CLI ci 1 63d53926e604ed0e9dfe4b9149a44df57308a79420e926b437145dae1f34fd06
+Q03 CLI init 0 5423c2d86f77fd87ebaf1812fc0cea6692870c75967ee096a1211ad864198aed
+Q03 CLI build 0 5423c2d86f77fd87ebaf1812fc0cea6692870c75967ee096a1211ad864198aed
+Q03 CLI ci 0 93ab2793aa3582de01489703c9ab0670aa4eca6039c842a555655087e9b2117c
+U04 CI 0 93ab2793aa3582de01489703c9ab0670aa4eca6039c842a555655087e9b2117c ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+Q03 CLI import 0 919650f42ce2c8ed4a02b97548f2e71c27007c0df242f75a9ff68a790f2a204b
+Q03 CLI export 0 b0bc97fc4620da8f9f8a76c1f4f5bb7ace213b19f07ca875185eb565275ff27a
+Q03 CLI roundtrip 0 b0bc97fc4620da8f9f8a76c1f4f5bb7ace213b19f07ca875185eb565275ff27a
+Q03 CLI try 0 54f7b0acab1a162f22fa542c821814f61b4e0e25193d3d1e13f86bcd527c5843
+Q03 CLI try 2 54f7b0acab1a162f22fa542c821814f61b4e0e25193d3d1e13f86bcd527c5843
+Q03 CLI build 0 b9b52dbc044a5114bc98d09c4121523573c66ad8af9181fa0be3d8524d8e8ba5
+Q03 CLI ci 0 86c3474c8aaf65838f6152a1f09bdc3db8eb3326975e338bd2ce90117a4b68cc
+U04 CI 0 86c3474c8aaf65838f6152a1f09bdc3db8eb3326975e338bd2ce90117a4b68cc ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+Q03 CLI build 0 18821c50d7063bff4a3894c189ca5808c178ed3c5177147bbdb08256e00c783f
+Q03 CLI doc 0 2b26081943a9b52df2025a01fb5715f61b0853e5b93425dbb342b328a5bb7b4f
+D02 PDF verified 055847052e8b761c11751b174106c0ce8eff42551f0b0afaf932d8f809781cb3 68170803c317e327a57f9d26e486b028cb92fe7590d7caee3645d521e51d68f7
+   Compiling serde_core v1.0.230
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling typenum v1.20.1
+   Compiling unicode-ident v1.0.27
+   Compiling hybrid-array v0.4.16
+   Compiling cpufeatures v0.3.2
+   Compiling zmij v1.0.23
+   Compiling syn v3.0.10
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.2
+   Compiling winnow v1.0.5
+   Compiling serde v1.0.230
+   Compiling serde_json v1.0.157
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling digest v0.11.3
+   Compiling serde_derive v1.0.230
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling serde_spanned v1.1.3
+   Compiling cfg-if v1.0.5
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.4
+   Compiling sha2 v0.11.3
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling lath-preview v0.1.0 (/tmp/lath-second-path-3pdan19c/source/crates/lath)
+    Finished `release` profile [optimized] target(s) in 6m 09s
+Host SHA-256 e9c539c74034b668c8aaca4365025e9cd97e5515b95f29e6d5d4a61bf4b7c111
+Installed /tmp/lath-second-path-3pdan19c/install/bin/lath
+second-path source 75a8cfcf0036df8bfce7e6f5334aca5abeb2c1d1 host e9c539c74034b668c8aaca4365025e9cd97e5515b95f29e6d5d4a61bf4b7c111 manifest 8fd480689b914189d48dbc0dcb43ecab1a842839254bb9afa38666a25eb95f06
+Q03 example 0 larger 344ce6689aef6f21b1b3631e9adc572d3959c609a10f4caaa53d899bec719c93
+Q03 example 1 split_bound 79684cb4ec0f714509ada2bc959f4459a1442f5d6f0a9b34ef78e87d908d6a85
+Q03 example 2 step_bound 0e9ac42784bdc4f894830da95e0871fd1f503a44476131f40a8fe4d859f8d543
+Q03 example 3 strict_bound 1f57c1e6e09125b942a7f9462a53ff4701621b3d6c1d557a2b1f61a6ee28a9c4
+Q03 example 4 bump bump_larger 0fed2b847c90fe0e5e2cef606468aafc5b9f33528b148742db38e1e46f456015
+Q03 example 5 larger 344ce6689aef6f21b1b3631e9adc572d3959c609a10f4caaa53d899bec719c93
+Q03 example 6 larger 951a7fbfd752dc96ee4ca2aad45e691486067f89d80ae2e947da4be2fdd1a297
+Q03 example 7 embed reflect ecc7b5ec728b58c3e07ea20c03f1aa8d76bb6def43e90e114b59a9e598e68a21
+Q03 example 8 nextValue next_below_limit fcdbb8da3ad112ec3326d3135dbc2c03a4f1e35625816926aa2134f12433fdb8
+Q03 example 9 square expand_square ordered increase binomial 5f3d5fe7233acd7f46916c518fdf1c195a6a70914a8b190a15dcfa9349d2b3bf
+Q03 CLI doctor 0 None
+Q03 CLI check 0 b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627
+Q03 CLI lint 0 b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627
+Q03 CLI test 0 b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627
+Q03 CLI audit 0 b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627
+Q03 CLI verify 0 b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627
+Q03 CLI ci 0 b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627
+U04 CI 0 b9e044601ebf534219c9bcb685e34d5824e1532b6b4a94e2ae2ae20612ac2627 ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+Q03 CLI verify 1 63d53926e604ed0e9dfe4b9149a44df57308a79420e926b437145dae1f34fd06
+Q03 CLI ci 1 63d53926e604ed0e9dfe4b9149a44df57308a79420e926b437145dae1f34fd06
+Q03 CLI init 0 5423c2d86f77fd87ebaf1812fc0cea6692870c75967ee096a1211ad864198aed
+Q03 CLI build 0 5423c2d86f77fd87ebaf1812fc0cea6692870c75967ee096a1211ad864198aed
+Q03 CLI ci 0 93ab2793aa3582de01489703c9ab0670aa4eca6039c842a555655087e9b2117c
+U04 CI 0 93ab2793aa3582de01489703c9ab0670aa4eca6039c842a555655087e9b2117c ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+Q03 CLI import 0 919650f42ce2c8ed4a02b97548f2e71c27007c0df242f75a9ff68a790f2a204b
+Q03 CLI export 0 b0bc97fc4620da8f9f8a76c1f4f5bb7ace213b19f07ca875185eb565275ff27a
+Q03 CLI roundtrip 0 b0bc97fc4620da8f9f8a76c1f4f5bb7ace213b19f07ca875185eb565275ff27a
+Q03 CLI try 0 54f7b0acab1a162f22fa542c821814f61b4e0e25193d3d1e13f86bcd527c5843
+Q03 CLI try 2 54f7b0acab1a162f22fa542c821814f61b4e0e25193d3d1e13f86bcd527c5843
+Q03 CLI build 0 b9b52dbc044a5114bc98d09c4121523573c66ad8af9181fa0be3d8524d8e8ba5
+Q03 CLI ci 0 86c3474c8aaf65838f6152a1f09bdc3db8eb3326975e338bd2ce90117a4b68cc
+U04 CI 0 86c3474c8aaf65838f6152a1f09bdc3db8eb3326975e338bd2ce90117a4b68cc ['passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed'] []
+Q03 CLI build 0 18821c50d7063bff4a3894c189ca5808c178ed3c5177147bbdb08256e00c783f
+Q03 CLI doc 0 2b26081943a9b52df2025a01fb5715f61b0853e5b93425dbb342b328a5bb7b4f
+D02 PDF verified 055847052e8b761c11751b174106c0ce8eff42551f0b0afaf932d8f809781cb3 68170803c317e327a57f9d26e486b028cb92fe7590d7caee3645d521e51d68f7
+Two identical local builds 75a8cfcf0036df8bfce7e6f5334aca5abeb2c1d1

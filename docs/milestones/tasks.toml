@@ -511,12 +511,12 @@ title = "Qualify clean builds and distribution rights"
 priority = "P0"
 milestone = "v0.9"
 dependencies = ["A05"]
-status = "In Progress"
+status = "Blocked"
 acceptance = "Produce a locked build recipe, source and binary inventories, license and notice review and checksums. Require two clean installs per claimed platform, identical normalized artifacts and successful offline tutorial and example runs."
 verify = "python3 tools/qualify.py run Q03"
-evidence = ""
-commit = ""
-issues = "Codex in /workspace/lath from af96cb38e897b19fea76aa85b091eabd294f67e4. Rebuild the Linux x86-64 install twice with isolated Cargo and source roots. Preserve raw digests and fail on a single executable or notice change. At 90c00d77 preview hashes differed by checkout. Review transitive rights including GMP and libuv."
+evidence = "docs/evidence/Q03-builds.md"
+commit = "75a8cfcf0036df8bfce7e6f5334aca5abeb2c1d1"
+issues = "Codex completed two local Linux x86-64 GNU rebuilds from 75a8cfcf and both installed walkthroughs. Earlier traced lint revocation remains unexplained. Hold redistribution until the release owner and independent rights reviewer establish corresponding source and relinking materials for static GNU MP or another compliant arrangement, and close every rights finding. Require independent native reproduction and a reviewed complete suite. Replay with python3 -m tests.rebuild_offline FRESH_OUTPUT."
 weight = 3
 
 [[task]]

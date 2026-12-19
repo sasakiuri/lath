@@ -1,0 +1,4 @@
+111229 execve("/workspace/work/q02-runtime/bin/lath", ["/workspace/work/q02-runtime/bin/lath", "lint", "Main.lath", "--json"], 0x7ffee51e79f0 /* 2 vars */) = 0
+111298 execve("/workspace/work/q02-runtime/lib/lath/bin/lean", ["/workspace/work/q02-runtime/lib/lath/bin/lean", "--run", "backends/lean/Main.lean"], 0x560c703ef640 /* 2 vars */) = 0 (DELAYED)
+111298 +++ killed by SIGKILL +++
+111229 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=111298, si_uid=1000, si_status=SIGKILL, si_utime=0, si_stime=0} ---
