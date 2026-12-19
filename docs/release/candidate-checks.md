@@ -100,3 +100,53 @@ when a reducer stops. Use no participant names.
 
 These arithmetic checks cannot replace the signed study reports, raw
 evidence, per-domain reporting or review of every discrepancy.
+
+## C05 and V01 decision packet
+
+Run `python3 -m tools.decision` to list incomplete P0 predecessors without
+opening a packet. Add `--final` to include V01. Inventory mode always
+reports hold and exits 3. Run `python3 -m unittest -v tests.test_decision`
+to exercise the gate mapping, altered inputs and missing approvals.
+
+After qualification use an isolated read-only directory with the
+following canonical JSON records. Every pin comes from a trusted channel
+separate from that directory. The [signature format](../milestones/custody.md)
+uses the approved verifier and Ed25519. No private keys, reader identities
+or blind inputs belong in the checkout.
+
+* `roles.json` maps implementers, scorers, auditors and releaseReviewers
+  to nonempty arrays of public keys or, for non-signing roles, opaque
+  identifiers from the independent role review. Resolve aliases and
+  verify actual independence before supplying the roster digest.
+* `audit.json` binds the candidate and source, the C01 through C04
+  report hashes, one evidence digest for every review topic in
+  [the checker](../../tools/decision.py), the findings and their
+  reviewed resolutions, and the recommendation. Retain `audit.sig`
+  and `audit.trust.json` from the independent reviewer.
+* `decision.json` binds the same candidate, source and trial reports,
+  the roles and signed audit digests, the P1 scope digest, release
+  notes, rollback instructions, all 15 gate records and the release
+  review recommendation. Supply `decision.sig` and
+  `decision.trust.json`. Use a separate signed index outside the
+  immutable payload. No object should include its own digest.
+* Each gate must name its exact entry and producer commands, environment,
+  runner, UTC interval with microseconds, reviewer and input and output
+  digests. Include the applicable C01 through C04 reports. G14 includes
+  the signed audit as an output. G15 includes the release notes and
+  rollback record. Store referenced raw objects as regular files in
+  `objects/SHA256` with the actual lowercase digest as the filename.
+
+Use the independently established candidate identity and full source
+commit. Check the packet before recording the reviewed decision and
+repeat with `--final` after marking V01 Done.
+
+```sh
+python3 -m tools.decision --packet "$PACKET" --candidate "$CANDIDATE" \
+  --source "$SOURCE" --roles-pin "$ROLES_PIN" --audit-pin "$AUDIT_PIN" \
+  --decision-pin "$DECISION_PIN"
+```
+
+The command checks signatures, identities, roles, references, file
+integrity and gate consistency. It cannot establish the truth of signed
+findings or replace the producing suites, human review, release archive
+or closing ledger procedure. It never modifies the ledger or publishes.
