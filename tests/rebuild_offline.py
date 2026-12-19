@@ -1,10 +1,12 @@
 """Exercise each isolated installation with the public tutorial and research workflows."""
 
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -75,8 +77,17 @@ class Walkthrough(unittest.TestCase):
                "-e", "trace=%network,execve,execveat", self.prefix / "bin/lath", *args]
         proc = subprocess.run(cmd, cwd=self.work, capture_output=True, input=data, timeout=1200,
                               env={"HOME": str(self.home), "PATH": str(self.prefix / "bin")})
+        calls = trace.read_text()
+        if proc.returncode != status or proc.stderr:
+            # The temporary prefix and trace disappear when an exercise fails.
+            # Keep the trace and the diagnostic before propagating the failure.
+            print("Q03 unexpected process result", args, proc.returncode,
+                  "stdout SHA-256", sha256(proc.stdout).hexdigest(),
+                  "stderr SHA-256", sha256(proc.stderr).hexdigest(), file=sys.stderr)
+            print("Q03 trace", calls, file=sys.stderr)
+            print("Q03 stdout prefix", proc.stdout[:4096], file=sys.stderr)
         self.assertEqual((proc.returncode, proc.stderr), (status, b""), (args, proc.stdout[:250]))
-        processes = launched(trace.read_text())
+        processes = launched(calls)
         host, backend = self.prefix / "bin/lath", self.prefix / "lib/lath/bin/lean"
         self.assertEqual(processes[0], host)
         self.assertTrue(all(p == backend for p in processes[1:]))

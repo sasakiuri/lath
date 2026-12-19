@@ -140,3 +140,22 @@ class RebuildTests(unittest.TestCase):
             article_receipt(build, dict(reply, snapshot=digest("link")))
         with self.assertRaises(ValueError):
             article_receipt(build, dict(reply, revisions={}))
+
+    def test_revocation_is_logged_and_stops_the_walkthrough(self):
+        from contextlib import redirect_stderr
+        import io
+        import subprocess
+        from unittest.mock import patch
+        from tests.rebuild_offline import Walkthrough
+
+        walk = Walkthrough()
+        walk.prefix = walk.base = walk.home = walk.work = self.prefix
+        (self.prefix / "calls").write_text("123 execve(trace) = 0\n")
+        failed = subprocess.CompletedProcess([], 3, b'{"error":{"code":"evidence.revoked"}}', b"")
+        capture = io.StringIO()
+        with patch("tests.rebuild_offline.subprocess.run", return_value=failed) as launch:
+            with self.assertRaises(AssertionError), redirect_stderr(capture):
+                walk.invoke("lint", "Main.lath", "--json")
+            launch.assert_called_once()
+        for field in ("lint", "evidence.revoked", "stdout SHA-256", "123 execve(trace)"):
+            self.assertIn(field, capture.getvalue())
