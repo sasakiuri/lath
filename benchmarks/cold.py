@@ -133,12 +133,9 @@ def child_placement(group):
         os.close(fd)
 
 
-def sample(host, work, group, raw, record, *, worker=False):
-    """Run exactly one fresh process. Wall time includes spawn, output and exit."""
-    argv = [host, "serve", "--protocol", "2"] if worker else [host, "verify", STRICT.name, "--json"]
-    if worker:
-        packets = handshake.requests(work / STRICT.name)
-        raw.with_suffix(".requests").write_bytes(b"".join(packets))
+def capture(host, work, group, raw, record, argv, packets=None):
+    """Include process startup, output, exit and every descendant in a fresh leaf."""
+    worker = packets is not None
     with child_placement(group) as placement:
         with raw.open("xb") as output, raw.with_suffix(".stderr").open("xb") as error:
             start = time.monotonic_ns()
@@ -166,6 +163,15 @@ def sample(host, work, group, raw, record, *, worker=False):
     record["stderrSha256"] = digest(raw.with_suffix(".stderr"))
     if record["exitCode"] or raw.with_suffix(".stderr").stat().st_size:
         raise ValueError("Cold verification failed")
+
+
+def sample(host, work, group, raw, record, *, worker=False):
+    """Run exactly one fresh process. Wall time includes spawn, output and exit."""
+    argv = [host, "serve", "--protocol", "2"] if worker else [host, "verify", STRICT.name, "--json"]
+    if worker:
+        packets = handshake.requests(work / STRICT.name)
+        raw.with_suffix(".requests").write_bytes(b"".join(packets))
+    capture(host, work, group, raw, record, argv, packets if worker else None)
     if worker:
         hello, answer = raw.read_bytes().splitlines()
         record["importNs"] = handshake.capabilities(hello)
@@ -212,6 +218,9 @@ def prepare(prefix, parent, output, workload):
                    "commit": commit, "sourceSha256": SOURCE, "platform": platform.platform(),
                    "workload": workload, "clock": "monotonic_ns", "cache": "fresh process, retained OS caches",
                    "memory": "fresh cgroup v2 memory.peak, including descendant charges and file cache"}
+    if workload == "project":
+        from benchmarks.project_evidence import INPUTS
+        environment.update(sourceSha256=INPUTS)
     if workload == "semantic":
         from benchmarks.goals import INVENTORY
         environment.update(sourceSha256=INVENTORY, clock="Lean IO.monoNanosNow search")

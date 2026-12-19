@@ -288,3 +288,50 @@ measured source require review.
   proposals, missing phases, stale worker IDs, changed manuscripts,
   conditional verdicts and incomplete evidence. Do not retry failures.
   Retain one warmup and 100 subsequent responses per direction.
+
+## Cold project checks
+
+The [project collector](../../benchmarks/project.py) requires all 50
+logical modules, both physical copies of Base and exactly 1,000 claims.
+Run the functional controls before moving to the dedicated reference
+runner. The final command needs its own fresh output path with space for
+20 complete raw project reports, the original Lean reports and lock
+records. A 40-claim development control alone produced over 100 MiB.
+
+```sh
+python3 -m unittest -v tests.test_public_project tests.test_project_evidence
+python3 -m tests.performance_full_project "$PREFIX" "$PROJECT_CONTROLS"
+python3 -m benchmarks.project "$PREFIX" "$DELEGATION" "$PROJECT_OUTPUT"
+```
+
+The live control performs one installed verification on two modules
+with a cross-module citation. It also checks the full diamond locks
+and the complete independent Lean reference. It gives no credit for
+an installed 1,000-claim verification. Only the final command collects
+the full cold series. Prepare the approved dependency locks before
+launch. Compare each package identity, lock bytes, path, manifest,
+environment and source revision. The linking result has no proof status.
+
+For every sample start a new installed `lath verify` process on the
+unchanged root. Include startup, the entire locked verification, JSON
+output and exit. Use a fresh leaf for all descendants as in the cold
+CLI check. Preserve the 600-second process deadline and the section C
+180-second p95 and 8 GiB peak limits. A timeout fails the series.
+
+The [independent reference](../../benchmarks/project_evidence.py)
+uses five hand-written Lean proof families and a separate dependency
+table, including both sides of the diamond. Process 100 new declarations
+at a time with the required predecessors. Check any repeated originals
+again. The specification parser supplies exact UTF-8 item boundaries
+including terminating line breaks. Derive the projected names, sources,
+references, ranges and origins from the public manuscripts. Verify
+each projected proof against the original, both live endpoints, the
+axiom and closure inventories and all four stage summaries.
+
+The validator decodes individual claims in the installed serializer's
+sorted order from a read-only mapping. It requires every expected key
+exactly once, checks the remaining envelope and restores dependency
+order to validate fresh worker IDs. Keep the session identities and
+require a new session per launch. Compare the snapshot, graph digest,
+claim count and stage digest across cold launches. A changed wire format
+requires review before collecting new observations.
