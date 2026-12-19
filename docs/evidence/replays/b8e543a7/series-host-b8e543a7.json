@@ -1,0 +1,49 @@
+{
+  "observations": {
+    "controllers": "cpuset cpu io memory hugetlb pids",
+    "cpuMax": "400000 100000",
+    "current": "0::/",
+    "kernel": "6.18.64",
+    "machine": "x86_64",
+    "memoryMax": "17179869184",
+    "memoryPeak": true,
+    "physicalCores": [
+      [
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "1"
+      ],
+      [
+        "0",
+        "2"
+      ],
+      [
+        "0",
+        "3"
+      ],
+      [
+        "0",
+        "4"
+      ]
+    ],
+    "processorIds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "readOnly": true,
+    "subtree": "",
+    "system": "Linux"
+  },
+  "obstacles": [
+    "Four distinct physical cores not established",
+    "No four-core affinity",
+    "Memory limit below 32 GiB or unavailable",
+    "Fresh cgroup v2 memory.peak accounting unavailable"
+  ]
+}

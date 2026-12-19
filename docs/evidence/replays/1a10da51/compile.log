@@ -1,0 +1,11 @@
+In file included from /workspace/work/lean-library-study/../lean-relink-source/src/util/shell.cpp:7:
+In file included from /workspace/work/lean-library-study/headers/usr/lib/llvm-15/include/c++/v1/iostream:41:
+In file included from /workspace/work/lean-library-study/headers/usr/lib/llvm-15/include/c++/v1/ios:220:
+In file included from /workspace/work/lean-library-study/headers/usr/lib/llvm-15/include/c++/v1/__ios/fpos.h:14:
+In file included from /workspace/work/lean-library-study/headers/usr/lib/llvm-15/include/c++/v1/iosfwd:99:
+In file included from /workspace/work/lean-library-study/headers/usr/lib/llvm-15/include/c++/v1/__mbstate_t.h:29:
+In file included from /workspace/work/lean-library-study/headers/usr/lib/llvm-15/include/c++/v1/wchar.h:109:
+/workspace/work/lean-library-study/headers/usr/lib/llvm-15/include/c++/v1/stddef.h:45:15: fatal error: 'stddef.h' file not found
+#include_next <stddef.h>
+              ^~~~~~~~~~
+1 error generated.

@@ -1,0 +1,22 @@
+Package: libc++-15-dev
+Source: llvm-toolchain-15 (1:15.0.6-4)
+Version: 1:15.0.6-4+b1
+Installed-Size: 9684
+Maintainer: LLVM Packaging Team <pkg-llvm-team@lists.alioth.debian.org>
+Architecture: amd64
+Replaces: libc++-x.y-dev
+Provides: libc++-x.y-dev
+Depends: libc++1-15 (= 1:15.0.6-4+b1), libunwind-15-dev
+Conflicts: libc++-x.y-dev
+Breaks: libc++-dev (<< 44)
+Description: LLVM C++ Standard library (development files)
+Multi-Arch: same
+Homepage: https://www.llvm.org/
+Description-md5: 8cd44d2ae4969ab1c95a30917ddc69e7
+Tag: devel::library, role::devel-lib
+Section: libdevel
+Priority: optional
+Filename: pool/main/l/llvm-toolchain-15/libc++-15-dev_15.0.6-4+b1_amd64.deb
+Size: 1004920
+MD5sum: bc178bb23175362ecb80d744423e9ece
+SHA256: f8f31ba20b00fd5f834cb64b4c592fe263928c9be6ef82ef5c154f63875d5234

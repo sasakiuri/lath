@@ -1,0 +1,31 @@
+{
+  "dynamic": {
+    "needed": [
+      "libgmp.so.10",
+      "libm.so.6",
+      "libc.so.6"
+    ],
+    "sha256": "840de8b030591aea5180bc79d90c52f8b43bfd4604e5885477c5cee6427e5b79",
+    "version": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, RelinkStudy)"
+  },
+  "objects": {
+    "alloc.o": "37c0d3e8c285c93e589b96925a7d77e63ddd1c19423f0e9c675d3d8d40f87b8f",
+    "interrupt.o": "b0dca58f25dae08b2e32da203f7077cddba7818462f62e771647862ef6ccc929",
+    "io.o": "185be2dabb70b3c3941edb97cc4be1f7416772be248fa996b010efeddc320533",
+    "memory.o": "9a6f6b45f96eee8106194d0f68be431838ae202588c9c7618711769de822c944",
+    "mimalloc.o": "194b7c0f0f1aab387223328c83b87f9911d50751019d32fbe4b2ec10f9660044",
+    "object.o": "88252db9c68b7ca0a53dec0b727cf64c03f9de3dd5788d1a4dc654506f94d66a",
+    "shell.o": "1143a00ca27ed0267fc088c280e73e395b0a2cf3332a6e4fcd2fb083293a0a20",
+    "stackinfo.o": "ca95b2fbbc9fb55fbcce36a3aad81b2502160db047df66ef2c150b7f37c9c44d",
+    "thread.o": "74b130c744c8e2bfcb3b1535228dd6ce1ea8cf70570de52d822fbcbfd3c68d59"
+  },
+  "static": {
+    "needed": [
+      "libm.so.6",
+      "libc.so.6"
+    ],
+    "sha256": "a7f2ff3e2772c0e5e538f69062e2daf51f5fd9e05f2c0ca99b0c5c3c2e066d62",
+    "version": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, RelinkStudy)"
+  },
+  "worker": "8b562bdb6ab15af78a7abcb3d4573f925be1f6dc248ea26f3d5854721ef54ae5"
+}

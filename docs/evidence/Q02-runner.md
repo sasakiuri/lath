@@ -146,3 +146,61 @@ The [rehearsal at fe79c9d9](replays/48a90465/project-replay-fe79c9d9.log)
 stopped on a misspelled import before original checking. The corrected
 revision loads the reference function when the module is imported and
 tests a rejected original. No failed attempt contributes a sample.
+
+## Linked edits and complete collection order
+
+At `c8e617a289f9db538029d28399dc94157c3aa7b0`, run
+`python3 -m tests.performance_linked "$PREFIX" "$LINKED_CONTROLS"`
+in the clean provisioned tree with a new output directory. The
+[replay](replays/c8e617a2/linked-replay-c8e617a2.log) passed 44 focused
+checks, the disposable client's seven incremental tests, formatting,
+Clippy and the live comparisons. The client SHA-256 was
+`d3723aa808bc2422e96d2aabf4b435b107c5102d4fbb9988e58995d302997953`.
+The separate [make check-all log](replays/c8e617a2/linked-suite-c8e617a2.log)
+includes 255 Python, 12 Lean, 11 worker, 199 Rust library, one binary,
+nine differential and one Rust-to-Lean test.
+
+In the four-module control the initial state, a leaf edit to M3 and a
+subsequent edit to M1 each matched a new serial process and independent
+Lean originals. The last edit invalidated M1 and M2. Reuse required
+the same claim bytes. New proofs required ordered kernel requests.
+The comparison preserves the raw IDs and clocks and checks them before
+excluding those fields from semantic equality. The [inventory](replays/c8e617a2/SHA256SUMS)
+includes six compressed transcripts, all three pairs of originals and
+replies, the lock and both error records. Changing the first conclusion
+to `n = 0` failed with [proof.reflexivity](replays/c8e617a2/resident.stderr).
+Appending a space to the lock failed with
+[package.lock_mismatch](replays/c8e617a2/stale.stderr).
+Neither attempt emitted any partial result.
+
+### Development failures
+
+The [initial compile](replays/c8e617a2/incr-project-compile.log) caught a
+claim representation mismatch. Two proposed changes to the host produced
+[different](replays/c8e617a2/incr-dry-host.log)
+[digests](replays/c8e617a2/incr-dev-host.log). The [restored build](replays/c8e617a2/incr-restored-host.log)
+matches the installed pin. Only a hash-checked disposable copy receives
+the development accessors. The [first prototype](replays/c8e617a2/linked-prototype.log)
+used a parent component in the project path. The [next](replays/c8e617a2/linked-prototype2.log)
+expected CLI envelope fields in the internal package. Use canonical paths
+and validate the native snapshot directly. Keep the CLI checks intact.
+
+### Unqualified machine
+
+At `b8e543a702300e2f5be1ce99f9d67e75aac49c1b`, the
+[supervisor controls](replays/b8e543a7/series-verify-b8e543a7.log)
+passed 64 focused tests and [265 Python tests](replays/b8e543a7/series-python-b8e543a7.log).
+The [host probe](replays/b8e543a7/series-host-b8e543a7.json) exited 3.
+It reported five logical CPUs, a quota of four, a 16 GiB limit and a
+read-only cgroup mount. All thirteen individual drivers and the
+[combined run](replays/b8e543a7/series-refusal.log) stopped before
+measurement. The [inventory](replays/b8e543a7/SHA256SUMS) includes
+each probe. Synthetic records exercise ordering and tamper detection.
+They supply no timing, memory or equivalence result for section C.
+
+Follow the [public procedure](../release/public-performance.md#complete-public-sequence)
+after runner and accounting review. The complete installed 1,000-claim
+build, 20 cold project observations and each series of 100 edits with
+fresh serial comparisons are outstanding. Retain all 1,080 observations,
+1,110 timing values, original transcripts and failures. Preserve every
+budget. The formal Q02 suite and G09 remain open.

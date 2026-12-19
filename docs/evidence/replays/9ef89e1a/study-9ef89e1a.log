@@ -1,0 +1,48 @@
+9ef89e1ac8b17a7c8b0c9ab1448b2d7c5f88067e
+test_changed_input_or_unrecognized_link (tests.test_relink.RelinkTests.test_changed_input_or_unrecognized_link) ... ok
+test_expected_integer_and_altered_conclusion (tests.test_relink.RelinkTests.test_expected_integer_and_altered_conclusion) ... ok
+test_source_pins_and_unsafe_links (tests.test_relink.RelinkTests.test_source_pins_and_unsafe_links) ... ok
+test_affected_inventory_for_entire_public_series (tests.test_linked.LinkedTests.test_affected_inventory_for_entire_public_series) ... ok
+test_development_copy_preserves_production_text (tests.test_linked.LinkedTests.test_development_copy_preserves_production_text) ... ok
+test_only_four_volatile_exchanges (tests.test_linked.LinkedTests.test_only_four_volatile_exchanges) ... ok
+test_serial_must_be_fresh_and_equivalent (tests.test_linked.LinkedTests.test_serial_must_be_fresh_and_equivalent) ... ok
+test_small_cross_module_reference (tests.test_linked.LinkedTests.test_small_cross_module_reference) ... ok
+test_unqualified_machine_cannot_start (tests.test_linked.LinkedTests.test_unqualified_machine_cannot_start) ... ok
+test_collector_refuses_before_project_or_lean (tests.test_project_evidence.ProjectEvidenceTests.test_collector_refuses_before_project_or_lean) ... ok
+test_no_original_without_accepted_lean (tests.test_project_evidence.ProjectEvidenceTests.test_no_original_without_accepted_lean) ... ok
+test_parse_every_claim_exactly_once (tests.test_project_evidence.ProjectEvidenceTests.test_parse_every_claim_exactly_once) ... ok
+test_semantic_inventory (tests.test_project_evidence.ProjectEvidenceTests.test_semantic_inventory) ... ok
+test_unchecked_edit_and_affected_projections (tests.test_project_evidence.ProjectEvidenceTests.test_unchecked_edit_and_affected_projections) ... ok
+test_cli_summary_full_json_and_lookup (tools.test_roadmap.RoadmapTests.test_cli_summary_full_json_and_lookup) ... ok
+test_graph_export (tools.test_roadmap.RoadmapTests.test_graph_export) ... ok
+test_invalid_graphs (tools.test_roadmap.RoadmapTests.test_invalid_graphs) ... ok
+test_only_done_satisfies_dependencies (tools.test_roadmap.RoadmapTests.test_only_done_satisfies_dependencies) ... ok
+test_parallel_work_remaining_weight_and_ties (tools.test_roadmap.RoadmapTests.test_parallel_work_remaining_weight_and_ties) ... ok
+test_schema_status_and_evidence_checks (tools.test_roadmap.RoadmapTests.test_schema_status_and_evidence_checks) ... ok
+test_absent_empty_and_substituted_files (tests.test_qualification.QualificationTests.test_absent_empty_and_substituted_files) ... ok
+test_duplicate_key_and_malformed_json (tests.test_qualification.QualificationTests.test_duplicate_key_and_malformed_json) ... ok
+test_empty_partial_duplicate_and_wrong_cases (tests.test_qualification.QualificationTests.test_empty_partial_duplicate_and_wrong_cases) ... ok
+test_failed_skipped_error_and_expected_failures (tests.test_qualification.QualificationTests.test_failed_skipped_error_and_expected_failures) ... ok
+test_passing_control_and_cli (tests.test_qualification.QualificationTests.test_passing_control_and_cli) ... ok
+test_registered_case_order_matches_discovery (tests.test_qualification.QualificationTests.test_registered_case_order_matches_discovery) ... ok
+test_stale_input_binary_policy_or_revision (tests.test_qualification.QualificationTests.test_stale_input_binary_policy_or_revision) ... ok
+test_tampered_report_even_with_recomputed_result_hash (tests.test_qualification.QualificationTests.test_tampered_report_even_with_recomputed_result_hash) ... ok
+test_unknown_never_dispatches (tests.test_qualification.QualificationTests.test_unknown_never_dispatches) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 9.614s
+
+OK
+Original worker 8b562bdb6ab15af78a7abcb3d4573f925be1f6dc248ea26f3d5854721ef54ae5 rejected all six altered reports
+Matched static {'sha256': '9b474443038c152e2637c7413f6763b06b35cec2c7bd6b65375231ccbb9c052c', 'needed': ['libm.so.6', 'libc.so.6'], 'version': 'Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, RelinkStudy)'}
+Matched dynamic {'sha256': '3125a92948278586ae33ffdc19b413e46dd3d9edfd1069ae71094a93a66a6d9a', 'needed': ['libgmp.so.10', 'libm.so.6', 'libc.so.6'], 'version': 'Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, RelinkStudy)'}
+Matched static {'sha256': '38bc663f0c33bf6f8a31ef157b6a083257fc0470f0a620444ce5eb1a65b849a9', 'needed': ['libm.so.6', 'libc.so.6'], 'version': 'Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, RelinkStudy)'}
+Matched dynamic {'sha256': 'fb56934492bf320ff2b9146d677d102a1ad8411b772542d2cb69e37bab79e9db', 'needed': ['libgmp.so.10', 'libm.so.6', 'libc.so.6'], 'version': 'Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, RelinkStudy)'}
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/work/q03-fixed/tests/relink_offline.py", line 166, in <module>
+    exercise(parser.parse_args())
+  File "/workspace/work/q03-fixed/tests/relink_offline.py", line 155, in exercise
+    raise ValueError("Relink outputs differ between fresh builds")
+ValueError: Relink outputs differ between fresh builds

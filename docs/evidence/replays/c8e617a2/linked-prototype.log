@@ -1,0 +1,7 @@
+Error: "package.unsafe_path: root at byte 0"
+Traceback (most recent call last):
+  File "/workspace/work/recheck-service/../linksmoke.py", line 31, in <module>
+    subprocess.run([probe,'lock',case],stdout=log,check=True)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '[PosixPath('/workspace/work/recheck-service/target/release/examples/linked_probe'), 'lock', PosixPath('/workspace/work/recheck-service/../linked-prototype/Sample')]' returned non-zero exit status 1.

@@ -1,0 +1,47 @@
+{
+  "dynamic": {
+    "needed": [
+      "libgmp.so.10",
+      "libm.so.6",
+      "libc.so.6"
+    ],
+    "sha256": "fb56934492bf320ff2b9146d677d102a1ad8411b772542d2cb69e37bab79e9db",
+    "version": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, RelinkStudy)"
+  },
+  "environment": {
+    "LC_ALL": "C",
+    "PATH": "/usr/bin:/bin",
+    "SOURCE_DATE_EPOCH": "1746069190"
+  },
+  "gmpSource": {
+    "files": {
+      "COPYING": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+      "COPYING.LESSERv3": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c",
+      "COPYINGv2": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+      "COPYINGv3": "e6037104443f9a7829b2aa7c5370d0789a7bda3ca65a0b904cdc0c2e285d9195",
+      "README": "5e9f9325fd702bc4bcda27d7a78fea88a2a09fa39b4b15ac7b9b205e0863dc7e"
+    },
+    "nix": "1clg7pbpk6qwxj5b2mw0pghzawp2qlm3jf9gdd8i6fl6yh2bnxaj",
+    "sha256": "5275bb04f4863a13516b2f39392ac5e272f5e1bb8057b18aec1c9b79d73d8fb2"
+  },
+  "objects": {
+    "alloc.o": "37c0d3e8c285c93e589b96925a7d77e63ddd1c19423f0e9c675d3d8d40f87b8f",
+    "interrupt.o": "b0dca58f25dae08b2e32da203f7077cddba7818462f62e771647862ef6ccc929",
+    "io.o": "185be2dabb70b3c3941edb97cc4be1f7416772be248fa996b010efeddc320533",
+    "memory.o": "9a6f6b45f96eee8106194d0f68be431838ae202588c9c7618711769de822c944",
+    "mimalloc.o": "b2860636cdccf5d42732cbceb9e1b1ed9a1fca971ae80f6af12e41f7b26f2ec4",
+    "object.o": "88252db9c68b7ca0a53dec0b727cf64c03f9de3dd5788d1a4dc654506f94d66a",
+    "shell.o": "1143a00ca27ed0267fc088c280e73e395b0a2cf3332a6e4fcd2fb083293a0a20",
+    "stackinfo.o": "ca95b2fbbc9fb55fbcce36a3aad81b2502160db047df66ef2c150b7f37c9c44d",
+    "thread.o": "74b130c744c8e2bfcb3b1535228dd6ce1ea8cf70570de52d822fbcbfd3c68d59"
+  },
+  "static": {
+    "needed": [
+      "libm.so.6",
+      "libc.so.6"
+    ],
+    "sha256": "38bc663f0c33bf6f8a31ef157b6a083257fc0470f0a620444ce5eb1a65b849a9",
+    "version": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, RelinkStudy)"
+  },
+  "worker": "8b562bdb6ab15af78a7abcb3d4573f925be1f6dc248ea26f3d5854721ef54ae5"
+}

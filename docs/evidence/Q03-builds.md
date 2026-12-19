@@ -99,3 +99,45 @@ Register `python3 tools/qualify.py run Q03` only once the suite covers
 the full acceptance criteria and requires the external findings. Until
 then, use the recipe above to check new public builds. Keep redistribution
 on hold.
+
+## Isolated relinking study
+
+Follow the [relink instructions](../release/rights.md) on the pinned
+Linux inputs. These experiments ran outside both installations. The
+original worker used the private installation. The other workers used
+temporary Lean roots. No library was installed or substituted in Lath.
+
+* At `1a10da51c907df764ddef83f6f3f68bd8e26dfdd` the
+  [first replay](replays/1a10da51/study-1a10da51.log) passed 29 focused
+  tests and 258 Python tests. The [records](replays/1a10da51/SHA256SUMS)
+  include the earlier missing header and incompatible local-exec
+  relocation failures. The helper includes the provisioned Clang headers
+  and recompiles the affected runtime objects. Compared with the
+  development build, the allocator object and both library hashes changed.
+* At `9ef89e1ac8b17a7c8b0c9ab1448b2d7c5f88067e` both builds passed the
+  worker comparison but [failed reproducibility](replays/9ef89e1a/study-9ef89e1a.log).
+  The [two inventories](replays/9ef89e1a/SHA256SUMS) isolate the object
+  difference to mimalloc. The bundled Clang 15 expands the current time
+  in the allocator banner even with the epoch set.
+* At `e9fb365fe426bebf6e852c0afe24d5161eadd3c7` the temporary allocator
+  source uses the UTC banner literals for the pinned epoch. Compiling
+  with `-Werror=date-time` guards against additional clock macros.
+  The [replay](replays/e9fb365f/study-e9fb365f.log) passed 30 focused
+  and [259 Python tests](replays/e9fb365f/study-python-e9fb365f.log).
+  All nine object hashes and both library hashes matched across fresh
+  builds. The [inventory](replays/e9fb365f/SHA256SUMS) includes source
+  hashes, the exact commands, dependency lists, requests and replies.
+
+| Compared output | SHA-256 |
+| --- | --- |
+| Static GNU MP study library | `137162d62bddf8849827986374e6f4fc83b87756c38687f6d1cbf9af7c29b1ef` |
+| Dynamic GNU MP study library | `942c83f2641c8962191a2a79d6534fb4d9f411b5f86a29e0d6418afc52485655` |
+| Worker replies excluding validated clocks | `8b562bdb6ab15af78a7abcb3d4573f925be1f6dc248ea26f3d5854721ef54ae5` |
+
+The direct workers agreed at trust level zero on the independently
+computed [natural number product](replays/e9fb365f/requests.jsonl),
+73 closure entries, no axioms and rejection of the product plus one.
+All six altered reports failed the controls. This covers one arithmetic
+case. It does not establish general equivalence, reproduction of the
+installed binary, usability under the installed pins or a right to
+redistribute. The release hold and earlier traced failure remain open.

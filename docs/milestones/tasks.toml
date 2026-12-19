@@ -501,8 +501,8 @@ status = "Blocked"
 acceptance = "Implement the C measurement protocol and meet all C budgets on the public twin. Include cold and warm startup, both conversions, total tree memory, full and incremental builds. Confirm full-serial equivalence."
 verify = "python3 tools/qualify.py run Q02"
 evidence = "docs/evidence/Q02-runner.md"
-commit = "48a90465a4dbc8fc0dd1cb11e759b578bd2da396"
-issues = "Codex, public controls through 48a90465. Eleven of thirteen drivers have unscored checks. Continue linked edits and fresh serial comparisons in work/recheck-service. A complete installed 1000-claim cold series is outstanding. Require a dedicated four-core fixed-mode Linux x86-64 runner with 32 GiB RAM, local SSD and delegated cgroup v2 memory accounting from the runner operator. Review per-descriptor resets before scoring. Recheck with python3 -m benchmarks.performance. Retain every C limit."
+commit = "b8e543a702300e2f5be1ce99f9d67e75aac49c1b"
+issues = "Codex, public controls through b8e543a7. All 13 drivers stop before measurement on this host. Four-module edits matched fresh serial proofs. Full cold and incremental series outstanding. Runner operator must supply an exclusive fixed-mode four-core Linux x86-64 host with 32 GiB RAM, local SSD and delegated cgroup v2 and review per-descriptor resets. Run python3 -m benchmarks.performance then python3 -m benchmarks.section_c PREFIX DELEGATION FRESH_OUTPUT. Keep every C limit and review the full suite."
 weight = 4
 
 [[task]]
@@ -515,8 +515,8 @@ status = "Blocked"
 acceptance = "Produce a locked build recipe, source and binary inventories, license and notice review and checksums. Require two clean installs per claimed platform, identical normalized artifacts and successful offline tutorial and example runs."
 verify = "python3 tools/qualify.py run Q03"
 evidence = "docs/evidence/Q03-builds.md"
-commit = "75a8cfcf0036df8bfce7e6f5334aca5abeb2c1d1"
-issues = "Codex completed two local Linux x86-64 GNU rebuilds from 75a8cfcf and both installed walkthroughs. Earlier traced lint revocation remains unexplained. Hold redistribution until the release owner and independent rights reviewer establish corresponding source and relinking materials for static GNU MP or another compliant arrangement, and close every rights finding. Require independent native reproduction and a reviewed complete suite. Replay with python3 -m tests.rebuild_offline FRESH_OUTPUT."
+commit = "e9fb365fe426bebf6e852c0afe24d5161eadd3c7"
+issues = "Codex, two local installs from 75a8cfcf and matching isolated study builds at e9fb365f. Earlier traced lint revocation remains unexplained. Release owner and independent rights reviewer must establish corresponding sources, usable relinking materials and delivery for the exact combination and close all rights findings before redistribution. Require independent native reproduction and a reviewed complete suite. Run python3 -m tests.rebuild_offline FRESH_OUTPUT and follow docs/release/rights.md."
 weight = 3
 
 [[task]]

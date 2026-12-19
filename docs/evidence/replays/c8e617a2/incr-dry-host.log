@@ -1,0 +1,17 @@
+   Compiling lath-preview v0.1.0 (/workspace/work/recheck-service/crates/lath)
+warning: type `Fault` is more private than the item `units`
+   --> crates/lath/src/service/format.rs:393:1
+    |
+393 | pub(crate) fn units(links: &Value, mut views: Linked) -> Result<Vec<Unit>, Fault> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ function `units` is reachable at visibility `pub(crate)`
+    |
+note: but type `Fault` is only usable at visibility `pub(self)`
+   --> crates/lath/src/service.rs:68:1
+    |
+ 68 | struct Fault {
+    | ^^^^^^^^^^^^
+    = note: `#[warn(private_interfaces)]` on by default
+
+warning: `lath-preview` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 3m 15s
+Host SHA-256 3f58d37d60d7ac956b3fc3da73ab27e9f3ab7539aaaa17d94aa38d26ad53583f

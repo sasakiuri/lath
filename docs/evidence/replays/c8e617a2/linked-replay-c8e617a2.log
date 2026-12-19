@@ -1,0 +1,128 @@
+c8e617a289f9db538029d28399dc94157c3aa7b0
+test_cli_summary_full_json_and_lookup (tools.test_roadmap.RoadmapTests.test_cli_summary_full_json_and_lookup) ... ok
+test_graph_export (tools.test_roadmap.RoadmapTests.test_graph_export) ... ok
+test_invalid_graphs (tools.test_roadmap.RoadmapTests.test_invalid_graphs) ... ok
+test_only_done_satisfies_dependencies (tools.test_roadmap.RoadmapTests.test_only_done_satisfies_dependencies) ... ok
+test_parallel_work_remaining_weight_and_ties (tools.test_roadmap.RoadmapTests.test_parallel_work_remaining_weight_and_ties) ... ok
+test_schema_status_and_evidence_checks (tools.test_roadmap.RoadmapTests.test_schema_status_and_evidence_checks) ... ok
+test_absent_empty_and_substituted_files (tests.test_qualification.QualificationTests.test_absent_empty_and_substituted_files) ... ok
+test_duplicate_key_and_malformed_json (tests.test_qualification.QualificationTests.test_duplicate_key_and_malformed_json) ... ok
+test_empty_partial_duplicate_and_wrong_cases (tests.test_qualification.QualificationTests.test_empty_partial_duplicate_and_wrong_cases) ... ok
+test_failed_skipped_error_and_expected_failures (tests.test_qualification.QualificationTests.test_failed_skipped_error_and_expected_failures) ... ok
+test_passing_control_and_cli (tests.test_qualification.QualificationTests.test_passing_control_and_cli) ... ok
+test_registered_case_order_matches_discovery (tests.test_qualification.QualificationTests.test_registered_case_order_matches_discovery) ... ok
+test_stale_input_binary_policy_or_revision (tests.test_qualification.QualificationTests.test_stale_input_binary_policy_or_revision) ... ok
+test_tampered_report_even_with_recomputed_result_hash (tests.test_qualification.QualificationTests.test_tampered_report_even_with_recomputed_result_hash) ... ok
+test_unknown_never_dispatches (tests.test_qualification.QualificationTests.test_unknown_never_dispatches) ... ok
+test_affected_inventory_for_entire_public_series (tests.test_linked.LinkedTests.test_affected_inventory_for_entire_public_series) ... ok
+test_development_copy_preserves_production_text (tests.test_linked.LinkedTests.test_development_copy_preserves_production_text) ... ok
+test_only_four_volatile_exchanges (tests.test_linked.LinkedTests.test_only_four_volatile_exchanges) ... ok
+test_serial_must_be_fresh_and_equivalent (tests.test_linked.LinkedTests.test_serial_must_be_fresh_and_equivalent) ... ok
+test_small_cross_module_reference (tests.test_linked.LinkedTests.test_small_cross_module_reference) ... ok
+test_unqualified_machine_cannot_start (tests.test_linked.LinkedTests.test_unqualified_machine_cannot_start) ... ok
+test_collector_refuses_before_project_or_lean (tests.test_project_evidence.ProjectEvidenceTests.test_collector_refuses_before_project_or_lean) ... ok
+test_no_original_without_accepted_lean (tests.test_project_evidence.ProjectEvidenceTests.test_no_original_without_accepted_lean) ... ok
+test_parse_every_claim_exactly_once (tests.test_project_evidence.ProjectEvidenceTests.test_parse_every_claim_exactly_once) ... ok
+test_semantic_inventory (tests.test_project_evidence.ProjectEvidenceTests.test_semantic_inventory) ... ok
+test_unchecked_edit_and_affected_projections (tests.test_project_evidence.ProjectEvidenceTests.test_unchecked_edit_and_affected_projections) ... ok
+test_accounting_requires_a_complete_idle_leaf (tests.test_cold.ColdTests.test_accounting_requires_a_complete_idle_leaf) ... ok
+test_deadline_and_busy_or_stale_leaf (tests.test_cold.ColdTests.test_deadline_and_busy_or_stale_leaf) ... ok
+test_exact_limits_and_no_incomplete_summary (tests.test_cold.ColdTests.test_exact_limits_and_no_incomplete_summary) ... ok
+test_failed_child_still_leaves_raw_output (tests.test_cold.ColdTests.test_failed_child_still_leaves_raw_output) ... ok
+test_incomplete_audit_and_changed_identity (tests.test_cold.ColdTests.test_incomplete_audit_and_changed_identity) ... ok
+test_refuse_bad_delegation_and_machine_without_launch (tests.test_cold.ColdTests.test_refuse_bad_delegation_and_machine_without_launch) ... ok
+test_exact_inventory_and_cutoffs (tests.test_performance.PerformanceTests.test_exact_inventory_and_cutoffs) ... ok
+test_missing_duplicate_reordered_and_unchecked_samples (tests.test_performance.PerformanceTests.test_missing_duplicate_reordered_and_unchecked_samples) ... ok
+test_rank_and_tree_peak (tests.test_performance.PerformanceTests.test_rank_and_tree_peak) ... ok
+test_unreadable_controller_is_unknown (tests.test_performance.PerformanceTests.test_unreadable_controller_is_unknown) ... ok
+test_edit_chain (tests.test_resident.ResidentTests.test_edit_chain) ... ok
+test_fail_without_launch_when_accounting_is_unavailable (tests.test_resident.ResidentTests.test_fail_without_launch_when_accounting_is_unavailable) ... ok
+test_fresh_descriptor_for_each_window (tests.test_resident.ResidentTests.test_fresh_descriptor_for_each_window) ... ok
+test_require_new_endpoint_ids (tests.test_resident.ResidentTests.test_require_new_endpoint_ids) ... ok
+test_resident_memory_never_ignores_the_lifetime_peak (tests.test_resident.ResidentTests.test_resident_memory_never_ignores_the_lifetime_peak) ... ok
+test_diamond_and_domains (tests.test_public_project.PublicProjectTests.test_diamond_and_domains) ... ok
+test_edits_preserve_claims_and_affect_exact_clients (tests.test_public_project.PublicProjectTests.test_edits_preserve_claims_and_affect_exact_clients) ... ok
+test_pinned_sources (tests.test_public_project.PublicProjectTests.test_pinned_sources) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 5.384s
+
+OK
+Unqualified machine: No four-core affinity, Memory limit below 32 GiB or unavailable, Fresh cgroup v2 memory.peak accounting unavailable
+Unqualified machine: No four-core affinity, Memory limit below 32 GiB or unavailable, Fresh cgroup v2 memory.peak accounting unavailable
+    Finished `release` profile [optimized] target(s) in 0.15s
+Host SHA-256 e9c539c74034b668c8aaca4365025e9cd97e5515b95f29e6d5d4a61bf4b7c111
+Linked controls c8e617a289f9db538029d28399dc94157c3aa7b0
+   Compiling serde_core v1.0.230
+   Compiling proc-macro2 v1.0.107
+   Compiling typenum v1.20.1
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling hybrid-array v0.4.16
+   Compiling zmij v1.0.23
+   Compiling cpufeatures v0.3.2
+   Compiling syn v3.0.10
+   Compiling block-buffer v0.12.2
+   Compiling crypto-common v0.2.2
+   Compiling serde_json v1.0.157
+   Compiling winnow v1.0.5
+   Compiling serde v1.0.230
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling digest v0.11.3
+   Compiling serde_derive v1.0.230
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling serde_spanned v1.1.3
+   Compiling itoa v1.0.19
+   Compiling cfg-if v1.0.5
+   Compiling memchr v2.8.4
+   Compiling sha2 v0.11.3
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling lath-preview v0.1.0 (/tmp/tmpek4nj_ls/source/crates/lath)
+    Finished `release` profile [optimized] target(s) in 4m 40s
+    Checking serde_core v1.0.230
+    Checking typenum v1.20.1
+    Checking hybrid-array v0.4.16
+    Checking crypto-common v0.2.2
+    Checking block-buffer v0.12.2
+    Checking winnow v1.0.5
+    Checking toml_parser v1.1.7+spec-1.1.0
+    Checking digest v0.11.3
+    Checking zmij v1.0.23
+    Checking cpufeatures v0.3.2
+    Checking toml_datetime v1.1.3+spec-1.1.0
+    Checking serde_spanned v1.1.3
+    Checking cfg-if v1.0.5
+    Checking memchr v2.8.4
+    Checking itoa v1.0.19
+    Checking serde_json v1.0.157
+    Checking sha2 v0.11.3
+    Checking toml v1.2.3+spec-1.1.0
+    Checking serde v1.0.230
+    Checking lath-preview v0.1.0 (/tmp/tmpek4nj_ls/source/crates/lath)
+    Finished `release` profile [optimized] target(s) in 33.35s
+   Compiling lath-preview v0.1.0 (/tmp/tmpek4nj_ls/source/crates/lath)
+    Finished `release` profile [optimized] target(s) in 4m 13s
+     Running unittests src/lib.rs (target/release/deps/lath_preview-93f9cd887693867b)
+
+running 7 tests
+test incremental::project::tests::reject_incomplete_or_tampered_claims ... ok
+test incremental::project::tests::keep_external_inputs_and_both_dependency_paths ... ok
+test incremental::tests::binds_every_input ... ok
+test incremental::tests::bounds_evidence_storage ... ok
+test incremental::tests::protects_cached_evidence ... ok
+test incremental::tests::records_transitive_imports ... ok
+test incremental::tests::rejects_late_publication ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 194 filtered out; finished in 0.00s
+
+{"binarySha256": "d3723aa808bc2422e96d2aabf4b435b107c5102d4fbb9988e58995d302997953", "build": ["cargo", "build", "--release", "--locked", "--offline", "--example", "linked_probe", "--target-dir", "target"], "instrumented": {"examples/linked_probe.rs": "7508f537ada749bdeac4ba30db83323ecb5fe5c48c0348e5440a072d8b30d004", "src/incremental.rs": "cefe0e24c655f296ae43f9dacb3813e140ce448ec6c5235e1d6d3f6bff44aede", "src/incremental/project.rs": "f9905c10eb094c587a551968e1169c9fb69a8adcec717e06c0e87cdba9bfbb2e", "src/paper/claims.rs": "eb5f4e5545c9adecd7c015569338578742510c0e399fa54879bd52868b4f3f5a", "src/service.rs": "eb236b3b41b795a8440251405622ca00472720c4e54c25444c3429e43a82ed73"}}
+Resident 0 93e7cce482034b5e585b458f0bf2ca53811462339186ca34cfe3940b43b5d8d2 5ffa6516b3289c356b9d1b46db949bb51a2bb242048b0e2c67f2cccf26d73f4e
+Matched fresh serial 0 5484833e5583baa56e5a96f40f2c2ea916bff38497d0da15a3381986216fd9a4 8566bdd328a67ed12af2c85d315dbfb2b15d04821b5399e59ee7b75fbf668fed
+Resident 1 d68aae9ff8070b5cd2608f6b7c3f58b4d995d92a35a18ff6936426c9ea2e06b9 dbe7edf04f44bf890eac3d2e104a1f837cd5af51a3224f9fe2415c966fa0b95f
+Matched fresh serial 1 8dfa9c39f675b7dcd000394c7019a338cd8b5d921037892fff1640255087ce6d 09a2d9a92966d5c2f15192536360dd7470fb9dd22aab200f3e533398c87e8df0
+Resident 2 841047fb2fbc493becb9d37afcfd9830ebe8443bd9d5a4e8a8c8a76fc610c613 c8d3f5bd817dc54b2a9489bbd684200288ca0f367dc3f19f3893eb0c17f007f2
+Matched fresh serial 2 37f45853d7e0746403898da4f2f49c9adfb734497457087578e021197cfd7bef dfe0ee2517c6a303e9eb6a9239dc8fe8516260d53b17ab83458e38f650d24892
+Rejected changed goal without partial publication
+Rejected stale lock without publication
+Four-module functional control only. No incremental score.
+## HEAD (no branch)

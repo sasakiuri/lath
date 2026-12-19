@@ -1,0 +1,8 @@
+Error: "incremental.project: missing locked proof evidence at byte 0"
+Traceback (most recent call last):
+  File "/workspace/work/recheck-service/../linksmoke.py", line 38, in <module>
+    run('resident',n,proc)
+  File "/workspace/work/recheck-service/../linksmoke.py", line 22, in run
+    if not line: raise ValueError('Incomplete response')
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Incomplete response

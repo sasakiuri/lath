@@ -1,0 +1,102 @@
+ld.lld: error: relocation R_X86_64_TPOFF32 against lean::g_finalizing cannot be used with -shared
+>>> defined in /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a(thread.cpp.o)
+>>> referenced by thread.cpp
+>>>               thread.cpp.o:(lean_finalize_thread) in archive /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a
+
+ld.lld: error: relocation R_X86_64_TPOFF32 against lean::g_finalizing cannot be used with -shared
+>>> defined in /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a(thread.cpp.o)
+>>> referenced by thread.cpp
+>>>               thread.cpp.o:(lean_finalize_thread) in archive /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a
+
+ld.lld: error: relocation R_X86_64_TPOFF32 against lean::g_finalizing cannot be used with -shared
+>>> defined in /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a(thread.cpp.o)
+>>> referenced by thread.cpp
+>>>               thread.cpp.o:(lean::run_thread_finalizers()) in archive /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a
+
+ld.lld: error: relocation R_X86_64_TPOFF32 against lean::g_finalizing cannot be used with -shared
+>>> defined in /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a(thread.cpp.o)
+>>> referenced by thread.cpp
+>>>               thread.cpp.o:(lean::run_post_thread_finalizers()) in archive /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a
+
+ld.lld: error: relocation R_X86_64_TPOFF32 against lean::g_finalizing cannot be used with -shared
+>>> defined in /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a(thread.cpp.o)
+>>> referenced by thread.cpp
+>>>               thread.cpp.o:(lean::in_thread_finalization()) in archive /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a
+
+ld.lld: error: relocation R_X86_64_TPOFF32 against lean::g_finalizing cannot be used with -shared
+>>> defined in /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a(thread.cpp.o)
+>>> referenced by thread.cpp
+>>>               thread.cpp.o:(lean::run_thread_finalizers_core(std::__1::vector<std::__1::pair<void (*)(void*), void*>, std::__1::allocator<std::__1::pair<void (*)(void*), void*>>>&)) in archive /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a
+
+ld.lld: error: relocation R_X86_64_TPOFF32 against lean::g_finalizing cannot be used with -shared
+>>> defined in /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a(thread.cpp.o)
+>>> referenced by thread.cpp
+>>>               thread.cpp.o:(lean::thread_finalizers_manager::finalize_thread(void*)) in archive /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a
+
+ld.lld: error: relocation R_X86_64_TPOFF32 against lean::g_finalizing cannot be used with -shared
+>>> defined in /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a(thread.cpp.o)
+>>> referenced by thread.cpp
+>>>               thread.cpp.o:(lean::thread_finalizers_manager::finalize_thread(void*)) in archive /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a
+
+ld.lld: error: relocation R_X86_64_TPOFF32 against lean::g_current_task_object cannot be used with -shared
+>>> defined in /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a(object.cpp.o)
+>>> referenced by object.cpp
+>>>               object.cpp.o:(lean::task_bind_fn1(lean_object*, lean_object*, lean_object*)) in archive /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a
+
+ld.lld: error: relocation R_X86_64_TPOFF32 against lean::g_current_task_object cannot be used with -shared
+>>> defined in /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a(object.cpp.o)
+>>> referenced by object.cpp
+>>>               object.cpp.o:(lean_io_check_canceled_core) in archive /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a
+
+ld.lld: error: relocation R_X86_64_TPOFF32 against lean::g_current_task_object cannot be used with -shared
+>>> defined in /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a(object.cpp.o)
+>>> referenced by object.cpp
+>>>               object.cpp.o:(lean::task_manager::wait_for(lean_task*)) in archive /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a
+
+ld.lld: error: relocation R_X86_64_TPOFF32 against lean::g_current_task_object cannot be used with -shared
+>>> defined in /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a(object.cpp.o)
+>>> referenced by object.cpp
+>>>               object.cpp.o:(lean::task_manager::run_task(std::__1::unique_lock<std::__1::mutex>&, lean_task*)) in archive /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a
+
+ld.lld: error: relocation R_X86_64_TPOFF32 against lean::g_current_task_object cannot be used with -shared
+>>> defined in /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a(object.cpp.o)
+>>> referenced by object.cpp
+>>>               object.cpp.o:(lean::task_manager::run_task(std::__1::unique_lock<std::__1::mutex>&, lean_task*)) in archive /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a
+
+ld.lld: error: relocation R_X86_64_TPOFF32 against lean::g_current_task_object cannot be used with -shared
+>>> defined in /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a(object.cpp.o)
+>>> referenced by object.cpp
+>>>               object.cpp.o:(lean::task_manager::run_task(std::__1::unique_lock<std::__1::mutex>&, lean_task*)) in archive /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a
+
+ld.lld: error: relocation R_X86_64_TPOFF32 against lean::g_current_task_object cannot be used with -shared
+>>> defined in /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a(object.cpp.o)
+>>> referenced by object.cpp
+>>>               object.cpp.o:(lean::task_manager::run_task(std::__1::unique_lock<std::__1::mutex>&, lean_task*)) in archive /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a
+
+ld.lld: error: relocation R_X86_64_TPOFF32 against lean::g_heartbeat cannot be used with -shared
+>>> defined in /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a(interrupt.cpp.o)
+>>> referenced by interrupt.cpp
+>>>               interrupt.cpp.o:(lean::inc_heartbeat()) in archive /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a
+
+ld.lld: error: relocation R_X86_64_TPOFF32 against lean::g_heartbeat cannot be used with -shared
+>>> defined in /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a(interrupt.cpp.o)
+>>> referenced by interrupt.cpp
+>>>               interrupt.cpp.o:(lean::reset_heartbeat()) in archive /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a
+
+ld.lld: error: relocation R_X86_64_TPOFF32 against lean::g_max_heartbeat cannot be used with -shared
+>>> defined in /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a(interrupt.cpp.o)
+>>> referenced by interrupt.cpp
+>>>               interrupt.cpp.o:(lean::set_max_heartbeat(unsigned long)) in archive /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a
+
+ld.lld: error: relocation R_X86_64_TPOFF32 against lean::g_max_heartbeat cannot be used with -shared
+>>> defined in /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a(interrupt.cpp.o)
+>>> referenced by interrupt.cpp
+>>>               interrupt.cpp.o:(lean::get_max_heartbeat()) in archive /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a
+
+ld.lld: error: relocation R_X86_64_TPOFF32 against lean::g_max_heartbeat cannot be used with -shared
+>>> defined in /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a(interrupt.cpp.o)
+>>> referenced by interrupt.cpp
+>>>               interrupt.cpp.o:(lean::set_max_heartbeat_thousands(unsigned int)) in archive /home/agent/.local/lean-4.19.0-linux/lib/lean/libleanrt.a
+
+ld.lld: error: too many errors emitted, stopping now (use --error-limit=0 to see all errors)
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

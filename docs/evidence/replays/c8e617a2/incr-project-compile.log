@@ -1,0 +1,45 @@
+   Compiling serde_core v1.0.230
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+    Checking typenum v1.20.1
+    Checking hybrid-array v0.4.16
+   Compiling cpufeatures v0.3.2
+   Compiling zmij v1.0.23
+   Compiling syn v3.0.10
+    Checking block-buffer v0.12.2
+    Checking crypto-common v0.2.2
+    Checking winnow v1.0.5
+   Compiling serde_json v1.0.157
+   Compiling serde v1.0.230
+    Checking toml_parser v1.1.7+spec-1.1.0
+    Checking digest v0.11.3
+   Compiling serde_derive v1.0.230
+    Checking serde_spanned v1.1.3
+    Checking toml_datetime v1.1.3+spec-1.1.0
+    Checking itoa v1.0.19
+    Checking cfg-if v1.0.5
+    Checking memchr v2.8.4
+    Checking sha2 v0.11.3
+    Checking toml v1.2.3+spec-1.1.0
+    Checking lath-preview v0.1.0 (/workspace/work/recheck-service/crates/lath)
+error[E0277]: can't compare `serde_json::Value` with `Vec<serde_json::Value>`
+   --> crates/lath/src/incremental/project.rs:214:53
+    |
+214 |                     || row["projection"]["origins"] != projection.origins
+    |                                                     ^^ no implementation for `serde_json::Value == Vec<serde_json::Value>`
+    |
+    = help: the trait `PartialEq<Vec<serde_json::Value>>` is not implemented for `serde_json::Value`
+    = help: the following other types implement trait `PartialEq<Rhs>`:
+              `&mut serde_json::Value` implements `PartialEq<bool>`
+              `&mut serde_json::Value` implements `PartialEq<f32>`
+              `&mut serde_json::Value` implements `PartialEq<f64>`
+              `&mut serde_json::Value` implements `PartialEq<i16>`
+              `&mut serde_json::Value` implements `PartialEq<i32>`
+              `&mut serde_json::Value` implements `PartialEq<i64>`
+              `&mut serde_json::Value` implements `PartialEq<i8>`
+              `&mut serde_json::Value` implements `PartialEq<isize>`
+            and 35 others
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `lath-preview` (lib) due to 1 previous error

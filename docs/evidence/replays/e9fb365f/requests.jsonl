@@ -1,0 +1,3 @@
+{"id": 1, "method": "capabilities", "params": {}, "version": 2}
+{"id": 2, "version": 2, "method": "verify", "params": {"names": ["product_control"], "code": "import Mathlib.Data.Real.Basic\n\ntheorem product_control :\n    (12345678901234567890 : Nat) * 9876543210 = 121932631124828532111263526900 := by decide\n", "closure": 1}}
+{"id": 3, "version": 2, "method": "verify", "params": {"names": ["product_control"], "code": "import Mathlib.Data.Real.Basic\n\ntheorem product_control :\n    (12345678901234567890 : Nat) * 9876543210 = 121932631124828532111263526901 := by decide\n", "closure": 1}}
