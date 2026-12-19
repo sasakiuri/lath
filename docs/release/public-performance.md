@@ -170,6 +170,35 @@ This use of kernel peak windows requires review as an equivalent native
 measurement before any qualification credit. The driver cannot approve
 its own accounting method.
 
+### Check peak accounting before collection
+
+Run the [accounting control](../../benchmarks/accounting.py) on the
+proposed runner with a fresh output path. Retain the observation for
+independent review alongside the kernel and controller configuration.
+
+```sh
+python3 -m unittest -v tests.test_controller_paths tests.test_accounting
+python3 -m benchmarks.accounting "$DELEGATION" "$ACCOUNTING_OUTPUT"
+```
+
+In a new private leaf a [helper](../../benchmarks/charge.py) starts one
+descendant. Only that descendant allocates the two test regions. It
+touches every page of 64 MiB, unmaps it, then touches 8 MiB. At each
+step read both process IDs from the leaf and inspect current charges.
+Use the same per-descriptor peak windows as the resident workload.
+Check anonymous memory while each allocation is held. Require a drop
+on release, a smaller second peak and a lifetime maximum that still
+covers the first peak after exit. Keep the replies, counters, executable
+source digest, errors and the final lifetime record. A missing charge,
+a reused cumulative peak or a reset that loses the lifetime maximum
+invalidates the control.
+
+The complete supervisor performs this control once in its own leaf
+before dispatching any workload and checks the record's digest again
+at the end. No control observation enters the workload counts. Running
+this check on an approved host still requires the operator to review
+the accounting method and its coverage of all descendants.
+
 ## Parsing and compilation
 
 The [Rust batch client](../../crates/lath/examples/batch_probe.rs)

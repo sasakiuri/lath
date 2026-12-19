@@ -61,6 +61,11 @@ def store(folder, rows):
 
 
 class SeriesTests(unittest.TestCase):
+    def synthetic_accounting(self, parent, output, commit):
+        self.assertEqual(commit, "fixture")
+        suite.save(output / "accounting.json", {"synthetic": True})
+        (output / "accounting.stderr").touch(exist_ok=False)
+
     def test_cpu_quota_and_hardware_threads(self):
         cores = [["0", str(i)] for i in range(4)]
         for quota in ("max 100000", "400000 100000", "500000 100000"):
@@ -122,6 +127,7 @@ class SeriesTests(unittest.TestCase):
                 patch.object(suite, "dispatch", side_effect=ValueError("failed sample")) as dispatch:
             root = Path(temp)
             output = root / "test"
+            self.enterContext(patch.object(suite.accounting, "control", self.synthetic_accounting))
             with self.assertRaisesRegex(ValueError, "failed sample"):
                 suite.run(root, root, output)
             with self.assertRaises(FileExistsError):
@@ -171,7 +177,8 @@ class SeriesTests(unittest.TestCase):
                     (output.parent / "cold/00.json").write_bytes(b"changed")
                 return observations
 
-            with TemporaryDirectory() as temp, patch.object(suite.cold, "probe", return_value=profile), \
+            with TemporaryDirectory() as temp, patch.object(suite.accounting, "control", self.synthetic_accounting), \
+                    patch.object(suite.cold, "probe", return_value=profile), \
                     patch.object(suite.cold, "delegation"), patch.object(suite.cold, "clean_revision",
                     return_value="fixture"), patch.object(suite.cold, "inventory", return_value={}), \
                     patch.object(suite, "dispatch", side_effect=collect):
@@ -189,3 +196,18 @@ class SeriesTests(unittest.TestCase):
                     indexed = suite.read(output / "checksums.json")
                     self.assertEqual(indexed["summary.json"], suite.digest(output / "summary.json"))
                 self.assertEqual(order, [job.name for job in performance.PLAN])
+
+    def test_no_dispatch_on_bad_peak_control(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            output = root / "series"
+            self.enterContext(patch.object(suite.cold, "probe", return_value={"obstacles": []}))
+            self.enterContext(patch.object(suite.cold, "delegation"))
+            self.enterContext(patch.object(suite.cold, "clean_revision", return_value="fixture"))
+            self.enterContext(patch.object(suite.cold, "inventory", return_value={}))
+            self.enterContext(patch.object(suite.accounting, "control", side_effect=ValueError("peak")))
+            dispatch = self.enterContext(patch.object(suite, "dispatch"))
+            with self.assertRaisesRegex(ValueError, "peak"):
+                suite.run(root, root, output)
+            dispatch.assert_not_called()
+            self.assertFalse((output / "progress.jsonl").exists())

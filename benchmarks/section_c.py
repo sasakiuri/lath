@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from benchmarks import batch, cold, linked, project, resident, semantic, translation
+from benchmarks import accounting, batch, cold, linked, project, resident, semantic, translation
 from benchmarks.performance import PLAN, summarize, summarize_workload
 from tests.qualification_modules import unique
 from tools.install import digest
@@ -152,7 +152,12 @@ def run(prefix, parent, output):
     installed = cold.inventory(prefix)
     save(output / "session.json", dict(commit=commit, jobs=[asdict(j) for j in PLAN],
                                        installed=installed, scope="public development"))
-    rows, files = [], {}
+    accounting.control(parent, output, commit)
+    files = {name: digest(output / name) for name in (
+        "session.json", "probe.json", "accounting.json", "accounting.stderr")}
+    if cold.clean_revision() != commit or cold.probe(parent) != profile:
+        raise ValueError("Changed host or revision after accounting control")
+    rows = []
     with (output / "progress.jsonl").open("x") as log:
         for job in PLAN:
             folder = output / job.name
