@@ -1,0 +1,54 @@
+test_build_substitution_and_reuse (tests.test_candidate.CandidateTests.test_build_substitution_and_reuse) ... ok
+test_guard_serializes_rebuilds_and_public_installations (tests.test_candidate.CandidateTests.test_guard_serializes_rebuilds_and_public_installations) ... Installation space {}
+ok
+test_installation_space_before_dispatch (tests.test_candidate.CandidateTests.test_installation_space_before_dispatch) ... ok
+test_matrix_is_derived_from_ledger (tests.test_candidate.CandidateTests.test_matrix_is_derived_from_ledger) ... ok
+test_no_changed_snapshot_or_unknown_suite (tests.test_candidate.CandidateTests.test_no_changed_snapshot_or_unknown_suite) ... Installation space {}
+ok
+test_no_plan_without_authentication (tests.test_candidate.CandidateTests.test_no_plan_without_authentication) ... ok
+test_public_identity_binds_inputs_and_support_matrix (tests.test_candidate.CandidateTests.test_public_identity_binds_inputs_and_support_matrix) ... ok
+test_bytes_modes_and_names (tests.test_rebuild.RebuildTests.test_bytes_modes_and_names) ... ok
+test_paper_lock_uses_only_installed_cli (tests.test_rebuild.RebuildTests.test_paper_lock_uses_only_installed_cli) ... ok
+test_paper_snapshots_are_independent (tests.test_rebuild.RebuildTests.test_paper_snapshots_are_independent) ... ok
+test_recipe_mismatch (tests.test_rebuild.RebuildTests.test_recipe_mismatch) ... ok
+test_reject_links_and_unlisted_files (tests.test_rebuild.RebuildTests.test_reject_links_and_unlisted_files) ... ok
+test_runtime_notices (tests.test_rebuild.RebuildTests.test_runtime_notices) ... ok
+test_changed_replay_cannot_finish (tests.test_rebuild.ReplayTests.test_changed_replay_cannot_finish) ... ok
+test_launch_error_without_trace (tests.test_rebuild.ReplayTests.test_launch_error_without_trace) ... ok
+test_malformed_response_after_clean_trace (tests.test_rebuild.ReplayTests.test_malformed_response_after_clean_trace) ... ok
+test_no_trace_reuse_after_success (tests.test_rebuild.ReplayTests.test_no_trace_reuse_after_success) ... ok
+test_raw_records_for_both_installs (tests.test_rebuild.ReplayTests.test_raw_records_for_both_installs) ... ok
+test_revocation_is_logged_and_stops_the_walkthrough (tests.test_rebuild.ReplayTests.test_revocation_is_logged_and_stops_the_walkthrough) ... ok
+test_timeout_with_partial_bytes (tests.test_rebuild.ReplayTests.test_timeout_with_partial_bytes) ... ok
+test_zero_exit_with_network_trace (tests.test_rebuild.ReplayTests.test_zero_exit_with_network_trace) ... ok
+test_gate_names_and_producers_match_release_policy (tests.test_decision.DecisionTests.test_gate_names_and_producers_match_release_policy) ... ok
+test_no_aliases_in_object_store (tests.test_decision.DecisionTests.test_no_aliases_in_object_store) ... ok
+test_no_early_closing_and_no_missing_role_pins (tests.test_decision.DecisionTests.test_no_early_closing_and_no_missing_role_pins) ... ok
+test_reject_incomplete_audit (tests.test_decision.DecisionTests.test_reject_incomplete_audit) ... ok
+test_reject_partial_mixed_and_unknown_gates (tests.test_decision.DecisionTests.test_reject_partial_mixed_and_unknown_gates) ... ok
+test_reviewers_cannot_score_or_implement (tests.test_decision.DecisionTests.test_reviewers_cannot_score_or_implement) ... ok
+test_a_denominators_and_rejection_categories (tests.test_trials.TrialTests.test_a_denominators_and_rejection_categories) ... ok
+test_agent_budgets_and_undefined_rate (tests.test_trials.TrialTests.test_agent_budgets_and_undefined_rate) ... ok
+test_anonymous_allocation_and_charged_time (tests.test_trials.TrialTests.test_anonymous_allocation_and_charged_time) ... ok
+test_c_budgets_apply_to_each_platform (tests.test_trials.TrialTests.test_c_budgets_apply_to_each_platform) ... ok
+test_conversion_and_completion_boundaries (tests.test_trials.TrialTests.test_conversion_and_completion_boundaries) ... ok
+test_cli_summary_full_json_and_lookup (tools.test_roadmap.RoadmapTests.test_cli_summary_full_json_and_lookup) ... ok
+test_graph_export (tools.test_roadmap.RoadmapTests.test_graph_export) ... ok
+test_invalid_graphs (tools.test_roadmap.RoadmapTests.test_invalid_graphs) ... ok
+test_only_done_satisfies_dependencies (tools.test_roadmap.RoadmapTests.test_only_done_satisfies_dependencies) ... ok
+test_parallel_work_remaining_weight_and_ties (tools.test_roadmap.RoadmapTests.test_parallel_work_remaining_weight_and_ties) ... ok
+test_schema_status_and_evidence_checks (tools.test_roadmap.RoadmapTests.test_schema_status_and_evidence_checks) ... ok
+test_absent_empty_and_substituted_files (tests.test_qualification.QualificationTests.test_absent_empty_and_substituted_files) ... ok
+test_duplicate_key_and_malformed_json (tests.test_qualification.QualificationTests.test_duplicate_key_and_malformed_json) ... ok
+test_empty_partial_duplicate_and_wrong_cases (tests.test_qualification.QualificationTests.test_empty_partial_duplicate_and_wrong_cases) ... ok
+test_failed_skipped_error_and_expected_failures (tests.test_qualification.QualificationTests.test_failed_skipped_error_and_expected_failures) ... ok
+test_passing_control_and_cli (tests.test_qualification.QualificationTests.test_passing_control_and_cli) ... ok
+test_registered_case_order_matches_discovery (tests.test_qualification.QualificationTests.test_registered_case_order_matches_discovery) ... ok
+test_stale_input_binary_policy_or_revision (tests.test_qualification.QualificationTests.test_stale_input_binary_policy_or_revision) ... ok
+test_tampered_report_even_with_recomputed_result_hash (tests.test_qualification.QualificationTests.test_tampered_report_even_with_recomputed_result_hash) ... ok
+test_unknown_never_dispatches (tests.test_qualification.QualificationTests.test_unknown_never_dispatches) ... ok
+
+----------------------------------------------------------------------
+Ran 47 tests in 10.875s
+
+OK

@@ -274,3 +274,50 @@ and a clean `make check-all` including 287 Python, 12 Lean integration,
 Rust-to-Lean test. The [formal invocation](replays/f30bddc3/q03-verify-f30bddc3.log)
 exited 2 for the unregistered suite. No distribution rights, independent
 reproduction or historical worker-state finding follows from these tests.
+
+### Complete local walkthrough at f30bddc3
+
+Run `python3 -Bu -m tests.rebuild_offline OUTPUT` on the provisioned
+revision above. Both clean builds and both installed workflows
+[finished successfully](replays/f30bddc3/walkthrough.log).
+The [raw capture archive](replays/f30bddc3/captures.tar.xz) contains
+both inventories, installer requests and streams, and 22 installed
+invocations per build. Each includes the syscall trace, request,
+response, error stream and outcome. Each run checked all ten example
+documents and both PDF passes. The expected open-proof and stale
+revision refusals occurred in both runs. No diagnostics were suppressed.
+
+The two inventory files are byte-identical. Each records 1,097 tracked
+source files and 2,454 installed entries. The installed tree, including
+all modes, matches the earlier locked installation at 75a8cfcf.
+The [internal manifest](replays/f30bddc3/captures.sha256) lists 277
+files. Check the outer inventory first. From the replay directory use
+a fresh destination and allow 180 MiB for the uncompressed records.
+
+```sh
+sha256sum --check SHA256SUMS
+mkdir "$OUTPUT"
+tar -xJf captures.tar.xz -C "$OUTPUT"
+cmp captures.sha256 "$OUTPUT/SHA256SUMS"
+(cd "$OUTPUT" && sha256sum --check SHA256SUMS && cmp a.json second-path.json)
+```
+
+| Item | SHA-256 |
+| --- | --- |
+| Each inventory JSON | `3ea79a34a9a468adda458245ba977c37323a6578648de6b6c092afaf22deaf51` |
+| Internal manifest | `b322b16938e604cb9dd0a96556c080718284b1a6950ed368d2900cb21b28f9a3` |
+| Retained XZ archive | `cfcf197a4fc4626f402629366e27898087cd259938d211b2f569682642b87dc5` |
+
+The [additional capture check](replays/f30bddc3/capture-audit.log)
+records the digest of the intermediate gzip archive. Its decompressed
+tar stream matched the retained archive byte for byte. Every final
+member was independently checked against the internal manifest.
+
+An attempted comparison against the separate private development
+prefix [failed at the checksum file mode](replays/f30bddc3/development-mode-mismatch.log).
+All file bytes matched. The development copy used 0700 instead of 0755
+on 414 directories and 0600 instead of 0644 on the checksum list.
+No permission was normalized. That copy is ineligible as an identical
+rebuild. These two successful installs used one machine with offline
+dependency resolution. They establish no independent runner identity,
+external rights clearance or network isolation of the whole machine.

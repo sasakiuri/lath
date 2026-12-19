@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/lath/../work/q03-check-archives.py", line 16, in <module>
+    assert (p.stat().st_mode & 0o7777)==entry['mode'],name
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: SHA256SUMS

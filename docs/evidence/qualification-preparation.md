@@ -127,3 +127,35 @@ The historical Q01 report concerns its original revision only. Run
 installation workflows serially in fresh roots with checked temporary
 capacity. Keep any later development replay distinct. No release
 candidate or sealed study was involved.
+
+### Separate installation capacity control
+
+At `4156aca816dff9ef24b1c95f557185017b6dae1d` the two-build command
+and the public installation wrapper share a nonblocking advisory lock
+on the temporary root for this user. Before running an installation
+suite, compare the destination capacity and available inodes against
+the size of the reference tree with per-file allocation rounding.
+Recheck source and payload snapshots after execution. This blocks
+known shortages and overlapping guarded installations. It cannot
+reserve space against unrelated writers or estimate every temporary
+allocation. Keep other installation commands out of the run.
+
+An early [unit test](replays/4156aca8/capacity-dev.log) failed on an
+incorrect test attribute before exercising contention. Using the
+fixture's source commit fixed the control. The
+[records](replays/4156aca8/SHA256SUMS) include 47 focused checks and
+306 Python tests. Use `python3 -m unittest -v tests.test_candidate tests.test_rebuild`.
+With the previous two-build run finished, use the following commands on the later revision.
+
+```sh
+python3 -m tools.candidate "$PREFIX" --walkthrough Q01 > "$REPORT"
+python3 tools/qualify.py verify Q01 "$REPORT" "$TRUSTED_SHA256"
+```
+
+The [separate Q01 control](replays/4156aca8/capacity-Q01-4156aca8.log)
+found 2,606,338,048 bytes available against an estimate of 1,503,137,792.
+All five tests passed. The [report](replays/4156aca8/capacity-Q01-4156aca8.json)
+has SHA-256 `96c5a28134285a3eda0658361057bca10f1407c026f47231e84421a62b91d2f4`.
+The [consistency check](replays/4156aca8/capacity-verify-4156aca8.log)
+accepted those bytes. The interrupted Q01 on 5319adcf remains a failure.
+Do not combine these two revisions for rehearsal or candidate credit.

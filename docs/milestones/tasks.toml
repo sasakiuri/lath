@@ -516,7 +516,7 @@ acceptance = "Produce a locked build recipe, source and binary inventories, lice
 verify = "python3 tools/qualify.py run Q03"
 evidence = "docs/evidence/Q03-builds.md"
 commit = "f30bddc3dd224f845b48013055a05e85991de784"
-issues = "Codex, raw walkthrough controls at f30bddc3. Source-built GNU MP differs from the supplied archive and the original trace failure remains unexplained. The release owner and independent rights reviewer must establish provenance, usable relinking and delivery, close rights findings and obtain independent native reproduction. Follow docs/release/rights.md and run python3 -m tests.rebuild_offline FRESH_OUTPUT. Keep redistribution on hold."
+issues = "Codex, two matching local builds and complete public walkthroughs at f30bddc3. The private development copy differs in modes. The replacement GNU MP archive differs in bytes. The initial trace failure remains unexplained. The release owner and independent rights reviewer must establish provenance, usable relinking, delivery and native reproduction. Follow docs/release/rights.md and run python3 -m tests.rebuild_offline FRESH_OUTPUT. Hold redistribution."
 weight = 3
 
 [[task]]
@@ -529,8 +529,8 @@ status = "Pending"
 acceptance = "Run make check-all and the entire public qualification matrix on a clean checkout. Require no missing, skipped or failed test, 0 unresolved correctness issues and a digest for every release input. Record exact RC source and payload hashes. Replay all unified commands and compare source and lock hashes before and after read-only workflows. Before scoring, check the signed prospective evaluation manifest with cohort, strata, hashes, independent oracle, budgets and cutoffs for A, B and C. Detect all substitutions and split overlaps before opening any sealed input."
 verify = "make check-all && python3 tools/qualify.py run Q04"
 evidence = "docs/evidence/qualification-preparation.md"
-commit = "5319adcf2d9448d12ab2716b6961f4559254f3d3"
-issues = "Codex, development matrix at 5319adcf interrupted by Q01 ENOSPC during concurrent installations. Preserve the failed run. Check space and run installs serially. Require Q02, Q03, a complete clean rehearsal and the independent signed plan before scoring. Keep sealed inputs closed."
+commit = "4156aca816dff9ef24b1c95f557185017b6dae1d"
+issues = "Codex, capacity control 4156aca8 passed Q01 separately after the 5319adcf matrix hit ENOSPC. That sequence remains failed. Serialize installs with the public wrapper. Require Q02 and Q03, a complete clean rehearsal and the independently signed plan before scoring. Keep sealed inputs closed."
 weight = 4
 
 [[task]]

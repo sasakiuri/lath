@@ -1,0 +1,9 @@
+Exact installed tree matches the earlier locked build at 75a8cfcf, including modes
+Separate development install: different modes 415 ineligible for identical build credit
+Differences (locked, development) by mode: [('0o644', '0o600'), ('0o755', '0o700')]
+Development install file bytes checked separately
+Sources 1097 installed entries 2454 tools and libraries checked
+a 22 traced command outcomes including 10 examples, two holes and one stale trial
+second-path 22 traced command outcomes including 10 examples, two holes and one stale trial
+Manifest b322b16938e604cb9dd0a96556c080718284b1a6950ed368d2900cb21b28f9a3 files 277
+Archive d90afe4407c8f2d3124e06b41d34a065a95e99968ec53c7b6303f44c047f4e26 21089189
