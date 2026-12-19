@@ -1,0 +1,24 @@
+test_checked_paper (tests.qualification_typesetting.TypesettingTests.test_checked_paper) ... D02 PDF verified 055847052e8b761c11751b174106c0ce8eff42551f0b0afaf932d8f809781cb3 68170803c317e327a57f9d26e486b028cb92fe7590d7caee3645d521e51d68f7
+ok
+test_conditions (tests.qualification_typesetting.TypesettingTests.test_conditions) ... D02 PDF incomplete 5f0b7ba26332d62ab9b6f37729fc0efab7151fd87c359c11c6ae306b34a884a0 96d9fbed38b15bb40467d5bde45f57e6b3b16f0d0d7be10372746ba68d2465dc
+ok
+test_escape (tests.qualification_typesetting.TypesettingTests.test_escape) ... D02 PDF unavailable acbf02fb52ca6a1cdcb57c46a21d70349a373b781f84ca3f797ca47e04871a2d c832ee71bb32c242d361dc161b4ee784f57d59303f3b908992ffc66fc239907a
+ok
+test_invalid_links (tests.qualification_typesetting.TypesettingTests.test_invalid_links) ... D02 rejected module.unbound
+D02 rejected module.unbound
+D02 rejected document.duplicate
+D02 rejected document.duplicate
+D02 rejected document.unresolved
+D02 rejected document.duplicate
+D02 rejected document.unresolved
+D02 rejected document.unresolved
+D02 rejected document.metadata
+D02 rejected document.stale
+D02 rejected document.unresolved
+D02 rejected document.duplicate
+D02 rejected document.bibliography
+D02 rejected document.bibliography
+ok
+test_qualified_names (tests.qualification_typesetting.TypesettingTests.test_qualified_names) ... D02 rejected type.mismatch
+ok
+test_rust_controls (tests.qualification_typesetting.TypesettingTests.test_rust_controls) ...

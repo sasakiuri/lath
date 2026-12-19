@@ -385,12 +385,12 @@ title = "Apply revision-checked local repairs"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["A01", "P02"]
-status = "Done"
+status = "In Progress"
 acceptance = "Check compare-and-swap edits and isolated draft trials. Reject 100% of changed-baseline, stale, concurrent, symlink, cancelled and write-failure cases. Preserve every unrelated byte and audit dependencies after edits."
 verify = "python3 tools/qualify.py run A02"
-evidence = "docs/evidence/A02.md"
-commit = "90c00d77adb754c13bd750e62b028039ed5ecfb1"
-issues = "An explicitly selected step in a self-contained manuscript on supported cooperative Linux storage. Project edits require revision and snapshot approval. A draft grant covers only its isolated step."
+evidence = ""
+commit = ""
+issues = "Codex in work/k01-test at d99d026f25dee28dfca69fd90ed1d7f6c0a51135. The project replay expected resolution on the graph instead of each checked proof. Require identical audits for the edited claim and a separate full graph replay. Prior evidence at 90c00d77 is historical pending requalification."
 weight = 3
 
 [[task]]
@@ -413,12 +413,12 @@ title = "Ship formatting, highlighting and basic LSP support"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["A02", "A03", "D02"]
-status = "Done"
+status = "Pending"
 acceptance = "Exercise open, change, close, diagnostics, goal hover, cancellation and formatting. Round-trip all public examples twice idempotently. Match byte to UTF-16 ranges and discard stale replies in every scripted session. Use the common parser and source maps. Require unchanged typed meaning, proof evidence, prose, comments and line endings after formatting."
 verify = "python3 tools/qualify.py run A04"
-evidence = "docs/evidence/A04.md"
-commit = "ab5456eeb46fc88c5486a9f696f741e6dca962f7"
-issues = "Checked read-only formatting for all 29 public manuscripts. The stdio language server supports in-memory standalone documents. Use the explicit root for locked project checks. Editor-specific integrations remain unqualified."
+evidence = ""
+commit = ""
+issues = "Repeat the complete editor and formatting suite after the A02 replay. Prior evidence at ab5456ee is historical pending requalification."
 weight = 4
 
 [[task]]
@@ -460,7 +460,7 @@ acceptance = "Run lath ci on standalone and locked projects with all eight requi
 verify = "python3 tools/qualify.py run U04"
 evidence = ""
 commit = ""
-issues = "CI cannot replace candidate qualification. Use one production parser, mathematical engine and evidence service."
+issues = "Codex must requalify all command and CI groups after the repair transcript correction and editor recheck. Exclude failed and earlier reports."
 weight = 3
 
 [[task]]
