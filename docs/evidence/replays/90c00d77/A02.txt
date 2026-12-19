@@ -1,0 +1,21 @@
+test_aliases (tests.qualification_repairs.RepairTests.test_aliases) ... ok
+test_byte_preservation (tests.qualification_repairs.RepairTests.test_byte_preservation) ... ok
+test_cancellation (tests.qualification_repairs.RepairTests.test_cancellation) ... A02 cancelled with verifier active
+ok
+test_draft (tests.qualification_repairs.RepairTests.test_draft) ... ok
+test_project (tests.qualification_repairs.RepairTests.test_project) ... A02 stale sibling and broken lock refused ded0fc4e30333ed4c9003e05560cbb3fe281c098cb6b13944ba9c0c6218717d3 49bfd2ff96f657178d4fc1a5c0fad301daaa097f6569efab5fcf7781a1160a7d
+ok
+test_rejections (tests.qualification_repairs.RepairTests.test_rejections) ... A02 rejected unapproved, injected, stale, failing, and remote edits
+ok
+test_rust_controls (tests.qualification_repairs.RepairTests.test_rust_controls) ... A02 storage and evidence controls packages::repair::tests::preserves_bytes_and_mode packages::repair::tests::rechecks_project_dependencies packages::repair::tests::rejects_stale_identity_and_aliases packages::repair::tests::rolls_back_on_failure_or_revocation packages::repair::tests::serializes_concurrent_writers service::repair::tests::cancellation_precedes_file_access service::repair::tests::explicit_revision_and_read_only_streams service::repair::tests::preserves_unrelated_bytes service::repair::tests::verified_trial_is_bound_to_its_evidence
+ok
+test_transcript (tests.qualification_repairs.RepairTests.test_transcript) ... A02 historical repair 35c482441f83483f84f72b8b88c0ab8679550a7a0e895b23c1236b75d8b5c9a2 69c4b8ed2242b0fa0f7cffef9fd3b6207e58b7a9fe516a8b376f895895cdc89d
+ok
+test_writers (tests.qualification_repairs.RepairTests.test_writers) ... A02 two writers, one publication
+ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 751.538s
+
+OK
+Report SHA-256 3e2b2b047d52b48a81a31f5ba8cabc8c64e10521fe3f5cb5f0a83d627d148399

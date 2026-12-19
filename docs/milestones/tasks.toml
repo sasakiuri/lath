@@ -385,12 +385,12 @@ title = "Apply revision-checked local repairs"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["A01", "P02"]
-status = "In Progress"
+status = "Done"
 acceptance = "Check compare-and-swap edits and isolated draft trials. Reject 100% of changed-baseline, stale, concurrent, symlink, cancelled and write-failure cases. Preserve every unrelated byte and audit dependencies after edits."
 verify = "python3 tools/qualify.py run A02"
-evidence = ""
-commit = ""
-issues = "Codex in work/k01-test at d99d026f25dee28dfca69fd90ed1d7f6c0a51135. The project replay expected resolution on the graph instead of each checked proof. Require identical audits for the edited claim and a separate full graph replay. Prior evidence at 90c00d77 is historical pending requalification."
+evidence = "docs/evidence/A02.md"
+commit = "33322e20ab5338ed085fe1ea9c9e68be793dff16"
+issues = "Only an approved step on supported cooperative Linux storage can be published. Locked edits require snapshot approval and relinking. The published theorem audit agrees in both scopes. A draft grant covers only its isolated step."
 weight = 3
 
 [[task]]
@@ -413,12 +413,12 @@ title = "Ship formatting, highlighting and basic LSP support"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["A02", "A03", "D02"]
-status = "Pending"
+status = "Implemented"
 acceptance = "Exercise open, change, close, diagnostics, goal hover, cancellation and formatting. Round-trip all public examples twice idempotently. Match byte to UTF-16 ranges and discard stale replies in every scripted session. Use the common parser and source maps. Require unchanged typed meaning, proof evidence, prose, comments and line endings after formatting."
 verify = "python3 tools/qualify.py run A04"
 evidence = ""
-commit = ""
-issues = "Repeat the complete editor and formatting suite after the A02 replay. Prior evidence at ab5456ee is historical pending requalification."
+commit = "33322e20ab5338ed085fe1ea9c9e68be793dff16"
+issues = "Codex in work/k01-test. Review all six groups and retain the earlier review as history. The editor implementation is unchanged since the A02 transcript correction."
 weight = 4
 
 [[task]]

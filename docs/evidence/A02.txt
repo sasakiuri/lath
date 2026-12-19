@@ -3,7 +3,7 @@ test_byte_preservation (tests.qualification_repairs.RepairTests.test_byte_preser
 test_cancellation (tests.qualification_repairs.RepairTests.test_cancellation) ... A02 cancelled with verifier active
 ok
 test_draft (tests.qualification_repairs.RepairTests.test_draft) ... ok
-test_project (tests.qualification_repairs.RepairTests.test_project) ... A02 stale sibling and broken lock refused ded0fc4e30333ed4c9003e05560cbb3fe281c098cb6b13944ba9c0c6218717d3 49bfd2ff96f657178d4fc1a5c0fad301daaa097f6569efab5fcf7781a1160a7d
+test_project (tests.qualification_repairs.RepairTests.test_project) ... A02 stale sibling and broken lock refused f43c000fd8ce81320f965b244badc0ae0963d3ca602a7eec6b06a798397627bb 6d2a0c3396e17d2727ea1d13807853909180715c999797c43e0f915d63d69835
 ok
 test_rejections (tests.qualification_repairs.RepairTests.test_rejections) ... A02 rejected unapproved, injected, stale, failing, and remote edits
 ok
@@ -15,7 +15,7 @@ test_writers (tests.qualification_repairs.RepairTests.test_writers) ... A02 two 
 ok
 
 ----------------------------------------------------------------------
-Ran 9 tests in 751.538s
+Ran 9 tests in 1020.878s
 
 OK
-Report SHA-256 3e2b2b047d52b48a81a31f5ba8cabc8c64e10521fe3f5cb5f0a83d627d148399
+Report SHA-256 c1b167c32ce0e62d1efc247003587d593d9dcc9d7cf4ba44d1e38bb62c8d6424
