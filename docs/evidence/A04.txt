@@ -60,7 +60,7 @@ test_rust_controls (tests.qualification_editor.EditorTests.test_rust_controls) .
 ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 1271.828s
+Ran 6 tests in 2666.232s
 
 OK
-Report SHA-256 a85ad75e49a953c5167937678651c22c7c8518ef84019f255de4f6f6f3367239
+Report SHA-256 4decb953dbce71e39caef7e0d0afb3d3351509e874b77ad35b51d7159e2a0b2c

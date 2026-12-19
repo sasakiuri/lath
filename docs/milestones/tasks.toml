@@ -413,12 +413,12 @@ title = "Ship formatting, highlighting and basic LSP support"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["A02", "A03", "D02"]
-status = "Implemented"
+status = "Done"
 acceptance = "Exercise open, change, close, diagnostics, goal hover, cancellation and formatting. Round-trip all public examples twice idempotently. Match byte to UTF-16 ranges and discard stale replies in every scripted session. Use the common parser and source maps. Require unchanged typed meaning, proof evidence, prose, comments and line endings after formatting."
 verify = "python3 tools/qualify.py run A04"
-evidence = ""
+evidence = "docs/evidence/A04.md"
 commit = "33322e20ab5338ed085fe1ea9c9e68be793dff16"
-issues = "Codex in work/k01-test. Review all six groups and retain the earlier review as history. The editor implementation is unchanged since the A02 transcript correction."
+issues = "All 29 manuscripts passed. The 52 linked and standalone output records match the previous review. Stdio LSP supports standalone documents. Use the explicit root for locked project checks. Editor-specific integrations remain unqualified."
 weight = 4
 
 [[task]]
@@ -455,12 +455,12 @@ title = "Integrate the read-only CI and unified command surface"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["U02", "U03", "A04"]
-status = "Pending"
+status = "Implemented"
 acceptance = "Run lath ci on standalone and locked projects with all eight required stages on one snapshot. Inject one fault per stage plus cancellation, stale and missing evidence. Require zero false successes, zero source or lock writes, stable exits and consistent CLI, editor and agent diagnostics. Replay every P0 command and compatibility transcript."
 verify = "python3 tools/qualify.py run U04"
 evidence = ""
-commit = ""
-issues = "Codex must requalify all command and CI groups after the repair transcript correction and editor recheck. Exclude failed and earlier reports."
+commit = "33322e20ab5338ed085fe1ea9c9e68be793dff16"
+issues = "Codex in work/k01-test. Require all 15 groups, all legacy transcripts and eight independent stage controls on the current implementation. Earlier partial runs have no qualification credit."
 weight = 3
 
 [[task]]
