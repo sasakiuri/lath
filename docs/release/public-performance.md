@@ -93,3 +93,25 @@ proof endpoint fail the run. Require the A04 source and proof identities,
 both audits, the input snapshot and the unchanged budgets. The output
 covers only the cold workload. It cannot establish any other metric or
 complete Q02.
+
+## Worker startup
+
+Use the same prerequisites and a separate new output directory. The
+[first command](../../tests/performance_startup.py) checks the installed
+CLI and worker against each other and the reviewed A04 endpoint without
+measuring resource usage. It also exercises altered proof and identity
+controls. The second command requires the dedicated runner.
+
+```sh
+python3 -m tests.performance_startup "$PREFIX"
+python3 -m benchmarks.cold "$PREFIX" "$DELEGATION" "$WORKER_OUTPUT" --workload worker
+```
+
+Launch 30 new installed `serve --protocol 2` processes. The first request
+per process performs the Lean capability exchange. The second verifies
+the same public file in memory. Both clocks start before spawn. Stop each
+clock after receiving its complete response line including the delimiter.
+Keep the original request and response pairs. Validate the capabilities,
+proof, inventory, worker exit and whole-tree peak before counting the
+observation. The first-result clock includes the handshake. Never combine
+samples from separate processes or subtract internal import timings.

@@ -1,4 +1,4 @@
-"""Public section C cold CLI probe. Never opens a sealed case or grants release credit."""
+"""Public section C CLI and worker startup probes. Never opens a sealed case or grants release credit."""
 
 import argparse
 from contextlib import contextmanager
@@ -13,6 +13,7 @@ import sys
 from tempfile import TemporaryDirectory
 import time
 
+from benchmarks import handshake
 from benchmarks.performance import CGROUP, PLAN, Observation, probe, summarize_workload
 from tests import qualification_service as service, qualification_toolchain as commands
 from tests.qualification_modules import unique
@@ -87,9 +88,11 @@ def fresh_leaf(parent, index):
         group.rmdir()
 
 
-def validate(output):
+def validate(output, identifier=None):
     reply = json.loads(output, object_pairs_hook=unique)
-    commands.ToolchainTests().envelope(reply, "verify", 0)
+    commands.ToolchainTests().envelope(reply, "verify", 0, ident=identifier)
+    if type(reply["id"]) is not type(identifier):
+        raise ValueError("Invalid verification identity")
     service.ServiceTests().envelope(reply)
     if (reply["snapshot"] != SNAPSHOT or reply["diagnostics"]
             or reply["revisions"] != {STRICT.name: SOURCE} or reply["error"] is not None):
@@ -113,9 +116,12 @@ def wait_for_exit(proc, start):
         os.close(fd)
 
 
-def sample(host, work, group, raw, record):
+def sample(host, work, group, raw, record, *, worker=False):
     """Run exactly one fresh process. Wall time includes spawn, output and exit."""
-    argv = [host, "verify", STRICT.name, "--json"]
+    argv = [host, "serve", "--protocol", "2"] if worker else [host, "verify", STRICT.name, "--json"]
+    if worker:
+        packets = handshake.requests(work / STRICT.name)
+        raw.with_suffix(".requests").write_bytes(b"".join(packets))
     fd = os.open(group / "cgroup.procs", os.O_WRONLY | os.O_CLOEXEC)
     try:
         def enter():
@@ -130,9 +136,16 @@ def sample(host, work, group, raw, record):
             try:
                 with subprocess.Popen(argv, cwd=work, env={"PATH": str(host.parent)},
                                       pass_fds=(fd,), preexec_fn=enter,
-                                      stdin=subprocess.DEVNULL, stdout=output, stderr=error) as proc:
+                                      stdin=subprocess.PIPE if worker else subprocess.DEVNULL,
+                                      stdout=subprocess.PIPE if worker else output, stderr=error) as proc:
                     try:
+                        if worker:
+                            handshake.exchange(proc, packets, start, output, record)
                         wait_for_exit(proc, start)
+                        if worker:
+                            os.set_blocking(proc.stdout.fileno(), False)
+                            if os.read(proc.stdout.fileno(), 1):
+                                raise ValueError("Additional worker response")
                         record["exitCode"] = proc.wait()
                     except BaseException:
                         proc.kill()
@@ -146,7 +159,12 @@ def sample(host, work, group, raw, record):
     record["stderrSha256"] = digest(raw.with_suffix(".stderr"))
     if record["exitCode"] or raw.with_suffix(".stderr").stat().st_size:
         raise ValueError("Cold verification failed")
-    record.update(validate(raw.read_bytes()))
+    if worker:
+        hello, answer = raw.read_bytes().splitlines()
+        record["importNs"] = handshake.capabilities(hello)
+        record.update(validate(answer, identifier=2))
+    else:
+        record.update(validate(raw.read_bytes()))
     if digest(work / STRICT.name) != SOURCE or list(work.iterdir()) != [work / STRICT.name]:
         raise ValueError("Cold verification changed its input")
 
@@ -157,17 +175,20 @@ def clean_revision():
     return revision()
 
 
-def finish(output, rows):
-    metrics, breaches = summarize_workload("cold", rows)
-    report = dict(workload="cold", metrics=metrics, breaches=breaches)
-    with (output / "cold-summary.json").open("x") as file:
+def finish(output, rows, workload="cold"):
+    metrics, breaches = summarize_workload(workload, rows)
+    report = dict(workload=workload, metrics=metrics, breaches=breaches)
+    with (output / f"{workload}-summary.json").open("x") as file:
         print(json.dumps(report, sort_keys=True), file=file)
     if breaches:
-        raise ValueError("Cold limits exceeded: " + ", ".join(breaches))
+        raise ValueError(f"{workload} limits exceeded: " + ", ".join(breaches))
 
 
-def run(prefix, parent, output):
-    job = next(job for job in PLAN if job.name == "cold")
+def run(prefix, parent, output, workload="cold"):
+    if workload not in ("cold", "worker"):
+        raise ValueError("Unknown startup workload")
+    job = next(job for job in PLAN if job.name == workload)
+    worker = job.name == "worker"
     output.mkdir()
     observed = probe()
     (output / "probe.json").write_text(json.dumps(observed, sort_keys=True) + "\n")
@@ -186,7 +207,7 @@ def run(prefix, parent, output):
         raise ValueError("Unpinned installation")
     environment = {"hostSha256": pin, "manifestSha256": files["SHA256SUMS"]["sha256"],
                    "commit": commit, "sourceSha256": SOURCE, "platform": platform.platform(),
-                   "clock": "monotonic_ns", "cache": "fresh process, retained OS caches",
+                   "workload": workload, "clock": "monotonic_ns", "cache": "fresh process, retained OS caches",
                    "memory": "fresh cgroup v2 memory.peak, including descendant charges and file cache"}
     (output / "environment.json").write_text(json.dumps(environment, sort_keys=True) + "\n")
     observations = []
@@ -199,10 +220,14 @@ def run(prefix, parent, output):
                 if digest(host) != pin or digest(work / STRICT.name) != SOURCE:
                     raise ValueError("Input changed before sample")
                 with fresh_leaf(parent, i) as group:
-                    sample(host, work, group, output / f"{i:02}.json", row)
+                    suffix = "jsonl" if worker else "json"
+                    sample(host, work, group, output / f"{i:02}.{suffix}", row, worker=worker)
                 if digest(host) != pin or row["wallNs"] <= 0:
                     raise ValueError("Host or clock changed")
-                obs = Observation(job.name, i, (row["wallNs"],), row["memory"]["peakBytes"], True)
+                elapsed = (row["handshakeNs"], row["firstNs"]) if worker else (row["wallNs"],)
+                if elapsed[-1] > row["wallNs"]:
+                    raise ValueError("Response after process exit")
+                obs = Observation(job.name, i, elapsed, row["memory"]["peakBytes"], True)
                 row.update(asdict(obs))
                 observations.append(obs)
             except BaseException as error:
@@ -213,7 +238,7 @@ def run(prefix, parent, output):
                 log.flush()
     if clean_revision() != commit or inventory(prefix) != files:
         raise ValueError("Measurement inputs changed during collection")
-    finish(output, observations)
+    finish(output, observations, workload)
     return observations
 
 
@@ -222,9 +247,10 @@ if __name__ == "__main__":
     parser.add_argument("prefix", type=Path)
     parser.add_argument("delegation", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--workload", choices=("cold", "worker"), default="cold")
     args = parser.parse_args()
     try:
-        collected = run(args.prefix, args.delegation, args.output)
+        collected = run(args.prefix, args.delegation, args.output, args.workload)
     except (ValueError, OSError, subprocess.SubprocessError, AssertionError) as failure:
         sys.exit(str(failure))
-    print("Public cold observations collected", len(collected))
+    print("Public", args.workload, "observations collected", len(collected))
