@@ -6,6 +6,7 @@ import json
 import mmap
 
 from benchmarks import public_project
+from tests.qualification_derivations import reference
 from tests.qualification_modules import unique
 from tools.specification import parse
 
@@ -110,7 +111,6 @@ def order():
 
 def independent(worker, rows, output):
     """Only the explicit mathematical families above reach the original worker."""
-    from tests.qualification_derivations import mmapference
     from tests.qualification_explicit import ExplicitTests, compare_declaration
 
     declarations = {}

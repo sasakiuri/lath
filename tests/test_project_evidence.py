@@ -67,6 +67,16 @@ class ProjectEvidenceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 evidence.read_parts(bad, ("a", "b"), lambda *args: None)
 
+    def test_no_original_without_accepted_lean(self):
+        class Rejection:
+            def request(self, method, params):
+                return {"status": "audit_failed", "diagnostics": ["missing original"]}
+
+        with TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(AssertionError, "missing original"):
+                evidence.independent(Rejection(), self.rows[:20], Path(temp))
+            self.assertTrue((Path(temp) / "reference-00.lean").is_file())
+
     def test_collector_refuses_before_project_or_lean(self):
         with TemporaryDirectory() as temp, patch.object(cold, "probe", return_value={
                 "obstacles": ["wrong host"]}), patch.object(project, "prepare") as setup:
