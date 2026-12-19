@@ -1,0 +1,4 @@
+   Compiling lath-preview v0.1.0 (/workspace/work/k01-test/crates/lath)
+    Finished `release` profile [optimized] target(s) in 8m 43s
+  Executable unittests src/lib.rs (target/release/deps/lath_preview-d12ac19098f18e15)
+  Executable tests/incremental.rs (target/release/deps/incremental-0e2b63e32b59442d)

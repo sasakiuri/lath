@@ -1,0 +1,6 @@
+Failure preserved True errors 3 integration starts 3
+Traceback (most recent call last):
+  File "/workspace/work/k01-test/../incremental-shared.py", line 16, in <module>
+    assert not result.wasSuccessful() and len(calls)==1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

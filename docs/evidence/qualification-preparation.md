@@ -159,3 +159,57 @@ has SHA-256 `96c5a28134285a3eda0658361057bca10f1407c026f47231e84421a62b91d2f4`.
 The [consistency check](replays/4156aca8/capacity-verify-4156aca8.log)
 accepted those bytes. The interrupted Q01 on 5319adcf remains a failure.
 Do not combine these two revisions for rehearsal or candidate credit.
+
+### Incremental timeout and changed U03 host
+
+R04 (3), N02 (7), N03 (7) and U02 (9) passed on 5319adcf, bringing
+the subtotal to 20 suites and 131 cases. Retain the following failures
+alongside the Q01 installation error.
+
+* [A03](replays/5319adcf/A03.log) reached the 900-second limit on the
+  integration command for the edit stream. The library tests and the
+  later project and ticket tests passed. The original cache saved
+  successes only, so the later checks could start another integration
+  command. They cannot rescue the original [exit 2](replays/5319adcf/A03-result.json).
+* [U03](replays/5319adcf/U03.log) finished nine unit tests, then rejected
+  a stale manifest with [exit 2](replays/5319adcf/U03-result.json).
+  The initial build and [U02](replays/5319adcf/U02.json) bound the
+  ordinary release host to
+  `0302ea4bee0955a55dc9e1bfe5319c843806db2c9b78d8ee1506921e526ceb6c`.
+  The [later inspection](replays/5319adcf/host-observation.json)
+  found the release path linked to the Cargo binary with feature
+  `qualification`, SHA-256
+  `c18f809ed7a66acdf69b3b2877b447943cf99332089471b8a298cfbf86227295`.
+  Its modification time falls inside both U03 and A03. The A03 integration
+  command built that feature in the shared release target directory.
+  The runner did not retain a full initial U03 manifest. The tracked
+  source and installed payload comparison alone cannot detect this
+  local executable change. Keep any later reports using different hosts
+  separate. A partial report or a successful unit test cannot count.
+
+### Separate incremental control
+
+Revision `05914fff424a44a101f3c10b8f22c1c01f228b90` ran in a separate
+checkout. The [synthetic timeout](replays/05914fff/incremental-shared.py.txt)
+recorded [three starts before](replays/05914fff/timeout-control-before.log)
+and [one after](replays/05914fff/timeout-control-after.log). Both
+suites failed as required. The [records](replays/05914fff/SHA256SUMS)
+include 32 focused tests and 310 Python tests. A real subprocess
+control checks the timeout, partial output and process group cleanup.
+The following commands used the existing 900-second limits for each
+test invocation. Only compilation ran in advance.
+
+```sh
+cargo test --locked --offline --release --features qualification --no-run --test incremental --lib
+python3 tools/qualify.py run A03
+python3 tools/qualify.py verify A03 "$REPORT" "$TRUSTED_SHA256"
+```
+
+All [four checks](replays/05914fff/incremental-A03-05914fff.log)
+passed. The 1,000 edits yielded 250 verified, 250 incomplete, 450
+rejected and 50 unavailable results, with 150 reuses. The transcript
+digest was `f4e31fcf2f4167beacef9ca0e377b898f47c14b13c927fae065a70f1accbff25`.
+The [report](replays/05914fff/incremental-A03-05914fff.json) passed
+[consistency verification](replays/05914fff/incremental-verify-05914fff.log)
+with SHA-256 `298eb2a30937ad5a410f820b46f0f8b850f59764896db1867e8b84d74d00010f`.
+This control does not repair the earlier sequence or establish Q04.

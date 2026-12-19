@@ -1,0 +1,76 @@
+test_constraints (tests.qualification_derivations.DerivationTests.test_constraints) ... N02 rejected or withheld reflexivity
+N02 rejected or withheld symmetry
+N02 rejected or withheld transitivity
+N02 rejected or withheld congruence
+N02 rejected or withheld weakening a strict inequality
+N02 rejected or withheld weakening equality to an inequality
+N02 rejected or withheld algebraic normalization
+N02 rejected or withheld commutativity of addition
+N02 rejected or withheld commutativity of multiplication
+N02 rejected or withheld associativity of addition
+N02 rejected or withheld associativity of multiplication
+N02 rejected or withheld exchanging the first two summands
+N02 rejected or withheld exchanging the last two summands
+N02 rejected or withheld exchanging the first two factors
+N02 rejected or withheld exchanging the last two factors
+N02 rejected or withheld doubling
+N02 rejected or withheld definition of a square
+N02 rejected or withheld left distributivity
+N02 rejected or withheld right distributivity
+N02 rejected or withheld additive identity
+N02 rejected or withheld multiplicative identity
+N02 rejected or withheld multiplication by zero
+N02 rejected or withheld positivity of one
+N02 rejected or withheld nonnegativity of one
+N02 rejected or withheld adding one
+N02 rejected or withheld adding a positive quantity
+N02 rejected or withheld adding a nonnegative quantity
+N02 rejected or withheld monotonicity of addition
+N02 rejected or withheld strict monotonicity of addition
+N02 rejected or withheld multiplication by a nonnegative quantity
+N02 rejected or withheld multiplication by a positive quantity
+N02 rejected or withheld positivity of a sum
+N02 rejected or withheld nonnegativity of a sum
+N02 rejected or withheld positivity of a product
+N02 rejected or withheld nonnegativity of a product
+N02 rejected or withheld nonnegativity of squares
+N02 rejected or withheld nonnegativity of natural numbers
+N02 rejected or withheld monotonicity of the successor
+N02 rejected or withheld order preservation under the natural embedding
+N02 rejected or withheld order reflection under the natural embedding
+N02 rejected or withheld equality preservation under the natural embedding
+N02 rejected or withheld injectivity of the natural embedding
+ok
+test_live_catalog (tests.qualification_derivations.DerivationTests.test_live_catalog) ... N02 matched Derive.Catalog0 7
+N02 matched Derive.Catalog7 7
+N02 matched Derive.Catalog14 7
+N02 matched Derive.Catalog21 7
+N02 matched Derive.Catalog28 7
+N02 matched Derive.Catalog35 7
+ok
+test_logical_inference (tests.qualification_derivations.DerivationTests.test_logical_inference) ... N02 matched Derive.AutoLogic 9
+N02 matched Derive.Guided 1
+ok
+test_normal_forms (tests.qualification_derivations.DerivationTests.test_normal_forms) ... N02 matched Derive.Natural0 8
+N02 matched Derive.Natural8 8
+N02 matched Derive.Real0 8
+N02 matched Derive.Real8 8
+ok
+test_premise_selection (tests.qualification_derivations.DerivationTests.test_premise_selection) ... N02 matched Derive.Selection 4
+ok
+test_public_examples (tests.qualification_derivations.DerivationTests.test_public_examples) ... N02 matched Derive.clearly 1
+N02 matched Derive.larger 1
+N02 matched Derive.maps 2
+N02 matched Derive.methods 2
+N02 matched Derive.reasoning 5
+N02 replayed Derive.logic ['exchangeConjuncts', 'recoverBothDirections', 'exchangeAlternatives', 'removeDoubleNegation', 'deriveNegation', 'eliminateFalse']
+N02 replayed Derive.sets ['positiveImage', 'intersectionInUnion', 'embedNatural', 'raiseReal', 'aboveZero', 'positiveSet', 'positiveComposition']
+N02 replayed Derive.witnesses ['transportExistence', 'explicitBound', 'seedWitness', 'reuseWitness', 'citeWitness']
+ok
+test_rust_engine (tests.qualification_derivations.DerivationTests.test_rust_engine) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1275.759s
+
+OK
+Report SHA-256 1ef095029a9dcd07bb10fbcb3f5b731a37f2959bcdea4a21fae51cad1d773921

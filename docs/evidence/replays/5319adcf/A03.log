@@ -1,0 +1,36 @@
+test_edits (tests.qualification_incremental.IncrementalTests.test_edits) ... ERROR
+test_integrity (tests.qualification_incremental.IncrementalTests.test_integrity) ... ok
+test_project (tests.qualification_incremental.IncrementalTests.test_project) ... ok
+test_tickets (tests.qualification_incremental.IncrementalTests.test_tickets) ... ok
+
+======================================================================
+ERROR: test_edits (tests.qualification_incremental.IncrementalTests.test_edits)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/recheck-service/tests/qualification_incremental.py", line 112, in test_edits
+    observed = [line for line in public_run() if line.startswith("edit ")]
+                                 ^^^^^^^^^^^^
+  File "/workspace/work/recheck-service/tests/qualification_incremental.py", line 104, in public_run
+    return run(["--test", "incremental"], ["serial_equivalence", "ticket_and_package_controls"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/recheck-service/tests/qualification_incremental.py", line 86, in run
+    result = subprocess.run(
+             ^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 2116, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1253, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command '['cargo', 'test', '--locked', '--offline', '--release', '--features', 'qualification', '--test', 'incremental', '--', '--test-threads=1', '--show-output', '--exact', 'serial_equivalence', 'ticket_and_package_controls']' timed out after 900 seconds
+
+----------------------------------------------------------------------
+Ran 4 tests in 2048.939s
+
+FAILED (errors=1)
+usage: qualify.py [-h] {run,check,verify} ...
+qualify.py: error: Failing or interrupted suite

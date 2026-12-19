@@ -529,8 +529,8 @@ status = "Pending"
 acceptance = "Run make check-all and the entire public qualification matrix on a clean checkout. Require no missing, skipped or failed test, 0 unresolved correctness issues and a digest for every release input. Record exact RC source and payload hashes. Replay all unified commands and compare source and lock hashes before and after read-only workflows. Before scoring, check the signed prospective evaluation manifest with cohort, strata, hashes, independent oracle, budgets and cutoffs for A, B and C. Detect all substitutions and split overlaps before opening any sealed input."
 verify = "make check-all && python3 tools/qualify.py run Q04"
 evidence = "docs/evidence/qualification-preparation.md"
-commit = "4156aca816dff9ef24b1c95f557185017b6dae1d"
-issues = "Codex, capacity control 4156aca8 passed Q01 separately after the 5319adcf matrix hit ENOSPC. That sequence remains failed. Serialize installs with the public wrapper. Require Q02 and Q03, a complete clean rehearsal and the independently signed plan before scoring. Keep sealed inputs closed."
+commit = "05914fff424a44a101f3c10b8f22c1c01f228b90"
+issues = "Codex, control 05914fff passed all four A03 checks separately. The 5319adcf matrix remains failed on Q01 capacity, an A03 timeout and U03 input drift. Isolate the Cargo integration target and recheck the host. Require Q02, Q03, a clean complete rehearsal and a signed prospective plan before scoring. Keep sealed inputs closed."
 weight = 4
 
 [[task]]

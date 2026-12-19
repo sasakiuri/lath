@@ -1,0 +1,16 @@
+"""Synthetic failure before an A03 edit transcript exists. No Cargo tests or measurements."""
+from pathlib import Path
+import subprocess,sys,unittest
+from unittest.mock import patch
+sys.path.insert(0,str(Path.cwd()))
+from tests import qualification_incremental as suite
+calls=[]
+def fail(target,names):
+ if '--test' in target:
+  calls.append([target,names])
+  raise subprocess.TimeoutExpired(['test'],900)
+ return []
+with patch.object(suite,'run',side_effect=fail):
+ result=unittest.defaultTestLoader.loadTestsFromTestCase(suite.IncrementalTests).run(unittest.TestResult())
+print('Failure preserved',not result.wasSuccessful(),'errors',len(result.errors),'integration starts',len(calls),flush=True)
+assert not result.wasSuccessful() and len(calls)==1

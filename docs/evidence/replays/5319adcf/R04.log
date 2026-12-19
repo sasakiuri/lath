@@ -1,0 +1,72 @@
+test_comparison_controls (tests.qualification_explicit.ExplicitTests.test_comparison_controls) ... ok
+test_public_equivalence (tests.qualification_explicit.ExplicitTests.test_public_equivalence) ... R04 explicit/successor matched
+R04 explicit/larger matched
+R04 explicit/strict_bound matched
+R04 explicit/split_bound matched
+R04 explicit/step_bound matched
+R04 explicit/swap_add matched
+R04 explicit/group_mul matched
+R04 explicit/expand_square matched
+R04 explicit/distribute matched
+R04 explicit/join_strict matched
+R04 examples/successor matched
+R04 examples/larger matched
+R04 examples/strict_bound matched
+R04 examples/split_bound matched
+R04 examples/step_bound matched
+R04 benchmarks/sandwich matched
+R04 benchmarks/two_steps matched
+R04 Nat.cast_lt.mpr matched
+R04 Nat.cast_lt.mp matched
+R04 Nat.cast_le.mpr matched
+R04 Nat.cast_le.mp matched
+R04 Nat.cast_inj.mpr matched
+R04 Nat.cast_inj.mp matched
+R04 mul_zero/ℕ matched
+R04 zero_mul/ℕ matched
+R04 mul_zero/ℝ matched
+R04 zero_mul/ℝ matched
+R04 dependent matched
+R04 applications matched
+R04 lifted_definition matched
+ok
+test_rust_controls (tests.qualification_explicit.ExplicitTests.test_rust_controls) ... R04 larger verified
+R04 split_bound verified
+R04 step_bound verified
+R04 strict_bound verified
+R04 successor verified
+R04 logic verified
+R04 sets verified
+R04 witnesses verified
+R04 algebra verified
+R04 alternate_choice verified
+R04 wrong_premise rejected
+R04 reversed_subset rejected
+R04 escaped_branch rejected
+R04 changed_witness rejected
+R04 early_witness rejected
+R04 swapped_pair rejected
+R04 wrong_part rejected
+R04 wrong_direction rejected
+R04 wrong_choice rejected
+R04 wrong_contradiction rejected
+R04 wrong_induction rejected
+R04 chain_gap rejected
+R04 changed_body rejected
+R04 wrong_application rejected
+R04 unknown_name rejected
+R04 capture rejected
+R04 unapproved_axiom rejected
+R04 command rejected
+R04 ambiguous_argument rejected
+R04 named_hole incomplete
+R04 sorry incomplete
+R04 admit incomplete
+R04 unfinished_dependency incomplete
+ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 820.383s
+
+OK
+Report SHA-256 1cd81d6c26d755779696a164483c040660f6cd7d7a958dbd48487425e7cfc146

@@ -1,0 +1,29 @@
+{
+  "builds": [
+    {
+      "features": [],
+      "file": "target/release/deps/lath_preview-384d436f3923b0d6",
+      "fingerprint": "target/release/.fingerprint/lath-preview-384d436f3923b0d6/bin-lath-preview.json",
+      "fingerprintSha256": "82501c56eff0253c4dfa244259d54ed3922c3c93a1140592d30f34085f9606e8",
+      "modified": "2026-12-19T14:09:06.311367+00:00",
+      "sameFileAsHost": false,
+      "sha256": "0302ea4bee0955a55dc9e1bfe5319c843806db2c9b78d8ee1506921e526ceb6c"
+    },
+    {
+      "features": [
+        "qualification"
+      ],
+      "file": "target/release/deps/lath_preview-9a8ef08967648b2f",
+      "fingerprint": "target/release/.fingerprint/lath-preview-9a8ef08967648b2f/bin-lath-preview.json",
+      "fingerprintSha256": "3802f3e8aab4e2befdf58c8f3f461c646a25321eeb8ece922d4e43a1b8f653ef",
+      "modified": "2026-12-19T14:43:09.513958+00:00",
+      "sameFileAsHost": true,
+      "sha256": "c18f809ed7a66acdf69b3b2877b447943cf99332089471b8a298cfbf86227295"
+    }
+  ],
+  "observed": "2026-12-19T15:18:06.461075+00:00",
+  "path": "target/release/lath-preview",
+  "previousDigest": "0302ea4bee0955a55dc9e1bfe5319c843806db2c9b78d8ee1506921e526ceb6c",
+  "previousReport": "U02",
+  "sourceCommit": "5319adcf2d9448d12ab2716b6961f4559254f3d3"
+}
