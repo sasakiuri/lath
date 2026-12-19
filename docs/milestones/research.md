@@ -1,0 +1,275 @@
+# From a lemma to a reproducible article
+
+**What would it take to write a short paper on least squares in Lath?**
+An author should be able to prove a formula, generalize it, challenge
+an assumption and send the manuscript to a reader who can check every
+claim offline. The four groups below each leave a usable result.
+
+| Read this section | If you want to see |
+| --- | --- |
+| [Reusable mathematics](#reusable-mathematics) | How to discover and cite a theorem at its original level of generality |
+| [The best slope](#the-best-slope) | How to go from one squared residual to a theorem about every finite sample |
+| [Geometry and analysis](#geometry-and-analysis) | How to reuse the same argument with vectors, matrices and derivatives |
+| [Review and reproduction](#review-and-reproduction) | How a reader can find a false claim and check a corrected edition |
+
+These are proposed capabilities following the [editing milestones](features.md).
+The equations below are ordinary mathematics. The [ledger](tasks.toml)
+defines the individual tasks, dependencies and acceptance tests. For
+example, run `python3 tools/roadmap.py --features v0.22` and then
+`python3 tools/roadmap.py --task LS02`. The planned suites arrive with
+their implementations. Use the [same proof and editing standards](features.md#what-completes-a-feature)
+throughout.
+
+## The running example
+
+For finitely many real observations $(x_i,y_i)$, fit the line $y=tx$
+through the origin. Retain repeated observations. Write
+
+$$
+Q(t)=\sum_{i=0}^{n-1}(y_i-tx_i)^2,\qquad
+S=\sum_{i=0}^{n-1}x_i^2,\qquad T=\sum_{i=0}^{n-1}x_iy_i.
+$$
+
+The useful intermediate result is conditional on $aS=T$.
+
+$$
+Q(t)-Q(a)=S(t-a)^2.
+$$
+
+For $S>0$, take $a=T/S$. Every other slope has strictly larger loss.
+For $S=0$, every $x_i$ is zero, so all slopes give the same loss.
+Keep the second case visible in the text, in the editor and in the
+evidence for the published theorem.
+
+| Observations | $S$ | $T$ | Expected conclusion |
+| --- | ---: | ---: | --- |
+| $(1,2),(2,1)$ | 5 | 4 | Unique slope $4/5$, minimum loss $9/5$ |
+| $(1,2),(2,1),(1,2)$ | 6 | 6 | Unique slope $1$, minimum loss $3$. Dropping a duplicate changes the answer. |
+| $(0,2),(0,1)$ | 0 | 0 | Slopes $0$ and $1$ both give loss $5$ |
+| Empty sample | 0 | 0 | Every slope gives loss $0$ |
+
+**Reference available today.** On a provisioned checkout run
+`lake env lean docs/milestones/LeastSquares.lean`. The
+[Lean reference](LeastSquares.lean) uses a list of observations and proves
+the loss difference, the square identity, strict optimality and constant
+loss when every input is zero. The planned Lath proof uses finite indices.
+LS01 must account for each list position, including duplicates.
+The reference supplies a target for development. Lath conversion,
+independent review and the later generalizations remain separate work.
+
+## Reusable mathematics
+
+### v0.15 · Abstract domains and pointwise arguments
+
+**TY01** lets an author define composition once for $f:A\to B$ and
+$g:B\to C$. Display each binder's domain, including the intermediate
+one. **TY02** turns an equality of functions into a proof at a fresh
+arbitrary input and records the extensionality principle used.
+
+**Demo.** Prove $f\circ\mathrm{id}_A=f$. Specialize the result at two
+different types. A calculation at one fixed input cannot close the
+general goal. A mismatched intermediate type must point to the offending
+application.
+
+### v0.16 · Sets, witnesses and inverse images
+
+**ST01** adds set-bounded quantifiers, images and preimages. Expand a
+bounded existential to see its witness and membership proof. **ST02**
+opens the two implications needed to prove equality by membership.
+
+**Demo.** Prove $f^{-1}(U\cap V)=f^{-1}(U)\cap f^{-1}(V)$.
+Then try the direct-image version. For the constant map $f(x)=0$ and
+disjoint singletons $\{1\}$ and $\{2\}$, the two images intersect at
+zero while the image of the intersection is empty. Show the two distinct
+witnesses at the step that fails.
+
+### v0.17 · Algebra with explicit laws
+
+**AL01** gives an operation a carrier and named laws. Start with a
+commutative semigroup, then add an identity for a commutative monoid.
+**AL02** lets an author cite the laws in a calculation and inspect
+which structure supplies each step.
+
+**Demo.** Derive $a(bc)=b(ac)$ by reassociating, exchanging and
+reassociating again. Removing commutativity must leave the exchange open.
+In a monoid with the declared commutativity, derive $y=z$ from
+$xy=1$ and $xz=1$. Preserve the abstract carrier in both directions.
+
+### v0.18 · Find a theorem by its conclusion
+
+**ML01** searches a pinned, offline subset of Mathlib by typed goal.
+**ML02** previews a choice with its substitutions, required instances
+and remaining premises. A citation should navigate to the declaration
+and replay in the exact environment in which it was selected.
+
+**Demo.** Use the [public Mathlib examples](../mathlib-sample.md).
+Find `Function.mt`, `Set.mem_of_mem_of_subset`, `mul_left_comm` and
+`inv_unique`. Compare the last two applications with the proofs from
+v0.17. Check the chosen premises and dependencies after a round trip.
+Keep `congr_arg_heq` as a boundary example when the dependent codomain
+cannot be expressed. Never silently specialize it.
+
+## The best slope
+
+### v0.19 · Show the algebra behind a calculation
+
+**AR01** tracks exact rational casts into the reals and the conditions
+needed to cancel a denominator. **AR02** turns a bounded polynomial
+normalization into a calculation that Lean can replay.
+
+**Demo.** Derive this identity for one observation.
+
+$$
+(y-tx)^2-(y-ax)^2=(t-a)((t+a)x^2-2xy).
+$$
+
+Inspect the coefficient of $xy$. Changing $2$ to $1$ must fail. The
+separate step $(T/S)S=T$ requires nonzero evidence for $S$.
+
+### v0.20 · Sum over an indexed family
+
+**FS01** introduces finite index types, access with a bound and sums over
+positions. **FS02** supports splitting off the last term, distributing sums,
+extracting constants and reindexing with a proved bijection.
+
+**Demo.** Prove $\sum_{i=0}^{n-1}(2i+1)=n^2$ by induction, including
+the empty sum. Reverse the three observations in the repeated-row sample
+and check both totals. Reusing one position twice in place of another
+must fail the bijection check even if their values coincide.
+
+### v0.21 · Explain why an inequality is strict
+
+**IQ01** exposes the sign premise for each order step. A positive factor
+preserves strict order, a negative one reverses it and a zero factor loses
+strictness. **IQ02** uses finite sums to prove that a sum of real squares
+vanishes exactly when each coordinate vanishes.
+
+**Demo.** Locate the first nonzero input and use its square to prove
+$S>0$. Try to replace that premise with $n>0$. The nonempty zero-input
+sample must leave the goal open.
+
+### v0.22 · Finish the scalar proof
+
+**LS01** sums the one-row identity and substitutes $aS=T$ to obtain
+the square gap. **LS02** splits the proof into $S>0$ and $S=0$.
+Only the positive branch uses division to select a unique slope.
+
+**Demo.** Prove the result for arbitrary finite data. Reproduce all four
+[examples](#the-running-example) exactly. Delete $S>0$ from the
+uniqueness claim and show the unresolved step. A reader must still be
+able to inspect the valid gap identity in isolation.
+
+## Geometry and analysis
+
+### v0.23 · Read the residual as a perpendicular vector
+
+**VE01** represents real vectors by functions on a finite index type and
+defines the dot product by a sum. **VE02** proves that the residual
+$r=y-ax$ is perpendicular to $x$ exactly when $aS=T$.
+
+**Demo.** For $x=(1,2)$ and $y=(2,1)$, display
+$r=(6/5,-3/5)$ and check $x\cdot r=0$. Recover the same gap by expanding
+$\|r-(t-a)x\|^2$. When $x=0$, the fitted vector stays zero for every
+coefficient. Show precisely which object is unique.
+
+### v0.24 · Fit several columns
+
+**MX01** checks row and column types and proves the transpose identity
+by changing the order of the finite sums. **MX02** starts with any
+solution $u$ of the normal equations $A^\top(b-Au)=0$. Prove
+
+$$
+\|b-Av\|^2-\|b-Au\|^2=\|A(v-u)\|^2.
+$$
+
+**Demo.** Recover v0.22 from a single column. Prove uniqueness when $A$
+is injective. For a one-row matrix $A=[1\;\;1]$ and $b=1$, show that
+$(1,0)$ and $(0,1)$ both minimize the loss. The proof starts from a
+supplied solution. Computing a numerical solution is a separate problem.
+
+### v0.25 · Inspect the order of quantifiers in a limit
+
+**LM01** shows the punctured neighborhood, positive bounds and scopes in
+an ε–δ proof. **LM02** connects that formulation to the corresponding
+Lean limit and checks both endpoints.
+
+**Demo.** For $f(x)=cx+d$, prove the limit at $a$ is $ca+d$.
+Choose $\delta=\varepsilon/(|c|+1)$ and include $c=0$. Highlight
+why this witness may depend on $\varepsilon$ but cannot depend on the
+point $x$ quantified later. Reject a changed target value.
+
+### v0.26 · Relate the derivative to the algebraic proof
+
+**DF01** reduces the difference quotient of $t^2$ at $a$ to $2a+h$
+for $h\ne0$ before taking the limit. **DF02** reuses the finite-sample
+difference identity to derive $Q'(t)=2St-2T$.
+
+**Demo.** Show the stationary point at $T/S$ under $S>0$ and link the
+claim of global optimality to the gap proof. For $-t^2$, the derivative
+also vanishes at zero, yet the value at one is smaller. Removing the
+optimality argument must leave a visible gap.
+
+## Review and reproduction
+
+### v0.27 · Challenge a claim with an example
+
+**CE01** searches small exact assignments under explicit limits and shows
+which ones satisfy the hypotheses. **CE02** converts a candidate witness
+into a separately checked proof of the negated claim.
+
+**Demo.** Remove the positivity premise from v0.22. Produce two distinct
+minimizers for the zero-input sample and certify that the claimed
+uniqueness fails. Restore the premise. The old witness must be rejected.
+An exhausted search leaves the question open.
+
+### v0.28 · Extract a lemma without losing the argument
+
+**RF01** previews a selected calculation as a new lemma with exactly the
+necessary parameters. **RF02** moves it between modules and updates
+references by resolved identity. Show every new dependency for review.
+
+**Demo.** Extract the one-observation identity from the scalar proof,
+then move it to a shared algebra module. Recheck the original statements
+and all uses. Cause a name collision or edit another file during review.
+The proposed change must stop before publishing a partial move.
+
+### v0.29 · Review two versions of a proof
+
+**RV01** separates wording, changed evidence, new assumptions and changed
+claims. **RV02** compares two proposals against one base revision and
+rechecks the combined result. A person and an agent can both supply an
+edit through the same local review process.
+
+**Demo.** One contributor extracts the lemma while another edits the
+introduction. Review and combine those changes. Next, remove $S>0$ in
+one proposal and use it in a proof in another file. Flag the conflict
+even though the changed lines do not overlap. Link to the failed claim
+and require a new baseline for any changed statement.
+
+### v0.30 · Send a reader an article they can replay
+
+**PK01** assembles the scalar, matrix and derivative arguments with
+sources, a project lock, tool identities, HTML, LaTeX and links from
+claims to evidence. **PK02** opens the bundle in a fresh location with
+the provisioned toolchain and recomputes the evidence offline.
+
+**Demo.** Compare the original and a second edition in two fresh roots.
+Follow a displayed claim to its proof, review the differences and replay
+the corrected edition. Change a premise, remove a file, or introduce a
+hole. A stale verdict must never label the changed edition as verified.
+A successful replay covers the formal claims and their dependencies.
+The surrounding prose still needs a reader.
+
+## Where the plan branches
+
+- Prioritize library reuse through v0.18 if choosing the right theorem
+  is the main obstacle. Keep the four cases visible before enlarging the
+  index. A lost instance or premise takes priority over adding entries.
+- The algebra and finite sum work can proceed while the library index
+  grows. At v0.22 the scalar article stands on its own.
+- The matrix and limit examples can proceed independently. Both reuse
+  the scalar result in their final demonstrations. Neither needs a
+  general solver.
+- Counterexample search and proof editing can start with small examples.
+  The final review joins the two mathematical arguments, the checked
+  counterexamples and the change history in one article.

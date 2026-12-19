@@ -10,7 +10,8 @@ A declarative mathematical language designed to express formal proofs as natural
 Lath checks proof steps locally, translates the manuscript into Lean, and asks Lean to check each declaration against its stated type. Humans and tools edit the same UTF-8 files. Rechecking a proof requires no model access.
 
 See the [feature roadmap](ROADMAP.md#next-feature-milestones) for planned
-proof editing, arithmetic, Lean exchange and paper previews.
+proof editing, Mathlib search and linear algebra. The [least squares
+example](docs/milestones/research.md) shows how these features fit together.
 
 ## Writing a proof
 

@@ -1,6 +1,9 @@
 # Lath roadmap
 
-See the [feature milestones](milestones/features.md) for the next six development goals, starting with interactive proof selection. Run `python3 tools/roadmap.py --features` for the current task list.
+Begin with [proof editing and mathematical notation](milestones/features.md)
+in v0.9–v0.14. The [research milestones](milestones/research.md) in
+v0.15–v0.30 build up to a replayable least squares article. Run
+`python3 tools/roadmap.py --features` for the current task list.
 
 The [master roadmap](../ROADMAP.md) now includes the language, compiler, research workflow and release plan. Use the [implementation guide and task ledger](milestones/README.md) for dependencies and the [handoff](../STATUS.md) to resume work.
 

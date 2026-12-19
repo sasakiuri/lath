@@ -1,8 +1,9 @@
 """Keep development milestones independent from the release decision."""
 
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
 import io
+import re
 import subprocess
 import unittest
 from unittest.mock import patch
@@ -60,6 +61,23 @@ class DevelopmentTests(unittest.TestCase):
         tasks["H01"]["priority"] = "P0"
         with self.assertRaisesRegex(ValueError, "must be P2"):
             roadmap.summarize(tasks)
+
+    def test_feature_filter_and_invalid_version(self):
+        with redirect_stdout(io.StringIO()) as output:
+            roadmap.main(["--features", "v0.22"])
+        text = output.getvalue()
+        self.assertEqual(re.findall(r"^v0\.\d+", text, re.M), ["v0.22"])
+        self.assertEqual(re.findall(r"^  ([A-Z]+\d+)  ", text, re.M), ["LS01", "LS02"])
+        for args in (["--features", "v0.8"], ["--features", "v0.22", "--task", "LS01"]):
+            with self.subTest(args=args), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
+                roadmap.main(args)
+            self.assertEqual(error.exception.code, 2)
+
+    def test_roadmap_tables_match_feature_tasks_in_order(self):
+        text = (roadmap.ROOT / "ROADMAP.md").read_text(encoding="utf-8")
+        rows = re.findall(r"^\| (v0\.\d+) \| [^|]+ \| ([A-Z0-9, ]+) \|$", text, re.M)
+        expected = [(v, ", ".join(group["tasks"])) for v, group in self.summary["features"].items()]
+        self.assertEqual(rows, expected)
 
     def test_cannot_hide_work_or_add_a_release_dependency(self):
         altered = deepcopy(self.tasks)

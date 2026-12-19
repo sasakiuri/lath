@@ -13,7 +13,7 @@ LEDGER = "docs/milestones/tasks.toml"
 FINAL = "V01"
 PRIORITIES = ("P0", "P1", "P2", "Post-1.0")
 DEVELOPMENT = tuple(f"v0.{i}" for i in range(1, 9))
-FEATURES = tuple(f"v0.{i}" for i in range(9, 15))
+FEATURES = tuple(f"v0.{i}" for i in range(9, 31))
 RELEASE = "Release"
 MILESTONES = (*DEVELOPMENT, *FEATURES, RELEASE, "Post-1.0")
 STATUSES = (
@@ -193,8 +193,8 @@ def main(argv=None, *, root=ROOT):
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--json", action="store_true", help="include the summary and task records")
     output.add_argument("--dot", action="store_true", help="print all dependencies as Graphviz DOT")
-    output.add_argument("--features", action="store_true",
-                        help="show feature milestones, task status and outstanding dependencies")
+    output.add_argument("--features", nargs="?", const="all", choices=("all", *FEATURES),
+                        metavar="VERSION", help="show feature tasks for all milestones or one version")
     output.add_argument("--development", action="store_true",
                         help="require all development P0 records to be Done, without judging release")
     parser.add_argument("--task", metavar="ID", help="select one task after validating the ledger")
@@ -209,8 +209,10 @@ def main(argv=None, *, root=ROOT):
     release = summary["release_only"]
     if args.features:
         if args.task:
-            parser.error("--features lists all feature milestones and cannot select one task")
+            parser.error("--features cannot select an individual task")
         for version, group in summary["features"].items():
+            if args.features not in ("all", version):
+                continue
             print(f"{version}    {group['done']}/{group['total']} done")
             for name in group["tasks"]:
                 task = tasks[name]

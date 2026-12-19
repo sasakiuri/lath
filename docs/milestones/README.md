@@ -4,9 +4,12 @@ Read the [master roadmap](../../ROADMAP.md) for scope and [tasks.toml](tasks.tom
 
 ## Feature milestones
 
-Start with [v0.9 through v0.14](features.md) for new functionality.
+Start with [v0.9 through v0.14](features.md) for proof editing and follow
+[v0.15 through v0.30](research.md) from reusable mathematics to a paper
+that another reader can check offline.
 Run `python3 tools/roadmap.py --features` to see each task and its
-dependencies. The ledger uses P2 for features outside the frozen v1
+outstanding dependencies. Add a version such as `--features v0.22` to
+inspect one milestone. The ledger uses P2 for features outside the frozen v1
 release requirements. Within each feature milestone, every listed task
 must reach Done and its demonstration must pass. Use the same evidence
 and review process below. Each task delivers its planned verification

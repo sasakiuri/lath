@@ -4,8 +4,26 @@
 
 **Start with v0.9.** When two hypotheses prove the same goal, let the
 author choose which one to cite, inspect the proposed change and replay
-the proof in the editor. The [feature plan](docs/milestones/features.md)
-includes demonstrations and acceptance criteria for each milestone.
+the proof in the editor. The [editing milestones](docs/milestones/features.md)
+lead into a [worked research article](docs/milestones/research.md) that
+connects abstract algebra, finite sums, linear algebra and analysis.
+
+| Development goal | Demonstration |
+| --- | --- |
+| [v0.9–v0.14 · Write and edit](docs/milestones/features.md) | Choose a proof step, change a dependency and see the correct state in the paper. |
+| [v0.15–v0.18 · Reuse results](docs/milestones/research.md#reusable-mathematics) | Find and apply a general Mathlib lemma without specializing its statement. |
+| [v0.19–v0.22 · Prove a result](docs/milestones/research.md#the-best-slope) | Fit a line through the origin and prove exactly when the slope is unique. |
+| [v0.23–v0.26 · Generalize the proof](docs/milestones/research.md#geometry-and-analysis) | Derive the matrix result and distinguish a stationary point from a minimum. |
+| [v0.27–v0.30 · Review and reproduce](docs/milestones/research.md#review-and-reproduction) | Find a counterexample to a bad edit and recheck the corrected article offline. |
+
+The version numbers give a proposed order. Revisit the next group after
+each demonstration. Independent tasks can start earlier when their own
+dependencies are complete. Run `python3 tools/roadmap.py --features` for
+all groups, `python3 tools/roadmap.py --features v0.22` for one milestone
+or `python3 tools/roadmap.py --task H01` for the first task. The
+[release checklist](#release-checklist) stays separate.
+
+### Writing and editing
 
 | Milestone | What an author can do | Tasks |
 | --- | --- | --- |
@@ -16,10 +34,41 @@ includes demonstrations and acceptance criteria for each milestone.
 | v0.13 | Jump to definitions and references across modules and see which proofs an unsaved change affects | J01, J02 |
 | v0.14 | Read an offline HTML paper and follow a claim back to its source and dependencies during edits | O05, O09 |
 
-Run `python3 tools/roadmap.py --features` for current progress and
-`python3 tools/roadmap.py --task H01` for the first implementation task.
-These labels describe planned features. Each can proceed on public examples
-independently of [release qualification](#release-checklist).
+### Reusable mathematics
+
+| Milestone | What an author can do | Tasks |
+| --- | --- | --- |
+| v0.15 | Define functions over arbitrary types and prove equality pointwise | TY01, TY02 |
+| v0.16 | Use bounded quantifiers, images and preimages and prove equality of sets | ST01, ST02 |
+| v0.17 | State algebraic laws once and reuse proofs for different operations and carriers | AL01, AL02 |
+| v0.18 | Search a local Mathlib index by goal and insert a checked citation | ML01, ML02 |
+
+### Finite sums and least squares
+
+| Milestone | What an author can do | Tasks |
+| --- | --- | --- |
+| v0.19 | Inspect the nonzero assumptions behind cancellation and replay polynomial expansions | AR01, AR02 |
+| v0.20 | Define finite families, split sums and reindex by a bijection | FS01, FS02 |
+| v0.21 | Track signs and prove when a sum of squares vanishes | IQ01, IQ02 |
+| v0.22 | Prove the best slope formula and account for data with every input zero | LS01, LS02 |
+
+### Geometry and analysis
+
+| Milestone | What an author can do | Tasks |
+| --- | --- | --- |
+| v0.23 | Express projection and orthogonality in finite real vector spaces | VE01, VE02 |
+| v0.24 | Use rectangular matrices to prove the normal equations suffice for optimality | MX01, MX02 |
+| v0.25 | Give explicit ε–δ witnesses and compare them with Lean limits | LM01, LM02 |
+| v0.26 | Derive a quadratic's derivative and justify a global minimum separately | DF01, DF02 |
+
+### Review and reproduction
+
+| Milestone | What an author or reader can do | Tasks |
+| --- | --- | --- |
+| v0.27 | Search small examples and turn a failing case into a checked refutation | CE01, CE02 |
+| v0.28 | Extract a lemma and move it between files with a reviewed patch | RF01, RF02 |
+| v0.29 | Compare changes to claims, proofs and prose across human and agent proposals | RV01, RV02 |
+| v0.30 | Bundle an article and replay its claims offline in a fresh project | PK01, PK02 |
 
 ## Current v1 scope
 
@@ -51,7 +100,7 @@ Use a research argument such as the [inclusion and positive image example](docs/
 | P0, required | Checked natural and structured bidirectional conversion within the declared subset. Preserve opaque source separately and report unsupported constructs. Support local locked packages, namespaces, visibility and status-aware LaTeX. |
 | P0, required | Unified offline CLI, shared defaults, formatter, linter, mathematical test runner, read-only CI, JSON agent tools, revision-safe trials and repairs, highlighting, basic language server, conservative incremental checks, documentation, native Linux distribution and independent qualification. |
 | P1, conditional | Extensible mathematical structures, richer binders and proof methods, native macOS and Windows, project convenience commands, safe layout fixes, watch and benchmark comparison. Record the impact and mitigation of every deferral. |
-| P2, additional | HTML, interactive development previews, dependency visualization and parallel scheduling. Keep the serial verification path as the reference. |
+| P2, additional | The feature milestones above and parallel scheduling. Keep the serial verification path as the reference. |
 | Post-1.0 | Independent foundations, verified compilation, self-hosting, broader decompilation, unrestricted automation, free prose, a browser workspace, plugins, advanced repairs and registry operations. Preserve interfaces for future experiments. |
 
 A failed proof search leaves a goal open. A kernel verdict establishes acceptance of the submitted Lean declaration. Matching the intended mathematics requires the [separate comparison and mutation checks](docs/adr/0002-semantic-preservation.md). No performance target overrides the [ten invariants](docs/release/v1.0.0.md#invariants-with-veto-power).

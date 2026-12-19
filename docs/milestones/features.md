@@ -11,6 +11,10 @@ Use `python3 tools/roadmap.py --features` for the task order and
 [ledger](tasks.toml) holds progress. A later milestone can start when its
 own dependencies are ready. None requires a release candidate.
 
+After v0.14, the [research milestones](research.md) develop a complete
+article from its first reusable lemma to a second edition that a reader
+can recheck offline. See the [full sequence](../../ROADMAP.md#next-feature-milestones).
+
 ## v0.9 · Choose a proof step in the editor
 
 The [current prove operation](../specification/actions.md#prove-one-step)

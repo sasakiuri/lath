@@ -759,6 +759,456 @@ commit = ""
 issues = "Use the same in-memory revision for the reading view and dependency graph. Exercise a missing lemma, a cancelled check and recovery."
 weight = 4
 
+# Longer-term feature milestones. See research.md for the worked examples.
+
+[[task]]
+id = "TY01"
+title = "Bind abstract types and functions of several arguments"
+priority = "P2"
+milestone = "v0.15"
+dependencies = ["S03", "T03"]
+status = "Pending"
+acceptance = "Check a declaration with three abstract domains and an ordered pair of function parameters. Retain universe levels, argument order and result types on both Lean endpoints. Reject a swapped domain and a captured variable."
+verify = "python3 tools/qualify.py run TY01"
+evidence = ""
+commit = ""
+issues = "Begin with the composite of f : A → B and g : B → C. Require explicit type parameters and keep the existing scalar grammar."
+weight = 5
+
+[[task]]
+id = "TY02"
+title = "Prove equality of functions pointwise"
+priority = "P2"
+milestone = "v0.15"
+dependencies = ["TY01", "W01"]
+status = "Pending"
+acceptance = "Prove that composing with the identity leaves a map unchanged. Introduce a fresh argument, compare values and discharge it with function extensionality. Reject equality inferred from one chosen input. Preserve the axiom audit."
+verify = "python3 tools/qualify.py run TY02"
+evidence = ""
+commit = ""
+issues = "Render the arbitrary input and the scope of the pointwise argument in the proof trace."
+weight = 4
+
+[[task]]
+id = "ST01"
+title = "Quantify over a set and define images and preimages"
+priority = "P2"
+milestone = "v0.16"
+dependencies = ["TY01"]
+status = "Pending"
+acceptance = "Lower bounded universals to implications and bounded existentials to conjunctions. Preserve the witness, membership and domain of image and preimage under import and export. Reject a witness outside its set."
+verify = "python3 tools/qualify.py run ST01"
+evidence = ""
+commit = ""
+issues = "Distinguish x in a set from x having its element type. Show the expanded statement in the editor."
+weight = 4
+
+[[task]]
+id = "ST02"
+title = "Prove set equalities by membership"
+priority = "P2"
+milestone = "v0.16"
+dependencies = ["ST01", "TY02"]
+status = "Pending"
+acceptance = "Prove that preimage preserves binary intersections by both membership implications. Reject one inclusion as evidence of equality. Show the failure of the corresponding image equality for two disjoint singletons and a constant function."
+verify = "python3 tools/qualify.py run ST02"
+evidence = ""
+commit = ""
+issues = "Expose each direction separately, including the two witnesses that cannot be identified in the image example."
+weight = 3
+
+[[task]]
+id = "AL01"
+title = "Declare an operation with named laws"
+priority = "P2"
+milestone = "v0.17"
+dependencies = ["TY01"]
+status = "Pending"
+acceptance = "Represent a carrier, binary operation, associativity and commutativity, then extend the structure with an identity. Preserve the chosen operation and its laws on export. Reject two competing operations without an explicit choice."
+verify = "python3 tools/qualify.py run AL01"
+evidence = ""
+commit = ""
+issues = "Limit the initial structures to commutative semigroups and commutative monoids. Keep user-defined instance search outside this slice."
+weight = 5
+
+[[task]]
+id = "AL02"
+title = "Write reusable algebra proofs over a carrier"
+priority = "P2"
+milestone = "v0.17"
+dependencies = ["AL01", "W01"]
+status = "Pending"
+acceptance = "Prove a * (b * c) = b * (a * c) and uniqueness of an inverse with the declared laws. Display the laws used. Withhold the exchange step without commutativity and reject a conversion that specializes the carrier to ℝ."
+verify = "python3 tools/qualify.py run AL02"
+evidence = ""
+commit = ""
+issues = "Use the two algebra examples in docs/mathlib-sample.md. Distinguish the local proof from a library citation."
+weight = 4
+
+[[task]]
+id = "ML01"
+title = "Find pinned Mathlib declarations by type"
+priority = "P2"
+milestone = "v0.18"
+dependencies = ["AL01", "ST01", "N01", "L01"]
+status = "Pending"
+acceptance = "Index the four named public targets in the research plan with fully qualified names, universe arguments, types, instances and source locations. Match by typed conclusion offline in identical order across three processes. Reject a stale library pin."
+verify = "python3 tools/qualify.py run ML01"
+evidence = ""
+commit = ""
+issues = "Restrict lookup to approved declarations from the pinned environment. Begin with Function.mt and Set.mem_of_mem_of_subset."
+weight = 5
+
+[[task]]
+id = "ML02"
+title = "Insert and replay a chosen library citation"
+priority = "P2"
+milestone = "v0.18"
+dependencies = ["ML01", "AL02", "L02", "H02"]
+status = "Pending"
+acceptance = "Replay applications of all four indexed declarations. Keep the original generality and selected premise identities through export and reimport. Refuse missing premises and wrong instances. Report congr_arg_heq as unsupported when its dependent result cannot be represented."
+verify = "python3 tools/qualify.py run ML02"
+evidence = ""
+commit = ""
+issues = "Show the theorem, substitutions and remaining obligations before the author accepts a citation."
+weight = 4
+
+[[task]]
+id = "AR01"
+title = "Track real divisions and explicit rational casts"
+priority = "P2"
+milestone = "v0.19"
+dependencies = ["M02", "W02"]
+status = "Pending"
+acceptance = "Embed exact rationals in ℝ and display the operand and target of each cast. Check (T / S) * S = T with a proof that S is nonzero. Leave the same cancellation unresolved when that evidence is removed. Preserve division semantics at zero."
+verify = "python3 tools/qualify.py run AR01"
+evidence = ""
+commit = ""
+issues = "Use a positive denominator as one source of nonzero evidence. Do not add a positivity hypothesis during simplification."
+weight = 4
+
+[[task]]
+id = "AR02"
+title = "Replay polynomial identities as finite calculations"
+priority = "P2"
+milestone = "v0.19"
+dependencies = ["AR01"]
+status = "Pending"
+acceptance = "Check the one-observation difference of squares in the research plan using explicit ring equalities. Reject a changed coefficient and a changed exponent. Bound expansion, show intermediate equalities and retain an open goal on exhaustion."
+verify = "python3 tools/qualify.py run AR02"
+evidence = ""
+commit = ""
+issues = "Start with constants, addition, subtraction, multiplication and squares over ℚ and ℝ. Compare with the Lean oneRow statement."
+weight = 5
+
+[[task]]
+id = "FS01"
+title = "Index finite families and form bounded sums"
+priority = "P2"
+milestone = "v0.20"
+dependencies = ["TY01", "ST01"]
+status = "Pending"
+acceptance = "Support Fin n and sums over 0 ≤ i < n. Retain index bounds, element types and duplicate observations. Check empty, singleton and repeated rows. Reject an out-of-range access and accidental index capture."
+verify = "python3 tools/qualify.py run FS01"
+evidence = ""
+commit = ""
+issues = "Use indexed families so equal observations at different positions both contribute to the sum."
+weight = 5
+
+[[task]]
+id = "FS02"
+title = "Prove sum identities by induction and reindexing"
+priority = "P2"
+milestone = "v0.20"
+dependencies = ["FS01", "AR02"]
+status = "Pending"
+acceptance = "Prove the odd-number sum through n terms equals n², including n = 0. Check splitting the last term, addition, subtraction, scalar extraction and invariance under a bijection. Reject a repeated index in a proposed permutation."
+verify = "python3 tools/qualify.py run FS02"
+evidence = ""
+commit = ""
+issues = "Use a reversed three-term family as the first reindexing example. Keep the bijection proof visible."
+weight = 4
+
+[[task]]
+id = "IQ01"
+title = "Explain weak and strict inequality steps"
+priority = "P2"
+milestone = "v0.21"
+dependencies = ["AR01", "ML02"]
+status = "Pending"
+acceptance = "Display the factors, signs and exact premises when multiplying or combining inequalities. Preserve strictness for positive factors, reverse order for negative ones and allow only a weak conclusion for an arbitrary nonnegative factor. Reject a strict result at zero."
+verify = "python3 tools/qualify.py run IQ01"
+evidence = ""
+commit = ""
+issues = "Show unsolved sign conditions directly at the step. Keep the selected order instance in the checked application."
+weight = 4
+
+[[task]]
+id = "IQ02"
+title = "Characterize zero sums of real squares"
+priority = "P2"
+milestone = "v0.21"
+dependencies = ["IQ01", "FS02"]
+status = "Pending"
+acceptance = "Prove that the sum of squares is nonnegative and equals zero exactly when every entry is zero. Check the empty family and a single nonzero coordinate. Reject strict positivity inferred only from a positive length."
+verify = "python3 tools/qualify.py run IQ02"
+evidence = ""
+commit = ""
+issues = "Expose the step from a zero sum of nonnegative terms to each zero summand."
+weight = 4
+
+[[task]]
+id = "LS01"
+title = "Derive the change in squared error"
+priority = "P2"
+milestone = "v0.22"
+dependencies = ["AR02", "FS02"]
+status = "Pending"
+acceptance = "Derive Q(t) - Q(a) = (t - a)((t + a)S - 2T) for every finite sample. Under aS = T derive the square gap. Replay both claims in Lean and compare each indexed row with the list formulation, preserving duplicates."
+verify = "python3 tools/qualify.py run LS01"
+evidence = ""
+commit = ""
+issues = "Begin with docs/milestones/LeastSquares.lean and document the list-to-index correspondence. Keep the gap valid at S = 0."
+weight = 4
+
+[[task]]
+id = "LS02"
+title = "Prove the best slope and treat degenerate data"
+priority = "P2"
+milestone = "v0.22"
+dependencies = ["LS01", "IQ02"]
+status = "Pending"
+acceptance = "For S > 0 prove that every t distinct from T/S has larger loss. For S = 0 show that every slope has the same loss. Recover slope 4/5 and loss 9/5 on the two-row fixture. Reject unconditional uniqueness."
+verify = "python3 tools/qualify.py run LS02"
+evidence = ""
+commit = ""
+issues = "Keep the positive and zero cases explicit in the paper and in the verification report."
+weight = 4
+
+[[task]]
+id = "VE01"
+title = "Work with dimensioned real vectors and dot products"
+priority = "P2"
+milestone = "v0.23"
+dependencies = ["FS02", "TY02"]
+status = "Pending"
+acceptance = "Represent real vectors as finite functions. Prove dot product symmetry and linearity from the coordinate sum. Check dimension zero, enforce equal dimensions and retain indices in the Lean conversion."
+verify = "python3 tools/qualify.py run VE01"
+evidence = ""
+commit = ""
+issues = "Keep dot products separate from componentwise operations. Add a two-coordinate example."
+weight = 4
+
+[[task]]
+id = "VE02"
+title = "Interpret the fitted vector as a projection"
+priority = "P2"
+milestone = "v0.23"
+dependencies = ["VE01", "LS02"]
+status = "Pending"
+acceptance = "Show that the residual y - a x is orthogonal to x exactly when aS = T. Reprove the loss gap by orthogonality and compare with LS01. Check both zero and nonzero x without dividing by a zero norm."
+verify = "python3 tools/qualify.py run VE02"
+evidence = ""
+commit = ""
+issues = "Show that a coefficient can be nonunique even when the fitted vector is unique."
+weight = 4
+
+[[task]]
+id = "MX01"
+title = "Apply rectangular matrices and their transposes"
+priority = "P2"
+milestone = "v0.24"
+dependencies = ["VE01"]
+status = "Pending"
+acceptance = "Check matrix-vector multiplication over finite row and column types. Prove ⟨Au,v⟩ = ⟨u,Aᵀv⟩ by exchanging finite sums. Include a two-by-three matrix, its transpose and an incompatible input. Report both dimensions on failure."
+verify = "python3 tools/qualify.py run MX01"
+evidence = ""
+commit = ""
+issues = "Use distinct row and column binders and expose the two summation orders in the derivation."
+weight = 5
+
+[[task]]
+id = "MX02"
+title = "Prove the least squares normal equation criterion"
+priority = "P2"
+milestone = "v0.24"
+dependencies = ["MX01", "VE02"]
+status = "Pending"
+acceptance = "Given Aᵀ(b - Au) = 0 prove that u minimizes squared residual norm and that an injective A makes it unique. Specialize to one column. For A = [1 1] and b = 1 check the two distinct solutions (1,0) and (0,1)."
+verify = "python3 tools/qualify.py run MX02"
+evidence = ""
+commit = ""
+issues = "Start from a supplied solution. Existence and numerical solution of general systems are outside this milestone."
+weight = 5
+
+[[task]]
+id = "LM01"
+title = "Express real limits with explicit quantifier order"
+priority = "P2"
+milestone = "v0.25"
+dependencies = ["ST01", "IQ01"]
+status = "Pending"
+acceptance = "Represent punctured real limits using absolute values and positive ε and δ. Expose each witness dependency. Reject a δ depending on the later varying point and reject an argument that uses the value at the excluded point."
+verify = "python3 tools/qualify.py run LM01"
+evidence = ""
+commit = ""
+issues = "Use a named limit predicate with a checked expansion. Record the exact punctured domain."
+weight = 5
+
+[[task]]
+id = "LM02"
+title = "Check a limit proof and its library formulation"
+priority = "P2"
+milestone = "v0.25"
+dependencies = ["LM01", "AR02"]
+status = "Pending"
+acceptance = "Prove the limit of c x + d at a is c a + d using δ = ε / (|c| + 1), including c = 0. Compare the explicit proof with the pinned punctured-limit formulation in Lean. Refuse a changed limiting value."
+verify = "python3 tools/qualify.py run LM02"
+evidence = ""
+commit = ""
+issues = "Keep the filter and the value at the limit distinct. Display why the witness is positive."
+weight = 4
+
+[[task]]
+id = "DF01"
+title = "Differentiate a quadratic by its difference quotient"
+priority = "P2"
+milestone = "v0.26"
+dependencies = ["LM02"]
+status = "Pending"
+acceptance = "Derive the derivative of t² at a from the quotient for h ≠ 0 and its limit 2a. Reject division at h = 0 as cancellation evidence. Preserve the punctured neighborhood and the derivative value in Lean."
+verify = "python3 tools/qualify.py run DF01"
+evidence = ""
+commit = ""
+issues = "Show the reduction to an affine function of h before taking the limit."
+weight = 4
+
+[[task]]
+id = "DF02"
+title = "Separate stationarity from optimality"
+priority = "P2"
+milestone = "v0.26"
+dependencies = ["DF01", "LS02"]
+status = "Pending"
+acceptance = "Derive Q′(t) = 2St - 2T and check the stationary slope for S > 0. Cite the square gap for global optimality. For -t² check zero derivative at zero and a smaller value at one. Reject stationarity alone as a minimum proof."
+verify = "python3 tools/qualify.py run DF02"
+evidence = ""
+commit = ""
+issues = "Show which assumptions each of the algebraic and differential arguments consumes."
+weight = 4
+
+[[task]]
+id = "CE01"
+title = "Explore small examples with explicit search bounds"
+priority = "P2"
+milestone = "v0.27"
+dependencies = ["M02", "U03", "H01"]
+status = "Pending"
+acceptance = "Enumerate bounded integer and rational assignments deterministically. Filter by the original assumptions and display rejected assignments separately. Preserve the search bounds, attempts and remaining obligations on cancellation or exhaustion."
+verify = "python3 tools/qualify.py run CE01"
+evidence = ""
+commit = ""
+issues = "Begin with a pair of finite observations. Keep numerical observations distinct from checked refutations."
+weight = 3
+
+[[task]]
+id = "CE02"
+title = "Turn a counterexample into checked contrary evidence"
+priority = "P2"
+milestone = "v0.27"
+dependencies = ["CE01", "LS02", "DF02"]
+status = "Pending"
+acceptance = "Produce Lean-checked witnesses refuting unconditional uniqueness and the stationary-point rule. Verify each hypothesis and negated conclusion against the selected revision. Reject stale witnesses and withhold any verdict when a bounded search finds nothing."
+verify = "python3 tools/qualify.py run CE02"
+evidence = ""
+commit = ""
+issues = "Use the zero-input sample and -t². Never infer a theorem from the absence of a witness."
+weight = 4
+
+[[task]]
+id = "RF01"
+title = "Extract a calculation as a reusable lemma"
+priority = "P2"
+milestone = "v0.28"
+dependencies = ["J02", "L02", "AR02"]
+status = "Pending"
+acceptance = "Extract the single-row identity from a proof while preserving binder order and required assumptions. Show a diff of the new lemma and call site. Reject a leaked branch witness and leave unrelated source bytes untouched."
+verify = "python3 tools/qualify.py run RF01"
+evidence = ""
+commit = ""
+issues = "Track the expected new proof dependency. Recheck the original public statements after extraction."
+weight = 4
+
+[[task]]
+id = "RF02"
+title = "Move a lemma across modules with a reviewed diff"
+priority = "P2"
+milestone = "v0.28"
+dependencies = ["RF01", "LS01"]
+status = "Pending"
+acceptance = "Move the extracted identity to a shared module and update all resolved references. Require approval of the exact patch and dependency changes. Reject a name collision, an import cycle or a stale buffer with no partial writes."
+verify = "python3 tools/qualify.py run RF02"
+evidence = ""
+commit = ""
+issues = "Exercise the move in a copy of the manuscript. Keep private helpers private and compare the exported claims."
+weight = 4
+
+[[task]]
+id = "RV01"
+title = "Review a change by its mathematical effect"
+priority = "P2"
+milestone = "v0.29"
+dependencies = ["RF02", "O09", "CE02"]
+status = "Pending"
+acceptance = "Compare two manuscript revisions by ordered statements, proof choices, dependencies, axioms and open goals. Distinguish a moved proof, a changed hypothesis and prose only. Link each changed claim to both source ranges and any current counterexample."
+verify = "python3 tools/qualify.py run RV01"
+evidence = ""
+commit = ""
+issues = "Use removal of S > 0 to test that an altered theorem always requires a fresh baseline."
+weight = 4
+
+[[task]]
+id = "RV02"
+title = "Reconcile separate human and agent proposals"
+priority = "P2"
+milestone = "v0.29"
+dependencies = ["RV01"]
+status = "Pending"
+acceptance = "Compare two proposals from one base revision. Recheck compatible edits together and flag edits to a shared premise even when the lines differ. Apply only an approved current patch. Reject cancellation and a stale base without writing."
+verify = "python3 tools/qualify.py run RV02"
+evidence = ""
+commit = ""
+issues = "Replay stored public edits through the same offline services. Require no model access or external collaboration service."
+weight = 4
+
+[[task]]
+id = "PK01"
+title = "Bundle a replayable mathematical article"
+priority = "P2"
+milestone = "v0.30"
+dependencies = ["O09", "MX02", "DF02", "P02"]
+status = "Pending"
+acceptance = "Produce a local bundle with the scalar, matrix and derivative arguments, sources, dependency locks, tool versions, HTML, LaTeX and a claim-to-evidence index. Cover every displayed claim and distinguish proved, conditional and open results."
+verify = "python3 tools/qualify.py run PK01"
+evidence = ""
+commit = ""
+issues = "Reference the provisioned tools by version and hash. Keep third-party binaries outside the article."
+weight = 4
+
+[[task]]
+id = "PK02"
+title = "Recheck and compare an article in a fresh directory"
+priority = "P2"
+milestone = "v0.30"
+dependencies = ["PK01", "RV02"]
+status = "Pending"
+acceptance = "Replay the article offline in two fresh roots on the provisioned toolchain. Compare ordered claims, dependency identities, axioms and proof states. Reject a stale lock, a missing source and a changed assumption. Withdraw stale labels after inserting a hole."
+verify = "python3 tools/qualify.py run PK02"
+evidence = ""
+commit = ""
+issues = "Demonstrate the full review from editable source through a corrected second edition. Keep historical evidence separate from the fresh replay."
+weight = 4
+
 # Other optional and post-release work.
 
 [[task]]
