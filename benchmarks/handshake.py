@@ -35,7 +35,10 @@ def capabilities(line):
     result = reply["result"]
     if set(result) != {"methods", "lean"} or tuple(result["methods"]) != METHODS:
         raise ValueError("Unexpected service methods")
-    backend = result["lean"]
+    return validate_backend(result["lean"])
+
+
+def validate_backend(backend):
     if (set(backend) != {"leanVersion", "trustLevel", "imports", "features", "methods", "timingsNs"}
             or backend["leanVersion"] != "4.19.0" or type(backend["trustLevel"]) is not int
             or backend["trustLevel"] != 0 or backend["imports"] != ["Mathlib.Data.Real.Basic"]

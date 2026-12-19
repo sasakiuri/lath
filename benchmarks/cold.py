@@ -212,7 +212,10 @@ def prepare(prefix, parent, output, workload):
                    "commit": commit, "sourceSha256": SOURCE, "platform": platform.platform(),
                    "workload": workload, "clock": "monotonic_ns", "cache": "fresh process, retained OS caches",
                    "memory": "fresh cgroup v2 memory.peak, including descendant charges and file cache"}
-    if workload in ("warm", "edit"):
+    if workload == "semantic":
+        from benchmarks.goals import INVENTORY
+        environment.update(sourceSha256=INVENTORY, clock="Lean IO.monoNanosNow search")
+    if workload in ("warm", "edit", "semantic"):
         environment["cache"] = "one full warmup, resident worker, retained OS caches"
         environment["memory"] = "per-fd cgroup v2 memory.peak reset plus lifetime tree peak"
     (output / "environment.json").write_text(json.dumps(environment, sort_keys=True) + "\n")

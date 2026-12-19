@@ -152,12 +152,13 @@ def check_lifetime(job, observations, lifetime):
         raise ValueError("Inconsistent resident memory accounting")
 
 
-def capture(argv, path, parent, output, job, collect):
+def capture(argv, path, parent, output, job, collect, *, cwd=None, env=None):
     """Apply the same process supervision to each public warm workload."""
     errors = output / "process.stderr"
     with TemporaryDirectory() as temp, cold.fresh_leaf(parent, 0) as group:
         with cold.child_placement(group) as placement, errors.open("xb") as stderr:
-            with subprocess.Popen(argv, cwd=temp, env={"PATH": path}, **placement,
+            with subprocess.Popen(argv, cwd=cwd or temp, env=env if env is not None else {"PATH": path},
+                                  **placement,
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stderr) as proc:
                 try:
                     observations = collect(proc, group, job, output)

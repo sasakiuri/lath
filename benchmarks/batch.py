@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 import time
 
-from benchmarks import cold, handshake, resident
+from benchmarks import cold, goals, handshake, resident
 from benchmarks.performance import PLAN, Observation, positive
 
 from benchmarks.public_project import batch
@@ -119,18 +119,23 @@ BINARY = cold.ROOT / "target/release/examples/batch_probe"
 
 
 def validate(line, job, serial, expected=None):
-    """Independently check the first result, then compare every field on every call."""
+    """Check every lookup independently. Compare compiler repeats to the audited warmup."""
     frame = json.loads(line, object_pairs_hook=unique)
     if (set(frame) != {"serial", "elapsedNs", "workload", "sourceSha256", "result"}
             or type(frame["serial"]) is not int or frame["serial"] != serial
-            or job not in ("parse", "compile") or frame["workload"] != job
-            or frame["sourceSha256"] != SOURCE or not positive(frame["elapsedNs"])):
+            or job not in ("parse", "compile", "local") or frame["workload"] != job
+            or frame["sourceSha256"] != (goals.SOURCES if job == "local" else SOURCE)
+            or not positive(frame["elapsedNs"])):
         raise ValueError("Invalid compiler sample")
     result = frame["result"]
     canonical = json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
                            allow_nan=False).encode()
     identity = sha256(canonical).hexdigest()
-    if serial:
+    if job == "local":
+        goals.validate_local(result, serial)
+        if serial == 1 and identity != expected:
+            raise ValueError("Lookup differs from the identical warmup")
+    elif serial:
         if identity != expected:
             raise ValueError("Compiler result differs from the audited warmup")
     elif job == "parse":
@@ -170,7 +175,7 @@ def series(proc, group, job, output):
 
 
 def run(parent, output, workload):
-    if workload not in ("parse", "compile"):
+    if workload not in ("parse", "compile", "local"):
         raise ValueError("Unknown compiler workload")
     job = next(job for job in PLAN if job.name == workload)
     output.mkdir()
@@ -180,15 +185,17 @@ def run(parent, output, workload):
         raise ValueError("Unqualified machine: " + ", ".join(observed["obstacles"]))
     cold.delegation(parent)
     commit = cold.clean_revision()
-    source = batch().encode()
-    if sha256(source).hexdigest() != SOURCE:
+    local = workload == "local"
+    source = goals.sources() if local else batch().encode()
+    pin = goals.SOURCES if local else SOURCE
+    if sha256(source).hexdigest() != pin:
         raise ValueError("Changed batch")
-    (output / UNIT).write_bytes(source)
+    (output / ("queries.json" if local else UNIT)).write_bytes(source)
     command = ["cargo", "build", "--offline", "--locked", "--release", "--example", "batch_probe",
                "--target-dir", "target"]
     subprocess.run(command, cwd=cold.ROOT, check=True)
     executable = digest(BINARY)
-    environment = dict(workload=job.name, sourceSha256=SOURCE, commit=commit, build=command,
+    environment = dict(workload=job.name, sourceSha256=pin, commit=commit, build=command,
                        hostSha256=executable, clock="Rust Instant", cache="one warmup, retained OS caches",
                        memory="per-fd cgroup v2 memory.peak reset plus lifetime tree peak")
     (output / "environment.json").write_text(json.dumps(environment, sort_keys=True) + "\n")
@@ -208,7 +215,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("delegation", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--workload", choices=("parse", "compile"), required=True)
+    parser.add_argument("--workload", choices=("parse", "compile", "local"), required=True)
     args = parser.parse_args()
     try:
         run(args.delegation, args.output, args.workload)

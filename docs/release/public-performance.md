@@ -197,3 +197,44 @@ reflexivity uses `rfl`. Keep the negative controls with an explicit
 element binder and an `Eq.refl` proof, even though the two alternative
 proofs establish the same propositions. A benchmark record never grants
 a manuscript a verified status.
+
+## Theorem lookup
+
+Use the same [100 typed goals](../../benchmarks/goals.py) in both
+directions of comparison. There are ten laws, five argument patterns
+including a product and two domains, ℕ and ℝ. Each session starts
+with an extra warmup on the first goal. Retain the inputs, the 101
+responses, all memory windows, the lifetime check and the process exit.
+Apply the resident accounting requirements above.
+
+```sh
+cargo build --offline --locked --release --example batch_probe
+python3 -m unittest -v tests.test_lookup
+python3 -m tests.performance_lookup "$PREFIX"
+python3 -m benchmarks.batch "$DELEGATION" "$LOCAL_OUTPUT" --workload local
+python3 -m benchmarks.semantic "$PREFIX" "$DELEGATION" "$SEMANTIC_OUTPUT"
+```
+
+Only the last two commands collect observations on a dedicated runner.
+The client pins the entire ordered UTF-8 source list. Its local clock
+covers the production Rust search on one open manuscript, including
+typed resolution and candidate construction with a 1,024-unit budget.
+Check each source revision, open hole, typed goal, context, candidate
+order, arguments, premises and missing evidence against the N01 oracle.
+
+The [Lean driver](../../benchmarks/semantic.py) invokes the installed
+private worker with its pinned package paths. Only the reviewed
+hand-written Lean declarations may reach this low-level connection.
+Check the handshake, fresh IDs, audits, exact unused-variable warnings,
+contexts, goals, candidate signatures, terms and remaining obligations.
+Require the intended lemma even where other candidates also apply.
+For example, in ℕ, unfolding multiplication reduces `x * 1` to
+`x.mul 0 + x`. The alternative using commutativity must remain distinct
+from `mul_one x`. No candidate carries verified status.
+
+Use the worker's monotonic `timingsNs.search` for the 32-unit semantic
+search. It includes candidate construction and result assembly. Keep
+the enclosing transport time for each request. The worker checks the
+original declaration and its audit outside the search interval. All
+audit failures invalidate the observation. Never subtract a separately
+estimated audit cost or count the surrounding verification as a lookup.
