@@ -483,12 +483,12 @@ title = "Freeze the release surface and resolve optional scope"
 priority = "P0"
 milestone = "v0.9"
 dependencies = ["A05"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Publish normative language, CLI, API, schema, axiom policy, installation tutorial, migration and limits. Trace 100% of P0 requirements to suites. Resolve each P1 by evidence of completion or recorded impact, mitigation and owner."
 verify = "python3 tools/qualify.py run Q01"
 evidence = ""
 commit = ""
-issues = "Do not broaden the sealed scope. New behavior needs a separate versioned study."
+issues = "Codex in /workspace/lath from 94df73147b335be3f13ea76727432662563010df. Freeze the production reference and map obligations to checked suites. Reject an omitted mandatory task, missing disposition or substituted contract. No change to study scopes or blind inputs."
 weight = 3
 
 [[task]]
@@ -497,12 +497,12 @@ title = "Profile release workloads on public inputs"
 priority = "P0"
 milestone = "v0.9"
 dependencies = ["A05", "B03"]
-status = "Pending"
+status = "Blocked"
 acceptance = "Implement the C measurement protocol and meet all C budgets on the public twin. Include cold and warm startup, both conversions, total tree memory, full and incremental builds. Confirm full-serial equivalence."
 verify = "python3 tools/qualify.py run Q02"
-evidence = ""
-commit = ""
-issues = "No sealed results may guide optimization."
+evidence = "docs/evidence/Q02-runner.md"
+commit = "af96cb38e897b19fea76aa85b091eabd294f67e4"
+issues = "Runner operator must provide dedicated four-core Linux x86-64, 32 GiB, local SSD, fixed CPU and whole-tree peak accounting. Here the limit is 16 GiB and cgroup v2 is read-only. Public controls only at af96cb38. Recheck with python3 -m benchmarks.performance. Codex still needs to integrate the timed driver and audited serial comparison before the complete Q02 suite can run. Keep all C cutoffs."
 weight = 4
 
 [[task]]
@@ -511,12 +511,12 @@ title = "Qualify clean builds and distribution rights"
 priority = "P0"
 milestone = "v0.9"
 dependencies = ["A05"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Produce a locked build recipe, source and binary inventories, license and notice review and checksums. Require two clean installs per claimed platform, identical normalized artifacts and successful offline tutorial and example runs."
 verify = "python3 tools/qualify.py run Q03"
 evidence = ""
 commit = ""
-issues = "Linux x86-64 is the minimum. Review all shipped dependencies. At 90c00d77 preview binaries from two worktree paths have different digests. Check clean path-independent builds including Cargo sources, preserve raw hashes and never normalize executable contents."
+issues = "Codex in /workspace/lath from af96cb38e897b19fea76aa85b091eabd294f67e4. Rebuild the Linux x86-64 install twice with isolated Cargo and source roots. Preserve raw digests and fail on a single executable or notice change. At 90c00d77 preview hashes differed by checkout. Review transitive rights including GMP and libuv."
 weight = 3
 
 [[task]]

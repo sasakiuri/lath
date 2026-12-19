@@ -1,0 +1,44 @@
+af96cb38e897b19fea76aa85b091eabd294f67e4
+    Finished `release` profile [optimized] target(s) in 0.10s
+0302ea4bee0955a55dc9e1bfe5319c843806db2c9b78d8ee1506921e526ceb6c  target/release/lath-preview
+test_exact_inventory_and_cutoffs (tests.test_performance.PerformanceTests.test_exact_inventory_and_cutoffs) ... ok
+test_missing_duplicate_reordered_and_unchecked_samples (tests.test_performance.PerformanceTests.test_missing_duplicate_reordered_and_unchecked_samples) ... ok
+test_rank_and_tree_peak (tests.test_performance.PerformanceTests.test_rank_and_tree_peak) ... ok
+test_unreadable_controller_is_unknown (tests.test_performance.PerformanceTests.test_unreadable_controller_is_unknown) ... ok
+test_diamond_and_domains (tests.test_public_project.PublicProjectTests.test_diamond_and_domains) ... ok
+test_edits_preserve_claims_and_affect_exact_clients (tests.test_public_project.PublicProjectTests.test_edits_preserve_claims_and_affect_exact_clients) ... ok
+test_pinned_sources (tests.test_public_project.PublicProjectTests.test_pinned_sources) ... ok
+test_absent_empty_and_substituted_files (tests.test_qualification.QualificationTests.test_absent_empty_and_substituted_files) ... ok
+test_duplicate_key_and_malformed_json (tests.test_qualification.QualificationTests.test_duplicate_key_and_malformed_json) ... ok
+test_empty_partial_duplicate_and_wrong_cases (tests.test_qualification.QualificationTests.test_empty_partial_duplicate_and_wrong_cases) ... ok
+test_failed_skipped_error_and_expected_failures (tests.test_qualification.QualificationTests.test_failed_skipped_error_and_expected_failures) ... ok
+test_passing_control_and_cli (tests.test_qualification.QualificationTests.test_passing_control_and_cli) ... ok
+test_registered_case_order_matches_discovery (tests.test_qualification.QualificationTests.test_registered_case_order_matches_discovery) ... ok
+test_stale_input_binary_policy_or_revision (tests.test_qualification.QualificationTests.test_stale_input_binary_policy_or_revision) ... ok
+test_tampered_report_even_with_recomputed_result_hash (tests.test_qualification.QualificationTests.test_tampered_report_even_with_recomputed_result_hash) ... ok
+test_unknown_never_dispatches (tests.test_qualification.QualificationTests.test_unknown_never_dispatches) ... ok
+test_cli_summary_full_json_and_lookup (tools.test_roadmap.RoadmapTests.test_cli_summary_full_json_and_lookup) ... ok
+test_graph_export (tools.test_roadmap.RoadmapTests.test_graph_export) ... ok
+test_invalid_graphs (tools.test_roadmap.RoadmapTests.test_invalid_graphs) ... ok
+test_only_done_satisfies_dependencies (tools.test_roadmap.RoadmapTests.test_only_done_satisfies_dependencies) ... ok
+test_parallel_work_remaining_weight_and_ties (tools.test_roadmap.RoadmapTests.test_parallel_work_remaining_weight_and_ties) ... ok
+test_schema_status_and_evidence_checks (tools.test_roadmap.RoadmapTests.test_schema_status_and_evidence_checks) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 3.108s
+
+OK
+test_batch_and_proofs (tests.performance_project.ProjectInputTests.test_batch_and_proofs) ... Public input check 70ba6e4bd0465381f46d4b76ed887507104d56f0b36df4c2cd6aac47b1997880
+Public input verify acd41fbe72a6973bede6fbff13daa1e9297764dc03997ddbc50cf4ec4e4598c0
+ok
+test_locked_edits (tests.performance_project.ProjectInputTests.test_locked_edits) ... Linked 2cca2767b53cd55216747fd3e555076c03fb474bd772bbd0577ce456c7fcd4aa 50 modules 1000 declarations
+Linked 8177aab7087fb238559df0e638a71f0827608353c05e9f3ae52012bff3365027 50 modules 1000 declarations
+Linked 2cca2767b53cd55216747fd3e555076c03fb474bd772bbd0577ce456c7fcd4aa 50 modules 1000 declarations
+Linked b90ab36ffdb3f4cdfca6b72a9c0e4a2b9c623e6893db0043126139e3b5ce4e7d 50 modules 1000 declarations
+Linked 2cca2767b53cd55216747fd3e555076c03fb474bd772bbd0577ce456c7fcd4aa 50 modules 1000 declarations
+ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 157.736s
+
+OK
