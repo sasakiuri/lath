@@ -455,12 +455,12 @@ title = "Integrate the read-only CI and unified command surface"
 priority = "P0"
 milestone = "v0.8"
 dependencies = ["U02", "U03", "A04"]
-status = "Implemented"
+status = "Done"
 acceptance = "Run lath ci on standalone and locked projects with all eight required stages on one snapshot. Inject one fault per stage plus cancellation, stale and missing evidence. Require zero false successes, zero source or lock writes, stable exits and consistent CLI, editor and agent diagnostics. Replay every P0 command and compatibility transcript."
 verify = "python3 tools/qualify.py run U04"
-evidence = ""
+evidence = "docs/evidence/U04.md"
 commit = "33322e20ab5338ed085fe1ea9c9e68be793dff16"
-issues = "Codex in work/k01-test. Require all 15 groups, all legacy transcripts and eight independent stage controls on the current implementation. Earlier partial runs have no qualification credit."
+issues = "All 23 P0 commands and all eight read-only CI stages were exercised. A CI pass cannot certify a proof or a release. Use A05 for the installed command and Q04 for full qualification."
 weight = 3
 
 [[task]]
