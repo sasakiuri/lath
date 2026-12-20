@@ -1,12 +1,21 @@
-# Reproduce Anthropic's Lean proofs in Lath
+# Reproduce OpenAI and Anthropic Lean proofs in Lath
 
-Start with [the invariant subspace problem (ISP)](https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces).
-A Lath author should be able to develop the three published proofs, inspect
-their steps, regenerate the Lean project and pass its original checks.
-The first complete lemma to port is a two-step bound on real numbers.
-The first headline proof to port is `Solution.not_ISP`.
+Start both projects together. An author should be able to develop the
+proofs in Lath, inspect their steps, regenerate each Lean project and pass
+its original checks. Each track has three initial theorem targets.
 
-Use [anthropics/formal-math at `6bb031d`](https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f389da9b) throughout.
+| Stage | [OpenAI math at `25d68c0`](https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2/lean) | [Anthropic formal-math at `6bb031d`](https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f389da9b) |
+| --- | --- | --- |
+| FM1 | Prove `half_envelope` and establish the DaugavetModuli reference. | Prove `le_of_sq_le` and establish the invariant subspace problem (ISP) reference. |
+| FM2 | Replace the three `OAI.ExactModuli` proofs with supporting lemmas available. | Replace the three `Solution` proofs with `Minimal` available. |
+| FM3 | Regenerate 28 modules including `Main`. | Regenerate 11 `Minimal` modules and `Solution`. |
+| FM4 | Check the zeta nonvanishing theorem for real part greater than 7/8. | Check the 17 zeta23 results. |
+
+Advance OA and RP independently. Close an FM stage only when both tracks
+pass. Record scores per project so a missing result cannot be masked by
+another project's successes. The scope is the named Lean targets at the
+linked revisions. Manuscripts without formalizations are outside the count.
+
 The [ledger](tasks.toml) holds task status and acceptance tests.
 The FM milestones come before the general [feature sequence](../../ROADMAP.md#next-feature-milestones)
 in planning order. Bring forward the language features needed by each
@@ -14,6 +23,8 @@ proof without waiting for the whole library or editor roadmap.
 
 ```sh
 python3 tools/roadmap.py --features FM1
+python3 tools/roadmap.py --task OA01
+python3 tools/roadmap.py --task OA02
 python3 tools/roadmap.py --task RP01
 python3 tools/roadmap.py --task RP02
 ```
@@ -21,7 +32,7 @@ python3 tools/roadmap.py --task RP02
 ## What runs locally
 
 On a [provisioned development checkout](../installation.md#provision-a-build-machine-once)
-with the Rust preview built, run the three local checks.
+with the Rust preview built, run the local checks.
 
 ```sh
 cargo build --locked --offline --release --bin lath-preview
@@ -30,18 +41,59 @@ python3 -m unittest -v tests.formal_math
 
 | Local check | What it establishes |
 | --- | --- |
+| [ModuliExample.lath](ModuliExample.lath) against [ModuliExample.lean](ModuliExample.lean) | Reconstruct [the final assembly of `exact_example`](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/Analysis/Daugavet/Main.lean#L33-L36) for a fixed witness using a propositional model. |
+| Wrong hypothesis | Passing the unit-slice property in the slot for the Daugavet property fails with `proof.implication`. Any conversion between them needs a proof. |
+| [HalfEnvelope.lean](HalfEnvelope.lean) | Lean checks the scalar maximum identity and a counterexample to dropping the first branch. Its Lath proof is OA01. |
 | [InvariantCases.lath](InvariantCases.lath) against [InvariantCases.lean](InvariantCases.lean) | Lath checks the propositional argument in [the last three lines of the proof](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces/Solution.lean#L27-L29) against a separately written Lean statement. |
 | Wrong right branch | Using the exclusion of the zero subspace to rule out the whole space must fail with `proof.negation`. |
 | [SquareBound.lean](SquareBound.lean) | Lean checks the first target lemma and a counterexample to removing the sign hypothesis. Its Lath proof is RP01. |
 
 The local checks use Lath's [Lean 4.19.0 pin](../../lean-toolchain).
-They earn **zero of the three upstream results**. In the Lath example a
-subspace $M$ is already fixed. `Closed` and `Invariant` stand for its
+They earn **no upstream theorem credit**. In the OpenAI example the
+subspace $E$ and the probability instance are already fixed. The proof
+uses four properties of $E$ to obtain three conclusions while retaining
+the unit-slice property. It still needs a construction of $E$ and the
+actual analysis results. In the Anthropic example a subspace $M$ is
+already fixed. `Closed` and `Invariant` stand for its
 properties. `AtBottom` and `AtTop` stand for $M=\bot$ and $M=\top$.
 The Lath goal `⊥` means false. Obtaining the operator, the subspace and
 the analytic hypotheses is still part of the full proof.
 
-## FM1 · One native lemma and an independent reference
+## FM1 · First lemmas and reference builds
+
+### OpenAI · DaugavetModuli
+
+**OA01.** Port [`OAI.ExactModuli.half_envelope`](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/Analysis/Daugavet/UpperBounds.lean#L14-L19).
+For every real $t$, prove
+
+$$
+\frac{t+\max(0,t-2)}{2}=\max\left(\frac{t}{2},t-1\right).
+$$
+
+Split at $t=2$ as in the published proof. The left branch reduces to
+$t/2$ and the right branch to $t-1$. Keep the unrestricted real binder.
+Test equality at the boundary and values on both sides. The independent
+local proof distributes the maximum through addition and division.
+
+**OA02.** Use [OpenAI's Lean 4.34.1](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/lean-toolchain) and
+[locked dependencies](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/lake-manifest.json). The first two projects
+share Mathlib `d13f23b723b8a846827a245b89c10fc7d3f11612`. Their package
+graphs, artifacts and verification settings stay separate. Work in
+`lean/` on the [selected library](https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/Analysis/Daugavet)
+and [challenge](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/ComparatorChallenges/DaugavetModuli.lean).
+The [catalogue](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/formalization.yaml#L1408-L1410) names `exact_example`.
+The [Comparator configuration](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/ComparatorChallenges/DaugavetModuli.json)
+requires all three names below. Use that complete list as the denominator.
+
+Follow the [OpenAI checking instructions](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/ComparatorChallenges/README.md)
+in an isolated, provisioned checkout, selecting
+`lake env comparator ComparatorChallenges/DaugavetModuli.json`.
+Record the tool versions and confirm the manifest matches the pinned
+revision after setup. Only the challenge may contain statement placeholders.
+The upstream configuration sets `enable_nanoda` to false. Record its
+actual checks without claiming an independent nanoda pass.
+
+### Anthropic · ISP
 
 **RP01.** Port [`IspMinimal.le_of_sq_le`](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces/Minimal/Slots.lean#L183-L184).
 Given $a,b\in\mathbb R$, $0\le b$ and $a^2\le b^2$, prove
@@ -74,7 +126,26 @@ for the meanings of `L2`, `OnL2`, `ISP` and `HilbertSpaceForm`.
 is the trusted statement input to Comparator. Its placeholders must
 stay outside the solution's imports and proof dependencies.
 
-## FM2 · Replace the three entry points
+## FM2 · Replace each project's three proofs
+
+### OpenAI · Preserve the same subspace
+
+All three names are in `OAI.ExactModuli`. The [solution module](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/Analysis/Daugavet/Main.lean)
+imports one of them through its dependency chain. Rebuild that declaration
+at [its definition site](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/Analysis/Daugavet/ExactModuli.lean#L42)
+and invalidate every downstream artifact that contains its old proof.
+
+| Target | Required proof in Lath |
+| --- | --- |
+| `kadets_werner_existence` (OA03) | Construct the subspace of L¹ and give closedness, infinite dimensionality, measure precompactness, the unit-slice property and the Daugavet property. |
+| `exact_example` (OA03) | Install the probability instance, take the same witness from the existence result and apply `exact_main`. Keep all five properties and all three conclusions. |
+| `exact_main` (OA04) | Prove both pointwise identities, both identities for the moduli and the obstruction to equivalent asymptotically uniformly convex norms. Preserve every quantifier and instance. |
+
+Require 3/3 matches with the original Comparator settings. Reject changing
+the witness, dropping a modulus or replacing a strict inequality with a
+weak one. List supporting proof modules still taken from the reference.
+
+### Anthropic · Exclude both trivial subspaces
 
 Use the exact names from [comparator.json](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces/comparator.json).
 Generate `Solution.lean` from editable Lath. For this stage only,
@@ -97,7 +168,26 @@ unchanged comparison accepts the generated module. Two of the published
 proofs are direct references. This stage alone leaves the operator
 construction and limit argument in Lean.
 
-## FM3 · Replace the supporting library
+## FM3 · Replace the supporting libraries
+
+### OpenAI · Rebuild all 28 modules
+
+Following the imports from `OAI.Analysis.Daugavet.Main` back to `Model`
+gives this build order. Use a separate candidate root and replay the
+consumers of each replaced group.
+
+| Task | Modules under `OAI/Analysis/Daugavet/` |
+| --- | --- |
+| OA05 | `Model`, `Clipping`, `LowerBounds`, `Slices`, `Diameter`, `UpperBounds`, `EquivalentNorm`, `ExactModuli` |
+| OA06 | `SliceCharacterization`, `Multipliers`, `TailEstimates`, `SignAverages`, `HeavyTails`, `ProductModels`, `WholeBallCoefficients`, `ProductSeparation`, `WholeBallConcentration`, `Recovery` |
+| OA07 | `FiniteCoordinates`, `ProductOperators`, `ProductApproximation`, `Joining`, `Enlargement`, `MeasureDistance`, `Stages`, `ClosedUnion`, `LimitingSlices`, `Main` |
+
+OA08 requires **28/28 solution modules and 3/3 named theorems** from
+two clean builds. Match the entire project-local declaration graph,
+including private helpers. A missing proof, a cached original object,
+an embedded Lean escape or an import from the challenge fails the run.
+
+### Anthropic · Rebuild the operator construction
 
 Use [the source modules](https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces/Minimal)
 as a dependency map. RP05 starts at the consumer. RP06 and RP07 work up
@@ -123,9 +213,22 @@ original object, embedded Lean escape, unproved premise or extra axiom
 keeps the full-project result open. Test this by removing a supporting
 proof and by substituting a stale module.
 
-## FM4 · Transfer to a second project
+## FM4 · Transfer both workflows to zeta results
 
-Use [zeta23](https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f389da9b/zeta23) at the same repository revision
+### OpenAI · One nonvanishing result
+
+For OA09 use [QuasiRiemannHypothesis.json](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/ComparatorChallenges/QuasiRiemannHypothesis.json)
+on the OpenAI pin. Match [the exact statement](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/ComparatorChallenges/QuasiRiemannHypothesis.lean)
+of `OAI.riemannZeta_ne_zero_of_seven_eighths_lt_re`. The hypothesis is
+$7/8 < \operatorname{Re}(s)$. The extra pole condition in the neighboring
+Dirichlet character theorem in [Nonvanishing.lean](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/NumberTheory/DirichletL/Nonvanishing.lean)
+must stay out of this claim. For OA10 regenerate its complete local
+proof dependency graph and require 1/1 with the unchanged comparison.
+Record this independently of the Daugavet project.
+
+### Anthropic · Seventeen zero-counting results
+
+Use [zeta23](https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f389da9b/zeta23) at the Anthropic revision
 with its own Lean `v4.33.0-rc2` and [Mathlib lock](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/zeta23/lake-manifest.json).
 For RP09 distinguish `two_thirds_on_critical_line` on the interval from
 $T$ to $2T$ from its cumulative variant starting at zero. Verify the

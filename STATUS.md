@@ -2,11 +2,12 @@
 
 ## Resume from the ledger
 
-For feature work, resume the [formal-math reproduction](docs/milestones/formal-math.md).
-Run `python3 tools/roadmap.py --features` and select the first available
-FM task. Use `python3 -m unittest -v tests.formal_math` to replay the local
-examples on a provisioned development checkout. The upstream project has
-its own toolchain. The release checklist runs separately.
+For feature work, resume [OpenAI and Anthropic proof reproduction](docs/milestones/formal-math.md).
+Run `python3 tools/roadmap.py --features` and check the next available
+OpenAI (OA) and Anthropic (RP) tasks independently. Use
+`python3 -m unittest -v tests.formal_math` to replay the local examples on
+a provisioned development checkout. Each upstream project keeps its own
+lock and checks. The release checklist runs separately.
 
 Read [GOAL.md](GOAL.md), [AGENTS.md](AGENTS.md) and the [master roadmap](ROADMAP.md). The [task ledger](docs/milestones/tasks.toml) is authoritative. This page records the starting audit and recovery procedure. It does not mirror live task state.
 

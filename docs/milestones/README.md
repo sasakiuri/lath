@@ -5,7 +5,8 @@ Read the [master roadmap](../../ROADMAP.md) for scope and [tasks.toml](tasks.tom
 ## Feature milestones
 
 Prioritize [FM1 through FM4](formal-math.md) to reproduce concrete Lean
-proofs from Anthropic. These labels identify projects and proof stages.
+proofs from both OpenAI (OA) and Anthropic (RP). Each track can advance
+as its dependencies close. An FM milestone requires both tracks.
 Use `python3 tools/roadmap.py --features FM1` for the first stage.
 
 The versioned plan starts with [v0.9 through v0.14](features.md) for proof editing and follows

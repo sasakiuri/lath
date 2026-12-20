@@ -1,6 +1,6 @@
 # Feature milestones for Lath
 
-The immediate goal is [formal-math proof reproduction](formal-math.md).
+The immediate goal is [OpenAI and Anthropic proof reproduction](formal-math.md).
 The first editor goal is to finish a proof step from the editor while
 retaining the author's choice of evidence. The following milestones extend
 what authors can express, import, edit and publish. All examples below

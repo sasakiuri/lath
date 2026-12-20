@@ -1,0 +1,31 @@
+-- For a fixed space E, apply the four hypotheses of exact_main.
+-- Retain the unit-slice property of E in the result of exact_example.
+theorem moduliExample
+  let Closed, InfiniteDim, Precompact, Slice, Daugavet : Prop
+  let Pointwise, Centers, Renorm : Prop
+  assume closed : Closed
+  assume infiniteDim : InfiniteDim
+  assume compact : Precompact
+  assume slice : Slice
+  assume daugavet : Daugavet
+  assume main : Closed → InfiniteDim → Precompact → Daugavet → Pointwise ∧ (Centers ∧ Renorm)
+  show Closed ∧ (InfiniteDim ∧ (Precompact ∧ (Slice ∧ (Daugavet ∧ (Pointwise ∧ (Centers ∧ Renorm))))))
+proof
+  have dimStep : InfiniteDim → Precompact → Daugavet → Pointwise ∧ (Centers ∧ Renorm) by implication main closed
+  have compactStep : Precompact → Daugavet → Pointwise ∧ (Centers ∧ Renorm) by implication dimStep infiniteDim
+  have propertyStep : Daugavet → Pointwise ∧ (Centers ∧ Renorm) by implication compactStep compact
+  have conclusions : Pointwise ∧ (Centers ∧ Renorm) by implication propertyStep daugavet
+  first part
+    by closed
+  second part
+    first part
+      by infiniteDim
+    second part
+      first part
+        by compact
+      second part
+        first part
+          by slice
+        second part
+          by conjunction daugavet conclusions
+end

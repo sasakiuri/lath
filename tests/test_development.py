@@ -85,20 +85,24 @@ class DevelopmentTests(unittest.TestCase):
             if row["milestone"] in roadmap.REPRODUCTION:
                 row["status"] = "Pending"
         summary = roadmap.summarize(tasks)
-        self.assertEqual(summary["features"]["FM1"]["actionable"], ["RP01", "RP02"])
+        self.assertEqual(summary["features"]["FM1"]["actionable"], ["OA01", "OA02", "RP01", "RP02"])
         with patch.object(roadmap, "load", return_value=(tasks, summary)), \
                 redirect_stdout(io.StringIO()) as output:
             roadmap.main([])
-        self.assertRegex(output.getvalue(), r"^Next feature work\s+FM1\s+RP01, RP02")
-        self.assertEqual(roadmap.feature_dependencies(tasks, "RP08"),
-                         {f"RP{i:02d}" for i in range(1, 9)})
-        tasks["RP01"]["status"] = "Done"
-        self.assertEqual(roadmap.summarize(tasks)["features"]["FM2"]["actionable"], [])
-        tasks["RP02"]["status"] = "Done"
-        after = roadmap.summarize(tasks)
-        self.assertEqual(after["features"]["FM2"]["actionable"], ["RP03"])
-        for field in ("development", "release_only", "actionable_p0", "critical_path"):
-            self.assertEqual(after[field], summary[field])
+        self.assertRegex(output.getvalue(), r"^Next feature work\s+FM1\s+OA01, OA02, RP01, RP02")
+        for prefix in ("OA", "RP"):
+            with self.subTest(track=prefix):
+                track = deepcopy(tasks)
+                for last in (8, 10):
+                    self.assertEqual(roadmap.feature_dependencies(track, f"{prefix}{last:02d}"),
+                                     {f"{prefix}{i:02d}" for i in range(1, last + 1)})
+                track[prefix + "01"]["status"] = "Done"
+                self.assertEqual(roadmap.summarize(track)["features"]["FM2"]["actionable"], [])
+                track[prefix + "02"]["status"] = "Done"
+                after = roadmap.summarize(track)
+                self.assertEqual(after["features"]["FM2"]["actionable"], [prefix + "03"])
+                for field in ("development", "release_only", "actionable_p0", "critical_path"):
+                    self.assertEqual(after[field], summary[field])
 
     def test_lean_comparison_reaches_every_planned_feature(self):
         checkpoints = {key: roadmap.feature_dependencies(self.tasks, key)

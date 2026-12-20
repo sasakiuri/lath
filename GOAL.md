@@ -1,10 +1,11 @@
 # Autonomous development goal
 
-The immediate feature goal is to [reproduce Lean proofs from Anthropic's
-formal-math](docs/milestones/formal-math.md) in Lath. Start with the
-invariant subspace project. Prioritize the first available FM milestone
-unless the user names a different goal. Run `python3 tools/roadmap.py --features`
-and inspect `--task RP01` for the first complete lemma. Use the
+The immediate goal is to [reproduce Lean proofs from both OpenAI and
+Anthropic](docs/milestones/formal-math.md) in Lath. Give OpenAI's
+`DaugavetModuli` and Anthropic's invariant subspace project equal priority.
+Run `python3 tools/roadmap.py --features FM1` for the initial work.
+Inspect `--task OA01` and `--task RP01` for the first complete lemmas.
+Advance the earliest available task on each track independently. Use the
 [ledger](docs/milestones/tasks.toml) for acceptance and evidence. Distinguish
 the local controls, replay using the original library and full reconstruction.
 

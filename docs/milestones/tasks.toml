@@ -592,8 +592,22 @@ weight = 2
 # Near-term proof reproduction. See formal-math.md for source pins and controls.
 
 [[task]]
+id = "OA01"
+title = "Prove OpenAI's OAI.ExactModuli.half_envelope in Lath"
+priority = "P2"
+milestone = "FM1"
+dependencies = ["K03", "R04", "T03"]
+status = "Ready"
+acceptance = "Prove the identity for every real t. Replay the two cases at t = 2 with the original maxima, subtraction and division. Preserve the namespace, explicit binder and exact statement. Reject a missing branch, altered denominator or extra positivity premise."
+verify = "python3 tools/qualify.py run OA01"
+evidence = ""
+commit = ""
+issues = "Start with HalfEnvelope.lean and its counterexample at zero. Compare the branch proof with the independent local derivation using distributivity."
+weight = 4
+
+[[task]]
 id = "RP01"
-title = "Prove IspMinimal.le_of_sq_le in Lath"
+title = "Prove Anthropic's IspMinimal.le_of_sq_le in Lath"
 priority = "P2"
 milestone = "FM1"
 dependencies = ["K03", "R04", "T03"]
@@ -606,8 +620,22 @@ issues = "Begin with SquareBound.lean and the a = 1, b = -1 control. Add only th
 weight = 4
 
 [[task]]
+id = "OA02"
+title = "Establish the three-theorem OpenAI DaugavetModuli reference"
+priority = "P2"
+milestone = "FM1"
+dependencies = ["K03", "P03"]
+status = "Ready"
+acceptance = "Build the pinned OpenAI solution and challenge in isolation. Reconcile all 28 local modules, the catalogue entry and the three names in DaugavetModuli.json. Require the unchanged Comparator check and per-theorem axiom reports. Reject an incomplete target list or foreign lock."
+verify = "python3 tools/qualify.py run OA02"
+evidence = ""
+commit = ""
+issues = "Use openai/math at the revision in formal-math.md. Record the tool versions, manifest, typed declarations and separate reference outputs."
+weight = 4
+
+[[task]]
 id = "RP02"
-title = "Establish the three-theorem ISP reference on its own Lean pin"
+title = "Establish the three-theorem Anthropic ISP reference on its own Lean pin"
 priority = "P2"
 milestone = "FM1"
 dependencies = ["K03", "P03"]
@@ -618,6 +646,20 @@ evidence = ""
 commit = ""
 issues = "Use the source and tool pins in formal-math.md. Keep the Lath v1 environment untouched. Store the reference separately from candidate outputs."
 weight = 4
+
+[[task]]
+id = "OA03"
+title = "Reproduce the two OpenAI proofs in Daugavet.Main"
+priority = "P2"
+milestone = "FM2"
+dependencies = ["OA01", "OA02"]
+status = "Pending"
+acceptance = "Replay the scalar proof on the OpenAI pin. Replace Main with Lath proofs of kadets_werner_existence and exact_example using the approved supporting modules. Keep the same witness, probability instance, five properties and all three conclusions. Reject a substituted witness or swapped premise."
+verify = "python3 tools/qualify.py run OA03"
+evidence = ""
+commit = ""
+issues = "Extend ModuliExample.lath to the actual Lp submodule and apply exact_main with its original dependent arguments. Exclude the reference Main from imports."
+weight = 5
 
 [[task]]
 id = "RP03"
@@ -631,6 +673,20 @@ verify = "python3 tools/qualify.py run RP03"
 evidence = ""
 commit = ""
 issues = "Extend InvariantCases.lath to typed objects, specialize ISP to L2 and recover the two witnesses. Track imported lemmas explicitly."
+weight = 5
+
+[[task]]
+id = "OA04"
+title = "Reproduce exact_main and verify all three OpenAI statements"
+priority = "P2"
+milestone = "FM2"
+dependencies = ["OA03"]
+status = "Pending"
+acceptance = "Rebuild ExactModuli from Lath including exact_main. Recompile its consumers without the original ExactModuli or Main objects. Require all three original Comparator targets, unchanged definitions, complete dependency audits and zero proof escapes. Reject a lost quantifier or changed modulus."
+verify = "python3 tools/qualify.py run OA04"
+evidence = ""
+commit = ""
+issues = "Check both pointwise identities, both center identities and the renorming conclusion. Record every supporting module still supplied by the original library."
 weight = 5
 
 [[task]]
@@ -648,6 +704,20 @@ issues = "Add onL2 and hilbert_space_form. Keep top-level coverage distinct from
 weight = 4
 
 [[task]]
+id = "OA05"
+title = "Rebuild the first eight Daugavet modules through ExactModuli"
+priority = "P2"
+milestone = "FM3"
+dependencies = ["OA04"]
+status = "Pending"
+acceptance = "Replace Model through ExactModuli, including clipping, bounds, slices, diameter and equivalent norms. Match every definition, private helper and proof against the reference. Recheck all three downstream targets. Reject an altered bound and a dropped infinite dimension hypothesis."
+verify = "python3 tools/qualify.py run OA05"
+evidence = ""
+commit = ""
+issues = "Start with the norm and measure definitions. Integrate the native half_envelope proof into UpperBounds and reuse the OA04 port."
+weight = 5
+
+[[task]]
 id = "RP05"
 title = "Reconstruct the final operator argument in Minimal.Main"
 priority = "P2"
@@ -659,6 +729,20 @@ verify = "python3 tools/qualify.py run RP05"
 evidence = ""
 commit = ""
 issues = "Inspect exists_embed, the limit operator and the exclusion of invariant subspaces. List the remaining Construction and Limit dependencies."
+weight = 5
+
+[[task]]
+id = "OA06"
+title = "Rebuild the Daugavet product and concentration arguments"
+priority = "P2"
+milestone = "FM3"
+dependencies = ["OA05"]
+status = "Pending"
+acceptance = "Replace the ten modules from SliceCharacterization through Recovery. Preserve the full local dependency graph, integrability assumptions, finite sums and quantifiers. Replay the consumers and reject a changed tail estimate and stale import."
+verify = "python3 tools/qualify.py run OA06"
+evidence = ""
+commit = ""
+issues = "Trace the arguments from multipliers and sign averages through product models and whole-ball concentration."
 weight = 5
 
 [[task]]
@@ -676,6 +760,20 @@ issues = "Start from Blocks and Slots. Develop the multiplier, reach and splitti
 weight = 5
 
 [[task]]
+id = "OA07"
+title = "Construct the Kadets-Werner space from Lath proofs"
+priority = "P2"
+milestone = "FM3"
+dependencies = ["OA06"]
+status = "Pending"
+acceptance = "Replace the remaining ten modules from FiniteCoordinates through Main. Recover the closed subspace, its properties and the final example. Recheck downstream uses with no original OAI proof object. Reject a missing probability instance or an altered slice witness."
+verify = "python3 tools/qualify.py run OA07"
+evidence = ""
+commit = ""
+issues = "Integrate the construction from stages and closed union with LimitingSlices and the OA03 proofs."
+weight = 5
+
+[[task]]
 id = "RP07"
 title = "Construct the tower and prove its limit properties"
 priority = "P2"
@@ -687,6 +785,20 @@ verify = "python3 tools/qualify.py run RP07"
 evidence = ""
 commit = ""
 issues = "Develop Tower from Blocks, then join the construction and limit arguments at Minimal.Main."
+weight = 5
+
+[[task]]
+id = "OA08"
+title = "Rebuild the complete OpenAI DaugavetModuli proof from Lath"
+priority = "P2"
+milestone = "FM3"
+dependencies = ["OA07"]
+status = "Pending"
+acceptance = "Regenerate all 28 solution modules in two clean roots. Require the unchanged comparison on exactly three targets, complete declaration and axiom inventories and no hidden source, fallback, original proof artifact or challenge dependency. Reject a stale module and a removed helper."
+verify = "python3 tools/qualify.py run OA08"
+evidence = ""
+commit = ""
+issues = "Keep the independent statement input outside the candidate dependency closure. Publish the three theorem results and the 28 module results separately."
 weight = 5
 
 [[task]]
@@ -704,6 +816,20 @@ issues = "Use the unchanged Statement as the mathematical interface. Keep Challe
 weight = 5
 
 [[task]]
+id = "OA09"
+title = "Reproduce OpenAI's seven-eighths zeta statement"
+priority = "P2"
+milestone = "FM4"
+dependencies = ["OA08"]
+status = "Pending"
+acceptance = "Replace OAI.NumberTheory.DirichletL.Nonvanishing with Lath on the OpenAI pin. Check the strict real-part threshold and the Riemann zeta conclusion against QuasiRiemannHypothesis.json. Reject a non-strict bound or an extra pole exclusion on the zeta theorem."
+verify = "python3 tools/qualify.py run OA09"
+evidence = ""
+commit = ""
+issues = "Keep the Dirichlet character pole condition on the supporting result. Count the single zeta target with its remaining library dependencies."
+weight = 4
+
+[[task]]
 id = "RP09"
 title = "Transfer the workflow to the first zeta23 statement"
 priority = "P2"
@@ -716,6 +842,20 @@ evidence = ""
 commit = ""
 issues = "Compare the first two entries of the pinned zeta23 comparator and keep their dependencies distinct."
 weight = 4
+
+[[task]]
+id = "OA10"
+title = "Rebuild the OpenAI nonvanishing proof and its dependencies"
+priority = "P2"
+milestone = "FM4"
+dependencies = ["OA09"]
+status = "Pending"
+acceptance = "Enumerate and regenerate the complete local proof closure for the named OpenAI zeta theorem in a fresh root. Require its original Comparator check and full declaration audit. Replay DaugavetModuli independently. Reject a missing dependency or reused original object."
+verify = "python3 tools/qualify.py run OA10"
+evidence = ""
+commit = ""
+issues = "Keep the two OpenAI configurations separate. Record the first unsupported term per module and preserve evidence on the original pin."
+weight = 5
 
 [[task]]
 id = "RP10"
@@ -1890,7 +2030,7 @@ id = "EQ01"
 title = "Resolve all measured gaps on a single revision"
 priority = "P2"
 milestone = "v0.50"
-dependencies = ["PA01", "PA02", "UX02", "RP10"]
+dependencies = ["PA01", "PA02", "UX02", "OA10", "RP10"]
 status = "Pending"
 acceptance = "Reconcile all inventory rows and all three verdicts on one candidate and reference pair. Reproduce in clean environments, rerun repaired cases and their dependents, and publish failures by capability. Require no unresolved discrepancy, exclusion without classification or missing evidence."
 verify = "python3 tools/qualify.py run EQ01"

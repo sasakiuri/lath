@@ -2,24 +2,25 @@
 
 ## Next feature milestones
 
-**Start with Anthropic's [formal-math](https://github.com/anthropics/formal-math)
-proofs.** Reproduce the invariant subspace project in editable Lath.
-First prove the square bound from `Minimal/Slots.lean` and establish the
-original Lean reference. Then replace `Solution.not_ISP`, the other two
-entry points and the proofs they use. The [reproduction plan](docs/milestones/formal-math.md)
-pins the source, identifies the first missing features and gives runnable controls.
+**Start with both [OpenAI math](https://github.com/openai/math/tree/main/lean)
+and [Anthropic formal-math](https://github.com/anthropics/formal-math).**
+Reproduce two analysis projects in editable Lath. OpenAI's `DaugavetModuli`
+concerns a subspace of L¹. Anthropic's invariant subspace project (ISP)
+concerns an operator on ℓ². Each has three theorems to check.
+The [reproduction plan](docs/milestones/formal-math.md) fixes each source
+revision and gives runnable examples.
 
 | Milestone | Demonstration | Tasks |
 | --- | --- | --- |
-| FM1 | Prove the real square bound and independently rebuild the original three-theorem reference | RP01, RP02 |
-| FM2 | Generate all three ISP proofs in Lath using the published supporting library | RP03, RP04 |
-| FM3 | Replace all 11 supporting modules and verify the three results in a clean project | RP05, RP06, RP07, RP08 |
-| FM4 | Repeat on the separate zeta23 toolchain, from one result to all 17 and their dependencies | RP09, RP10 |
+| FM1 | Prove OpenAI's maximum identity and Anthropic's square bound, then check both original references | OA01, OA02, RP01, RP02 |
+| FM2 | Recreate each project's three named proofs using the published supporting lemmas | OA03, OA04, RP03, RP04 |
+| FM3 | Rebuild OpenAI's 28 solution modules and Anthropic's 11 supporting modules plus Solution from Lath | OA05, OA06, OA07, OA08, RP05, RP06, RP07, RP08 |
+| FM4 | Reproduce OpenAI's zeta nonvanishing theorem and Anthropic's 17 zeta23 results with their dependencies | OA09, OA10, RP09, RP10 |
 
-Run `python3 tools/roadmap.py --features FM1` and
-`python3 tools/roadmap.py --task RP01`. Prioritize the missing language
-and library operations exposed by these proofs. The versioned features
-below can progress alongside reproduction.
+Run `python3 tools/roadmap.py --features FM1`. The OA and RP tasks can
+advance independently. Both tracks must pass their own checks to close
+each FM milestone. Prioritize the language and library operations these
+proofs need. The versioned features below can progress alongside them.
 
 **Long-term goal.** A mathematician who can state, prove, explore and
 maintain a result in Lean and Mathlib can do the same in Lath. The
