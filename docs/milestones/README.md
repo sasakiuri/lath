@@ -4,7 +4,11 @@ Read the [master roadmap](../../ROADMAP.md) for scope and [tasks.toml](tasks.tom
 
 ## Feature milestones
 
-Start with [v0.9 through v0.14](features.md) for proof editing and follow
+Prioritize [FM1 through FM4](formal-math.md) to reproduce concrete Lean
+proofs from Anthropic. These labels identify projects and proof stages.
+Use `python3 tools/roadmap.py --features FM1` for the first stage.
+
+The versioned plan starts with [v0.9 through v0.14](features.md) for proof editing and follows
 [v0.15 through v0.30](research.md) from reusable mathematics to a paper
 that another reader can check offline. The [Lean comparison plan](lean-parity.md)
 in v0.31 through v0.50 extends these features to mathematical proof

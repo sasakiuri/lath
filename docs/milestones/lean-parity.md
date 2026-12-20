@@ -31,6 +31,10 @@ checkout. The planned qualification suites ship with their respective tasks.
 
 ## Start here
 
+Start the [formal-math reproduction milestones](formal-math.md) first.
+Use the difficulties encountered there to prioritize work below.
+These public proofs remain development examples.
+
 1. **H01 and H02** let an author pick a reason and apply the checked
    edit. Capture the before and after goals. This is the first editing
    operation to compare.
@@ -322,7 +326,8 @@ margins apply to usability only. Proof correctness has zero tolerance.
 ### v0.50 · Reproduction and upgrades
 
 **EQ01** joins PA01, PA02 and UX02 on the same source revision, binaries,
-library hashes and reference. Reproduce machine checks in two clean roots
+library hashes and reference. Replay the RP10 regression set on its own
+project pins and keep it out of the fresh scores. Reproduce machine checks in two clean roots
 and recompute the human results from anonymized observations. Publish the
 versioned inventory, per-field and per-action denominators, failures,
 resource measurements and replay commands. A failing case reopens its

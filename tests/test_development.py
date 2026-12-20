@@ -75,9 +75,30 @@ class DevelopmentTests(unittest.TestCase):
 
     def test_roadmap_tables_match_feature_tasks_in_order(self):
         text = (roadmap.ROOT / "ROADMAP.md").read_text(encoding="utf-8")
-        rows = re.findall(r"^\| (v0\.\d+) \| [^|]+ \| ([A-Z0-9, ]+) \|$", text, re.M)
+        rows = re.findall(r"^\| (FM\d+|v0\.\d+) \| [^|]+ \| ([A-Z0-9, ]+) \|$", text, re.M)
         expected = [(v, ", ".join(group["tasks"])) for v, group in self.summary["features"].items()]
         self.assertEqual(rows, expected)
+
+    def test_reference_reproduction_is_first_and_independent_of_versioned_features(self):
+        tasks = deepcopy(self.tasks)
+        for row in tasks.values():
+            if row["milestone"] in roadmap.REPRODUCTION:
+                row["status"] = "Pending"
+        summary = roadmap.summarize(tasks)
+        self.assertEqual(summary["features"]["FM1"]["actionable"], ["RP01", "RP02"])
+        with patch.object(roadmap, "load", return_value=(tasks, summary)), \
+                redirect_stdout(io.StringIO()) as output:
+            roadmap.main([])
+        self.assertRegex(output.getvalue(), r"^Next feature work\s+FM1\s+RP01, RP02")
+        self.assertEqual(roadmap.feature_dependencies(tasks, "RP08"),
+                         {f"RP{i:02d}" for i in range(1, 9)})
+        tasks["RP01"]["status"] = "Done"
+        self.assertEqual(roadmap.summarize(tasks)["features"]["FM2"]["actionable"], [])
+        tasks["RP02"]["status"] = "Done"
+        after = roadmap.summarize(tasks)
+        self.assertEqual(after["features"]["FM2"]["actionable"], ["RP03"])
+        for field in ("development", "release_only", "actionable_p0", "critical_path"):
+            self.assertEqual(after[field], summary[field])
 
     def test_lean_comparison_reaches_every_planned_feature(self):
         checkpoints = {key: roadmap.feature_dependencies(self.tasks, key)

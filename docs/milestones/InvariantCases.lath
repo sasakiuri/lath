@@ -1,0 +1,19 @@
+-- The final case split of Solution.not_ISP, after fixing a subspace M.
+-- AtBottom means M = ⊥ and AtTop means M = ⊤. Both are propositions.
+theorem invariantCases
+  let Closed, Invariant, AtBottom, AtTop : Prop
+  assume extremes : Closed → Invariant → AtBottom ∨ AtTop
+  assume closed : Closed
+  assume nonzero : ¬AtBottom
+  assume proper : ¬AtTop
+  assume stable : Invariant
+  show ⊥
+proof
+  have step : Invariant → AtBottom ∨ AtTop by implication extremes closed
+  have options : AtBottom ∨ AtTop by implication step stable
+  cases options
+  case left bottom
+    by contradiction nonzero bottom
+  case right full
+    by contradiction proper full
+end

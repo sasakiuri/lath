@@ -2,17 +2,31 @@
 
 ## Next feature milestones
 
-**Start with v0.9.** When two hypotheses prove the same goal, let the
-author choose which one to cite, inspect the proposed change and replay
-the proof in the editor. The [editing milestones](docs/milestones/features.md)
-lead into a [worked research article](docs/milestones/research.md) that
-connects abstract algebra, finite sums, linear algebra and analysis.
+**Start with Anthropic's [formal-math](https://github.com/anthropics/formal-math)
+proofs.** Reproduce the invariant subspace project in editable Lath.
+First prove the square bound from `Minimal/Slots.lean` and establish the
+original Lean reference. Then replace `Solution.not_ISP`, the other two
+entry points and the proofs they use. The [reproduction plan](docs/milestones/formal-math.md)
+pins the source, identifies the first missing features and gives runnable controls.
+
+| Milestone | Demonstration | Tasks |
+| --- | --- | --- |
+| FM1 | Prove the real square bound and independently rebuild the original three-theorem reference | RP01, RP02 |
+| FM2 | Generate all three ISP proofs in Lath using the published supporting library | RP03, RP04 |
+| FM3 | Replace all 11 supporting modules and verify the three results in a clean project | RP05, RP06, RP07, RP08 |
+| FM4 | Repeat on the separate zeta23 toolchain, from one result to all 17 and their dependencies | RP09, RP10 |
+
+Run `python3 tools/roadmap.py --features FM1` and
+`python3 tools/roadmap.py --task RP01`. Prioritize the missing language
+and library operations exposed by these proofs. The versioned features
+below can progress alongside reproduction.
 
 **Long-term goal.** A mathematician who can state, prove, explore and
 maintain a result in Lean and Mathlib can do the same in Lath. The
 [Lean comparison plan](docs/milestones/lean-parity.md) defines how to
 test formal expressiveness, native authorship and interactive assistance.
-Start the comparison inventory (BC01) alongside proof selection (H01).
+Use the published proofs as regression examples. Keep fresh comparison
+problems separate.
 
 | Development goal | Demonstration |
 | --- | --- |
@@ -31,7 +45,7 @@ The version numbers give a proposed order. Revisit the next group after
 each demonstration. Independent tasks can start earlier when their own
 dependencies are complete. Run `python3 tools/roadmap.py --features` for
 all groups, `python3 tools/roadmap.py --features v0.22` for one milestone
-or `python3 tools/roadmap.py --task H01` for the first task. Run
+or `python3 tools/roadmap.py --task H01` for proof selection. Run
 `python3 tools/roadmap.py --parity` for comparison checkpoints and
 available work across all groups. The
 [release checklist](#release-checklist) stays separate.

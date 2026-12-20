@@ -1,6 +1,7 @@
 # Feature milestones for Lath
 
-The next development goal is to finish a proof step from the editor while
+The immediate goal is [formal-math proof reproduction](formal-math.md).
+The first editor goal is to finish a proof step from the editor while
 retaining the author's choice of evidence. The following milestones extend
 what authors can express, import, edit and publish. All examples below
 describe proposed behavior. See the [current commands](../specification/toolchain.md)

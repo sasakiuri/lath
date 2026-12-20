@@ -589,6 +589,148 @@ commit = "c9a7b38a112baa0a269533e510dc6600aba50b13"
 issues = "Codex, public controls at c9a7b38a check named evidence against the frozen Q01 map. Both tools.decision inventories hold. Require all predecessors, a signed independent audit, reviewed decision materials and G01 through G15 for one identity before final ledger closure. No publication."
 weight = 2
 
+# Near-term proof reproduction. See formal-math.md for source pins and controls.
+
+[[task]]
+id = "RP01"
+title = "Prove IspMinimal.le_of_sq_le in Lath"
+priority = "P2"
+milestone = "FM1"
+dependencies = ["K03", "R04", "T03"]
+status = "Ready"
+acceptance = "Write an editable Lath proof via the two absolute value bounds. Preserve the namespace, implicit real parameters, both hypotheses in order and the conclusion on export. Replay against the independent local Lean reference. Reject a missing sign premise, reversed inequality or switched binder visibility."
+verify = "python3 tools/qualify.py run RP01"
+evidence = ""
+commit = ""
+issues = "Begin with SquareBound.lean and the a = 1, b = -1 control. Add only the required general operations under a versioned contract. Record remaining differences from the upstream pin."
+weight = 4
+
+[[task]]
+id = "RP02"
+title = "Establish the three-theorem ISP reference on its own Lean pin"
+priority = "P2"
+milestone = "FM1"
+dependencies = ["K03", "P03"]
+status = "Ready"
+acceptance = "Rebuild the pinned isp-hilbert-spaces reference in isolation. Record all 11 Minimal modules, the typed statement and proof dependencies, tool and lock hashes, axiom reports and successful Comparator and nanoda checks for exactly three names. Reject a changed lock and a missing target."
+verify = "python3 tools/qualify.py run RP02"
+evidence = ""
+commit = ""
+issues = "Use the source and tool pins in formal-math.md. Keep the Lath v1 environment untouched. Store the reference separately from candidate outputs."
+weight = 4
+
+[[task]]
+id = "RP03"
+title = "Reproduce Solution.not_ISP with the original library available"
+priority = "P2"
+milestone = "FM2"
+dependencies = ["RP01", "RP02"]
+status = "Pending"
+acceptance = "Recheck the native square lemma on the project pin. Write Solution.not_ISP in Lath with the original Statement and Minimal.Main, preserving the operator, instances, subspace witness and both exclusions. Compare with the independent challenge and audit the proof without loading the original Solution. Reject swapped exclusions and an added premise."
+verify = "python3 tools/qualify.py run RP03"
+evidence = ""
+commit = ""
+issues = "Extend InvariantCases.lath to typed objects, specialize ISP to L2 and recover the two witnesses. Track imported lemmas explicitly."
+weight = 5
+
+[[task]]
+id = "RP04"
+title = "Replace Solution.lean with three Lath proofs"
+priority = "P2"
+milestone = "FM2"
+dependencies = ["RP03"]
+status = "Pending"
+acceptance = "Generate the entire Solution module from Lath, run the unchanged upstream comparison on all three names and require three successes with no new axioms, placeholders or escaped proof text. Reject a hidden import of the original Solution or Challenge. Label all remaining Minimal dependencies."
+verify = "python3 tools/qualify.py run RP04"
+evidence = ""
+commit = ""
+issues = "Add onL2 and hilbert_space_form. Keep top-level coverage distinct from reconstruction of library proofs."
+weight = 4
+
+[[task]]
+id = "RP05"
+title = "Reconstruct the final operator argument in Minimal.Main"
+priority = "P2"
+milestone = "FM3"
+dependencies = ["RP04"]
+status = "Pending"
+acceptance = "Replace Minimal.Main with Lath proofs of the existence theorem, separability, infinite dimensionality and existential formulation. Preserve generated instances and verify all three consumers without the original Main object. Reject finite-dimensional substitution and a missing density proof."
+verify = "python3 tools/qualify.py run RP05"
+evidence = ""
+commit = ""
+issues = "Inspect exists_embed, the limit operator and the exclusion of invariant subspaces. List the remaining Construction and Limit dependencies."
+weight = 5
+
+[[task]]
+id = "RP06"
+title = "Develop the finite-dimensional construction in Lath"
+priority = "P2"
+milestone = "FM3"
+dependencies = ["RP04"]
+status = "Pending"
+acceptance = "Rebuild Blocks, Slots, Lemma1, Lemma2Setup, Lemma2Reach, Lemma2Split and Lemma2 in dependency order. Audit every local definition and proof, including the square bound, and replay their downstream uses. Reject a changed norm bound and a wrong index."
+verify = "python3 tools/qualify.py run RP06"
+evidence = ""
+commit = ""
+issues = "Start from Blocks and Slots. Develop the multiplier, reach and splitting arguments as reusable Lath declarations."
+weight = 5
+
+[[task]]
+id = "RP07"
+title = "Construct the tower and prove its limit properties"
+priority = "P2"
+milestone = "FM3"
+dependencies = ["RP06"]
+status = "Pending"
+acceptance = "Replace Tower, Construction and Limit with native declarations and proofs. Recheck the recursion, embeddings, convergence and invariant-subspace argument against the pinned statements. Reject an omitted limit estimate and an unavailable tower field."
+verify = "python3 tools/qualify.py run RP07"
+evidence = ""
+commit = ""
+issues = "Develop Tower from Blocks, then join the construction and limit arguments at Minimal.Main."
+weight = 5
+
+[[task]]
+id = "RP08"
+title = "Rebuild the entire ISP proof without original proof modules"
+priority = "P2"
+milestone = "FM3"
+dependencies = ["RP05", "RP07"]
+status = "Pending"
+acceptance = "In two clean roots regenerate Solution and all 11 Minimal modules from Lath. Reconcile all local declarations and transitive dependencies. Require all three challenge results with the original pins and checks, zero proof escapes and no original proof source or artifacts. Reject a stale object and a hidden original dependency."
+verify = "python3 tools/qualify.py run RP08"
+evidence = ""
+commit = ""
+issues = "Use the unchanged Statement as the mathematical interface. Keep Challenge isolated from candidate imports and publish separate top-level and full-project results."
+weight = 5
+
+[[task]]
+id = "RP09"
+title = "Transfer the workflow to the first zeta23 statement"
+priority = "P2"
+milestone = "FM4"
+dependencies = ["RP08"]
+status = "Pending"
+acceptance = "On the separate zeta23 pin, reproduce two_thirds_on_critical_line in Lath with screened upstream lemma dependencies. Preserve the strict epsilon condition, threshold, interval and count coercion. Reject changing the interval to the cumulative one or reusing an ISP object."
+verify = "python3 tools/qualify.py run RP09"
+evidence = ""
+commit = ""
+issues = "Compare the first two entries of the pinned zeta23 comparator and keep their dependencies distinct."
+weight = 4
+
+[[task]]
+id = "RP10"
+title = "Reproduce the seventeen zeta23 results and their proof dependencies"
+priority = "P2"
+milestone = "FM4"
+dependencies = ["RP09"]
+status = "Pending"
+acceptance = "Enumerate the exact 17 targets from the pinned comparator. Require 17 matched top-level proofs and separately a clean rebuild of their entire project-local proof closure from Lath. Require unchanged checks, audited dependencies and no fallback. Reject a missing target, altered constant and original proof import."
+verify = "python3 tools/qualify.py run RP10"
+evidence = ""
+commit = ""
+issues = "Track cumulative, multiplicity and Dirichlet variants separately. Publish the first unsupported declaration in each dependency branch."
+weight = 5
+
 # Feature milestones. See features.md for the demonstration in each group.
 
 [[task]]
@@ -1748,7 +1890,7 @@ id = "EQ01"
 title = "Resolve all measured gaps on a single revision"
 priority = "P2"
 milestone = "v0.50"
-dependencies = ["PA01", "PA02", "UX02"]
+dependencies = ["PA01", "PA02", "UX02", "RP10"]
 status = "Pending"
 acceptance = "Reconcile all inventory rows and all three verdicts on one candidate and reference pair. Reproduce in clean environments, rerun repaired cases and their dependents, and publish failures by capability. Require no unresolved discrepancy, exclusion without classification or missing evidence."
 verify = "python3 tools/qualify.py run EQ01"

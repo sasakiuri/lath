@@ -1,6 +1,8 @@
 # Lath roadmap
 
-Begin with [proof editing and mathematical notation](milestones/features.md)
+Begin with [Anthropic formal-math reproduction](milestones/formal-math.md).
+Run `python3 tools/roadmap.py --features FM1` for the first two tasks.
+The versioned roadmap starts with [proof editing and mathematical notation](milestones/features.md)
 in v0.9–v0.14. The [research milestones](milestones/research.md) in
 v0.15–v0.30 build up to a replayable least squares article. The
 [comparison with Lean](milestones/lean-parity.md) in v0.31–v0.50 covers

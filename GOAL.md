@@ -1,9 +1,12 @@
 # Autonomous development goal
 
-For a feature goal, use the [feature milestones](docs/milestones/features.md)
-and run `python3 tools/roadmap.py --features`. Select the first available
-feature in milestone order unless the user names a different goal. Use the
-[ledger](docs/milestones/tasks.toml) for acceptance and evidence.
+The immediate feature goal is to [reproduce Lean proofs from Anthropic's
+formal-math](docs/milestones/formal-math.md) in Lath. Start with the
+invariant subspace project. Prioritize the first available FM milestone
+unless the user names a different goal. Run `python3 tools/roadmap.py --features`
+and inspect `--task RP01` for the first complete lemma. Use the
+[ledger](docs/milestones/tasks.toml) for acceptance and evidence. Distinguish
+the local controls, replay using the original library and full reconstruction.
 
 For the existing v1 development checks, use the development rows in
 [the ledger](docs/milestones/tasks.toml) and run `make check-development`.
