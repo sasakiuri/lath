@@ -1219,6 +1219,27 @@ SUITES["OA07"] = Suite(
 )
 
 
+ZETA_INPUTS = (
+    *LIBRARY_INPUTS, "tools/formal_zeta.py", "tests/test_formal_zeta.py",
+    "tests/formal_interval.py", "tools/formal_declarations.py",
+    "backends/lean/formal/Imports.lean", "backends/lean/formal/Declarations.lean",
+    "docs/milestones/zeta23/Solution.lath", "docs/evidence/RP02-reference.json",
+)
+
+SUITES["RP09"] = Suite(
+    "tests.qualification_rp09",
+    (
+        "Interval.test_cumulative_is_a_different_theorem",
+        "Interval.test_foreign_objects",
+        "Interval.test_import_boundary",
+        "Interval.test_interval",
+        "Interval.test_strict_positivity_threshold_and_count",
+    ),
+    ZETA_INPUTS, binaries=("target/release/lath-preview",),
+    executables=(*FORMAL_TOOLS, "nanoda_bin"),
+)
+
+
 SUITES["OA08"] = Suite(
     "tests.qualification_oa08",
     (

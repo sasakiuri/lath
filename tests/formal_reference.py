@@ -60,6 +60,32 @@ def workspace(files, packages):
             require((path / name).read_bytes() == data, f"Changed during build {name}")
 
 
+def fresh_sources(path, packages, expected):
+    """Verify every input and the isolated package link before the first build."""
+    link = path / ".lake/packages"
+    require(link.is_symlink() and link.resolve(strict=True) == packages, "Foreign package path")
+    folders = {path / ".lake"}
+    for name in expected:
+        folders.update(path / p for p in Path(name).parents)
+    seen = {}
+    for item in path.rglob("*"):
+        if item == link:
+            continue
+        name = item.relative_to(path).as_posix()
+        require(not item.is_symlink(), f"Linked project input {name}")
+        require(item.suffix not in (".olean", ".ilean") and name != ".lake/build",
+                f"Stale object or build directory {name}")
+        if item.is_dir():
+            require(item in folders, f"Unexpected directory {name}")
+            continue
+        require(name in expected and item.is_file() and item.stat().st_nlink == 1,
+                f"Unexpected project input {name}")
+        seen[name] = file_hash(item)
+        require(seen[name] == expected[name], f"Changed project input {name}")
+    require(seen == expected, "Missing project input")
+    return seen
+
+
 def objects(path, modules):
     folder = path / ".lake/build/lib/lean"
     result = {}
@@ -71,9 +97,9 @@ def objects(path, modules):
     return result
 
 
-def command(path, env, argv, log, output=None):
+def command(path, env, argv, log, output=None, *, timeout=3600):
     print("  " + " ".join(argv), flush=True)
-    process = subprocess.run(argv, cwd=path, env=env, timeout=3600, stdin=subprocess.DEVNULL,
+    process = subprocess.run(argv, cwd=path, env=env, timeout=timeout, stdin=subprocess.DEVNULL,
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     text = process.stdout.decode()
     if process.returncode:

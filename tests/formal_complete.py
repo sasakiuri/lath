@@ -5,7 +5,7 @@ from pathlib import Path
 from tests.formal_audit import encode
 from tests.formal_emission import compile_module
 from tests.formal_library import LibraryCandidate, check_generated
-from tests.formal_reference import file_hash, workspace
+from tests.formal_reference import fresh_sources, workspace
 from tools.formal_projects import digest, module_file, require
 
 
@@ -22,27 +22,7 @@ def clean_root(path, packages, project, files, rendered):
         require(project.challenge not in receipt["imports"], "Challenge dependency")
         expected[name] = receipt["emission"]
 
-    link = path / ".lake/packages"
-    require(link.is_symlink() and link.resolve(strict=True) == packages, "Foreign package path")
-    folders = {path / ".lake"}
-    for name in files:
-        folders.update(path / p for p in Path(name).parents)
-    seen = {}
-    for item in path.rglob("*"):
-        if item == link:
-            continue
-        name = item.relative_to(path).as_posix()
-        require(not item.is_symlink(), f"Linked project input {name}")
-        require(item.suffix not in (".olean", ".ilean") and name != ".lake/build",
-                f"Stale object or build directory {name}")
-        if item.is_dir():
-            require(item in folders, f"Unexpected directory {name}")
-            continue
-        require(name in expected and item.is_file() and item.stat().st_nlink == 1,
-                f"Unexpected project input {name}")
-        seen[name] = file_hash(item)
-        require(seen[name] == expected[name], f"Changed project input {name}")
-    require(seen == expected, "Missing project input")
+    seen = fresh_sources(path, packages, expected)
     return dict(files=seen, generated=sorted(modules), retained=list(project.interfaces))
 
 

@@ -371,3 +371,44 @@ axioms, dependency graphs and comparator verdicts on the same host.
 Ignore the order in which Lake finished modules and the console log
 hashes. Each run still records its own logs. Negative tests use a
 separate scratch directory or an in-memory copy.
+
+## The zeta23 interval result
+
+RP09 has a separate compiler, Mathlib and comparison tools. Keep
+`anthropic/zeta23` at the same Git revision as ISP. Use native Lean
+4.33.0-rc2 (`d8b18978322de05a8f3dba51ef03cf5461676c17`) and the nine
+pinned packages under `anthropic/zeta23/.lake/packages`. Mathlib is
+`51e6992efd06126df61a496bebf8f49482a4e129`. Provision the matching
+cache before running the offline check. Build the release Lath preview
+in the ordinary Lath checkout. For a negative control retain the ISP
+`Minimal/Main.olean` produced on the RP02 pin at
+`anthropic/isp-hilbert-spaces/.lake/build/lib/lean/Minimal/Main.olean`.
+Its hash must match the [RP02 object list](evidence/RP02-reference.json).
+
+Use the revisions from the project's [verification script](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/zeta23/scripts/verify-comparator.sh).
+Place the four tool checkouts under `tools33` with the same binary
+layout as `tools34`. Keep the project Landrun wrapper executable. The
+[pin table](../tools/formal_zeta.py) includes its digest and the
+specific revision of each tool, including the robsimmons NanoDa fork.
+
+```sh
+t="$LATH_FORMAL_MATH_ROOT/tools33"
+export PATH="$t/bin:$t/comparator/.lake/build/bin:$t/lean4export/.lake/build/bin:$t/nanoda/target/release:$PATH"
+export LATH_FORMAL_RESULTS="$(mktemp -d)"
+python3 tools/qualify.py run RP09 > "$LATH_FORMAL_RESULTS/RP09.json"
+```
+
+The qualification checks all source headers before selecting the 117
+library modules. Lake builds these, `ChallengeDeps`, the generated
+`Solution` and the unchanged `Challenge` in a fresh directory. Allow
+up to six hours for the initial build. Inspect the challenge and solution
+in separate Lean processes. Compare the checked values of the 15 shared
+definitions and the generated helper, then the first target's complete
+type, selected proof application and transitive axioms.
+
+The cumulative proof is the positive control for the neighboring
+statement and a negative control for the interval. Changing either
+inequality or substituting the distinct count for the multiplicity
+count must invalidate the interval proof. RP09 covers one entry point.
+The 17-target comparison and the full Lath dependency build belong
+to RP10.
