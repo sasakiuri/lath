@@ -101,13 +101,16 @@ class CompleteCandidate(LibraryCandidate):
             files[name] = (self.path / name).read_bytes()
         return files
 
-    def reject_missing(self, module, theorem):
+    def remove_theorem(self, module, theorem):
         source = self.sources[module]
         heading = "\ntheorem " + theorem + " as "
         self.assertEqual(source.count(heading), 1)
         start = source.index(heading)
         end = source.index("\nend\n", start) + len("\nend")
-        changed = source[:start] + source[end:]
+        return source[:start] + source[end:]
+
+    def reject_missing(self, module, theorem):
+        changed = self.remove_theorem(module, theorem)
         with self.assertRaisesRegex(ValueError, "Wrong declaration roster"):
             compile_module(self.project, module, changed, self.library, self.scalar)
         self.record.setdefault("mutations", []).append(

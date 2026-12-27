@@ -1223,6 +1223,7 @@ SUITES["OA08"] = Suite(
     (
         "First.test_complete_solution",
         "First.test_hidden_original",
+        "First.test_incomplete_roster",
         "First.test_missing_slice_witness",
         "First.test_stale_coordinates",
         "Second.test_independent_rebuild",

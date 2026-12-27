@@ -1,7 +1,11 @@
 """OA08 • Rebuild all 28 Daugavet modules twice from Lath manuscripts."""
 
-from tests.formal_candidate import DAUGAVET, EXACT, OPENAI
+import json
+import subprocess
+
+from tests.formal_candidate import DAUGAVET, EXACT, OPENAI, PREVIEW, ROOT
 from tests.formal_complete import CompleteCandidate
+from tools.formal_projects import digest
 
 
 class DaugavetProject(CompleteCandidate):
@@ -31,7 +35,28 @@ class First(DaugavetProject):
         self.reject_hidden(DAUGAVET)
 
     def test_missing_slice_witness(self):
-        self.reject_missing("OAI.Analysis.Daugavet.LimitingSlices", "unit_in_nonempty_slice")
+        # A later declaration in this module still refers to the missing
+        # witness. The frontend must stop before it can emit a roster.
+        module = "OAI.Analysis.Daugavet.LimitingSlices"
+        theorem = "unit_in_nonempty_slice"
+        data = self.remove_theorem(module, theorem).encode()
+        reference = (theorem + "{0}").encode()
+        self.assertEqual(data.count(reference), 1)
+        lo = data.index(reference)
+        issue = dict(code="scope.unknown", span=[lo, lo + len(reference)])
+        proc = subprocess.run([PREVIEW, "explicit-arguments"], input=data, cwd=ROOT,
+                              capture_output=True, timeout=300)
+        self.assertEqual((proc.returncode, proc.stderr), (2, b""))
+        self.assertEqual(json.loads(proc.stdout), dict(
+            state="rejected", verified=False, complete=False, diagnostics=[issue],
+            emission=None, mir=None))
+        self.record.setdefault("mutations", []).append(
+            dict(module=module, removed=theorem, source=digest(data), rejected=issue))
+
+    def test_incomplete_roster(self):
+        # The last declaration has no remaining local users, so this
+        # independent omission reaches the inventory check.
+        self.reject_missing("OAI.Analysis.Daugavet.LimitingSlices", "constructedSpace_daugavet")
 
     def test_stale_coordinates(self):
         self.reject_stale("OAI.Analysis.Daugavet.FiniteCoordinates")
