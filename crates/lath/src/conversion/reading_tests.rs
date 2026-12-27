@@ -111,6 +111,39 @@ fn missing_evidence() {
 }
 
 #[test]
+fn substitution_tracks_the_enclosing_local_equality() {
+    let (row, layout) = fixture();
+    let mut summary = view(&row, &layout);
+    let step = json!({"kind":"link","span":[0,1]});
+    let read = |s: &Value| {
+        choose(
+            s,
+            &step,
+            1,
+            "substitution using h at occurrence 1",
+            &mut HashSet::new(),
+        )
+    };
+    summary["applications"][0]["constant"] = json!("Eq.mpr");
+    summary["bindings"][1]["domainHead"] = json!("Eq");
+    summary["bindings"][1]["premise"] = json!(false);
+    summary["premises"] = json!([]);
+    let decision = read(&summary);
+    assert_eq!(decision["class"], "natural");
+    assert_eq!(decision["locals"][0]["binder"], 6);
+    assert_eq!(decision["locals"][0]["index"], 1);
+    for (field, value) in [
+        ("domainHead", json!("Not")),
+        ("node", json!(5)),
+        ("path", json!("bodyExpr.body.function")),
+    ] {
+        let mut other = summary.clone();
+        other["bindings"][1][field] = value;
+        assert_eq!(read(&other)["fallback"], "reading.premise");
+    }
+}
+
+#[test]
 fn readings_and_fallback() {
     let (row, layout) = fixture();
     let mut summary = view(&row, &layout);

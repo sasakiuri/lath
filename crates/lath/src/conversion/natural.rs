@@ -294,6 +294,24 @@ fn inside(path: &str, occurrence: &Value) -> bool {
         .is_some_and(|suffix| suffix.is_empty() || suffix.starts_with('.'))
 }
 
+// A local equality from a have step can be a let or the argument
+// of a continuation. Its binder must enclose the selected application.
+// The same name elsewhere in the proof cannot justify a substitution.
+fn local_equality(summary: &Value, path: &str, usage: &Value) -> bool {
+    summary["bindings"].as_array().is_some_and(|bindings| {
+        bindings.iter().any(|b| {
+            b["node"] == usage["binder"]
+                && b["premise"] == false
+                && b["domainHead"] == "Eq"
+                && matches!(b["kind"].as_str(), Some("lambda" | "let"))
+                && b["path"].as_str().is_some_and(|p| {
+                    path.strip_prefix(p)
+                        .is_some_and(|s| s == ".body" || s.starts_with(".body."))
+                })
+        })
+    })
+}
+
 pub(crate) fn choose(
     summary: &Value,
     step: &Value,
@@ -348,12 +366,19 @@ pub(crate) fn choose(
     let branch_names = summary["branchNames"]
         .as_array()
         .map_or(&[][..], Vec::as_slice);
+    let substitution = matches!(words.as_slice(), ["substitution", "using", _, ..]);
     let locals: Vec<_> = summary["uses"]
         .as_array()
         .into_iter()
         .flatten()
         .filter(|p| {
-            branch_names.contains(&p["sourceName"]) && path.is_some_and(|prefix| inside(prefix, p))
+            path.is_some_and(|prefix| {
+                inside(prefix, p)
+                    && (branch_names.contains(&p["sourceName"])
+                        || (substitution
+                            && p["sourceName"] == words[2]
+                            && local_equality(summary, prefix, p)))
+            })
         })
         .collect();
     // Only a bvar resolving to that specific header binder can account
@@ -370,7 +395,14 @@ pub(crate) fn choose(
         && branch_names.iter().all(|name| {
             !words.iter().any(|word| name == *word)
                 || locals.iter().any(|p| p["sourceName"] == *name)
-        });
+        })
+        && (!substitution
+            || selected
+                .iter()
+                .chain(&locals)
+                .filter(|p| p["sourceName"] == words[2])
+                .count()
+                == 1);
     let mut fallback = None;
     let mut candidate = original.to_owned();
     if explicit.is_some() && application.is_none() {

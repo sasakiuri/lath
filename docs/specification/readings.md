@@ -95,7 +95,10 @@ capability to execute or verify saved evidence.
    identifies uses of the declaration's named hypotheses. Each declaration's
    `branchNames` lists proof assumptions introduced by case analysis or
    induction. Each decision's `locals` records uses of those assumptions
-   beneath the selected occurrence. A case split reserves the application
+   beneath the selected occurrence. For a directed substitution it also
+   records the cited local equality. Its binder must enclose the selected
+   application and its use must resolve to that binder. Hypotheses of
+   the theorem remain in `premises`. A case split reserves the application
    used to select the case,
    so two branches citing the same hypothesis must have separate evidence
    paths within their respective branches. Expanding a shared node into its
