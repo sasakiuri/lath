@@ -1,10 +1,14 @@
 """Controls for recovering lexical names and applications in the explicit form."""
 
+from pathlib import Path
+import tempfile
 import unittest
 
 from tests.test_formal_declarations import example, read
 from tools.formal_declarations import Inventory
 from tools.formal_import import Expressions, aliases, manuscript, universe
+from tools.formal_projects import ANTHROPIC, OPENAI
+from tools.recover_library import recover
 from tools.specification import parse
 
 
@@ -77,6 +81,31 @@ class Manuscripts(unittest.TestCase):
         group.imports.append("Bad\nimport Other")
         with self.assertRaisesRegex(ValueError, "Invalid module"):
             manuscript(group)
+
+    def test_separate_proof_stays_an_obligation(self):
+        group = fixture()
+        first = group.declarations[0]
+        with self.assertRaisesRegex(ValueError, "invalid supplied"):
+            manuscript(group, supplied=["Example.absent"])
+        group.terms.append(["constant", first["name"], []])
+        group.declarations.append(dict(first, name=["Second"], display="Second",
+                                       content=["theorem", 10]))
+        result = manuscript(group, supplied=["Example.first"])
+        self.assertIn('use "Example.first" as first', result)
+        self.assertNotIn("theorem first", result)
+        self.assertIn("by first", result)
+        parse(result)
+
+    def test_recovery_rejects_cross_project_or_changed_data(self):
+        with tempfile.TemporaryDirectory() as d:
+            source = Path(d) / "Records.jsonl"
+            source.write_text("[]\n")
+            output = Path(d) / "Drafts"
+            with self.assertRaisesRegex(ValueError, "distinct supporting"):
+                recover(ANTHROPIC, source, [OPENAI.library[0]], [], output)
+            with self.assertRaisesRegex(ValueError, "declarations have changed"):
+                recover(OPENAI, source, OPENAI.library[:1], [], output)
+            self.assertFalse(output.exists())
 
     def test_names_and_levels(self):
         names = aliases([("A", "x")], {("B", "x"), ("A", "a"), ("A", "exact")})

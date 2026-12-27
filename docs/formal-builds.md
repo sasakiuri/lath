@@ -276,3 +276,28 @@ their bodies and dependencies. A partial evaluation companion is allowed
 for inspection only in a retained upstream module. A replacement must
 use its total function for recursive calls. Compare that equation
 independently, and forbid uses by any other declaration.
+
+### Recover a manuscript for review
+
+[recover_library](../tools/recover_library.py) is a development command
+for importing original evidence into the explicit argument form.
+It requires the exact observation digest in the
+[typed inventories](evidence/formal-inventories.md). For example, after
+capturing RP02, run the following with a new output directory.
+
+```sh
+python3 -m tools.recover_library RP02 \
+  "$LATH_FORMAL_RESULTS/RP02-library/LathDeclarations.jsonl" \
+  "$LATH_FORMAL_RESULTS/finite" Minimal.Blocks Minimal.Slots \
+  --supplied IspMinimal.le_of_sq_le
+```
+
+Use `--supplied` only when the surrounding project supplies the named
+theorem in a separate manuscript. The resulting reference is an
+obligation. No theorem or axiom is created by that option. In this
+example the [square bound](milestones/SquareBound.lath) must be compiled
+and inserted after the imports of Slots. Use the same procedure with
+[HalfEnvelope](milestones/HalfEnvelope.lath) in UpperBounds.
+
+Review the drafts before using them. Neither the recovery command nor
+the original observer stream is needed to compile a manuscript.

@@ -275,12 +275,25 @@ def ordered(group):
     return order, imported
 
 
-def manuscript(group):
-    """Produce source from observed, closed terms. Preserve every local name."""
+def manuscript(group, *, supplied=()):
+    """Recover closed terms, except for identified, separately supplied proofs.
+
+    Each such theorem becomes a named external obligation. The surrounding
+    build must still supply its entire proof before the consuming declarations.
+    """
     group.inspect()
     declarations, imported = ordered(group)
     local = [tuple(r["name"]) for r in declarations]
-    names = aliases(local, imported)
+    provided = {tuple(row["name"]) for row in declarations
+                if row["display"] in supplied and row["content"][0] == "theorem"}
+    require(len(provided) == len(supplied) and len(provided) < len(local),
+            "Missing or invalid supplied theorem")
+    if provided:
+        declarations = [row for row in declarations if tuple(row["name"]) not in provided]
+        used = set().union(*(group.dependencies(r) for r in declarations))
+        imported.intersection_update(used)
+        imported.update(provided)
+    names = aliases(set(local) - provided, imported)
     require(group.imports[:2] == ["Init", "Init"] and len(group.imports) > 2, "Unsupported prelude")
     for name in [group.module, *group.imports[2:]]:
         require(all(re.fullmatch("[a-zA-Z][a-zA-Z0-9_]*", part) and part not in FORBIDDEN
