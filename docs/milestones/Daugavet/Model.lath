@@ -1,0 +1,817 @@
+-- Adapted from OpenAI's lean/OAI/Analysis/Daugavet/Model.lean.
+-- Apache-2.0. See the notices in formal-math.md.
+-- Recovered from the checked declarations at 25d68c071b4859f800ddbe07a3d51f37830104d2.
+module OAI.Analysis.Daugavet.Model
+import Mathlib
+explicit arguments
+
+use "AddCommGroup.toAddCommMonoid" as toAddCommMonoid
+use "AddCommGroup.toAddGroup" as toAddGroup
+use "AddCommGroup.toDivisionAddCommMonoid" as toDivisionAddCommMonoid
+use "AddCommMagma.toAdd" as toAdd
+use "AddCommMonoid.toAddCommSemigroup" as toAddCommSemigroup
+use "AddCommMonoid.toAddMonoid" as toAddMonoid
+use "AddCommSemigroup.toAddCommMagma" as toAddCommMagma
+use "AddGroup.toSubNegMonoid" as toSubNegMonoid
+use "AddMonoid.toAddSemigroup" as toAddSemigroup
+use "AddMonoid.toAddZeroClass" as toAddZeroClass
+use "AddSemigroup.toAdd" as AddSemigroup_toAdd
+use "AddSubgroup" as AddSubgroup
+use "AddSubgroup.instAddSubgroupClass" as instAddSubgroupClass
+use "AddSubgroup.instSetLike" as instSetLike
+use "AddSubgroupClass.toAddSubmonoidClass" as toAddSubmonoidClass
+use "AddSubmonoidClass" as AddSubmonoidClass
+use "AddSubmonoidClass.toAddCommMonoid" as AddSubmonoidClass_toAddCommMonoid
+use "AddZero.toZero" as toZero
+use "AddZeroClass.toAddZero" as toAddZero
+use "And" as And
+use "CommRing.toNonUnitalCommRing" as toNonUnitalCommRing
+use "CommSemiring.toSemiring" as toSemiring
+use "ContinuousAdd" as ContinuousAdd
+use "ContinuousLinearMap" as ContinuousLinearMap
+use "ContinuousLinearMap.add" as add
+use "ContinuousLinearMap.funLike" as funLike
+use "ContinuousLinearMap.hasOpNorm" as hasOpNorm
+use "ContinuousLinearMap.id" as id
+use "ContinuousLinearMap.smulRight" as smulRight
+use "ContinuousSMul" as ContinuousSMul
+use "DFunLike.coe" as coe
+use "DenselyNormedField.toNontriviallyNormedField" as toNontriviallyNormedField
+use "DenselyNormedField.toNormedField" as toNormedField
+use "Distrib.toAdd" as Distrib_toAdd
+use "DistribMulAction.toDistribSMul" as toDistribSMul
+use "DistribMulAction.toMulAction" as toMulAction
+use "DistribSMul.toSMulZeroClass" as toSMulZeroClass
+use "DivInvMonoid.toDiv" as toDiv
+use "ENNReal" as ENNReal
+use "ENNReal.instOne" as instOne
+use "Eq" as Eq
+use "Exists" as Exists
+use "Field.toSemifield" as toSemifield
+use "FiniteDimensional" as FiniteDimensional
+use "Finset" as Finset
+use "Finset.instSetLike" as Finset_instSetLike
+use "HAdd.hAdd" as hAdd
+use "HDiv.hDiv" as hDiv
+use "HMul.hMul" as hMul
+use "HSMul.hSMul" as hSMul
+use "HSub.hSub" as hSub
+use "HasQuotient.Quotient" as Quotient
+use "InfSet.sInf" as sInf
+use "IsBoundedSMul.continuousSMul" as continuousSMul
+use "IsClosed" as IsClosed
+use "IsScalarTower" as IsScalarTower
+use "IsScalarTower.left" as left
+use "IsSemitopologicalRing.toIsSemitopologicalSemiring" as toIsSemitopologicalSemiring
+use "IsSemitopologicalSemiring.toContinuousAdd" as toContinuousAdd
+use "IsTopologicalAddGroup" as IsTopologicalAddGroup
+use "IsTopologicalAddGroup.toContinuousAdd" as IsTopologicalAddGroup_toContinuousAdd
+use "IsTopologicalRing.toIsSemitopologicalRing" as toIsSemitopologicalRing
+use "LE.le" as le
+use "LT.lt" as lt
+use "LocallyConvexSpace.toPolynormableSpace" as toPolynormableSpace
+use "MeasurableSpace" as MeasurableSpace
+use "MeasurableSpace.pi" as pi
+use "MeasureTheory.AEEqFun" as AEEqFun
+use "MeasureTheory.AEEqFun.cast" as cast
+use "MeasureTheory.AEEqFun.instAddCommMonoid" as AEEqFun_instAddCommMonoid
+use "MeasureTheory.AEEqFun.instAddGroup" as AEEqFun_instAddGroup
+use "MeasureTheory.Lp" as Lp
+use "MeasureTheory.Lp._proof_4" as Lp_proof_4
+use "MeasureTheory.Lp.instModule" as instModule
+use "MeasureTheory.Lp.instNormedAddCommGroup" as instNormedAddCommGroup
+use "MeasureTheory.Measure" as Measure
+use "MeasureTheory.Measure.infinitePi" as infinitePi
+use "MeasureTheory.Measure.real" as real
+use "MeasureTheory.MeasureSpace.volume" as volume
+use "Membership.mem" as mem
+use "Module.toDistribMulAction" as toDistribMulAction
+use "Monoid.toMulOneClass" as toMulOneClass
+use "Monoid.toSemigroup" as toSemigroup
+use "MulAction.toSemigroupAction" as toSemigroupAction
+use "MulOne.toMul" as toMul
+use "MulOneClass.toMulOne" as toMulOne
+use "Nat" as Nat
+use "Nat.AtLeastTwo" as AtLeastTwo
+use "Nat.instAtLeastTwoHAddOfNat" as instAtLeastTwoHAddOfNat
+use "Nat.instNeZeroSucc" as instNeZeroSucc
+use "NegZeroClass.toZero" as NegZeroClass_toZero
+use "NonUnitalCommRing.toNonUnitalNonAssocCommRing" as toNonUnitalNonAssocCommRing
+use "NonUnitalNonAssocCommRing.toNonUnitalNonAssocRing" as toNonUnitalNonAssocRing
+use "NonUnitalNonAssocRing.toNonUnitalNonAssocSemiring" as toNonUnitalNonAssocSemiring
+use "NonUnitalNonAssocSemiring.toDistrib" as toDistrib
+use "Norm.norm" as norm
+use "NormedAddCommGroup" as NormedAddCommGroup
+use "NormedAddCommGroup.toAddCommGroup" as toAddCommGroup
+use "NormedAddCommGroup.toNorm" as toNorm
+use "NormedAddCommGroup.toSeminormedAddCommGroup" as toSeminormedAddCommGroup
+use "NormedCommRing.toNormedRing" as toNormedRing
+use "NormedCommRing.toSeminormedCommRing" as toSeminormedCommRing
+use "NormedField.toField" as toField
+use "NormedField.toNormedCommRing" as toNormedCommRing
+use "NormedRing.toRing" as toRing
+use "NormedSpace" as NormedSpace
+use "NormedSpace.toIsBoundedSMul" as toIsBoundedSMul
+use "NormedSpace.toLocallyConvexSpace" as toLocallyConvexSpace
+use "NormedSpace.toModule" as toModule
+use "OfNat.ofNat" as ofNat
+use "One.toOfNat1" as toOfNat1
+use "PolynormableSpace.continuousSMul" as PolynormableSpace_continuousSMul
+use "PseudoMetricSpace.toUniformSpace" as toUniformSpace
+use "RCLike.toDenselyNormedField" as toDenselyNormedField
+use "Real" as Real
+use "Real.commRing" as commRing
+use "Real.denselyNormedField" as denselyNormedField
+use "Real.instAdd" as instAdd
+use "Real.instAddCommMonoid" as instAddCommMonoid
+use "Real.instAddGroup" as instAddGroup
+use "Real.instDivInvMonoid" as instDivInvMonoid
+use "Real.instDivisionRing" as instDivisionRing
+use "Real.instInfSet" as instInfSet
+use "Real.instLE" as instLE
+use "Real.instLT" as instLT
+use "Real.instMonoid" as instMonoid
+use "Real.instMul" as instMul
+use "Real.instNatCast" as instNatCast
+use "Real.instOne" as Real_instOne
+use "Real.instRCLike" as instRCLike
+use "Real.instRing" as instRing
+use "Real.instSub" as instSub
+use "Real.instSupSet" as instSupSet
+use "Real.instZero" as instZero
+use "Real.isBoundedSMul" as isBoundedSMul
+use "Real.lattice" as lattice
+use "Real.measurableSpace" as measurableSpace
+use "Real.normedAddCommGroup" as normedAddCommGroup
+use "Real.normedCommRing" as normedCommRing
+use "Real.normedField" as normedField
+use "Real.pseudoMetricSpace" as pseudoMetricSpace
+use "Real.semiring" as semiring
+use "Ring.toSemiring" as Ring_toSemiring
+use "RingHom.id" as RingHom_id
+use "SMulZeroClass.toSMul" as toSMul
+use "Semifield.toCommSemiring" as toCommSemiring
+use "SemigroupAction.toSMul" as SemigroupAction_toSMul
+use "Seminorm" as Seminorm
+use "Seminorm.instFunLike" as instFunLike
+use "SeminormedAddCommGroup.toAddCommGroup" as SeminormedAddCommGroup_toAddCommGroup
+use "SeminormedAddCommGroup.toIsTopologicalAddGroup" as toIsTopologicalAddGroup
+use "SeminormedAddCommGroup.toPseudoMetricSpace" as toPseudoMetricSpace
+use "SeminormedCommRing.toSeminormedRing" as toSeminormedRing
+use "SeminormedRing.toPseudoMetricSpace" as SeminormedRing_toPseudoMetricSpace
+use "Semiring.toModule" as Semiring_toModule
+use "Semiring.toMonoid" as toMonoid
+use "Semiring.toNonAssocSemiring" as toNonAssocSemiring
+use "Set" as Set
+use "Set.Elem" as Elem
+use "Set.instMembership" as instMembership
+use "Set.ofPred" as ofPred
+use "SetLike.coe" as SetLike_coe
+use "SetLike.instMembership" as SetLike_instMembership
+use "SubNegMonoid.toAddMonoid" as SubNegMonoid_toAddMonoid
+use "SubNegMonoid.toSub" as toSub
+use "SubNegZeroMonoid.toNegZeroClass" as toNegZeroClass
+use "Submodule" as Submodule
+use "Submodule.Quotient.addCommGroup" as addCommGroup
+use "Submodule.Quotient.module" as module
+use "Submodule.hasQuotient" as hasQuotient
+use "Submodule.normedAddCommGroup" as Submodule_normedAddCommGroup
+use "Submodule.setLike" as setLike
+use "SubtractionCommMonoid.toSubtractionMonoid" as toSubtractionMonoid
+use "SubtractionMonoid.toSubNegZeroMonoid" as toSubNegZeroMonoid
+use "Subtype" as Subtype
+use "Subtype.instMeasurableSpace" as instMeasurableSpace
+use "Subtype.val" as val
+use "SupSet.sSup" as sSup
+use "UniformSpace.toTopologicalSpace" as toTopologicalSpace
+use "Zero.toOfNat0" as toOfNat0
+use "abs" as abs
+use "fact_one_le_one_ennreal" as fact_one_le_one_ennreal
+use "instAddNat" as instAddNat
+use "instHAdd" as instHAdd
+use "instHDiv" as instHDiv
+use "instHMul" as instHMul
+use "instHSMul" as instHSMul
+use "instHSub" as instHSub
+use "instIsTopologicalAddGroupReal" as instIsTopologicalAddGroupReal
+use "instIsTopologicalRingReal" as instIsTopologicalRingReal
+use "instOfNatAtLeastTwo" as instOfNatAtLeastTwo
+use "instOfNatNat" as instOfNatNat
+use "instSMulOfMul" as instSMulOfMul
+use "unitInterval" as unitInterval
+use "unitInterval.instMeasureSpaceElemReal" as instMeasureSpaceElemReal
+
+-- {X : Type uX} → [inst : NormedAddCommGroup X] → [inst_1 : NormedSpace ℝ X] → Submodule ℝ X → Prop
+define Cofinite as "OAI.ExactModuli.Cofinite"{uX} unfolding 30
+  abbreviate NormedAddCommGroup_1(X) = NormedAddCommGroup{uX}(X)
+  abbreviate NormedSpace_1(X, inst) = NormedSpace{0, uX}(Real, X, normedField, toSeminormedAddCommGroup{uX}(X, inst))
+  abbreviate toModule_1 = toModule{0, uX}(Real)
+  abbreviate Submodule_1 = Submodule{0, uX}(Real)
+  abbreviate Submodule_2(X, inst, inst_2) = Submodule_1(X, semiring, toAddCommMonoid{uX}(X, toAddCommGroup{uX}(X, inst)), toModule_1(X, normedField, toSeminormedAddCommGroup{uX}(X, inst), inst_2))
+  type ∀ (implicit X : Sort{higher(uX)}), ∀ (instance inst : NormedAddCommGroup_1(X)), ∀ (instance inst_2 as "inst" : NormedSpace_1(X, inst)), ∀ (F : Submodule_2(X, inst, inst_2)), Prop
+  abbreviate toSeminormedAddCommGro_1(X, inst) = toSeminormedAddCommGroup{uX}(X, inst)
+  abbreviate toAddCommGroup_1(X, inst) = toAddCommGroup{uX}(X, inst)
+  abbreviate toAddCommMonoid_1(X, inst) = toAddCommMonoid{uX}(X, toAddCommGroup_1(X, inst))
+  abbreviate toModule_2(X, inst, inst_2) = toModule_1(X, normedField, toSeminormedAddCommGro_1(X, inst), inst_2)
+  abbreviate Submodule_3(X, inst, inst_2) = Submodule_1(X, semiring, toAddCommMonoid_1(X, inst), toModule_2(X, inst, inst_2))
+  abbreviate IsClosed_1(X, inst, inst_2, F) = IsClosed{uX}(X, toTopologicalSpace{uX}(X, toUniformSpace{uX}(X, toPseudoMetricSpace{uX}(X, toSeminormedAddCommGro_1(X, inst)))), SetLike_coe{uX, uX}(Submodule_3(X, inst, inst_2), X, setLike{0, uX}(Real, X, semiring, toAddCommMonoid_1(X, inst), toModule_2(X, inst, inst_2)), F))
+  abbreviate FiniteDimensional_1(X, inst, inst_2, F) = FiniteDimensional{0, uX}(Real, Quotient{uX, uX}(X, Submodule_3(X, inst, inst_2), hasQuotient{0, uX}(Real, X, instRing, toAddCommGroup_1(X, inst), toModule_2(X, inst, inst_2)), F), instDivisionRing)
+  abbreviate FiniteDimensional_2(X, inst, inst_2, F) = FiniteDimensional_1(X, inst, inst_2, F)(addCommGroup{0, uX}(Real, X, instRing, toAddCommGroup_1(X, inst), toModule_2(X, inst, inst_2), F), module{0, uX}(Real, X, instRing, toAddCommGroup_1(X, inst), toModule_2(X, inst, inst_2), F))
+  value (implicit X : Sort{higher(uX)}) ↦ (instance inst : NormedAddCommGroup_1(X)) ↦ (instance inst_2 as "inst" : NormedSpace_1(X, inst)) ↦ (F : Submodule_2(X, inst, inst_2)) ↦ And(IsClosed_1(X, inst, inst_2, F), FiniteDimensional_2(X, inst, inst_2, F))
+end
+
+-- {X : Type uX} → [inst : NormedAddCommGroup X] → [inst_1 : NormedSpace ℝ X] → Seminorm ℝ X → Prop
+define EquivalentNorm as "OAI.ExactModuli.EquivalentNorm"{uX} unfolding 30
+  abbreviate NormedAddCommGroup_1(X) = NormedAddCommGroup{uX}(X)
+  abbreviate NormedSpace_1(X, inst) = NormedSpace{0, uX}(Real, X, normedField, toSeminormedAddCommGroup{uX}(X, inst))
+  abbreviate Seminorm_1 = Seminorm{0, uX}(Real)
+  abbreviate toSeminormedRing_1 = toSeminormedRing{0}(Real, toSeminormedCommRing{0}(Real, normedCommRing))
+  abbreviate toAddCommGroup_1(X, inst) = toAddCommGroup{uX}(X, inst)
+  abbreviate toAddGroup_1(X, inst) = toAddGroup{uX}(X, toAddCommGroup_1(X, inst))
+  abbreviate toSMul_1 = toSMul{0, uX}(Real)
+  abbreviate SubNegMonoid_toAddMono_1(X, inst) = SubNegMonoid_toAddMonoid{uX}(X, toSubNegMonoid{uX}(X, toAddGroup_1(X, inst)))
+  abbreviate toAddZeroClass_1(X, inst) = toAddZeroClass{uX}(X, SubNegMonoid_toAddMono_1(X, inst))
+  abbreviate toSMulZeroClass_1 = toSMulZeroClass{0, uX}(Real)
+  abbreviate toDistribSMul_1 = toDistribSMul{0, uX}(Real)
+  abbreviate toDistribMulAction_1 = toDistribMulAction{0, uX}(Real)
+  abbreviate toModule_1 = toModule{0, uX}(Real)
+  abbreviate toDistribSMul_2(X, inst, inst_2) = toDistribSMul_1(X, instMonoid, SubNegMonoid_toAddMono_1(X, inst), toDistribMulAction_1(X, semiring, toAddCommMonoid{uX}(X, toAddCommGroup_1(X, inst)), toModule_1(X, normedField, toSeminormedAddCommGroup{uX}(X, inst), inst_2)))
+  abbreviate Seminorm_2(X, inst, inst_2) = Seminorm_1(X, toSeminormedRing_1, toAddGroup_1(X, inst), toSMul_1(X, toZero{uX}(X, toAddZero{uX}(X, toAddZeroClass_1(X, inst))), toSMulZeroClass_1(X, toAddZeroClass_1(X, inst), toDistribSMul_2(X, inst, inst_2))))
+  type ∀ (implicit X : Sort{higher(uX)}), ∀ (instance inst : NormedAddCommGroup_1(X)), ∀ (instance inst_2 as "inst" : NormedSpace_1(X, inst)), ∀ (N : Seminorm_2(X, inst, inst_2)), Prop
+  abbreviate lt_1 = lt{0}(Real, instLT, ofNat{0}(Real, 0, toOfNat0{0}(Real, instZero)))
+  abbreviate toAddCommGroup_2(X, inst) = toAddCommGroup{uX}(X, inst)
+  abbreviate Exists_1 = Exists{1}(Real)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate norm_1(X, inst, x) = norm{uX}(X, toNorm{uX}(X, inst), x)
+  abbreviate toAddGroup_2(X, inst) = toAddGroup{uX}(X, toAddCommGroup_2(X, inst))
+  abbreviate SubNegMonoid_toAddMono_2(X, inst) = SubNegMonoid_toAddMonoid{uX}(X, toSubNegMonoid{uX}(X, toAddGroup_2(X, inst)))
+  abbreviate toAddZeroClass_2(X, inst) = toAddZeroClass{uX}(X, SubNegMonoid_toAddMono_2(X, inst))
+  abbreviate toDistribSMul_3(X, inst, inst_2) = toDistribSMul_1(X, instMonoid, SubNegMonoid_toAddMono_2(X, inst), toDistribMulAction_1(X, semiring, toAddCommMonoid{uX}(X, toAddCommGroup_2(X, inst)), toModule_1(X, normedField, toSeminormedAddCommGroup{uX}(X, inst), inst_2)))
+  abbreviate toSMul_2(X, inst, inst_2) = toSMul_1(X, toZero{uX}(X, toAddZero{uX}(X, toAddZeroClass_2(X, inst))), toSMulZeroClass_1(X, toAddZeroClass_2(X, inst), toDistribSMul_3(X, inst, inst_2)))
+  abbreviate coe_1(X, inst, inst_2) = coe{higher(uX), higher(uX), 1}(Seminorm_1(X, toSeminormedRing_1, toAddGroup_2(X, inst), toSMul_2(X, inst, inst_2)), X, (x : X) ↦ Real, instFunLike{0, uX}(Real, X, toSeminormedRing_1, toAddGroup_2(X, inst), toSMul_2(X, inst, inst_2)))
+  abbreviate coe_2(X, inst, inst_2, N, x) = coe_1(X, inst, inst_2)(N, x)
+  abbreviate And_1(X, inst, inst_2, N, a, b) = And(lt_1(b), ∀ (x : X), And(le_1(hMul_1(a, norm_1(X, inst, x)), coe_2(X, inst, inst_2, N, x)), le_1(coe_2(X, inst, inst_2, N, x), hMul_1(b, norm_1(X, inst, x)))))
+  abbreviate map_1(X, inst) = (instance inst_2 as "inst" : NormedSpace_1(X, inst)) ↦ (N : Seminorm_2(X, inst, inst_2)) ↦ Exists_1((a : Real) ↦ Exists_1((b : Real) ↦ And(lt_1(a), And_1(X, inst, inst_2, N, a, b))))
+  value (implicit X : Sort{higher(uX)}) ↦ (instance inst : NormedAddCommGroup_1(X)) ↦ map_1(X, inst)
+end
+
+-- Type
+define KWOmega as "OAI.ExactModuli.KWOmega" abbreviation reduction reducible
+  type Type
+  value ∀ (a : Nat), Elem{0}(Real, unitInterval)
+end
+
+-- ∀ (X : Type u_1) [inst : NormedAddCommGroup X], ContinuousAdd X
+theorem Daugavet_proof_1 as "OAI.ExactModuli.Daugavet._proof_1"{u_1}
+  abbreviate NormedAddCommGroup_1(X) = NormedAddCommGroup{u_1}(X)
+  abbreviate toSeminormedAddCommGro_1(X, inst) = toSeminormedAddCommGroup{u_1}(X, inst)
+  abbreviate toTopologicalSpace_1(X, inst) = toTopologicalSpace{u_1}(X, toUniformSpace{u_1}(X, toPseudoMetricSpace{u_1}(X, toSeminormedAddCommGro_1(X, inst))))
+  abbreviate toAddGroup_1(X, inst) = toAddGroup{u_1}(X, toAddCommGroup{u_1}(X, inst))
+  abbreviate condition_1 = ∀ (X : Sort{higher(u_1)}), ∀ (instance inst : NormedAddCommGroup_1(X)), ContinuousAdd{u_1}(X, toTopologicalSpace_1(X, inst), AddSemigroup_toAdd{u_1}(X, toAddSemigroup{u_1}(X, SubNegMonoid_toAddMonoid{u_1}(X, toSubNegMonoid{u_1}(X, toAddGroup_1(X, inst))))))
+  show condition_1
+proof
+  by (X : Sort{higher(u_1)}) ↦ (instance inst : NormedAddCommGroup_1(X)) ↦ IsTopologicalAddGroup_toContinuousAdd{u_1}(X, toTopologicalSpace_1(X, inst), toAddGroup_1(X, inst), toIsTopologicalAddGroup{u_1}(X, toSeminormedAddCommGro_1(X, inst)))
+end
+
+-- ∀ (X : Type u_1) [inst : NormedAddCommGroup X] [inst_1 : NormedSpace ℝ X], IsScalarTower ℝ ℝ X
+theorem Daugavet_proof_2 as "OAI.ExactModuli.Daugavet._proof_2"{u_1}
+  abbreviate NormedAddCommGroup_1(X) = NormedAddCommGroup{u_1}(X)
+  abbreviate NormedSpace_1(X, inst) = NormedSpace{0, u_1}(Real, X, normedField, toSeminormedAddCommGroup{u_1}(X, inst))
+  abbreviate toAddCommMonoid_1(X, inst) = toAddCommMonoid{u_1}(X, toAddCommGroup{u_1}(X, inst))
+  abbreviate toMulAction_1(X, inst, inst_2) = toMulAction{0, u_1}(Real, X, instMonoid, toAddMonoid{u_1}(X, toAddCommMonoid_1(X, inst)), toDistribMulAction{0, u_1}(Real, X, semiring, toAddCommMonoid_1(X, inst), toModule{0, u_1}(Real, X, normedField, toSeminormedAddCommGroup{u_1}(X, inst), inst_2)))
+  abbreviate SemigroupAction_toSMul_1(X, inst, inst_2) = SemigroupAction_toSMul{0, u_1}(Real, X, toSemigroup{0}(Real, instMonoid), toSemigroupAction{0, u_1}(Real, X, instMonoid, toMulAction_1(X, inst, inst_2)))
+  abbreviate IsScalarTower_1(X, inst, inst_2) = IsScalarTower{0, 0, u_1}(Real, Real, X, instSMulOfMul{0}(Real, toMul{0}(Real, toMulOne{0}(Real, toMulOneClass{0}(Real, instMonoid)))), SemigroupAction_toSMul_1(X, inst, inst_2))
+  show ∀ (X : Sort{higher(u_1)}), ∀ (instance inst : NormedAddCommGroup_1(X)), ∀ (instance inst_2 as "inst" : NormedSpace_1(X, inst)), IsScalarTower_1(X, inst, inst_2)(SemigroupAction_toSMul_1(X, inst, inst_2))
+proof
+  by (X : Sort{higher(u_1)}) ↦ (instance inst : NormedAddCommGroup_1(X)) ↦ (instance inst_2 as "inst" : NormedSpace_1(X, inst)) ↦ left{0, u_1}(Real, X, instMonoid, toMulAction_1(X, inst, inst_2))
+end
+
+-- ∀ (X : Type u_1) [inst : NormedAddCommGroup X] [inst_1 : NormedSpace ℝ X], ContinuousSMul ℝ X
+theorem Daugavet_proof_3 as "OAI.ExactModuli.Daugavet._proof_3"{u_1}
+  abbreviate NormedAddCommGroup_1(X) = NormedAddCommGroup{u_1}(X)
+  abbreviate NormedSpace_1(X, inst) = NormedSpace{0, u_1}(Real, X, normedField, toSeminormedAddCommGroup{u_1}(X, inst))
+  abbreviate toAddCommGroup_1(X, inst) = toAddCommGroup{u_1}(X, inst)
+  abbreviate toAddCommMonoid_1(X, inst) = toAddCommMonoid{u_1}(X, toAddCommGroup_1(X, inst))
+  abbreviate toDistribMulAction_1(X) = toDistribMulAction{0, u_1}(Real, X)
+  abbreviate toSeminormedAddCommGro_1(X, inst) = toSeminormedAddCommGroup{u_1}(X, inst)
+  abbreviate toModule_1(X, inst, inst_2) = toModule{0, u_1}(Real, X, normedField, toSeminormedAddCommGro_1(X, inst), inst_2)
+  abbreviate SubNegMonoid_toAddMono_1(X, inst) = SubNegMonoid_toAddMonoid{u_1}(X, toSubNegMonoid{u_1}(X, toAddGroup{u_1}(X, toAddCommGroup_1(X, inst))))
+  abbreviate toAddZeroClass_1(X, inst) = toAddZeroClass{u_1}(X, SubNegMonoid_toAddMono_1(X, inst))
+  abbreviate toSMul_1(X, inst) = toSMul{0, u_1}(Real, X, toZero{u_1}(X, toAddZero{u_1}(X, toAddZeroClass_1(X, inst))))
+  abbreviate toSMulZeroClass_1(X, inst) = toSMulZeroClass{0, u_1}(Real, X, toAddZeroClass_1(X, inst))
+  abbreviate toDistribSMul_1(X) = toDistribSMul{0, u_1}(Real, X)
+  abbreviate toMonoid_1 = toMonoid{0}(Real)
+  abbreviate toSemiring_1 = toSemiring{0}(Real)
+  abbreviate toCommSemiring_1 = toCommSemiring{0}(Real)
+  abbreviate toSemifield_1 = toSemifield{0}(Real)
+  abbreviate toField_1 = toField{0}(Real)
+  abbreviate toSemiring_2 = toSemiring_1(toCommSemiring_1(toSemifield_1(toField_1(normedField))))
+  abbreviate ContinuousSMul_1(X, inst, inst_2) = ContinuousSMul{0, u_1}(Real, X, toSMul_1(X, inst)(toSMulZeroClass_1(X, inst)(toDistribSMul_1(X)(toMonoid_1(toSemiring_2), SubNegMonoid_toAddMono_1(X, inst), toDistribMulAction_1(X)(toSemiring_2, toAddCommMonoid_1(X, inst), toModule_1(X, inst, inst_2))))), toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, SeminormedRing_toPseudoMetricSpace{0}(Real, toSeminormedRing{0}(Real, toSeminormedCommRing{0}(Real, toNormedCommRing{0}(Real, normedField)))))))
+  abbreviate toPseudoMetricSpace_1(X, inst) = toPseudoMetricSpace{u_1}(X, toSeminormedAddCommGro_1(X, inst))
+  abbreviate toTopologicalSpace_1(X, inst) = toTopologicalSpace{u_1}(X, toUniformSpace{u_1}(X, toPseudoMetricSpace_1(X, inst)))
+  show ∀ (X : Sort{higher(u_1)}), ∀ (instance inst : NormedAddCommGroup_1(X)), ∀ (instance inst_2 as "inst" : NormedSpace_1(X, inst)), ContinuousSMul_1(X, inst, inst_2)(toTopologicalSpace_1(X, inst))
+proof
+  abbreviate toDistribMulAction_2(X, inst, inst_2) = toDistribMulAction_1(X)(semiring, toAddCommMonoid_1(X, inst), toModule_1(X, inst, inst_2))
+  abbreviate toPolynormableSpace_1(X, inst, inst_2) = toPolynormableSpace{0, u_1}(Real, X, instRCLike, toAddCommGroup_1(X, inst), toTopologicalSpace_1(X, inst), toModule_1(X, inst, inst_2), toModule_1(X, inst, inst_2), left{0, u_1}(Real, X, instMonoid, toMulAction{0, u_1}(Real, X, instMonoid, toAddMonoid{u_1}(X, toAddCommMonoid_1(X, inst)), toDistribMulAction_2(X, inst, inst_2))))
+  abbreviate continuousSMul_1(X, inst) = continuousSMul{0, u_1}(Real, X, pseudoMetricSpace, toPseudoMetricSpace_1(X, inst), instZero, NegZeroClass_toZero{u_1}(X, toNegZeroClass{u_1}(X, toSubNegZeroMonoid{u_1}(X, toSubtractionMonoid{u_1}(X, toDivisionAddCommMonoid{u_1}(X, toAddCommGroup_1(X, inst)))))))
+  abbreviate toIsBoundedSMul_1(X, inst, inst_2) = toIsBoundedSMul{0, u_1}(Real, X, normedField, toSeminormedAddCommGro_1(X, inst), inst_2)
+  abbreviate toPolynormableSpace_2(X, inst, inst_2) = toPolynormableSpace_1(X, inst, inst_2)(continuousSMul_1(X, inst)(toSMul_1(X, inst)(toSMulZeroClass_1(X, inst)(toDistribSMul_1(X)(instMonoid, SubNegMonoid_toAddMono_1(X, inst), toDistribMulAction_2(X, inst, inst_2)))), toIsBoundedSMul_1(X, inst, inst_2)), toIsTopologicalAddGroup{u_1}(X, toSeminormedAddCommGro_1(X, inst)))
+  abbreviate toSemiring_3 = toSemiring_1(toCommSemiring_1(toSemifield_1(toField_1(toNormedField{0}(Real, toDenselyNormedField{0}(Real, instRCLike))))))
+  abbreviate toPolynormableSpace_3(X, inst, inst_2) = toPolynormableSpace_2(X, inst, inst_2)(continuousSMul_1(X, inst)(toSMul_1(X, inst)(toSMulZeroClass_1(X, inst)(toDistribSMul_1(X)(toMonoid_1(toSemiring_3), SubNegMonoid_toAddMono_1(X, inst), toDistribMulAction_1(X)(toSemiring_3, toAddCommMonoid_1(X, inst), toModule_1(X, inst, inst_2))))), toIsBoundedSMul_1(X, inst, inst_2)))
+  abbreviate map_1(X) = (instance inst : NormedAddCommGroup_1(X)) ↦ (instance inst_2 as "inst" : NormedSpace_1(X, inst)) ↦ PolynormableSpace_continuousSMul{0, u_1}(Real, X, normedField, toAddCommGroup_1(X, inst), toModule_1(X, inst, inst_2), toTopologicalSpace_1(X, inst), toPolynormableSpace_3(X, inst, inst_2)(toLocallyConvexSpace{u_1}(X, toSeminormedAddCommGro_1(X, inst), inst_2)))
+  by (X : Sort{higher(u_1)}) ↦ map_1(X)
+end
+
+-- ContinuousAdd ℝ
+theorem MeasurePrecompactBall_proof_1 as "OAI.ExactModuli.MeasurePrecompactBall._proof_1"
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, toPseudoMetricSpace{0}(Real, toSeminormedAddCommGroup{0}(Real, normedAddCommGroup))))
+  abbreviate toNonUnitalNonAssocRin_1 = toNonUnitalNonAssocRing{0}(Real, toNonUnitalNonAssocCommRing{0}(Real, toNonUnitalCommRing{0}(Real, commRing)))
+  abbreviate toNonUnitalNonAssocSem_1 = toNonUnitalNonAssocSemiring{0}(Real, toNonUnitalNonAssocRin_1)
+  show ContinuousAdd{0}(Real, toTopologicalSpace_1, Distrib_toAdd{0}(Real, toDistrib{0}(Real, toNonUnitalNonAssocSem_1)))
+proof
+  by toContinuousAdd{0}(Real, toTopologicalSpace_1, toNonUnitalNonAssocSem_1, toIsSemitopologicalSemiring{0}(Real, toTopologicalSpace_1, toNonUnitalNonAssocRin_1, toIsSemitopologicalRing{0}(Real, toTopologicalSpace_1, toNonUnitalNonAssocRin_1, instIsTopologicalRingReal)))
+end
+
+-- (1 + 1).AtLeastTwo
+theorem averagedIncrement_proof_1 as "OAI.ExactModuli.averagedIncrement._proof_1"
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate ofNat_2 = ofNat_1(1, instOfNatNat(1))
+  show AtLeastTwo(hAdd{0, 0, 0}(Nat, Nat, Nat, instHAdd{0}(Nat, instAddNat), ofNat_2, ofNat_2))
+proof
+  by instAtLeastTwoHAddOfNat(ofNat_2, instNeZeroSucc(ofNat_1(0, instOfNatNat(0))))
+end
+
+-- IsTopologicalAddGroup ℝ
+theorem measureDistance_proof_1 as "OAI.ExactModuli.measureDistance._proof_1"
+  abbreviate toSeminormedAddCommGro_1 = toSeminormedAddCommGroup{0}(Real, normedAddCommGroup)
+  abbreviate IsTopologicalAddGroup_1 = IsTopologicalAddGroup{0}(Real, toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, toPseudoMetricSpace{0}(Real, toSeminormedAddCommGro_1))), toAddGroup{0}(Real, SeminormedAddCommGroup_toAddCommGroup{0}(Real, toSeminormedAddCommGro_1)))
+  show IsTopologicalAddGroup_1
+proof
+  by toIsTopologicalAddGroup{0}(Real, toSeminormedAddCommGro_1)
+end
+
+-- {X : Type uX} →
+--   [inst : NormedAddCommGroup X] → [inst_1 : NormedSpace ℝ X] → Seminorm ℝ X → X → ℝ → ℝ
+define D as "OAI.ExactModuli.D"{uX} unfolding 31
+  abbreviate NormedAddCommGroup_1(X) = NormedAddCommGroup{uX}(X)
+  abbreviate NormedSpace_1(X, inst) = NormedSpace{0, uX}(Real, X, normedField, toSeminormedAddCommGroup{uX}(X, inst))
+  abbreviate Seminorm_1 = Seminorm{0, uX}(Real)
+  abbreviate toSeminormedRing_1 = toSeminormedRing{0}(Real, toSeminormedCommRing{0}(Real, normedCommRing))
+  abbreviate toAddCommGroup_1(X, inst) = toAddCommGroup{uX}(X, inst)
+  abbreviate toAddGroup_1(X, inst) = toAddGroup{uX}(X, toAddCommGroup_1(X, inst))
+  abbreviate toSMul_1 = toSMul{0, uX}(Real)
+  abbreviate SubNegMonoid_toAddMono_1(X, inst) = SubNegMonoid_toAddMonoid{uX}(X, toSubNegMonoid{uX}(X, toAddGroup_1(X, inst)))
+  abbreviate toAddZeroClass_1(X, inst) = toAddZeroClass{uX}(X, SubNegMonoid_toAddMono_1(X, inst))
+  abbreviate toSMulZeroClass_1 = toSMulZeroClass{0, uX}(Real)
+  abbreviate toDistribSMul_1 = toDistribSMul{0, uX}(Real)
+  abbreviate toDistribMulAction_1 = toDistribMulAction{0, uX}(Real)
+  abbreviate toModule_1 = toModule{0, uX}(Real)
+  abbreviate toDistribSMul_2(X, inst, inst_2) = toDistribSMul_1(X, instMonoid, SubNegMonoid_toAddMono_1(X, inst), toDistribMulAction_1(X, semiring, toAddCommMonoid{uX}(X, toAddCommGroup_1(X, inst)), toModule_1(X, normedField, toSeminormedAddCommGroup{uX}(X, inst), inst_2)))
+  abbreviate Seminorm_2(X, inst, inst_2) = Seminorm_1(X, toSeminormedRing_1, toAddGroup_1(X, inst), toSMul_1(X, toZero{uX}(X, toAddZero{uX}(X, toAddZeroClass_1(X, inst))), toSMulZeroClass_1(X, toAddZeroClass_1(X, inst), toDistribSMul_2(X, inst, inst_2))))
+  type ∀ (implicit X : Sort{higher(uX)}), ∀ (instance inst : NormedAddCommGroup_1(X)), ∀ (instance inst_2 as "inst" : NormedSpace_1(X, inst)), ∀ (N : Seminorm_2(X, inst, inst_2)), ∀ (x : X), ∀ (t : Real), Real
+  abbreviate Submodule_1 = Submodule{0, uX}(Real)
+  abbreviate ofPred_1 = ofPred{0}(Real)
+  abbreviate Submodule_2(X, inst, inst_2) = Submodule_1(X, semiring, toAddCommMonoid{uX}(X, toAddCommGroup{uX}(X, inst)), toModule_1(X, normedField, toSeminormedAddCommGroup{uX}(X, inst), inst_2))
+  abbreviate Eq_1 = Eq{1}(Real)
+  abbreviate Eq_2(r) = Eq_1(r)
+  abbreviate toAddCommGroup_2(X, inst) = toAddCommGroup{uX}(X, inst)
+  abbreviate toAddCommMonoid_1(X, inst) = toAddCommMonoid{uX}(X, toAddCommGroup_2(X, inst))
+  abbreviate toModule_2(X, inst, inst_2) = toModule_1(X, normedField, toSeminormedAddCommGroup{uX}(X, inst), inst_2)
+  abbreviate Submodule_3(X, inst, inst_2) = Submodule_1(X, semiring, toAddCommMonoid_1(X, inst), toModule_2(X, inst, inst_2))
+  abbreviate mem_1(X, inst, inst_2, F, y) = mem{uX, uX}(X, Submodule_3(X, inst, inst_2), SetLike_instMembership{uX, uX}(Submodule_3(X, inst, inst_2), X, setLike{0, uX}(Real, X, semiring, toAddCommMonoid_1(X, inst), toModule_2(X, inst, inst_2))), F, y)
+  abbreviate toAddGroup_2(X, inst) = toAddGroup{uX}(X, toAddCommGroup_2(X, inst))
+  abbreviate SubNegMonoid_toAddMono_2(X, inst) = SubNegMonoid_toAddMonoid{uX}(X, toSubNegMonoid{uX}(X, toAddGroup_2(X, inst)))
+  abbreviate toAddZeroClass_2(X, inst) = toAddZeroClass{uX}(X, SubNegMonoid_toAddMono_2(X, inst))
+  abbreviate toSMul_2(X, inst, inst_2) = toSMul_1(X, toZero{uX}(X, toAddZero{uX}(X, toAddZeroClass_2(X, inst))), toSMulZeroClass_1(X, toAddZeroClass_2(X, inst), toDistribSMul_1(X, instMonoid, SubNegMonoid_toAddMono_2(X, inst), toDistribMulAction_1(X, semiring, toAddCommMonoid_1(X, inst), toModule_2(X, inst, inst_2)))))
+  abbreviate coe_1(X, inst, inst_2) = coe{higher(uX), higher(uX), 1}(Seminorm_1(X, toSeminormedRing_1, toAddGroup_2(X, inst), toSMul_2(X, inst, inst_2)), X, (x : X) ↦ Real, instFunLike{0, uX}(Real, X, toSeminormedRing_1, toAddGroup_2(X, inst), toSMul_2(X, inst, inst_2)))
+  abbreviate coe_2(X, inst, inst_2, N) = coe_1(X, inst, inst_2)(N)
+  abbreviate ofNat_1 = ofNat{0}(Real, 1, toOfNat1{0}(Real, Real_instOne))
+  abbreviate hAdd_1(X, inst, x) = hAdd{uX, uX, uX}(X, X, X, instHAdd{uX}(X, toAdd{uX}(X, toAddCommMagma{uX}(X, toAddCommSemigroup{uX}(X, toAddCommMonoid_1(X, inst))))), x)
+  abbreviate hSub_1(X, inst, inst_2, N, x, t, y) = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), coe_2(X, inst, inst_2, N)(hAdd_1(X, inst, x)(hSMul{0, uX, uX}(Real, X, X, instHSMul{0, uX}(Real, X, toSMul_2(X, inst, inst_2)), t, y))))
+  abbreviate map_1(X, inst, inst_2, N, x, t, F) = (a : Real) ↦ Exists{higher(uX)}(X, (y : X) ↦ And(mem_1(X, inst, inst_2, F, y), And(Eq_1(coe_2(X, inst, inst_2, N)(y), ofNat_1), Eq_2(a)(hSub_1(X, inst, inst_2, N, x, t, y)(ofNat_1)))))
+  abbreviate Exists_1(X, inst, inst_2, N, x, t, r) = Exists{higher(uX)}(Submodule_2(X, inst, inst_2), (F : Submodule_2(X, inst, inst_2)) ↦ And(Cofinite{uX}(X, inst, inst_2, F), Eq_2(r)(sInf{0}(Real, instInfSet, ofPred_1(map_1(X, inst, inst_2, N, x, t, F))))))
+  abbreviate map_2 = (implicit X : Sort{higher(uX)}) ↦ (instance inst : NormedAddCommGroup_1(X)) ↦ (instance inst_2 as "inst" : NormedSpace_1(X, inst)) ↦ (N : Seminorm_2(X, inst, inst_2)) ↦ (x : X) ↦ (t : Real) ↦ sSup{0}(Real, instSupSet, ofPred_1((r : Real) ↦ Exists_1(X, inst, inst_2, N, x, t, r)))
+  value map_2
+end
+
+-- (X : Type uX) → [inst : NormedAddCommGroup X] → [NormedSpace ℝ X] → Prop
+define Daugavet as "OAI.ExactModuli.Daugavet"{uX} unfolding 31
+  abbreviate NormedAddCommGroup_1(X) = NormedAddCommGroup{uX}(X)
+  abbreviate NormedSpace_1(X, inst) = NormedSpace{0, uX}(Real, X, normedField, toSeminormedAddCommGroup{uX}(X, inst))
+  type ∀ (X : Sort{higher(uX)}), ∀ (instance inst : NormedAddCommGroup_1(X)), ∀ (instance inst_2 as "inst" : NormedSpace_1(X, inst)), Prop
+  abbreviate toModule_1 = toModule{0, uX}(Real)
+  abbreviate toSeminormedAddCommGro_1(X, inst) = toSeminormedAddCommGroup{uX}(X, inst)
+  abbreviate RingHom_id_1 = RingHom_id{0}(Real, toNonAssocSemiring{0}(Real, semiring))
+  abbreviate ContinuousLinearMap_1(X, inst) = ContinuousLinearMap{0, 0, uX, 0}(Real, Real, semiring, semiring, RingHom_id_1, X, toTopologicalSpace{uX}(X, toUniformSpace{uX}(X, toPseudoMetricSpace{uX}(X, toSeminormedAddCommGro_1(X, inst)))))
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace))
+  abbreviate ContinuousLinearMap_2(X, inst, inst_2) = ContinuousLinearMap_1(X, inst)(toAddCommMonoid{uX}(X, toAddCommGroup{uX}(X, inst)), Real, toTopologicalSpace_1, instAddCommMonoid, toModule_1(X, normedField, toSeminormedAddCommGro_1(X, inst), inst_2))
+  abbreviate Semiring_toModule_1 = Semiring_toModule{0}(Real, semiring)
+  abbreviate toSeminormedAddCommGro_2(X, inst) = toSeminormedAddCommGroup{uX}(X, inst)
+  abbreviate toTopologicalSpace_2(X, inst) = toTopologicalSpace{uX}(X, toUniformSpace{uX}(X, toPseudoMetricSpace{uX}(X, toSeminormedAddCommGro_2(X, inst))))
+  abbreviate toAddCommMonoid_1(X, inst) = toAddCommMonoid{uX}(X, toAddCommGroup{uX}(X, inst))
+  abbreviate ContinuousLinearMap_3(X, inst) = ContinuousLinearMap{0, 0, uX, uX}(Real, Real, semiring, semiring, RingHom_id_1, X, toTopologicalSpace_2(X, inst), toAddCommMonoid_1(X, inst), X)
+  abbreviate toModule_2(X, inst, inst_2) = toModule_1(X, normedField, toSeminormedAddCommGro_2(X, inst), inst_2)
+  abbreviate ContinuousLinearMap_4(X, inst, inst_2) = ContinuousLinearMap_3(X, inst)(toTopologicalSpace_2(X, inst), toAddCommMonoid_1(X, inst), toModule_2(X, inst, inst_2), toModule_2(X, inst, inst_2))
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Real, denselyNormedField)
+  abbreviate hasOpNorm_1(X, inst, inst_2) = hasOpNorm{0, 0, uX, uX}(Real, Real, X, X, toSeminormedAddCommGro_2(X, inst), toSeminormedAddCommGro_2(X, inst), toNontriviallyNormedFi_1, toNontriviallyNormedFi_1, inst_2)
+  abbreviate norm_1(X, inst, inst_2) = norm{uX}(ContinuousLinearMap_4(X, inst, inst_2), hasOpNorm_1(X, inst, inst_2)(inst_2, RingHom_id_1))
+  abbreviate add_1(X, inst) = add{0, 0, uX, uX}(Real, Real, semiring, semiring, RingHom_id_1, X, toTopologicalSpace_2(X, inst), toAddCommMonoid_1(X, inst), X)
+  abbreviate hAdd_1(X, inst, inst_2) = hAdd{uX, uX, uX}(ContinuousLinearMap_4(X, inst, inst_2), ContinuousLinearMap_4(X, inst, inst_2), ContinuousLinearMap_4(X, inst, inst_2), instHAdd{uX}(ContinuousLinearMap_4(X, inst, inst_2), add_1(X, inst)(toTopologicalSpace_2(X, inst), toAddCommMonoid_1(X, inst), toModule_2(X, inst, inst_2), toModule_2(X, inst, inst_2), Daugavet_proof_1{uX}(X, inst))))
+  abbreviate smulRight_1(X, inst) = smulRight{uX, uX, 0, 0}(X, toTopologicalSpace_2(X, inst), toAddCommMonoid_1(X, inst), X, toTopologicalSpace_2(X, inst), toAddCommMonoid_1(X, inst), Real, Real, semiring)
+  abbreviate smulRight_2(X, inst, inst_2) = smulRight_1(X, inst)(semiring, toModule_2(X, inst, inst_2), toModule_2(X, inst, inst_2), Semiring_toModule_1, toModule_2(X, inst, inst_2), Daugavet_proof_2{uX}(X, inst, inst_2), toTopologicalSpace_1, Daugavet_proof_3{uX}(X, inst, inst_2))
+  abbreviate smulRight_3(X, inst, inst_2, ell, v) = smulRight_2(X, inst, inst_2)(ell, v)
+  abbreviate norm_2(X, inst, inst_2, ell, v) = norm_1(X, inst, inst_2)(hAdd_1(X, inst, inst_2)(id{0, uX}(Real, semiring, X, toTopologicalSpace_2(X, inst), toAddCommMonoid_1(X, inst), toModule_2(X, inst, inst_2)), smulRight_3(X, inst, inst_2, ell, v)))
+  abbreviate hAdd_2(X, inst, inst_2, ell, v) = hAdd{0, 0, 0}(Real, Real, Real, instHAdd{0}(Real, instAdd), ofNat{0}(Real, 1, toOfNat1{0}(Real, Real_instOne)), norm_1(X, inst, inst_2)(smulRight_3(X, inst, inst_2, ell, v)))
+  value (X : Sort{higher(uX)}) ↦ (instance inst : NormedAddCommGroup_1(X)) ↦ (instance inst_2 as "inst" : NormedSpace_1(X, inst)) ↦ ∀ (ell : ContinuousLinearMap_2(X, inst, inst_2)(Semiring_toModule_1)), ∀ (v : X), Eq{1}(Real, norm_2(X, inst, inst_2, ell, v), hAdd_2(X, inst, inst_2, ell, v))
+end
+
+-- (X : Type uX) → [inst : NormedAddCommGroup X] → [NormedSpace ℝ X] → Prop
+define UnitSliceProperty as "OAI.ExactModuli.UnitSliceProperty"{uX} unfolding 30
+  abbreviate NormedAddCommGroup_1(X) = NormedAddCommGroup{uX}(X)
+  abbreviate NormedSpace_1(X, inst) = NormedSpace{0, uX}(Real, X, normedField, toSeminormedAddCommGroup{uX}(X, inst))
+  type ∀ (X : Sort{higher(uX)}), ∀ (instance inst : NormedAddCommGroup_1(X)), ∀ (instance inst_2 as "inst" : NormedSpace_1(X, inst)), Prop
+  abbreviate toModule_1 = toModule{0, uX}(Real)
+  abbreviate lt_1 = lt{0}(Real, instLT)
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate Eq_1 = Eq{1}(Real)
+  abbreviate ofNat_2 = ofNat_1(1, toOfNat1{0}(Real, Real_instOne))
+  abbreviate RingHom_id_1 = RingHom_id{0}(Real, toNonAssocSemiring{0}(Real, semiring))
+  abbreviate ContinuousLinearMap_1 = ContinuousLinearMap{0, 0, uX, 0}(Real, Real, semiring, semiring, RingHom_id_1)
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace))
+  abbreviate Semiring_toModule_1 = Semiring_toModule{0}(Real, semiring)
+  abbreviate toSeminormedAddCommGro_1(X, inst) = toSeminormedAddCommGroup{uX}(X, inst)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate ContinuousLinearMap_2(X, inst) = ContinuousLinearMap_1(X, toTopologicalSpace{uX}(X, toUniformSpace{uX}(X, toPseudoMetricSpace{uX}(X, toSeminormedAddCommGro_1(X, inst)))), toAddCommMonoid{uX}(X, toAddCommGroup{uX}(X, inst)))
+  abbreviate toSeminormedAddCommGro_2(X, inst) = toSeminormedAddCommGroup{uX}(X, inst)
+  abbreviate toTopologicalSpace_2(X, inst) = toTopologicalSpace{uX}(X, toUniformSpace{uX}(X, toPseudoMetricSpace{uX}(X, toSeminormedAddCommGro_2(X, inst))))
+  abbreviate toAddCommMonoid_1(X, inst) = toAddCommMonoid{uX}(X, toAddCommGroup{uX}(X, inst))
+  abbreviate toModule_2(X, inst, inst_2) = toModule_1(X, normedField, toSeminormedAddCommGro_2(X, inst), inst_2)
+  abbreviate coe_1(X, inst, inst_2) = coe{higher(uX), higher(uX), 1}(ContinuousLinearMap_1(X, toTopologicalSpace_2(X, inst), toAddCommMonoid_1(X, inst), Real, toTopologicalSpace_1, instAddCommMonoid, toModule_2(X, inst, inst_2), Semiring_toModule_1))
+  abbreviate funLike_1 = funLike{0, 0, uX, 0}(Real, Real, semiring, semiring, RingHom_id_1)
+  abbreviate coe_2(X, inst, inst_2) = coe_1(X, inst, inst_2)(X, (x : X) ↦ Real, funLike_1(X, toTopologicalSpace_2(X, inst), toAddCommMonoid_1(X, inst), Real, toTopologicalSpace_1, instAddCommMonoid, toModule_2(X, inst, inst_2), Semiring_toModule_1))
+  abbreviate And_1(X, inst, inst_2, ell, alpha, u) = And(le_1(norm{uX}(X, toNorm{uX}(X, inst), u), ofNat_2), lt_1(alpha, coe_2(X, inst, inst_2)(ell, u)))
+  abbreviate norm_1(X, inst) = norm{uX}(X, toNorm{uX}(X, inst))
+  abbreviate toSeminormedAddCommGro_3(X, inst) = toSeminormedAddCommGroup{uX}(X, inst)
+  abbreviate toTopologicalSpace_3(X, inst) = toTopologicalSpace{uX}(X, toUniformSpace{uX}(X, toPseudoMetricSpace{uX}(X, toSeminormedAddCommGro_3(X, inst))))
+  abbreviate toAddCommMonoid_2(X, inst) = toAddCommMonoid{uX}(X, toAddCommGroup{uX}(X, inst))
+  abbreviate toModule_3(X, inst, inst_2) = toModule_1(X, normedField, toSeminormedAddCommGro_3(X, inst), inst_2)
+  abbreviate coe_3(X, inst, inst_2) = coe{higher(uX), higher(uX), 1}(ContinuousLinearMap_1(X, toTopologicalSpace_3(X, inst), toAddCommMonoid_2(X, inst), Real, toTopologicalSpace_1, instAddCommMonoid, toModule_3(X, inst, inst_2), Semiring_toModule_1))
+  abbreviate coe_4(X, inst, inst_2) = coe_3(X, inst, inst_2)(X, (x : X) ↦ Real, funLike_1(X, toTopologicalSpace_3(X, inst), toAddCommMonoid_2(X, inst), Real, toTopologicalSpace_1, instAddCommMonoid, toModule_3(X, inst, inst_2), Semiring_toModule_1))
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), ofNat_1(2, instOfNatAtLeastTwo{0}(Real, 2, instNatCast, averagedIncrement_proof_1)))
+  abbreviate hAdd_1(X, inst, w) = hAdd{uX, uX, uX}(X, X, X, instHAdd{uX}(X, toAdd{uX}(X, toAddCommMagma{uX}(X, toAddCommSemigroup{uX}(X, toAddCommMonoid_2(X, inst))))), w)
+  abbreviate And_2(X, inst, inst_2, w, ell, alpha, rho, y) = And(Eq_1(norm_1(X, inst)(y), ofNat_2), And(lt_1(alpha, coe_4(X, inst, inst_2)(ell, y)), le_1(hSub_1(rho), norm_1(X, inst)(hAdd_1(X, inst, w)(y)))))
+  abbreviate condition_1(X, inst, inst_2, w, ell, alpha) = ∀ (a : Exists{higher(uX)}(X, (u : X) ↦ And_1(X, inst, inst_2, ell, alpha, u))), ∀ (rho as "ρ" : Real), ∀ (a_2 as "a" : lt_1(ofNat_1(0, toOfNat0{0}(Real, instZero)), rho)), Exists{higher(uX)}(X, (y : X) ↦ And_2(X, inst, inst_2, w, ell, alpha, rho, y))
+  abbreviate condition_2(X, inst, inst_2, w) = ∀ (a : Eq_1(norm{uX}(X, toNorm{uX}(X, inst), w), ofNat_2)), ∀ (ell : ContinuousLinearMap_2(X, inst)(Real, toTopologicalSpace_1, instAddCommMonoid, toModule_1(X, normedField, toSeminormedAddCommGro_1(X, inst), inst_2), Semiring_toModule_1)), ∀ (alpha as "α" : Real), condition_1(X, inst, inst_2, w, ell, alpha)
+  value (X : Sort{higher(uX)}) ↦ (instance inst : NormedAddCommGroup_1(X)) ↦ (instance inst_2 as "inst" : NormedSpace_1(X, inst)) ↦ ∀ (w : X), condition_2(X, inst, inst_2, w)
+end
+
+-- {X : Type uX} →
+--   [inst : NormedAddCommGroup X] → [inst_1 : NormedSpace ℝ X] → Seminorm ℝ X → X → ℝ → X → ℝ
+define averagedIncrement as "OAI.ExactModuli.averagedIncrement"{uX} unfolding 30
+  abbreviate NormedAddCommGroup_1(X) = NormedAddCommGroup{uX}(X)
+  abbreviate NormedSpace_1(X, inst) = NormedSpace{0, uX}(Real, X, normedField, toSeminormedAddCommGroup{uX}(X, inst))
+  abbreviate Seminorm_1 = Seminorm{0, uX}(Real)
+  abbreviate toSeminormedRing_1 = toSeminormedRing{0}(Real, toSeminormedCommRing{0}(Real, normedCommRing))
+  abbreviate toAddCommGroup_1(X, inst) = toAddCommGroup{uX}(X, inst)
+  abbreviate toAddGroup_1(X, inst) = toAddGroup{uX}(X, toAddCommGroup_1(X, inst))
+  abbreviate toSMul_1 = toSMul{0, uX}(Real)
+  abbreviate SubNegMonoid_toAddMono_1(X, inst) = SubNegMonoid_toAddMonoid{uX}(X, toSubNegMonoid{uX}(X, toAddGroup_1(X, inst)))
+  abbreviate toAddZeroClass_1(X, inst) = toAddZeroClass{uX}(X, SubNegMonoid_toAddMono_1(X, inst))
+  abbreviate toSMulZeroClass_1 = toSMulZeroClass{0, uX}(Real)
+  abbreviate toDistribSMul_1 = toDistribSMul{0, uX}(Real)
+  abbreviate toDistribMulAction_1 = toDistribMulAction{0, uX}(Real)
+  abbreviate toModule_1 = toModule{0, uX}(Real)
+  abbreviate toDistribSMul_2(X, inst, inst_2) = toDistribSMul_1(X, instMonoid, SubNegMonoid_toAddMono_1(X, inst), toDistribMulAction_1(X, semiring, toAddCommMonoid{uX}(X, toAddCommGroup_1(X, inst)), toModule_1(X, normedField, toSeminormedAddCommGroup{uX}(X, inst), inst_2)))
+  abbreviate Seminorm_2(X, inst, inst_2) = Seminorm_1(X, toSeminormedRing_1, toAddGroup_1(X, inst), toSMul_1(X, toZero{uX}(X, toAddZero{uX}(X, toAddZeroClass_1(X, inst))), toSMulZeroClass_1(X, toAddZeroClass_1(X, inst), toDistribSMul_2(X, inst, inst_2))))
+  type ∀ (implicit X : Sort{higher(uX)}), ∀ (instance inst : NormedAddCommGroup_1(X)), ∀ (instance inst_2 as "inst" : NormedSpace_1(X, inst)), ∀ (N : Seminorm_2(X, inst, inst_2)), ∀ (x : X), ∀ (t : Real), ∀ (y : X), Real
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate toAddCommGroup_2(X, inst) = toAddCommGroup{uX}(X, inst)
+  abbreviate toAddCommMonoid_1(X, inst) = toAddCommMonoid{uX}(X, toAddCommGroup_2(X, inst))
+  abbreviate toAddGroup_2(X, inst) = toAddGroup{uX}(X, toAddCommGroup_2(X, inst))
+  abbreviate toSubNegMonoid_1(X, inst) = toSubNegMonoid{uX}(X, toAddGroup_2(X, inst))
+  abbreviate SubNegMonoid_toAddMono_2(X, inst) = SubNegMonoid_toAddMonoid{uX}(X, toSubNegMonoid_1(X, inst))
+  abbreviate toAddZeroClass_2(X, inst) = toAddZeroClass{uX}(X, SubNegMonoid_toAddMono_2(X, inst))
+  abbreviate toDistribSMul_3(X, inst, inst_2) = toDistribSMul_1(X, instMonoid, SubNegMonoid_toAddMono_2(X, inst), toDistribMulAction_1(X, semiring, toAddCommMonoid_1(X, inst), toModule_1(X, normedField, toSeminormedAddCommGroup{uX}(X, inst), inst_2)))
+  abbreviate toSMul_2(X, inst, inst_2) = toSMul_1(X, toZero{uX}(X, toAddZero{uX}(X, toAddZeroClass_2(X, inst))), toSMulZeroClass_1(X, toAddZeroClass_2(X, inst), toDistribSMul_3(X, inst, inst_2)))
+  abbreviate coe_1(X, inst, inst_2) = coe{higher(uX), higher(uX), 1}(Seminorm_1(X, toSeminormedRing_1, toAddGroup_2(X, inst), toSMul_2(X, inst, inst_2)), X, (x : X) ↦ Real, instFunLike{0, uX}(Real, X, toSeminormedRing_1, toAddGroup_2(X, inst), toSMul_2(X, inst, inst_2)))
+  abbreviate coe_2(X, inst, inst_2, N) = coe_1(X, inst, inst_2)(N)
+  abbreviate hAdd_1(X, inst, x) = hAdd{uX, uX, uX}(X, X, X, instHAdd{uX}(X, toAdd{uX}(X, toAddCommMagma{uX}(X, toAddCommSemigroup{uX}(X, toAddCommMonoid_1(X, inst))))), x)
+  abbreviate hSMul_1(X, inst, inst_2, t, y) = hSMul{0, uX, uX}(Real, X, X, instHSMul{0, uX}(Real, X, toSMul_2(X, inst, inst_2)), t, y)
+  abbreviate hAdd_2(X, inst, inst_2, N, x, t, y) = hAdd{0, 0, 0}(Real, Real, Real, instHAdd{0}(Real, instAdd), coe_2(X, inst, inst_2, N)(hAdd_1(X, inst, x)(hSMul_1(X, inst, inst_2, t, y))), coe_2(X, inst, inst_2, N)(hSub{uX, uX, uX}(X, X, X, instHSub{uX}(X, toSub{uX}(X, toSubNegMonoid_1(X, inst))), x, hSMul_1(X, inst, inst_2, t, y))))
+  abbreviate hDiv_1(X, inst, inst_2, N, x, t, y) = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), hAdd_2(X, inst, inst_2, N, x, t, y), ofNat_1(2, instOfNatAtLeastTwo{0}(Real, 2, instNatCast, averagedIncrement_proof_1)))
+  abbreviate map_1(X, inst, inst_2, N, x, t) = (y : X) ↦ hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), hDiv_1(X, inst, inst_2, N, x, t, y), ofNat_1(1, toOfNat1{0}(Real, Real_instOne)))
+  value (implicit X : Sort{higher(uX)}) ↦ (instance inst : NormedAddCommGroup_1(X)) ↦ (instance inst_2 as "inst" : NormedSpace_1(X, inst)) ↦ (N : Seminorm_2(X, inst, inst_2)) ↦ (x : X) ↦ (t : Real) ↦ map_1(X, inst, inst_2, N, x, t)
+end
+
+-- MeasureTheory.Measure OAI.ExactModuli.KWOmega
+define kwMeasure as "OAI.ExactModuli.kwMeasure" unfolding 47
+  abbreviate Elem_1 = Elem{0}(Real, unitInterval)
+  abbreviate map_1 = (a : Nat) ↦ Elem_1
+  abbreviate map_2 = (a : Nat) ↦ instMeasurableSpace{0}(Real, (x : Real) ↦ mem{0, 0}(Real, Set{0}(Real), instMembership{0}(Real), unitInterval, x), measurableSpace)
+  type Measure{0}(KWOmega, pi{0, 0}(Nat, map_1, map_2))
+  value infinitePi{0, 0}(Nat, map_1, map_2, (x : Nat) ↦ volume{0}(Elem_1, instMeasureSpaceElemReal))
+end
+
+-- {Ω : Type u_1} →
+--   [inst : MeasurableSpace Ω] →
+--     (μ : MeasureTheory.Measure Ω) → ↥(MeasureTheory.Lp ℝ 1 μ) → ↥(MeasureTheory.Lp ℝ 1 μ) → ℝ
+define measureDistance as "OAI.ExactModuli.measureDistance"{u_1} unfolding 48
+  abbreviate MeasurableSpace_1(omega) = MeasurableSpace{u_1}(omega)
+  abbreviate Measure_1(omega, inst) = Measure{u_1}(omega, inst)
+  abbreviate toSeminormedAddCommGro_1 = toSeminormedAddCommGroup{0}(Real, normedAddCommGroup)
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, toPseudoMetricSpace{0}(Real, toSeminormedAddCommGro_1)))
+  abbreviate AEEqFun_1(omega, inst, mu) = AEEqFun{u_1, 0}(omega, Real, inst, toTopologicalSpace_1, mu)
+  abbreviate Subtype_1(omega, inst, mu) = Subtype{higher(u_1)}(AEEqFun_1(omega, inst, mu))
+  abbreviate AEEqFun_2(omega, inst, mu) = AEEqFun{u_1, 0}(omega, Real, inst, toTopologicalSpace_1, mu)
+  abbreviate mem_1(omega, inst, mu) = mem{u_1, u_1}(AEEqFun_2(omega, inst, mu))
+  abbreviate AddSubgroup_1(omega, inst, mu) = AddSubgroup{u_1}(AEEqFun_2(omega, inst, mu))
+  abbreviate toAddGroup_1 = toAddGroup{0}(Real, toAddCommGroup{0}(Real, normedAddCommGroup))
+  abbreviate AEEqFun_instAddGroup_1(omega, inst, mu) = AEEqFun_instAddGroup{u_1, 0}(omega, Real, inst, mu, toTopologicalSpace_1, toAddGroup_1)
+  abbreviate toIsTopologicalAddGrou_1 = toIsTopologicalAddGroup{0}(Real, toSeminormedAddCommGro_1)
+  abbreviate AEEqFun_instAddGroup_2(omega, inst, mu) = AEEqFun_instAddGroup_1(omega, inst, mu)(toIsTopologicalAddGrou_1)
+  abbreviate AddSubgroup_2(omega, inst, mu) = AddSubgroup_1(omega, inst, mu)(AEEqFun_instAddGroup_2(omega, inst, mu))
+  abbreviate instSetLike_1(omega, inst, mu) = instSetLike{u_1}(AEEqFun_2(omega, inst, mu))
+  abbreviate ofNat_1 = ofNat{0}(ENNReal, 1, toOfNat1{0}(ENNReal, instOne))
+  abbreviate Lp_1(omega, inst, mu) = Lp{0, u_1}(omega, Real, inst, normedAddCommGroup, ofNat_1, mu)
+  abbreviate Subtype_2(omega, inst, mu) = Subtype{higher(u_1)}(AEEqFun_2(omega, inst, mu))
+  abbreviate AEEqFun_5(omega, inst, mu) = AEEqFun{u_1, 0}(omega, Real, inst, toTopologicalSpace_1, mu)
+  abbreviate mem_2(omega, inst, mu) = mem{u_1, u_1}(AEEqFun_5(omega, inst, mu))
+  abbreviate AddSubgroup_4(omega, inst, mu) = AddSubgroup{u_1}(AEEqFun_5(omega, inst, mu))
+  abbreviate AEEqFun_instAddGroup_4(omega, inst, mu) = AEEqFun_instAddGroup{u_1, 0}(omega, Real, inst, mu, toTopologicalSpace_1, toAddGroup_1)
+  abbreviate AEEqFun_instAddGroup_5(omega, inst, mu) = AEEqFun_instAddGroup_4(omega, inst, mu)(toIsTopologicalAddGrou_1)
+  abbreviate AddSubgroup_5(omega, inst, mu) = AddSubgroup_4(omega, inst, mu)(AEEqFun_instAddGroup_5(omega, inst, mu))
+  abbreviate instSetLike_2(omega, inst, mu) = instSetLike{u_1}(AEEqFun_5(omega, inst, mu))
+  abbreviate Lp_2(omega, inst, mu) = Lp{0, u_1}(omega, Real, inst, normedAddCommGroup, ofNat_1, mu)
+  abbreviate condition_1(omega, inst, mu) = ∀ (g : Subtype_2(omega, inst, mu)((x : AEEqFun_2(omega, inst, mu)) ↦ mem_2(omega, inst, mu)(AddSubgroup_5(omega, inst, mu), SetLike_instMembership{u_1, u_1}(AddSubgroup_5(omega, inst, mu), AEEqFun_5(omega, inst, mu), instSetLike_2(omega, inst, mu)(AEEqFun_instAddGroup_5(omega, inst, mu))), Lp_2(omega, inst, mu), x))), Real
+  abbreviate condition_2(omega, inst, mu) = ∀ (f : Subtype_1(omega, inst, mu)((x : AEEqFun_1(omega, inst, mu)) ↦ mem_1(omega, inst, mu)(AddSubgroup_2(omega, inst, mu), SetLike_instMembership{u_1, u_1}(AddSubgroup_2(omega, inst, mu), AEEqFun_2(omega, inst, mu), instSetLike_1(omega, inst, mu)(AEEqFun_instAddGroup_2(omega, inst, mu))), Lp_1(omega, inst, mu), x))), condition_1(omega, inst, mu)
+  type ∀ (implicit omega as "Ω" : Sort{higher(u_1)}), ∀ (instance inst : MeasurableSpace_1(omega)), ∀ (mu as "μ" : Measure_1(omega, inst)), condition_2(omega, inst, mu)
+  abbreviate lt_1 = lt{0}(Real, instLT)
+  abbreviate AEEqFun_instAddGroup_3(omega, inst, mu) = AEEqFun_instAddGroup_1(omega, inst, mu)(measureDistance_proof_1)
+  abbreviate AddSubgroup_3(omega, inst, mu) = AddSubgroup_1(omega, inst, mu)(AEEqFun_instAddGroup_3(omega, inst, mu))
+  abbreviate AEEqFun_3(omega, inst, mu) = AEEqFun{u_1, 0}(omega, Real, inst, toTopologicalSpace_1, mu)
+  abbreviate AEEqFun_4(omega, inst, mu) = AEEqFun{u_1, 0}(omega, Real, inst, toTopologicalSpace_1, mu)
+  abbreviate AEEqFun_instAddGroup_6(omega, inst, mu) = AEEqFun_instAddGroup_4(omega, inst, mu)(measureDistance_proof_1)
+  abbreviate AddSubgroup_6(omega, inst, mu) = AddSubgroup_4(omega, inst, mu)(AEEqFun_instAddGroup_6(omega, inst, mu))
+  abbreviate cast_1(omega, inst, mu) = cast{u_1, 0}(omega, Real, inst, mu, toTopologicalSpace_1)
+  abbreviate AEEqFun_instAddGroup_7(omega, inst, mu) = AEEqFun_instAddGroup{u_1, 0}(omega, Real, inst, mu, toTopologicalSpace_1, toAddGroup_1, Lp_proof_4{0}(Real, normedAddCommGroup))
+  abbreviate AddSubgroup_7(omega, inst, mu) = AddSubgroup{u_1}(AEEqFun_4(omega, inst, mu), AEEqFun_instAddGroup_7(omega, inst, mu))
+  abbreviate mem_3(omega, inst, mu) = mem{u_1, u_1}(AEEqFun_4(omega, inst, mu), AddSubgroup_7(omega, inst, mu), SetLike_instMembership{u_1, u_1}(AddSubgroup_7(omega, inst, mu), AEEqFun_4(omega, inst, mu), instSetLike{u_1}(AEEqFun_4(omega, inst, mu), AEEqFun_instAddGroup_7(omega, inst, mu))), Lp{0, u_1}(omega, Real, inst, normedAddCommGroup, ofNat_1, mu))
+  abbreviate val_1(omega, inst, mu) = val{higher(u_1)}(AEEqFun_3(omega, inst, mu), (x : AEEqFun_3(omega, inst, mu)) ↦ mem_3(omega, inst, mu)(x))
+  abbreviate hSub_1(omega, inst, mu, f, g, omega_2) = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), cast_1(omega, inst, mu)(val_1(omega, inst, mu)(f), omega_2), cast_1(omega, inst, mu)(val_1(omega, inst, mu)(g), omega_2))
+  abbreviate real_1(omega, inst, mu, f, g, a) = real{u_1}(omega, inst, mu, ofPred{u_1}(omega, (omega_2 as "ω" : omega) ↦ lt_1(a, abs{0}(Real, lattice, instAddGroup, hSub_1(omega, inst, mu, f, g, omega_2)))))
+  abbreviate ofPred_1(omega, inst, mu, f, g) = ofPred{0}(Real, (a : Real) ↦ And(lt_1(ofNat{0}(Real, 0, toOfNat0{0}(Real, instZero)), a), lt_1(real_1(omega, inst, mu, f, g, a), a)))
+  abbreviate map_1(omega, inst, mu, f) = (g : Subtype_2(omega, inst, mu)((x : AEEqFun_2(omega, inst, mu)) ↦ mem_2(omega, inst, mu)(AddSubgroup_6(omega, inst, mu), SetLike_instMembership{u_1, u_1}(AddSubgroup_6(omega, inst, mu), AEEqFun_5(omega, inst, mu), instSetLike_2(omega, inst, mu)(AEEqFun_instAddGroup_6(omega, inst, mu))), Lp_2(omega, inst, mu), x))) ↦ sInf{0}(Real, instInfSet, ofPred_1(omega, inst, mu, f, g))
+  abbreviate map_2(omega, inst, mu) = (f : Subtype_1(omega, inst, mu)((x : AEEqFun_1(omega, inst, mu)) ↦ mem_1(omega, inst, mu)(AddSubgroup_3(omega, inst, mu), SetLike_instMembership{u_1, u_1}(AddSubgroup_3(omega, inst, mu), AEEqFun_2(omega, inst, mu), instSetLike_1(omega, inst, mu)(AEEqFun_instAddGroup_3(omega, inst, mu))), Lp_1(omega, inst, mu), x))) ↦ map_1(omega, inst, mu, f)
+  value (implicit omega as "Ω" : Sort{higher(u_1)}) ↦ (instance inst : MeasurableSpace_1(omega)) ↦ (mu as "μ" : Measure_1(omega, inst)) ↦ map_2(omega, inst, mu)
+end
+
+-- ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω),
+--   AddSubmonoidClass (AddSubgroup (Ω →ₘ[μ] ℝ)) (Ω →ₘ[μ] ℝ)
+theorem MeasurePrecompactBall_proof_2 as "OAI.ExactModuli.MeasurePrecompactBall._proof_2"{u_1}
+  abbreviate MeasurableSpace_1(omega) = MeasurableSpace{u_1}(omega)
+  abbreviate Measure_1(omega, inst) = Measure{u_1}(omega, inst)
+  abbreviate toSeminormedAddCommGro_1 = toSeminormedAddCommGroup{0}(Real, normedAddCommGroup)
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, toPseudoMetricSpace{0}(Real, toSeminormedAddCommGro_1)))
+  abbreviate AEEqFun_1(omega, inst, mu) = AEEqFun{u_1, 0}(omega, Real, inst, toTopologicalSpace_1, mu)
+  abbreviate AddSubgroup_1(omega, inst, mu) = AddSubgroup{u_1}(AEEqFun_1(omega, inst, mu))
+  abbreviate AEEqFun_instAddGroup_1(omega, inst, mu) = AEEqFun_instAddGroup{u_1, 0}(omega, Real, inst, mu, toTopologicalSpace_1)
+  abbreviate AEEqFun_instAddGroup_2(omega, inst, mu) = AEEqFun_instAddGroup_1(omega, inst, mu)(toAddGroup{0}(Real, toAddCommGroup{0}(Real, normedAddCommGroup)))
+  abbreviate instSetLike_1(omega, inst, mu) = instSetLike{u_1}(AEEqFun_1(omega, inst, mu))
+  abbreviate toSubNegMonoid_1(omega, inst, mu) = toSubNegMonoid{u_1}(AEEqFun_1(omega, inst, mu), AEEqFun_instAddGroup_1(omega, inst, mu)(instAddGroup, instIsTopologicalAddGroupReal))
+  abbreviate AEEqFun_instAddGroup_4(omega, inst, mu) = AEEqFun_instAddGroup_2(omega, inst, mu)(measureDistance_proof_1)
+  abbreviate condition_1 = ∀ (implicit omega as "Ω" : Sort{higher(u_1)}), ∀ (instance inst : MeasurableSpace_1(omega)), ∀ (mu as "μ" : Measure_1(omega, inst)), AddSubmonoidClass{u_1, u_1}(AddSubgroup_1(omega, inst, mu)(AEEqFun_instAddGroup_4(omega, inst, mu)), AEEqFun_1(omega, inst, mu), toAddZeroClass{u_1}(AEEqFun_1(omega, inst, mu), SubNegMonoid_toAddMonoid{u_1}(AEEqFun_1(omega, inst, mu), toSubNegMonoid_1(omega, inst, mu))), instSetLike_1(omega, inst, mu)(AEEqFun_instAddGroup_4(omega, inst, mu)))
+  show condition_1
+proof
+  abbreviate AEEqFun_instAddGroup_3(omega, inst, mu) = AEEqFun_instAddGroup_2(omega, inst, mu)(toIsTopologicalAddGroup{0}(Real, toSeminormedAddCommGro_1))
+  abbreviate map_1 = (implicit omega as "Ω" : Sort{higher(u_1)}) ↦ (instance inst : MeasurableSpace_1(omega)) ↦ (mu as "μ" : Measure_1(omega, inst)) ↦ toAddSubmonoidClass{u_1, u_1}(AddSubgroup_1(omega, inst, mu)(AEEqFun_instAddGroup_3(omega, inst, mu)), AEEqFun_1(omega, inst, mu), toSubNegMonoid_1(omega, inst, mu), instSetLike_1(omega, inst, mu)(AEEqFun_instAddGroup_3(omega, inst, mu)), instAddSubgroupClass{u_1}(AEEqFun_1(omega, inst, mu), AEEqFun_instAddGroup_3(omega, inst, mu)))
+  by map_1
+end
+
+-- {X : Type uX} →
+--   [inst : NormedAddCommGroup X] → [inst_1 : NormedSpace ℝ X] → Seminorm ℝ X → X → ℝ → ℝ
+define H as "OAI.ExactModuli.H"{uX} unfolding 31
+  abbreviate NormedAddCommGroup_1(X) = NormedAddCommGroup{uX}(X)
+  abbreviate NormedSpace_1(X, inst) = NormedSpace{0, uX}(Real, X, normedField, toSeminormedAddCommGroup{uX}(X, inst))
+  abbreviate Seminorm_1 = Seminorm{0, uX}(Real)
+  abbreviate toSeminormedRing_1 = toSeminormedRing{0}(Real, toSeminormedCommRing{0}(Real, normedCommRing))
+  abbreviate toAddCommGroup_1(X, inst) = toAddCommGroup{uX}(X, inst)
+  abbreviate toAddGroup_1(X, inst) = toAddGroup{uX}(X, toAddCommGroup_1(X, inst))
+  abbreviate toSMul_1 = toSMul{0, uX}(Real)
+  abbreviate SubNegMonoid_toAddMono_1(X, inst) = SubNegMonoid_toAddMonoid{uX}(X, toSubNegMonoid{uX}(X, toAddGroup_1(X, inst)))
+  abbreviate toAddZeroClass_1(X, inst) = toAddZeroClass{uX}(X, SubNegMonoid_toAddMono_1(X, inst))
+  abbreviate toSMulZeroClass_1 = toSMulZeroClass{0, uX}(Real)
+  abbreviate toDistribSMul_1 = toDistribSMul{0, uX}(Real)
+  abbreviate toDistribMulAction_1 = toDistribMulAction{0, uX}(Real)
+  abbreviate toModule_1 = toModule{0, uX}(Real)
+  abbreviate toDistribSMul_2(X, inst, inst_2) = toDistribSMul_1(X, instMonoid, SubNegMonoid_toAddMono_1(X, inst), toDistribMulAction_1(X, semiring, toAddCommMonoid{uX}(X, toAddCommGroup_1(X, inst)), toModule_1(X, normedField, toSeminormedAddCommGroup{uX}(X, inst), inst_2)))
+  abbreviate Seminorm_2(X, inst, inst_2) = Seminorm_1(X, toSeminormedRing_1, toAddGroup_1(X, inst), toSMul_1(X, toZero{uX}(X, toAddZero{uX}(X, toAddZeroClass_1(X, inst))), toSMulZeroClass_1(X, toAddZeroClass_1(X, inst), toDistribSMul_2(X, inst, inst_2))))
+  type ∀ (implicit X : Sort{higher(uX)}), ∀ (instance inst : NormedAddCommGroup_1(X)), ∀ (instance inst_2 as "inst" : NormedSpace_1(X, inst)), ∀ (N : Seminorm_2(X, inst, inst_2)), ∀ (x : X), ∀ (t : Real), Real
+  abbreviate Submodule_1 = Submodule{0, uX}(Real)
+  abbreviate ofPred_1 = ofPred{0}(Real)
+  abbreviate Submodule_2(X, inst, inst_2) = Submodule_1(X, semiring, toAddCommMonoid{uX}(X, toAddCommGroup{uX}(X, inst)), toModule_1(X, normedField, toSeminormedAddCommGroup{uX}(X, inst), inst_2))
+  abbreviate Eq_1(r) = Eq{1}(Real, r)
+  abbreviate toAddCommGroup_2(X, inst) = toAddCommGroup{uX}(X, inst)
+  abbreviate toAddCommMonoid_1(X, inst) = toAddCommMonoid{uX}(X, toAddCommGroup_2(X, inst))
+  abbreviate toModule_2(X, inst, inst_2) = toModule_1(X, normedField, toSeminormedAddCommGroup{uX}(X, inst), inst_2)
+  abbreviate Submodule_3(X, inst, inst_2) = Submodule_1(X, semiring, toAddCommMonoid_1(X, inst), toModule_2(X, inst, inst_2))
+  abbreviate mem_1(X, inst, inst_2, F, y) = mem{uX, uX}(X, Submodule_3(X, inst, inst_2), SetLike_instMembership{uX, uX}(Submodule_3(X, inst, inst_2), X, setLike{0, uX}(Real, X, semiring, toAddCommMonoid_1(X, inst), toModule_2(X, inst, inst_2))), F, y)
+  abbreviate toAddGroup_2(X, inst) = toAddGroup{uX}(X, toAddCommGroup_2(X, inst))
+  abbreviate SubNegMonoid_toAddMono_2(X, inst) = SubNegMonoid_toAddMonoid{uX}(X, toSubNegMonoid{uX}(X, toAddGroup_2(X, inst)))
+  abbreviate toAddZeroClass_2(X, inst) = toAddZeroClass{uX}(X, SubNegMonoid_toAddMono_2(X, inst))
+  abbreviate toSMul_2(X, inst, inst_2) = toSMul_1(X, toZero{uX}(X, toAddZero{uX}(X, toAddZeroClass_2(X, inst))), toSMulZeroClass_1(X, toAddZeroClass_2(X, inst), toDistribSMul_1(X, instMonoid, SubNegMonoid_toAddMono_2(X, inst), toDistribMulAction_1(X, semiring, toAddCommMonoid_1(X, inst), toModule_2(X, inst, inst_2)))))
+  abbreviate coe_1(X, inst, inst_2) = coe{higher(uX), higher(uX), 1}(Seminorm_1(X, toSeminormedRing_1, toAddGroup_2(X, inst), toSMul_2(X, inst, inst_2)), X, (x : X) ↦ Real, instFunLike{0, uX}(Real, X, toSeminormedRing_1, toAddGroup_2(X, inst), toSMul_2(X, inst, inst_2)))
+  abbreviate And_1(X, inst, inst_2, N, x, t, a, y) = And(le{0}(Real, instLE, ofNat{0}(Real, 1, toOfNat1{0}(Real, Real_instOne)), coe_1(X, inst, inst_2)(N, y)), Eq_1(a)(averagedIncrement{uX}(X, inst, inst_2, N, x, t, y)))
+  abbreviate And_2(X, inst, inst_2, N, x, t, r, F) = And(Cofinite{uX}(X, inst, inst_2, F), Eq_1(r)(sInf{0}(Real, instInfSet, ofPred_1((a : Real) ↦ Exists{higher(uX)}(X, (y : X) ↦ And(mem_1(X, inst, inst_2, F, y), And_1(X, inst, inst_2, N, x, t, a, y)))))))
+  abbreviate map_1(X, inst) = (instance inst_2 as "inst" : NormedSpace_1(X, inst)) ↦ (N : Seminorm_2(X, inst, inst_2)) ↦ (x : X) ↦ (t : Real) ↦ sSup{0}(Real, instSupSet, ofPred_1((r : Real) ↦ Exists{higher(uX)}(Submodule_2(X, inst, inst_2), (F : Submodule_2(X, inst, inst_2)) ↦ And_2(X, inst, inst_2, N, x, t, r, F))))
+  value (implicit X : Sort{higher(uX)}) ↦ (instance inst : NormedAddCommGroup_1(X)) ↦ map_1(X, inst)
+end
+
+-- {Ω : Type u_1} →
+--   [inst : MeasurableSpace Ω] →
+--     (μ : MeasureTheory.Measure Ω) → Submodule ℝ ↥(MeasureTheory.Lp ℝ 1 μ) → Prop
+define MeasurePrecompactBall as "OAI.ExactModuli.MeasurePrecompactBall"{u_1} unfolding 51
+  abbreviate MeasurableSpace_1(omega) = MeasurableSpace{u_1}(omega)
+  abbreviate Measure_1(omega, inst) = Measure{u_1}(omega, inst)
+  abbreviate Submodule_1 = Submodule{0, u_1}(Real)
+  abbreviate toSeminormedAddCommGro_1 = toSeminormedAddCommGroup{0}(Real, normedAddCommGroup)
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, toPseudoMetricSpace{0}(Real, toSeminormedAddCommGro_1)))
+  abbreviate AEEqFun_1(omega, inst, mu) = AEEqFun{u_1, 0}(omega, Real, inst, toTopologicalSpace_1, mu)
+  abbreviate Subtype_1(omega, inst, mu) = Subtype{higher(u_1)}(AEEqFun_1(omega, inst, mu))
+  abbreviate AEEqFun_2(omega, inst, mu) = AEEqFun{u_1, 0}(omega, Real, inst, toTopologicalSpace_1, mu)
+  abbreviate mem_1(omega, inst, mu) = mem{u_1, u_1}(AEEqFun_2(omega, inst, mu))
+  abbreviate AddSubgroup_1(omega, inst, mu) = AddSubgroup{u_1}(AEEqFun_2(omega, inst, mu))
+  abbreviate toAddGroup_1 = toAddGroup{0}(Real, toAddCommGroup{0}(Real, normedAddCommGroup))
+  abbreviate AEEqFun_instAddGroup_1(omega, inst, mu) = AEEqFun_instAddGroup{u_1, 0}(omega, Real, inst, mu, toTopologicalSpace_1, toAddGroup_1)
+  abbreviate toIsTopologicalAddGrou_1 = toIsTopologicalAddGroup{0}(Real, toSeminormedAddCommGro_1)
+  abbreviate AEEqFun_instAddGroup_2(omega, inst, mu) = AEEqFun_instAddGroup_1(omega, inst, mu)(toIsTopologicalAddGrou_1)
+  abbreviate AddSubgroup_2(omega, inst, mu) = AddSubgroup_1(omega, inst, mu)(AEEqFun_instAddGroup_2(omega, inst, mu))
+  abbreviate instSetLike_1(omega, inst, mu) = instSetLike{u_1}(AEEqFun_2(omega, inst, mu))
+  abbreviate ofNat_2 = ofNat{0}(ENNReal, 1, toOfNat1{0}(ENNReal, instOne))
+  abbreviate Lp_1(omega, inst, mu) = Lp{0, u_1}(omega, Real, inst, normedAddCommGroup, ofNat_2, mu)
+  abbreviate Submodule_2(omega, inst, mu) = Submodule_1(Subtype_1(omega, inst, mu)((x : AEEqFun_1(omega, inst, mu)) ↦ mem_1(omega, inst, mu)(AddSubgroup_2(omega, inst, mu), SetLike_instMembership{u_1, u_1}(AddSubgroup_2(omega, inst, mu), AEEqFun_2(omega, inst, mu), instSetLike_1(omega, inst, mu)(AEEqFun_instAddGroup_2(omega, inst, mu))), Lp_1(omega, inst, mu), x)))
+  abbreviate AddSubmonoidClass_toAd_1(omega, inst, mu) = AddSubmonoidClass_toAddCommMonoid{u_1, u_1}(AEEqFun_1(omega, inst, mu))
+  abbreviate AEEqFun_instAddCommMon_1(omega, inst, mu) = AEEqFun_instAddCommMonoid{u_1, 0}(omega, Real, inst, mu, toTopologicalSpace_1, instAddCommMonoid)
+  abbreviate toNonUnitalNonAssocRin_1 = toNonUnitalNonAssocRing{0}(Real, toNonUnitalNonAssocCommRing{0}(Real, toNonUnitalCommRing{0}(Real, commRing)))
+  abbreviate toContinuousAdd_1 = toContinuousAdd{0}(Real, toTopologicalSpace_1, toNonUnitalNonAssocSemiring{0}(Real, toNonUnitalNonAssocRin_1), toIsSemitopologicalSemiring{0}(Real, toTopologicalSpace_1, toNonUnitalNonAssocRin_1, toIsSemitopologicalRing{0}(Real, toTopologicalSpace_1, toNonUnitalNonAssocRin_1, instIsTopologicalRingReal)))
+  abbreviate AddSubgroup_3(omega, inst, mu) = AddSubgroup{u_1}(AEEqFun_1(omega, inst, mu))
+  abbreviate AEEqFun_instAddGroup_3(omega, inst, mu) = AEEqFun_instAddGroup{u_1, 0}(omega, Real, inst, mu, toTopologicalSpace_1)
+  abbreviate AEEqFun_instAddGroup_4(omega, inst, mu) = AEEqFun_instAddGroup_3(omega, inst, mu)(toAddGroup_1)
+  abbreviate AEEqFun_instAddGroup_5(omega, inst, mu) = AEEqFun_instAddGroup_4(omega, inst, mu)(toIsTopologicalAddGrou_1)
+  abbreviate AddSubgroup_4(omega, inst, mu) = AddSubgroup_3(omega, inst, mu)(AEEqFun_instAddGroup_5(omega, inst, mu))
+  abbreviate instSetLike_2(omega, inst, mu) = instSetLike{u_1}(AEEqFun_1(omega, inst, mu))
+  abbreviate instSetLike_3(omega, inst, mu) = instSetLike_2(omega, inst, mu)(AEEqFun_instAddGroup_5(omega, inst, mu))
+  abbreviate AddSubmonoidClass_toAd_2(omega, inst, mu) = AddSubmonoidClass_toAd_1(omega, inst, mu)(AEEqFun_instAddCommMon_1(omega, inst, mu)(toContinuousAdd_1), AddSubgroup_4(omega, inst, mu), instSetLike_3(omega, inst, mu), toAddSubmonoidClass{u_1, u_1}(AddSubgroup_4(omega, inst, mu), AEEqFun_1(omega, inst, mu), toSubNegMonoid{u_1}(AEEqFun_1(omega, inst, mu), AEEqFun_instAddGroup_3(omega, inst, mu)(instAddGroup, instIsTopologicalAddGroupReal)), instSetLike_3(omega, inst, mu), instAddSubgroupClass{u_1}(AEEqFun_1(omega, inst, mu), AEEqFun_instAddGroup_5(omega, inst, mu))))
+  abbreviate Lp_2(omega, inst, mu) = Lp{0, u_1}(omega, Real, inst, normedAddCommGroup, ofNat_2, mu)
+  abbreviate toNormedRing_1 = toNormedRing{0}(Real, normedCommRing)
+  abbreviate Semiring_toModule_1 = Semiring_toModule{0}(Real, Ring_toSemiring{0}(Real, toRing{0}(Real, toNormedRing_1)))
+  abbreviate instModule_1(omega, inst, mu) = instModule{u_1, 0, 0}(omega, Real, Real, inst, ofNat_2, mu, normedAddCommGroup, toNormedRing_1, Semiring_toModule_1)
+  abbreviate instModule_2(omega, inst, mu) = instModule_1(omega, inst, mu)(isBoundedSMul)
+  type ∀ (implicit omega as "Ω" : Sort{higher(u_1)}), ∀ (instance inst : MeasurableSpace_1(omega)), ∀ (mu as "μ" : Measure_1(omega, inst)), ∀ (E : Submodule_2(omega, inst, mu)(semiring, AddSubmonoidClass_toAd_2(omega, inst, mu)(Lp_2(omega, inst, mu)), instModule_2(omega, inst, mu))), Prop
+  abbreviate lt_1 = lt{0}(Real, instLT)
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate AEEqFun_instAddGroup_6(omega, inst, mu) = AEEqFun_instAddGroup_1(omega, inst, mu)(measureDistance_proof_1)
+  abbreviate AddSubgroup_5(omega, inst, mu) = AddSubgroup_1(omega, inst, mu)(AEEqFun_instAddGroup_6(omega, inst, mu))
+  abbreviate Submodule_3(omega, inst, mu) = Submodule_1(Subtype_1(omega, inst, mu)((x : AEEqFun_1(omega, inst, mu)) ↦ mem_1(omega, inst, mu)(AddSubgroup_5(omega, inst, mu), SetLike_instMembership{u_1, u_1}(AddSubgroup_5(omega, inst, mu), AEEqFun_2(omega, inst, mu), instSetLike_1(omega, inst, mu)(AEEqFun_instAddGroup_6(omega, inst, mu))), Lp_1(omega, inst, mu), x)))
+  abbreviate AEEqFun_instAddGroup_7(omega, inst, mu) = AEEqFun_instAddGroup_4(omega, inst, mu)(measureDistance_proof_1)
+  abbreviate Submodule_4(omega, inst, mu) = Submodule_3(omega, inst, mu)(semiring, AddSubmonoidClass_toAd_1(omega, inst, mu)(AEEqFun_instAddCommMon_1(omega, inst, mu)(MeasurePrecompactBall_proof_1), AddSubgroup_3(omega, inst, mu)(AEEqFun_instAddGroup_7(omega, inst, mu)), instSetLike_2(omega, inst, mu)(AEEqFun_instAddGroup_7(omega, inst, mu)), MeasurePrecompactBall_proof_2{u_1}(omega, inst, mu), Lp_2(omega, inst, mu)))
+  abbreviate AEEqFun_3(omega, inst, mu) = AEEqFun{u_1, 0}(omega, Real, inst, toTopologicalSpace_1, mu)
+  abbreviate AEEqFun_4(omega, inst, mu) = AEEqFun{u_1, 0}(omega, Real, inst, toTopologicalSpace_1, mu)
+  abbreviate AEEqFun_instAddGroup_8(omega, inst, mu) = AEEqFun_instAddGroup{u_1, 0}(omega, Real, inst, mu, toTopologicalSpace_1, toAddGroup_1, measureDistance_proof_1)
+  abbreviate AddSubgroup_6(omega, inst, mu) = AddSubgroup{u_1}(AEEqFun_4(omega, inst, mu), AEEqFun_instAddGroup_8(omega, inst, mu))
+  abbreviate mem_2(omega, inst, mu) = mem{u_1, u_1}(AEEqFun_4(omega, inst, mu), AddSubgroup_6(omega, inst, mu), SetLike_instMembership{u_1, u_1}(AddSubgroup_6(omega, inst, mu), AEEqFun_4(omega, inst, mu), instSetLike{u_1}(AEEqFun_4(omega, inst, mu), AEEqFun_instAddGroup_8(omega, inst, mu))), Lp{0, u_1}(omega, Real, inst, normedAddCommGroup, ofNat_2, mu))
+  abbreviate Finset_1(omega, inst, mu) = Finset{u_1}(Subtype{higher(u_1)}(AEEqFun_3(omega, inst, mu), (x : AEEqFun_3(omega, inst, mu)) ↦ mem_2(omega, inst, mu)(x)))
+  abbreviate AEEqFun_5(omega, inst, mu) = AEEqFun{u_1, 0}(omega, Real, inst, toTopologicalSpace_1, mu)
+  abbreviate AEEqFun_instAddGroup_9(omega, inst, mu) = AEEqFun_instAddGroup{u_1, 0}(omega, Real, inst, mu, toTopologicalSpace_1, toAddGroup_1, measureDistance_proof_1)
+  abbreviate AddSubgroup_7(omega, inst, mu) = AddSubgroup{u_1}(AEEqFun_5(omega, inst, mu), AEEqFun_instAddGroup_9(omega, inst, mu))
+  abbreviate instSetLike_4(omega, inst, mu) = instSetLike{u_1}(AEEqFun_5(omega, inst, mu), AEEqFun_instAddGroup_9(omega, inst, mu))
+  abbreviate Lp_3(omega, inst, mu) = Lp{0, u_1}(omega, Real, inst, normedAddCommGroup, ofNat_2, mu)
+  abbreviate Subtype_2(omega, inst, mu) = Subtype{higher(u_1)}(AEEqFun_4(omega, inst, mu), (x : AEEqFun_4(omega, inst, mu)) ↦ mem{u_1, u_1}(AEEqFun_5(omega, inst, mu), AddSubgroup_7(omega, inst, mu), SetLike_instMembership{u_1, u_1}(AddSubgroup_7(omega, inst, mu), AEEqFun_5(omega, inst, mu), instSetLike_4(omega, inst, mu)), Lp_3(omega, inst, mu), x))
+  abbreviate AEEqFun_6(omega, inst, mu) = AEEqFun{u_1, 0}(omega, Real, inst, toTopologicalSpace_1, mu)
+  abbreviate AEEqFun_instAddGroup_10(omega, inst, mu) = AEEqFun_instAddGroup{u_1, 0}(omega, Real, inst, mu, toTopologicalSpace_1, toAddGroup_1, measureDistance_proof_1)
+  abbreviate AddSubgroup_8(omega, inst, mu) = AddSubgroup{u_1}(AEEqFun_6(omega, inst, mu), AEEqFun_instAddGroup_10(omega, inst, mu))
+  abbreviate instSetLike_5(omega, inst, mu) = instSetLike{u_1}(AEEqFun_6(omega, inst, mu), AEEqFun_instAddGroup_10(omega, inst, mu))
+  abbreviate Lp_4(omega, inst, mu) = Lp{0, u_1}(omega, Real, inst, normedAddCommGroup, ofNat_2, mu)
+  abbreviate Subtype_3(omega, inst, mu) = Subtype{higher(u_1)}(AEEqFun_5(omega, inst, mu), (x : AEEqFun_5(omega, inst, mu)) ↦ mem{u_1, u_1}(AEEqFun_6(omega, inst, mu), AddSubgroup_8(omega, inst, mu), SetLike_instMembership{u_1, u_1}(AddSubgroup_8(omega, inst, mu), AEEqFun_6(omega, inst, mu), instSetLike_5(omega, inst, mu)), Lp_4(omega, inst, mu), x))
+  abbreviate AddSubmonoidClass_toAd_3(omega, inst, mu) = AddSubmonoidClass_toAddCommMonoid{u_1, u_1}(AEEqFun_5(omega, inst, mu), AEEqFun_instAddCommMonoid{u_1, 0}(omega, Real, inst, mu, toTopologicalSpace_1, instAddCommMonoid, MeasurePrecompactBall_proof_1), AddSubgroup_7(omega, inst, mu))
+  abbreviate AddSubmonoidClass_toAd_4(omega, inst, mu) = AddSubmonoidClass_toAd_3(omega, inst, mu)(instSetLike_4(omega, inst, mu), MeasurePrecompactBall_proof_2{u_1}(omega, inst, mu), Lp_3(omega, inst, mu))
+  abbreviate instModule_3(omega, inst, mu) = instModule{u_1, 0, 0}(omega, Real, Real, inst, ofNat_2, mu, normedAddCommGroup, toNormedRing_1, Semiring_toModule_1)
+  abbreviate instModule_4(omega, inst, mu) = instModule_3(omega, inst, mu)(isBoundedSMul)
+  abbreviate Submodule_5(omega, inst, mu) = Submodule_1(Subtype_3(omega, inst, mu), semiring, AddSubmonoidClass_toAd_4(omega, inst, mu), instModule_4(omega, inst, mu))
+  abbreviate setLike_1 = setLike{0, u_1}(Real)
+  abbreviate map_1(omega, inst, mu, E) = (x : Subtype_2(omega, inst, mu)) ↦ mem{u_1, u_1}(Subtype_3(omega, inst, mu), Submodule_5(omega, inst, mu), SetLike_instMembership{u_1, u_1}(Submodule_5(omega, inst, mu), Subtype_3(omega, inst, mu), setLike_1(Subtype_3(omega, inst, mu), semiring, AddSubmonoidClass_toAd_4(omega, inst, mu), instModule_4(omega, inst, mu))), E, x)
+  abbreviate AEEqFun_7(omega, inst, mu) = AEEqFun{u_1, 0}(omega, Real, inst, toTopologicalSpace_1, mu)
+  abbreviate AEEqFun_instAddGroup_11(omega, inst, mu) = AEEqFun_instAddGroup{u_1, 0}(omega, Real, inst, mu, toTopologicalSpace_1, toAddGroup_1, measureDistance_proof_1)
+  abbreviate AddSubgroup_9(omega, inst, mu) = AddSubgroup{u_1}(AEEqFun_7(omega, inst, mu), AEEqFun_instAddGroup_11(omega, inst, mu))
+  abbreviate mem_3(omega, inst, mu) = mem{u_1, u_1}(AEEqFun_7(omega, inst, mu), AddSubgroup_9(omega, inst, mu), SetLike_instMembership{u_1, u_1}(AddSubgroup_9(omega, inst, mu), AEEqFun_7(omega, inst, mu), instSetLike{u_1}(AEEqFun_7(omega, inst, mu), AEEqFun_instAddGroup_11(omega, inst, mu))), Lp{0, u_1}(omega, Real, inst, normedAddCommGroup, ofNat_2, mu))
+  abbreviate Subtype_4(omega, inst, mu) = Subtype{higher(u_1)}(AEEqFun_6(omega, inst, mu), (x : AEEqFun_6(omega, inst, mu)) ↦ mem_3(omega, inst, mu)(x))
+  abbreviate AddSubmonoidClass_toAd_5(omega, inst, mu) = AddSubmonoidClass_toAddCommMonoid{u_1, u_1}(AEEqFun_6(omega, inst, mu), AEEqFun_instAddCommMonoid{u_1, 0}(omega, Real, inst, mu, toTopologicalSpace_1, instAddCommMonoid, MeasurePrecompactBall_proof_1), AddSubgroup_8(omega, inst, mu))
+  abbreviate AddSubmonoidClass_toAd_6(omega, inst, mu) = AddSubmonoidClass_toAd_5(omega, inst, mu)(instSetLike_5(omega, inst, mu), MeasurePrecompactBall_proof_2{u_1}(omega, inst, mu), Lp_4(omega, inst, mu))
+  abbreviate instModule_5(omega, inst, mu) = instModule{u_1, 0, 0}(omega, Real, Real, inst, ofNat_2, mu, normedAddCommGroup, toNormedRing_1, Semiring_toModule_1)
+  abbreviate instModule_6(omega, inst, mu) = instModule_5(omega, inst, mu)(isBoundedSMul)
+  abbreviate Submodule_6(omega, inst, mu) = Submodule_1(Subtype_4(omega, inst, mu), semiring, AddSubmonoidClass_toAd_6(omega, inst, mu), instModule_6(omega, inst, mu))
+  abbreviate map_2(omega, inst, mu, E) = (x : Subtype_3(omega, inst, mu)) ↦ mem{u_1, u_1}(Subtype_4(omega, inst, mu), Submodule_6(omega, inst, mu), SetLike_instMembership{u_1, u_1}(Submodule_6(omega, inst, mu), Subtype_4(omega, inst, mu), setLike_1(Subtype_4(omega, inst, mu), semiring, AddSubmonoidClass_toAd_6(omega, inst, mu), instModule_6(omega, inst, mu))), E, x)
+  abbreviate Subtype_5(omega, inst, mu, E) = Subtype{higher(u_1)}(Subtype_3(omega, inst, mu), map_2(omega, inst, mu, E))
+  abbreviate Submodule_normedAddCom_1(omega, inst, mu) = Submodule_normedAddCommGroup{0, u_1}(Real, Subtype_3(omega, inst, mu), instRing, instNormedAddCommGroup{u_1, 0}(omega, Real, inst, ofNat_2, mu, normedAddCommGroup, fact_one_le_one_ennreal), instModule_4(omega, inst, mu))
+  abbreviate le_1(omega, inst, mu, E, y) = le{0}(Real, instLE, norm{u_1}(Subtype_5(omega, inst, mu, E), toNorm{u_1}(Subtype_5(omega, inst, mu, E), Submodule_normedAddCom_1(omega, inst, mu)(E)), y), ofNat_1(1, toOfNat1{0}(Real, Real_instOne)))
+  abbreviate AEEqFun_8(omega, inst, mu) = AEEqFun{u_1, 0}(omega, Real, inst, toTopologicalSpace_1, mu)
+  abbreviate AEEqFun_instAddGroup_12(omega, inst, mu) = AEEqFun_instAddGroup{u_1, 0}(omega, Real, inst, mu, toTopologicalSpace_1, toAddGroup_1, measureDistance_proof_1)
+  abbreviate AddSubgroup_10(omega, inst, mu) = AddSubgroup{u_1}(AEEqFun_8(omega, inst, mu), AEEqFun_instAddGroup_12(omega, inst, mu))
+  abbreviate instSetLike_6(omega, inst, mu) = instSetLike{u_1}(AEEqFun_8(omega, inst, mu), AEEqFun_instAddGroup_12(omega, inst, mu))
+  abbreviate Lp_5(omega, inst, mu) = Lp{0, u_1}(omega, Real, inst, normedAddCommGroup, ofNat_2, mu)
+  abbreviate Subtype_6(omega, inst, mu) = Subtype{higher(u_1)}(AEEqFun_7(omega, inst, mu), (x : AEEqFun_7(omega, inst, mu)) ↦ mem{u_1, u_1}(AEEqFun_8(omega, inst, mu), AddSubgroup_10(omega, inst, mu), SetLike_instMembership{u_1, u_1}(AddSubgroup_10(omega, inst, mu), AEEqFun_8(omega, inst, mu), instSetLike_6(omega, inst, mu)), Lp_5(omega, inst, mu), x))
+  abbreviate Finset_2(omega, inst, mu) = Finset{u_1}(Subtype_6(omega, inst, mu))
+  abbreviate AEEqFun_9(omega, inst, mu) = AEEqFun{u_1, 0}(omega, Real, inst, toTopologicalSpace_1, mu)
+  abbreviate AEEqFun_instAddGroup_13(omega, inst, mu) = AEEqFun_instAddGroup{u_1, 0}(omega, Real, inst, mu, toTopologicalSpace_1, toAddGroup_1, measureDistance_proof_1)
+  abbreviate AddSubgroup_11(omega, inst, mu) = AddSubgroup{u_1}(AEEqFun_9(omega, inst, mu), AEEqFun_instAddGroup_13(omega, inst, mu))
+  abbreviate mem_4(omega, inst, mu) = mem{u_1, u_1}(AEEqFun_9(omega, inst, mu), AddSubgroup_11(omega, inst, mu), SetLike_instMembership{u_1, u_1}(AddSubgroup_11(omega, inst, mu), AEEqFun_9(omega, inst, mu), instSetLike{u_1}(AEEqFun_9(omega, inst, mu), AEEqFun_instAddGroup_13(omega, inst, mu))), Lp{0, u_1}(omega, Real, inst, normedAddCommGroup, ofNat_2, mu))
+  abbreviate Subtype_7(omega, inst, mu) = Subtype{higher(u_1)}(AEEqFun_8(omega, inst, mu), (x : AEEqFun_8(omega, inst, mu)) ↦ mem_4(omega, inst, mu)(x))
+  abbreviate AddSubmonoidClass_toAd_7(omega, inst, mu) = AddSubmonoidClass_toAddCommMonoid{u_1, u_1}(AEEqFun_8(omega, inst, mu), AEEqFun_instAddCommMonoid{u_1, 0}(omega, Real, inst, mu, toTopologicalSpace_1, instAddCommMonoid, MeasurePrecompactBall_proof_1), AddSubgroup_10(omega, inst, mu))
+  abbreviate AddSubmonoidClass_toAd_8(omega, inst, mu) = AddSubmonoidClass_toAd_7(omega, inst, mu)(instSetLike_6(omega, inst, mu), MeasurePrecompactBall_proof_2{u_1}(omega, inst, mu), Lp_5(omega, inst, mu))
+  abbreviate instModule_7(omega, inst, mu) = instModule{u_1, 0, 0}(omega, Real, Real, inst, ofNat_2, mu, normedAddCommGroup, toNormedRing_1, Semiring_toModule_1)
+  abbreviate instModule_8(omega, inst, mu) = instModule_7(omega, inst, mu)(isBoundedSMul)
+  abbreviate Submodule_7(omega, inst, mu) = Submodule_1(Subtype_7(omega, inst, mu), semiring, AddSubmonoidClass_toAd_8(omega, inst, mu), instModule_8(omega, inst, mu))
+  abbreviate map_3(omega, inst, mu, E) = (x : Subtype_6(omega, inst, mu)) ↦ mem{u_1, u_1}(Subtype_7(omega, inst, mu), Submodule_7(omega, inst, mu), SetLike_instMembership{u_1, u_1}(Submodule_7(omega, inst, mu), Subtype_7(omega, inst, mu), setLike_1(Subtype_7(omega, inst, mu), semiring, AddSubmonoidClass_toAd_8(omega, inst, mu), instModule_8(omega, inst, mu))), E, x)
+  abbreviate And_1(omega, inst, mu, E, epsilon, s, y, b) = And(mem{u_1, u_1}(Subtype_6(omega, inst, mu), Finset_2(omega, inst, mu), SetLike_instMembership{u_1, u_1}(Finset_2(omega, inst, mu), Subtype_6(omega, inst, mu), Finset_instSetLike{u_1}(Subtype_6(omega, inst, mu))), s, b), lt_1(measureDistance{u_1}(omega, inst, mu, val{higher(u_1)}(Subtype_6(omega, inst, mu), map_3(omega, inst, mu, E), y), b), epsilon))
+  abbreviate condition_1(omega, inst, mu, E, epsilon) = ∀ (a : lt_1(ofNat_1(0, toOfNat0{0}(Real, instZero)), epsilon)), Exists{higher(u_1)}(Finset_1(omega, inst, mu), (s : Finset_1(omega, inst, mu)) ↦ ∀ (y : Subtype{higher(u_1)}(Subtype_2(omega, inst, mu), map_1(omega, inst, mu, E))), ∀ (a_2 as "a" : le_1(omega, inst, mu, E, y)), Exists{higher(u_1)}(Subtype_4(omega, inst, mu), (b : Subtype_4(omega, inst, mu)) ↦ And_1(omega, inst, mu, E, epsilon, s, y, b)))
+  value (implicit omega as "Ω" : Sort{higher(u_1)}) ↦ (instance inst : MeasurableSpace_1(omega)) ↦ (mu as "μ" : Measure_1(omega, inst)) ↦ (E : Submodule_4(omega, inst, mu)(instModule_2(omega, inst, mu))) ↦ ∀ (epsilon as "ε" : Real), condition_1(omega, inst, mu, E, epsilon)
+end
+
+-- {X : Type uX} → [inst : NormedAddCommGroup X] → [inst_1 : NormedSpace ℝ X] → Seminorm ℝ X → ℝ → ℝ
+define oneSidedModulus as "OAI.ExactModuli.oneSidedModulus"{uX} unfolding 32
+  abbreviate NormedAddCommGroup_1(X) = NormedAddCommGroup{uX}(X)
+  abbreviate NormedSpace_1(X, inst) = NormedSpace{0, uX}(Real, X, normedField, toSeminormedAddCommGroup{uX}(X, inst))
+  abbreviate Seminorm_1 = Seminorm{0, uX}(Real)
+  abbreviate toSeminormedRing_1 = toSeminormedRing{0}(Real, toSeminormedCommRing{0}(Real, normedCommRing))
+  abbreviate toAddCommGroup_1(X, inst) = toAddCommGroup{uX}(X, inst)
+  abbreviate toAddGroup_1(X, inst) = toAddGroup{uX}(X, toAddCommGroup_1(X, inst))
+  abbreviate toSMul_1 = toSMul{0, uX}(Real)
+  abbreviate SubNegMonoid_toAddMono_1(X, inst) = SubNegMonoid_toAddMonoid{uX}(X, toSubNegMonoid{uX}(X, toAddGroup_1(X, inst)))
+  abbreviate toAddZeroClass_1(X, inst) = toAddZeroClass{uX}(X, SubNegMonoid_toAddMono_1(X, inst))
+  abbreviate toSMulZeroClass_1 = toSMulZeroClass{0, uX}(Real)
+  abbreviate toDistribSMul_1 = toDistribSMul{0, uX}(Real)
+  abbreviate toDistribMulAction_1 = toDistribMulAction{0, uX}(Real)
+  abbreviate toModule_1 = toModule{0, uX}(Real)
+  abbreviate toDistribSMul_2(X, inst, inst_2) = toDistribSMul_1(X, instMonoid, SubNegMonoid_toAddMono_1(X, inst), toDistribMulAction_1(X, semiring, toAddCommMonoid{uX}(X, toAddCommGroup_1(X, inst)), toModule_1(X, normedField, toSeminormedAddCommGroup{uX}(X, inst), inst_2)))
+  abbreviate Seminorm_2(X, inst, inst_2) = Seminorm_1(X, toSeminormedRing_1, toAddGroup_1(X, inst), toSMul_1(X, toZero{uX}(X, toAddZero{uX}(X, toAddZeroClass_1(X, inst))), toSMulZeroClass_1(X, toAddZeroClass_1(X, inst), toDistribSMul_2(X, inst, inst_2))))
+  type ∀ (implicit X : Sort{higher(uX)}), ∀ (instance inst : NormedAddCommGroup_1(X)), ∀ (instance inst_2 as "inst" : NormedSpace_1(X, inst)), ∀ (N : Seminorm_2(X, inst, inst_2)), ∀ (t : Real), Real
+  abbreviate toAddCommGroup_2(X, inst) = toAddCommGroup{uX}(X, inst)
+  abbreviate Eq_1 = Eq{1}(Real)
+  abbreviate toAddGroup_2(X, inst) = toAddGroup{uX}(X, toAddCommGroup_2(X, inst))
+  abbreviate SubNegMonoid_toAddMono_2(X, inst) = SubNegMonoid_toAddMonoid{uX}(X, toSubNegMonoid{uX}(X, toAddGroup_2(X, inst)))
+  abbreviate toAddZeroClass_2(X, inst) = toAddZeroClass{uX}(X, SubNegMonoid_toAddMono_2(X, inst))
+  abbreviate toDistribSMul_3(X, inst, inst_2) = toDistribSMul_1(X, instMonoid, SubNegMonoid_toAddMono_2(X, inst), toDistribMulAction_1(X, semiring, toAddCommMonoid{uX}(X, toAddCommGroup_2(X, inst)), toModule_1(X, normedField, toSeminormedAddCommGroup{uX}(X, inst), inst_2)))
+  abbreviate toSMul_2(X, inst, inst_2) = toSMul_1(X, toZero{uX}(X, toAddZero{uX}(X, toAddZeroClass_2(X, inst))), toSMulZeroClass_1(X, toAddZeroClass_2(X, inst), toDistribSMul_3(X, inst, inst_2)))
+  abbreviate coe_1(X, inst, inst_2) = coe{higher(uX), higher(uX), 1}(Seminorm_1(X, toSeminormedRing_1, toAddGroup_2(X, inst), toSMul_2(X, inst, inst_2)), X, (x : X) ↦ Real, instFunLike{0, uX}(Real, X, toSeminormedRing_1, toAddGroup_2(X, inst), toSMul_2(X, inst, inst_2)))
+  abbreviate And_1(X, inst, inst_2, N, t, r, x) = And(Eq_1(coe_1(X, inst, inst_2)(N, x), ofNat{0}(Real, 1, toOfNat1{0}(Real, Real_instOne))), Eq_1(r, D{uX}(X, inst, inst_2, N, x, t)))
+  abbreviate map_1(X) = (instance inst : NormedAddCommGroup_1(X)) ↦ (instance inst_2 as "inst" : NormedSpace_1(X, inst)) ↦ (N : Seminorm_2(X, inst, inst_2)) ↦ (t : Real) ↦ sInf{0}(Real, instInfSet, ofPred{0}(Real, (r : Real) ↦ Exists{higher(uX)}(X, (x : X) ↦ And_1(X, inst, inst_2, N, t, r, x))))
+  value (implicit X : Sort{higher(uX)}) ↦ map_1(X)
+end
+
+-- {X : Type uX} → [inst : NormedAddCommGroup X] → [inst_1 : NormedSpace ℝ X] → Seminorm ℝ X → Prop
+define AUC as "OAI.ExactModuli.AUC"{uX} unfolding 33
+  abbreviate NormedAddCommGroup_1(X) = NormedAddCommGroup{uX}(X)
+  abbreviate NormedSpace_1(X, inst) = NormedSpace{0, uX}(Real, X, normedField, toSeminormedAddCommGroup{uX}(X, inst))
+  abbreviate toAddCommGroup_1(X, inst) = toAddCommGroup{uX}(X, inst)
+  abbreviate toAddGroup_1(X, inst) = toAddGroup{uX}(X, toAddCommGroup_1(X, inst))
+  abbreviate SubNegMonoid_toAddMono_1(X, inst) = SubNegMonoid_toAddMonoid{uX}(X, toSubNegMonoid{uX}(X, toAddGroup_1(X, inst)))
+  abbreviate toAddZeroClass_1(X, inst) = toAddZeroClass{uX}(X, SubNegMonoid_toAddMono_1(X, inst))
+  abbreviate toDistribMulAction_1(X, inst, inst_2) = toDistribMulAction{0, uX}(Real, X, semiring, toAddCommMonoid{uX}(X, toAddCommGroup_1(X, inst)), toModule{0, uX}(Real, X, normedField, toSeminormedAddCommGroup{uX}(X, inst), inst_2))
+  abbreviate toSMul_1(X, inst, inst_2) = toSMul{0, uX}(Real, X, toZero{uX}(X, toAddZero{uX}(X, toAddZeroClass_1(X, inst))), toSMulZeroClass{0, uX}(Real, X, toAddZeroClass_1(X, inst), toDistribSMul{0, uX}(Real, X, instMonoid, SubNegMonoid_toAddMono_1(X, inst), toDistribMulAction_1(X, inst, inst_2))))
+  abbreviate Seminorm_1(X, inst, inst_2) = Seminorm{0, uX}(Real, X, toSeminormedRing{0}(Real, toSeminormedCommRing{0}(Real, normedCommRing)), toAddGroup_1(X, inst), toSMul_1(X, inst, inst_2))
+  type ∀ (implicit X : Sort{higher(uX)}), ∀ (instance inst : NormedAddCommGroup_1(X)), ∀ (instance inst_2 as "inst" : NormedSpace_1(X, inst)), ∀ (N : Seminorm_1(X, inst, inst_2)), Prop
+  abbreviate lt_1 = lt{0}(Real, instLT, ofNat{0}(Real, 0, toOfNat0{0}(Real, instZero)))
+  abbreviate map_1(X, inst, inst_2) = (N : Seminorm_1(X, inst, inst_2)) ↦ ∀ (t : Real), ∀ (a : lt_1(t)), lt_1(oneSidedModulus{uX}(X, inst, inst_2, N, t))
+  value (implicit X : Sort{higher(uX)}) ↦ (instance inst : NormedAddCommGroup_1(X)) ↦ (instance inst_2 as "inst" : NormedSpace_1(X, inst)) ↦ map_1(X, inst, inst_2)
+end
+
+-- {X : Type uX} → [inst : NormedAddCommGroup X] → [inst_1 : NormedSpace ℝ X] → Seminorm ℝ X → ℝ → ℝ
+define averagedModulus as "OAI.ExactModuli.averagedModulus"{uX} unfolding 32
+  abbreviate NormedAddCommGroup_1(X) = NormedAddCommGroup{uX}(X)
+  abbreviate NormedSpace_1(X, inst) = NormedSpace{0, uX}(Real, X, normedField, toSeminormedAddCommGroup{uX}(X, inst))
+  abbreviate Seminorm_1 = Seminorm{0, uX}(Real)
+  abbreviate toSeminormedRing_1 = toSeminormedRing{0}(Real, toSeminormedCommRing{0}(Real, normedCommRing))
+  abbreviate toAddCommGroup_1(X, inst) = toAddCommGroup{uX}(X, inst)
+  abbreviate toAddGroup_1(X, inst) = toAddGroup{uX}(X, toAddCommGroup_1(X, inst))
+  abbreviate toSMul_1 = toSMul{0, uX}(Real)
+  abbreviate SubNegMonoid_toAddMono_1(X, inst) = SubNegMonoid_toAddMonoid{uX}(X, toSubNegMonoid{uX}(X, toAddGroup_1(X, inst)))
+  abbreviate toAddZeroClass_1(X, inst) = toAddZeroClass{uX}(X, SubNegMonoid_toAddMono_1(X, inst))
+  abbreviate toSMulZeroClass_1 = toSMulZeroClass{0, uX}(Real)
+  abbreviate toDistribSMul_1 = toDistribSMul{0, uX}(Real)
+  abbreviate toDistribMulAction_1 = toDistribMulAction{0, uX}(Real)
+  abbreviate toModule_1 = toModule{0, uX}(Real)
+  abbreviate toDistribSMul_2(X, inst, inst_2) = toDistribSMul_1(X, instMonoid, SubNegMonoid_toAddMono_1(X, inst), toDistribMulAction_1(X, semiring, toAddCommMonoid{uX}(X, toAddCommGroup_1(X, inst)), toModule_1(X, normedField, toSeminormedAddCommGroup{uX}(X, inst), inst_2)))
+  abbreviate Seminorm_2(X, inst, inst_2) = Seminorm_1(X, toSeminormedRing_1, toAddGroup_1(X, inst), toSMul_1(X, toZero{uX}(X, toAddZero{uX}(X, toAddZeroClass_1(X, inst))), toSMulZeroClass_1(X, toAddZeroClass_1(X, inst), toDistribSMul_2(X, inst, inst_2))))
+  type ∀ (implicit X : Sort{higher(uX)}), ∀ (instance inst : NormedAddCommGroup_1(X)), ∀ (instance inst_2 as "inst" : NormedSpace_1(X, inst)), ∀ (N : Seminorm_2(X, inst, inst_2)), ∀ (t : Real), Real
+  abbreviate toAddCommGroup_2(X, inst) = toAddCommGroup{uX}(X, inst)
+  abbreviate Eq_1 = Eq{1}(Real)
+  abbreviate toAddGroup_2(X, inst) = toAddGroup{uX}(X, toAddCommGroup_2(X, inst))
+  abbreviate SubNegMonoid_toAddMono_2(X, inst) = SubNegMonoid_toAddMonoid{uX}(X, toSubNegMonoid{uX}(X, toAddGroup_2(X, inst)))
+  abbreviate toAddZeroClass_2(X, inst) = toAddZeroClass{uX}(X, SubNegMonoid_toAddMono_2(X, inst))
+  abbreviate toDistribSMul_3(X, inst, inst_2) = toDistribSMul_1(X, instMonoid, SubNegMonoid_toAddMono_2(X, inst), toDistribMulAction_1(X, semiring, toAddCommMonoid{uX}(X, toAddCommGroup_2(X, inst)), toModule_1(X, normedField, toSeminormedAddCommGroup{uX}(X, inst), inst_2)))
+  abbreviate toSMul_2(X, inst, inst_2) = toSMul_1(X, toZero{uX}(X, toAddZero{uX}(X, toAddZeroClass_2(X, inst))), toSMulZeroClass_1(X, toAddZeroClass_2(X, inst), toDistribSMul_3(X, inst, inst_2)))
+  abbreviate coe_1(X, inst, inst_2) = coe{higher(uX), higher(uX), 1}(Seminorm_1(X, toSeminormedRing_1, toAddGroup_2(X, inst), toSMul_2(X, inst, inst_2)), X, (x : X) ↦ Real, instFunLike{0, uX}(Real, X, toSeminormedRing_1, toAddGroup_2(X, inst), toSMul_2(X, inst, inst_2)))
+  abbreviate And_1(X, inst, inst_2, N, t, r, x) = And(Eq_1(coe_1(X, inst, inst_2)(N, x), ofNat{0}(Real, 1, toOfNat1{0}(Real, Real_instOne))), Eq_1(r, H{uX}(X, inst, inst_2, N, x, t)))
+  abbreviate map_1(X) = (instance inst : NormedAddCommGroup_1(X)) ↦ (instance inst_2 as "inst" : NormedSpace_1(X, inst)) ↦ (N : Seminorm_2(X, inst, inst_2)) ↦ (t : Real) ↦ sInf{0}(Real, instInfSet, ofPred{0}(Real, (r : Real) ↦ Exists{higher(uX)}(X, (x : X) ↦ And_1(X, inst, inst_2, N, t, r, x))))
+  value (implicit X : Sort{higher(uX)}) ↦ map_1(X)
+end
