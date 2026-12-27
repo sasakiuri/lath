@@ -1179,6 +1179,21 @@ SUITES["H01"] = Suite(
 )
 
 
+SUITES["H02"] = Suite(
+    "tests.qualification_h02",
+    (
+        "ReasonActions.test_calculation_and_partial_suggestions",
+        "ReasonActions.test_checked_second_premise",
+        "ReasonActions.test_other_holes_stay_open",
+        "ReasonActions.test_stale_cancelled_and_forged",
+    ),
+    (*SUITES["H01"].inputs, "tests/qualification_h01.py", "tests/qualification_editor.py",
+     "tests/qualification_service.py", "tools/spec_mir.py", "tools/spec_mir_expr.py",
+     "tools/specification.py", "docs/specification/lsp.md"),
+    binaries=SUITES["H01"].binaries, executables=SUITES["H01"].executables,
+)
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
