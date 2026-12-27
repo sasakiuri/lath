@@ -48,6 +48,7 @@ fn run(command: &str, input: &str) -> Result<Value, Error> {
                 serde_json::from_str(input).map_err(|e| Error::new(0, e.to_string()))?;
             lath_preview::modules::resolve(&project.root, &project.files)
         }
+        "explicit-arguments" => lath_preview::mir::explicit::compile(input),
         "library-proof" => lath_preview::mir::library::compile(input),
         "library-import" => lath_preview::mir::library::recover(input),
         "resolve" => lath_preview::mir::resolve(input, "Main"),
@@ -138,7 +139,7 @@ fn run(command: &str, input: &str) -> Result<Value, Error> {
             0,
             concat!(
                 "expected tokens, syntax, syntax-batch, resolve, resolve-batch, ",
-                "search-batch, modules, library-proof, library-import, term, batch, ",
+                "search-batch, modules, explicit-arguments, library-proof, library-import, term, batch, ",
                 "definition, request, settings, project, init or build"
             ),
         )),
@@ -151,6 +152,7 @@ fn probe(command: &str) -> bool {
         "tokens"
             | "syntax"
             | "syntax-batch"
+            | "explicit-arguments"
             | "library-proof"
             | "library-import"
             | "resolve"

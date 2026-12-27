@@ -3,6 +3,7 @@
 
 mod diagnostics;
 mod document;
+pub mod explicit;
 mod expression;
 pub mod library;
 mod logic;

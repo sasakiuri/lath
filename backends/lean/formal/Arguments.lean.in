@@ -1,0 +1,88 @@
+-- Checked explicit arguments, backend version 1.
+-- The compiler supplies one string literal, never a command or file path.
+set_option autoImplicit false
+set_option maxHeartbeats 800000000 in
+open Lean in
+run_meta do
+  let payload ← IO.ofExcept (Json.parse __LATH_ARGUMENTS__)
+  let all ← IO.ofExcept payload.getArr?
+  let path := fun (s : String) => (s.splitOn ".").foldl (fun n p =>
+    match p.toNat? with
+    | some k => Name.num n k
+    | none => Name.str n p) Name.anonymous
+  let mut levels : Array Level := #[]
+  for row in ← IO.ofExcept all[0]!.getArr? do
+    let level ← match row with
+      | .num _ => pure <| Level.ofNat (← IO.ofExcept row.getNat?)
+      | .str n => pure <| Level.param (Name.mkSimple n)
+      | .arr #[.str "higher", u] =>
+        pure <| Level.succ levels[← IO.ofExcept u.getNat?]!
+      | .arr #[.str "max", u, v] =>
+        pure <| Level.max levels[← IO.ofExcept u.getNat?]! levels[← IO.ofExcept v.getNat?]!
+      | .arr #[.str "dependentMax", u, v] =>
+        pure <| Level.imax levels[← IO.ofExcept u.getNat?]! levels[← IO.ofExcept v.getNat?]!
+      | _ => throwError "Bad universe"
+    levels := levels.push level
+  let mut terms : Array Expr := #[]
+  for row in ← IO.ofExcept all[1]!.getArr? do
+    let operand := fun (x : Json) => do
+      let i ← x.getNat?
+      let some e := terms[i]? | throw "Missing operand"
+      return e
+    let term ← IO.ofExcept (show Except String Expr from do
+      match row with
+      | .arr #[.str "variable", i] => return .bvar (← i.getNat?)
+      | .arr #[.str "sort", u] => return .sort levels[← u.getNat?]!
+      | .arr #[.str "reference", .str n, .arr us] =>
+        let ls ← us.toList.mapM fun u => do pure levels[← u.getNat?]!
+        return .const (path n) ls
+      | .arr #[.str "apply", f, x] => return .app (← operand f) (← operand x)
+      | .arr #[.str "natural", .str s] =>
+        let some n := s.toNat? | throw "Invalid natural"
+        return .lit (.natVal n)
+      | .arr #[.str "project", .str n, i, x] => return .proj (path n) (← i.getNat?) (← operand x)
+      | .arr #[.str "local", .str n, .bool nd, t, v, b] =>
+        return .letE (Name.mkSimple n) (← operand t) (← operand v) (← operand b) nd
+      | .arr #[.str op, .str n, .str bi, t, b] =>
+        let visibility ← match bi with
+          | "explicit" => pure BinderInfo.default
+          | "implicit" => pure BinderInfo.implicit
+          | "strict" => pure BinderInfo.strictImplicit
+          | "instance" => pure BinderInfo.instImplicit
+          | _ => throw "Invalid visibility"
+        let name := if n == "_" then Name.anonymous else Name.mkSimple n
+        if op == "function" then return .lam name (← operand t) (← operand b) visibility
+        if op == "forall" then return .forallE name (← operand t) (← operand b) visibility
+        throw "Invalid binder"
+      | _ => throw "Unknown expression")
+    terms := terms.push term
+  for row in ← IO.ofExcept all[2]!.getArr? do
+    let .arr #[.str kind, .str key, .arr us, t, v, h, .str reduction, .bool prot, .bool simp, inst] := row
+      | throwError "Bad declaration"
+    let name := path key
+    let params ← us.toList.mapM fun u => do pure (Name.mkSimple (← IO.ofExcept u.getStr?))
+    let some type := terms[← IO.ofExcept t.getNat?]? | throwError "Missing type"
+    let some value := terms[← IO.ofExcept v.getNat?]? | throwError "Missing body"
+    if type.hasLooseBVars || value.hasLooseBVars then throwError "Unbound variable in {name}"
+    if kind == "theorem" then
+      unless ← Meta.isProp type do throwError "Theorem {name} needs a proposition"
+      addDecl <| .thmDecl {name, levelParams := params, type, value}
+    else if kind == "define" then
+      let hints ← match h with
+        | .null => pure <| ReducibilityHints.regular (getMaxHeight (← getEnv) value + 1)
+        | .str "abbreviation" => pure ReducibilityHints.abbrev
+        | .str "opaque" => pure ReducibilityHints.opaque
+        | .num _ => pure <| ReducibilityHints.regular (← IO.ofExcept h.getNat?).toUInt32
+        | _ => throwError "Invalid unfolding hint"
+      addDecl <| .defnDecl {name, levelParams := params, type, value, hints, safety := .safe}
+    else throwError "Unsupported declaration"
+    match reduction with
+    | "default" => pure ()
+    | "reducible" => setReducibilityStatus name .reducible
+    | "irreducible" => setReducibilityStatus name .irreducible
+    | "implicit" => setReducibilityStatus name .implicitReducible
+    | "instance" => setReducibilityStatus name .instanceReducible
+    | _ => throwError "Invalid reducibility"
+    if prot then modifyEnv fun e => addProtected e name
+    if simp then Meta.addSimpTheorem Meta.simpExtension name true false .global 1000
+    if inst != .null then Meta.addInstance name .global (← IO.ofExcept inst.getNat?)

@@ -111,3 +111,39 @@ both endpoints.
 
 Run `python3 -m unittest -v tests.test_formal_import` for the name,
 sharing and negative controls.
+
+## Generate a pending project module
+
+```sh
+cargo build --locked --offline --release --bin lath-preview
+target/release/lath-preview explicit-arguments < tests/formal/Explicit.lath
+```
+
+The compiler shares the manuscript parser, lossless syntax, original byte
+ranges and MIR scope machinery. This extension has a compact, standalone
+`lath.mir.explicitArguments` v1 view. The unit and revision identify the
+original manuscript. The header range identifies the imports and aliases.
+The two origin arrays give a representative source range for each
+distinct expression and each ordered declaration. Expressions may be
+shared, so that range is unsuitable for a global text replacement.
+The view retains all universe arguments, bound-variable indices,
+projection indices, local dependencies, declaration metadata and both
+roots of each declaration. A scalar MIR client must decline this view.
+
+The output is an inert candidate with `verified: false`. The
+[fixed Lean adapter](../../backends/lean/formal/Arguments.lean.in)
+constructs closed terms from compiler data and submits them through
+Lean's checked declaration interface. The adapter contains no tactic
+search, file reader or callback into the source project. Imported
+modules must already be approved and available at the project's pin.
+The only manuscript-dependent parts of the generated Lean are the
+quoted module paths and one escaped data literal. Check the exact
+adapter, the data, both endpoints and the project inventory separately.
+
+Invalid syntax, unknown names, a recursive proof, a non-variable
+abbreviation argument, an unused abbreviation or a duplicate binding
+rejects the whole module. An abbreviation's use cannot capture a name
+from its caller. At most 256 simultaneous local variables, 128 syntax
+levels and 8 MiB of UTF-8 input are supported. Renaming and the number
+of distinct terms also have independent resource bounds. Exhaustion
+returns a diagnostic with no partially emitted proof.
