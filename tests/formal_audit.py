@@ -1,0 +1,197 @@
+"""Cross-check the two independent Lean 4.34 project inspections."""
+
+from hashlib import sha256
+import json
+import re
+
+from lath.backend import _valid_graph
+from tests.qualification_explicit import core
+from tools.formal_projects import AXIOMS, digest, module_file, require
+
+
+FIELDS = {
+    "Lath.module": {"name", "imports", "declarations"},
+    "Lath.target": {"name", "module", "levelParams", "instances", "statement", "typeExpr",
+                    "typeDependencies", "proofDependencies", "axioms"},
+    "Lath.dependency": {"name", "module", "kind", "dependencies"},
+}
+KINDS = {"theorem", "def", "opaque", "axiom", "quot", "ctor", "inductive", "rec"}
+
+
+def encode(value):
+    return (json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False,
+                       separators=(",", ":")) + "\n").encode()
+
+
+def names(xs, *, unique=True):
+    return (isinstance(xs, list) and all(isinstance(x, str) and x.strip() for x in xs)
+            and (not unique or len(xs) == len(set(xs))))
+
+
+def read_records(stream):
+    groups = {tag: {} for tag in FIELDS}
+    for line in stream:
+        tag, data = line.split(" ", 1)
+        record = json.loads(data)
+        require(tag in groups and isinstance(record, dict) and set(record) == FIELDS[tag],
+                f"Unexpected inspection record {tag}")
+        name = record["name"]
+        require(names([name]) and name not in groups[tag], f"Duplicate or unnamed {tag}")
+        if "module" in record:
+            require(names([record["module"]]), f"Missing owner {name}")
+        for field in ("imports", "declarations", "levelParams", "typeDependencies",
+                      "proofDependencies", "axioms", "dependencies"):
+            if field in record:
+                require(names(record[field], unique=field != "imports"), f"Invalid {field} {name}")
+        groups[tag][name] = record
+    return tuple(groups.values())
+
+
+def inspect_type(target):
+    graph = target["typeExpr"]
+    dependencies = set()
+    require(names([target["statement"]]) and _valid_graph(
+        graph, target["levelParams"], target["instances"], dependencies
+    ), f"Malformed type {target['name']}")
+    dependencies.update(n["name"] for n in graph["nodes"] if n["kind"] == "proj")
+    require(set(target["typeDependencies"]) == dependencies, "Wrong type dependencies")
+    return {
+        "levelParams": target["levelParams"],
+        "core": core(graph, set(target["instances"])),
+        "nodes": len(graph["nodes"]),
+        "instances": len(target["instances"]),
+        "statement": target["statement"],
+    }
+
+
+def closure(graph, start):
+    pending = [start]
+    seen = set()
+    while pending:
+        name = pending.pop()
+        if name not in seen:
+            require(name in graph, f"Missing dependency {name}")
+            seen.add(name)
+            pending.extend(graph[name]["dependencies"])
+    return seen
+
+
+def checksum(entries, selected):
+    # Frame records individually. This stays linear in the size of the graph.
+    h = sha256()
+    for n in sorted(selected):
+        h.update(entries[n])
+    return h.hexdigest()
+
+
+def reconcile(project, solution, challenge, printed):
+    modules, claims, graph = solution
+    interfaces, expected, other = challenge
+    require(modules.keys() == set(project.modules), "Missing or foreign module")
+    require(list(interfaces) == [project.challenge] and not other, "Invalid challenge context")
+    require(tuple(claims) == tuple(expected) == tuple(printed) == project.targets,
+            "Incomplete or reordered targets")
+    owners = {}
+    for m, data in modules.items():
+        require(set(data["imports"]) <= modules.keys() | {"Init", "Mathlib"},
+                f"Foreign import in {m}")
+        require(data["declarations"], f"Empty module {m}")
+        for d in data["declarations"]:
+            require(d not in owners, f"Duplicate declaration {d}")
+            owners[d] = m
+    challenge_module = interfaces[project.challenge]
+    require(set(challenge_module["imports"]) <= {"Init", "Mathlib", *project.interfaces},
+            "Challenge imports solution")
+    require(set(project.targets) <= set(challenge_module["declarations"]), "Missing challenge claim")
+    for name, row in graph.items():
+        require(row["kind"] in KINDS and row["module"] != project.challenge,
+                f"Forbidden dependency {name}")
+        if name in owners or row["module"] in modules:
+            require(owners.get(name) == row["module"], f"Wrong owner {name}")
+    encoded = {name: encode(row) for name, row in graph.items()}
+    selected, results = set(), []
+    for name in project.targets:
+        actual, reference = claims[name], expected[name]
+        require(reference["module"] == project.challenge
+                and set(reference["axioms"]) <= {*AXIOMS, "sorryAx"}
+                and "sorryAx" in reference["axioms"], "Unexpected challenge axiom report")
+        require(name in graph and graph[name]["kind"] == "theorem"
+                and owners.get(name) == actual["module"], f"Missing theorem {name}")
+        observed, wanted = inspect_type(actual), inspect_type(reference)
+        require(observed["levelParams"] == wanted["levelParams"] and observed["core"] == wanted["core"],
+                f"Changed statement {name}")
+        direct = set(actual["typeDependencies"]) | set(actual["proofDependencies"])
+        require(direct == set(graph[name]["dependencies"]), f"Wrong direct dependencies {name}")
+        reached = closure(graph, name)
+        selected.update(reached)
+        local = reached & owners.keys()
+        axioms = sorted(n for n in reached if graph[n]["kind"] == "axiom")
+        require(axioms == sorted(actual["axioms"]) == sorted(printed[name])
+                and set(axioms) <= set(AXIOMS), f"Unexpected axiom report {name}")
+        results.append({
+            "name": name, "module": actual["module"], "solution": observed, "challenge": wanted,
+            "typeDependencies": actual["typeDependencies"],
+            "proofDependencies": actual["proofDependencies"],
+            "localProofDependencies": sorted(set(actual["proofDependencies"]) & owners.keys()),
+            "transitive": len(reached), "local": len(local),
+            "transitiveSHA256": checksum(encoded, reached),
+            "localSHA256": checksum(encoded, local),
+            "axioms": axioms, "printedAxioms": printed[name],
+            "challengeAxioms": reference["axioms"],
+        })
+    require(selected == graph.keys(), "Unreachable dependency record")
+    require({owners[d] for d in selected & owners.keys()} == modules.keys(),
+            "Unreached project module")
+    local = selected & owners.keys()
+    return {
+        "targets": results,
+        "localDeclarations": len(owners), "localReachable": len(local),
+        "reachable": len(selected), "graphSHA256": checksum(encoded, selected),
+        "modules": {m: {"imports": row["imports"], "declarations": len(row["declarations"]),
+                        "inventorySHA256": digest(encode(row)), "reachable": sorted(
+                            local & set(row["declarations"]))}
+                    for m, row in modules.items()},
+        "challengeInventorySHA256": digest(encode(challenge_module)),
+    }
+
+
+def printed_axioms(project, text):
+    entries = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", text, re.MULTILINE)
+    require(tuple(k for k, _ in entries) == project.targets, "Incomplete #print axioms")
+    return {k: v.split(", ") for k, v in entries}
+
+
+def check_build(project, text):
+    built = re.findall(r"\] Built (\S+) ", text)
+    for name in project.import_roots:
+        require(built.count(name) == 1, f"Missing fresh build {name}")
+    warnings = [line for line in text.splitlines() if "declaration uses `sorry`" in line]
+    require(len(warnings) == len(project.targets) and all(
+        line.startswith("warning: " + module_file(project.challenge) + ":") for line in warnings
+    ), "Unexpected placeholder")
+    require("Build completed successfully" in text, "Missing Lake success")
+    return [m for m in built if m in project.import_roots]
+
+
+def check_comparator(project, text):
+    """Check exact exports and both kernel verdicts, independently of exit status."""
+    modules = [project.challenge, project.solution]
+    require(re.findall("^Building (.+)$", text, re.MULTILINE) == modules, "Wrong Comparator build")
+    exports = re.findall(r"^Exporting #\[(.+)\] from (.+)$", text, re.MULTILINE)
+    require([m for _, m in exports] == modules, "Missing Comparator export")
+    builtin = ("Quot", "Quot.mk", "Quot.lift", "Quot.ind")
+    suffix = tuple(("propext Quot.sound Classical.choice Nat.add Nat.sub Nat.mul Nat.pow Nat.gcd "
+                    "Nat.div Nat.mod Nat.beq Nat.ble Nat.land Nat.lor Nat.xor Nat.shiftLeft "
+                    "Nat.shiftRight String.ofList Char.ofNat List eagerReduce Nat String String.mk "
+                    "Char optParam autoParam semiOutParam outParam").split())
+    for payload, module in exports:
+        require(tuple(payload.split(", ")) == builtin + project.targets + suffix,
+                f"Incomplete or changed export {module}")
+    expected = ["Running Lean default kernel on solution.", "Lean default kernel accepts the solution",
+                "Your solution is okay!"]
+    if project.nanoda:
+        expected[:0] = ["Running nanoda kernel on solution", "nanoda kernel accepts the solution"]
+    verdicts = [s for s in text.splitlines() if s.startswith(
+        ("Running ", "Lean default kernel ", "nanoda kernel ", "Your solution "))]
+    require(verdicts == expected, "Missing or unexpected kernel verdict")
+    return {"exports": modules, "targets": project.targets, "verdicts": verdicts}
