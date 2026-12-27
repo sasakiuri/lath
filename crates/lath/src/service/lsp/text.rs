@@ -1,7 +1,9 @@
 //! The parser owns byte spans. Convert them only at the UTF-16 boundary.
 //! No URI in an editor message grants access to a host path.
+use super::project::Project;
 use crate::packages;
 use serde_json::{json, Value};
+use std::sync::Arc;
 
 const LIMIT: usize = 4 * 1024 * 1024;
 
@@ -15,6 +17,7 @@ pub(super) struct Document {
     pub snapshot: String,
     pub budget: u16,
     pub lines: Lines,
+    pub project: Option<Arc<Project>>,
 }
 
 fn unit(uri: &str) -> Option<String> {
@@ -55,10 +58,18 @@ impl Document {
         version: i32,
         generation: u64,
         source: String,
+        project: Option<Arc<Project>>,
     ) -> Result<Self, &'static str> {
-        let unit = unit(uri).ok_or("Expected a Lath document URI")?;
-        let receipt = packages::memory(&source, &unit, None)
-            .map_err(|_| "Document exceeds the source limit or its snapshot is unavailable")?;
+        let standalone;
+        let (unit, receipt) = if let Some(p) = &project {
+            p.identify(uri, &source)
+                .ok_or("Buffer differs from the locked project")?
+        } else {
+            let unit = unit(uri).ok_or("Expected a Lath document URI")?;
+            standalone = packages::memory(&source, &unit, None)
+                .map_err(|_| "Document exceeds the source limit or its snapshot is unavailable")?;
+            (unit, &standalone)
+        };
         let revision = receipt["revisions"][&unit]
             .as_str()
             .ok_or("Missing source revision")?
@@ -79,12 +90,16 @@ impl Document {
             revision,
             snapshot,
             budget,
+            project,
             lines: Lines::new(&source),
             source,
         })
     }
 
     pub fn current(&self) -> bool {
+        if let Some(p) = &self.project {
+            return p.current();
+        }
         packages::memory(&self.source, &self.unit, None).is_ok_and(|receipt| {
             receipt["snapshot"] == self.snapshot
                 && receipt["revisions"][&self.unit] == self.revision
@@ -92,7 +107,12 @@ impl Document {
     }
 
     pub fn status(&self, state: &str) -> Value {
-        json!({"uri":self.uri,"unit":self.unit,"mode":"standalone","version":self.version,
+        let mode = if self.project.is_some() {
+            "project"
+        } else {
+            "standalone"
+        };
+        json!({"uri":self.uri,"unit":self.unit,"mode":mode,"version":self.version,
             "revision":self.revision,"snapshot":self.snapshot,"state":state,"verified":state=="verified"})
     }
 
@@ -106,7 +126,7 @@ impl Document {
 pub(super) struct Lines(Vec<usize>);
 
 impl Lines {
-    fn new(source: &str) -> Self {
+    pub(super) fn new(source: &str) -> Self {
         let mut starts = vec![0];
         for (i, byte) in source.bytes().enumerate() {
             if byte == b'\n' || (byte == b'\r' && source.as_bytes().get(i + 1) != Some(&b'\n')) {

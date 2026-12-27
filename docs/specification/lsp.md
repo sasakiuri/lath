@@ -40,9 +40,9 @@ formatting can use these operations independently. Qualification exercises
 the wire protocol against a real process. It does not certify a particular
 editor build or plugin.
 
-### Buffer identity and scope
+### Standalone buffer identity and scope
 
-Each URI identifies one open, standalone, in-memory Lath document.
+With the default launch command each URI identifies one open, standalone, in-memory Lath document.
 Its logical unit is the UTF-8 percent-decoded final URI component without
 a query or fragment. For example, `file:///tmp/%4Dain.lath` has unit
 `Main.lath`. The full URI identifies the buffer even if several open
@@ -61,6 +61,52 @@ service](service.md#sources-and-methods) for a checked disk snapshot.
 Any workspace UI should distinguish the standalone check from a project
 verdict.
 
+### Navigate a locked project
+
+Launch a separate server with an explicit directory to follow declarations
+across the [four-file example](project-conversion.md) or another linked
+manuscript. Use the same provisioned compiler that created the lock.
+
+```sh
+target/release/lath-preview lsp --root /absolute/path/to/Study
+```
+
+Startup checks the manifest, dependency locks, installed imports and module
+graph. A missing or stale lock fails with exit 2. The server never refreshes
+a lock. Use an absolute `file://` URI for each linked source. Leave slashes,
+ASCII letters, digits and `-_.~` intact and percent-encode other UTF-8 bytes
+with uppercase hex. Only these precomputed URIs are recognized. Client
+initialization options and workspace folders cannot extend the set.
+
+Open `Conclusion.lath` and place the cursor on `Draft.selected` in the proof
+of `conclusion`. Request `textDocument/definition` to get the name range of
+`selected` in `Notes/Tools.lath`, even when that file is closed. Open the
+latter file and repeat on `fixed` to reach `vendor/Number/Seed.lath`.
+
+* Definition returns one `Location` or null. On a declaration name it
+  returns that name's own location.
+* `textDocument/references` requires a Boolean `context.includeDeclaration`.
+  Results are ordered by URI and source position. Each range covers the
+  whole written name, including its qualifier. The two occurrences of
+  `value` in the definition of `both` have different targets. Explicit paper
+  references count as uses. Comments, strings, binders and export directives
+  contribute no uses. An unmatched position returns an empty array.
+* Hover on a declaration or use shows its fully qualified name, form and
+  written signature or type. The returned range covers the selected
+  occurrence. The `data` object includes `identity`, `visibility`, `exported`
+  and the requesting document's status. Other positions return null.
+  Private and unexported declarations can be selected within their own
+  module. Cross-module navigation follows only exported declarations.
+
+Each open buffer must match the captured source. A mismatched or invalid
+buffer suspends navigation until resynchronized or closed. The server
+checks the directory, inputs and environment before replying. A disk
+change retires this capture. Restart the server after saving. The status
+reports `mode: "project"`, the root-relative unit and the locked v2 input
+snapshot. Navigation leaves proof status unchecked. Project mode also
+offers semantic tokens. Formatting and quick fixes remain standalone
+operations.
+
 ## Session protocol
 
 Send JSON-RPC 2.0 objects with a `Content-Length` header counting **bytes**
@@ -75,8 +121,9 @@ pending requests.
 1. Request `initialize` with client capabilities and send `initialized`
    after the reply. The server advertises `positionEncoding: "utf-16"`,
    open and close notifications, incremental synchronization (kind 2),
-   hover, full semantic tokens, document formatting and quick fixes with
-   lazy resolution.
+   hover and full semantic tokens. Standalone mode adds formatting and
+   quick fixes with lazy resolution. Project mode adds definitions and
+   references.
 2. Notify `textDocument/didOpen` with URI, language ID, integer version
    and full text. Subsequent `textDocument/didChange` versions must
    increase strictly. Changes within one notification apply in order to
@@ -102,7 +149,7 @@ The server accepts up to 128 open documents, 4 MiB per buffer, 4096 edits
 in a single update and 256 queued jobs before refusing further view
 requests. Send a full update to batch larger change sets.
 
-## What the client receives
+## Standalone results
 
 The following example bodies omit the headers. After initialization, open
 a manuscript with an incomplete proof and hover over the hole.
@@ -177,7 +224,7 @@ A coordinator owns the open documents and the only output stream. It
 processes changes and cancellation while a separate serial worker runs
 the common service. Each accepted update invalidates prior work for the
 same URI. Results are bound to one buffer generation, version, revision
-and complete standalone snapshot. Closing and reopening with identical
+and complete input snapshot. Closing and reopening with identical
 bytes and version still creates a new generation. A revoked Lean session
 cannot supply evidence to the next operation.
 

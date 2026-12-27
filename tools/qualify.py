@@ -113,6 +113,7 @@ RUST_INPUTS = (
     "crates/lath/src/service/ci.rs",
     "crates/lath/src/service/lsp.rs",
     "crates/lath/src/service/lsp/jobs.rs",
+    "crates/lath/src/service/lsp/project.rs",
     "crates/lath/src/service/lsp/quickfix.rs",
     "crates/lath/src/service/lsp/rpc.rs",
     "crates/lath/src/service/lsp/text.rs",
@@ -1394,6 +1395,25 @@ SUITES["L02"] = Suite(
     ),
     binaries=tuple(dict.fromkeys((*REPLACEMENT_BINARIES, *CONVERSION_BINARIES))),
     executables=("cargo", "rustc", "lean", "lake"),
+)
+
+
+SUITES["J01"] = Suite(
+    "tests.qualification_j01",
+    (
+        "Navigation.test_follow_proof",
+        "Navigation.test_isolation",
+        "Navigation.test_qualified_values",
+        "Navigation.test_stale_input",
+        "Navigation.test_visibility",
+    ),
+    (
+        *dict.fromkeys((*SERVICE_INPUTS, *SUITES["P03"].inputs)),
+        "tests/qualification_editor.py", "tests/qualification_service.py",
+        "tests/qualification_project_conversion.py",
+        "docs/specification/lsp.md", "docs/milestones/features.md",
+    ),
+    binaries=SUITES["H01"].binaries, executables=SUITES["H01"].executables,
 )
 
 

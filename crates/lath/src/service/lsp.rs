@@ -2,6 +2,7 @@
 //! runs the proof service. A pending edit, close or cancellation can retire
 //! its result even after verification has finished.
 mod jobs;
+mod project;
 mod quickfix;
 mod rpc;
 mod text;
@@ -9,6 +10,7 @@ mod views;
 
 use super::Session;
 use jobs::{Answer, Job, Task, CANCELLED, MODIFIED};
+use project::Project;
 use rpc::{error, notify, response};
 use serde_json::{json, Value};
 use std::{
@@ -38,6 +40,7 @@ struct Buffer {
 
 #[derive(Default)]
 struct Server {
+    project: Option<Arc<Project>>,
     initialized: bool,
     shutdown: bool,
     exit: Option<u8>,
@@ -48,8 +51,8 @@ struct Server {
     output: Vec<Value>,
 }
 
-fn capabilities() -> Value {
-    json!({
+fn capabilities(project: bool) -> Value {
+    let mut info = json!({
         "serverInfo":{"name":"Lath","version":env!("CARGO_PKG_VERSION")},
         "capabilities":{
             "positionEncoding":"utf-16",
@@ -59,7 +62,15 @@ fn capabilities() -> Value {
             "semanticTokensProvider":{"full":true,"legend":{"tokenTypes":views::LEGEND,"tokenModifiers":[]}},
             "documentFormattingProvider":true
         }
-    })
+    });
+    if project {
+        let capabilities = info["capabilities"].as_object_mut().unwrap();
+        capabilities.remove("codeActionProvider");
+        capabilities.remove("documentFormattingProvider");
+        capabilities.insert("definitionProvider".into(), json!(true));
+        capabilities.insert("referencesProvider".into(), json!(true));
+    }
+    info
 }
 
 fn version(td: &Value) -> Option<i32> {
@@ -108,10 +119,15 @@ impl Server {
             .generation
             .checked_add(1)
             .ok_or("Document counter exhausted")?;
-        let doc = source.and_then(|source| Document::new(uri, next, self.generation, source));
+        let doc = source.and_then(|source| {
+            Document::new(uri, next, self.generation, source, self.project.clone())
+        });
         let doc = match doc {
             Ok(doc) => Arc::new(doc),
             Err(message) => {
+                if self.project.is_some() {
+                    self.invalidate(|_| true, MODIFIED);
+                }
                 let mut state = json!({"uri":uri,"version":next,"state":"unavailable",
                     "verified":false,"revision":null,"snapshot":null,"identityReason":message});
                 self.output.push(notify(STATUS, state.clone()));
@@ -134,6 +150,9 @@ impl Server {
             .as_str()
             .filter(|s| !s.is_empty() && s.len() <= 8192)
             .ok_or("Invalid URI")?;
+        if self.project.as_ref().is_some_and(|p| !p.contains(uri)) {
+            return Err("URI is outside the locked project");
+        }
         let existing = self.buffers.get(uri);
         match method {
             "textDocument/didOpen" => {
@@ -193,15 +212,15 @@ impl Server {
     }
 
     fn request(&mut self, method: &str, id: &Value, p: &Value) -> Result<(), (i32, &'static str)> {
-        if !matches!(
-            method,
-            "textDocument/hover"
-                | "textDocument/semanticTokens/full"
-                | "textDocument/formatting"
-                | "textDocument/codeAction"
-                | "codeAction/resolve"
-        ) {
-            return Err((-32601, "Method not found"));
+        match method {
+            "textDocument/hover" | "textDocument/semanticTokens/full" => (),
+            "textDocument/definition" | "textDocument/references" if self.project.is_some() => (),
+            "textDocument/formatting" | "textDocument/codeAction" | "codeAction/resolve"
+                if self.project.is_none() => {}
+            _ => return Err((-32601, "Method not found")),
+        }
+        if self.project.is_some() && self.buffers.values().any(|b| b.current.is_none()) {
+            return Err(MODIFIED);
         }
         let resolving = method == "codeAction/resolve";
         let identity = if resolving { &p["data"] } else { p };
@@ -224,11 +243,19 @@ impl Server {
         if self.queue.len() >= 256 {
             return Err((-32803, "Too many pending requests"));
         }
+        let position = || {
+            doc.lines
+                .offset(&doc.source, &p["position"])
+                .ok_or((INVALID, "Invalid UTF-16 position"))
+        };
         let task = match method {
-            "textDocument/hover" => Task::Hover(
-                doc.lines
-                    .offset(&doc.source, &p["position"])
-                    .ok_or((INVALID, "Invalid UTF-16 position"))?,
+            "textDocument/hover" => Task::Hover(position()?),
+            "textDocument/definition" => Task::Definition(position()?),
+            "textDocument/references" => Task::References(
+                position()?,
+                p["context"]["includeDeclaration"]
+                    .as_bool()
+                    .ok_or((INVALID, "Expected includeDeclaration"))?,
             ),
             "textDocument/semanticTokens/full" => Task::Tokens,
             "textDocument/codeAction" => {
@@ -296,7 +323,8 @@ impl Server {
                     self.reject(Some(id), INVALID, "Invalid initialization parameters");
                 } else {
                     self.initialized = true;
-                    self.output.push(response(id, capabilities()));
+                    self.output
+                        .push(response(id, capabilities(self.project.is_some())));
                 }
             }
             return;
@@ -372,8 +400,13 @@ impl Server {
     }
 }
 
-fn serve(events: mpsc::Receiver<Event>, work: mpsc::Sender<Job>) -> io::Result<u8> {
+fn serve(
+    events: mpsc::Receiver<Event>,
+    work: mpsc::Sender<Job>,
+    project: Option<Arc<Project>>,
+) -> io::Result<u8> {
     let mut server = Server::default();
+    server.project = project;
     let mut stdout = io::stdout().lock();
     loop {
         match events.recv() {
@@ -416,17 +449,27 @@ impl Drop for Server {
 }
 
 pub(super) fn run(args: &[String]) -> u8 {
-    if args.len() != 1 {
-        eprintln!(
-            "Usage: {} lsp",
-            if cfg!(feature = "distribution") {
-                "lath"
-            } else {
-                "lath-preview"
+    let project = match args {
+        [_] => None,
+        [_, flag, root] if flag == "--root" => match Project::open(std::path::Path::new(root)) {
+            Ok(project) => Some(Arc::new(project)),
+            Err(error) => {
+                eprintln!("{}", error.message);
+                return 2;
             }
-        );
-        return 2;
-    }
+        },
+        _ => {
+            eprintln!(
+                "Usage: {} lsp [--root DIR]",
+                if cfg!(feature = "distribution") {
+                    "lath"
+                } else {
+                    "lath-preview"
+                }
+            );
+            return 2;
+        }
+    };
     let (send, events) = mpsc::sync_channel(8);
     let (work, jobs) = mpsc::channel::<Job>();
     let input = send.clone();
@@ -466,7 +509,7 @@ pub(super) fn run(args: &[String]) -> u8 {
             }
         });
     let Ok(service) = service else { return 3 };
-    let code = serve(events, work).unwrap_or(3);
+    let code = serve(events, work, project).unwrap_or(3);
     if service.join().is_err() {
         3
     } else {

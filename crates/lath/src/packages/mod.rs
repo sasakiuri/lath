@@ -369,6 +369,52 @@ pub(crate) fn with_cases<T>(
     })
 }
 
+/// Keep the root handle, source graph and environment guard together for
+/// clients that need to validate more than one response against a capture.
+pub(crate) struct Project {
+    root: Root,
+    capture: Capture,
+    guard: package_environment::Attestation,
+}
+
+impl Project {
+    pub(crate) fn open(path: &Path) -> Result<Self, Error> {
+        let root = Root::open(path)?;
+        let capture = root.capture(None)?;
+        let guard = package_environment::Attestation::capture()?;
+        Ok(Self {
+            root,
+            capture,
+            guard,
+        })
+    }
+
+    pub(crate) fn root(&self) -> &Path {
+        &self.root.path
+    }
+
+    pub(crate) fn input(&self) -> Result<Value, Error> {
+        input::locked(&self.capture.members[""].config, &self.capture, None)
+    }
+
+    pub(crate) fn link(&self) -> Result<(Value, modules::Linked), Error> {
+        let config = &self.capture.members[""].config;
+        let environment = package_environment::pins()?;
+        let lock = self.capture.lock(&environment, false)?;
+        let mut views = modules::Linked::new();
+        let graph = self
+            .capture
+            .link_with(config, lock, &environment, Some(&mut views))?;
+        self.guard.check()?;
+        Ok((graph, views))
+    }
+
+    pub(crate) fn check(&self) -> Result<(), Error> {
+        self.root.recheck(None, &self.capture)?;
+        self.guard.check()
+    }
+}
+
 fn with_resources<T>(
     path: &Path,
     consume: impl FnOnce(
@@ -380,26 +426,18 @@ fn with_resources<T>(
         &BTreeMap<String, Vec<u8>>,
     ) -> Result<T, Error>,
 ) -> Result<T, Error> {
-    let root = Root::open(path)?;
-    let capture = root.capture(None)?;
-    let guard = package_environment::Attestation::capture()?;
-    let outcome = (|| {
-        let config = &capture.members[""].config;
-        let environment = package_environment::pins()?;
-        let lock = capture.lock(&environment, false)?;
-        let mut views = modules::Linked::new();
-        let receipt = capture.link_with(config, lock, &environment, Some(&mut views))?;
-        guard.check()?;
+    let project = Project::open(path)?;
+    let capture = &project.capture;
+    let outcome = project.link().and_then(|(receipt, views)| {
         consume(
             receipt,
             views,
             capture.bibliography.as_deref(),
-            &guard.executable(),
+            &project.guard.executable(),
             &capture.packages(&capture.members[""].sources),
             &capture.cases,
         )
-    })();
-    root.recheck(None, &capture)?;
-    guard.check()?;
+    });
+    project.check()?;
     outcome
 }

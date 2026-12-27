@@ -114,11 +114,11 @@ def read_frame(stream):
 
 
 @contextmanager
-def channel(test, command):
+def channel(test, command, *args):
     """Read one bounded frame per exchange. No sleeps or idle-time assumptions."""
     pending = Queue()
     lsp = command == "lsp"
-    with subprocess.Popen([BINARY, command], cwd=ROOT, stdin=subprocess.PIPE,
+    with subprocess.Popen([BINARY, command, *args], cwd=ROOT, stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
         def read():
             try:
