@@ -945,6 +945,47 @@ SUITES["Q01"] = Suite(
 )
 
 
+SCALAR_INPUTS = (
+    *RUST_INPUTS, "crates/lath/src/main.rs", "crates/lath/examples/derive_probe.rs",
+    "crates/lath/examples/common/requests.rs", "crates/lath/tests/real_scalars.rs",
+    "docs/specification/real-scalars.md", "docs/specification/mir.md",
+    "docs/specification/correspondence.md", "docs/specification/lean-import.md",
+    "docs/specification/audit.md", "docs/milestones/formal-math.md",
+    "tools/specification.py", "tools/spec_catalog.py", "tools/spec_mir.py",
+    "tools/spec_mir_expr.py", "lath/backend.py", "tests/formal_scalars.py",
+    "tests/qualification_explicit.py", "tests/test_check.py", "tests/test_reasons.py",
+    "benchmarks/completion.py",
+)
+SCALAR_BINARIES = ("target/release/lath-preview", "target/release/examples/derive_probe")
+
+SUITES["OA01"] = Suite(
+    "tests.qualification_oa01",
+    (
+        "HalfEnvelope.test_checked_cases",
+        "HalfEnvelope.test_extra_positivity",
+        "HalfEnvelope.test_missing_branch_and_denominator",
+    ),
+    (
+        *SCALAR_INPUTS, "docs/milestones/HalfEnvelope.lath", "docs/milestones/HalfEnvelope.lean",
+        "tests/formal/EnvelopeSamples.lean",
+    ),
+    binaries=SCALAR_BINARIES,
+    executables=("lean", "lake"),
+)
+
+SUITES["RP01"] = Suite(
+    "tests.qualification_rp01",
+    (
+        "SquareBound.test_absolute_value_calculation",
+        "SquareBound.test_explicit_parameters",
+        "SquareBound.test_missing_or_reversed_premises",
+    ),
+    (*SCALAR_INPUTS, "docs/milestones/SquareBound.lath", "docs/milestones/SquareBound.lean"),
+    binaries=SCALAR_BINARIES,
+    executables=("lean", "lake"),
+)
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 

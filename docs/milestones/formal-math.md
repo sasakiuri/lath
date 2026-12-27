@@ -35,10 +35,10 @@ On a [provisioned development checkout](../installation.md#provision-a-build-mac
 with the Rust preview built, run the local checks.
 
 ```sh
-cargo build --locked --offline --release --bin lath-preview
+cargo build --locked --offline --release --bin lath-preview --example derive_probe
 python3 -m unittest -v tests.formal_math
-target/release/lath-preview roundtrip docs/milestones/HalfEnvelope.lath --json
-target/release/lath-preview roundtrip docs/milestones/SquareBound.lath --json
+python3 tools/qualify.py run OA01
+python3 tools/qualify.py run RP01
 ```
 
 | Local check | What it establishes |
@@ -49,6 +49,13 @@ target/release/lath-preview roundtrip docs/milestones/SquareBound.lath --json
 | [InvariantCases.lath](InvariantCases.lath) against [InvariantCases.lean](InvariantCases.lean) | Lath checks the propositional argument in [the last three lines of the proof](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces/Solution.lean#L27-L29) against a separately written Lean statement. |
 | Wrong right branch | Using the exclusion of the zero subspace to rule out the whole space must fail with `proof.negation`. |
 | [SquareBound.lath](SquareBound.lath) and [SquareBound.lean](SquareBound.lean) | Both proofs chain the absolute value bounds. Lean checks a counterexample to removing the sign hypothesis. |
+
+The scalar checks compare the complete ordered Lean types and instance
+arguments with separately written Lean proofs. They also compare the
+original and reconstructed proof terms after round-trip conversion. The
+maximum identity has two different proofs. The square bound uses the
+same calculation in both languages. Each qualification suite tests a
+Lean-valid change of claim as well as invalid steps.
 
 The local checks use Lath's [Lean 4.19.0 pin](../../lean-toolchain).
 They earn **no upstream theorem credit**. In the OpenAI example the

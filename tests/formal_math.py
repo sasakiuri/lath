@@ -6,6 +6,11 @@ import subprocess
 import tempfile
 import unittest
 
+from tests.qualification_oa01 import HalfEnvelope
+from tests.qualification_rp01 import SquareBound
+
+__all__ = ["FormalMathExamples", "HalfEnvelope", "SquareBound"]
+
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "docs/milestones"
 
