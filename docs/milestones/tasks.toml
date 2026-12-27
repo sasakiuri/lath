@@ -793,12 +793,12 @@ title = "Rebuild the complete OpenAI DaugavetModuli proof from Lath"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["OA07"]
-status = "In Progress"
+status = "Implemented"
 acceptance = "Regenerate all 28 solution modules in two clean roots. Require the unchanged comparison on exactly three targets, complete declaration and axiom inventories and no hidden source, fallback, original proof artifact or challenge dependency. Reject a stale module and a removed helper."
 verify = "python3 tools/qualify.py run OA08"
 evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 376f79635d93002f6b67b5d2efbe58f3064c84a7. Rebuild both copies of the 28-module Daugavet solution, compare full results and reject stale, missing and hidden inputs."
+commit = "93d53b74847212d8495fc73b175fb38970b76044"
+issues = "Codex on work at /workspace/lath, base 376f79635d93002f6b67b5d2efbe58f3064c84a7. Qualify both fresh 28-module builds, the three targets and controls against stale objects, hidden originals and omitted helpers."
 weight = 5
 
 [[task]]
