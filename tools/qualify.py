@@ -1290,6 +1290,26 @@ SUITES["W02"] = Suite(
 )
 
 
+INTEGER_INPUTS = tuple(dict.fromkeys((
+    *SIMPLIFICATION_INPUTS, "crates/lath/tests/integers.rs",
+    "docs/milestones/Integers.lath", "docs/milestones/Integers.lean",
+    "docs/specification/integers.md", "docs/specification/catalog.md",
+    "docs/specification/derivations.md", "docs/specification/paper.md",
+    "tests/qualification_parser.py", "tests/qualification_mir.py",
+)))
+
+SUITES["M01"] = Suite(
+    "tests.qualification_m01",
+    (
+        "Integers.test_both_endpoints",
+        "Integers.test_kernel_controls",
+        "Integers.test_paper",
+        "Integers.test_rejected_domains",
+    ),
+    INTEGER_INPUTS, binaries=REPLACEMENT_BINARIES, executables=("lean", "lake"),
+)
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
