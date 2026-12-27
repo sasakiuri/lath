@@ -4,12 +4,31 @@ from pathlib import Path
 import tempfile
 import unittest
 
+from tests.formal_nonvanishing import CHARACTER, CHARACTER_NAME, IMPORTS, ZETA, combine
 from tools.formal_nonvanishing import (CHALLENGE, EXCLUDED, ROOT, SOLUTION, TARGET,
                                        closure, fingerprint, select)
 from tools.formal_projects import OPENAI, blobs, git
 
 
 class NonvanishingSources(unittest.TestCase):
+    def test_namespace_pair(self):
+        def part(manuscript, ns, header="import A"):
+            code = f"{header}\nnamespace {ns}\ntheorem t := α\nend {ns}\n"
+            return manuscript, dict(module=SOLUTION, imports=IMPORTS, names=manuscript.claims,
+                                    code=code)
+
+        a, b = part(CHARACTER, "OAI.DirichletCharacter"), part(ZETA, "OAI")
+        data, spans = combine([a, b])
+        self.assertEqual(data, (a[1]["code"] + b[1]["code"].removeprefix("import A\n")).encode())
+        for target, pair in [(CHARACTER_NAME, a), (TARGET, b)]:
+            start, stop = spans[target]
+            self.assertEqual(b"import A\n" + data[start:stop], pair[1]["code"].encode())
+        for parts in ([a], [b], [b, a], [a, a], [a, part(ZETA, "OAI", "import Solution")],
+                      [a, (ZETA, dict(b[1], names=[CHARACTER_NAME]))],
+                      [a, (ZETA, dict(b[1], code=b[1]["code"].split("end")[0]))]):
+            with self.subTest(parts=parts), self.assertRaises(ValueError):
+                combine(parts)
+
     def test_inventory(self):
         foundation = ROOT + ".Foundation"
         graph = {SOLUTION: ["Init", "Init", foundation], foundation: ["Mathlib.Analysis.Complex.Basic"],

@@ -1,0 +1,20 @@
+-- Adapted from OpenAI's OAI/NumberTheory/DirichletL/Nonvanishing.lean.
+-- Apache-2.0. See the notices in formal-math.md.
+module OAI.NumberTheory.DirichletL.Nonvanishing
+import OAI.NumberTheory.DirichletL.Foundation
+import OAI.NumberTheory.DirichletL.Detector.FinalAssemblyUnconditional
+namespace OAI
+
+use Complex as Complex
+use Complex.re as realPart
+use riemannZeta as zeta
+use OAI.SevenEighths.ProbeFinalAssemblyUnconditional.zeta_nonzero as zetaBound
+
+-- The zeta claim has a strict boundary and no pole exception.
+theorem riemannZeta_ne_zero_of_seven_eighths_lt_re
+  implicit s : Complex
+  assume bound : (7 / 8 : ℝ) < realPart(s)
+  show zeta(s) ≠ 0
+proof
+  by zetaBound(s, bound)
+end

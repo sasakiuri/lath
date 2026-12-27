@@ -1,0 +1,27 @@
+-- Adapted from OpenAI's OAI/NumberTheory/DirichletL/Nonvanishing.lean.
+-- Apache-2.0. See the notices in formal-math.md.
+module OAI.NumberTheory.DirichletL.Nonvanishing
+import OAI.NumberTheory.DirichletL.Foundation
+import OAI.NumberTheory.DirichletL.Detector.FinalAssemblyUnconditional
+namespace OAI.DirichletCharacter
+
+use Complex as Complex
+use Complex.re as realPart
+use NeZero as Nonzero
+use NeZero.ne as notZero
+use DirichletCharacter as Character
+use DirichletCharacter.LFunction as LFunction
+use OAI.SevenEighths.ProbeFinalAssemblyUnconditional.dirichlet_nonzero as characterBound
+
+-- Only the character theorem needs to exclude the principal pole.
+theorem LFunction_ne_zero_of_seven_eighths_lt_re
+  implicit q : ℕ
+  instance Nonzero(q)
+  let chi : Character(Complex, q)
+  implicit s : Complex
+  assume bound : (7 / 8 : ℝ) < realPart(s)
+  assume away : ¬ (chi = 1 ∧ s = 1)
+  show LFunction(chi, s) ≠ 0
+proof
+  by characterBound(q, notZero(q), chi, s, bound, away)
+end

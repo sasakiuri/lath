@@ -1033,12 +1033,12 @@ title = "Preview live papers and dependency graphs"
 priority = "P2"
 milestone = "v0.14"
 dependencies = ["O05", "J02"]
-status = "In Progress"
+status = "Implemented"
 acceptance = "Run dev offline on the linked paper fixture. Match every displayed formula, status and dependency to the active snapshot through edits, cancellation and worker failure."
 verify = "python3 tools/qualify.py run O09"
 evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 2a3b3dfee540ae5e63e85e0cde4ef8bd3cb67e2d. Connect dev to the immutable project overlays. Generate the paper, dependency links, statuses and open goals from one live assessment. Test edits, missing lemmas, cancellation, worker failure and recovery without writing project files."
+commit = "8dbdcdeae583ab8803156e06a5b632ada4f4c6b5"
+issues = "Codex on work at /workspace/lath, base 2a3b3dfee540ae5e63e85e0cde4ef8bd3cb67e2d. Review six offline checks for live articles, link destinations, snapshot invalidation, imported status, cancellation and worker replacement against independent expectations."
 weight = 4
 
 # Longer-term feature milestones. See research.md for the worked examples.
