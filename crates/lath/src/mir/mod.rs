@@ -416,7 +416,7 @@ pub(crate) fn resolve_with_policy(
     }
     let root = tree.syntax.len() - 1;
     if let Some(first) = tree.syntax[root].children.first() {
-        if tree.syntax[*first].kind == "libraryModule" {
+        if matches!(tree.syntax[*first].kind, "libraryModule" | "explicitModule") {
             return Ok(json!({"verified":false,"complete":false,"mir":null,
                 "diagnostics":[{"code":"module.environment","span":tree.syntax[*first].span}],
                 "obligations":[],"declarations":[],"libraryUses":[]}));

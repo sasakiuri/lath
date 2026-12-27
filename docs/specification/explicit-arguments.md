@@ -1,0 +1,89 @@
+# Explicit arguments in library declarations
+
+In a dependent proof, an application such as `f(x)` can involve a space,
+a scalar field, operations on both and a proof that they are compatible.
+Use the `explicit arguments` form of a [library module](library-proofs.md)
+to write every argument in order. Nothing is inferred at an application.
+This form is useful for studying imported evidence, including proofs
+whose implicit choices cannot be recovered from the usual notation.
+
+The shared [grammar](grammar.toml) calls the form `explicitModule`.
+It is a preview extension for separately provisioned libraries.
+Ordinary scalar resolution reports `module.environment`. A complete
+syntax tree gives no verification status.
+
+## A function that fixes every element
+
+[Explicit.lath](../../tests/formal/Explicit.lath) defines the identity
+at any universe and proves that each element is fixed.
+
+```text
+module Examples.Explicit
+import Mathlib
+explicit arguments
+
+use Eq as Equal
+use Eq.refl as reflexive
+
+define identity as "Examples.identity"{u}
+  type ∀ (implicit X : Sort{u}), ∀ (x : X), X
+  value (implicit X : Sort{u}) ↦ (x : X) ↦ x
+end
+
+theorem fixed as "Examples.fixed"{u}
+  abbreviate same(X, x) = Equal{u}(X, identity{u}(X, x), x)
+  show ∀ (implicit X : Sort{u}), ∀ (x : X), same(X, x)
+proof
+  by (implicit X : Sort{u}) ↦ (x : X) ↦ reflexive{u}(X, x)
+end
+```
+
+In `same(X, x)`, equality takes its type first. The remaining arguments
+are the two objects being compared. The proof uses reflexivity after
+unfolding the identity. Omitting `X` in either application changes the
+argument order and fails typing. Renaming the proof binder `x` to
+`y` but retaining the reference to `x` fails scope checking. The earlier
+`x` in the statement has gone out of scope.
+
+## Reading and writing terms
+
+* A declaration gives its local name and the full external name after
+  `as`. Use a previous declaration by its local name. Imported names
+  come from `use` lines. Names in quotes denote identifiers only.
+  Numeric components such as the zero in a private name are distinct
+  from ordinary identifier components.
+* Put universe parameters after the external name. Put universe arguments
+  after a reference. Levels are natural numbers, parameters, successors
+  `higher(u)`, maxima `max(u, v)` and dependent maxima
+  `dependentMax(u, v)`. The last is zero when `v` is zero and otherwise
+  equals the maximum. `Prop` means `Sort{0}`, `Type` means `Sort{1}`.
+* `∀ (x : A), B` is a dependent function type. Its inhabitants have the
+  form `(x : A) ↦ b`. In both forms, `x` is in scope in the body only.
+  Record implicit, strict implicit and instance parameters with
+  `implicit`, `strict` and `instance` inside the parentheses. Supply
+  all arguments at a use, including every instance. A local spelling
+  can carry an external binder name, as in `(alpha as "α" : A)`.
+* Parenthesize a complex function before applying it. `f(x, y)` and
+  `f(x)(y)` are successive applications in that order. Numerals here
+  are naturals. Any cast or other interpretation needs its own
+  explicit function. `project(Pair, 1, p)` selects the second field
+  of the named structure using a zero-based index.
+* `let x : A = a in b` allows dependent use of a local definition.
+  `have h : P = p in b` records a nondependent local binding. Neither
+  name is available in its type or its value.
+* An `abbreviate` line gives a shorter spelling to a repeated term,
+  scoped to the current declaration from that point on. Its parameters
+  stand for distinct surrounding variables at each use. The body may
+  refer to imports, earlier declarations, its parameters and previous
+  abbreviations. Expansion respects binding and introduces no new
+  mathematical assumption or library constant.
+* Definition metadata records unfolding priority (`unfolding` and a
+  natural number), `abbreviation` or `opaque`. Reduction status,
+  `protected`, `simplify` and `instance` with a priority describe the
+  external interface. These annotations cannot supply a value or a proof.
+
+A definition must provide its type and value. A theorem must provide
+its statement and a proof term. The language has no field for raw
+commands, tactics, saved proof objects, or evidence from another run.
+Check each result in the configured project with an independent original
+statement, a complete declaration inventory and transitive axiom checks.

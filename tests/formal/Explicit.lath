@@ -1,0 +1,18 @@
+module Examples.Explicit
+import Mathlib
+explicit arguments
+
+use Eq as Equal
+use Eq.refl as reflexive
+
+define identity as "Examples.identity"{u}
+  type ∀ (implicit X : Sort{u}), ∀ (x : X), X
+  value (implicit X : Sort{u}) ↦ (x : X) ↦ x
+end
+
+theorem fixed as "Examples.fixed"{u}
+  abbreviate same(X, x) = Equal{u}(X, identity{u}(X, x), x)
+  show ∀ (implicit X : Sort{u}), ∀ (x : X), same(X, x)
+proof
+  by (implicit X : Sort{u}) ↦ (x : X) ↦ reflexive{u}(X, x)
+end

@@ -124,7 +124,7 @@ class ParserTests(unittest.TestCase):
 
     def test_productions(self):
         self.assertEqual(PAIRS.keys(), GRAMMAR.keys())
-        self.assertEqual(len(PAIRS), 86 + 5 + 29)  # Base, real scalars, library proofs.
+        self.assertEqual(len(PAIRS), 86 + 5 + 29 + 22)  # Includes explicit arguments.
         self.assertTrue(all(good != bad for good, bad in PAIRS.values()))
         batch = [(kind, source) for kind, pair in PAIRS.items() for source in pair]
         for (kind, source), report in zip(batch, self.batch(batch), strict=True):

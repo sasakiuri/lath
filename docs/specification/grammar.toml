@@ -5,9 +5,10 @@ version = 1
 [extensions]
 realScalars = 1
 libraryProofs = 1
+explicitArguments = 1
 
 [grammar]
-document = 'libraryModule | module? dependency* item+'
+document = 'explicitModule | libraryModule | module? dependency* item+'
 module = '"module" reference NL'
 dependency = '"import" reference NL | "export" NAME NL'
 item = 'declaration | heading | display | link'
@@ -133,9 +134,56 @@ deductionEnd = '"by" "contradiction" NAME NAME NL | "by" "construction" judgment
 separation = '"cases" judgment NL "case" "left" NAME NL deduction "case" "right" NAME NL deduction'
 components = '"first" "part" NL deduction "second" "part" NL deduction'
 
+# Library declarations with all arguments, types and witnesses supplied.
+explicitModule = 'explicitHeader explicitDeclaration+'
+explicitHeader = 'module libraryImport+ "explicit" "arguments" NL libraryUse*'
+explicitDeclaration = 'explicitTheorem | explicitDefinition'
+explicitTheorem = '"theorem" explicitTitle abbreviation* "show" explicitExpression NL "proof" NL abbreviation* "by" explicitExpression NL "end" NL'
+explicitDefinition = '"define" explicitTitle abbreviation* "type" explicitExpression NL abbreviation* "value" explicitExpression NL "end" NL'
+explicitTitle = 'NAME publishedName levelNames? declarationAttribute* NL'
+declarationAttribute = '"simplify" | "protected" | "instance" NUM | "unfolding" NUM | "abbreviation" | "opaque" | "reduction" reductionMode'
+reductionMode = '"reducible" | "irreducible" | "implicit" | "instance"'
+levelNames = '"{" NAME moreName* "}"'
+abbreviation = '"abbreviate" NAME formalArguments? "=" explicitExpression NL'
+formalArguments = '"(" NAME moreName* ")"'
+explicitExpression = '"∀" explicitBinder "," explicitExpression | explicitBinder "↦" explicitExpression | localValue "in" explicitExpression | explicitHead explicitArguments*'
+explicitBinder = '"(" bindingMode? localName ":" explicitExpression ")"'
+bindingMode = '"implicit" | "strict" | "instance"'
+localName = 'NAME publishedName?'
+localValue = '"let" localName ":" explicitExpression "=" explicitExpression | "have" localName ":" explicitExpression "=" explicitExpression'
+explicitHead = '"project" "(" NAME "," NUM "," explicitExpression ")" | NAME levelArguments? | NUM | "(" explicitExpression ")"'
+explicitArguments = '"(" explicitExpression moreExplicit* ")"'
+moreExplicit = '"," explicitExpression'
+levelArguments = '"{" universeLevel moreLevel* "}"'
+moreLevel = '"," universeLevel'
+universeLevel = 'NUM | "higher" "(" universeLevel ")" | "max" "(" universeLevel "," universeLevel ")" | "dependentMax" "(" universeLevel "," universeLevel ")" | NAME'
+
 # Each pair applies to the named production in isolation. NL at EOF is implicit.
 # A positive fragment assumes a suitable context. A negative fails syntax.
 [pairs]
+explicitModule = ["module Example\nimport Base\nexplicit arguments\ntheorem one as \"Example.one\"\nshow True\nproof\nby intro\nend", "module Example\nimport Base\nexplicit arguments"]
+explicitHeader = ["module Example\nimport Algebra\nexplicit arguments\nuse \"A.Ω\" as Omega", "module Example\nexplicit arguments"]
+explicitDeclaration = ["define pi as \"Example.pi\"\ntype T\nvalue x\nend", "define pi as \"Example.pi\"\ntype T\nend"]
+explicitTheorem = ["theorem ident as \"Example.ident\"\nshow ∀ (x : P), P\nproof\nby (x : P) ↦ x\nend", "theorem id as \"Example.id\"\nshow P\nproof\nby Lean sorry\nend"]
+explicitDefinition = ["define self as \"Self\"\ntype ∀ (X : Type), Type\nvalue (X : Type) ↦ X\nend", "define self as \"Self\"\nvalue self\nend"]
+explicitTitle = ["trivial as \"Logic.trivial\"{u, v} protected", "trivial as \"Logic.trivial\"{0}"]
+declarationAttribute = ["instance 1200", "instance"]
+reductionMode = ["reducible", "arbitrary"]
+levelNames = ["{u, v}", "{u, 0}"]
+abbreviation = ["abbreviate image(f, x) = f(x)", "abbreviate image(f, f(x)) = x"]
+formalArguments = ["(x, y)", "(x, _)"]
+explicitExpression = ["∀ (implicit X : Type), ∀ (x : X), X", "∀ (X : Type),"]
+explicitBinder = ["(instance H : Field(K))", "(x : _)"]
+bindingMode = ["strict", "explicit"]
+localName = ["alpha as \"α\"", "_"]
+localValue = ["let y : A = f(x)", "let y = x"]
+explicitHead = ["project(Pair, 1, p)", "project(Pair, i, x)"]
+explicitArguments = ["(X, (x : X) ↦ x)", "(,X)"]
+moreExplicit = [", f(x)", ", _"]
+levelArguments = ["{max(u, v), 0}", "{u,}"]
+moreLevel = [", higher(u)", ", 1 +"]
+universeLevel = ["dependentMax(1, higher(u))", "max(1)"]
+
 libraryModule = ["module Example\nimport Results\nnamespace Example\nuse Results.p as p\ntheorem t\nshow p\nproof\nby p\nend","module Example\nnamespace Example"]
 libraryImport = ["import Minimal.Main","import \"Minimal.Main\""]
 universe = ["universe u","universe 1"]
