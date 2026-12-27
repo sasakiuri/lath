@@ -140,6 +140,7 @@ cargo build --release --locked --offline --bin lath-preview --example derive_pro
 python3 tools/qualify.py run RP03 > "$LATH_FORMAL_RESULTS/RP03.json"
 python3 tools/qualify.py run OA03 > "$LATH_FORMAL_RESULTS/OA03.json"
 python3 tools/qualify.py run RP04 > "$LATH_FORMAL_RESULTS/RP04.json"
+python3 tools/qualify.py run OA04 > "$LATH_FORMAL_RESULTS/OA04.json"
 ```
 
 Use `target/release/lath-preview library-proof` with the Lath manuscript
@@ -169,6 +170,24 @@ kernel checks. The audit lists `Statement` and the 11 retained
 `Minimal` modules. The negative cases swap the two applications and
 then substitute an otherwise valid concrete-space theorem for the
 existential theorem.
+
+OA04 replaces [ExactModuli](milestones/Daugavet/ExactModuli.lath)
+and [Main](milestones/Daugavet/Main.lath) in the same build. It
+recompiles the 26 retained modules from the pinned sources, compares
+all three target statements and proof terms, checks the separately
+written supporting proof as described above and requires the unchanged
+Comparator verdict. It also specializes a universal formula to a single
+value, removes a premise, changes the one-sided modulus, weakens a
+positivity assumption and substitutes the wrong unit witness.
+
+Current suites recover each generated manuscript from its Lean text,
+module name, aliases and explicit binder roles. A separate grammar
+reader compares the ordered syntax of both manuscripts. It ignores
+line breaks and spelling differences in theorem keywords, and checks
+each referenced alias by its full name. Re-emission must match the
+project input byte for byte. The project build checks that common
+endpoint. The candidate report contains the hashes of the recovered
+source, ordered structure and common Lean output.
 
 The scalar replay keeps the original 4.19 import and binder names.
 The 4.34.1 project reports the module rename to

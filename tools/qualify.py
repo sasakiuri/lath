@@ -1063,6 +1063,19 @@ SUITES["OA03"] = Suite(
     DAUGAVET_INPUTS, binaries=SCALAR_BINARIES, executables=FORMAL_TOOLS,
 )
 
+SUITES["OA04"] = Suite(
+    "tests.qualification_oa04",
+    (
+        "ExactModuli.test_all_three_proofs",
+        "ExactModuli.test_forbidden_imports_and_admissions",
+        "ExactModuli.test_modulus_and_strict_positivity",
+        "ExactModuli.test_quantifiers_and_closure",
+    ),
+    (*DAUGAVET_INPUTS, "docs/milestones/Daugavet/ExactModuli.lath",
+     "docs/evidence/OA02-support.json"),
+    binaries=SCALAR_BINARIES, executables=FORMAL_TOOLS,
+)
+
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()

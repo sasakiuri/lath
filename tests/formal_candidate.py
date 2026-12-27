@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 from tests.formal_audit import (check_build, check_comparator, encode, printed_axioms,
-                                reconcile)
+                                proof_boundary, reconcile)
 from tests.formal_proofs import (check_baseline, lean_env, observe)
 from tests.formal_reference import (ROOT, command, file_hash, inspect, objects,
                                     output_directory, publish, workspace)
@@ -25,6 +25,7 @@ class Manuscript:
     module: str
     imports: tuple[str, ...]
     claims: tuple[str, ...]
+    helpers: tuple[str, ...] = ()
 
     def source(self):
         return (ROOT / "docs/milestones" / self.file).read_text(encoding="utf-8")
@@ -69,6 +70,12 @@ ISP = Manuscript("isp-hilbert-spaces/Solution.lath", ANTHROPIC.solution,
                  ("Statement", "Minimal.Main"), ANTHROPIC.targets)
 DAUGAVET = Manuscript("Daugavet/Main.lath", OPENAI.solution,
                       ("OAI.Analysis.Daugavet.LimitingSlices",), OPENAI.targets[1:])
+
+
+RENORMING = "OAI.ExactModuli.no_equivalent_auc"
+EXACT = Manuscript("Daugavet/ExactModuli.lath", "OAI.Analysis.Daugavet.ExactModuli",
+                   ("OAI.Analysis.Daugavet.EquivalentNorm",), (RENORMING, OPENAI.targets[0]),
+                   (RENORMING,))
 
 
 def manuscript_shape(source):
@@ -207,15 +214,42 @@ def wrong_step(env, code, reason):
         return {"code": digest(code.encode()), "exit": proc.returncode, "error": text.strip()}
 
 
-def verify_terms(port, baseline, terms, project_report, observations):
+def expected_helpers(project, baseline, owners, graph):
+    """The reference archive is independent of the replacement proofs."""
+    directory = ROOT / "docs/evidence"
+    path = directory / (project.task + "-support.json")
+    ref = json.loads(path.read_text())
+    [audit] = [c for c in baseline["commands"] if c["argv"][-1] == "LathAudit.lean"]
+    require(ref["referenceSHA256"] == file_hash(directory / (project.task + "-reference.json"))
+            and ref["graphSHA256"] == audit["recordsSHA256"]
+            and ref["upstream"] == project.revision, "Wrong helper reference")
+    require(ref["owners"] == owners and tuple(t["name"] for t in ref["terms"]) == tuple(owners),
+            "Changed supporting inventory")
+    for name, owner in owners.items():
+        require(graph[name]["module"] == owner, f"Moved supporting theorem {name}")
+    boundary = proof_boundary(graph, project.targets, tuple(owners))
+    require(boundary == ref["boundary"], "Changed dependency outside supporting proofs")
+    return {t["name"]: t for t in ref["terms"]}, boundary
+
+
+def verify_terms(port, baseline, terms, project_report, observations, *, helpers, boundary):
     checked = {c["name"]: c for c in baseline["audit"]["targets"]}
     actual = {c["name"]: c for c in project_report["targets"]}
     for value in observations["terms"]:
         name = value["name"]
+        if name in port.helpers:
+            expected = helpers[name]
+            for field in ("levelParams", "type", "axioms"):
+                require(value[field] == expected[field], f"Changed supporting {field} for {name}")
+            print(" ", name, "checked supporting statement", value["type"]["core"], flush=True)
+            continue
         check_term(value, terms[name])
         require(actual[name]["module"] == checked[name]["module"] == port.module,
                 f"Wrong declaration site {name}")
-        for field in ("typeDependencies", "proofDependencies", "transitiveSHA256"):
+        fields = ["typeDependencies", "proofDependencies"]
+        if not boundary or not boundary[name]["helpers"]:
+            fields.append("transitiveSHA256")
+        for field in fields:
             require(actual[name][field] == checked[name][field], f"Changed {field} for {name}")
         require(actual[name]["solution"]["core"] == value["type"]["core"],
                 "Imported declaration changed")
@@ -296,8 +330,13 @@ class Candidate(unittest.TestCase):
                     port.emit(source.replace("proof\n", f"proof\n  {escape}\n", 1))
 
     def check_replacement(self, *, comparator):
-        targets = tuple(name for port in self.ports for name in port.claims)
-        require(len(set(targets)) == len(targets), "Duplicate target")
+        claims = tuple(name for port in self.ports for name in port.claims)
+        owners = {name: port.module for port in self.ports for name in port.helpers}
+        require(len(set(claims)) == len(claims), "Duplicate target")
+        require(all(set(port.helpers) <= set(port.claims) for port in self.ports)
+                and owners.keys().isdisjoint(self.project.targets), "Invalid supporting claims")
+        targets = tuple(n for n in claims if n not in owners)
+        require(set(targets) <= set(self.project.targets), "Unsupported entry point")
         selected = replace(self.project, targets=targets)
         if comparator:
             require(targets == self.project.targets, "Comparator requires the full inventory")
@@ -313,10 +352,15 @@ class Candidate(unittest.TestCase):
         challenge = inspect(selected, self.path, self.env, self.log, True, self.output)
         audit = reconcile(selected, solution, challenge, printed)
         self.record["audit"] = audit
+        helpers, boundary = {}, {}
+        if owners:
+            helpers, boundary = expected_helpers(self.project, self.baseline, owners, solution[2])
+            self.record.update(boundary=boundary, originalHelpers=helpers)
         for port in self.ports:
             body = observe(self.lean, f"import {port.module}\n", port.claims,
                            (self.project.challenge,))
-            verify_terms(port, self.baseline, self.original, audit, body)
+            verify_terms(port, self.baseline, self.original, audit, body,
+                         helpers=helpers, boundary=boundary)
             self.record["generated"][port.module]["evidence"] = body
         if comparator:
             cmd = ["lake", "env", "comparator", self.project.config]
