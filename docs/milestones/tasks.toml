@@ -709,12 +709,12 @@ title = "Rebuild the first eight Daugavet modules through ExactModuli"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["OA04"]
-status = "Implemented"
+status = "Done"
 acceptance = "Replace Model through ExactModuli, including clipping, bounds, slices, diameter and equivalent norms. Match every definition, private helper and proof against the reference. Recheck all three downstream targets. Reject an altered bound and a dropped infinite dimension hypothesis."
 verify = "python3 tools/qualify.py run OA05"
-evidence = ""
+evidence = "docs/evidence/OA05.md"
 commit = "c174b5566a4887fef5ba60250f0015585cbae466"
-issues = "Codex on work at /workspace/lath, base 7f5e0bc52a3e66113cd3e48ebe6f02d2d161bc10. The first eight modules, three consumers and negative controls are ready for qualification on the recorded revision. Review both alternative proof receipts and the dependency closure before credit."
+issues = "Rebuilt the eight bound modules and Main. Compared all 493 declarations, checked the two alternative proofs and accepted all three named targets. Nineteen construction modules still use upstream sources."
 weight = 5
 
 [[task]]
@@ -737,12 +737,12 @@ title = "Rebuild the Daugavet product and concentration arguments"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["OA05"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Replace the ten modules from SliceCharacterization through Recovery. Preserve the full local dependency graph, integrability assumptions, finite sums and quantifiers. Replay the consumers and reject a changed tail estimate and stale import."
 verify = "python3 tools/qualify.py run OA06"
 evidence = ""
 commit = ""
-issues = "Trace the arguments from multipliers and sign averages through product models and whole-ball concentration."
+issues = "Codex on work at /workspace/lath, base 3030d3a6e8e6c04c1bd43655184991ea02c5521e. Rebuild the ten modules from SliceCharacterization through Recovery. Check the complete dependency inventory and all consumers. Reject a changed tail bound and a stale import."
 weight = 5
 
 [[task]]

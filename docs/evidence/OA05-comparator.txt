@@ -1,0 +1,94 @@
+warning: PrimeNumberTheoremAnd: repository '<build>/.lake/packages/PrimeNumberTheoremAnd' has local changes
+warning: HexBareiss: repository '<build>/.lake/packages/HexBareiss' has local changes
+warning: lemmata: repository '<build>/.lake/packages/lemmata' has local changes
+warning: cslib: repository '<build>/.lake/packages/cslib' has local changes
+warning: complexitylib: repository '<build>/.lake/packages/complexitylib' has local changes
+warning: belyi: repository '<build>/.lake/packages/belyi' has local changes
+warning: formal-schemes: repository '<build>/.lake/packages/formal-schemes' has local changes
+warning: elliptic-curves: repository '<build>/.lake/packages/elliptic-curves' has local changes
+warning: tempered-fundamental-groups: repository '<build>/.lake/packages/tempered-fundamental-groups' has local changes
+warning: oka: repository '<build>/.lake/packages/oka' has local changes
+warning: orbicurve-cores: repository '<build>/.lake/packages/orbicurve-cores' has local changes
+warning: pi1: repository '<build>/.lake/packages/pi1' has local changes
+warning: heights: repository '<build>/.lake/packages/heights' has local changes
+warning: genl: repository '<build>/.lake/packages/genl' has local changes
+warning: tate-curves-theta: repository '<build>/.lake/packages/tate-curves-theta' has local changes
+warning: iut: repository '<build>/.lake/packages/iut' has local changes
+warning: gromov: repository '<build>/.lake/packages/gromov' has local changes
+warning: SphereEversion: repository '<build>/.lake/packages/SphereEversion' has local changes
+warning: schoenflies-lean: repository '<build>/.lake/packages/schoenflies-lean' has local changes
+warning: ClassFieldTheory: repository '<build>/.lake/packages/ClassFieldTheory' has local changes
+warning: AINTLIB: repository '<build>/.lake/packages/AINTLIB' has local changes
+warning: AbsorptionCutoff: repository '<build>/.lake/packages/AbsorptionCutoff' has local changes
+warning: StrongPNT: repository '<build>/.lake/packages/StrongPNT' has local changes
+warning: carleson: repository '<build>/.lake/packages/carleson' has local changes
+warning: rellich-kondrachov: repository '<build>/.lake/packages/rellich-kondrachov' has local changes
+warning: Zeta3Irrational: repository '<build>/.lake/packages/Zeta3Irrational' has local changes
+warning: fixed-point-theorems: repository '<build>/.lake/packages/fixed-point-theorems' has local changes
+Building ComparatorChallenges.DaugavetModuli
+warning: PrimeNumberTheoremAnd: repository '<build>/.lake/packages/PrimeNumberTheoremAnd' has local changes
+warning: HexBareiss: repository '<build>/.lake/packages/HexBareiss' has local changes
+warning: lemmata: repository '<build>/.lake/packages/lemmata' has local changes
+warning: cslib: repository '<build>/.lake/packages/cslib' has local changes
+warning: complexitylib: repository '<build>/.lake/packages/complexitylib' has local changes
+warning: belyi: repository '<build>/.lake/packages/belyi' has local changes
+warning: formal-schemes: repository '<build>/.lake/packages/formal-schemes' has local changes
+warning: elliptic-curves: repository '<build>/.lake/packages/elliptic-curves' has local changes
+warning: tempered-fundamental-groups: repository '<build>/.lake/packages/tempered-fundamental-groups' has local changes
+warning: oka: repository '<build>/.lake/packages/oka' has local changes
+warning: orbicurve-cores: repository '<build>/.lake/packages/orbicurve-cores' has local changes
+warning: pi1: repository '<build>/.lake/packages/pi1' has local changes
+warning: heights: repository '<build>/.lake/packages/heights' has local changes
+warning: genl: repository '<build>/.lake/packages/genl' has local changes
+warning: tate-curves-theta: repository '<build>/.lake/packages/tate-curves-theta' has local changes
+warning: iut: repository '<build>/.lake/packages/iut' has local changes
+warning: gromov: repository '<build>/.lake/packages/gromov' has local changes
+warning: SphereEversion: repository '<build>/.lake/packages/SphereEversion' has local changes
+warning: schoenflies-lean: repository '<build>/.lake/packages/schoenflies-lean' has local changes
+warning: ClassFieldTheory: repository '<build>/.lake/packages/ClassFieldTheory' has local changes
+warning: AINTLIB: repository '<build>/.lake/packages/AINTLIB' has local changes
+warning: AbsorptionCutoff: repository '<build>/.lake/packages/AbsorptionCutoff' has local changes
+warning: StrongPNT: repository '<build>/.lake/packages/StrongPNT' has local changes
+warning: carleson: repository '<build>/.lake/packages/carleson' has local changes
+warning: rellich-kondrachov: repository '<build>/.lake/packages/rellich-kondrachov' has local changes
+warning: Zeta3Irrational: repository '<build>/.lake/packages/Zeta3Irrational' has local changes
+warning: fixed-point-theorems: repository '<build>/.lake/packages/fixed-point-theorems' has local changes
+⚠ [8924/8924] Replayed ComparatorChallenges.DaugavetModuli
+warning: ComparatorChallenges/DaugavetModuli.lean:72:8: declaration uses `sorry`
+warning: ComparatorChallenges/DaugavetModuli.lean:85:8: declaration uses `sorry`
+warning: ComparatorChallenges/DaugavetModuli.lean:91:8: declaration uses `sorry`
+Build completed successfully (8924 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, OAI.ExactModuli.exact_main, OAI.ExactModuli.kadets_werner_existence, OAI.ExactModuli.exact_example, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from ComparatorChallenges.DaugavetModuli
+Building OAI.Analysis.Daugavet.Main
+warning: PrimeNumberTheoremAnd: repository '<build>/.lake/packages/PrimeNumberTheoremAnd' has local changes
+warning: HexBareiss: repository '<build>/.lake/packages/HexBareiss' has local changes
+warning: lemmata: repository '<build>/.lake/packages/lemmata' has local changes
+warning: cslib: repository '<build>/.lake/packages/cslib' has local changes
+warning: complexitylib: repository '<build>/.lake/packages/complexitylib' has local changes
+warning: belyi: repository '<build>/.lake/packages/belyi' has local changes
+warning: formal-schemes: repository '<build>/.lake/packages/formal-schemes' has local changes
+warning: elliptic-curves: repository '<build>/.lake/packages/elliptic-curves' has local changes
+warning: tempered-fundamental-groups: repository '<build>/.lake/packages/tempered-fundamental-groups' has local changes
+warning: oka: repository '<build>/.lake/packages/oka' has local changes
+warning: orbicurve-cores: repository '<build>/.lake/packages/orbicurve-cores' has local changes
+warning: pi1: repository '<build>/.lake/packages/pi1' has local changes
+warning: heights: repository '<build>/.lake/packages/heights' has local changes
+warning: genl: repository '<build>/.lake/packages/genl' has local changes
+warning: tate-curves-theta: repository '<build>/.lake/packages/tate-curves-theta' has local changes
+warning: iut: repository '<build>/.lake/packages/iut' has local changes
+warning: gromov: repository '<build>/.lake/packages/gromov' has local changes
+warning: SphereEversion: repository '<build>/.lake/packages/SphereEversion' has local changes
+warning: schoenflies-lean: repository '<build>/.lake/packages/schoenflies-lean' has local changes
+warning: ClassFieldTheory: repository '<build>/.lake/packages/ClassFieldTheory' has local changes
+warning: AINTLIB: repository '<build>/.lake/packages/AINTLIB' has local changes
+warning: AbsorptionCutoff: repository '<build>/.lake/packages/AbsorptionCutoff' has local changes
+warning: StrongPNT: repository '<build>/.lake/packages/StrongPNT' has local changes
+warning: carleson: repository '<build>/.lake/packages/carleson' has local changes
+warning: rellich-kondrachov: repository '<build>/.lake/packages/rellich-kondrachov' has local changes
+warning: Zeta3Irrational: repository '<build>/.lake/packages/Zeta3Irrational' has local changes
+warning: fixed-point-theorems: repository '<build>/.lake/packages/fixed-point-theorems' has local changes
+Build completed successfully (8951 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, OAI.ExactModuli.exact_main, OAI.ExactModuli.kadets_werner_existence, OAI.ExactModuli.exact_example, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from OAI.Analysis.Daugavet.Main
+Running Lean default kernel on solution.
+Lean default kernel accepts the solution
+Your solution is okay!
