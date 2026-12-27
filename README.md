@@ -182,7 +182,18 @@ target/release/lath-preview verify examples/strict_bound.lath --json
 expectations. Only the verification step can certify the whole manuscript.
 Configure an [LSP client](docs/specification/lsp.md) to use the same
 executable with `lsp` for diagnostics, goal hover, highlighting and
-formatting. The language server works on open standalone buffers.
+formatting. For linked files, start `lsp --root /absolute/path/to/Study`
+with a locked project. A client can follow references and compare proof
+status across unsaved buffers.
+
+To read the [paper offline](docs/specification/typesetting.md), use
+`target/release/lath-preview doc Study --html --output Reading`.
+For a live view, launch `target/release/lath-preview dev --root /absolute/path/to/Study`
+from a [preview client](docs/specification/lsp.md). A `lath/preview`
+request returns the article, open goals and both directions of the
+dependency graph for the requested snapshot. Clear old results when
+the snapshot changes or checking stops.
+
 Use the Python CLI for the [reference grammar](docs/spec.md).
 
 Run `make check-development` to check the development milestones and ordinary regressions. Performance measurements, independent builds, installation and public qualification belong to the separate [release checklist](ROADMAP.md#release-checklist).

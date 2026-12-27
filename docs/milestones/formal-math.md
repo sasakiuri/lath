@@ -241,8 +241,11 @@ DirichletL files and the challenge at the pinned OpenAI revision. Of
 these library modules, 2,924 are reachable from Nonvanishing. The two
 unreachable modules are Hecke.Nonvanishing and
 Hecke.ConditionalNonvanishing. The challenge imports Mathlib independently.
-The original theorem roster contains one target. The source selection
-does not establish a checked proof.
+The original theorem roster contains one target. The [character theorem](DirichletL/Character.lath)
+and the [zeta theorem](DirichletL/Nonvanishing.lath) supply separate
+namespace blocks with the same two imports. Each block must round-trip
+through Lath before the two replace the upstream entry module. This
+translation alone does not establish a checked proof.
 
 For OA10 regenerate its complete local
 proof dependency graph and require 1/1 with the unchanged comparison.
