@@ -849,7 +849,9 @@ class ServiceTests(unittest.TestCase):
             ("larger.lean", (), ["adding one"]),
             ("larger.lean", ("--explicit",), ["Lean lt_add_one x"]),
             ("step_bound.lean", ("--explicit",), ["Lean Nat.zero_le _", "Lean Nat.succ_le_succ ih"]),
-            ("semantic/methods.lean", (), ["reflexivity", "congruence", "symmetry", "transitivity"]),
+            # The real equality is reversed with the very premise supplied to Eq.symm.
+            ("semantic/methods.lean", (), [
+                "reflexivity", "congruence", "reversing equality totalValue", "transitivity"]),
             ("semantic/methods.lean", ("--explicit",), [
                 "Lean rfl", "Lean congr congrArg Add.add sameInput rfl", "Lean Eq.symm totalValue",
                 "Lean lt_of_le_of_lt upperBound margin"]),
