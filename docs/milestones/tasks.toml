@@ -807,12 +807,12 @@ title = "Rebuild the entire ISP proof without original proof modules"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["RP05", "RP07"]
-status = "Implemented"
+status = "Done"
 acceptance = "In two clean roots regenerate Solution and all 11 Minimal modules from Lath. Reconcile all local declarations and transitive dependencies. Require all three challenge results with the original pins and checks, zero proof escapes and no original proof source or artifacts. Reject a stale object and a hidden original dependency."
 verify = "python3 tools/qualify.py run RP08"
-evidence = ""
+evidence = "docs/evidence/RP08.md"
 commit = "bb15096b8174717f59928632b0fb0dcddeddfcea"
-issues = "Codex on work at /workspace/lath, base e2e5b61fc9f462631b910a861956978263f956d6. Two isolated Minimal.Slots builds now produce identical raw objects without suppressing any lint. Repeating both complete runs with the unchanged object gate and a reversed-introduction control."
+issues = "Both clean roots regenerated all 12 proof modules. All 600 local declarations reconciled and the same three challenge results passed both kernels with identical raw objects. Only the Statement interface was retained."
 weight = 5
 
 [[task]]
@@ -835,12 +835,12 @@ title = "Transfer the workflow to the first zeta23 statement"
 priority = "P2"
 milestone = "FM4"
 dependencies = ["RP08"]
-status = "Pending"
+status = "In Progress"
 acceptance = "On the separate zeta23 pin, reproduce two_thirds_on_critical_line in Lath with screened upstream lemma dependencies. Preserve the strict epsilon condition, threshold, interval and count coercion. Reject changing the interval to the cumulative one or reusing an ISP object."
 verify = "python3 tools/qualify.py run RP09"
 evidence = ""
 commit = ""
-issues = "Compare the first two entries of the pinned zeta23 comparator and keep their dependencies distinct."
+issues = "Codex on work at /workspace/lath, base f55d30f8414b442426ab2b40017636781c79423a. Check the interval zero count on the independent zeta23 pin. Bind the original epsilon, threshold and count coercion, screen dependencies and reject cumulative counts and foreign objects."
 weight = 4
 
 [[task]]

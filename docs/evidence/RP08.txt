@@ -1,0 +1,75 @@
+  generated Minimal.Blocks 66
+  generated Minimal.Slots 77
+  generated Minimal.Lemma1 29
+  generated Minimal.Lemma2Setup 53
+  generated Minimal.Lemma2Reach 3
+  generated Minimal.Lemma2Split 42
+  generated Minimal.Lemma2 4
+  generated Minimal.Tower 143
+  generated Minimal.Construction 108
+  generated Minimal.Limit 61
+  clean root 12 freshly generated modules
+  lake build
+test_complete_solution (tests.qualification_rp08.First.test_complete_solution) ...   lake env lean scripts/PrintAxioms.lean
+  lake env lean LathAudit.lean
+  lake env lean LathChallenge.lean
+  lake env lean LathLibrary.lean
+  checked 600 local declarations {'identical': 592, 'totalEquation': 5, 'separateProof': 3}
+  IspMinimal.exists_no_invariant_subspace checked supporting statement 63f81f9389793ee93aca181710d54cc4443c3b1d1380b42c6f89ad53fba85eb6
+  IspMinimal.ℓ2_separable checked supporting statement 951afbd8f4c8e249c5682ebed182e7b66ac6e5a35e81f47d7c0f4059aa086424
+  IspMinimal.ℓ2_not_finiteDimensional checked supporting statement 755e29a01c52e08623c823d1404db0daf0eab53b986ba642daeb92fd7eab425a
+  IspMinimal.theorem checked supporting statement 6110d60dc52a9bd3cd2f10cba719a7f8cc85a9f48ec6d0987f12b60362dad4f0
+  Solution.onL2 checked body 386857678a5be45b4ad2cd5d295346f61b46deb0b75a75fdf857db1bf5c5fe59
+  Solution.not_ISP checked body d8760b094d8f27f8e219376f48ef42a7ecc4c40429ce987b404acd88c07763c1
+  Solution.hilbert_space_form checked body becdd04272ff421c2d82208ba0d99e1b8a02b58b569833627945d909b04f5958
+  lake env comparator comparator.json
+  Running nanoda kernel on solution
+  nanoda kernel accepts the solution
+  Running Lean default kernel on solution.
+  Lean default kernel accepts the solution
+  Your solution is okay!
+ok
+test_hidden_original (tests.qualification_rp08.First.test_hidden_original) ... ok
+test_missing_support (tests.qualification_rp08.First.test_missing_support) ... ok
+test_square_parameters (tests.qualification_rp08.First.test_square_parameters) ... ok
+test_stale_tower (tests.qualification_rp08.First.test_stale_tower) ... ok
+  report SHA256 12bb2b9e58324963dc73a8a4a45482e559de001ed3ede5731043756bcb21bf90
+  generated Minimal.Blocks 66
+  generated Minimal.Slots 77
+  generated Minimal.Lemma1 29
+  generated Minimal.Lemma2Setup 53
+  generated Minimal.Lemma2Reach 3
+  generated Minimal.Lemma2Split 42
+  generated Minimal.Lemma2 4
+  generated Minimal.Tower 143
+  generated Minimal.Construction 108
+  generated Minimal.Limit 61
+  clean root 12 freshly generated modules
+  lake build
+test_independent_rebuild (tests.qualification_rp08.Second.test_independent_rebuild) ...   lake env lean scripts/PrintAxioms.lean
+  lake env lean LathAudit.lean
+  lake env lean LathChallenge.lean
+  lake env lean LathLibrary.lean
+  checked 600 local declarations {'identical': 592, 'totalEquation': 5, 'separateProof': 3}
+  IspMinimal.exists_no_invariant_subspace checked supporting statement 63f81f9389793ee93aca181710d54cc4443c3b1d1380b42c6f89ad53fba85eb6
+  IspMinimal.ℓ2_separable checked supporting statement 951afbd8f4c8e249c5682ebed182e7b66ac6e5a35e81f47d7c0f4059aa086424
+  IspMinimal.ℓ2_not_finiteDimensional checked supporting statement 755e29a01c52e08623c823d1404db0daf0eab53b986ba642daeb92fd7eab425a
+  IspMinimal.theorem checked supporting statement 6110d60dc52a9bd3cd2f10cba719a7f8cc85a9f48ec6d0987f12b60362dad4f0
+  Solution.onL2 checked body 386857678a5be45b4ad2cd5d295346f61b46deb0b75a75fdf857db1bf5c5fe59
+  Solution.not_ISP checked body d8760b094d8f27f8e219376f48ef42a7ecc4c40429ce987b404acd88c07763c1
+  Solution.hilbert_space_form checked body becdd04272ff421c2d82208ba0d99e1b8a02b58b569833627945d909b04f5958
+  lake env comparator comparator.json
+  Running nanoda kernel on solution
+  nanoda kernel accepts the solution
+  Running Lean default kernel on solution.
+  Lean default kernel accepts the solution
+  Your solution is okay!
+  two independent builds agree d970fd5a0ac4a5b1e4965cf9b0056aba655daee52710cef6bf3c00e991ed6d8b
+ok
+  report SHA256 f207d3ed16d1934443f609a0ba2d28aa93c2b4a2a6c57f2181348d86300d9707
+
+----------------------------------------------------------------------
+Ran 6 tests in 2340.338s
+
+OK
+Report SHA-256 dd7aedaad4c8ce7128d241b220bddbc7802ffdb674edb4ef94a7f518c8a6ac06
