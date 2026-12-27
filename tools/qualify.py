@@ -1143,6 +1143,24 @@ SUITES["OA05"] = Suite(
 )
 
 
+SUITES["H01"] = Suite(
+    "tests.qualification_h01",
+    (
+        "ProofChoices.test_both_kernel_operands_and_default",
+        "ProofChoices.test_branch_and_snapshot_identity",
+        "ProofChoices.test_cli_and_unwritten_rejections",
+        "ProofChoices.test_incomplete_choices_and_product_sign",
+        "ProofChoices.test_no_proof_payload_or_rank",
+    ),
+    (*SERVICE_INPUTS, "docs/specification/actions.md", "docs/milestones/features.md"),
+    binaries=(
+        "target/release/lath-preview", ".lake/build/lib/lean/backends/lean/Search.olean",
+        ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Data/Real/Basic.olean",
+    ),
+    executables=("lake", "lean"),
+)
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
