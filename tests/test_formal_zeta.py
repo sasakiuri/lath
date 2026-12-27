@@ -4,6 +4,7 @@ from dataclasses import replace
 import json
 import unittest
 
+from tests.formal_origins import effective_modules
 from tools.formal_projects import ANTHROPIC, OPENAI, digest
 from tools.formal_zeta import TARGETS, TOOLCHAIN, closure, select
 
@@ -38,6 +39,37 @@ class ZetaBoundary(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, error):
                 fixture.validate({"lake-manifest.json": data,
                                   "lean-toolchain": b"leanprover/lean4:v4.34.1\n"})
+
+    def test_physical_proof_copies(self):
+        raw = {"A": {"declarations": ["f.eq_1", "proof"]},
+               "B": {"declarations": ["f.eq_1", "harmonic.eq_1"]}}
+        a = dict(module="A", owned=raw["A"]["declarations"], copies=[])
+        b = dict(module="B", owned=[], copies=[["f.eq_1", "A"], ["harmonic.eq_1", "Mathlib.H"]])
+        graph = {"f.eq_1": dict(kind="theorem", module="A"),
+                 "harmonic.eq_1": dict(kind="theorem", module="Mathlib.H")}
+
+        def check(rows, targets=("proof",), deps=graph):
+            return effective_modules(raw, map(json.dumps, rows), targets, deps)
+
+        modules, audit = check([b, a])
+        self.assertEqual(modules["B"]["declarations"], [])
+        self.assertEqual(audit["copies"]["f.eq_1"], dict(owner="A", copies=["B"]))
+        self.assertEqual((audit["groups"], audit["occurrences"], audit["owned"]), (1, 4, 2))
+        self.assertEqual(check([a, b]), (modules, audit))
+        self.assertEqual(len(raw["B"]["declarations"]), 2)
+        for rows in ([a], [b, b], [a, dict(b, copies=b["copies"][:1])],
+                     [a, dict(b, copies=[["f.eq_1", "B"], b["copies"][1]])],
+                     [a, dict(b, copies=[["f.eq_1", "Challenge"], b["copies"][1]])],
+                     [a, dict(b, owned=["f.eq_1"], copies=b["copies"][1:])],
+                     [a, dict(b, copies=b["copies"] + b["copies"][:1])],
+                     [a, dict(b, copies=[b["copies"][0], ["harmonic.eq_1", "A"]])]):
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                check(rows)
+        with self.assertRaisesRegex(ValueError, "Unexpected copy"):
+            check([a, b], targets=["f.eq_1"])
+        for false in [dict(kind="theorem", module="B"), dict(kind="def", module="A")]:
+            with self.assertRaisesRegex(ValueError, "Dependency disagrees"):
+                check([a, b], deps={"f.eq_1": false})
 
     def test_screen_imports(self):
         graph = {"Zeta23.Final": ["Init", "Init", "Zeta23.Main", "Mathlib.Analysis.SpecialFunctions.Log.Basic"],

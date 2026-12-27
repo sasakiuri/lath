@@ -1227,6 +1227,7 @@ SUITES["OA07"] = Suite(
 ZETA_INPUTS = (
     *LIBRARY_INPUTS, "tools/formal_zeta.py", "tests/test_formal_zeta.py",
     "tests/formal_interval.py", "tools/formal_declarations.py",
+    "tests/formal_origins.py", "backends/lean/formal/Origins.lean",
     "backends/lean/formal/Imports.lean", "backends/lean/formal/Declarations.lean",
     "docs/milestones/zeta23/Solution.lath", "docs/evidence/RP02-reference.json",
 )
