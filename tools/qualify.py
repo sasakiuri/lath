@@ -471,6 +471,7 @@ SUITES = {
             *CONVERSION_INPUTS, "crates/lath/tests/common/readings.json",
             "crates/lath/examples/derive/logic.lath", "crates/lath/examples/derive/logic.lean",
             "crates/lath/tests/readings.rs", "tests/qualification_conversion.py",
+            "docs/milestones/NamedPremises.lath", "docs/milestones/NamedPremises.lean",
             "docs/specification/readings.md", "docs/specification/completion.md",
             "docs/specification/derivations.md", "docs/specification/catalog.md",
             "examples/semantic/methods.lean", "tests/spec_catalog.py", "tools/spec_catalog.py",
@@ -1355,6 +1356,23 @@ SUITES["L01"] = Suite(
         "LocalFacts.test_unsupported_before_submission",
     ),
     LOCAL_FACT_INPUTS, binaries=REPLACEMENT_BINARIES, executables=("lean", "lake"),
+)
+
+
+SUITES["L02"] = Suite(
+    "tests.qualification_l02",
+    (
+        "NamedPremises.test_both_endpoints",
+        "NamedPremises.test_reject_invalid_operands",
+        "NamedPremises.test_selective_fallback",
+        "NamedPremises.test_swapped_operands",
+    ),
+    (
+        *dict.fromkeys((*LOCAL_FACT_INPUTS, *SUITES["T03"].inputs)),
+        "tests/qualification_l01.py", "tests/qualification_readings.py",
+    ),
+    binaries=tuple(dict.fromkeys((*REPLACEMENT_BINARIES, *CONVERSION_BINARIES))),
+    executables=("cargo", "rustc", "lean", "lake"),
 )
 
 

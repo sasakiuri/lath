@@ -54,7 +54,7 @@ class ReadingsTests(unittest.TestCase):
         ])
         self.check_group(["choices_and_limits"], [
             "choice left h 1", "choice right k 0", "choice symmetry natural",
-            "choice alternate structured", "choice exhausted structured", "choice comments natural",
+            "choice alternate natural", "choice exhausted structured", "choice comments natural",
         ])
 
     def test_reverse(self):

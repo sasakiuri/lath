@@ -691,13 +691,13 @@ fn choices_and_limits() {
             "alternate",
             alternate.as_str(),
             BUDGET,
-            "Lean Eq.symm k",
+            "reversing equality k",
             "k",
             0,
         ),
         ("exhausted", SYMM, 0, "Lean Eq.symm h", "h", 1),
     ] {
-        let class = if id == "symmetry" {
+        let class = if id != "exhausted" {
             "natural"
         } else {
             "structured"
@@ -710,19 +710,11 @@ fn choices_and_limits() {
         let decision = &r["reading"]["decisions"][0];
         assert_eq!(decision["original"], format!("Lean Eq.symm {proof}"));
         if class == "natural" {
-            assert_eq!(decision["candidate"], "symmetry");
+            assert_eq!(decision["candidate"], reason);
             assert_eq!(decision["class"], "natural");
             assert!(r["reading"]["fallback"].is_null());
         } else {
-            let fallback = &r["reading"]["fallback"];
-            assert_eq!(
-                fallback,
-                if id == "alternate" {
-                    "correspondence.mismatch"
-                } else {
-                    "derive.exhausted"
-                }
-            );
+            assert_eq!(r["reading"]["fallback"], "derive.exhausted");
         }
         println!("T03 choice {id} {class}");
     }
@@ -1216,13 +1208,59 @@ fn mathematical_reasoning() {
 }
 
 #[test]
+fn compare_named_choice() {
+    let mut worker = worker();
+    let lean = include_str!("../../../docs/milestones/NamedPremises.lean");
+    let lath = include_str!("../../../docs/milestones/NamedPremises.lath");
+    for (id, before, after, index) in [
+        ("first", "by symmetry", "by reversing equality k", 0),
+        ("second", "by reversing equality k", "by symmetry", 1),
+        (
+            "named",
+            "by reversing equality k",
+            "by reversing equality h",
+            1,
+        ),
+        (
+            "local",
+            "by reversing equality saved",
+            "by reversing equality k",
+            2,
+        ),
+    ] {
+        assert_eq!(lath.matches(before).count(), 1);
+        let candidate = lath.replace(before, after);
+        let r = compare(&mut worker, lean, id, &candidate, BUDGET);
+        outcome(&r, id, lean, "mismatch", "unsupported");
+        assert_eq!(r["reconstructed"], candidate);
+        let mut last = 0;
+        let original = accepted(&r["original"]["evidence"], &mut last);
+        let replay = checked(&r["replay"], &candidate, BUDGET, &mut last);
+        let left = list(&original["declarations"]);
+        let right = list(&replay["declarations"]);
+        assert_eq!((left.len(), right.len()), (3, 3));
+        for (i, (a, b)) in left.iter().zip(right).enumerate() {
+            assert_eq!(a["name"], b["name"]);
+            assert!(same_term(a, b, "typeExpr"));
+            assert_eq!(same_term(a, b, "bodyExpr"), i != index);
+        }
+        let mismatch = list(&r["diagnostics"]).last().unwrap();
+        assert!(text(&mismatch["path"]).starts_with("bodyExpr."));
+        assert!(!excerpt(lean, &mismatch["span"]).is_empty());
+        println!("T03 named {id} mismatch bodyExpr");
+    }
+}
+
+#[test]
 fn selective_fallback() {
     let mut worker = worker();
-    let source = format!("{SYMM}theorem otherEq (a b : ℕ) (h k : a = b) : b = a := Eq.symm k\n");
+    let source = format!(
+        "{SYMM}theorem otherEq (a b c : ℕ) (h k : a = b) (t : b = c) : a = c := Eq.trans k t\n"
+    );
     let r = from_lean(&mut worker, &source, "selective", BUDGET);
     outcome(&r, "selective", &source, "converted", "structured");
     endpoints(&r, &["reverseEq", "otherEq"], BUDGET);
-    reason_order(&r, &["symmetry", "Lean Eq.symm k"]);
+    reason_order(&r, &["symmetry", "Lean Eq.trans k t"]);
     let reading = &r["reading"];
     assert_eq!(reading["fallback"], "correspondence.mismatch");
     assert_eq!(reading["failure"]["index"], 1);
@@ -1232,7 +1270,7 @@ fn selective_fallback() {
         .into_iter()
         .enumerate()
     {
-        assert_eq!(choices[i]["candidate"], "symmetry");
+        assert_eq!(choices[i]["candidate"], ["symmetry", "transitivity"][i]);
         assert_eq!(choices[i]["class"], class);
         assert_eq!(choices[i]["premises"][0]["sourceName"], name);
     }

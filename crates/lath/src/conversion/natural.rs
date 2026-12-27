@@ -380,6 +380,42 @@ fn local_equality(summary: &Value, path: &str, usage: &Value) -> bool {
     })
 }
 
+// A bare symmetry step searches the context in declaration order. Preserve
+// the short form for the first equality but give other binders by name.
+// The bvar must be the proof argument, not a use in the implicit type,
+// either side of the equality, or another step of the same declaration.
+fn named_symmetry(
+    summary: &Value,
+    path: &str,
+    name: &str,
+    premises: &[&Value],
+    locals: &[&Value],
+) -> bool {
+    let operand = format!("{path}.argument");
+    let Some(proof) = premises
+        .iter()
+        .chain(locals)
+        .find(|p| p["path"] == operand && p["sourceName"] == name)
+    else {
+        return false;
+    };
+    if local_equality(summary, path, proof) {
+        return true;
+    }
+    let first = summary["bindings"].as_array().and_then(|rows| {
+        rows.iter()
+            .find(|b| b["premise"] == true && b["domainHead"] == "Eq")
+    });
+    if first.is_some_and(|b| b["node"] != proof["binder"]) {
+        return true;
+    }
+    // Keep the established reading for real scalar equalities.
+    let ty = format!("{path}.function.function.function.argument");
+    summary["constants"]
+        .as_array()
+        .is_some_and(|cs| cs.iter().any(|c| c["path"] == ty && c["name"] == "Real"))
+}
+
 pub(crate) fn choose(
     summary: &Value,
     step: &Value,
@@ -515,17 +551,8 @@ pub(crate) fn choose(
             fallback = Some("reading.nested_application");
         } else if head == "Eq.symm"
             && words.len() == 2
-            && application.is_some_and(|path| {
-                let ty = format!("{path}.function.function.function.argument");
-                let fact = format!("{path}.argument");
-                summary["constants"]
-                    .as_array()
-                    .is_some_and(|cs| cs.iter().any(|c| c["path"] == ty && c["name"] == "Real"))
-                    && summary["uses"].as_array().is_some_and(|uses| {
-                        uses.iter()
-                            .any(|u| u["path"] == fact && u["sourceName"] == words[1])
-                    })
-            })
+            && application
+                .is_some_and(|path| named_symmetry(summary, path, words[1], &selected, &locals))
         {
             candidate = format!("reversing equality {}", words[1]);
         } else if head == "Eq.trans"

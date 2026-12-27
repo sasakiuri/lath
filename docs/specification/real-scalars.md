@@ -54,6 +54,11 @@ annotations and binder identity are checked before emission.
 | `reversing equality h` | `x = y` | `y = x` |
 | `substitution h` | `x = y` | Replace occurrences of `x` by `y` in an arithmetic expression on the left to obtain the right side. |
 
+The equality rule `reversing equality h` also applies to other supported
+types. Its single operand must prove the reversed equality at those exact
+types. It uses no cast or search. See the [named premise
+examples](readings.md#choosing-a-premise).
+
 The [closed rule table](../../crates/lath/src/mir/scalar.rs) fixes the
 library heads and proof arguments. It cannot accept an arbitrary tactic.
 For `substitution h` the two sides must differ. The reader permits one forward

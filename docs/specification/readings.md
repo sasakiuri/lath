@@ -32,13 +32,30 @@ proof
 end
 ```
 
-The method takes the first usable equality in scope. Applied to the second
-proof, that wording still proves the goal. It changes the operand of
-`Eq.symm` from the innermost bound variable (index 0 for `k`) to the
-next one (index 1 for `h`). The comparison rejects the proposal. The
-service can check and return the explicit step `by Lean Eq.symm k` with
-class `structured`. When the caller supplies a candidate, a mismatch
-remains a mismatch. No substitute is tried on that path.
+The method takes the first usable equality in scope. For the second proof
+the reader writes `by reversing equality k`. Its proof argument is the
+innermost bound variable (index 0 for `k`). Replacing this step with
+`by symmetry` or `by reversing equality h` uses index 1 instead. Both
+prove the same goal. The comparison rejects either substitution. No
+substitute is tried for a candidate supplied by the caller.
+
+The reader matches the proof operand at the final argument of the
+`Eq.symm` application. It uses the named form for a later equality
+premise, a local equality or a real scalar equality. The short form
+remains available for the first equality premise on natural numbers.
+The selected binder must be in scope and the proof must reconstruct
+the same checked term. For example, the second proof in
+[NamedPremises.lean](../milestones/NamedPremises.lean) reads
+
+```text
+  have rev : b = a by reversing equality k
+  by rev
+```
+
+The [third proof](../milestones/NamedPremises.lath) first saves `k`
+as `saved`. There the operand must be `saved` even though using `k`
+directly proves the same equality. Nested applications such as
+`Eq.symm (Eq.symm k)` retain both applications under `by Lean`.
 
 ## Library interface
 

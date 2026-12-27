@@ -1,0 +1,30 @@
+theorem firstChoice
+  let a, b ∈ ℕ
+  assume h : a = b
+  assume k : a = b
+  show b = a
+proof
+  have rev : b = a by symmetry
+  by rev
+end
+
+theorem secondChoice
+  let a, b ∈ ℕ
+  assume h : a = b
+  assume k : a = b
+  show b = a
+proof
+  have rev : b = a by reversing equality k
+  by rev
+end
+
+theorem localChoice
+  let a, b ∈ ℕ
+  assume h : a = b
+  assume k : a = b
+  show b = a
+proof
+  have saved : a = b by k
+  have rev : b = a by reversing equality saved
+  by rev
+end

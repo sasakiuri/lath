@@ -133,6 +133,9 @@ pub(super) fn check(text: &str, goal: &Value, facts: &[Value]) -> Result<(), &'s
         ("totality of order", Some("∨"), []) => {
             x[0] == "≤" && x[2][1] == "ℝ" && binary(y, "≤", &x[3], &x[2])
         }
+        // Eq.symm is polymorphic. Still require the written premise
+        // to have exactly the reversed endpoints, including their types.
+        ("reversing equality", Some("="), [h]) => binary(h, "=", y, x),
         _ if x[1] != "ℝ" || y[1] != "ℝ" => false,
         ("absolute value bound", Some("≤"), []) => y[0] == "abs" && alpha(x, &y[2]),
         ("comparison of squares", Some("≤"), [sq, sign]) => {
@@ -182,7 +185,6 @@ pub(super) fn check(text: &str, goal: &Value, facts: &[Value]) -> Result<(), &'s
         ("two divided by two", Some("="), []) => {
             x[0] == "/" && number(&x[2], "2") && number(&x[3], "2") && number(y, "1")
         }
-        ("reversing equality", Some("="), [h]) => binary(h, "=", y, x),
         ("substitution", Some("="), [h]) => {
             h[0] == "=" && h[2][1] == "ℝ" && substitution(x, y, &h[2], &h[3])
         }
