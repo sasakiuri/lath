@@ -1,0 +1,28 @@
+  lake build
+test_all_three_proofs (tests.qualification_rp04.Solution.test_all_three_proofs) ...   lake env lean scripts/PrintAxioms.lean
+  lake env lean LathAudit.lean
+  lake env lean LathChallenge.lean
+  Solution.onL2 checked body 386857678a5be45b4ad2cd5d295346f61b46deb0b75a75fdf857db1bf5c5fe59
+  Solution.not_ISP checked body d8760b094d8f27f8e219376f48ef42a7ecc4c40429ce987b404acd88c07763c1
+  Solution.hilbert_space_form checked body becdd04272ff421c2d82208ba0d99e1b8a02b58b569833627945d909b04f5958
+  lake env comparator comparator.json
+  Running nanoda kernel on solution
+  nanoda kernel accepts the solution
+  Running Lean default kernel on solution.
+  Lean default kernel accepts the solution
+  Your solution is okay!
+ok
+test_concrete_and_existential_spaces (tests.qualification_rp04.Solution.test_concrete_and_existential_spaces) ...   rejected by existence Type mismatch
+  rejected by operator Type mismatch
+  Lean accepted show OnL2
+proof
+  by operator comparison rejected Changed statement
+ok
+test_forbidden_imports_and_admissions (tests.qualification_rp04.Solution.test_forbidden_imports_and_admissions) ... ok
+  report SHA256 8513eb7a4f8979cf110096a9620da106bb1b9b382a70d1875b9dca50988bf06c
+
+----------------------------------------------------------------------
+Ran 3 tests in 782.544s
+
+OK
+Report SHA-256 00484a8a46b46c54b82f36470359b3f49525ecdb209378bd1d7cb14d0cfecccb

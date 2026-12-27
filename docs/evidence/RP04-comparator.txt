@@ -1,0 +1,18 @@
+Building Challenge
+⚠ [8925/8926] Replayed Challenge
+warning: Challenge.lean:15:8: declaration uses `sorry`
+warning: Challenge.lean:18:8: declaration uses `sorry`
+warning: Challenge.lean:21:8: declaration uses `sorry`
+Build completed successfully (8926 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, Solution.onL2, Solution.not_ISP, Solution.hilbert_space_form, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+Building Solution
+ℹ [8935/8937] Replayed Minimal.Main
+info: Minimal/Main.lean:80:0: 'IspMinimal.exists_no_invariant_subspace' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Minimal/Main.lean:81:0: 'IspMinimal.theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (8937 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, Solution.onL2, Solution.not_ISP, Solution.hilbert_space_form, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running Lean default kernel on solution.
+Lean default kernel accepts the solution
+Your solution is okay!
