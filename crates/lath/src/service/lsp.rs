@@ -103,6 +103,49 @@ impl Server {
         self.queue.retain(|job| !retire(job));
     }
 
+    fn schedule(&mut self, doc: Arc<Document>) {
+        for state in ["unchecked", "checking"] {
+            self.output.push(notify(STATUS, doc.status(state)));
+        }
+        self.queue.push_back(Job::new(Task::Check, doc, None));
+    }
+
+    // An edit to an import can change the meaning of every open file.
+    // Rebind peers even when their own bytes and LSP versions stay fixed.
+    fn refresh(&mut self, except: &str) -> Result<(), &'static str> {
+        self.invalidate(|_| true, MODIFIED);
+        let mut ready = Vec::new();
+        let blocked = self.buffers.values().any(|b| b.current.is_none());
+        for (uri, buffer) in &mut self.buffers {
+            if uri == except {
+                continue;
+            }
+            let Some(old) = &buffer.current else { continue };
+            if blocked {
+                let mut state = old.status("unavailable");
+                state["snapshot"] = Value::Null;
+                state["identityReason"] = json!("An open project buffer is unavailable");
+                self.output.push(notify(STATUS, state.clone()));
+                state["diagnostics"] = json!([]);
+                self.output.push(notify(PUBLISH, state));
+                continue;
+            }
+            let doc = Arc::new(Document::new(
+                uri,
+                old.version,
+                self.generation,
+                old.source.clone(),
+                self.project.clone(),
+            )?);
+            buffer.current = Some(doc.clone());
+            ready.push(doc);
+        }
+        for doc in ready {
+            self.schedule(doc);
+        }
+        Ok(())
+    }
+
     fn changed(
         &mut self,
         uri: &str,
@@ -114,19 +157,29 @@ impl Server {
             version: next,
             current: None,
         };
-        self.buffers.insert(uri.to_owned(), buffer);
+        let restored = self
+            .buffers
+            .insert(uri.to_owned(), buffer)
+            .is_some_and(|prior| prior.current.is_none());
         self.generation = self
             .generation
             .checked_add(1)
             .ok_or("Document counter exhausted")?;
+        let mut refresh = false;
         let doc = source.and_then(|source| {
+            if let Some(project) = &self.project {
+                let updated = project.update(uri, Some(&source))?;
+                refresh = restored || !Arc::ptr_eq(project, &updated);
+                self.project = Some(updated);
+            }
             Document::new(uri, next, self.generation, source, self.project.clone())
         });
         let doc = match doc {
             Ok(doc) => Arc::new(doc),
             Err(message) => {
-                if self.project.is_some() {
-                    self.invalidate(|_| true, MODIFIED);
+                if let Some(project) = &self.project {
+                    self.project = Some(project.update(uri, None)?);
+                    self.refresh(uri)?;
                 }
                 let mut state = json!({"uri":uri,"version":next,"state":"unavailable",
                     "verified":false,"revision":null,"snapshot":null,"identityReason":message});
@@ -137,10 +190,13 @@ impl Server {
             }
         };
         self.buffers.get_mut(uri).unwrap().current = Some(doc.clone());
-        for state in ["unchecked", "checking"] {
-            self.output.push(notify(STATUS, doc.status(state)));
+        if self.project.is_some() && self.buffers.values().any(|b| b.current.is_none()) {
+            return self.refresh("");
         }
-        self.queue.push_back(Job::new(Task::Check, doc, None));
+        if refresh {
+            self.refresh(uri)?;
+        }
+        self.schedule(doc);
         Ok(())
     }
 
@@ -196,6 +252,7 @@ impl Server {
             "textDocument/didClose" => {
                 let closed = self.buffers.remove(uri).ok_or("Document is not open")?;
                 self.invalidate(|job| job.doc.uri == uri, MODIFIED);
+                let restored = closed.current.is_none();
                 let mut state = closed.current.map_or_else(
                     || {
                         json!({"uri":uri,"version":closed.version,"state":"closed","verified":false,
@@ -205,6 +262,13 @@ impl Server {
                 );
                 state["diagnostics"] = json!([]);
                 self.output.push(notify(PUBLISH, state));
+                if let Some(project) = &self.project {
+                    let updated = project.update(uri, None)?;
+                    if restored || !Arc::ptr_eq(project, &updated) {
+                        self.project = Some(updated);
+                        self.refresh(uri)?;
+                    }
+                }
                 Ok(())
             }
             _ => unreachable!(),

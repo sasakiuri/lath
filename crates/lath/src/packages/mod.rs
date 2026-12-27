@@ -2,7 +2,9 @@
 //! the same immutable inputs and link the same typed graph. Only explicit
 //! initialization and relocking may publish metadata. No proof credit.
 
+mod buffers;
 mod files;
+pub(crate) use buffers::Buffers;
 mod input;
 pub(crate) mod repair;
 pub(crate) use input::project_input;

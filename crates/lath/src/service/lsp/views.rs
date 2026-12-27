@@ -148,7 +148,7 @@ pub(super) fn hover(doc: &Document, byte: usize) -> Option<Value> {
     )
 }
 
-fn diagnostic(doc: &Document, entry: &Value) -> Value {
+pub(super) fn diagnostic(doc: &Document, entry: &Value) -> Value {
     let range = select::span(&entry["span"])
         .and_then(|span| doc.range(span))
         .or_else(|| doc.range([0, 0]));

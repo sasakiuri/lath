@@ -10,7 +10,12 @@ use crate::{
     Error,
 };
 use serde_json::{json, Value};
-use std::{collections::BTreeMap, fmt::Write, path::Path};
+use std::{
+    collections::BTreeMap,
+    fmt::Write,
+    path::Path,
+    sync::{Arc, OnceLock},
+};
 
 type Span = [usize; 2];
 
@@ -27,9 +32,22 @@ struct Definition {
     span: Span,
 }
 
-pub(super) struct Project {
+struct Base {
     disk: packages::Project,
     receipt: Value,
+    index: Index,
+}
+
+/// Immutable across jobs. Only the worker parses an overlay, and all
+/// documents in one generation share the same link result, including errors.
+pub(super) struct Project {
+    base: Arc<Base>,
+    receipt: Value,
+    edits: packages::Buffers,
+    overlay: OnceLock<Result<Index, Error>>,
+}
+
+pub(super) struct Index {
     units: Vec<Unit>,
     files: Vec<File>,
     by_uri: BTreeMap<String, usize>,
@@ -59,7 +77,133 @@ impl Project {
     pub fn open(root: &Path) -> Result<Self, Error> {
         let disk = packages::Project::open(root)?;
         let receipt = disk.input()?;
-        let (graph, linked) = disk.link()?;
+        let index = Index::new(&disk, &receipt, disk.link()?)?;
+        disk.check()?;
+        let base = Arc::new(Base {
+            disk,
+            receipt: receipt.clone(),
+            index,
+        });
+        Ok(Self {
+            base,
+            receipt,
+            edits: packages::Buffers::new(),
+            overlay: OnceLock::new(),
+        })
+    }
+
+    pub fn contains(&self, uri: &str) -> bool {
+        self.base.index.by_uri.contains_key(uri)
+    }
+
+    fn original(&self, uri: &str) -> Option<&Unit> {
+        let index = &self.base.index;
+        index.units.get(*index.by_uri.get(uri)?)
+    }
+
+    pub fn identify(&self, uri: &str, source: &str) -> Option<(String, &Value)> {
+        let u = self.original(uri)?;
+        let expected = self
+            .edits
+            .get(&u.path)
+            .map_or(u.source.as_str(), AsRef::as_ref);
+        (source == expected).then(|| (u.path.clone(), &self.receipt))
+    }
+
+    pub fn current(&self) -> bool {
+        self.base.disk.check().is_ok()
+    }
+
+    pub fn update(
+        self: &Arc<Self>,
+        uri: &str,
+        source: Option<&str>,
+    ) -> Result<Arc<Self>, &'static str> {
+        let unit = self.original(uri).ok_or("Unknown project unit")?;
+        let source = source.filter(|&text| text != unit.source);
+        if self.edits.get(&unit.path).map(AsRef::as_ref) == source {
+            return Ok(self.clone());
+        }
+        let mut edits = self.edits.clone();
+        match source {
+            Some(text) => {
+                edits.insert(unit.path.clone(), Arc::from(text));
+            }
+            None => {
+                edits.remove(&unit.path);
+            }
+        }
+        let receipt = self
+            .base
+            .disk
+            .buffer_input(&self.base.receipt, &edits)
+            .map_err(|_| "Project buffer exceeds a limit or selects a shared package")?;
+        Ok(Arc::new(Self {
+            base: self.base.clone(),
+            receipt,
+            edits,
+            overlay: OnceLock::new(),
+        }))
+    }
+
+    pub fn diagnostics(&self, doc: &Document) -> Value {
+        let (state, diagnostics) = match self.index() {
+            Ok(index) => {
+                let unit = &index.units[index.by_uri[&doc.uri]];
+                let entries = select::items(&unit.resolution["diagnostics"]);
+                let state = if entries.iter().any(|d| d["code"] == "proof.hole") {
+                    "incomplete"
+                } else {
+                    "unchecked"
+                };
+                (
+                    state,
+                    entries
+                        .iter()
+                        .map(|entry| super::views::diagnostic(doc, entry))
+                        .collect(),
+                )
+            }
+            Err(error) => {
+                let code = error
+                    .message
+                    .split_once(": ")
+                    .map_or("project.unlinked", |(c, _)| c);
+                (
+                    "unavailable",
+                    vec![super::views::diagnostic(
+                        doc,
+                        &json!({
+                            "code":code, "message":"The current project sources cannot be linked"
+                        }),
+                    )],
+                )
+            }
+        };
+        let mut status = doc.status(state);
+        status["diagnostics"] = Value::Array(diagnostics);
+        status
+    }
+
+    pub fn index(&self) -> Result<&Index, &Error> {
+        if self.edits.is_empty() {
+            return Ok(&self.base.index);
+        }
+        self.overlay
+            .get_or_init(|| {
+                let disk = &self.base.disk;
+                Index::new(disk, &self.receipt, disk.link_buffers(&self.edits)?)
+            })
+            .as_ref()
+    }
+}
+
+impl Index {
+    fn new(
+        disk: &packages::Project,
+        receipt: &Value,
+        (graph, linked): (Value, crate::modules::Linked),
+    ) -> Result<Self, Error> {
         let units = format::units(&graph["modules"], linked).map_err(|_| invalid())?;
         let mut files = Vec::new();
         let mut by_uri = BTreeMap::new();
@@ -119,28 +263,12 @@ impl Project {
                 last = end;
             }
         }
-        disk.check()?;
         Ok(Self {
-            disk,
-            receipt,
             units,
             files,
             by_uri,
             definitions,
         })
-    }
-
-    pub fn contains(&self, uri: &str) -> bool {
-        self.by_uri.contains_key(uri)
-    }
-
-    pub fn identify(&self, uri: &str, source: &str) -> Option<(String, &Value)> {
-        let u = &self.units[*self.by_uri.get(uri)?];
-        (u.source == source).then(|| (u.path.clone(), &self.receipt))
-    }
-
-    pub fn current(&self) -> bool {
-        self.disk.check().is_ok()
     }
 
     fn at(&self, uri: &str, byte: usize) -> Option<(usize, Span)> {

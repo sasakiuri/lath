@@ -68,18 +68,22 @@ impl Job {
         }
         let d = &self.doc;
         if let Some(project) = &d.project {
-            return match self.task {
-                Task::Check => {
-                    let mut status = d.status("unchecked");
-                    status["diagnostics"] = serde_json::json!([]);
-                    Ok(status)
+            match self.task {
+                Task::Check => return Ok(project.diagnostics(d)),
+                Task::Tokens => {
+                    return views::tokens(d).ok_or((-32603, "Source tokens unavailable"))
                 }
+                _ => (),
+            }
+            let project = project
+                .index()
+                .map_err(|_| (-32803, "The project cannot be linked"))?;
+            return match self.task {
                 Task::Definition(pos) => Ok(project.definition(&d.uri, pos).unwrap_or(Value::Null)),
                 Task::References(pos, include) => project
                     .references(&d.uri, pos, include)
                     .ok_or((-32603, "Invalid project reference span")),
                 Task::Hover(pos) => Ok(project.hover(d, pos).unwrap_or(Value::Null)),
-                Task::Tokens => views::tokens(d).ok_or((-32603, "Source tokens unavailable")),
                 _ => Err((-32601, "Method not found")),
             };
         }

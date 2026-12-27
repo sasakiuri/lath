@@ -134,6 +134,10 @@ impl Capture {
             .get(unit)
             .ok_or_else(|| unsafe_path(unit))?
             .len();
+        self.resized(unit, before, next)
+    }
+
+    pub(super) fn resized(&self, unit: &str, before: usize, next: usize) -> Result<usize, Error> {
         let sources: usize = self
             .members
             .values()

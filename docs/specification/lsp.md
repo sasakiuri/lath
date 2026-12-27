@@ -98,14 +98,29 @@ latter file and repeat on `fixed` to reach `vendor/Number/Seed.lath`.
   Private and unexported declarations can be selected within their own
   module. Cross-module navigation follows only exported declarations.
 
-Each open buffer must match the captured source. A mismatched or invalid
-buffer suspends navigation until resynchronized or closed. The server
-checks the directory, inputs and environment before replying. A disk
-change retires this capture. Restart the server after saving. The status
-reports `mode: "project"`, the root-relative unit and the locked v2 input
-snapshot. Navigation leaves proof status unchecked. Project mode also
-offers semantic tokens. Formatting and quick fixes remain standalone
-operations.
+The status reports `mode: "project"`, the root-relative unit and the
+snapshot of all active sources. The server rechecks the disk capture and
+environment before replying. A disk change retires this capture. Restart
+the server after saving. Project mode also offers semantic tokens.
+Formatting and quick fixes remain standalone operations.
+
+### Unsaved project sources
+
+An open, changed buffer replaces the captured bytes of its linked file in
+memory. This includes files in a local dependency. A package present at
+multiple paths in a diamond cannot be edited through a single representative.
+Each overlay snapshot includes the base snapshot, original lock digest and
+active source revisions. No lock, source or artifact is written. Undoing
+the last difference or closing all changed buffers restores the original
+input identity.
+
+A changed snapshot retires pending work in every open buffer. Each receives
+fresh diagnostics, even when its own version stays fixed. If the current
+sources cannot be linked, navigation fails with `-32803` until repaired.
+A malformed incremental edit suspends all project requests with `-32801`
+until the buffer is resynchronized or closed. A proof hole keeps linked
+navigation available and appears in the owning file's diagnostics.
+Navigation alone never verifies a proof.
 
 ## Session protocol
 

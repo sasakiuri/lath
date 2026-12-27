@@ -27,7 +27,7 @@ def write(root, files):
     for name, text in files.items():
         target = root / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode())
+        target.write_bytes(text if isinstance(text, bytes) else text.encode())
 
 
 def revision(text):
