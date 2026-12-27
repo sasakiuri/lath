@@ -92,7 +92,9 @@
           "unevaluatedProperties":false
         }}},
         {"properties":{"version":{"const":2},"method":{"const":"prove"},"params":{
-          "$ref":"#/$defs/step","properties":{"unit":{"not":{"pattern":"\\.lean$"}}},
+          "$ref":"#/$defs/step","properties":{
+            "unit":{"not":{"pattern":"\\.lean$"}},"candidateId":{"$ref":"#/$defs/sha256"}
+          },
           "unevaluatedProperties":false
         }}},
         {"properties":{"method":{"enum":["ir","roundtrip"]},"params":{
@@ -554,15 +556,39 @@
           "diagnostics":{"minItems":1}}}
       ]
     },
+    "proofCandidate":{
+      "type":"object",
+      "required":["candidateId","kind","rank","premiseSources","verified","complete","missing","remaining"],
+      "properties":{
+        "candidateId":{"$ref":"#/$defs/sha256"},"verified":{"const":false},
+        "kind":{"enum":["local","theorem","derivation"]},"rank":{"type":"integer","minimum":1},
+        "complete":{"type":"boolean"},"missing":{"type":"array"},
+        "remaining":{"type":"array","items":{"type":"string"}},
+        "premiseSources":{"type":"array","items":{
+          "type":"object","required":["role","premise"],
+          "properties":{
+            "role":{"enum":["head","argument","link"]},"index":{"type":"integer","minimum":0},
+            "premise":{"type":"object","required":["id","name","span","type"],
+              "properties":{"id":{"$ref":"#/$defs/text"},"name":{"$ref":"#/$defs/text"},
+                "span":{"$ref":"#/$defs/span"},"type":{"type":"array"}}}
+          },
+          "if":{"properties":{"role":{"const":"head"}}},
+          "then":{"properties":{"index":false}},"else":{"required":["index"]}
+        }}
+      },
+      "if":{"properties":{"complete":{"const":true}}},
+      "then":{"properties":{"missing":{"const":[]},"remaining":{"const":[]},"reference":{"type":"string"}},
+              "required":["reference"]}
+    },
     "proveResult":{
       "type":"object","$ref":"#/$defs/actionState","required":["applied","search","candidate","replacement"],
       "properties":{
         "applied":{"const":false},
         "search":{"type":"object","required":["revision","unit","declaration","step","stepId","typedGoal","context",
           "premises","verified","completion","diagnostics","candidates"],
-          "properties":{"verified":{"const":false},"candidates":{"type":"array","items":{"type":"object",
-            "required":["verified"],"properties":{"verified":{"const":false}}}}}},
+          "properties":{"verified":{"const":false},"candidates":{"type":"array","items":{"$ref":"#/$defs/proofCandidate"}}}},
         "candidate":{"type":["object","null"],"required":["kind","reference","missing","remaining","verified"],
+          "if":{"type":"object"},"then":{"$ref":"#/$defs/proofCandidate","properties":{"complete":{"const":true}}},
           "properties":{"kind":{"enum":["theorem","local","derivation"]},"reference":{"type":"string"},
             "missing":{"const":[]},"remaining":{"const":[]},"verified":{"const":false}}}
       },
@@ -827,7 +853,8 @@
         },
         {
           "if":{"properties":{"command":{"const":"search"}}},
-          "then":{"properties":{"result":{"required":["candidates"]}}}
+          "then":{"properties":{"result":{"required":["candidates"],
+            "properties":{"candidates":{"type":"array","items":{"$ref":"#/$defs/proofCandidate"}}}}}}
         },
         {
           "if":{"properties":{"command":{"const":"explain"}}},

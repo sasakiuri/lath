@@ -60,6 +60,7 @@ pub(super) struct Params {
     pub lean: Option<bool>,
     pub declaration: Option<String>,
     pub step: Option<String>,
+    pub candidate_id: Option<String>,
     pub replacement: Option<String>,
     pub draft: Option<bool>,
     pub check: Option<bool>,
@@ -105,7 +106,8 @@ impl Params {
         let compare = matches!(method, "verify" | "compare");
         let invalid = self.budget.is_some_and(|b| b > 4096)
             || !cli && method != "capabilities" && self.source.is_none()
-            || [&self.revision, &self.snapshot]
+            || self.candidate_id.is_some() && method != "prove"
+            || [&self.revision, &self.snapshot, &self.candidate_id]
                 .into_iter()
                 .flatten()
                 .any(|s| {

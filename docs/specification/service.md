@@ -143,7 +143,7 @@ a step number and budget. All source spans are half-open byte ranges.
 | `lint` | Common v2 source fields | [Writing and proof diagnostics](lint.md) on the same locked snapshot. A review cannot confer proof status. |
 | `inspect DECL STEP` | Step fields | The selected goal, context and pending obligations. A missing or ambiguous selector is an input error. |
 | `search DECL STEP` | Step fields | Ordered candidates, substitutions, evidence, remaining premises and work. A zero budget produces no accepted proof. |
-| `prove DECL STEP` | Step fields in v2 | Select the first complete candidate and replay the full proposed manuscript. An unsupported candidate cannot authorize a change. |
+| `prove DECL STEP [--candidate ID]` | Step fields in v2, optional `candidateId` | Replay the selected candidate on the entire manuscript. Omit the ID to try the first complete candidate. |
 | `explain DECL STEP` | Step fields | Inspection plus local derivation, conditions and residual goal. A term alone cannot certify the step. |
 | `verify` | Optional `lean`, `against`, `baselineLean`, `expand` and `search` | Complete proof checks. A failed reason, hole or changed claim prevents verification. |
 | `compare --against FILE` | Required `against`, optional `baselineLean` | Verify a Lath candidate against an independently interpreted original. Changed bodies and goals fail even if Lean accepts the candidate. |
@@ -266,9 +266,17 @@ instead return a null result and an error. A passing CI report carries
 
 ### Proving one step
 
-[`prove`](actions.md) searches the same goal as `search`. It selects the first
-complete candidate in order and requires an admitted spelling and
-kernel replay of the entire proposed manuscript against the frozen
+[`prove`](actions.md) searches the same goal as `search`. By default it selects
+the first complete candidate. To choose another, pass the exact
+`candidateId` from that search. Use the same unit, bytes, step,
+settings and environment. Each candidate lists the source spans of
+the facts it uses in `premiseSources`. The service rejects an unknown
+or stale choice with `proof.unknown_candidate` and a partial choice with
+`proof.incomplete_candidate`. These return exit 2 without a proposal.
+An explicitly supplied stale revision or snapshot gives `edit.conflict`
+before search. Clients using version 1 retain their existing search format.
+
+A complete candidate still requires an admitted spelling and kernel replay of the entire proposed manuscript against the frozen
 original claims. Inspect `search`, `candidate` and `replacement`. The
 replacement covers the reason alone, excluding `by`. The proposal and
 the search candidates remain read-only. An attempted replay preserves

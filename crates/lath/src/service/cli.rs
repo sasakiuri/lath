@@ -83,7 +83,8 @@ fn parse(args: &[String]) -> Result<Options, Fault> {
                         .map_err(|_| Fault::params("Expected an integer search budget"))?,
                 )
             }
-            "--revision" if matches!(cmd, "try" | "apply") => {
+            "--candidate" if cmd == "prove" => params.candidate_id = Some(value()?.to_owned()),
+            "--revision" if matches!(cmd, "try" | "apply" | "prove") => {
                 params.revision = Some(value()?.to_owned())
             }
             "--snapshot" if !stream && cmd != "capabilities" => {

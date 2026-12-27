@@ -1,25 +1,11 @@
-//! Search and replay the *first* complete candidate, in the unabridged
+//! Replay the chosen candidate, or the first complete one, in the unabridged
 //! manuscript. The request contains a selector, never a proposed proof.
 use super::{items, missing, sha256, Call, Fault, Params, Session};
 use crate::{
     completion, mir, parser,
-    service::{compare, diagnostics, repair, select},
+    service::{choices, compare, diagnostics, repair, select},
 };
 use serde_json::{json, Value};
-
-fn first(search: &Value) -> Option<&Value> {
-    items(&search["candidates"]).iter().find(|row| {
-        row["missing"] == json!([])
-            && row["remaining"] == json!([])
-            && row["verified"] == false
-            && row["reference"].is_string()
-            && matches!(
-                row["kind"].as_str(),
-                Some("local" | "theorem" | "derivation")
-            )
-            && (row["kind"] != "derivation" || row["term"].is_string())
-    })
-}
 
 // The display reference can omit inferred arguments, in particular the
 // binder of a local universal premise. Reify the actual substitution and
@@ -94,7 +80,8 @@ fn explicit(before: &Value, search: &Value, candidate: &Value) -> Option<String>
     Some(text)
 }
 
-fn proposal(source: &str, before: &Value, search: &Value, candidate: &Value) -> Option<Value> {
+fn proposal(call: &Call, before: &Value, search: &Value, candidate: &Value) -> Option<Value> {
+    let source = &call.source;
     let [a, b] = select::span(&search["origin"])?;
     let original = source.get(a..b)?;
     let replacement = if candidate["kind"] == "derivation" {
@@ -109,7 +96,15 @@ fn proposal(source: &str, before: &Value, search: &Value, candidate: &Value) -> 
         if search["reasonId"].is_null() {
             return None;
         }
-        explicit(before, search, candidate)?
+        if call.candidate_id.is_some()
+            && candidate["kind"] == "local"
+            && candidate["evidence"] == json!([])
+            && candidate["substitutions"] == json!({})
+        {
+            candidate["name"].as_str()?.to_owned()
+        } else {
+            explicit(before, search, candidate)?
+        }
     };
     Some(json!({"span":[a,b],"before":original,"after":replacement,"class":"review"}))
 }
@@ -186,11 +181,11 @@ fn selected(search: &Value, candidate: &Value, after: &Value, changed: &str) -> 
     selected.eq(candidate["evidence"].as_array()?).then_some(())
 }
 
-fn unresolved(mut search: Value, unsupported: bool) -> Value {
-    let (code, cause) = if unsupported {
+fn unresolved(mut search: Value, candidate: Option<Value>) -> Value {
+    let (code, cause) = if candidate.is_some() {
         (
             "proof.unsupported",
-            "The first candidate has no admitted direct spelling for this step",
+            "The selected candidate has no admitted direct spelling for this step",
         )
     } else if search["completion"]["status"] == "exhausted" {
         (
@@ -205,11 +200,6 @@ fn unresolved(mut search: Value, unsupported: bool) -> Value {
     };
     let mut issues = vec![json!({"code":code,"message":cause,"span":search["origin"]})];
     issues.extend(items(&search["diagnostics"]).iter().cloned());
-    let candidate = if unsupported {
-        first(&search).cloned()
-    } else {
-        None
-    };
     let mut result = json!({"state":"incomplete","verified":false,"applied":false,
         "revision":search["revision"],"diagnostics":issues,"candidate":candidate,"replacement":null});
     result["search"] = search.take();
@@ -238,12 +228,14 @@ pub(super) fn run(
     }
     let mut local = completion::inspect(source, unit, budget);
     diagnostics::locate(&mut local, source);
-    let search = select::select(source, unit, &local, declaration, selector, true, budget)?;
-    let Some(candidate) = first(&search) else {
-        return Ok(unresolved(search, false));
+    let mut search = select::select(source, unit, &local, declaration, selector, true, budget)?;
+    choices::attach(call, &local, &mut search)?;
+    let Some(candidate) = choices::choose(&search, call.candidate_id.as_deref())? else {
+        return Ok(unresolved(search, None));
     };
-    let Some(diff) = proposal(source, &local, &search, candidate) else {
-        return Ok(unresolved(search, true));
+    let Some(diff) = proposal(call, &local, &search, candidate) else {
+        let unsupported = candidate.clone();
+        return Ok(unresolved(search, Some(unsupported)));
     };
     let worker = session.worker()?;
     let (baseline, mut before) = compare::freeze(worker, source, unit, budget);
@@ -279,13 +271,14 @@ pub(super) fn checked(call: &Call, report: &Value) -> bool {
     let Some(source) = report["source"].as_str() else {
         return false;
     };
-    let Some(candidate) = first(search) else {
+    let Ok(Some(candidate)) = choices::choose(search, call.candidate_id.as_deref()) else {
         return false;
     };
-    let Some(diff) = proposal(&call.source, before, search, candidate) else {
+    let Some(diff) = proposal(call, before, search, candidate) else {
         return false;
     };
     report["applied"] == false
+        && choices::matches(call, search, candidate)
         && report["candidate"] == *candidate
         && report["diff"] == diff
         && report["replacement"] == diff["after"]
@@ -321,8 +314,13 @@ mod tests {
             select::select(source, "Main.lath", &local, "sub", "?step", true, 512).unwrap();
         assert_eq!(search["candidates"][0]["name"], "Set.Subset.refl");
         search["candidates"][0]["name"] = json!("Unknown.subset");
-        assert!(proposal(source, &local, &search, first(&search).unwrap()).is_none());
-        let unsupported = unresolved(search, true);
+        let call = Call {
+            source: source.into(),
+            ..Default::default()
+        };
+        let first = choices::choose(&search, None).unwrap().unwrap().clone();
+        assert!(proposal(&call, &local, &search, &first).is_none());
+        let unsupported = unresolved(search, Some(first));
         assert_eq!(unsupported["diagnostics"][0]["code"], "proof.unsupported");
         assert_eq!(unsupported["verified"], false);
         assert!(unsupported["replacement"].is_null());

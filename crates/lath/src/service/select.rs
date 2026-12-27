@@ -278,6 +278,37 @@ fn blocked_sum(goal: &Value, blocked: &Value, names: &Names<'_>) -> Option<Value
     )
 }
 
+// Only offer this partial application if the failed product proof
+// reports exactly one factor's sign and the other is a scoped premise.
+fn blocked_product(goal: &Value, entry: &Value, names: &Names<'_>) -> Option<Value> {
+    let product = &goal[3];
+    if goal[0] != "<"
+        || product[0] != "*"
+        || !matches!(product[1].as_str(), Some("ℝ" | "ℕ"))
+        || goal[2] != json!(["number", product[1], "0"])
+    {
+        return None;
+    }
+    let sign = |i: usize| json!(["<", "Prop", goal[2], product[i]]);
+    let signs = [sign(2), sign(3)];
+    let missing = signs.iter().position(|s| s == &entry["blockedOn"])?;
+    let other = 1 - missing;
+    let present = items(&entry["context"]).iter().find(|id| {
+        id.as_str()
+            .is_some_and(|s| entry["premises"][s] == signs[other])
+    })?;
+    let mut evidence = [Value::Null, Value::Null];
+    evidence[other] = present.clone();
+    let mut args = ["?p1", "?p2"];
+    args[other] = *names.get(present.as_str()?)?;
+    let needed = &signs[missing];
+    Some(
+        json!({"name":"mul_pos","reference":format!("mul_pos {} {}",args[0],args[1]),
+        "term":null,"prerequisites":signs,"evidence":evidence,
+        "remaining":[render(needed,names,false)?],"missing":[needed]}),
+    )
+}
+
 // The mixed strict/weak composition rules are not entries in the generic
 // theorem index. Report the missing half of a two-edge path only from a
 // concrete allowed edge and a typed endpoint, without inventing a midpoint.
@@ -341,11 +372,13 @@ fn derived(report: &Value, entry: &Value, names: &Names<'_>) -> Option<Value> {
     } else {
         let blocked = &entry["blockedOn"];
         let missing = render(blocked, names, false)?;
-        let mut template = blocked_sum(&trace["reduced"], blocked, names).unwrap_or_else(|| {
-            json!({
+        let mut template = blocked_sum(&trace["reduced"], blocked, names)
+            .or_else(|| blocked_product(&trace["reduced"], entry, names))
+            .unwrap_or_else(|| {
+                json!({
             "name":entry["name"],"term":null,"reference":null,"prerequisites":[blocked],
             "evidence":[null],"remaining":[missing],"missing":[blocked]})
-        });
+            });
         template["trace"] = trace.clone();
         template
     };
@@ -607,6 +640,24 @@ pub(super) fn select(
     if chosen.is_some_and(|r| r["form"] == "method") {
         result["method"] = e["name"].clone();
     }
+    // A "since" obligation can fail before the conclusion is attempted.
+    // Surface the actual failed condition and its budget. A separate
+    // search for the conclusion could hide this unfinished proof.
+    let blocked = items(&report["completion"]["entries"]).iter().find(|row| {
+        search
+            && e["name"] == "since"
+            && e["status"] == "unattempted"
+            && row["step"] == e["step"]
+            && row["name"] == "premise"
+            && row["status"] == "failed"
+            && row["trace"].is_number()
+    });
+    let e = if let Some(premise) = blocked {
+        result["completion"] = premise.clone();
+        premise
+    } else {
+        e
+    };
     if e["trace"].is_number() {
         let found = derived(report, e, &names);
         let status = if e["term"].is_string() {

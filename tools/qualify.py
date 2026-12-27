@@ -71,6 +71,7 @@ RUST_INPUTS = (
     "crates/lath/src/paper/latex.rs", "crates/lath/src/paper/render.rs",
     "crates/lath/src/paper/tests.rs",
     "crates/lath/src/packages/input.rs", "crates/lath/src/service.rs",
+    "crates/lath/src/service/choices.rs",
     "crates/lath/src/service/cli.rs", "crates/lath/src/service/wire.rs",
     "crates/lath/src/service/diagnostics.rs", "crates/lath/src/service/select.rs",
     "crates/lath/src/service/trial.rs", "crates/lath/src/service/compare.rs",

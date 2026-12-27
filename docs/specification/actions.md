@@ -31,7 +31,43 @@ Inspect `search` for the original goal and context. The selected
 `candidate` always has `verified: false`. It records the suggestion,
 including any argument substitutions and the chosen premise identities.
 
-The service checks the first candidate with no missing prerequisites.
+### Choose a premise
+
+Send `search` with the same parameters. In protocol v2 each row of
+`result.candidates` has a `candidateId` and a `complete` flag. For the
+example above, the local `h` and `k` both have type `P`. Their distinct
+premise IDs and UTF-8 name spans appear in
+`premiseSources[0].premise`. For `h` the role is `head`, since the
+assumption alone proves the goal. In an application, `argument` records
+a zero-based prerequisite position and `link` a nested derivation index.
+`remaining` names the open conditions and `missing` gives their typed forms.
+A complete suggestion still has `verified: false`.
+
+To try `k`, copy its `candidateId` into the `prove` parameters. For a
+standalone file containing this example, the following commands select
+by the premise name in the current menu and replay by identity.
+
+```sh
+target/release/lath-preview search Main.lath keep '?reason' --json > choices.json
+choice=$(python3 -c 'import json
+rows = json.load(open("choices.json"))["result"]["candidates"]
+[row] = [c for c in rows if c["kind"] == "local" and c["name"] == "k"]
+print(row["candidateId"])')
+target/release/lath-preview prove Main.lath keep '?reason' --candidate "$choice" --json
+```
+
+The proposal reads `by k`. A new search recomputes the choice from the
+current snapshot, unit, budget, goal, step, reason and complete candidate
+record. Use the same build and settings. The service accepts no proof text
+or numeric rank in `candidateId`. An unknown or stale ID gives
+`proof.unknown_candidate`. A choice still missing evidence gives
+`proof.incomplete_candidate`. Both leave the source untouched and return
+exit 2 without trying another proof. Supply `--revision` or `--snapshot`
+for a separate stale-input check before search.
+
+### Replay the selected step
+
+With no explicit choice, the service checks the first candidate with no missing prerequisites.
 For a local quantified premise it writes the actual operand in binder
 order. For a [derivation](derivations.md) it replays the written reason
 or the bounded automatic inference proposed for the hole. A written

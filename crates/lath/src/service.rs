@@ -4,6 +4,7 @@
 mod actions;
 mod article;
 mod assess;
+mod choices;
 mod ci;
 mod cli;
 mod compare;
@@ -159,6 +160,7 @@ struct Call {
     unit: String,
     source: String,
     receipt: Value,
+    candidate_id: Option<String>,
     ci_requested: bool,
     interrupts: Option<repair::Interrupts>,
 }
@@ -373,6 +375,7 @@ impl Session {
             return Ok(json!({"methods":if call.version==1 {LEGACY}else{METHODS},"lean":lean}));
         }
         self.acquire(call, p, file)?;
+        call.candidate_id.clone_from(&p.candidate_id);
         if call.command == "lint" {
             return self.lint_file(call, p, file);
         }
@@ -494,6 +497,9 @@ impl Session {
                     command == "search",
                     budget,
                 )?;
+                if call.version == 2 && command == "search" {
+                    choices::attach(call, &report, &mut view)?;
+                }
                 if command == "explain" {
                     view["derivation"] = report;
                 }
