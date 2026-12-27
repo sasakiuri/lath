@@ -797,8 +797,8 @@ status = "Implemented"
 acceptance = "Regenerate all 28 solution modules in two clean roots. Require the unchanged comparison on exactly three targets, complete declaration and axiom inventories and no hidden source, fallback, original proof artifact or challenge dependency. Reject a stale module and a removed helper."
 verify = "python3 tools/qualify.py run OA08"
 evidence = ""
-commit = "93d53b74847212d8495fc73b175fb38970b76044"
-issues = "Codex on work at /workspace/lath, base 376f79635d93002f6b67b5d2efbe58f3064c84a7. Qualify both fresh 28-module builds, the three targets and controls against stale objects, hidden originals and omitted helpers."
+commit = "1f893fe6898837b49841c58755c166eb34d3a8c0"
+issues = "Codex on work at /workspace/lath, base 376f79635d93002f6b67b5d2efbe58f3064c84a7. Recheck both clean builds. The first trial stopped at a dangling local reference earlier than expected. Require that exact diagnostic and a separate omitted declaration at the inventory boundary."
 weight = 5
 
 [[task]]
