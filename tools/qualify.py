@@ -1324,6 +1324,24 @@ SUITES["M01"] = Suite(
 )
 
 
+RATIONAL_INPUTS = (
+    *INTEGER_INPUTS, "tests/qualification_m01.py", "crates/lath/tests/rationals.rs",
+    "docs/milestones/Rationals.lath", "docs/milestones/Rationals.lean",
+    "docs/specification/rationals.md",
+)
+
+SUITES["M02"] = Suite(
+    "tests.qualification_m02",
+    (
+        "Rationals.test_both_endpoints",
+        "Rationals.test_kernel_controls",
+        "Rationals.test_open_and_rejected",
+        "Rationals.test_paper",
+    ),
+    RATIONAL_INPUTS, binaries=REPLACEMENT_BINARIES, executables=("lean", "lake"),
+)
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
