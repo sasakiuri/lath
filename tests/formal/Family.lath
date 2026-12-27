@@ -1,0 +1,24 @@
+module Examples.Family
+import Mathlib
+explicit arguments
+use "Nat" as Natural
+use "Eq" as Equal
+use "Eq.refl" as same
+
+family Point as "Examples.Point" parameters 1
+  type ∀ (A : Type), Type
+  constructor pair
+  type ∀ (A : Type), ∀ (x : A), ∀ (y : A), Point(A)
+  recursor eliminate
+end
+
+define first as "Examples.first"
+  type ∀ (point : Point(Natural)), Natural
+  value (point : Point(Natural)) ↦ project(Point, 0, point)
+end
+
+theorem coordinate as "Examples.coordinate"
+  show ∀ (x : Natural), Equal{1}(Natural, first(pair(Natural, x, 0)), x)
+proof
+  by (x : Natural) ↦ same{1}(Natural, x)
+end

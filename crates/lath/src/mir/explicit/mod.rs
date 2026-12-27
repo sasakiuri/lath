@@ -76,6 +76,7 @@ struct Program {
     level_ids: HashMap<Value, usize>,
     terms: Resolved,
     declarations: Vec<Value>,
+    families: Vec<Value>,
     origins: Vec<[usize; 2]>,
     names: Vec<String>,
 }
@@ -164,7 +165,47 @@ impl Program {
         Ok((module, imports))
     }
 
+    fn family(&mut self, g: &Graph, n: usize) -> Result<()> {
+        let c = g.children(n);
+        let name = c[1];
+        let path = published(g, c[2])?;
+        let count = number(g, c[4])?;
+        if count > 256 {
+            return reject(c[4], "scope.limit");
+        }
+        let ctor = g.children(g.one(n, "familyConstructor").unwrap())[1];
+        let eliminator = g.children(g.one(n, "familyEliminator").unwrap())[1];
+        let roots = expression::resolve(self, g, n, &[], Some((name, &path)))?;
+        let constructor = format!("{path}.mk");
+        let recursor = format!("{path}.rec");
+        self.register(g, ctor, constructor.clone(), Some(0))?;
+        self.register(g, eliminator, recursor.clone(), Some(1))?;
+        self.families.push(json!({
+            "declaration":self.declarations.len(),
+            "names":[path,constructor,recursor],
+            "origins":[g.tree[name].span,g.tree[ctor].span,g.tree[eliminator].span]
+        }));
+        self.declarations.push(json!([
+            "family",
+            path,
+            [],
+            roots[0],
+            roots[1],
+            count,
+            "default",
+            false,
+            false,
+            null
+        ]));
+        self.origins.push(g.tree[n].span);
+        self.names.extend([path, constructor, recursor]);
+        Ok(())
+    }
+
     fn declaration(&mut self, g: &Graph, n: usize) -> Result<()> {
+        if g.kind(n) == "explicitFamily" {
+            return self.family(g, n);
+        }
         let c = g.children(n);
         let kind = g.text(c[0]);
         let title = c[1];
@@ -184,7 +225,7 @@ impl Program {
                 parameters.push(level.to_owned());
             }
         }
-        let roots = expression::resolve(self, g, n, &parameters)?;
+        let roots = expression::resolve(self, g, n, &parameters, None)?;
         self.register(g, name, external.clone(), Some(parameters.len()))?;
         self.declarations.push(json!([
             kind,
@@ -221,6 +262,11 @@ impl Program {
             "unit":module,"revision":sha256(graph.source.as_bytes()),"verified":false,
             "header":graph.tree[head].span,"declarationOrigins":self.origins,
             "termOrigins":self.terms.origins});
+        if !self.families.is_empty() {
+            mir["version"] = json!(2);
+            mir["extensions"] = json!({"explicitFamilies":1});
+            mir["families"] = Value::Array(self.families);
+        }
         mir["levels"] = Value::Array(self.levels);
         mir["expressions"] = Value::Array(self.terms.rows);
         mir["declarations"] = Value::Array(self.declarations);

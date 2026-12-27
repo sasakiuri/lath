@@ -52,12 +52,39 @@ def source_path(project, module):
     return SOURCES / directory / (module.split(".")[-1] + ".lath")
 
 
+def roster(data, mir):
+    rows = mir["declarations"]
+    families = [i for i, row in enumerate(rows) if row[0] == "family"]
+    if not families:
+        require(mir["version"] == 1 and "families" not in mir, "Unexpected family origins")
+        return [row[1] for row in rows]
+    require(mir["version"] == 2 and mir["extensions"] == {"explicitFamilies": 1}
+            and [r["declaration"] for r in mir["families"]] == families,
+            "Incomplete family inventory")
+    names = []
+    records = iter(mir["families"])
+    for i, row in enumerate(rows):
+        if row[0] != "family":
+            names.append(row[1])
+            continue
+        family = next(records)
+        group = [row[1], row[1] + ".mk", row[1] + ".rec"]
+        require(family["names"] == group and len(family["origins"]) == 3,
+                "Wrong generated family names")
+        start, end = mir["declarationOrigins"][i]
+        for lo, hi in family["origins"]:
+            require(start <= lo < hi <= end and data[lo:hi].decode().strip(), "Invalid family origin")
+            start = hi
+        names.extend(group)
+    return names
+
+
 def validate(source, result, module, reference, supplied):
     require(result["state"] == "pending" and result["verified"] is False
             and result["complete"] is True and result["diagnostics"] == [], "Rejected module")
     data = source.encode()
     mir, out = result["mir"], result["emission"]
-    require(mir["format"] == "lath.mir.explicitArguments" and mir["version"] == mir["grammar"] == 1
+    require(mir["format"] == "lath.mir.explicitArguments" and mir["grammar"] == 1
             and mir["verified"] is False and mir["unit"] == out["module"] == module
             and mir["revision"] == digest(data), "Wrong explicit source identity")
     require(len(mir["expressions"]) == len(mir["termOrigins"])
@@ -68,7 +95,7 @@ def validate(source, result, module, reference, supplied):
     expected = {n for n, r in reference["declarations"].items() if r["module"] == module}
     require(expected and len(out["names"]) == len(set(out["names"]))
             and set(supplied) <= expected and set(out["names"]) == expected - set(supplied)
-            and out["names"] == [row[1] for row in mir["declarations"]], "Wrong declaration roster")
+            and out["names"] == roster(data, mir), "Wrong declaration roster")
     require(["Init", "Init", *out["imports"]] == reference["modules"][module]["imports"],
             "Foreign explicit import")
 

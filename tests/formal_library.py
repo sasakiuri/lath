@@ -92,7 +92,7 @@ class LibraryCandidate(Candidate):
         methods = compare_inventory(reference, report, retained, witnesses)
         report.update(referenceSHA256=self.inventory_hash, alternatives=receipt)
         self.record["library"] = summarize(reference, report, methods)
-        print("  checked", len(methods), "local declarations", dict(Counter(methods)), flush=True)
+        print("  checked", len(methods), "local declarations", dict(Counter(methods.values())), flush=True)
         return terms, boundary
 
     def check_library(self, retained, declarations):

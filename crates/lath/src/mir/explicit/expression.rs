@@ -282,6 +282,7 @@ pub(super) fn resolve(
     graph: &Graph,
     n: usize,
     levels: &[String],
+    family: Option<(usize, &str)>,
 ) -> Result<Vec<usize>> {
     let mut ctx = Context {
         program,
@@ -296,6 +297,18 @@ pub(super) fn resolve(
         match graph.kind(c) {
             "explicitExpression" => roots.push(ctx.expression(c)?),
             "abbreviation" => ctx.abbreviation(c)?,
+            "familyConstructor" => {
+                // The family may occur in the constructor signature, never
+                // in its own sort. Constructor and eliminator enter later.
+                let (id, path) = family.ok_or(Failure {
+                    node: c,
+                    code: "module.reference",
+                })?;
+                if ctx.abbreviations.contains_key(graph.text(id)) {
+                    return reject(id, "scope.duplicate");
+                }
+                ctx.program.register(graph, id, path.to_owned(), Some(0))?;
+            }
             _ => {}
         }
     }

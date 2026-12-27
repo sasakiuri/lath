@@ -6,6 +6,7 @@ version = 1
 realScalars = 1
 libraryProofs = 1
 explicitArguments = 1
+explicitFamilies = 1
 
 [grammar]
 document = 'explicitModule | libraryModule | module? dependency* item+'
@@ -137,7 +138,10 @@ components = '"first" "part" NL deduction "second" "part" NL deduction'
 # Library declarations with all arguments, types and witnesses supplied.
 explicitModule = 'explicitHeader explicitDeclaration+'
 explicitHeader = 'module libraryImport+ "explicit" "arguments" NL libraryUse*'
-explicitDeclaration = 'explicitTheorem | explicitDefinition'
+explicitDeclaration = 'explicitTheorem | explicitDefinition | explicitFamily'
+explicitFamily = '"family" NAME publishedName "parameters" NUM NL abbreviation* "type" explicitExpression NL familyConstructor abbreviation* "type" explicitExpression NL familyEliminator "end" NL'
+familyConstructor = '"constructor" NAME NL'
+familyEliminator = '"recursor" NAME NL'
 explicitTheorem = '"theorem" explicitTitle abbreviation* "show" explicitExpression NL "proof" NL abbreviation* "by" explicitExpression NL "end" NL'
 explicitDefinition = '"define" explicitTitle abbreviation* "type" explicitExpression NL abbreviation* "value" explicitExpression NL "end" NL'
 explicitTitle = 'NAME publishedName levelNames? declarationAttribute* NL'
@@ -164,6 +168,9 @@ universeLevel = 'NUM | "higher" "(" universeLevel ")" | "max" "(" universeLevel 
 explicitModule = ["module Example\nimport Base\nexplicit arguments\ntheorem one as \"Example.one\"\nshow True\nproof\nby intro\nend", "module Example\nimport Base\nexplicit arguments"]
 explicitHeader = ["module Example\nimport Algebra\nexplicit arguments\nuse \"A.Ω\" as Omega", "module Example\nexplicit arguments"]
 explicitDeclaration = ["define pi as \"Example.pi\"\ntype T\nvalue x\nend", "define pi as \"Example.pi\"\ntype T\nend"]
+explicitFamily = ["family Point as \"Example.Point\" parameters 1\ntype ∀ (A : Type), Type\nconstructor make\ntype ∀ (A : Type), ∀ (x : A), Point(A)\nrecursor eliminate\nend", "family Point as \"Example.Point\" parameters 0\ntype Type\nconstructor make\nrecursor eliminate\nend"]
+familyConstructor = ["constructor make", "constructor"]
+familyEliminator = ["recursor eliminate", "recursor by x"]
 explicitTheorem = ["theorem ident as \"Example.ident\"\nshow ∀ (x : P), P\nproof\nby (x : P) ↦ x\nend", "theorem id as \"Example.id\"\nshow P\nproof\nby Lean sorry\nend"]
 explicitDefinition = ["define self as \"Self\"\ntype ∀ (X : Type), Type\nvalue (X : Type) ↦ X\nend", "define self as \"Self\"\nvalue self\nend"]
 explicitTitle = ["trivial as \"Logic.trivial\"{u, v} protected", "trivial as \"Logic.trivial\"{0}"]

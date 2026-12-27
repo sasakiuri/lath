@@ -4,7 +4,7 @@ from copy import deepcopy
 import json
 import unittest
 
-from tests.formal_emission import BACKEND, validate
+from tests.formal_emission import BACKEND, roster, validate
 from tools.formal_projects import digest
 
 
@@ -24,6 +24,21 @@ def fixture():
 
 
 class Emission(unittest.TestCase):
+    def test_generated_names_require_distinct_source_ranges(self):
+        data = b"Point pair eliminate"
+        family = dict(declaration=0, names=["P", "P.mk", "P.rec"],
+                      origins=[[0, 5], [6, 10], [11, 20]])
+        mir = dict(version=2, extensions={"explicitFamilies": 1}, families=[family],
+                   declarations=[["family", "P"]], declarationOrigins=[[0, 20]])
+        self.assertEqual(roster(data, mir), family["names"])
+        for invalid in (dict(family, names=["P", "P.mk", "P.fake"]),
+                        dict(family, origins=[[0, 5], [0, 5], [11, 20]]),
+                        dict(family, declaration=1)):
+            with self.assertRaises(ValueError):
+                roster(data, dict(mir, families=[invalid]))
+        with self.assertRaises(ValueError):
+            roster(data, dict(mir, version=1))
+
     def test_foreign_command_or_reordered_payload(self):
         source, result, ref = fixture()
         header, body = validate(source, result, "X", ref, ["calculation"])

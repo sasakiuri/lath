@@ -241,14 +241,49 @@ class Expressions:
         yield f"  {keyword} {self.render(i, {})}"
 
 
+def families(local):
+    """Recognize exactly one kernel family, constructor and recursor per group.
+
+    All other declarations (projections, casesOn, recOn, and so on) still
+    need their own complete bodies. Constructor types and recursor rules
+    are checked again against the regenerated objects at both endpoints.
+    """
+    groups = {}
+    for name, row in local.items():
+        if row["content"][0] != "inductive":
+            continue
+        mk, rec = name + ("mk",), name + ("rec",)
+        ctor, elim = local.get(mk), local.get(rec)
+        require(ctor and elim and not row["parameters"] and not ctor["parameters"]
+                and row["content"][1] <= 256 and row["content"][2] == [list(mk)]
+                and ctor["content"] == ["constructor", list(name), 0]
+                and elim["content"][0] == "recursor" and elim["parameters"] == [["u"]]
+                and elim["content"][1] == [list(name)] and len(elim["content"][2]) == 1
+                and elim["content"][2][0][0] == list(mk)
+                and all(not r["unsafe"] and not r["partial"] and not attributes(r)
+                        for r in (row, ctor, elim)), f"Unsupported family {name}")
+        groups[name] = (name, mk, rec)
+    return groups
+
+
 def ordered(group):
     """Sort by actual declared references, with no forward proof references."""
     local = {tuple(row["name"]): row for row in group.declarations}
+    groups = families(local)
+    owner = {child: name for name, members in groups.items() for child in members[1:]}
     pending, imported, companions = {}, set(), set()
     for name, row in local.items():
+        if name in owner:
+            continue
         require(not row["unsafe"], f"Unsafe declaration {name}")
-        require(row["content"][0] in ("theorem", "definition"), f"Unsupported declaration {name}")
         deps = group.dependencies(row)
+        if name in groups:
+            _, mk, rec = groups[name]
+            deps.update(group.dependencies(local[mk]))
+            deps.update(group.dependencies(local[rec]))
+            deps.difference_update(groups[name])
+        else:
+            require(row["content"][0] in ("theorem", "definition"), f"Unsupported declaration {name}")
         if row["partial"]:
             # A nonlogical evaluation helper can be stated as the same
             # equation using the kernel's total function for recursive calls.
@@ -260,7 +295,7 @@ def ordered(group):
             deps.remove(name)
             deps.add(name[:-1])
             companions.add(name)
-        pending[name] = deps & local.keys()
+        pending[name] = {owner.get(dep, dep) for dep in deps & local.keys()}
         imported.update(deps - local.keys())
     require(not any(ds & companions for ds in pending.values()), "Dependency on evaluation code")
     order = []
@@ -268,7 +303,7 @@ def ordered(group):
         ready = [name for name, deps in pending.items() if not deps]
         require(ready, "Cyclic declaration dependencies")
         for name in ready:
-            order.append(local[name])
+            order.extend(local[child] for child in groups.get(name, (name,)))
             del pending[name]
         for deps in pending.values():
             deps.difference_update(ready)
@@ -306,13 +341,28 @@ def manuscript(group, *, supplied=()):
         lines.append("")
     for path in sorted(imported, key=external):
         lines.append(f"use {quoted(external(path))} as {names[path]}")
+    by_name = {tuple(row["name"]): row for row in declarations}
     for row in declarations:
         key = tuple(row["name"])
+        tag = row["content"][0]
+        if tag in ("constructor", "recursor"):
+            continue
         parameters = levels([["param", p] for p in row["parameters"]])
         theorem = row["content"][0] == "theorem"
         kind = "theorem" if theorem else "define"
         lines.append("")
         lines.extend("-- " + line.rstrip() for line in row["statement"].splitlines() if line.strip())
+        if tag == "inductive":
+            ctor, recursor = key + ("mk",), key + ("rec",)
+            lines.append(f"family {names[key]} as {quoted(external(key))} parameters {row['content'][1]}")
+            ty, signature = row["type"], by_name[ctor]["type"]
+            rendered = Expressions(group.terms, (ty, signature), names)
+            lines.extend(rendered.describe(ty, "type"))
+            lines.append(f"  constructor {names[ctor]}")
+            lines.extend(rendered.describe(signature, "type"))
+            lines.append(f"  recursor {names[recursor]}")
+            lines.append("end")
+            continue
         references = names
         if row["partial"]:
             lines.append("-- Evaluation companion. Recursive calls use the total definition.")

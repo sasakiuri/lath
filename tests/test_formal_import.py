@@ -19,6 +19,37 @@ def fixture():
 
 
 class Manuscripts(unittest.TestCase):
+    def test_single_constructor_is_a_group(self):
+        # A dependency-order fixture, without a kernel verdict. The
+        # eliminator and the constructor are deliberately listed first.
+        fields = example()[-1]
+        name = ["Example", "Flag"]
+        make = name + ["mk"]
+        eliminate = name + ["rec"]
+        family = dict(fields, name=name, display="Example.Flag", type=0,
+                      content=["inductive", 0, [make]])
+        ctor = dict(fields, name=make, display="Example.Flag.mk", type=1,
+                    content=["constructor", name, 0])
+        rec = dict(fields, name=eliminate, display="Example.Flag.rec", type=1,
+                   parameters=[["u"]], content=["recursor", [name], [[make, 0, 2]], False])
+        user = dict(fields, name=["Example", "flag"], display="Example.flag", type=1,
+                    content=["definition", 2, 1])
+        group = Inventory("Example", ["Init", "Init", "Base"],
+                          [["sort", ["succ", 0]], ["constant", name, []], ["constant", make, []]],
+                          [user, rec, ctor, family])
+        text = manuscript(group)
+        self.assertIn('family Flag as "Example.Flag" parameters 0', text)
+        self.assertLess(text.index("constructor mk"), text.index("recursor rec"))
+        self.assertLess(text.index("recursor rec"), text.index("define flag"))
+        self.assertEqual(parse(text).children[0].kind, "explicitModule")
+        rec["content"][2][0][0] = ["Other", "mk"]
+        with self.assertRaisesRegex(ValueError, "Unsupported family"):
+            manuscript(group)
+        rec["content"][2][0][0] = make
+        ctor["unsafe"] = True
+        with self.assertRaisesRegex(ValueError, "Unsupported family"):
+            manuscript(group)
+
     def test_distinguish_identically_typed_premises(self):
         group = fixture()
         source = manuscript(group)

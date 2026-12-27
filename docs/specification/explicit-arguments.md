@@ -45,6 +45,37 @@ argument order and fails typing. Renaming the proof binder `x` to
 `y` but retaining the reference to `x` fails scope checking. The earlier
 `x` in the statement has gone out of scope.
 
+## A family with one constructor
+
+[Family.lath](../../tests/formal/Family.lath) represents two coordinates
+of one type. The number after `parameters` counts leading parameters
+shared by the family and its constructor.
+
+```text
+family Point as "Examples.Point" parameters 1
+  type ∀ (A : Type), Type
+  constructor pair
+  type ∀ (A : Type), ∀ (x : A), ∀ (y : A), Point(A)
+  recursor eliminate
+end
+```
+
+The family name enters scope at `constructor`. The aliases `pair` and
+`eliminate` become available after `end`. They designate
+`Examples.Point.mk` and `Examples.Point.rec`. For instance, the first
+coordinate of `pair(Natural, x, 0)` is `x`. Changing the projection from
+field 0 to field 1 leaves the expression well scoped but invalidates
+that proof.
+
+This extension supports one monomorphic family with one constructor
+per declaration. All leading binders are parameters. The constructor
+must return the declared family at those parameters. Lean checks the
+inductive declaration and generates its own elimination rule. The
+supported recursor takes one universe argument. A manuscript cannot
+supply its rule or turn off positivity checking. Projections, auxiliary
+definitions, proofs and any derived eliminators must still have bodies
+in the manuscript. This form does not install structure notation.
+
 ## Reading and writing terms
 
 * A declaration gives its local name and the full external name after
@@ -99,7 +130,11 @@ A repeated expression with free variables becomes a local abbreviation
 whose parameters stand for those variables, from outermost to innermost.
 Two uses under different binders get different actual arguments.
 
-The reader handles total definitions and theorems. For an isolated,
+The reader handles total definitions, theorems and the single-constructor
+families above. It orders a family and its two generated names as a unit
+before their users, then recovers the remaining declarations separately.
+The independent observer compares the type and ordered rules of each
+regenerated recursor. For an isolated,
 self-recursive evaluation companion named `_unsafe_rec`, it requires
 the same type and universe parameters as the total function. It writes
 the equation with recursive calls to that total function, and marks
@@ -121,7 +156,12 @@ target/release/lath-preview explicit-arguments < tests/formal/Explicit.lath
 
 The compiler shares the manuscript parser, lossless syntax, original byte
 ranges and MIR scope machinery. This extension has a compact, standalone
-`lath.mir.explicitArguments` v1 view. The unit and revision identify the
+`lath.mir.explicitArguments` v1 view for theorems and definitions. A module
+containing a family uses v2 with `extensions.explicitFamilies = 1`. Each
+family row contains the type, constructor signature and parameter count.
+The `families` array gives its declaration index and all three generated
+names with the corresponding byte ranges. Expand these names in order
+when checking the emitted inventory. The unit and revision identify the
 original manuscript. The header range identifies the imports and aliases.
 The two origin arrays give a representative source range for each
 distinct expression and each ordered declaration. Expressions may be

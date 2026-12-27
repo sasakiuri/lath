@@ -3,6 +3,63 @@
 use lath_preview::{mir, parser};
 
 const SOURCE: &str = include_str!("../../../tests/formal/Explicit.lath");
+const FAMILY: &str = include_str!("../../../tests/formal/Family.lath");
+
+#[test]
+fn one_constructor_produces_three_kernel_names() {
+    let r = accept(FAMILY);
+    let mir = &r["mir"];
+    assert_eq!(mir["version"], 2);
+    let family = &mir["families"][0];
+    assert_eq!(family["declaration"], 0);
+    assert_eq!(
+        family["names"],
+        serde_json::json!(["Examples.Point", "Examples.Point.mk", "Examples.Point.rec"])
+    );
+    for (i, alias) in ["Point", "pair", "eliminate"].iter().enumerate() {
+        let origin = &family["origins"][i];
+        let lo = origin[0].as_u64().unwrap() as usize;
+        let hi = origin[1].as_u64().unwrap() as usize;
+        assert_eq!(&FAMILY[lo..hi], *alias);
+        assert_eq!(r["emission"]["names"][i], family["names"][i]);
+    }
+    assert_eq!(mir["declarations"][0][5], 1);
+    assert_eq!(mir["declarations"].as_array().unwrap().len(), 3);
+    assert_eq!(r["emission"]["names"].as_array().unwrap().len(), 5);
+    assert_eq!(accept(SOURCE)["mir"]["version"], 1);
+}
+
+#[test]
+fn no_unbound_family_or_manuscript_supplied_recursor() {
+    reject(
+        &FAMILY.replace("parameters 1", "parameters 257"),
+        "scope.limit",
+    );
+    reject(
+        &FAMILY.replace("constructor pair", "constructor Point"),
+        "scope.duplicate",
+    );
+    reject(
+        &FAMILY.replace("recursor eliminate", "recursor pair"),
+        "scope.duplicate",
+    );
+    reject(
+        &FAMILY.replace("∀ (A : Type), Type", "∀ (A : Type), Point(A)"),
+        "scope.unknown",
+    );
+    reject(
+        &FAMILY.replace("∀ (y : A), Point(A)", "∀ (y : A), pair(A)"),
+        "scope.unknown",
+    );
+    reject(
+        &FAMILY.replace("recursor eliminate", "recursor eliminate by same"),
+        "syntax.invalid",
+    );
+    reject(
+        &FAMILY.replace("Examples.first", "Examples.Point.rec"),
+        "module.reference",
+    );
+}
 
 #[test]
 fn belongs_to_an_external_environment() {
