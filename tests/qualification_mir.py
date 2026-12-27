@@ -97,7 +97,7 @@ class MirTests(unittest.TestCase):
 
     def test_all_productions(self):
         self.assertEqual(PAIRS.keys(), GRAMMAR.keys())
-        self.assertEqual(len(GRAMMAR), 86)
+        self.assertEqual(len(GRAMMAR), 86 + 5)  # Original grammar and real scalars.
         for name, (good, bad) in PAIRS.items():
             with self.subTest(name=name):
                 graph = self.check_graph(good, name)
