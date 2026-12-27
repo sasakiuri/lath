@@ -597,12 +597,12 @@ title = "Prove OpenAI's OAI.ExactModuli.half_envelope in Lath"
 priority = "P2"
 milestone = "FM1"
 dependencies = ["K03", "R04", "T03"]
-status = "Ready"
+status = "In Progress"
 acceptance = "Prove the identity for every real t. Replay the two cases at t = 2 with the original maxima, subtraction and division. Preserve the namespace, explicit binder and exact statement. Reject a missing branch, altered denominator or extra positivity premise."
 verify = "python3 tools/qualify.py run OA01"
 evidence = ""
 commit = ""
-issues = "Start with HalfEnvelope.lean and its counterexample at zero. Compare the branch proof with the independent local derivation using distributivity."
+issues = "Codex on work at /workspace/lath, base 1a8aee2a2f6eb68c9692a3f8d5552b0e044774fd. Implement a two-branch scalar proof and compare with the independent distributivity proof. Reject the dropped branch at zero and changed denominator."
 weight = 4
 
 [[task]]
@@ -611,12 +611,12 @@ title = "Prove Anthropic's IspMinimal.le_of_sq_le in Lath"
 priority = "P2"
 milestone = "FM1"
 dependencies = ["K03", "R04", "T03"]
-status = "Ready"
+status = "In Progress"
 acceptance = "Write an editable Lath proof via the two absolute value bounds. Preserve the namespace, implicit real parameters, both hypotheses in order and the conclusion on export. Replay against the independent local Lean reference. Reject a missing sign premise, reversed inequality or switched binder visibility."
 verify = "python3 tools/qualify.py run RP01"
 evidence = ""
 commit = ""
-issues = "Begin with SquareBound.lean and the a = 1, b = -1 control. Add only the required general operations under a versioned contract. Record remaining differences from the upstream pin."
+issues = "Codex on work at /workspace/lath, base 1a8aee2a2f6eb68c9692a3f8d5552b0e044774fd. Implement absolute value bounds with implicit real parameters and check the independent Lean reference. Reject the missing sign at (1, -1) and explicit binders."
 weight = 4
 
 [[task]]
@@ -625,12 +625,12 @@ title = "Establish the three-theorem OpenAI DaugavetModuli reference"
 priority = "P2"
 milestone = "FM1"
 dependencies = ["K03", "P03"]
-status = "Ready"
+status = "In Progress"
 acceptance = "Build the pinned OpenAI solution and challenge in isolation. Reconcile all 28 local modules, the catalogue entry and the three names in DaugavetModuli.json. Require the unchanged Comparator check and per-theorem axiom reports. Reject an incomplete target list or foreign lock."
 verify = "python3 tools/qualify.py run OA02"
 evidence = ""
 commit = ""
-issues = "Use openai/math at the revision in formal-math.md. Record the tool versions, manifest, typed declarations and separate reference outputs."
+issues = "Codex on work at /workspace/lath, base 1a8aee2a2f6eb68c9692a3f8d5552b0e044774fd. Inspect the pinned 28-module Daugavet graph and provision an isolated reference. Check the three unchanged Comparator names and reject foreign locks."
 weight = 4
 
 [[task]]
@@ -639,12 +639,12 @@ title = "Establish the three-theorem Anthropic ISP reference on its own Lean pin
 priority = "P2"
 milestone = "FM1"
 dependencies = ["K03", "P03"]
-status = "Ready"
+status = "In Progress"
 acceptance = "Rebuild the pinned isp-hilbert-spaces reference in isolation. Record all 11 Minimal modules, the typed statement and proof dependencies, tool and lock hashes, axiom reports and successful Comparator and nanoda checks for exactly three names. Reject a changed lock and a missing target."
 verify = "python3 tools/qualify.py run RP02"
 evidence = ""
 commit = ""
-issues = "Use the source and tool pins in formal-math.md. Keep the Lath v1 environment untouched. Store the reference separately from candidate outputs."
+issues = "Codex on work at /workspace/lath, base 1a8aee2a2f6eb68c9692a3f8d5552b0e044774fd. Inspect the pinned 11-module Minimal graph and provision an isolated reference. Check Comparator and nanoda separately and reject missing targets."
 weight = 4
 
 [[task]]
