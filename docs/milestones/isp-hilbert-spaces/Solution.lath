@@ -1,0 +1,26 @@
+-- Adapted from Anthropic's isp-hilbert-spaces/Solution.lean.
+-- Copyright 2026 Anthropic, PBC. Apache-2.0. See the notices in formal-math.md.
+module Solution
+import Statement
+import Minimal.Main
+namespace Solution
+
+use Statement.ISP as ISP
+use Statement.L2 as Hilbert
+use IspMinimal.exists_no_invariant_subspace as operator
+use "IspMinimal.ℓ2_separable" as separable
+use "IspMinimal.ℓ2_not_finiteDimensional" as infinite
+
+theorem not_ISP
+  show ¬ ISP
+proof
+  assume property
+  obtain T, extremes from operator
+  use instance separable
+  obtain M, closed, nonzero, proper, invariant from property(Hilbert, infinite, T)
+  cases extremes(M, closed, invariant)
+  case left bottom
+    by contradiction nonzero bottom
+  case right whole
+    by contradiction proper whole
+end

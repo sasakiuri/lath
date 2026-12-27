@@ -269,6 +269,12 @@ formalization.
 
 ## Source notices
 
+[Solution.lath](isp-hilbert-spaces/Solution.lath) adapts the argument in
+[Solution.lean](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces/Solution.lean)
+to the [library proof extension](../specification/library-proofs.md).
+Copyright 2026 Anthropic, PBC, under the [Apache License 2.0](../../LICENSE).
+See the [upstream notice](isp-hilbert-spaces/NOTICE) for attribution.
+
 The [real scalar extension](../specification/real-scalars.md) is used for
 both ports. HalfEnvelope adapts the statement and case analysis in OpenAI's
 [UpperBounds.lean](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/Analysis/Daugavet/UpperBounds.lean#L14-L19)

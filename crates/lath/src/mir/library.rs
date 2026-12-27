@@ -181,7 +181,9 @@ impl Compiler<'_> {
             "use" => {
                 g.row_mut(&id)["form"] = json!("instance");
                 let value = expression(g, scope, &id, c[2])?;
-                Ok(format!("haveI := {value}"))
+                // Lean registers local typeclass proofs from `have`.
+                // Keep the proof as a local, so the instance use remains visible.
+                Ok(format!("have := {value}"))
             }
             "have" => {
                 let value = expression(g, scope, &id, c[3])?;

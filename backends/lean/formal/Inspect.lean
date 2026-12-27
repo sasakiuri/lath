@@ -26,6 +26,8 @@ private def levelData : Level → Json
 private structure Dag where
   ids : Std.HashMap ExprStructEq Nat := {}
   nodes : Array Json := #[]
+  describe : Bool := false
+  binders : Array Json := #[]
 
 -- The graph is closed over de Bruijn indices. Open binders only while
 -- asking Lean which argument a particular application has consumed.
@@ -63,20 +65,28 @@ private partial def node (e : Expr) (locals : Array Expr) : StateT Dag MetaM Nat
     | .proj n i b => pure <| obj "proj" [("name", toJson n.toString), ("index", toJson i),
                                          ("structure", toJson (← node b locals))]
   let i := (← get).nodes.size
-  modify fun s => {ids := if e.hasLooseBVars then s.ids else s.ids.insert ⟨e⟩ i,
-                   nodes := s.nodes.push data}
+  if (← get).describe then
+    match e with
+    | .lam _ t _ _ | .letE _ t _ _ _ =>
+      let descr := (← Meta.ppExpr (t.instantiateRev locals)).pretty 120
+      let item := Json.mkObj [("node", toJson i), ("type", toJson descr)]
+      modify fun s => {s with binders := s.binders.push item}
+    | _ => pure ()
+  modify fun s => {s with
+    ids := if e.hasLooseBVars then s.ids else s.ids.insert ⟨e⟩ i
+    nodes := s.nodes.push data}
   return i
 
-private def coreExpr (e : Expr) : MetaM (Json × Array Nat) := do
+private def coreExpr (e : Expr) (describe := false) : MetaM (Json × Array Nat × Array Json) := do
   if e.hasMVar || e.hasFVar || e.hasLooseBVars then
     throwError "Open expression in a kernel declaration"
-  let (root, graph) ← (node e #[]).run {}
+  let (root, graph) ← (node e #[]).run {describe}
   let instances := graph.nodes.zipIdx.filterMap fun (item, i) =>
     if item.getObjValD "kind" == .str "app" &&
         item.getObjValD "binderInfo" == .str (reprStr BinderInfo.instImplicit) then
       some i
     else none
-  return (Json.mkObj [("root", toJson root), ("nodes", .arr graph.nodes)], instances)
+  return (Json.mkObj [("root", toJson root), ("nodes", .arr graph.nodes)], instances, graph.binders)
 
 -- Lean's foldConsts traverses the argument of a projection but does not
 -- report the structure named by the projection itself.
@@ -117,7 +127,7 @@ private def emit (out : IO.FS.Handle) (tag : String) (record : Json) : MetaM Uni
 
 private def signature (out : IO.FS.Handle) (env : Environment) (name : Name) : MetaM Unit := do
   let some (.thmInfo thm) := env.find? name | throwError "Missing theorem {name}"
-  let (ty, instances) ← coreExpr thm.type
+  let (ty, instances, _) ← coreExpr thm.type
   let statement := (← Meta.ppExpr thm.type).pretty 120
   let axioms ← collectAxioms name
   emit out "target" <| Json.mkObj [
@@ -162,6 +172,30 @@ def inspect (targets projects forbidden : Array Name) (challenge : Bool) : MetaM
       ("module", toJson owner.toString), ("dependencies", toJson (names deps))]
     for d in deps do
       if !visited.contains d then pending := pending.push d
+  out.flush
+
+-- A separate pass on selected proofs. A draft under test may be local to
+-- this input. Imported declarations still go through the module audit above.
+def inspectProofs (targets forbidden : Array Name) : MetaM Unit := do
+  let env ← getEnv
+  for m in forbidden do
+    if (env.getModuleIdx? m).isSome then throwError "Forbidden import {m}"
+  let out ← IO.FS.Handle.mk "LathProofs.jsonl" .write
+  for name in targets do
+    let some (.thmInfo thm) := env.find? name | throwError "Missing theorem {name}"
+    let (ty, typeInstances, _) ← coreExpr thm.type
+    let (body, instances, binders) ← coreExpr thm.value true
+    let axioms ← collectAxioms name
+    emit out "proof" <| Json.mkObj [
+      ("name", toJson name.toString),
+      ("levelParams", toJson (thm.levelParams.map toString)),
+      ("typeExpr", ty), ("typeInstances", toJson typeInstances),
+      ("bodyExpr", body), ("bodyInstances", toJson instances), ("binders", .arr binders),
+      ("typeDependencies", toJson (names (← exprDeps thm.type))),
+      ("proofDependencies", toJson (names (← exprDeps thm.value))),
+      ("axioms", toJson ((axioms.map toString).qsort (· < ·))),
+      ("statement", toJson (← Meta.ppExpr thm.type).pretty),
+      ("proof", toJson (← Meta.ppExpr thm.value).pretty)]
   out.flush
 
 end Lath.Reference
