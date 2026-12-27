@@ -667,12 +667,12 @@ title = "Reproduce Solution.not_ISP with the original library available"
 priority = "P2"
 milestone = "FM2"
 dependencies = ["RP01", "RP02"]
-status = "In Progress"
+status = "Done"
 acceptance = "Recheck the native square lemma on the project pin. Write Solution.not_ISP in Lath with the original Statement and Minimal.Main, preserving the operator, instances, subspace witness and both exclusions. Compare with the independent challenge and audit the proof without loading the original Solution. Reject swapped exclusions and an added premise."
 verify = "python3 tools/qualify.py run RP03"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base e2ebb53dce8c608f0b36d5e73d1358d0277b14c2. Use the typed library proof extension to specialize ISP, recover both witnesses and check both exclusions. Replay the square lemma and reject added premises."
+evidence = "docs/evidence/RP03.md"
+commit = "da3de760a99ec8bf2a0ab41df24d520b421c3fc0"
+issues = "One Solution proof matched the challenge, reference term, dependencies and axiom policy with all 11 Minimal modules supplied. Replayed the square calculation. Full three-name comparison belongs to RP04."
 weight = 5
 
 [[task]]
@@ -695,12 +695,12 @@ title = "Replace Solution.lean with three Lath proofs"
 priority = "P2"
 milestone = "FM2"
 dependencies = ["RP03"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Generate the entire Solution module from Lath, run the unchanged upstream comparison on all three names and require three successes with no new axioms, placeholders or escaped proof text. Reject a hidden import of the original Solution or Challenge. Label all remaining Minimal dependencies."
 verify = "python3 tools/qualify.py run RP04"
 evidence = ""
 commit = ""
-issues = "Add onL2 and hilbert_space_form. Keep top-level coverage distinct from reconstruction of library proofs."
+issues = "Codex on work at /workspace/lath, base fa73d827323c736c48b846e2b3e9294cd043d875. Complete the two remaining Solution proofs and check all three entry points with the original published Minimal modules, Comparator and nanoda. Reject hidden imports and swapped applications."
 weight = 4
 
 [[task]]

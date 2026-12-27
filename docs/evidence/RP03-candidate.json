@@ -1,0 +1,1317 @@
+{
+  "allowedAxioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "audit": {
+    "challengeInventorySHA256": "3d387d6b744ebdf1c66cfa813fd07179e6f248938b739aa1a516c33f4c65811a",
+    "graphSHA256": "11dc55d032557c5a972698899b974568f2c03523b306015e45e1978fe3177333",
+    "localDeclarations": 598,
+    "localReachable": 477,
+    "modules": {
+      "Minimal.Blocks": {
+        "declarations": 66,
+        "imports": [
+          "Init",
+          "Init",
+          "Mathlib"
+        ],
+        "inventorySHA256": "e902d337df5fa89b61b4a330887ff67506ede7383a68d6ce605fcf0fe12971cb",
+        "reachable": [
+          "IspMinimal.Alg2",
+          "IspMinimal.CoeffBound",
+          "IspMinimal.I1",
+          "IspMinimal.IsBlock",
+          "IspMinimal.IsBlock._proof_1",
+          "IspMinimal.IsBlock._proof_2",
+          "IspMinimal.IsBlock._proof_3",
+          "IspMinimal.IsBlock._proof_4",
+          "IspMinimal.IsBlock._proof_5",
+          "IspMinimal.IsBlock.finrank_eq",
+          "IspMinimal.IsBlock.pow_eq_zero",
+          "IspMinimal.IsBlock.reach",
+          "IspMinimal.IsBlock.reach._proof_1_1",
+          "IspMinimal.Lconst",
+          "IspMinimal.Lconst_spec",
+          "IspMinimal.add_mem_Alg2",
+          "IspMinimal.aeval_mul_mem_Alg2",
+          "IspMinimal.ell",
+          "IspMinimal.ell.eq_1",
+          "IspMinimal.ell_X2_mul_le",
+          "IspMinimal.ell_X2_mul_le._proof_1_1",
+          "IspMinimal.ell_X2_mul_le._simp_1_4",
+          "IspMinimal.ell_X2_mul_le._simp_1_5",
+          "IspMinimal.ell_nonneg",
+          "IspMinimal.exists_coeffBound",
+          "IspMinimal.isBlock_of_cyclic",
+          "IspMinimal.l1",
+          "IspMinimal.l1.eq_1",
+          "IspMinimal.l1_nonneg",
+          "IspMinimal.norm_aeval_intertwine",
+          "IspMinimal.norm_aeval_le",
+          "IspMinimal.norm_aeval_le_of_coeff",
+          "IspMinimal.norm_aeval_sub_le",
+          "IspMinimal.norm_aeval_sub_le_of_coeff",
+          "IspMinimal.norm_pow_intertwine",
+          "IspMinimal.norm_pow_le_one",
+          "IspMinimal.one_le_Lconst",
+          "IspMinimal.pow_mem_Alg2",
+          "IspMinimal.smul_mem_Alg2",
+          "IspMinimal.span_pow_of_cyclic",
+          "IspMinimal.zero_mem_Alg2",
+          "IspMinimal.zero_mem_I1",
+          "_private.Minimal.Blocks.0.IspMinimal.aeval_eq_sum_supp",
+          "_private.Minimal.Blocks.0.IspMinimal.block_aeval_eq_sum",
+          "_private.Minimal.Blocks.0.IspMinimal.block_aeval_eq_sum._proof_1_1",
+          "_private.Minimal.Blocks.0.IspMinimal.block_aeval_eq_sum._proof_1_3",
+          "_private.Minimal.Blocks.0.IspMinimal.block_aeval_eq_sum._simp_1_2",
+          "_private.Minimal.Blocks.0.IspMinimal.block_aeval_eq_sum._simp_1_4",
+          "_private.Minimal.Blocks.0.IspMinimal.block_aeval_mul",
+          "_private.Minimal.Blocks.0.IspMinimal.block_pow_mul",
+          "_private.Minimal.Blocks.0.IspMinimal.ell_eq_wt",
+          "_private.Minimal.Blocks.0.IspMinimal.ell_sum_le",
+          "_private.Minimal.Blocks.0.IspMinimal.exists_bound_submodule",
+          "_private.Minimal.Blocks.0.IspMinimal.exists_coeffBound'",
+          "_private.Minimal.Blocks.0.IspMinimal.l1_eq_wt",
+          "_private.Minimal.Blocks.0.IspMinimal.l1_sum_le",
+          "_private.Minimal.Blocks.0.IspMinimal.wt",
+          "_private.Minimal.Blocks.0.IspMinimal.wt.eq_1",
+          "_private.Minimal.Blocks.0.IspMinimal.wt_add_le",
+          "_private.Minimal.Blocks.0.IspMinimal.wt_eq_of_subset",
+          "_private.Minimal.Blocks.0.IspMinimal.wt_smul",
+          "_private.Minimal.Blocks.0.IspMinimal.wt_sum_le"
+        ]
+      },
+      "Minimal.Construction": {
+        "declarations": 108,
+        "imports": [
+          "Init",
+          "Init",
+          "Minimal.Lemma2",
+          "Minimal.Tower"
+        ],
+        "inventorySHA256": "173708c8722d09ece7d8ec67479286bca4eae7f2293b13fec7b0b29d01219c11",
+        "reachable": [
+          "IspMinimal.Level",
+          "IspMinimal.Level.K",
+          "IspMinimal.Level.T",
+          "IspMinimal.Level.block",
+          "IspMinimal.Level.exists_next",
+          "IspMinimal.Level.exists_next._proof_1_2",
+          "IspMinimal.Level.fd",
+          "IspMinimal.Level.ips",
+          "IspMinimal.Level.mk",
+          "IspMinimal.Level.nacg",
+          "IspMinimal.Level.norm_T",
+          "IspMinimal.Level.one_le_q",
+          "IspMinimal.Level.q",
+          "IspMinimal.Level.μ",
+          "IspMinimal.Level.μ_pos",
+          "IspMinimal.Level.μmin",
+          "IspMinimal.Level.μmin_le",
+          "IspMinimal.Level.μmin_pos",
+          "IspMinimal.Level.τ",
+          "IspMinimal.Level.τ_pos",
+          "IspMinimal.Link",
+          "IspMinimal.Link.V",
+          "IspMinimal.Link.Vm",
+          "IspMinimal.Link.Vm_V",
+          "IspMinimal.Link.Vp",
+          "IspMinimal.Link.Vp_V",
+          "IspMinimal.Link.aeval_le",
+          "IspMinimal.Link.inter",
+          "IspMinimal.Link.mk",
+          "IspMinimal.Link.pyth",
+          "IspMinimal.Link.rank_lt",
+          "IspMinimal.Link.reach",
+          "IspMinimal.Link.split",
+          "IspMinimal.Link.γ_le",
+          "IspMinimal.Link.μmin_eq",
+          "IspMinimal.Link.τ_half",
+          "IspMinimal.baseLevel",
+          "IspMinimal.baseLevel._proof_1",
+          "IspMinimal.baseLevel._proof_2",
+          "IspMinimal.baseLevel._proof_3",
+          "IspMinimal.baseLevel._proof_4",
+          "IspMinimal.baseLevel._proof_5",
+          "IspMinimal.baseLevel._proof_6",
+          "IspMinimal.levelSeq",
+          "IspMinimal.levelSeq._f",
+          "IspMinimal.levelSeq._proof_1",
+          "IspMinimal.levelSeq.match_1",
+          "IspMinimal.linkSeq",
+          "IspMinimal.tower",
+          "IspMinimal.tower._proof_1",
+          "IspMinimal.tower._proof_10",
+          "IspMinimal.tower._proof_11",
+          "IspMinimal.tower._proof_12",
+          "IspMinimal.tower._proof_13",
+          "IspMinimal.tower._proof_14",
+          "IspMinimal.tower._proof_15",
+          "IspMinimal.tower._proof_16",
+          "IspMinimal.tower._proof_17",
+          "IspMinimal.tower._proof_18",
+          "IspMinimal.tower._proof_19",
+          "IspMinimal.tower._proof_2",
+          "IspMinimal.tower._proof_20",
+          "IspMinimal.tower._proof_21",
+          "IspMinimal.tower._proof_22",
+          "IspMinimal.tower._proof_23",
+          "IspMinimal.tower._proof_24",
+          "IspMinimal.tower._proof_25",
+          "IspMinimal.tower._proof_26",
+          "IspMinimal.tower._proof_27",
+          "IspMinimal.tower._proof_28",
+          "IspMinimal.tower._proof_3",
+          "IspMinimal.tower._proof_4",
+          "IspMinimal.tower._proof_5",
+          "IspMinimal.tower._proof_6",
+          "IspMinimal.tower._proof_7",
+          "IspMinimal.tower._proof_8",
+          "IspMinimal.tower._proof_9",
+          "IspMinimal.μmin_le_μ"
+        ]
+      },
+      "Minimal.Lemma1": {
+        "declarations": 29,
+        "imports": [
+          "Init",
+          "Init",
+          "Minimal.Blocks"
+        ],
+        "inventorySHA256": "35ecd1f53f721fcda253f2484451ceee4a2266d8a9b5d5ea1eaefe726ad8f441",
+        "reachable": [
+          "IspMinimal.exists_multipliers",
+          "IspMinimal.exists_multipliers._proof_1_1",
+          "IspMinimal.exists_multipliers._proof_1_2",
+          "IspMinimal.exists_multipliers._proof_1_3",
+          "IspMinimal.exists_multipliers._proof_1_4",
+          "IspMinimal.exists_multipliers._proof_1_5",
+          "_private.Minimal.Lemma1.0.IspMinimal.RootsGood",
+          "_private.Minimal.Lemma1.0.IspMinimal.X_pow_dvd_sub_of_trunc_eq",
+          "_private.Minimal.Lemma1.0.IspMinimal.binomialSeries_inv_pow",
+          "_private.Minimal.Lemma1.0.IspMinimal.binomialSeries_pow",
+          "_private.Minimal.Lemma1.0.IspMinimal.binomialSeries_pow._f",
+          "_private.Minimal.Lemma1.0.IspMinimal.binomialSeries_pow.match_1_1",
+          "_private.Minimal.Lemma1.0.IspMinimal.comp_neg_sq",
+          "_private.Minimal.Lemma1.0.IspMinimal.descPochhammer_smeval_eq_prod",
+          "_private.Minimal.Lemma1.0.IspMinimal.eq_prod_one_sub_inv_roots",
+          "_private.Minimal.Lemma1.0.IspMinimal.gPoly",
+          "_private.Minimal.Lemma1.0.IspMinimal.gPoly.eq_1",
+          "_private.Minimal.Lemma1.0.IspMinimal.gPoly_coeff_zero",
+          "_private.Minimal.Lemma1.0.IspMinimal.gPoly_dvd",
+          "_private.Minimal.Lemma1.0.IspMinimal.gPoly_eval",
+          "_private.Minimal.Lemma1.0.IspMinimal.gPoly_inv_root_le",
+          "_private.Minimal.Lemma1.0.IspMinimal.norm_choose_le",
+          "_private.Minimal.Lemma1.0.IspMinimal.one_le_of_root",
+          "_private.Minimal.Lemma1.0.IspMinimal.prod_add_le_factorial",
+          "_private.Minimal.Lemma1.0.IspMinimal.rootsGood_mul",
+          "_private.Minimal.Lemma1.0.IspMinimal.rootsGood_multiset",
+          "_private.Minimal.Lemma1.0.IspMinimal.rootsGood_one",
+          "_private.Minimal.Lemma1.0.IspMinimal.rootsGood_pow",
+          "_private.Minimal.Lemma1.0.IspMinimal.trunc_pow_mul"
+        ]
+      },
+      "Minimal.Lemma2": {
+        "declarations": 4,
+        "imports": [
+          "Init",
+          "Init",
+          "Minimal.Lemma2Reach",
+          "Minimal.Lemma2Split"
+        ],
+        "inventorySHA256": "e317f1eb2953323753a55a2b47d0bedbc0360ff039a2eb2040fe7a76b25f6990",
+        "reachable": [
+          "IspMinimal.lemma2",
+          "IspMinimal.lemma2._proof_1_1",
+          "_private.Minimal.Lemma2.0.IspMinimal.step_eps"
+        ]
+      },
+      "Minimal.Lemma2Reach": {
+        "declarations": 3,
+        "imports": [
+          "Init",
+          "Init",
+          "Minimal.Lemma2Setup"
+        ],
+        "inventorySHA256": "9f4b7eae11bb1ab8f70084507f8a31cacc604b3934008d64709488255857172d",
+        "reachable": [
+          "IspMinimal.qual_reach",
+          "IspMinimal.reach_of_qual",
+          "_private.Minimal.Lemma2Reach.0.IspMinimal.rescale_phase"
+        ]
+      },
+      "Minimal.Lemma2Setup": {
+        "declarations": 53,
+        "imports": [
+          "Init",
+          "Init",
+          "Minimal.Lemma1",
+          "Minimal.Slots"
+        ],
+        "inventorySHA256": "658e98679fbeae1742e25ec0a8cd42876384a8c8ac4e31e8479a55226d2131e5",
+        "reachable": [
+          "IspMinimal.exists_S",
+          "IspMinimal.exists_S._proof_1_1",
+          "IspMinimal.exists_chain",
+          "IspMinimal.exists_chain._proof_1_1",
+          "IspMinimal.exists_chain._proof_1_2",
+          "IspMinimal.exists_chain._proof_1_3",
+          "IspMinimal.exists_chain._proof_1_4",
+          "IspMinimal.exists_chain._proof_1_5",
+          "IspMinimal.exists_chain._proof_1_6",
+          "IspMinimal.flagProd",
+          "IspMinimal.flagProd._f",
+          "IspMinimal.flagProd.eq_2",
+          "IspMinimal.flagProd.match_1",
+          "IspMinimal.homogenise",
+          "IspMinimal.span_lift_yOp",
+          "IspMinimal.yDiag",
+          "IspMinimal.yDiag._proof_1",
+          "IspMinimal.yDiag._proof_2",
+          "IspMinimal.yOp",
+          "IspMinimal.yOp._proof_1",
+          "IspMinimal.yOp._proof_2",
+          "IspMinimal.yOp._proof_3",
+          "IspMinimal.yOp_apply",
+          "IspMinimal.yOp_commute",
+          "IspMinimal.yOp_pow_apply_zero",
+          "IspMinimal.yOp_pow_eq_zero",
+          "IspMinimal.yOp_pow_sing_last",
+          "_private.Minimal.Lemma2Setup.0.IspMinimal.flagProd_apply_eq_zero",
+          "_private.Minimal.Lemma2Setup.0.IspMinimal.flagProd_apply_eq_zero._proof_1_1",
+          "_private.Minimal.Lemma2Setup.0.IspMinimal.flagProd_eq_homog",
+          "_private.Minimal.Lemma2Setup.0.IspMinimal.homog",
+          "_private.Minimal.Lemma2Setup.0.IspMinimal.homog_step",
+          "_private.Minimal.Lemma2Setup.0.IspMinimal.roots_natDegree_le",
+          "_private.Minimal.Lemma2Setup.0.IspMinimal.shift_eq_zero",
+          "_private.Minimal.Lemma2Setup.0.IspMinimal.shift_eq_zero._proof_1_1",
+          "_private.Minimal.Lemma2Setup.0.IspMinimal.sum_sing",
+          "_private.Minimal.Lemma2Setup.0.IspMinimal.yOp_pow_apply_zero'",
+          "_private.Minimal.Lemma2Setup.0.IspMinimal.yOp_pow_sing_last'",
+          "_private.Minimal.Lemma2Setup.0.IspMinimal.yOp_pow_sing_zero",
+          "_private.Minimal.Lemma2Setup.0.IspMinimal.yOp_pow_sing_zero._proof_1_1",
+          "_private.Minimal.Lemma2Setup.0.IspMinimal.yOp_pow_sing_zero._proof_1_2",
+          "_private.Minimal.Lemma2Setup.0.IspMinimal.yOp_pow_sing_zero._proof_1_3",
+          "_private.Minimal.Lemma2Setup.0.IspMinimal.yOp_pow_sing_zero._proof_1_4",
+          "_private.Minimal.Lemma2Setup.0.IspMinimal.yOp_sing_last"
+        ]
+      },
+      "Minimal.Lemma2Split": {
+        "declarations": 42,
+        "imports": [
+          "Init",
+          "Init",
+          "Minimal.Lemma2Setup"
+        ],
+        "inventorySHA256": "389b6ca1c4570893d2ee2681ee1961693af5f1b6ded7c9a4d8ae97864d7fd22b",
+        "reachable": [
+          "IspMinimal.Wop",
+          "IspMinimal.Wop._proof_1",
+          "IspMinimal.Wop._proof_2",
+          "IspMinimal.Wop._proof_3",
+          "IspMinimal.Wop._proof_4",
+          "IspMinimal.Wop.eq_1",
+          "IspMinimal.Wop_mem",
+          "IspMinimal.Wop_mem._proof_1_1",
+          "IspMinimal.Z_sq_add_smul_xZ",
+          "IspMinimal.Zop",
+          "IspMinimal.Zop._proof_1",
+          "IspMinimal.Zop._proof_2",
+          "IspMinimal.norm_W_sub_aux",
+          "IspMinimal.norm_W_sub_aux._abel_1_1",
+          "IspMinimal.norm_W_sub_aux._abel_1_2",
+          "IspMinimal.norm_W_sub_aux._abel_1_3",
+          "IspMinimal.norm_W_sub_le",
+          "IspMinimal.norm_Zop_le",
+          "IspMinimal.norm_mul_le_of_le",
+          "IspMinimal.norm_mul_sub_mul_le",
+          "IspMinimal.norm_mul_sub_mul_le._abel_1_1",
+          "IspMinimal.norm_sigma_le_one",
+          "IspMinimal.norm_smul_half",
+          "IspMinimal.norm_x2E_le",
+          "IspMinimal.norm_yDiag_le",
+          "IspMinimal.norm_yOp_le_two",
+          "IspMinimal.norm_y_sub_Z_le",
+          "IspMinimal.sepOp.eq_1",
+          "IspMinimal.sigma",
+          "IspMinimal.sigma._proof_1",
+          "IspMinimal.sigma_last",
+          "IspMinimal.sigma_other",
+          "IspMinimal.sigma_rel_minus",
+          "IspMinimal.sigma_rel_plus",
+          "IspMinimal.sigma_zero",
+          "IspMinimal.split",
+          "IspMinimal.split._abel_1_2",
+          "IspMinimal.split._abel_1_3",
+          "IspMinimal.split_one_sign",
+          "IspMinimal.x2E",
+          "IspMinimal.x2E_eq"
+        ]
+      },
+      "Minimal.Limit": {
+        "declarations": 61,
+        "imports": [
+          "Init",
+          "Init",
+          "Minimal.Tower"
+        ],
+        "inventorySHA256": "ad31545044f947188fc2fc98d1c2eee9103a47adf00e2534f955aa309041eea0",
+        "reachable": [
+          "IspMinimal.IsEmbed",
+          "IspMinimal.IsEmbed.comp",
+          "IspMinimal.IsEmbed.dense",
+          "IspMinimal.IsEmbed.mk",
+          "IspMinimal.Tower.IsLimit",
+          "IspMinimal.Tower.IsLimit.aeval_inter",
+          "IspMinimal.Tower.IsLimit.aeval_norm",
+          "IspMinimal.Tower.IsLimit.mk",
+          "IspMinimal.Tower.J_up",
+          "IspMinimal.Tower.adj_J_up",
+          "IspMinimal.Tower.exists_limit",
+          "IspMinimal.Tower.exists_limit_op",
+          "IspMinimal.Tower.exists_limit_op._abel_1_1",
+          "IspMinimal.Tower.isLimit_of_inter",
+          "IspMinimal.Tower.limit_step",
+          "IspMinimal.Tower.no_invariant_subspace",
+          "IspMinimal.Tower.no_invariant_subspace._proof_1_1",
+          "IspMinimal.Tower.proj_tendsto",
+          "IspMinimal.adj",
+          "IspMinimal.adj._proof_1",
+          "IspMinimal.adj._proof_2",
+          "IspMinimal.adj._proof_3",
+          "IspMinimal.adj._proof_4",
+          "IspMinimal.adj._proof_5",
+          "IspMinimal.adj.eq_1",
+          "IspMinimal.adj_J",
+          "IspMinimal.exists_embed",
+          "IspMinimal.inner_adj",
+          "IspMinimal.inner_sub_proj",
+          "IspMinimal.norm_adj_le",
+          "IspMinimal.norm_proj_eq",
+          "IspMinimal.norm_sub_proj_le",
+          "IspMinimal.norm_sub_proj_le._abel_1_2",
+          "IspMinimal.proj",
+          "IspMinimal.proj.eq_1",
+          "IspMinimal.ℓ2",
+          "IspMinimal.ℓ2._proof_1",
+          "_private.Minimal.Limit.0.IspMinimal.Tower.aeval_chain",
+          "_private.Minimal.Limit.0.IspMinimal.Tower.aeval_mem",
+          "_private.Minimal.Limit.0.IspMinimal.Tower.exists_compress",
+          "_private.Minimal.Limit.0.IspMinimal.Tower.exists_unit",
+          "_private.Minimal.Limit.0.IspMinimal.Tower.exists_up'",
+          "_private.Minimal.Limit.0.IspMinimal.Tower.τ_tendsto",
+          "_private.Minimal.Limit.0.IspMinimal.embed_e",
+          "_private.Minimal.Limit.0.IspMinimal.embed_e_orthonormal",
+          "_private.Minimal.Limit.0.IspMinimal.embed_extend",
+          "_private.Minimal.Limit.0.IspMinimal.embed_extend._simp_1_1",
+          "_private.Minimal.Limit.0.IspMinimal.embed_iso",
+          "_private.Minimal.Limit.0.IspMinimal.embed_single"
+        ]
+      },
+      "Minimal.Main": {
+        "declarations": 4,
+        "imports": [
+          "Init",
+          "Init",
+          "Minimal.Construction",
+          "Minimal.Limit"
+        ],
+        "inventorySHA256": "1aa2af22112c6a2cd3af9a1f9bc3bcddb5a3e98e07d9c011c8c252c9d6f742a5",
+        "reachable": [
+          "IspMinimal.exists_no_invariant_subspace",
+          "IspMinimal.ℓ2_not_finiteDimensional",
+          "IspMinimal.ℓ2_separable"
+        ]
+      },
+      "Minimal.Slots": {
+        "declarations": 77,
+        "imports": [
+          "Init",
+          "Init",
+          "Minimal.Blocks"
+        ],
+        "inventorySHA256": "cb918080cfcb9be1e97f80264550dc719195ed2a1e0f2bf4ac905757182b360f",
+        "reachable": [
+          "IspMinimal.Pw",
+          "IspMinimal.Pw._proof_1",
+          "IspMinimal.Vmap",
+          "IspMinimal.Vmap._proof_1",
+          "IspMinimal.Vmap._proof_2",
+          "IspMinimal.Vmap._proof_3",
+          "IspMinimal.Vmap_apply",
+          "IspMinimal.Vmap_apply_last",
+          "IspMinimal.Vmap_apply_ne",
+          "IspMinimal.Vmap_apply_zero",
+          "IspMinimal.Vminus",
+          "IspMinimal.Vminus._proof_1",
+          "IspMinimal.Vminus._proof_2",
+          "IspMinimal.Vminus._proof_3",
+          "IspMinimal.Vminus_Vmap",
+          "IspMinimal.Vminus_apply",
+          "IspMinimal.Vplus",
+          "IspMinimal.Vplus_Vmap",
+          "IspMinimal.Vplus_apply",
+          "IspMinimal.aeval_lift",
+          "IspMinimal.coord",
+          "IspMinimal.coord_add",
+          "IspMinimal.coord_apply",
+          "IspMinimal.coord_congr",
+          "IspMinimal.coord_mul",
+          "IspMinimal.coord_smul",
+          "IspMinimal.coord_sub",
+          "IspMinimal.finrank_Pw",
+          "IspMinimal.inner_sepOp",
+          "IspMinimal.inner_sepOp_V",
+          "IspMinimal.inner_sing",
+          "IspMinimal.isq2",
+          "IspMinimal.le_of_sq_le",
+          "IspMinimal.lift",
+          "IspMinimal.lift_Vmap",
+          "IspMinimal.lift_apply",
+          "IspMinimal.lift_mul",
+          "IspMinimal.lift_pow",
+          "IspMinimal.lift_zero",
+          "IspMinimal.mkPi",
+          "IspMinimal.mkPi._proof_1",
+          "IspMinimal.mkPi_apply",
+          "IspMinimal.norm_Vmap",
+          "IspMinimal.norm_coord_le",
+          "IspMinimal.norm_isq2_sq",
+          "IspMinimal.norm_lift_le",
+          "IspMinimal.norm_sepOp_le",
+          "IspMinimal.norm_shift_le",
+          "IspMinimal.norm_sq2",
+          "IspMinimal.norm_sq2_sq",
+          "IspMinimal.norm_sq_Pw",
+          "IspMinimal.prj",
+          "IspMinimal.pyth_V",
+          "IspMinimal.pyth_last_zero",
+          "IspMinimal.sepOp",
+          "IspMinimal.shift",
+          "IspMinimal.shift_apply_succ",
+          "IspMinimal.shift_apply_zero",
+          "IspMinimal.sing",
+          "IspMinimal.sing_apply",
+          "IspMinimal.sing_apply_ne",
+          "IspMinimal.sing_apply_self",
+          "IspMinimal.sq2",
+          "IspMinimal.sq2_mul_isq2",
+          "IspMinimal.zero_ne_last",
+          "IspMinimal.zero_ne_last._proof_1_1"
+        ]
+      },
+      "Minimal.Tower": {
+        "declarations": 143,
+        "imports": [
+          "Init",
+          "Init",
+          "Minimal.Blocks"
+        ],
+        "inventorySHA256": "9781d3d5bb4776c4801de7b5d0f8a870735b8f669c2b7e004ba012348783a283",
+        "reachable": [
+          "IspMinimal.Tower",
+          "IspMinimal.Tower.Cop",
+          "IspMinimal.Tower.Cop._f",
+          "IspMinimal.Tower.Cop.match_1",
+          "IspMinimal.Tower.K",
+          "IspMinimal.Tower.T",
+          "IspMinimal.Tower.V",
+          "IspMinimal.Tower.Vm",
+          "IspMinimal.Tower.Vm_V",
+          "IspMinimal.Tower.Vp",
+          "IspMinimal.Tower.Vp_V",
+          "IspMinimal.Tower.Vs",
+          "IspMinimal.Tower.Vs._f",
+          "IspMinimal.Tower.Vs.match_1",
+          "IspMinimal.Tower.Vs_cons_apply",
+          "IspMinimal.Tower.Vs_succ_apply",
+          "IspMinimal.Tower.Vs_up",
+          "IspMinimal.Tower.W",
+          "IspMinimal.Tower.W.match_1",
+          "IspMinimal.Tower.W_V",
+          "IspMinimal.Tower.aeval_le",
+          "IspMinimal.Tower.fd",
+          "IspMinimal.Tower.fibers",
+          "IspMinimal.Tower.fibers._abel_1_1",
+          "IspMinimal.Tower.fibers._abel_1_2",
+          "IspMinimal.Tower.gam",
+          "IspMinimal.Tower.gam._proof_1",
+          "IspMinimal.Tower.gam.match_1",
+          "IspMinimal.Tower.gam_le",
+          "IspMinimal.Tower.gam_le._proof_1_1",
+          "IspMinimal.Tower.gam_nonneg",
+          "IspMinimal.Tower.gam_succ",
+          "IspMinimal.Tower.inner_Cop",
+          "IspMinimal.Tower.inner_Cop._simp_1_14",
+          "IspMinimal.Tower.inner_sep",
+          "IspMinimal.Tower.inner_sep_le",
+          "IspMinimal.Tower.instCompleteSpaceK",
+          "IspMinimal.Tower.inter",
+          "IspMinimal.Tower.ips",
+          "IspMinimal.Tower.mk",
+          "IspMinimal.Tower.nacg",
+          "IspMinimal.Tower.norm_T",
+          "IspMinimal.Tower.norm_T_le_one",
+          "IspMinimal.Tower.norm_Vm_le",
+          "IspMinimal.Tower.norm_Vp_le",
+          "IspMinimal.Tower.norm_sep_le",
+          "IspMinimal.Tower.opNorm_le_of_inner_le",
+          "IspMinimal.Tower.pyth",
+          "IspMinimal.Tower.rank_lt",
+          "IspMinimal.Tower.reach",
+          "IspMinimal.Tower.rho",
+          "IspMinimal.Tower.rho.eq_1",
+          "IspMinimal.Tower.rho_succ",
+          "IspMinimal.Tower.rho_zero",
+          "IspMinimal.Tower.sep",
+          "IspMinimal.Tower.sep._proof_1",
+          "IspMinimal.Tower.sep._proof_10",
+          "IspMinimal.Tower.sep._proof_11",
+          "IspMinimal.Tower.sep._proof_12",
+          "IspMinimal.Tower.sep._proof_13",
+          "IspMinimal.Tower.sep._proof_14",
+          "IspMinimal.Tower.sep._proof_2",
+          "IspMinimal.Tower.sep._proof_3",
+          "IspMinimal.Tower.sep._proof_4",
+          "IspMinimal.Tower.sep._proof_5",
+          "IspMinimal.Tower.sep._proof_6",
+          "IspMinimal.Tower.sep._proof_7",
+          "IspMinimal.Tower.sep._proof_8",
+          "IspMinimal.Tower.sep._proof_9",
+          "IspMinimal.Tower.sep_sub",
+          "IspMinimal.Tower.sep_sub._abel_1_3",
+          "IspMinimal.Tower.sep_sub._simp_1_2",
+          "IspMinimal.Tower.split",
+          "IspMinimal.Tower.split_op",
+          "IspMinimal.Tower.splitting",
+          "IspMinimal.Tower.splitting._abel_1_4",
+          "IspMinimal.Tower.sum_cons",
+          "IspMinimal.Tower.sum_gam_le",
+          "IspMinimal.Tower.sum_gam_le._proof_1_1",
+          "IspMinimal.Tower.sum_gam_le._proof_1_2",
+          "IspMinimal.Tower.sum_norm_sq_Vs_le",
+          "IspMinimal.Tower.up",
+          "IspMinimal.Tower.up._f",
+          "IspMinimal.Tower.up_succ",
+          "IspMinimal.Tower.γ_le",
+          "IspMinimal.Tower.μ",
+          "IspMinimal.Tower.μ_pos",
+          "IspMinimal.Tower.μ_zero",
+          "IspMinimal.Tower.τ",
+          "IspMinimal.Tower.τ_half",
+          "IspMinimal.Tower.τ_le_pow",
+          "IspMinimal.Tower.τ_pos",
+          "IspMinimal.Tower.τ_zero",
+          "_private.Minimal.Tower.0.IspMinimal.Tower.cs2",
+          "_private.Minimal.Tower.0.IspMinimal.Tower.sqrt2_lt"
+        ]
+      },
+      "Solution": {
+        "declarations": 1,
+        "imports": [
+          "Init",
+          "Init",
+          "Statement",
+          "Minimal.Main"
+        ],
+        "inventorySHA256": "14a500e9b55cacea38516bbb0ae35fe02d89fc2a86dc7e8bf7a58c53fe89400d",
+        "reachable": [
+          "Solution.not_ISP"
+        ]
+      },
+      "Statement": {
+        "declarations": 7,
+        "imports": [
+          "Init",
+          "Init",
+          "Mathlib"
+        ],
+        "inventorySHA256": "3528b34cc972b2cd213f9fa937577e7a95f3f8df5955a1d2fb513959716df260",
+        "reachable": [
+          "Statement.ISP",
+          "Statement.L2",
+          "Statement.L2._proof_1"
+        ]
+      }
+    },
+    "reachable": 55845,
+    "targets": [
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "challenge": {
+          "core": "a2ecd75efd7b93dddd6151e4300657d5027a8dca9fab6d771e1b8046eabcf5e5",
+          "instances": 0,
+          "levelParams": [],
+          "nodes": 3,
+          "statement": "¬Statement.ISP"
+        },
+        "challengeAxioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext",
+          "sorryAx"
+        ],
+        "local": 477,
+        "localProofDependencies": [
+          "IspMinimal.exists_no_invariant_subspace",
+          "IspMinimal.ℓ2",
+          "IspMinimal.ℓ2._proof_1",
+          "IspMinimal.ℓ2_not_finiteDimensional",
+          "IspMinimal.ℓ2_separable",
+          "Statement.ISP",
+          "Statement.L2",
+          "Statement.L2._proof_1"
+        ],
+        "localSHA256": "346b2c935a4e5a8ba8c0456f0777d2ad3adfcb695760580cc3f9dfe45ff8bafe",
+        "module": "Solution",
+        "name": "Solution.not_ISP",
+        "printedAxioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "proofDependencies": [
+          "AddCommGroup.toAddCommMonoid",
+          "AddCommGroup.toAddGroup",
+          "AddCommMonoidWithOne.toAddMonoidWithOne",
+          "AddGroup.toSubNegMonoid",
+          "AddGroupWithOne.toAddGroup",
+          "AddMonoidWithOne.toNatCast",
+          "AddSubgroup",
+          "AddSubgroup.instAddSubgroupClass",
+          "AddSubgroup.instSetLike",
+          "AddSubgroupClass.toAddSubmonoidClass",
+          "AddSubmonoidClass.toAddCommMonoid",
+          "And",
+          "And.casesOn",
+          "Bot.bot",
+          "CStarAlgebra.toNormedRing",
+          "CommCStarAlgebra.toCStarAlgebra",
+          "CommCStarAlgebra.toNonUnitalCommCStarAlgebra",
+          "CommCStarAlgebra.toNormedCommRing",
+          "Complex",
+          "Complex.instCompleteSpace",
+          "Complex.instNormedAddCommGroup",
+          "Complex.instNormedField",
+          "Complex.instRCLike",
+          "Complex.instSemiring",
+          "ContinuousLinearMap",
+          "ContinuousLinearMap.funLike",
+          "DFunLike.coe",
+          "ENNReal",
+          "ENNReal.instAddCommMonoidWithOne",
+          "Eq",
+          "Exists",
+          "Exists.casesOn",
+          "False",
+          "InnerProductSpace.toNormedSpace",
+          "IsClosed",
+          "IspMinimal.exists_no_invariant_subspace",
+          "IspMinimal.ℓ2",
+          "IspMinimal.ℓ2._proof_1",
+          "IspMinimal.ℓ2_not_finiteDimensional",
+          "IspMinimal.ℓ2_separable",
+          "Membership.mem",
+          "Nat",
+          "Ne",
+          "NonUnitalCStarAlgebra.toNormedSpace",
+          "NonUnitalCommCStarAlgebra.toNonUnitalCStarAlgebra",
+          "NonUnitalSeminormedCommRing.toNonUnitalSeminormedRing",
+          "NonUnitalSeminormedRing.toSeminormedAddCommGroup",
+          "NormedAddCommGroup.toAddCommGroup",
+          "NormedAddCommGroup.toSeminormedAddCommGroup",
+          "NormedCommRing.toSeminormedCommRing",
+          "NormedRing.toRing",
+          "NormedSpace.toIsBoundedSMul",
+          "NormedSpace.toModule",
+          "OfNat.ofNat",
+          "Or",
+          "Or.casesOn",
+          "PreLp",
+          "PreLp.instAddCommGroup",
+          "PreLp.instAddCommMonoid",
+          "PreLp.ring",
+          "PseudoMetricSpace.toUniformSpace",
+          "RCLike.innerProductSpace",
+          "Ring.toAddGroupWithOne",
+          "Ring.toSemiring",
+          "RingHom.id",
+          "SeminormedAddCommGroup.toPseudoMetricSpace",
+          "SeminormedCommRing.toNonUnitalSeminormedCommRing",
+          "Semiring.toModule",
+          "Semiring.toNonAssocSemiring",
+          "SetLike.coe",
+          "SetLike.instMembership",
+          "Statement.ISP",
+          "Statement.L2",
+          "Statement.L2._proof_1",
+          "Submodule",
+          "Submodule.instBot",
+          "Submodule.instTop",
+          "Submodule.setLike",
+          "Top.top",
+          "TopologicalSpace.SeparableSpace",
+          "UniformSpace.toTopologicalSpace",
+          "fact_one_le_two_ennreal",
+          "instCommCStarAlgebraComplex",
+          "instOfNatAtLeastTwo",
+          "lp",
+          "lp.completeSpace",
+          "lp.instInnerProductSpace",
+          "lp.instModuleSubtypePreLpMemAddSubgroup",
+          "lp.normedAddCommGroup"
+        ],
+        "solution": {
+          "core": "a2ecd75efd7b93dddd6151e4300657d5027a8dca9fab6d771e1b8046eabcf5e5",
+          "instances": 0,
+          "levelParams": [],
+          "nodes": 3,
+          "statement": "¬Statement.ISP"
+        },
+        "transitive": 55845,
+        "transitiveSHA256": "11dc55d032557c5a972698899b974568f2c03523b306015e45e1978fe3177333",
+        "typeDependencies": [
+          "Not",
+          "Statement.ISP"
+        ]
+      }
+    ]
+  },
+  "baseline": "e18c9bbc4e13d027ed3e99b39b198a43ee04193bbf9699a6307ec7bb9558b58e",
+  "built": [
+    "Statement",
+    "Minimal.Blocks",
+    "Challenge",
+    "Minimal.Lemma1",
+    "Minimal.Slots",
+    "Minimal.Tower",
+    "Minimal.Lemma2Setup",
+    "Minimal.Limit",
+    "Minimal.Lemma2Reach",
+    "Minimal.Lemma2Split",
+    "Minimal.Lemma2",
+    "Minimal.Construction",
+    "Minimal.Main",
+    "Solution"
+  ],
+  "commands": [
+    {
+      "argv": [
+        "lake",
+        "build"
+      ],
+      "exit": 0,
+      "logSHA256": "a952c1c9846a9f13e33b2d7b1145fc46ceb64d3111fbe8864f92dd227e9d2d73"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "LathAxioms.lean"
+      ],
+      "exit": 0,
+      "logSHA256": "421def3dfe62a92103591dee662b5e2b99df5be9121ecad6e2d86b2083acfde0",
+      "sourceSHA256": "b47ee03f15cfcf8759731c19e4e3e990a4dadb08522a752edccc15b23db2bf42"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "LathAudit.lean"
+      ],
+      "exit": 0,
+      "logSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "recordsSHA256": "eb69ecb2677b3a719189432d2863fdd3ea0ee7f1b7a75fea2f617071b2753811",
+      "sourceSHA256": "e0d8bdf9fec1faf50ff5046d53da31e4554740b4f97efcdeb40822377b18f358"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "LathChallenge.lean"
+      ],
+      "exit": 0,
+      "logSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "recordsSHA256": "c60921eeb359f87d74112c67b6630993aeb01e574d93d9387d83cf2e12f52f0e",
+      "sourceSHA256": "830dfba6e9e277c30a55fb81ceff7fec8f1ce8fc2348707a35679dac9c9ddd78"
+    }
+  ],
+  "generated": {
+    "Solution": {
+      "emission": "fd3497c9729766cbcc983e78a3adfea20722cd020e3b67f815c48d639d323881",
+      "evidence": {
+        "inspectorSHA256": "bec656daf8c1dbf9d5663db458f5d8039bc16a69e21edc1f841b5900f28fa4ba",
+        "module": "InspectProofs",
+        "observationsSHA256": "e93c39b2cec18c1273f5606858a5439f9da3f81a59cd63bc3806b0fb9cd3d594",
+        "terms": [
+          {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "binders": [
+              {
+                "directUses": [
+                  484
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "property",
+                "node": 806,
+                "type": "Statement.ISP"
+              },
+              {
+                "directUses": [
+                  502
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "T",
+                "node": 804,
+                "type": "IspMinimal.ℓ2 →L[ℂ] IspMinimal.ℓ2"
+              },
+              {
+                "directUses": [
+                  766
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "extremes",
+                "node": 803,
+                "type": "∀ (M : Submodule ℂ IspMinimal.ℓ2), IsClosed ↑M → (∀ x ∈ M, T x ∈ M) → M = ⊥ ∨ M = ⊤"
+              },
+              {
+                "directUses": [],
+                "instanceUses": [
+                  499
+                ],
+                "kind": "let",
+                "name": "this",
+                "node": 802,
+                "type": "TopologicalSpace.SeparableSpace IspMinimal.ℓ2"
+              },
+              {
+                "directUses": [
+                  767
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "M",
+                "node": 800,
+                "type": "Submodule ℂ Statement.L2"
+              },
+              {
+                "directUses": [
+                  592
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "h",
+                "node": 799,
+                "type": "IsClosed ↑M ∧ M ≠ ⊥ ∧ M ≠ ⊤ ∧ ∀ x ∈ M, T x ∈ M"
+              },
+              {
+                "directUses": [
+                  769
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "closed",
+                "node": 797,
+                "type": "IsClosed ↑M"
+              },
+              {
+                "directUses": [
+                  668
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "right",
+                "node": 796,
+                "type": "M ≠ ⊥ ∧ M ≠ ⊤ ∧ ∀ x ∈ M, T x ∈ M"
+              },
+              {
+                "directUses": [
+                  777
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "nonzero",
+                "node": 794,
+                "type": "M ≠ ⊥"
+              },
+              {
+                "directUses": [
+                  729
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "right",
+                "node": 793,
+                "type": "M ≠ ⊤ ∧ ∀ x ∈ M, T x ∈ M"
+              },
+              {
+                "directUses": [
+                  785
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "proper",
+                "node": 791,
+                "type": "M ≠ ⊤"
+              },
+              {
+                "directUses": [
+                  771
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "invariant",
+                "node": 790,
+                "type": "∀ x ∈ M, T x ∈ M"
+              },
+              {
+                "directUses": [
+                  786
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "whole",
+                "node": 788,
+                "type": "M = ⊤"
+              },
+              {
+                "directUses": [
+                  778
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "bottom",
+                "node": 780,
+                "type": "M = ⊥"
+              }
+            ],
+            "body": {
+              "core": "d8760b094d8f27f8e219376f48ef42a7ecc4c40429ce987b404acd88c07763c1",
+              "dependencies": 89,
+              "instances": 139,
+              "nodes": 807
+            },
+            "levelParams": [],
+            "name": "Solution.not_ISP",
+            "proof": "fun property =>\n  Exists.casesOn IspMinimal.exists_no_invariant_subspace fun T extremes =>\n    have this := IspMinimal.ℓ2_separable;\n    Exists.casesOn (property Statement.L2 IspMinimal.ℓ2_not_finiteDimensional T) fun M h =>\n      And.casesOn h fun closed right =>\n        And.casesOn right fun nonzero right =>\n          And.casesOn right fun proper invariant =>\n            Or.casesOn (extremes M closed invariant) (fun bottom => nonzero bottom) fun whole => proper whole",
+            "statement": "¬Statement.ISP",
+            "type": {
+              "core": "a2ecd75efd7b93dddd6151e4300657d5027a8dca9fab6d771e1b8046eabcf5e5",
+              "dependencies": 2,
+              "instances": 0,
+              "nodes": 3
+            }
+          }
+        ]
+      },
+      "imports": [
+        "Statement",
+        "Minimal.Main"
+      ],
+      "library": [
+        "Statement.ISP",
+        "Statement.L2",
+        "IspMinimal.exists_no_invariant_subspace",
+        "IspMinimal.ℓ2_separable",
+        "IspMinimal.ℓ2_not_finiteDimensional"
+      ],
+      "mir": "62825678dd4f99ce9bed5837e946136d95840b45a141ef02dc62714b26f9550d",
+      "original": "b8e734951c9376337f3f45f4f8915156eaaa0abd9423c7206e52a2574f367674",
+      "path": "isp-hilbert-spaces/Solution.lath",
+      "source": "deae482894e9e818d80c27fedec3911a8a9067b86d260e843fb4f88026e86dc7",
+      "steps": [
+        "assume",
+        "obtain",
+        "instance",
+        "obtain",
+        "separation",
+        "contradiction",
+        "contradiction"
+      ],
+      "targets": [
+        "Solution.not_ISP"
+      ]
+    }
+  },
+  "lath": "da3de760a99ec8bf2a0ab41df24d520b421c3fc0",
+  "lock": "9cffea8c003e66317e360bd26f2ed0dda226720079bac20469fb4be3255031aa",
+  "mutations": [
+    {
+      "after": "proper bottom",
+      "before": "nonzero bottom",
+      "code": "3ae6430d43cc6e96bddb5a5b3e411ce631c74db5c41ffeb598e4579980b2a579",
+      "error": "Wrong.lean:12:20: error: Application type mismatch: The argument\n  bottom\nhas type\n  M = ⊥\nbut is expected to have type\n  M = ⊤\nin the application\n  proper bottom",
+      "exit": 1,
+      "source": "cf0ff9c9c64cc59fa2508806bb6a61ee327396c0ceb737f17825e706e7dd6280"
+    },
+    {
+      "after": "nonzero whole",
+      "before": "proper whole",
+      "code": "4719092a6e4192c8b83c9de6b242343520df20f5f9237af0c8ba5241ad2d145d",
+      "error": "Wrong.lean:14:21: error: Application type mismatch: The argument\n  whole\nhas type\n  M = ⊤\nbut is expected to have type\n  M = ⊥\nin the application\n  nonzero whole",
+      "exit": 1,
+      "source": "5ef542aa4261d3de55ea600b3b9aa2a241c391a02ef40a085910ddaf48bd7a83"
+    },
+    {
+      "after": "",
+      "before": "  use instance separable\n",
+      "code": "f5012659757458b69b0b12a59864c08685371d48706fbbd8730dbc80eb5714b9",
+      "error": "Wrong.lean:8:63: error(lean.synthInstanceFailed): failed to synthesize instance of type class\n  TopologicalSpace.SeparableSpace Statement.L2\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.\nWrong.lean:8:9: error: Tactic `rcases` failed: `x✝ : ?m.18` is not an inductive datatype",
+      "exit": 1,
+      "source": "a7caba5a102af8ee310b2018abebd5895e619be73ba2fbcd39f90e4dd1baa8ab"
+    },
+    {
+      "after": "  assume property : ISP\n  show ¬ ISP\nproof\n  assume second",
+      "before": "  show ¬ ISP\nproof\n  assume property",
+      "body": {
+        "core": "2a4d6df8886f96795dfe2d80b444a623f22b3d402958a5f85acd9ade66a4fdb4",
+        "dependencies": 89,
+        "instances": 139,
+        "nodes": 808
+      },
+      "exit": 0,
+      "rejected": "Changed statement",
+      "source": "872b8e0bbb9e93d0ff4e9e88ca0bebf1245c4b6b7f12089b3324b0922e40f1e9",
+      "type": {
+        "core": "e79259c088dfebc4d20f9c6e6745b8ae428600a11296281ef760af74a63601b3",
+        "dependencies": 2,
+        "instances": 0,
+        "nodes": 4
+      }
+    }
+  ],
+  "objects": {
+    "Challenge": "bb1094a3ebf47f37613ebcf4c399abeebf4ee9b3d303f264c4bfefa9a0f8a7a1",
+    "Minimal.Blocks": "0fe6bcce582ee63a85077c27b483f6286611ed57272125ca8b8e6a9a297fc834",
+    "Minimal.Construction": "7cffd561e5115b4ab076aae944bb95c37a1dbf354f26d59292202552ea7baf88",
+    "Minimal.Lemma1": "6ad93e9067044cac71acd703e537fe1f782c23ce8e12ec7ffa36218d959917e9",
+    "Minimal.Lemma2": "703917521dd33e2787f5e45955397b70ca13ff64c9ac6c8ed132ff4383f204b7",
+    "Minimal.Lemma2Reach": "f7a4b784b12ec84dd6563cedb4ab6da16ea7b093a843085257a76e834fbb3011",
+    "Minimal.Lemma2Setup": "d27ed8bed678c342dc84df4bce7d1eb1a314876d82ed31ee897b3b669578ffef",
+    "Minimal.Lemma2Split": "a088000f4615e519827493aa9c09e114fff0a123b530d6b39a63b875bd6a8fdb",
+    "Minimal.Limit": "fd1666da61ec5b830e24b003e1ab98009f705e8c7836f8eb5fdc3dd5a07c759b",
+    "Minimal.Main": "f5f5d6d688e9854c2e7802878c23016875f8a07f8876ecd52697e523f3c9c56c",
+    "Minimal.Slots": "2bc5c6a9ee9eae992c43196cb46b6afda442745e88cf7fc5ad593fafe1b91687",
+    "Minimal.Tower": "900e205e31a887bc5e2e96c62a003fc40d45e8fce7430f5d9bbe56cb78ddb6ab",
+    "Solution": "e0f19a0bd56b43dc75f2375f3be6308766fc82b7b92eda33e238f94b8d2da645",
+    "Statement": "899a6943fd782397ac6b04e863becf39b9a1ab5c8eac7c083cd01fccd79912a3"
+  },
+  "reference": "4ef30bada9f7ecd6123ce06a4b595ae9a1f46656fcb9f92c11b71376335ef85a",
+  "retained": [
+    "Minimal.Blocks",
+    "Minimal.Slots",
+    "Minimal.Lemma1",
+    "Minimal.Lemma2Setup",
+    "Minimal.Lemma2Reach",
+    "Minimal.Lemma2Split",
+    "Minimal.Lemma2",
+    "Minimal.Tower",
+    "Minimal.Construction",
+    "Minimal.Limit",
+    "Minimal.Main",
+    "Statement"
+  ],
+  "scalar": {
+    "actual": {
+      "inspectorSHA256": "12a434b8b4d2c07775d5552b754cb5065611b8e4b2b645941fdd207e439a1d17",
+      "module": "Scalar",
+      "observationsSHA256": "e6c4c980706242ff88add6c1013013aaafbb148b854819cb099f8ad8a878d8a0",
+      "terms": [
+        {
+          "application": {
+            "arguments": [
+              "8913b5c5c99e1b987a21576931630a08164ab5319871a203f9643315c5af5506",
+              "9bb5f600190dd26d9d07757004d3a15effcce32c4a0bb82e6feed8c82525b5ff"
+            ],
+            "head": "Trans.trans",
+            "prefix": [
+              "Lean.BinderInfo.implicit",
+              "Lean.BinderInfo.implicit",
+              "Lean.BinderInfo.default",
+              "Lean.BinderInfo.default"
+            ]
+          },
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "binders": [
+            {
+              "directUses": [
+                81
+              ],
+              "instanceUses": [],
+              "kind": "lambda",
+              "name": "a",
+              "node": 104,
+              "type": "ℝ"
+            },
+            {
+              "directUses": [],
+              "instanceUses": [],
+              "kind": "lambda",
+              "name": "b",
+              "node": 103,
+              "type": "ℝ"
+            },
+            {
+              "directUses": [
+                98
+              ],
+              "instanceUses": [],
+              "kind": "lambda",
+              "name": "hb",
+              "node": 102,
+              "type": "0 ≤ b"
+            },
+            {
+              "directUses": [
+                96
+              ],
+              "instanceUses": [],
+              "kind": "lambda",
+              "name": "h",
+              "node": 101,
+              "type": "a ^ 2 ≤ b ^ 2"
+            }
+          ],
+          "body": {
+            "core": "b7eae31249fcfefc90160bcdb2dc1863ef1c7277b913271146f3f1059bcad86b",
+            "dependencies": 25,
+            "instances": 19,
+            "nodes": 105
+          },
+          "levelParams": [],
+          "name": "IspMinimal.le_of_sq_le",
+          "proof": "fun {a b} hb h => Trans.trans (le_abs_self a) (abs_le_of_sq_le_sq h hb)",
+          "statement": "∀ {a b : ℝ}, 0 ≤ b → a ^ 2 ≤ b ^ 2 → a ≤ b",
+          "type": {
+            "core": "02ca64772cfddb7c17d03835fe73cee9a8fd3422d1b5c04223e503f58ea69157",
+            "dependencies": 13,
+            "instances": 8,
+            "nodes": 56
+          }
+        }
+      ],
+      "warnings": [
+        [
+          "Lean.deprecatedModuleExt",
+          "'Mathlib.Data.Real.Basic' has been deprecated: please replace this import by"
+        ],
+        [
+          "linter.unusedVariables",
+          "Variable name `hb` is not explicitly referenced."
+        ],
+        [
+          "linter.unusedVariables",
+          "Variable name `h` is not explicitly referenced."
+        ]
+      ]
+    },
+    "emitted": "db67439dad12ed4e7b3c1351c76c8dbdfdf3cca55250434ef1fcfe85c0f6756b",
+    "manuscript": "e5ecd1d68821e1a32283f88421c3e4abb3c005d435e575bdb132a192066f839e",
+    "reference": {
+      "inspectorSHA256": "e0d0e8a7eaba77b68dc5c8cb934563b5337c6ca6cbeccbe94a1359f834cd00c7",
+      "module": "ScalarReference",
+      "observationsSHA256": "5c48e97ad63e8f68532b137e4d7a96be6e584880edd9d61277c1bdff1b918818",
+      "terms": [
+        {
+          "application": {
+            "arguments": [
+              "8913b5c5c99e1b987a21576931630a08164ab5319871a203f9643315c5af5506",
+              "9bb5f600190dd26d9d07757004d3a15effcce32c4a0bb82e6feed8c82525b5ff"
+            ],
+            "head": "LE.le.trans",
+            "prefix": [
+              "Lean.BinderInfo.implicit",
+              "Lean.BinderInfo.implicit",
+              "Lean.BinderInfo.default",
+              "Lean.BinderInfo.default"
+            ]
+          },
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "binders": [
+            {
+              "directUses": [
+                69
+              ],
+              "instanceUses": [],
+              "kind": "lambda",
+              "name": "a",
+              "node": 92,
+              "type": "ℝ"
+            },
+            {
+              "directUses": [],
+              "instanceUses": [],
+              "kind": "lambda",
+              "name": "b",
+              "node": 91,
+              "type": "ℝ"
+            },
+            {
+              "directUses": [
+                86
+              ],
+              "instanceUses": [],
+              "kind": "lambda",
+              "name": "hb",
+              "node": 90,
+              "type": "0 ≤ b"
+            },
+            {
+              "directUses": [
+                84
+              ],
+              "instanceUses": [],
+              "kind": "lambda",
+              "name": "h",
+              "node": 89,
+              "type": "a ^ 2 ≤ b ^ 2"
+            }
+          ],
+          "body": {
+            "core": "271c18b990a25ea0c9c4224a70db55848c591c083e9a95521235e5affd08f830",
+            "dependencies": 23,
+            "instances": 16,
+            "nodes": 93
+          },
+          "levelParams": [],
+          "name": "IspMinimal.le_of_sq_le",
+          "proof": "fun {a b} hb h => LE.le.trans (le_abs_self a) (abs_le_of_sq_le_sq h hb)",
+          "statement": "∀ {a b : ℝ}, 0 ≤ b → a ^ 2 ≤ b ^ 2 → a ≤ b",
+          "type": {
+            "core": "02ca64772cfddb7c17d03835fe73cee9a8fd3422d1b5c04223e503f58ea69157",
+            "dependencies": 13,
+            "instances": 8,
+            "nodes": 56
+          }
+        }
+      ]
+    }
+  },
+  "task": "RP03",
+  "upstream": "6bb031d7ecd6f25331359cd20e5d4333f389da9b",
+  "version": 1
+}

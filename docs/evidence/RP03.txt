@@ -1,0 +1,24 @@
+  lake build
+test_forbidden_imports_and_admissions (tests.qualification_rp03.Contradiction.test_forbidden_imports_and_admissions) ... ok
+test_invariant_space (tests.qualification_rp03.Contradiction.test_invariant_space) ...   lake env lean LathAxioms.lean
+  lake env lean LathAudit.lean
+  lake env lean LathChallenge.lean
+  Solution.not_ISP checked body d8760b094d8f27f8e219376f48ef42a7ecc4c40429ce987b404acd88c07763c1
+ok
+test_project_scalar (tests.qualification_rp03.Contradiction.test_project_scalar) ...   IspMinimal.le_of_sq_le matched 02ca64772cfddb7c17d03835fe73cee9a8fd3422d1b5c04223e503f58ea69157
+ok
+test_swapped_exclusions_and_extra_premise (tests.qualification_rp03.Contradiction.test_swapped_exclusions_and_extra_premise) ...   rejected proper bottom type mismatch
+  rejected nonzero whole type mismatch
+  rejected  SeparableSpace
+  Lean accepted   assume property : ISP
+  show ¬ ISP
+proof
+  assume second comparison rejected Changed statement
+ok
+  report SHA256 068d974de3d25cfb168578e325a67050dda9cef35b85224265e31335b96fdc11
+
+----------------------------------------------------------------------
+Ran 4 tests in 729.291s
+
+OK
+Report SHA-256 9b4ce1a1d696f26d946746b8160d8d19e17e97755a46bac884c50662d27d7922
