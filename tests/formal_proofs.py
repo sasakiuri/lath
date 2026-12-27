@@ -88,12 +88,35 @@ def summarize(row):
     }
 
 
-def read_proofs(stream, targets):
+def application_spine(record):
+    """Compare supplied operands under a common lambda prefix, including implicit evidence."""
+    graph, instances = record["bodyExpr"], set(record["bodyInstances"])
+    nodes = graph["nodes"]
+    i = graph["root"]
+    prefix = []
+    while nodes[i]["kind"] == "lambda":
+        prefix.append(nodes[i]["binderInfo"])
+        i = nodes[i]["body"]
+    args = []
+    while nodes[i]["kind"] == "app":
+        arg = nodes[i]["argument"]
+        if nodes[i]["binderInfo"] == "Lean.BinderInfo.default":
+            args.append(core(dict(graph, root=arg), instances))
+        i = nodes[i]["function"]
+    require(nodes[i]["kind"] == "const", "Expected a library application")
+    return {"head": nodes[i]["name"], "prefix": prefix, "arguments": list(reversed(args))}
+
+
+def read_proofs(stream, targets, *, spine=False):
     results = []
     for line in stream:
         label, data = line.split(" ", 1)
         require(label == "Lath.proof", "Unexpected proof record")
-        results.append(summarize(json.loads(data)))
+        record = json.loads(data)
+        result = summarize(record)
+        if spine:
+            result["application"] = application_spine(record)
+        results.append(result)
     require(tuple(row["name"] for row in results) == tuple(targets), "Wrong proof inventory")
     return results
 
@@ -108,22 +131,32 @@ def inspection(source, targets, forbidden):
             + f"run_meta do\n  Lath.Reference.inspectProofs {array(targets)} {array(forbidden)}\n")
 
 
-def observe(env, source, targets, forbidden, *, label="InspectProofs"):
+def observe(env, source, targets, forbidden, *, label="InspectProofs", warnings=(), spine=False):
     """Read Lean's generated facts in an empty directory for each invocation."""
     script = inspection(source, targets, forbidden)
     with tempfile.TemporaryDirectory() as tmp:
         run = Path(tmp)
         file = run / (label + ".lean")
         file.write_text(script, encoding="utf-8")
-        proc = subprocess.run(["lean", "-DwarningAsError=true", file.name], cwd=run, env=env,
+        flags = ["--json"] if warnings else ["-DwarningAsError=true"]
+        proc = subprocess.run(["lean", *flags, file.name], cwd=run, env=env,
                               stdin=subprocess.DEVNULL, capture_output=True, timeout=600)
         require(proc.returncode == 0, f"{label} failed: " +
                 (proc.stdout + proc.stderr)[-3000:].decode(errors="replace"))
+        diagnostics = []
+        if warnings:
+            require(not proc.stderr, "Unexpected Lean output")
+            for line in proc.stdout.decode().splitlines():
+                item = json.loads(line)
+                require(item["severity"] == "warning", "Unexpected Lean diagnostic")
+                diagnostics.append((item["kind"], item["data"].strip().splitlines()[0]))
+            require(tuple(diagnostics) == warnings, f"Unexpected scalar diagnostics {diagnostics}")
         raw = run / "LathProofs.jsonl"
         with raw.open(encoding="utf-8") as stream:
-            entries = read_proofs(stream, targets)
+            entries = read_proofs(stream, targets, spine=spine)
         return {"module": label, "inspectorSHA256": file_hash(file),
-                "observationsSHA256": file_hash(raw), "terms": entries}
+                "observationsSHA256": file_hash(raw), "terms": entries,
+                **({"warnings": diagnostics} if warnings else {})}
 
 
 def lean_env(path, env):

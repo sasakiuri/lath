@@ -110,3 +110,45 @@ covers the checked Core graph, including the implicit arguments and
 types hidden by the pretty printer. A changed proof can fail even when
 the statement is identical. The original checksums of the full project
 reports are carried in the proof reports.
+
+## Replaying the Lath entry points
+
+Build the Rust preview and its scalar probe in the Lath checkout. Then
+use the separate environment above. Run the following commands from
+the Lath root with a fresh results directory.
+
+```sh
+cargo build --release --locked --offline --bin lath-preview --example derive_probe
+python3 tools/qualify.py run RP03 > "$LATH_FORMAL_RESULTS/RP03.json"
+python3 tools/qualify.py run OA03 > "$LATH_FORMAL_RESULTS/OA03.json"
+```
+
+Use `target/release/lath-preview library-proof` with the Lath manuscript
+on standard input for a read-only view of the generated source, proof
+steps and byte mappings. The [language guide](specification/library-proofs.md)
+explains the scope and the distinction between local proofs and definitions.
+
+For RP03 isolate the written `not_ISP` proof from
+[Solution.lath](milestones/isp-hilbert-spaces/Solution.lath). For OA03 use
+both claims in [Main.lath](milestones/Daugavet/Main.lath). Each run writes
+the generated Lean file into an empty project in place of the entire
+upstream implementation, before any compilation. It rebuilds all project
+objects. Only external package trees are linked. It compares each new
+body with the archived reference proof and each statement with both
+the reference and the independently compiled challenge.
+
+Each suite replays its real scalar manuscript against the original
+supporting lemma on Lean 4.34.1, using two distinct environments. It
+also tests incorrect arguments, forbidden imports and a change that
+still passes the kernel. The subset runs make no claim of a complete
+upstream comparison. That requires OA04 and RP04 respectively.
+
+The scalar replay keeps the original 4.19 import and binder names.
+The 4.34.1 project reports the module rename to
+`Mathlib.Basic.Real.Basic` and warns about the two named proof binders
+`hb` and `h` in the square lemma's quantified type. The suite checks the
+exact warning list, the two bound-variable uses and both proofs supplied
+to transitivity. The original uses `LE.le.trans` and the calculation
+uses `Trans.trans`. These scalar checks require the same statement and
+retain both proof digests. For the reconstructed entry points the suite
+also requires equality of the complete checked proof terms.

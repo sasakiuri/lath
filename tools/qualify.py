@@ -1015,6 +1015,43 @@ SUITES["RP02"] = Suite(
     FORMAL_PROJECT_INPUTS, executables=(*FORMAL_TOOLS, "nanoda_bin"),
 )
 
+LIBRARY_INPUTS = tuple(dict.fromkeys((
+    *SCALAR_INPUTS, *FORMAL_PROJECT_INPUTS, "crates/lath/tests/library_proofs.rs",
+    "tests/formal/Alternatives.lath", "tests/formal_candidate.py", "tests/formal_proofs.py",
+    "tests/test_formal_proofs.py", "docs/specification/library-proofs.md",
+)))
+ISP_INPUTS = (
+    *LIBRARY_INPUTS, "docs/milestones/isp-hilbert-spaces/Solution.lath",
+    "docs/milestones/isp-hilbert-spaces/NOTICE", "docs/milestones/SquareBound.lath",
+    "docs/evidence/RP02-reference.json", "docs/evidence/RP02-proofs.json",
+)
+DAUGAVET_INPUTS = (
+    *LIBRARY_INPUTS, "docs/milestones/Daugavet/Main.lath", "docs/milestones/HalfEnvelope.lath",
+    "docs/evidence/OA02-reference.json", "docs/evidence/OA02-proofs.json",
+)
+
+SUITES["RP03"] = Suite(
+    "tests.qualification_rp03",
+    (
+        "Contradiction.test_forbidden_imports_and_admissions",
+        "Contradiction.test_invariant_space",
+        "Contradiction.test_project_scalar",
+        "Contradiction.test_swapped_exclusions_and_extra_premise",
+    ),
+    ISP_INPUTS, binaries=SCALAR_BINARIES, executables=(*FORMAL_TOOLS, "nanoda_bin"),
+)
+
+SUITES["OA03"] = Suite(
+    "tests.qualification_oa03",
+    (
+        "DaugavetMain.test_forbidden_imports_and_admissions",
+        "DaugavetMain.test_project_scalar",
+        "DaugavetMain.test_same_subspace",
+        "DaugavetMain.test_witness_premise_and_instance",
+    ),
+    DAUGAVET_INPUTS, binaries=SCALAR_BINARIES, executables=FORMAL_TOOLS,
+)
+
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
