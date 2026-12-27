@@ -12,6 +12,18 @@ from tools.formal_import import manuscript
 from tools.formal_projects import digest, module_file, require
 
 
+def check_generated(generated, reference, upstream, objects):
+    """Verify every generated module and its local imports in the cold object inventory."""
+    for module, receipt in generated.items():
+        require(["Init", "Init", *receipt["imports"]] == reference["modules"][module]["imports"],
+                f"Unexpected direct imports in {module}")
+        for name in [module, *receipt["imports"]]:
+            if name in reference["modules"]:
+                require(name in objects and name in upstream, f"Missing object {name}")
+                if name in generated:
+                    require(objects[name] != upstream[name], f"Stale original object {name}")
+
+
 def change_statement(source, claim, before, after):
     key = "\ntheorem " + claim + " as "
     require(source.count(key) == 1 and before != after, "Ambiguous target")
@@ -96,6 +108,7 @@ class LibraryCandidate(Candidate):
         return terms, boundary
 
     def check_library(self, retained, declarations):
+        check_generated(self.record["generated"], self.library, self.baseline["objects"], self.artifacts)
         self.check_replacement(comparator=True)
         self.assertEqual(self.record["retained"], list(retained))
         self.assertEqual(self.record["comparator"]["targets"], self.project.targets)

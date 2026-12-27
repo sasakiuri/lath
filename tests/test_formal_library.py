@@ -6,7 +6,7 @@ import json
 import unittest
 
 from tests.formal_candidate import lean_error
-from tests.formal_library import change_statement, summarize
+from tests.formal_library import change_statement, check_generated, summarize
 from tests.formal_proofs import read_proofs
 from tests.formal_witnesses import fingerprint, value_hash, level
 from tests.test_formal_proofs import choice
@@ -60,6 +60,21 @@ class LibraryChecks(unittest.TestCase):
             change_statement(src + src, "h", "P", "Q")
         with self.assertRaises(ValueError):
             change_statement(src, "h", "by P", "by Q")
+
+    def test_replaced_objects_and_imports(self):
+        ref = {"modules": {"A": {"imports": ["Init", "Init", "B"]},
+                           "B": {"imports": ["Init", "Init", "Mathlib"]}}}
+        generated = {"A": {"imports": ["B"]}, "B": {"imports": ["Mathlib"]}}
+        original = {"A": "a", "B": "b"}
+        current = {"A": "a1", "B": "b1"}
+        check_generated(generated, ref, original, current)
+        for mutation, error in (({"A": "a1"}, "Missing object B"),
+                                ({"A": "a1", "B": "b"}, "Stale original object B")):
+            with self.assertRaisesRegex(ValueError, error):
+                check_generated(generated, ref, original, mutation)
+        for imports in ([], ["B", "Challenge"], ["B", "B"]):
+            with self.assertRaisesRegex(ValueError, "Unexpected direct imports in A"):
+                check_generated(dict(generated, A={"imports": imports}), ref, original, current)
 
     def test_no_loss_in_differential_archive(self):
         original = {"declarations": {"p": 1, "q": 2}}

@@ -1161,6 +1161,25 @@ SUITES["OA05"] = Suite(
 )
 
 
+CONCENTRATION_INPUTS = (
+    *BOUNDS_INPUTS,
+    *(f"docs/milestones/Daugavet/{m}.lath" for m in (
+        "SliceCharacterization", "Multipliers", "TailEstimates", "SignAverages",
+        "HeavyTails", "ProductModels", "WholeBallCoefficients", "ProductSeparation",
+        "WholeBallConcentration", "Recovery")),
+)
+
+SUITES["OA06"] = Suite(
+    "tests.qualification_oa06",
+    (
+        "Concentration.test_all_declarations_and_consumers",
+        "Concentration.test_changed_tail_estimate",
+        "Concentration.test_stale_import",
+    ),
+    CONCENTRATION_INPUTS, binaries=SCALAR_BINARIES, executables=FORMAL_TOOLS,
+)
+
+
 SUITES["H01"] = Suite(
     "tests.qualification_h01",
     (
