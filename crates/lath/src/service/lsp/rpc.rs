@@ -8,7 +8,7 @@ use std::{
     io::{self, BufRead, Read, Write},
 };
 
-const LIMIT: usize = 32 * 1024 * 1024;
+pub(super) const LIMIT: usize = 32 * 1024 * 1024;
 const HEADER: u64 = 8192;
 
 pub(super) fn read(input: &mut impl BufRead) -> io::Result<Option<Value>> {

@@ -391,6 +391,13 @@ impl Project {
         })
     }
 
+    pub(crate) fn resources(&self) -> (Option<&[u8]>, std::path::PathBuf) {
+        (
+            self.capture.bibliography.as_deref(),
+            self.guard.executable(),
+        )
+    }
+
     pub(crate) fn root(&self) -> &Path {
         &self.root.path
     }
@@ -431,11 +438,12 @@ fn with_resources<T>(
     let project = Project::open(path)?;
     let capture = &project.capture;
     let outcome = project.link().and_then(|(receipt, views)| {
+        let (book, executable) = project.resources();
         consume(
             receipt,
             views,
-            capture.bibliography.as_deref(),
-            &project.guard.executable(),
+            book,
+            &executable,
             &capture.packages(&capture.members[""].sources),
             &capture.cases,
         )

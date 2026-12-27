@@ -71,7 +71,7 @@ class ProjectCase(unittest.TestCase):
             uri = self.root.parent.as_uri() if project else self.root.as_uri()
             reply = self.call("initialize", capabilities={}, rootUri=uri,
                               initializationOptions={"root": str(self.root)})
-            capabilities = reply["capabilities"]
+            self.capabilities = capabilities = reply["capabilities"]
             self.assertEqual(capabilities["positionEncoding"], "utf-16")
             self.assertIs(capabilities["hoverProvider"], True)
             for capability in ("definitionProvider", "referencesProvider"):

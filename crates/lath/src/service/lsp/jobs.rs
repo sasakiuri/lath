@@ -13,6 +13,7 @@ use std::sync::{Arc, Mutex};
 #[derive(Clone, PartialEq)]
 pub(super) enum Task {
     Check,
+    Impact,
     Hover(usize),
     Definition(usize),
     References(usize, bool),
@@ -62,6 +63,38 @@ impl Job {
         }
     }
 
+    fn impact(&self, project: &super::Project, session: &mut Session) -> Answer {
+        const UNAVAILABLE: (i32, &str) = (-32803, "Project verification is unavailable");
+        if !project.current() {
+            return Err(MODIFIED);
+        }
+        let result = (|| {
+            let worker = session.worker().map_err(|_| UNAVAILABLE)?;
+            {
+                let mut control = self.control.lock().unwrap();
+                if control.cancelled {
+                    return Err(CANCELLED);
+                }
+                control.active = Some(worker.cancellation());
+            }
+            project.impact(&self.doc, worker)
+        })();
+        let cancelled = {
+            let mut control = self.control.lock().unwrap();
+            control.active = None;
+            control.cancelled
+        };
+        let live = session
+            .worker
+            .as_mut()
+            .is_some_and(|lease| std::mem::take(&mut lease.used) && lease.check().is_ok());
+        if cancelled || !live {
+            session.worker.take();
+            return Err(if cancelled { CANCELLED } else { UNAVAILABLE });
+        }
+        result
+    }
+
     pub fn execute(&self, session: &mut Session) -> Answer {
         if self.cancelled() {
             return Err(CANCELLED);
@@ -70,6 +103,7 @@ impl Job {
         if let Some(project) = &d.project {
             match self.task {
                 Task::Check => return Ok(project.diagnostics(d)),
+                Task::Impact => return self.impact(project, session),
                 Task::Tokens => {
                     return views::tokens(d).ok_or((-32603, "Source tokens unavailable"))
                 }
@@ -88,7 +122,9 @@ impl Job {
             };
         }
         let command = match &self.task {
-            Task::Definition(_) | Task::References(..) => return Err((-32601, "Method not found")),
+            Task::Impact | Task::Definition(_) | Task::References(..) => {
+                return Err((-32601, "Method not found"))
+            }
             Task::Hover(pos) => return Ok(views::hover(d, *pos).unwrap_or(Value::Null)),
             Task::Tokens => return views::tokens(d).ok_or((-32603, "Source tokens unavailable")),
             Task::Format => "format",

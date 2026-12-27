@@ -67,6 +67,7 @@ fn capabilities(project: bool) -> Value {
         let capabilities = info["capabilities"].as_object_mut().unwrap();
         capabilities.remove("codeActionProvider");
         capabilities.remove("documentFormattingProvider");
+        capabilities.insert("experimental".into(), json!({"lathProofImpact":true}));
         capabilities.insert("definitionProvider".into(), json!(true));
         capabilities.insert("referencesProvider".into(), json!(true));
     }
@@ -278,7 +279,8 @@ impl Server {
     fn request(&mut self, method: &str, id: &Value, p: &Value) -> Result<(), (i32, &'static str)> {
         match method {
             "textDocument/hover" | "textDocument/semanticTokens/full" => (),
-            "textDocument/definition" | "textDocument/references" if self.project.is_some() => (),
+            "textDocument/definition" | "textDocument/references" | "lath/proofImpact"
+                if self.project.is_some() => {}
             "textDocument/formatting" | "textDocument/codeAction" | "codeAction/resolve"
                 if self.project.is_none() => {}
             _ => return Err((-32601, "Method not found")),
@@ -314,6 +316,7 @@ impl Server {
         };
         let task = match method {
             "textDocument/hover" => Task::Hover(position()?),
+            "lath/proofImpact" => Task::Impact,
             "textDocument/definition" => Task::Definition(position()?),
             "textDocument/references" => Task::References(
                 position()?,

@@ -115,6 +115,7 @@ RUST_INPUTS = (
     "crates/lath/src/service/lsp.rs",
     "crates/lath/src/service/lsp/jobs.rs",
     "crates/lath/src/service/lsp/project.rs",
+    "crates/lath/src/service/lsp/project/impact.rs",
     "crates/lath/src/service/lsp/quickfix.rs",
     "crates/lath/src/service/lsp/rpc.rs",
     "crates/lath/src/service/lsp/text.rs",
@@ -1415,6 +1416,21 @@ SUITES["J01"] = Suite(
         "docs/specification/lsp.md", "docs/milestones/features.md",
     ),
     binaries=SUITES["H01"].binaries, executables=SUITES["H01"].executables,
+)
+
+
+SUITES["J02"] = Suite(
+    "tests.qualification_j02",
+    (
+        "Buffers.test_two_buffers",
+        "Buffers.test_recovery",
+        "Buffers.test_duplicate_package",
+        "Impact.test_matches_clean_checks",
+        "Impact.test_cancel_and_redact",
+        "Impact.test_changed_route_and_removal",
+    ),
+    (*SUITES["J01"].inputs, "tests/qualification_j01.py"),
+    binaries=SUITES["J01"].binaries, executables=SUITES["J01"].executables,
 )
 
 

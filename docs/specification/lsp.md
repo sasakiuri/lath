@@ -122,6 +122,46 @@ until the buffer is resynchronized or closed. A proof hole keeps linked
 navigation available and appears in the owning file's diagnostics.
 Navigation alone never verifies a proof.
 
+### Preview proof impact
+
+When the server advertises `experimental.lathProofImpact`, request
+`lath/proofImpact` with the `textDocument` of an open project buffer.
+Optional `textDocument.version`, `revision` and `snapshot` constrain the
+request to an observed state. For example, after opening the conclusion
+in the four-file example the client can send
+
+```json
+{"jsonrpc":"2.0","id":42,"method":"lath/proofImpact","params":{"textDocument":{"uri":"file:///work/Study/Conclusion.lath","version":1}}}
+```
+
+The response identifies the requesting buffer and the complete project
+snapshot. It also includes the disk `baseSnapshot`, `lockSha256` and the
+sorted relative paths of unsaved `overlays`. The server runs a full
+`verify` assessment with the held resources and active sources. It
+rechecks all declarations, including those outside the affected paths.
+Only a successful assessment of the complete project sets the top-level
+`verified` flag. An unlinked project or unavailable proof service returns
+a request error. Cancellation and edits retire pending results.
+
+`claims` maps each visible declaration identity to its current name
+location, source revision, proof state, verification flag, diagnostic
+codes, statement comparison and checked core digest when available.
+`removed` lists visible disk identities absent from the current graph.
+A claim is `changed` if its own source, file, imports, declaration
+metadata or direct reference targets differ. An `affected` claim has at
+least one entry in `paths`. Each path starts at a changed declaration
+and follows current dependencies to this claim. For each origin, the
+server returns a shortest path with source order breaking ties. Private
+or unexported declarations outside the requesting module are omitted
+from `claims` and appear as null steps in paths.
+
+For example, replace `by inner` with `by ?reason` in the proof of
+`fixed` without saving. On the next request the state of
+`Study.Conclusion.conclusion` is `incomplete`, with the path
+`["Number.Base.fixed","Study.Draft.selected","Study.Conclusion.conclusion"]`.
+`Scale.Base.increasing` remains verified. Closing the changed file
+restores the disk source. Request a fresh check to obtain its verdict.
+
 ## Session protocol
 
 Send JSON-RPC 2.0 objects with a `Content-Length` header counting **bytes**

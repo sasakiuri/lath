@@ -1,5 +1,7 @@
 //! Navigation is a projection of the linked declarations and their exact
 //! source occurrences. A client URI is only a key into this closed set.
+mod impact;
+
 use super::{
     super::{format, select},
     text::{Document, Lines},
@@ -30,6 +32,8 @@ struct Definition {
     file: usize,
     row: usize,
     span: Span,
+    fingerprint: String,
+    direct: Vec<usize>,
 }
 
 struct Base {
@@ -160,7 +164,17 @@ impl Project {
                     state,
                     entries
                         .iter()
-                        .map(|entry| super::views::diagnostic(doc, entry))
+                        .map(|entry| {
+                            let mut d = super::views::diagnostic(doc, entry);
+                            if !d["message"].is_string() {
+                                d["message"] = match entry["code"].as_str() {
+                                    Some("proof.hole") => json!("This proof still needs a reason"),
+                                    Some(code) => json!(code),
+                                    None => json!("Check the highlighted source"),
+                                };
+                            }
+                            d
+                        })
                         .collect(),
                 )
             }
@@ -227,7 +241,8 @@ impl Index {
         // source label, MIR edges and the linker's dependency identities.
         let mut ids = BTreeMap::new();
         let mut definitions = Vec::new();
-        for d in projection::catalog(&units, &[])? {
+        let catalog = projection::catalog(&units, &[])?;
+        for d in &catalog {
             let file = *indices.get(d.unit.name.as_str()).ok_or_else(invalid)?;
             let row = files[file].hits.len();
             let span @ [start, end] = d.name_span;
@@ -238,7 +253,13 @@ impl Index {
             {
                 return Err(invalid());
             }
-            definitions.push(Definition { file, row, span });
+            definitions.push(Definition {
+                file,
+                row,
+                span,
+                fingerprint: impact::fingerprint(d, &catalog),
+                direct: d.direct.iter().copied().collect(),
+            });
         }
         // Include resolved paper references as well as mathematical uses.
         for (file, unit) in units.iter().enumerate() {

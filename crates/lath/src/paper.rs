@@ -14,6 +14,7 @@ use std::path::Path;
 type Result<T> = std::result::Result<T, Error>;
 type Span = [usize; 2];
 
+#[derive(Clone)]
 pub(crate) struct Unit {
     pub(crate) name: String,
     pub(crate) path: String,

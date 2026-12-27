@@ -163,8 +163,8 @@ impl Session {
     pub(super) fn assessment(&mut self, call: &Call, root: Option<&Path>) -> Result<Value> {
         let receipt = &call.receipt;
         let work = budget(receipt)?;
-        let mut report = record(call, work);
         let Some(root) = root else {
+            let mut report = record(call, work);
             require(
                 receipt["mode"] == "standalone"
                     && report["revision"] == sha256(call.source.as_bytes()),
@@ -188,12 +188,6 @@ impl Session {
         require(receipt["mode"] == "project")?;
         let worker = self.worker()?;
         packages::with_manuscript(root, |linked, views, book, executable| {
-            if !worker.live(executable) {
-                return Err(Error::new(
-                    0,
-                    "package.environment: inactive assessment worker",
-                ));
-            }
             let changed = || Error::new(0, "package.changed: assessment snapshot");
             for key in [
                 "manifestSha256",
@@ -216,45 +210,60 @@ impl Session {
                 Ok(units) => units,
                 Err(_) => return Ok(Err(missing())),
             };
-            if units
-                .iter()
-                .any(|u| receipt["revisions"][&u.path] != u.link["revision"])
-            {
-                return Err(changed());
-            }
-            paper::check_project(&linked, &units, book)?;
-            let reports = claims::assess(Some(worker), &units, &[], work)?;
-            if !worker.live(executable) {
-                return Err(Error::new(
-                    0,
-                    "package.environment: revoked assessment worker",
-                ));
-            }
-            let issues = match project_issues(&units, &reports) {
-                Ok(issues) => issues,
-                Err(e) => return Ok(Err(e)),
-            };
-            report["verified"] =
-                json!(!reports.is_empty() && reports.values().all(|r| r["verified"] == true));
-            report["diagnostics"] = Value::Array(issues);
-            report["claims"] = Value::Object(reports.into_iter().collect());
-            report["units"] = Value::Array(
-                units
-                    .into_iter()
-                    .map(|u| {
-                        let mut row = json!({"path":u.path,"name":u.name,"source":u.source});
-                        row["link"] = u.link;
-                        row["resolution"] = u.resolution;
-                        row
-                    })
-                    .collect(),
-            );
-            // Diamond dependencies have one linked module for several paths.
-            // Pin the ordered linked inputs as well as every captured revision.
-            report["unitsSha256"] = json!(sha256(report["units"].to_string().as_bytes()));
-            Ok(Ok(report))
+            Ok(linked_assessment(call, units, book, executable, worker))
         })?
     }
+}
+
+/// Both disk and unsaved sources go through one live per-declaration
+/// assessment. The caller is responsible for holding the original capture.
+pub(super) fn linked_assessment(
+    call: &Call,
+    units: Vec<Unit>,
+    book: Option<&[u8]>,
+    executable: &Path,
+    worker: &mut crate::worker::Worker,
+) -> Result<Value> {
+    let work = budget(&call.receipt)?;
+    require(call.receipt["mode"] == "project")?;
+    let mut report = record(call, work);
+    if units
+        .iter()
+        .any(|u| call.receipt["revisions"][&u.path] != u.link["revision"])
+    {
+        return Err(Fault::new(
+            "package.changed",
+            "Inconsistent project source revision",
+        ));
+    }
+    if !worker.live(executable) {
+        return Err(Error::new(0, "package.environment: inactive assessment worker").into());
+    }
+    paper::check_project(&call.receipt, &units, book)?;
+    let reports = claims::assess(Some(worker), &units, &[], work)?;
+    if !worker.live(executable) {
+        return Err(Error::new(0, "package.environment: revoked assessment worker").into());
+    }
+    let issues = project_issues(&units, &reports)?;
+    report["verified"] =
+        json!(!reports.is_empty() && reports.values().all(|r| r["verified"] == true));
+    report["diagnostics"] = Value::Array(issues);
+    report["claims"] = Value::Object(reports.into_iter().collect());
+    report["units"] = Value::Array(
+        units
+            .into_iter()
+            .map(|u| {
+                let mut row = json!({"path":u.path,"name":u.name,"source":u.source});
+                row["link"] = u.link;
+                row["resolution"] = u.resolution;
+                row
+            })
+            .collect(),
+    );
+    // Diamond dependencies have one linked module for several paths.
+    // Pin the ordered linked inputs as well as every captured revision.
+    report["unitsSha256"] = json!(sha256(report["units"].to_string().as_bytes()));
+    Ok(report)
 }
 
 pub(super) fn summary(report: &Value) -> Result<Value> {
