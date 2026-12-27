@@ -1218,6 +1218,20 @@ SUITES["OA07"] = Suite(
 )
 
 
+SUITES["OA08"] = Suite(
+    "tests.qualification_oa08",
+    (
+        "First.test_complete_solution",
+        "First.test_hidden_original",
+        "First.test_missing_slice_witness",
+        "First.test_stale_coordinates",
+        "Second.test_independent_rebuild",
+    ),
+    (*CONSTRUCTION_INPUTS, *COMPLETE_INPUTS),
+    binaries=SCALAR_BINARIES, executables=FORMAL_TOOLS,
+)
+
+
 SUITES["H01"] = Suite(
     "tests.qualification_h01",
     (

@@ -352,7 +352,20 @@ in introduction order. The calculation is byte-identical. The Core witness
 check still compares the proof and its operands. We keep the linters on
 and compare the raw objects without path normalization.
 
-The second report records the digest of the agreed result. Compare
+For the Daugavet project, use a new results directory.
+
+```sh
+python3 tools/qualify.py run OA08 > "$LATH_FORMAL_RESULTS/OA08.json"
+```
+
+Keep `OA08/report.json` and `OA08-rebuild/report.json`. Both roots
+regenerate all 28 modules. The independent challenge file is a separate
+build target. The solution cannot import it. Check the three theorem
+names and comparator verdicts separately from the full inventory of 493
+declarations. Removing the slice witness, adding a hidden copy of Main
+or supplying an old FiniteCoordinates object must fail.
+
+For either project, the second report records the digest of the agreed result. Compare
 the staged inputs, generated texts, typed observations, object hashes,
 axioms, dependency graphs and comparator verdicts on the same host.
 Ignore the order in which Lake finished modules and the console log
