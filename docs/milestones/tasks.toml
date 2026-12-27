@@ -765,12 +765,12 @@ title = "Construct the Kadets-Werner space from Lath proofs"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["OA06"]
-status = "Implemented"
+status = "Done"
 acceptance = "Replace the remaining ten modules from FiniteCoordinates through Main. Recover the closed subspace, its properties and the final example. Recheck downstream uses with no original OAI proof object. Reject a missing probability instance or an altered slice witness."
 verify = "python3 tools/qualify.py run OA07"
-evidence = ""
+evidence = "docs/evidence/OA07.md"
 commit = "4f4ce0b384be5dab683270c0d00b4c37a0ef543a"
-issues = "Codex on work at /workspace/lath, base 43b8cbcecab298c434e876230dd3447cd0742471. All 28 Lath modules and both controls are ready. Qualify all 493 local declarations and the three challenge targets in a fresh root using only external packages."
+issues = "All 493 local declarations and three targets passed, with no retained solution. Both instance and slice controls failed as required. Independent reproduction belongs to OA08."
 weight = 5
 
 [[task]]
@@ -793,12 +793,12 @@ title = "Rebuild the complete OpenAI DaugavetModuli proof from Lath"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["OA07"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Regenerate all 28 solution modules in two clean roots. Require the unchanged comparison on exactly three targets, complete declaration and axiom inventories and no hidden source, fallback, original proof artifact or challenge dependency. Reject a stale module and a removed helper."
 verify = "python3 tools/qualify.py run OA08"
 evidence = ""
 commit = ""
-issues = "Keep the independent statement input outside the candidate dependency closure. Publish the three theorem results and the 28 module results separately."
+issues = "Codex on work at /workspace/lath, base 376f79635d93002f6b67b5d2efbe58f3064c84a7. Rebuild both copies of the 28-module Daugavet solution, compare full results and reject stale, missing and hidden inputs."
 weight = 5
 
 [[task]]
