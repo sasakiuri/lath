@@ -807,12 +807,12 @@ title = "Rebuild the entire ISP proof without original proof modules"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["RP05", "RP07"]
-status = "In Progress"
+status = "Implemented"
 acceptance = "In two clean roots regenerate Solution and all 11 Minimal modules from Lath. Reconcile all local declarations and transitive dependencies. Require all three challenge results with the original pins and checks, zero proof escapes and no original proof source or artifacts. Reject a stale object and a hidden original dependency."
 verify = "python3 tools/qualify.py run RP08"
 evidence = ""
-commit = "cb35c2029fb8ae0c98a21eb77cc69de7d422b79e"
-issues = "Codex on work at /workspace/lath, base e2e5b61fc9f462631b910a861956978263f956d6. The two runs at cb35c202 disagree on Minimal.Slots.olean. Lean records the temporary source path with two unused binder warnings. Use declaration binders for the supplied proof, preserve raw object comparison and rerun both builds."
+commit = "bb15096b8174717f59928632b0fb0dcddeddfcea"
+issues = "Codex on work at /workspace/lath, base e2e5b61fc9f462631b910a861956978263f956d6. Two isolated Minimal.Slots builds now produce identical raw objects without suppressing any lint. Repeating both complete runs with the unchanged object gate and a reversed-introduction control."
 weight = 5
 
 [[task]]
