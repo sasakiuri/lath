@@ -109,13 +109,15 @@ def application_spine(record):
     return {"head": nodes[i]["name"], "prefix": prefix, "arguments": list(reversed(args))}
 
 
-def read_proofs(stream, targets, *, spine=False):
+def read_proofs(stream, targets, *, spine=False, details=None):
     results = []
     for line in stream:
         label, data = line.split(" ", 1)
         require(label == "Lath.proof", "Unexpected proof record")
         record = json.loads(data)
         result = summarize(record)
+        if details:
+            result["details"] = details(record)
         if spine:
             result["application"] = application_spine(record)
         results.append(result)
@@ -133,7 +135,8 @@ def inspection(source, targets, forbidden):
             + f"run_meta do\n  Lath.Reference.inspectProofs {array(targets)} {array(forbidden)}\n")
 
 
-def observe(env, source, targets, forbidden, *, label="InspectProofs", warnings=(), spine=False):
+def observe(env, source, targets, forbidden, *, label="InspectProofs", warnings=(), spine=False,
+            details=None):
     """Read Lean's generated facts in an empty directory for each invocation."""
     script = inspection(source, targets, forbidden)
     with tempfile.TemporaryDirectory() as tmp:
@@ -155,7 +158,7 @@ def observe(env, source, targets, forbidden, *, label="InspectProofs", warnings=
             require(tuple(diagnostics) == warnings, f"Unexpected scalar diagnostics {diagnostics}")
         raw = run / "LathProofs.jsonl"
         with raw.open(encoding="utf-8") as stream:
-            entries = read_proofs(stream, targets, spine=spine)
+            entries = read_proofs(stream, targets, spine=spine, details=details)
         return {"module": label, "inspectorSHA256": file_hash(file),
                 "observationsSHA256": file_hash(raw), "terms": entries,
                 **({"warnings": diagnostics} if warnings else {})}

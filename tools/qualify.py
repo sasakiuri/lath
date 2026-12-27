@@ -57,6 +57,8 @@ RUST_INPUTS = (
     "crates/lath/src/conversion.rs", "crates/lath/src/conversion/surface.rs",
     "crates/lath/src/mir/mod.rs", "crates/lath/src/mir/document.rs", "crates/lath/src/mir/library.rs",
     "crates/lath/src/mir/library/read.rs",
+    "crates/lath/src/mir/explicit/mod.rs", "crates/lath/src/mir/explicit/expression.rs",
+    "crates/lath/src/mir/explicit/terms.rs", "backends/lean/formal/Arguments.lean.in",
     "crates/lath/src/mir/proof.rs", "crates/lath/src/mir/expression.rs",
     "crates/lath/src/mir/diagnostics.rs", "crates/lath/src/mir/logic.rs",
     "crates/lath/src/mir/obligations.rs", "crates/lath/src/mir/scalar.rs",
@@ -1086,6 +1088,36 @@ SUITES["OA04"] = Suite(
     (*DAUGAVET_INPUTS, "docs/milestones/Daugavet/ExactModuli.lath",
      "docs/evidence/OA02-support.json"),
     binaries=SCALAR_BINARIES, executables=FORMAL_TOOLS,
+)
+
+
+EXPLICIT_LIBRARY_INPUTS = (
+    "tools/formal_declarations.py", "tools/formal_import.py", "tools/recover_library.py",
+    "backends/lean/formal/Closure.lean.in", "backends/lean/formal/Declarations.lean",
+    "tests/formal_inventory.py", "tests/formal_emission.py", "tests/formal_library.py",
+    "tests/formal_witnesses.py", "tests/test_formal_declarations.py", "tests/test_formal_import.py",
+    "tests/test_formal_inventory.py", "tests/test_formal_emission.py", "tests/test_formal_library.py",
+    "docs/evidence/formal-inventories.md", "docs/specification/explicit-arguments.md",
+    "crates/lath/tests/explicit_arguments.rs",
+)
+
+FINITE_INPUTS = (
+    *ISP_INPUTS, *EXPLICIT_LIBRARY_INPUTS, "tests/qualification_rp05.py",
+    "docs/evidence/RP02-library.json", "docs/evidence/RP02-support.json",
+    "docs/evidence/RP03-candidate.json", "docs/evidence/RP03.txt",
+    "docs/evidence/RP05-candidate.json", "docs/evidence/RP05.txt",
+    *(f"docs/milestones/isp-hilbert-spaces/Minimal/{m}.lath" for m in (
+        "Blocks", "Slots", "Lemma1", "Lemma2Setup", "Lemma2Reach", "Lemma2Split", "Lemma2", "Main")),
+)
+
+SUITES["RP06"] = Suite(
+    "tests.qualification_rp06",
+    (
+        "FiniteConstruction.test_all_declarations_and_consumers",
+        "FiniteConstruction.test_changed_norm_bound",
+        "FiniteConstruction.test_wrong_index",
+    ),
+    FINITE_INPUTS, binaries=SCALAR_BINARIES, executables=(*FORMAL_TOOLS, "nanoda_bin"),
 )
 
 

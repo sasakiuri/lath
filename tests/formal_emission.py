@@ -97,6 +97,12 @@ def compile_module(project, module, source, reference, scalar):
     # Replace only the 4.19 import. The checked scalar is defined before
     # any dependent declaration, in precisely the original module.
     supplement = proof.split("\n", 1)[1] + "\n" if supplied else ""
+    if supplied and project != ANTHROPIC:
+        # Mathlib as a whole prioritizes a different NeZero (2 : ℝ).
+        # Select the same instances as Data.Real.Basic for this theorem
+        # only. The independent Core check includes both instance operands.
+        supplement = ("attribute [local instance high] IsStrictOrderedRing.toCharZero "
+                      "ZeroLEOneClass.neZero.two in\n" + supplement)
     code = (header + supplement + body).encode()
     out, mir = result["emission"], result["mir"]
     return code, dict(source=digest(source.encode()), emission=digest(code),
