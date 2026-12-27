@@ -1121,6 +1121,27 @@ SUITES["RP06"] = Suite(
 )
 
 
+BOUNDS_INPUTS = (
+    *DAUGAVET_INPUTS, *EXPLICIT_LIBRARY_INPUTS,
+    "docs/evidence/OA02-library.json", "docs/evidence/OA02-support.json",
+    "docs/evidence/OA03-candidate.json", "docs/evidence/OA03.txt",
+    "docs/evidence/OA04-candidate.json", "docs/evidence/OA04.txt",
+    *(f"docs/milestones/Daugavet/{m}.lath" for m in (
+        "Model", "Clipping", "LowerBounds", "Slices", "Diameter", "UpperBounds",
+        "EquivalentNorm", "ExactModuli")),
+)
+
+SUITES["OA05"] = Suite(
+    "tests.qualification_oa05",
+    (
+        "DaugavetBounds.test_all_declarations_and_consumers",
+        "DaugavetBounds.test_changed_one_sided_bound",
+        "DaugavetBounds.test_dropped_infinite_dimension",
+    ),
+    BOUNDS_INPUTS, binaries=SCALAR_BINARIES, executables=FORMAL_TOOLS,
+)
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
