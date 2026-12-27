@@ -1,0 +1,42 @@
+  generated OAI.Analysis.Daugavet.Model 21
+  generated OAI.Analysis.Daugavet.Clipping 36
+  generated OAI.Analysis.Daugavet.LowerBounds 27
+  generated OAI.Analysis.Daugavet.Slices 7
+  generated OAI.Analysis.Daugavet.Diameter 10
+  generated OAI.Analysis.Daugavet.UpperBounds 6
+  generated OAI.Analysis.Daugavet.EquivalentNorm 22
+  generated OAI.Analysis.Daugavet.SliceCharacterization 2
+  generated OAI.Analysis.Daugavet.Multipliers 25
+  generated OAI.Analysis.Daugavet.TailEstimates 13
+  generated OAI.Analysis.Daugavet.SignAverages 26
+  generated OAI.Analysis.Daugavet.HeavyTails 34
+  generated OAI.Analysis.Daugavet.ProductModels 18
+  generated OAI.Analysis.Daugavet.WholeBallCoefficients 13
+  generated OAI.Analysis.Daugavet.ProductSeparation 13
+  generated OAI.Analysis.Daugavet.WholeBallConcentration 12
+  generated OAI.Analysis.Daugavet.Recovery 5
+  lake build OAI.Analysis.Daugavet.Main ComparatorChallenges.DaugavetModuli
+test_all_declarations_and_consumers (tests.qualification_oa06.Concentration.test_all_declarations_and_consumers) ...   lake env lean LathAxioms.lean
+  lake env lean LathAudit.lean
+  lake env lean LathChallenge.lean
+  lake env lean LathLibrary.lean
+  checked 493 local declarations {'identical': 491, 'separateProof': 2}
+  OAI.ExactModuli.no_equivalent_auc checked supporting statement 09d38fc123d39e3cc30fd9b26d9e54a6a6f3061e9af7b02d22b233e7bed8b6ec
+  OAI.ExactModuli.exact_main checked body f5bae6171ce3cd99d6f4947aae3001aba561e3db805035d8aefdb4fc74a56d58
+  OAI.ExactModuli.kadets_werner_existence checked body 97df82a43c5aac45b360619bea207b7f292eb0d33f44ae98f810f0773a699277
+  OAI.ExactModuli.exact_example checked body 352d279dff321cbfe6292357b6881c4bd8ff0a973b5988382a2c1ed0b65fb949
+  lake env comparator ComparatorChallenges/DaugavetModuli.json
+  Running Lean default kernel on solution.
+  Lean default kernel accepts the solution
+  Your solution is okay!
+ok
+test_changed_tail_estimate (tests.qualification_oa06.Concentration.test_changed_tail_estimate) ...   rejected independent_symmetric_sum_tail declaration type mismatch, 'OAI.ExactModuli.KW.independent_symmetric_sum_tail'
+ok
+test_stale_import (tests.qualification_oa06.Concentration.test_stale_import) ... ok
+  report SHA256 b0ca289c9a8a8a0b4ae5c6c9ecbda2e6b05dd0bec571084228d2da6752297bdc
+
+----------------------------------------------------------------------
+Ran 3 tests in 3943.010s
+
+OK
+Report SHA-256 a249911584e78e6c4f9206421fa0c04d6d460f0d9bdec8799b0775612fca86e9

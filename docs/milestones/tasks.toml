@@ -737,12 +737,12 @@ title = "Rebuild the Daugavet product and concentration arguments"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["OA05"]
-status = "Implemented"
+status = "Done"
 acceptance = "Replace the ten modules from SliceCharacterization through Recovery. Preserve the full local dependency graph, integrability assumptions, finite sums and quantifiers. Replay the consumers and reject a changed tail estimate and stale import."
 verify = "python3 tools/qualify.py run OA06"
-evidence = ""
+evidence = "docs/evidence/OA06.md"
 commit = "ff200495a3a13b694d1d79d286c7115859882491"
-issues = "Codex on work at /workspace/lath, base 3030d3a6e8e6c04c1bd43655184991ea02c5521e. Ten concentration and product modules plus tail and stale-import controls registered. Clean qualification and complete graph comparison pending."
+issues = "All 493 local declarations and three targets checked. The ten new modules account for 161 declarations. Nine construction modules remain for OA07."
 weight = 5
 
 [[task]]
@@ -765,12 +765,12 @@ title = "Construct the Kadets-Werner space from Lath proofs"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["OA06"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Replace the remaining ten modules from FiniteCoordinates through Main. Recover the closed subspace, its properties and the final example. Recheck downstream uses with no original OAI proof object. Reject a missing probability instance or an altered slice witness."
 verify = "python3 tools/qualify.py run OA07"
 evidence = ""
 commit = ""
-issues = "Integrate the construction from stages and closed union with LimitingSlices and the OA03 proofs."
+issues = "Codex on work at /workspace/lath, base 43b8cbcecab298c434e876230dd3447cd0742471. Recover the final nine construction modules and replay Main entirely from Lath. Check all declarations, instance and slice counterexamples, and the unchanged comparison."
 weight = 5
 
 [[task]]
