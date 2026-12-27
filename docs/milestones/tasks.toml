@@ -921,12 +921,12 @@ title = "Show each step of a bounded simplification"
 priority = "P2"
 milestone = "v0.10"
 dependencies = ["W01", "T03"]
-status = "Implemented"
+status = "Done"
 acceptance = "Demonstrate removal of additive zero and multiplicative one on both sides over ℕ and ℝ. Replay each prefix with the original goal, show residual obligations on exhaustion and preserve the ordered premises in a round trip. Reject the false identity x * 0 = x."
 verify = "python3 tools/qualify.py run W02"
-evidence = ""
+evidence = "docs/evidence/W02.md"
 commit = "4c2be2e709ef7a9f3c2ce7a15c9a4a3a15c2489f"
-issues = "Codex on work at /workspace/lath, base a6e774ef14106c61d1bd3521716759a162b1e9dd. All four live tests passed, including budgets zero through four over both domains, ten ordered uses at each endpoint and two false-identity controls. Repeat in the qualification worktree and retain the checked evidence."
+issues = "All ten prefixes over ℕ and ℝ and ten ordered uses from each endpoint checked. Only additive zero and multiplicative one in supported sums and products are simplified. Both false identities stayed open."
 weight = 3
 
 [[task]]
