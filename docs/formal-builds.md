@@ -248,3 +248,31 @@ account for the companion explicitly.
 Run the independent record controls with
 `python3 -m unittest -v tests.test_formal_declarations`. This format is
 internal inspection data. It conveys no verification status.
+
+### Freeze the typed local declarations
+
+Use a provisioned original checkout whose project objects, sources
+and packages still match the archived OA02 or RP02 reference build.
+Choose fresh output directories outside both projects.
+
+```sh
+python3 -m tests.formal_inventory RP02 "$LATH_FORMAL_RESULTS/RP02-library" > rp-library.json
+python3 -m tests.formal_inventory OA02 "$LATH_FORMAL_RESULTS/OA02-library" > oa-library.json
+```
+
+The [driver](../tests/formal_inventory.py) additionally runs the
+[full dependency walker](../backends/lean/formal/Closure.lean.in).
+It starts at all local names including declarations unreachable from
+the three challenge proofs. For each declaration it compares two
+independent readings of the direct dependencies and checks the transitive
+axiom set against Lean's own collector. Reachable challenge-root hashes
+must also match the earlier reference. The reference contains the
+original type and value digests, flags and local and external operands.
+Never give it to the code generator as a source of proofs.
+
+The extra graph comparison stops at the exact set of separately replayed
+proofs and evaluation companions. The full traversal still includes
+their bodies and dependencies. A partial evaluation companion is allowed
+for inspection only in a retained upstream module. A replacement must
+use its total function for recursive calls. Compare that equation
+independently, and forbid uses by any other declaration.

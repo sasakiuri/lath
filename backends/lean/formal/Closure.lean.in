@@ -1,0 +1,41 @@
+-- Appended to the read-only observers by the project driver. Check the
+-- closure of *all* module constants, not just the three challenge roots.
+open Lean
+namespace Lath.Reference
+
+def inspectAll (projects : Array Name) (challenge : Name) (retained : Array Name) : MetaM Unit := do
+  let env ← getEnv
+  if (env.getModuleIdx? challenge).isSome then throwError "Imported the challenge"
+  let out ← IO.FS.Handle.mk "LathEdges.jsonl" .write
+  let mut pending := #[]
+  for m in projects do
+    let some idx := env.getModuleIdx? m | throwError "Missing module {m}"
+    let data := env.header.moduleData[idx.toNat]!
+    for n in data.constNames do
+      let axioms ← collectAxioms n
+      emit out "axioms" <| Json.mkObj [
+        ("name", toJson n.toString), ("module", toJson m.toString),
+        ("axioms", toJson ((axioms.map toString).qsort (· < ·)))]
+      pending := pending.push n
+  let mut visited : NameSet := {}
+  repeat
+    let some name := pending.back? | break
+    pending := pending.pop
+    if visited.contains name then continue
+    visited := visited.insert name
+    let some info := env.find? name | throwError "Missing dependency {name}"
+    let owner ← moduleOf env name
+    if info.name != name || info.isUnsafe || owner == challenge then
+      throwError "Disallowed dependency {name}"
+    if info.isPartial then
+      unless retained.contains owner && name.getString! == "_unsafe_rec" do
+        throwError "Partial dependency {name}"
+    let (kind, deps) ← directDeps info
+    emit out "dependency" <| Json.mkObj [
+      ("name", toJson name.toString), ("kind", toJson kind),
+      ("module", toJson owner.toString), ("dependencies", toJson (names deps))]
+    for d in deps do
+      if !visited.contains d then pending := pending.push d
+  out.flush
+
+end Lath.Reference
