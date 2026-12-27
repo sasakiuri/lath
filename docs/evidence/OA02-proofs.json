@@ -1,0 +1,389 @@
+{
+  "inspector": "f66e63dd1f9bf4039e26bda07e44f2467bfa3d1f1db8a433eb4b9db05f56edd1",
+  "inspectorSHA256": "64e758b43086790a6891fe82b35aa1f27161c70242189414741ddad2fc24592b",
+  "lath": "3aa0fca9a42f0e687972b664e00b52cd41330e7a",
+  "module": "InspectProofs",
+  "observationsSHA256": "fc4c48976d0b0106331fc9118de3d71d87a835acd6009cae6f3f6250f74bb8ff",
+  "referenceSHA256": "8a25d375fe653d2b0dbeaaf926673120cdb8fd0c4499d102b46803202650b736",
+  "terms": [
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "binders": [
+        {
+          "directUses": [],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "Ω",
+          "node": 56522,
+          "type": "Type u_1"
+        },
+        {
+          "directUses": [],
+          "instanceUses": [
+            52909,
+            37104
+          ],
+          "kind": "lambda",
+          "name": "inst",
+          "node": 56521,
+          "type": "MeasurableSpace Ω"
+        },
+        {
+          "directUses": [],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "μ",
+          "node": 56520,
+          "type": "MeasureTheory.Measure Ω"
+        },
+        {
+          "directUses": [],
+          "instanceUses": [
+            52913,
+            37108
+          ],
+          "kind": "lambda",
+          "name": "inst",
+          "node": 56519,
+          "type": "MeasureTheory.IsProbabilityMeasure μ"
+        },
+        {
+          "directUses": [
+            52914,
+            37109
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "E",
+          "node": 56518,
+          "type": "Submodule ℝ ↥(MeasureTheory.Lp ℝ 1 μ)"
+        },
+        {
+          "directUses": [],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "_hclosed",
+          "node": 56517,
+          "type": "IsClosed ↑E"
+        },
+        {
+          "directUses": [
+            54718,
+            52916,
+            37111
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "hdim",
+          "node": 56516,
+          "type": "¬FiniteDimensional ℝ ↥E"
+        },
+        {
+          "directUses": [
+            52918,
+            37113
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "hprecompact",
+          "node": 56515,
+          "type": "OAI.ExactModuli.MeasurePrecompactBall μ E"
+        },
+        {
+          "directUses": [
+            56509,
+            52920,
+            37115
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "hdaugavet",
+          "node": 56514,
+          "type": "OAI.ExactModuli.Daugavet ↥E"
+        },
+        {
+          "directUses": [],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "t",
+          "node": 52927,
+          "type": "ℝ"
+        },
+        {
+          "directUses": [
+            52924
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "ht",
+          "node": 52926,
+          "type": "0 < t"
+        },
+        {
+          "directUses": [],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "x",
+          "node": 37128,
+          "type": "↥E"
+        },
+        {
+          "directUses": [
+            37119
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "hx",
+          "node": 37127,
+          "type": "‖x‖ = 1"
+        },
+        {
+          "directUses": [],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "t",
+          "node": 37126,
+          "type": "ℝ"
+        },
+        {
+          "directUses": [
+            37123
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "ht",
+          "node": 37125,
+          "type": "0 < t"
+        }
+      ],
+      "body": {
+        "core": "f5bae6171ce3cd99d6f4947aae3001aba561e3db805035d8aefdb4fc74a56d58",
+        "dependencies": 134,
+        "instances": 17097,
+        "nodes": 56523
+      },
+      "levelParams": [
+        "u_1"
+      ],
+      "name": "OAI.ExactModuli.exact_main",
+      "proof": "fun {Ω} [MeasurableSpace Ω] μ [MeasureTheory.IsProbabilityMeasure μ] E _hclosed hdim hprecompact hdaugavet =>\n  ⟨fun x hx t ht => OAI.ExactModuli.exact_pointwise E hdim hprecompact hdaugavet hx ht,\n    ⟨fun t ht => OAI.ExactModuli.exact_center_infima E hdim hprecompact hdaugavet ht,\n      OAI.ExactModuli.no_equivalent_auc hdim (OAI.ExactModuli.daugavet_unitSlice hdaugavet)⟩⟩",
+      "statement": "∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure μ]\n  (E : Submodule ℝ ↥(MeasureTheory.Lp ℝ 1 μ)),\n  IsClosed ↑E →\n    ¬FiniteDimensional ℝ ↥E →\n      OAI.ExactModuli.MeasurePrecompactBall μ E →\n        OAI.ExactModuli.Daugavet ↥E →\n          (∀ (x : ↥E),\n              ‖x‖ = 1 →\n                ∀ (t : ℝ),\n                  0 < t →\n                    OAI.ExactModuli.H (normSeminorm ℝ ↥E) x t = max (t / 2) (t - 1) ∧\n                      OAI.ExactModuli.D (normSeminorm ℝ ↥E) x t = max 0 (t - 2)) ∧\n            (∀ (t : ℝ),\n                0 < t →\n                  OAI.ExactModuli.averagedModulus (normSeminorm ℝ ↥E) t = max (t / 2) (t - 1) ∧\n                    OAI.ExactModuli.oneSidedModulus (normSeminorm ℝ ↥E) t = max 0 (t - 2)) ∧\n              ∀ (N : Seminorm ℝ ↥E), OAI.ExactModuli.EquivalentNorm N → ¬OAI.ExactModuli.AUC N",
+      "type": {
+        "core": "d339c460c83f009be699d2829d2e78721efa97a74f9e8cb00975282808bd81b4",
+        "dependencies": 129,
+        "instances": 9940,
+        "nodes": 32897
+      }
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "binders": [],
+      "body": {
+        "core": "97df82a43c5aac45b360619bea207b7f292eb0d33f44ae98f810f0773a699277",
+        "dependencies": 97,
+        "instances": 123,
+        "nodes": 462
+      },
+      "levelParams": [],
+      "name": "OAI.ExactModuli.kadets_werner_existence",
+      "proof": "Exists.intro OAI.ExactModuli.KW.constructedSpace\n  ⟨OAI.ExactModuli.KW.constructedSpace_closed,\n    ⟨OAI.ExactModuli.KW.constructedSpace_infiniteDimensional,\n      ⟨OAI.ExactModuli.KW.constructedSpace_measurePrecompact,\n        ⟨OAI.ExactModuli.KW.constructedSpace_unitSlice, OAI.ExactModuli.KW.constructedSpace_daugavet⟩⟩⟩⟩",
+      "statement": "∃ E,\n  IsClosed ↑E ∧\n    ¬FiniteDimensional ℝ ↥E ∧\n      OAI.ExactModuli.MeasurePrecompactBall OAI.ExactModuli.kwMeasure E ∧\n        OAI.ExactModuli.UnitSliceProperty ↥E ∧ OAI.ExactModuli.Daugavet ↥E",
+      "type": {
+        "core": "c5baaf633ea443a5b3aa92dfb9822e6cc1925c52a9173247446e8846177a9fcc",
+        "dependencies": 90,
+        "instances": 116,
+        "nodes": 408
+      }
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "binders": [
+        {
+          "directUses": [],
+          "instanceUses": [
+            1980
+          ],
+          "kind": "let",
+          "name": "this",
+          "node": 4616,
+          "type": "MeasureTheory.IsProbabilityMeasure OAI.ExactModuli.kwMeasure"
+        },
+        {
+          "directUses": [
+            2681,
+            1981
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "E",
+          "node": 4614,
+          "type": "Submodule ℝ ↥(MeasureTheory.Lp ℝ 1 OAI.ExactModuli.kwMeasure)"
+        },
+        {
+          "directUses": [
+            1066
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "h",
+          "node": 4613,
+          "type": "IsClosed ↑E ∧\n  ¬FiniteDimensional ℝ ↥E ∧\n    OAI.ExactModuli.MeasurePrecompactBall OAI.ExactModuli.kwMeasure E ∧\n      OAI.ExactModuli.UnitSliceProperty ↥E ∧ OAI.ExactModuli.Daugavet ↥E"
+        },
+        {
+          "directUses": [
+            3000,
+            1983
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "hclosed",
+          "node": 4611,
+          "type": "IsClosed ↑E"
+        },
+        {
+          "directUses": [
+            1220
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "right",
+          "node": 4610,
+          "type": "¬FiniteDimensional ℝ ↥E ∧\n  OAI.ExactModuli.MeasurePrecompactBall OAI.ExactModuli.kwMeasure E ∧\n    OAI.ExactModuli.UnitSliceProperty ↥E ∧ OAI.ExactModuli.Daugavet ↥E"
+        },
+        {
+          "directUses": [
+            3313,
+            1985
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "hdim",
+          "node": 4608,
+          "type": "¬FiniteDimensional ℝ ↥E"
+        },
+        {
+          "directUses": [
+            1335
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "right",
+          "node": 4607,
+          "type": "OAI.ExactModuli.MeasurePrecompactBall OAI.ExactModuli.kwMeasure E ∧\n  OAI.ExactModuli.UnitSliceProperty ↥E ∧ OAI.ExactModuli.Daugavet ↥E"
+        },
+        {
+          "directUses": [
+            3609,
+            1987
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "hcompact",
+          "node": 4605,
+          "type": "OAI.ExactModuli.MeasurePrecompactBall OAI.ExactModuli.kwMeasure E"
+        },
+        {
+          "directUses": [
+            1425
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "right",
+          "node": 4604,
+          "type": "OAI.ExactModuli.UnitSliceProperty ↥E ∧ OAI.ExactModuli.Daugavet ↥E"
+        },
+        {
+          "directUses": [
+            3901
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "hslice",
+          "node": 4602,
+          "type": "OAI.ExactModuli.UnitSliceProperty ↥E"
+        },
+        {
+          "directUses": [
+            4178,
+            1989
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "hdaugavet",
+          "node": 4601,
+          "type": "OAI.ExactModuli.Daugavet ↥E"
+        },
+        {
+          "directUses": [
+            4440
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "hpoint",
+          "node": 4599,
+          "type": "∀ (x : ↥E),\n  ‖x‖ = 1 →\n    ∀ (t : ℝ),\n      0 < t →\n        OAI.ExactModuli.H (normSeminorm ℝ ↥E) x t = max (t / 2) (t - 1) ∧\n          OAI.ExactModuli.D (normSeminorm ℝ ↥E) x t = max 0 (t - 2)"
+        },
+        {
+          "directUses": [
+            2536
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "right",
+          "node": 4598,
+          "type": "(∀ (t : ℝ),\n    0 < t →\n      OAI.ExactModuli.averagedModulus (normSeminorm ℝ ↥E) t = max (t / 2) (t - 1) ∧\n        OAI.ExactModuli.oneSidedModulus (normSeminorm ℝ ↥E) t = max 0 (t - 2)) ∧\n  ∀ (N : Seminorm ℝ ↥E), OAI.ExactModuli.EquivalentNorm N → ¬OAI.ExactModuli.AUC N"
+        },
+        {
+          "directUses": [
+            4584
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "hcenters",
+          "node": 4596,
+          "type": "∀ (t : ℝ),\n  0 < t →\n    OAI.ExactModuli.averagedModulus (normSeminorm ℝ ↥E) t = max (t / 2) (t - 1) ∧\n      OAI.ExactModuli.oneSidedModulus (normSeminorm ℝ ↥E) t = max 0 (t - 2)"
+        },
+        {
+          "directUses": [
+            4586
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "hrenorm",
+          "node": 4595,
+          "type": "∀ (N : Seminorm ℝ ↥E), OAI.ExactModuli.EquivalentNorm N → ¬OAI.ExactModuli.AUC N"
+        }
+      ],
+      "body": {
+        "core": "352d279dff321cbfe6292357b6881c4bd8ff0a973b5988382a2c1ed0b65fb949",
+        "dependencies": 145,
+        "instances": 687,
+        "nodes": 4617
+      },
+      "levelParams": [],
+      "name": "OAI.ExactModuli.exact_example",
+      "proof": "let this := OAI.ExactModuli.KW.kwMeasure_probability;\nExists.casesOn OAI.ExactModuli.kadets_werner_existence fun E h =>\n  And.casesOn h fun hclosed right =>\n    And.casesOn right fun hdim right =>\n      And.casesOn right fun hcompact right =>\n        And.casesOn right fun hslice hdaugavet =>\n          And.casesOn (OAI.ExactModuli.exact_main OAI.ExactModuli.kwMeasure E hclosed hdim hcompact hdaugavet)\n            fun hpoint right =>\n            And.casesOn right fun hcenters hrenorm =>\n              Exists.intro E ⟨hclosed, ⟨hdim, ⟨hcompact, ⟨hslice, ⟨hdaugavet, ⟨hpoint, ⟨hcenters, hrenorm⟩⟩⟩⟩⟩⟩⟩",
+      "statement": "∃ E,\n  IsClosed ↑E ∧\n    ¬FiniteDimensional ℝ ↥E ∧\n      OAI.ExactModuli.MeasurePrecompactBall OAI.ExactModuli.kwMeasure E ∧\n        OAI.ExactModuli.UnitSliceProperty ↥E ∧\n          OAI.ExactModuli.Daugavet ↥E ∧\n            (∀ (x : ↥E),\n                ‖x‖ = 1 →\n                  ∀ (t : ℝ),\n                    0 < t →\n                      OAI.ExactModuli.H (normSeminorm ℝ ↥E) x t = max (t / 2) (t - 1) ∧\n                        OAI.ExactModuli.D (normSeminorm ℝ ↥E) x t = max 0 (t - 2)) ∧\n              (∀ (t : ℝ),\n                  0 < t →\n                    OAI.ExactModuli.averagedModulus (normSeminorm ℝ ↥E) t = max (t / 2) (t - 1) ∧\n                      OAI.ExactModuli.oneSidedModulus (normSeminorm ℝ ↥E) t = max 0 (t - 2)) ∧\n                ∀ (N : Seminorm ℝ ↥E), OAI.ExactModuli.EquivalentNorm N → ¬OAI.ExactModuli.AUC N",
+      "type": {
+        "core": "7903dca7b53b33e0ce5653992c9729941479c517a951a1e21ff9a08e4b823fb7",
+        "dependencies": 137,
+        "instances": 200,
+        "nodes": 833
+      }
+    }
+  ],
+  "upstream": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+  "version": 1
+}

@@ -87,3 +87,26 @@ The qualification JSON binds the Lath revision, suite inputs and executable
 hashes. The transcript links the detailed project report by SHA-256.
 Build times, log hashes and binary artifacts can vary between machines.
 A reference pass alone earns no Lath entry-point credit.
+
+## Reference proof terms for FM2
+
+The entry-point comparison also uses frozen proof terms. Prepare a
+separate build of each original project with the Lake commands above.
+Run the inspector from the corresponding Lath revision below. Before
+loading a reference, it requires every project object to match the
+recorded clean build byte for byte. These commands are solely for
+obtaining the expected evidence. No candidate build uses that original
+project directory as a module search path.
+
+| Command | Lath revision | Frozen proof report |
+| --- | --- | --- |
+| `python3 -m tests.formal_proofs RP02` | `d5b5c7ddd96000827ef653e79b18675f98fa8631` | [RP02-proofs.json](evidence/RP02-proofs.json) |
+| `python3 -m tests.formal_proofs OA02` | `3aa0fca9a42f0e687972b664e00b52cd41330e7a` | [OA02-proofs.json](evidence/OA02-proofs.json) |
+
+The inspector records ordered proof and statement digests, binder types,
+direct bound-variable uses, local instance uses and axiom inventories.
+It also records Lean's pretty-printed proof for human review. The digest
+covers the checked Core graph, including the implicit arguments and
+types hidden by the pretty printer. A changed proof can fail even when
+the statement is identical. The original checksums of the full project
+reports are carried in the proof reports.

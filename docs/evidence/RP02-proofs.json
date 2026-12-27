@@ -1,0 +1,225 @@
+{
+  "inspector": "f66e63dd1f9bf4039e26bda07e44f2467bfa3d1f1db8a433eb4b9db05f56edd1",
+  "inspectorSHA256": "caf5f108e155c9e2ab60367314ddc7607fc7911d3589015ba9b0a25013a314cf",
+  "lath": "d5b5c7ddd96000827ef653e79b18675f98fa8631",
+  "module": "InspectProofs",
+  "observationsSHA256": "2e22c0c8d12971e12f21cbecad163ff0432925daf316015483761cd313b5583c",
+  "referenceSHA256": "4ef30bada9f7ecd6123ce06a4b595ae9a1f46656fcb9f92c11b71376335ef85a",
+  "terms": [
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "binders": [],
+      "body": {
+        "core": "386857678a5be45b4ad2cd5d295346f61b46deb0b75a75fdf857db1bf5c5fe59",
+        "dependencies": 1,
+        "instances": 0,
+        "nodes": 1
+      },
+      "levelParams": [],
+      "name": "Solution.onL2",
+      "proof": "IspMinimal.exists_no_invariant_subspace",
+      "statement": "Statement.OnL2",
+      "type": {
+        "core": "c51e4c5aebbbbd679b4b9c19ac1f0f32342de951720067cd3af81e132c9de213",
+        "dependencies": 1,
+        "instances": 0,
+        "nodes": 1
+      }
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "binders": [
+        {
+          "directUses": [
+            484
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "h",
+          "node": 806,
+          "type": "Statement.ISP"
+        },
+        {
+          "directUses": [
+            502
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "T",
+          "node": 804,
+          "type": "IspMinimal.ℓ2 →L[ℂ] IspMinimal.ℓ2"
+        },
+        {
+          "directUses": [
+            766
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "hT",
+          "node": 803,
+          "type": "∀ (M : Submodule ℂ IspMinimal.ℓ2), IsClosed ↑M → (∀ x ∈ M, T x ∈ M) → M = ⊥ ∨ M = ⊤"
+        },
+        {
+          "directUses": [],
+          "instanceUses": [
+            499
+          ],
+          "kind": "let",
+          "name": "this",
+          "node": 802,
+          "type": "TopologicalSpace.SeparableSpace IspMinimal.ℓ2"
+        },
+        {
+          "directUses": [
+            767
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "M",
+          "node": 800,
+          "type": "Submodule ℂ Statement.L2"
+        },
+        {
+          "directUses": [
+            592
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "h",
+          "node": 799,
+          "type": "IsClosed ↑M ∧ M ≠ ⊥ ∧ M ≠ ⊤ ∧ ∀ x ∈ M, T x ∈ M"
+        },
+        {
+          "directUses": [
+            769
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "h1",
+          "node": 797,
+          "type": "IsClosed ↑M"
+        },
+        {
+          "directUses": [
+            668
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "right",
+          "node": 796,
+          "type": "M ≠ ⊥ ∧ M ≠ ⊤ ∧ ∀ x ∈ M, T x ∈ M"
+        },
+        {
+          "directUses": [
+            777
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "h2",
+          "node": 794,
+          "type": "M ≠ ⊥"
+        },
+        {
+          "directUses": [
+            729
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "right",
+          "node": 793,
+          "type": "M ≠ ⊤ ∧ ∀ x ∈ M, T x ∈ M"
+        },
+        {
+          "directUses": [
+            785
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "h3",
+          "node": 791,
+          "type": "M ≠ ⊤"
+        },
+        {
+          "directUses": [
+            771
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "h4",
+          "node": 790,
+          "type": "∀ x ∈ M, T x ∈ M"
+        },
+        {
+          "directUses": [
+            786
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "h",
+          "node": 788,
+          "type": "M = ⊤"
+        },
+        {
+          "directUses": [
+            778
+          ],
+          "instanceUses": [],
+          "kind": "lambda",
+          "name": "h",
+          "node": 780,
+          "type": "M = ⊥"
+        }
+      ],
+      "body": {
+        "core": "d8760b094d8f27f8e219376f48ef42a7ecc4c40429ce987b404acd88c07763c1",
+        "dependencies": 89,
+        "instances": 139,
+        "nodes": 807
+      },
+      "levelParams": [],
+      "name": "Solution.not_ISP",
+      "proof": "fun h =>\n  Exists.casesOn IspMinimal.exists_no_invariant_subspace fun T hT =>\n    have this := IspMinimal.ℓ2_separable;\n    Exists.casesOn (h Statement.L2 IspMinimal.ℓ2_not_finiteDimensional T) fun M h =>\n      And.casesOn h fun h1 right =>\n        And.casesOn right fun h2 right =>\n          And.casesOn right fun h3 h4 => Or.casesOn (hT M h1 h4) (fun h => h2 h) fun h => h3 h",
+      "statement": "¬Statement.ISP",
+      "type": {
+        "core": "a2ecd75efd7b93dddd6151e4300657d5027a8dca9fab6d771e1b8046eabcf5e5",
+        "dependencies": 2,
+        "instances": 0,
+        "nodes": 3
+      }
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "binders": [],
+      "body": {
+        "core": "becdd04272ff421c2d82208ba0d99e1b8a02b58b569833627945d909b04f5958",
+        "dependencies": 1,
+        "instances": 0,
+        "nodes": 1
+      },
+      "levelParams": [],
+      "name": "Solution.hilbert_space_form",
+      "proof": "IspMinimal.theorem",
+      "statement": "Statement.HilbertSpaceForm",
+      "type": {
+        "core": "7e40dba6649fcacde1b097b43202cfc8522324da381c89a958265c574270da5b",
+        "dependencies": 1,
+        "instances": 0,
+        "nodes": 1
+      }
+    }
+  ],
+  "upstream": "6bb031d7ecd6f25331359cd20e5d4333f389da9b",
+  "version": 1
+}
