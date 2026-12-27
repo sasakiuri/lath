@@ -1122,6 +1122,23 @@ SUITES["RP06"] = Suite(
 )
 
 
+TOWER_INPUTS = (
+    *FINITE_INPUTS,
+    *(f"docs/milestones/isp-hilbert-spaces/Minimal/{m}.lath" for m in (
+        "Tower", "Construction", "Limit")),
+)
+
+SUITES["RP07"] = Suite(
+    "tests.qualification_rp07",
+    (
+        "TowerConstruction.test_all_declarations_and_consumers",
+        "TowerConstruction.test_missing_limit_estimate",
+        "TowerConstruction.test_unavailable_tower_field",
+    ),
+    TOWER_INPUTS, binaries=SCALAR_BINARIES, executables=(*FORMAL_TOOLS, "nanoda_bin"),
+)
+
+
 BOUNDS_INPUTS = (
     *DAUGAVET_INPUTS, *EXPLICIT_LIBRARY_INPUTS,
     "docs/evidence/OA02-library.json", "docs/evidence/OA02-support.json",

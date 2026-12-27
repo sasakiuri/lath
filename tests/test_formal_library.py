@@ -5,6 +5,7 @@ from io import StringIO
 import json
 import unittest
 
+from tests.formal_candidate import lean_error
 from tests.formal_library import change_statement, summarize
 from tests.formal_proofs import read_proofs
 from tests.formal_witnesses import fingerprint, value_hash, level
@@ -13,6 +14,17 @@ from tools.formal_declarations import checksum
 
 
 class LibraryChecks(unittest.TestCase):
+    def test_mutation_requires_an_error_at_the_candidate(self):
+        reason = "Unknown constant `X.field`"
+        plain = f"Wrong.lean:2:3: error: {reason}"
+        typed = plain.replace("error:", "error(lean.unknownIdentifier):")
+        self.assertTrue(lean_error(plain, reason))
+        self.assertTrue(lean_error(typed, reason))
+        warning = plain.replace("error:", "warning:")
+        for text in (typed.replace("Wrong", "Other"), warning, "error: " + reason,
+                     typed.replace(reason, "other") + "\n" + warning):
+            self.assertFalse(lean_error(text, reason))
+
     def test_independent_receipt_and_bound_operand(self):
         data = choice()
         [term] = read_proofs(StringIO("Lath.proof " + json.dumps(data)), [data["name"]],

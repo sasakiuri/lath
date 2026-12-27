@@ -4,6 +4,7 @@ from dataclasses import dataclass, replace
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -215,13 +216,21 @@ def check_term(value, baseline):
     require(value["axioms"] == baseline["axioms"], "Changed proof axioms")
 
 
+def lean_error(text, reason):
+    # Lean emits both plain kernel errors and classified elaborator errors.
+    # A filename, location and error header are required in either case.
+    diagnostics = re.split(r"(?m)^Wrong\.lean:\d+:\d+: ", text)[1:]
+    return any(re.match(r"error(?:\(lean\.[\w.]+\))?: ", entry) and reason in entry
+               for entry in diagnostics)
+
+
 def wrong_step(env, code, reason):
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "Wrong.lean"
         path.write_text(code, encoding="utf-8")
         proc = subprocess.run(["lean", path.name], cwd=tmp, capture_output=True, timeout=300, env=env)
         text = (proc.stdout + proc.stderr).decode()
-        require(proc.returncode == 1 and reason in text and "error:" in text,
+        require(proc.returncode == 1 and lean_error(text, reason),
                 f"Unexpected mutation outcome {proc.returncode} {text[:500]}")
         return {"code": digest(code.encode()), "exit": proc.returncode, "error": text.strip()}
 
