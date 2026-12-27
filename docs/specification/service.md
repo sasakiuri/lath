@@ -144,6 +144,7 @@ a step number and budget. All source spans are half-open byte ranges.
 | `inspect DECL STEP` | Step fields | The selected goal, context and pending obligations. A missing or ambiguous selector is an input error. |
 | `search DECL STEP` | Step fields | Ordered candidates, substitutions, evidence, remaining premises and work. A zero budget produces no accepted proof. |
 | `prove DECL STEP [--candidate ID]` | Step fields in v2, optional `candidateId` | Replay the selected candidate on the entire manuscript. Omit the ID to try the first complete candidate. |
+| `simplify DECL STEP` | Step fields in v2 | [Replay a prefix of identity laws](simplification.md) with the selected budget and show the remaining equality. |
 | `explain DECL STEP` | Step fields | Inspection plus local derivation, conditions and residual goal. A term alone cannot certify the step. |
 | `verify` | Optional `lean`, `against`, `baselineLean`, `expand` and `search` | Complete proof checks. A failed reason, hole or changed claim prevents verification. |
 | `compare --against FILE` | Required `against`, optional `baselineLean` | Verify a Lath candidate against an independently interpreted original. Changed bodies and goals fail even if Lean accepts the candidate. |
@@ -152,9 +153,9 @@ a step number and budget. All source spans are half-open byte ranges.
 | `export` | Common v2 source fields | Checked Lath to Lean conversion. A failed reverse import withholds the output. |
 | `roundtrip` | Optional `lean` | Checked conversion archive. Opaque, retained and unsupported forms cannot receive conversion credit. |
 
-The v2 additions `check`, `audit`, `ci`, `doc`, `prove`, `import` and
+The v2 additions `check`, `audit`, `ci`, `doc`, `prove`, `simplify`, `import` and
 `export` use `source` and optional `unit`, `budget`, `revision` and
-`snapshot`. Only `prove` adds `declaration` and `step`. These methods
+`snapshot`. `prove` and `simplify` add `declaration` and `step`. These methods
 reject language overrides. `import` requires Lean and rejects a
 `.lath` unit. The others require Lath and reject a `.lean` unit.
 For `ci` and `test` a supplied source unit must end in `.lath`.

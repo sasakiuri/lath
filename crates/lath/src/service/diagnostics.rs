@@ -228,7 +228,16 @@ fn diagnostic(call: &Call, row: &Value, trial: &Value) -> Value {
         "suggestions":select::items(&row["suggestions"])});
     if matches!(
         call.command.as_str(),
-        "lint" | "test" | "ci" | "check" | "audit" | "doc" | "prove" | "export" | "import"
+        "lint"
+            | "test"
+            | "ci"
+            | "check"
+            | "audit"
+            | "doc"
+            | "prove"
+            | "simplify"
+            | "export"
+            | "import"
     ) || matches!(call.command.as_str(), "verify" | "roundtrip")
         && call.receipt["mode"] == "project"
     {
@@ -378,8 +387,10 @@ pub(super) fn envelope(call: &Call, response: Result<Value, Fault>) -> Value {
             (super::ci::classify(call, &result), result, Value::Null)
         }
         Ok(result)
-            if matches!(call.command.as_str(), "prove" | "import" | "export")
-                || call.command == "roundtrip" && result.get("bundle").is_some() =>
+            if matches!(
+                call.command.as_str(),
+                "prove" | "simplify" | "import" | "export"
+            ) || call.command == "roundtrip" && result.get("bundle").is_some() =>
         {
             (super::actions::classify(call, &result), result, Value::Null)
         }
@@ -414,7 +425,10 @@ pub(super) fn envelope(call: &Call, response: Result<Value, Fault>) -> Value {
     if !err.is_null() {
         issues.push(diagnostic(call, &err, &Value::Null));
     } else {
-        let trial = if matches!(call.command.as_str(), "try" | "apply" | "prove") {
+        let trial = if matches!(
+            call.command.as_str(),
+            "try" | "apply" | "prove" | "simplify"
+        ) {
             &result
         } else {
             &Value::Null

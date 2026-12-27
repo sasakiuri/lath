@@ -49,6 +49,7 @@ const METHODS: &[&str] = &[
     "ci",
     "doc",
     "prove",
+    "simplify",
     "import",
     "export",
     "capabilities",
@@ -388,7 +389,7 @@ impl Session {
         let project = call.receipt["mode"] == "project";
         if matches!(
             call.command.as_str(),
-            "check" | "audit" | "ci" | "doc" | "import" | "export" | "prove"
+            "check" | "audit" | "ci" | "doc" | "import" | "export" | "prove" | "simplify"
         ) || (project
             && call.version == 2
             && p.lean != Some(true)
@@ -425,7 +426,7 @@ impl Session {
         match call.command.as_str() {
             "ci" => self.ci(call, p, root),
             "doc" => self.article(call, root),
-            "prove" | "import" | "export" | "roundtrip" => self.action(call, p, root),
+            "prove" | "simplify" | "import" | "export" | "roundtrip" => self.action(call, p, root),
             "check" | "audit" | "verify" => {
                 let report = self.assessment(call, root)?;
                 ci::evaluation(call, report)

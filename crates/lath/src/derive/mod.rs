@@ -6,6 +6,7 @@ mod chains;
 mod logic;
 mod normalize;
 mod plan;
+pub(crate) mod simplify;
 pub(crate) use algebra::identity;
 
 use crate::{explicit, mir, target_mir, worker::Worker};

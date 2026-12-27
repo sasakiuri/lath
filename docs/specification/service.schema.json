@@ -91,6 +91,10 @@
           "$ref":"#/$defs/common","properties":{"unit":{"not":{"pattern":"\\.lath$"}}},
           "unevaluatedProperties":false
         }}},
+        {"properties":{"version":{"const":2},"method":{"const":"simplify"},"params":{
+          "$ref":"#/$defs/step","properties":{"unit":{"not":{"pattern":"\\.lean$"}}},
+          "unevaluatedProperties":false
+        }}},
         {"properties":{"version":{"const":2},"method":{"const":"prove"},"params":{
           "$ref":"#/$defs/step","properties":{
             "unit":{"not":{"pattern":"\\.lean$"}},"candidateId":{"$ref":"#/$defs/sha256"}
@@ -166,7 +170,7 @@
       },
       "allOf":[
         {
-          "if":{"properties":{"command":{"enum":["lint","test","ci","check","audit","doc","prove","import","export"]}}},
+          "if":{"properties":{"command":{"enum":["lint","test","ci","check","audit","doc","prove","simplify","import","export"]}}},
           "then":{"properties":{"diagnostics":{"items":{"required":["fixClass"]}}}}
         },
         {
@@ -375,7 +379,7 @@
     },
     "serviceResult":{
       "if":{"anyOf":[
-        {"properties":{"command":{"enum":["init","build","doctor","check","audit","ci","doc","prove","import","export"]}}},
+        {"properties":{"command":{"enum":["init","build","doctor","check","audit","ci","doc","prove","simplify","import","export"]}}},
         {"properties":{"command":{"const":"verify"},"result":{"anyOf":[{"required":["assessment"]},{"required":["summary"]}]}}},
         {"properties":{"command":{"const":"roundtrip"},"result":{"anyOf":[
           {"required":["bundle"]},{"required":["restored"]},
@@ -435,6 +439,7 @@
           "then":{"properties":{"result":{"properties":{"output":{"type":"null"}}}}}
         },
         {"properties":{"command":{"const":"prove"},"result":{"$ref":"#/$defs/proveResult"}}},
+        {"properties":{"command":{"const":"simplify"},"result":{"$ref":"#/$defs/simplifyResult"}}},
         {"properties":{"command":{"enum":["import","export"]},"result":{"$ref":"#/$defs/exchangeResult"}},
           "if":{"properties":{"command":{"const":"import"}}},
           "then":{"properties":{"result":{"properties":{"language":{"const":"lean"}}}}},
@@ -579,6 +584,65 @@
       "if":{"properties":{"complete":{"const":true}}},
       "then":{"properties":{"missing":{"const":[]},"remaining":{"const":[]},"reference":{"type":"string"}},
               "required":["reference"]}
+    },
+    "simplifyResult":{
+      "type":"object",
+      "required":["applied","source","diff","before","after","simplification","prefixAudits"],
+      "properties":{
+        "applied":{"const":false},"source":{"$ref":"#/$defs/text"},
+        "diff":{"oneOf":[{"$ref":"#/$defs/diff"},{"type":"null"}]},
+        "before":{"type":"object","required":["revision","unit","verified","state"],
+          "properties":{"verified":{"const":false},"state":{"const":"incomplete"}}},
+        "after":{"type":"object",
+          "required":["revision","unit","state","verified","baselineRevision","statementPreserved","definitionsPreserved","comparison"],
+          "properties":{"statementPreserved":{"const":true},"definitionsPreserved":{"const":true},
+            "comparison":{"required":["corresponds","differences"],
+              "properties":{"corresponds":{"const":true},"differences":{"const":[]}}}}},
+        "prefixAudits":{"type":"array","maxItems":2,"items":{
+          "type":"object","required":["source","report"],
+          "properties":{"source":{"$ref":"#/$defs/text"},"report":{"$ref":"#/$defs/checkedCompletion"}}}},
+        "simplification":{
+          "type":"object","required":["version","declaration","selector","hole","goal","typedGoal","status",
+            "budget","work","links","order","residual","typedResidual"],
+          "properties":{
+            "version":{"const":1},"declaration":{"$ref":"#/$defs/text"},"selector":{"$ref":"#/$defs/text"},
+            "hole":{"type":"string","pattern":"^[?]"},"goal":{"$ref":"#/$defs/text"},"typedGoal":{"type":"array"},
+            "budget":{"type":"integer","minimum":0,"maximum":4096},
+            "work":{"type":"integer","minimum":0,"maximum":32},
+            "order":{"type":"array","uniqueItems":true,"items":{"type":"integer","minimum":0,"maximum":31}},
+            "links":{"type":"array","maxItems":32,"items":{
+              "type":"object","required":["name","method","law","side","direction","occurrence","count","path",
+                "equality","before","after","typedEquality","typedBefore","typedAfter"],
+              "properties":{"law":{"enum":["add_zero","zero_add","mul_one","one_mul"]},
+                "method":{"enum":["additive identity","multiplicative identity"]},
+                "occurrence":{"type":"integer","minimum":1},"count":{"type":"integer","minimum":1},
+                "path":{"type":"array","items":{"enum":[0,1]}},
+                "name":{"$ref":"#/$defs/text"},"before":{"$ref":"#/$defs/text"},"after":{"$ref":"#/$defs/text"},
+                "equality":{"$ref":"#/$defs/text"},"typedEquality":{"type":"array"},
+                "typedBefore":{"type":"array"},"typedAfter":{"type":"array"}},
+              "oneOf":[
+                {"properties":{"side":{"const":"left"},"direction":{"const":"forward"}}},
+                {"properties":{"side":{"const":"right"},"direction":{"const":"reverse"}}}
+              ]}}
+          },
+          "oneOf":[
+            {"properties":{"status":{"const":"complete"},"links":{"minItems":1},
+              "residual":{"type":"null"},"typedResidual":{"type":"null"}}},
+            {"properties":{"status":{"enum":["exhausted","stuck","unchanged"]},
+              "residual":{"$ref":"#/$defs/text"},"typedResidual":{"type":"array"}}}
+          ]
+        }
+      },
+      "oneOf":[
+        {"properties":{"exitCode":{"const":0},"state":{"const":"verified"},"verified":{"const":true},
+          "diff":{"type":"object"},"after":{"$ref":"#/$defs/checkedCompletion"},
+          "prefixAudits":{"maxItems":0},"simplification":{"properties":{"status":{"const":"complete"}}}}},
+        {"properties":{"exitCode":{"const":1},"state":{"const":"incomplete"},"verified":{"const":false},
+          "after":{"properties":{"verified":{"const":false},"state":{"const":"incomplete"}}}},
+          "if":{"properties":{"simplification":{"properties":{"work":{"minimum":1}}}}},
+          "then":{"properties":{"prefixAudits":{"minItems":1},"diff":{"type":"object"}}},
+          "else":{"properties":{"prefixAudits":{"maxItems":0},"diff":{"type":"null"}}}}
+      ]
     },
     "proveResult":{
       "type":"object","$ref":"#/$defs/actionState","required":["applied","search","candidate","replacement"],

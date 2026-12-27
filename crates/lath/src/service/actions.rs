@@ -2,6 +2,7 @@
 //! rendering is sufficient to publish a successful proof or conversion.
 mod exchange;
 pub(super) mod prove;
+mod simplify;
 #[cfg(test)]
 mod tests;
 
@@ -32,6 +33,9 @@ pub(super) fn classify(call: &Call, result: &Value) -> u8 {
     };
     if result["revision"] != expected || !result["diagnostics"].is_array() {
         return 3;
+    }
+    if call.command == "simplify" {
+        return simplify::classify(call, result);
     }
     let issues = items(&result["diagnostics"]);
     if result["verified"] == false
@@ -87,6 +91,7 @@ impl Session {
                 return Err(Fault::params("Expected a Lath manuscript"));
             }
             "prove" => prove::run(self, call, p, budget)?,
+            "simplify" => simplify::run(self, call, p, budget)?,
             "export" => exchange::convert(self.worker()?, call, budget, false)?,
             "roundtrip" if p.budget.is_some() => {
                 return Err(Fault::params(

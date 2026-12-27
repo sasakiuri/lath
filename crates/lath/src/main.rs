@@ -208,7 +208,7 @@ const HELP: &str = "Usage: lath COMMAND [ARGUMENTS] [--json]
 
 Project      init build doctor
 Manuscript   check verify format lint test ir audit ci doc
-Proof step   inspect search prove explain try apply
+Proof step   inspect search prove explain simplify try apply
 Exchange     import export roundtrip
 Services     serve lsp
 

@@ -1,0 +1,47 @@
+lemma removeUnits
+  let x ∈ ℕ
+  show (x + 0) * 1 = x
+proof
+  have identity1 : x + 0 = x by add_zero x
+  have identity2 : x * 1 = x by mul_one x
+  calculation
+    (x + 0) * 1 = x * 1 by substitution using identity1 at occurrence 1
+    = x by substitution using identity2 at occurrence 1
+end
+
+lemma unitsOnTheLeft
+  let x ∈ ℝ
+  show 1 * (0 + x) = x
+proof
+  have inner : 0 + x = x by additive identity
+  have outer : 1 * x = x by multiplicative identity
+  calculation
+    1 * (0 + x) = 1 * x by substitution using inner at occurrence 1
+    = x by substitution using outer at occurrence 1
+end
+
+lemma balance
+  let x ∈ ℕ
+  show 1 * (0 + x) = (x + 0) * 1
+proof
+  have leftSum : 0 + x = x by additive identity
+  have leftProduct : 1 * x = x by multiplicative identity
+  have rightProduct : x * 1 = x by multiplicative identity
+  have rightSum : x + 0 = x by additive identity
+  calculation
+    1 * (0 + x) = 1 * x by substitution using leftSum at occurrence 1
+    = x by substitution using leftProduct at occurrence 1
+    = x * 1 by substitution using rightProduct in reverse at occurrence 1
+    = (x + 0) * 1 by substitution using rightSum in reverse at occurrence 1
+end
+
+lemma secondSummand
+  let x ∈ ℝ
+  show x + x = x + ((x + 0) * 1)
+proof
+  have product : x * 1 = x by multiplicative identity
+  have sum : x + 0 = x by additive identity
+  calculation
+    x + x = x + x * 1 by substitution using product in reverse at occurrence 2
+    = x + ((x + 0) * 1) by substitution using sum in reverse at occurrence 2
+end

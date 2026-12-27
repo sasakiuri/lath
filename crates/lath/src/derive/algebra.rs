@@ -351,6 +351,29 @@ impl<'a> Bindings<'a> {
     }
 }
 
+// Simplification is strictly decreasing. Only laws with an immediate
+// operand as their right side and no side conditions are eligible here.
+pub(super) fn remove_identity(term: &Value) -> Option<(&'static str, &'static str, &Value)> {
+    for Law(method, rule, Relation(op, lhs, rhs), args, needs) in LAWS {
+        let Variable(index) = rhs else { continue };
+        if !matches!(*rule, "zero_add" | "add_zero" | "one_mul" | "mul_one")
+            || *op != "="
+            || !needs.is_empty()
+            || args.len() != 1
+        {
+            continue;
+        }
+        let mut bindings = Bindings {
+            domain: term[1].as_str()?,
+            terms: [None; 4],
+        };
+        if bindings.matches(*lhs, term) {
+            return Some((method, rule, bindings.terms[*index]?));
+        }
+    }
+    None
+}
+
 pub(super) fn phrase(head: &str) -> Option<&'static str> {
     LAWS.iter().find(|law| law.1 == head).map(|law| law.0)
 }

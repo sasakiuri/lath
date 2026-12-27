@@ -14,7 +14,11 @@ fn flatten(proof: &Proof, rows: &mut Vec<Value>) -> usize {
     index
 }
 
-fn engine<'a>(r: &'a Value, o: &Value, budget: usize) -> Result<Engine<'a>, &'static str> {
+pub(super) fn engine<'a>(
+    r: &'a Value,
+    o: &Value,
+    budget: usize,
+) -> Result<Engine<'a>, &'static str> {
     let mut e = Engine {
         names: BTreeMap::new(),
         facts: vec![],

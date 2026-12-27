@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 // binder of a local universal premise. Reify the actual substitution and
 // explicit proof arguments in binder order. Type numeric operands so that
 // a numeral cannot silently switch domains when moved into a reason.
-fn argument(term: &Value, names: &select::Names<'_>) -> Option<String> {
+pub(super) fn argument(term: &Value, names: &select::Names<'_>) -> Option<String> {
     let text = select::render(term, names, true)?;
     Some(if term[0] == "reference" {
         text

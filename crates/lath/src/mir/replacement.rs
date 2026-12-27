@@ -57,7 +57,7 @@ fn one<'a>(ids: &[&'a str]) -> Check<&'a str> {
 // This fragment has no binders under the cursor. Insist on the resolved
 // identities of *all* free variables, including the replacement's operands.
 // Never recurse through a lambda, quantifier, local definition or cast.
-fn arithmetic(t: &Value, domain: &str, scope: &[Value]) -> bool {
+pub(crate) fn arithmetic(t: &Value, domain: &str, scope: &[Value]) -> bool {
     if t[1] != domain {
         return false;
     }
@@ -79,6 +79,12 @@ fn positions(t: &Value, needle: &Value, path: &mut Vec<usize>, sites: &mut Vec<V
             path.pop();
         }
     }
+}
+
+pub(crate) fn sites(t: &Value, needle: &Value) -> Vec<Vec<usize>> {
+    let mut matches = Vec::new();
+    positions(t, needle, &mut Vec::new(), &mut matches);
+    matches
 }
 
 fn source_left<'a>(g: &Logic<'a>, step: &str) -> Check<&'a str> {
@@ -164,8 +170,7 @@ pub(super) fn select(g: &Logic, item: &Value, id: &str) -> Check<Value> {
     if g.expression(expression)? != *left {
         return Err(CONTEXT);
     }
-    let mut sites = Vec::new();
-    positions(left, from, &mut Vec::new(), &mut sites);
+    let sites = sites(left, from);
     let occurrence = match (requested, sites.len()) {
         (Some(n), total) if n <= total => n,
         (None, 1) => 1,

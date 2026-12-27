@@ -84,7 +84,7 @@ fn parse(args: &[String]) -> Result<Options, Fault> {
                 )
             }
             "--candidate" if cmd == "prove" => params.candidate_id = Some(value()?.to_owned()),
-            "--revision" if matches!(cmd, "try" | "apply" | "prove") => {
+            "--revision" if matches!(cmd, "try" | "apply" | "prove" | "simplify") => {
                 params.revision = Some(value()?.to_owned())
             }
             "--snapshot" if !stream && cmd != "capabilities" => {
@@ -111,7 +111,7 @@ fn parse(args: &[String]) -> Result<Options, Fault> {
     }
     let count = match cmd {
         "serve" | "editor" | "agent" | "capabilities" => 0,
-        "inspect" | "search" | "explain" | "prove" => 3,
+        "inspect" | "search" | "explain" | "prove" | "simplify" => 3,
         "try" | "apply" => 4,
         _ => 1,
     };
@@ -285,6 +285,32 @@ pub fn run(args: &[String]) -> u8 {
             .any(|s| s == "--json")
     {
         super::lint::print(&reply);
+    } else if call.command == "simplify"
+        && exit <= 1
+        && reply["result"]["simplification"].is_object()
+        && !args
+            .iter()
+            .take_while(|s| *s != "--")
+            .any(|s| s == "--json")
+    {
+        let result = &reply["result"];
+        let summary = &result["simplification"];
+        println!("Goal  {}", summary["goal"].as_str().unwrap_or_default());
+        if let Some(calculation) = result["diff"]["after"].as_str() {
+            println!("\n{calculation}\n");
+        }
+        if let Some(goal) = summary["residual"].as_str() {
+            let cause = match summary["status"].as_str() {
+                Some("exhausted") => "step limit reached",
+                Some("unchanged") => "both sides are already equal",
+                _ => "no further identity applies",
+            };
+            println!("Remaining goal ({cause})  {goal}");
+        } else if exit == 1 {
+            println!("The calculation checks. Other goals remain open.");
+        } else {
+            println!("Proposed proof verified. Source unchanged.");
+        }
     } else if text && exit == 0 {
         let field = if call.command == "doc" { "tex" } else { "text" };
         print!("{}", reply["result"][field].as_str().unwrap_or_default());

@@ -85,7 +85,7 @@ fn impacted(before: &Value, after: &Value, name: &str) -> BTreeSet<String> {
     set
 }
 
-fn only_holes(report: &Value) -> bool {
+pub(super) fn only_holes(report: &Value) -> bool {
     report["state"] == "incomplete"
         && !items(&report["diagnostics"]).is_empty()
         && items(&report["diagnostics"]).iter().all(|d| {
@@ -162,7 +162,7 @@ pub(super) fn same_scope(
     Some(())
 }
 
-fn isolate(source: &str, report: &Value, entry: &Value) -> Option<String> {
+pub(super) fn context_source(source: &str, report: &Value, entry: &Value) -> Option<String> {
     let declaration = entry["declaration"].as_str()?;
     let names = select::names(report);
     let mut text = String::new();
@@ -199,7 +199,12 @@ fn isolate(source: &str, report: &Value, entry: &Value) -> Option<String> {
             _ => return None,
         }
     }
-    let goal = select::render(&entry["goal"], &names, true)?;
+    Some(text)
+}
+
+fn isolate(source: &str, report: &Value, entry: &Value) -> Option<String> {
+    let mut text = context_source(source, report, entry)?;
+    let goal = select::render(&entry["goal"], &select::names(report), true)?;
     let [a, b] = span(&entry["origin"])?;
     let reason = source.get(a..b)?;
     if !entry["reason"].is_string() || reason.contains(['\n', '\r']) {
