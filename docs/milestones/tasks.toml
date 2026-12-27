@@ -709,12 +709,12 @@ title = "Rebuild the first eight Daugavet modules through ExactModuli"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["OA04"]
-status = "In Progress"
+status = "Implemented"
 acceptance = "Replace Model through ExactModuli, including clipping, bounds, slices, diameter and equivalent norms. Match every definition, private helper and proof against the reference. Recheck all three downstream targets. Reject an altered bound and a dropped infinite dimension hypothesis."
 verify = "python3 tools/qualify.py run OA05"
 evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 7f5e0bc52a3e66113cd3e48ebe6f02d2d161bc10. Reconstruct the first eight modules, integrate the half-envelope calculation, keep the new ExactModuli proof and audit every helper. Replay all consumers and reject the altered bound and missing infinite-dimensional hypothesis."
+commit = "c174b5566a4887fef5ba60250f0015585cbae466"
+issues = "Codex on work at /workspace/lath, base 7f5e0bc52a3e66113cd3e48ebe6f02d2d161bc10. The first eight modules, three consumers and negative controls are ready for qualification on the recorded revision. Review both alternative proof receipts and the dependency closure before credit."
 weight = 5
 
 [[task]]
@@ -751,12 +751,12 @@ title = "Develop the finite-dimensional construction in Lath"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["RP04"]
-status = "In Progress"
+status = "Implemented"
 acceptance = "Rebuild Blocks, Slots, Lemma1, Lemma2Setup, Lemma2Reach, Lemma2Split and Lemma2 in dependency order. Audit every local definition and proof, including the square bound, and replay their downstream uses. Reject a changed norm bound and a wrong index."
 verify = "python3 tools/qualify.py run RP06"
 evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base de571ea8148b2fd4269a18b2dec0379412d7ff86. Reconstruct all seven finite-dimensional modules. Develop explicit dependent expressions for complete proofs, compare every typed declaration to an independent inventory and replay downstream modules. Reject altered bounds and indices."
+commit = "1dfc89abc843e7d0f713891a14d64592014b8e16"
+issues = "Codex on work at /workspace/lath, base de571ea8148b2fd4269a18b2dec0379412d7ff86. All seven manuscripts and the downstream audit are committed. Qualify on the recorded revision and review the full inventory, comparator and two wrong premises before credit."
 weight = 5
 
 [[task]]
@@ -879,12 +879,12 @@ title = "Select a specific proof candidate"
 priority = "P2"
 milestone = "v0.9"
 dependencies = ["A01", "N03"]
-status = "Ready"
+status = "In Progress"
 acceptance = "Show distinct scoped alternatives with premise identities, source ranges and missing conditions. Replay either of two equal-typed premises by choice while keeping the first-candidate default. Reject unknown, incomplete or stale selections without a write or a substitute proof."
 verify = "python3 tools/qualify.py run H01"
 evidence = ""
 commit = ""
-issues = "Start with the two-premise keep example in docs/milestones/features.md. Compare the chosen binder in Lean and the trial report."
+issues = "Codex on work at /workspace/lath, base c174b5566a4887fef5ba60250f0015585cbae466. Expose revision-bound candidate choices with evidence and missing conditions. Replay each equal-typed premise by identity and inspect the checked term. Keep the first-complete default and fail closed for invalid selections."
 weight = 3
 
 [[task]]
