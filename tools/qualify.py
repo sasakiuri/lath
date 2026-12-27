@@ -1200,6 +1200,24 @@ SUITES["OA06"] = Suite(
 )
 
 
+CONSTRUCTION_INPUTS = (
+    *CONCENTRATION_INPUTS,
+    *(f"docs/milestones/Daugavet/{m}.lath" for m in (
+        "FiniteCoordinates", "ProductOperators", "ProductApproximation", "Joining",
+        "Enlargement", "MeasureDistance", "Stages", "ClosedUnion", "LimitingSlices")),
+)
+
+SUITES["OA07"] = Suite(
+    "tests.qualification_oa07",
+    (
+        "Construction.test_all_declarations_and_consumers",
+        "Construction.test_missing_probability_instance",
+        "Construction.test_reversed_slice_witness",
+    ),
+    CONSTRUCTION_INPUTS, binaries=SCALAR_BINARIES, executables=FORMAL_TOOLS,
+)
+
+
 SUITES["H01"] = Suite(
     "tests.qualification_h01",
     (

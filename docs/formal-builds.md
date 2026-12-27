@@ -302,6 +302,25 @@ and inserted after the imports of Slots. Use the same procedure with
 Review the drafts before using them. Neither the recovery command nor
 the original observer stream is needed to compile a manuscript.
 
+### Check the Kadets–Werner construction
+
+Use the OA02 environment and both release binaries. Each step builds
+[ExactModuli and Main](milestones/Daugavet/README.md) from Lath.
+OA05 replaces the first seven supporting modules. OA06 also replaces
+the ten modules through Recovery. OA07 adds the last nine, leaving
+no original OAI source in the solution.
+
+```sh
+python3 tools/qualify.py run OA07 > "$LATH_FORMAL_RESULTS/OA07.json"
+```
+
+Besides checking the three targets, inspect the inferred instance at
+`kwMeasure`. Removing only its registration must prevent synthesis even
+with the theorem still in scope. In the second control, reverse the
+inequality on the unit vector in the conclusion of
+`unit_in_nonempty_slice`, leaving the slice hypothesis and the proof
+unchanged. The kernel must reject the changed declaration.
+
 ### Two complete builds
 
 The [full-project check](../tests/formal_complete.py) stages selected
