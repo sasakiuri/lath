@@ -737,12 +737,12 @@ title = "Rebuild the Daugavet product and concentration arguments"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["OA05"]
-status = "In Progress"
+status = "Implemented"
 acceptance = "Replace the ten modules from SliceCharacterization through Recovery. Preserve the full local dependency graph, integrability assumptions, finite sums and quantifiers. Replay the consumers and reject a changed tail estimate and stale import."
 verify = "python3 tools/qualify.py run OA06"
 evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 3030d3a6e8e6c04c1bd43655184991ea02c5521e. Rebuild the ten modules from SliceCharacterization through Recovery. Check the complete dependency inventory and all consumers. Reject a changed tail bound and a stale import."
+commit = "ff200495a3a13b694d1d79d286c7115859882491"
+issues = "Codex on work at /workspace/lath, base 3030d3a6e8e6c04c1bd43655184991ea02c5521e. Ten concentration and product modules plus tail and stale-import controls registered. Clean qualification and complete graph comparison pending."
 weight = 5
 
 [[task]]
