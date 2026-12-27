@@ -1052,6 +1052,18 @@ SUITES["RP04"] = Suite(
     ISP_INPUTS, binaries=SCALAR_BINARIES, executables=(*FORMAL_TOOLS, "nanoda_bin"),
 )
 
+SUITES["RP05"] = Suite(
+    "tests.qualification_rp05",
+    (
+        "FinalOperator.test_consumers_and_structures",
+        "FinalOperator.test_finite_substitution_and_missing_density",
+        "FinalOperator.test_hidden_dependency_and_escapes",
+    ),
+    (*ISP_INPUTS, "docs/milestones/isp-hilbert-spaces/Minimal/Main.lath",
+     "docs/evidence/RP02-support.json"),
+    binaries=SCALAR_BINARIES, executables=(*FORMAL_TOOLS, "nanoda_bin"),
+)
+
 SUITES["OA03"] = Suite(
     "tests.qualification_oa03",
     (

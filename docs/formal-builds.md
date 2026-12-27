@@ -152,6 +152,7 @@ python3 tools/qualify.py run RP03 > "$LATH_FORMAL_RESULTS/RP03.json"
 python3 tools/qualify.py run OA03 > "$LATH_FORMAL_RESULTS/OA03.json"
 python3 tools/qualify.py run RP04 > "$LATH_FORMAL_RESULTS/RP04.json"
 python3 tools/qualify.py run OA04 > "$LATH_FORMAL_RESULTS/OA04.json"
+python3 tools/qualify.py run RP05 > "$LATH_FORMAL_RESULTS/RP05.json"
 ```
 
 Use `target/release/lath-preview library-proof` with the Lath manuscript
@@ -190,6 +191,14 @@ written supporting proof as described above and requires the unchanged
 Comparator verdict. It also specializes a universal formula to a single
 value, removes a premise, changes the one-sided modulus, weakens a
 positivity assumption and substitutes the wrong unit witness.
+
+RP05 generates [Minimal.Main](milestones/isp-hilbert-spaces/Minimal/Main.lath)
+and `Solution` together. It compares the original four supporting
+statements and axiom sets and requires the same checked proof terms
+for the operator and existential package. The separability and dimension
+arguments use a Hilbert basis constructed from the identity isometry.
+The tests remove the density step, replace it with orthonormality and
+substitute a finite-dimensional space.
 
 Current suites recover each generated manuscript from its Lean text,
 module name, aliases and explicit binder roles. A separate grammar
