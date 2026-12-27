@@ -51,9 +51,42 @@ itself supplies an approximation error, leading to a contradiction.
 The argument uses the definition of [AUC](Model.lath#L772) for every
 positive parameter.
 
+## Build the product spaces
+
+[SliceCharacterization](SliceCharacterization.lath#L736) reduces the
+Daugavet property to the unit-slice property in a nontrivial space.
+The construction needs to enlarge finite-dimensional spaces while
+keeping the whole unit ball close in measure.
+
+1. For `p > 1` the [multiplier](Multipliers.lath#L778) is
+   [integrable](Multipliers.lath#L998) with
+   [mean one](Multipliers.lath#L1248). Take differences of independent
+   copies. For a finite independent symmetric family whose tails are
+   bounded by `Cⱼ t^(−p)`, with `0 < p < 2`, the
+   [tail of the sum](TailEstimates.lath#L2888) at positive `u` is at
+   most `(1 + 2/(2−p)) (∑ⱼ Cⱼ) u^(−p)`.
+2. [Sign averages](SignAverages.lath#L3645) control the expected maximum
+   by the expected absolute sum. For `1 < p ≤ 3/2`, the
+   [heavy-tail estimates](HeavyTails.lath#L5691) combine an upper tail
+   bound with a lower bound on the expected absolute sum. The latter
+   is the coefficient ℓᵖ norm divided by 54.
+3. Selecting rows from two independent arrays
+   [preserves the product law](ProductModels.lath#L708).
+   [Resampling](WholeBallCoefficients.lath#L1725) gives a
+   [uniform bound of 108](WholeBallCoefficients.lath#L2763) on the
+   coefficient norm of each row under the unit-ball hypothesis.
+   [Near additivity](ProductSeparation.lath#L506) controls separation
+   from the original functions.
+4. The [whole-ball approximation](WholeBallConcentration.lath#L3163)
+   supplies a normalized old combination of norm at most one. The
+   chance that the error exceeds the chosen positive `h` is less
+   than `h`. For [recovery](Recovery.lath#L361), sufficiently many
+   independent multipliers have an average within `h` of one in L¹.
+
 ## Source and scope
 
-The first seven files recover the typed arguments from
+The first seven files and the ten from SliceCharacterization to Recovery
+recover the typed arguments from
 [OpenAI's Daugavet library](https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/Analysis/Daugavet)
 under the [Apache License 2.0](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/LICENSE).
 Comments above declarations show the printed mathematical types.
@@ -62,4 +95,5 @@ all implicit and instance arguments in the actual applications. Its
 local abbreviations keep repeated terms shared. [ExactModuli](ExactModuli.lath)
 and [Main](Main.lath) use ordinary [library proof steps](../../specification/library-proofs.md).
 The existence of a subspace with the hypotheses needs the remaining
-construction, beyond these first eight modules.
+construction, from finite coordinates through the closed union and
+limiting slices.

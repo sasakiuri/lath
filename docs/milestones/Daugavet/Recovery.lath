@@ -1,0 +1,783 @@
+-- Adapted from OpenAI's lean/OAI/Analysis/Daugavet/Recovery.lean.
+-- Apache-2.0. See the notices in formal-math.md.
+-- Recovered from the checked declarations at 25d68c071b4859f800ddbe07a3d51f37830104d2.
+module OAI.Analysis.Daugavet.Recovery
+import OAI.Analysis.Daugavet.WholeBallConcentration
+explicit arguments
+
+use "AddCommGroup.toAddCommMonoid" as toAddCommMonoid
+use "AddCommGroup.toAddGroup" as toAddGroup
+use "AddCommMonoidWithOne.toAddMonoidWithOne" as toAddMonoidWithOne
+use "AddGroup.toSubNegMonoid" as toSubNegMonoid
+use "AddMonoid.toAddZeroClass" as toAddZeroClass
+use "AddZero.toZero" as toZero
+use "AddZeroClass.toAddZero" as toAddZero
+use "And" as And
+use "And.casesOn" as casesOn
+use "And.intro" as intro
+use "Bool" as Bool
+use "Bool.true" as true
+use "CommRing.toNonUnitalCommRing" as toNonUnitalCommRing
+use "CommSemiring.toSemiring" as toSemiring
+use "ContinuousENorm.toENorm" as toENorm
+use "Distrib.toMul" as toMul
+use "DistribLattice.toLattice" as toLattice
+use "DistribMulAction.toDistribSMul" as toDistribSMul
+use "DistribSMul.toSMulZeroClass" as toSMulZeroClass
+use "ENNReal" as ENNReal
+use "ENNReal.instAddCommMonoidWithOne" as instAddCommMonoidWithOne
+use "ENNReal.instCommSemiring" as instCommSemiring
+use "ENNReal.instIsOrderedRing" as instIsOrderedRing
+use "ENNReal.instOne" as instOne
+use "ENNReal.instPartialOrder" as instPartialOrder
+use "ENNReal.instTop" as instTop
+use "ENNReal.instTopologicalSpace" as instTopologicalSpace
+use "ENNReal.instZero" as instZero
+use "ENNReal.one_ne_top._simp_1" as one_ne_top_simp_1
+use "ENNReal.tendsto_toReal" as tendsto_toReal
+use "ENNReal.toReal" as toReal
+use "ENNReal.zero_ne_top._simp_1" as zero_ne_top_simp_1
+use "ENorm.enorm" as enorm
+use "ENormedAddCommMonoid.toESeminormedAddCommMonoid" as toESeminormedAddCommMonoid
+use "ESeminormedAddCommMonoid.toAddCommMonoid" as ESeminormedAddCommMonoid_toAddCommMonoid
+use "Eq" as Eq
+use "Eq.casesOn" as Eq_casesOn
+use "Eq.mp" as mp
+use "Eq.mpr" as mpr
+use "Eq.ndrec" as ndrec
+use "Eq.refl" as reflexivity
+use "Eq.symm" as symmetry
+use "Eq.trans" as trans
+use "Exists" as Exists
+use "Exists.casesOn" as Exists_casesOn
+use "Exists.intro" as Exists_intro
+use "False" as False
+use "Filter" as Filter
+use "Filter.Eventually" as Eventually
+use "Filter.Eventually.and" as and
+use "Filter.Eventually.exists" as exists
+use "Filter.Tendsto" as Tendsto
+use "Filter.Tendsto.comp" as Tendsto_comp
+use "Filter.Tendsto.eventually" as eventually
+use "Filter.atTop" as atTop
+use "Filter.atTop_neBot" as atTop_neBot
+use "Filter.eventually_gt_atTop" as eventually_gt_atTop
+use "Fin" as Fin
+use "Fin.fintype" as fintype
+use "Fin.sum_univ_eq_sum_range" as sum_univ_eq_sum_range
+use "Fin.val" as val
+use "Fin.val_injective" as val_injective
+use "Finset" as Finset
+use "Finset.instSetLike" as instSetLike
+use "Finset.range" as range
+use "Finset.sum" as sum
+use "Finset.sum_congr" as sum_congr
+use "Finset.univ" as univ
+use "Fintype" as Fintype
+use "Function.Injective" as Injective
+use "Function.comp" as comp
+use "HEq" as HEq
+use "HEq.refl" as HEq_reflexivity
+use "HMul.hMul" as hMul
+use "HSMul.hSMul" as hSMul
+use "HSub.hSub" as hSub
+use "HasSolidNorm.orderClosedTopology" as orderClosedTopology
+use "Iff" as Iff
+use "Iff.mpr" as Iff_mpr
+use "Iff.rfl" as Iff_reflexivity
+use "Iio_mem_nhds" as Iio_mem_nhds
+use "InnerProductSpace.toNormedSpace" as toNormedSpace
+use "Inv.inv" as inv
+use "IsSemitopologicalRing.toIsSemitopologicalSemiring" as toIsSemitopologicalSemiring
+use "IsSemitopologicalSemiring.toContinuousAdd" as toContinuousAdd
+use "IsTopologicalRing.toIsSemitopologicalRing" as toIsSemitopologicalRing
+use "LT.lt" as lt
+use "Lattice.toSemilatticeSup" as toSemilatticeSup
+use "Mathlib.Meta.NormNum.isNat_le_true" as isNat_le_true
+use "Mathlib.Meta.NormNum.isNat_ofNat" as isNat_ofNat
+use "Measurable.of_eval" as of_eval
+use "MeasurableSpace.pi" as pi
+use "MeasureTheory.Integrable" as Integrable
+use "MeasureTheory.Integrable.abs" as Integrable_abs
+use "MeasureTheory.Integrable.aestronglyMeasurable" as aestronglyMeasurable
+use "MeasureTheory.Integrable.const_mul" as const_mul
+use "MeasureTheory.Integrable.sub" as sub
+use "MeasureTheory.IsZeroOrProbabilityMeasure.toIsFiniteMeasure" as toIsFiniteMeasure
+use "MeasureTheory.Measure" as Measure
+use "MeasureTheory.Measure.infinitePi" as infinitePi
+use "MeasureTheory.Measure.infinitePi_eq_pi" as infinitePi_eq_pi
+use "MeasureTheory.Measure.infinitePi_map_eval" as infinitePi_map_eval
+use "MeasureTheory.Measure.instIsProbabilityMeasureForallInfinitePi" as instIsProbabilityMeasureForallInfinitePi
+use "MeasureTheory.Measure.map" as map
+use "MeasureTheory.Measure.map_infinitePi_infinitePi_of_inj" as map_infinitePi_infinitePi_of_inj
+use "MeasureTheory.Measure.pi" as Measure_pi
+use "MeasureTheory.Measure.pi.instIsFiniteMeasure" as instIsFiniteMeasure
+use "MeasureTheory.MeasurePreserving" as MeasurePreserving
+use "MeasureTheory.MeasurePreserving.integrable_comp" as integrable_comp
+use "MeasureTheory.MeasurePreserving.mk" as mk
+use "MeasureTheory.MeasureSpace.toMeasurableSpace" as toMeasurableSpace
+use "MeasureTheory.MeasureSpace.volume" as volume
+use "MeasureTheory.MemLp" as MemLp
+use "MeasureTheory.eLpNorm" as eLpNorm
+use "MeasureTheory.eLpNorm._auto_1" as eLpNorm_auto_1
+use "MeasureTheory.eLpNorm_one_eq_lintegral_enorm" as eLpNorm_one_eq_lintegral_enorm
+use "MeasureTheory.instIsZeroOrProbabilityMeasureOfIsProbabilityMeasure" as instIsZeroOrProbabilityMeasureOfIsProbabilityMeasure
+use "MeasureTheory.integrable_const" as integrable_const
+use "MeasureTheory.integrable_finsetSum" as integrable_finsetSum
+use "MeasureTheory.integral" as integral
+use "MeasureTheory.integral_norm_eq_lintegral_enorm" as integral_norm_eq_lintegral_enorm
+use "MeasureTheory.lintegral" as lintegral
+use "MeasureTheory.memLp_one_iff_integrable" as memLp_one_iff_integrable
+use "Membership.mem" as mem
+use "Module.toDistribMulAction" as toDistribMulAction
+use "MulZeroOneClass.toMulOneClass" as toMulOneClass
+use "Nat" as Nat
+use "Nat.cast" as cast
+use "Nat.cast_one" as cast_one
+use "Nat.instCommSemiring" as Nat_instCommSemiring
+use "Nat.instNoMaxOrder" as instNoMaxOrder
+use "Nat.instPartialOrder" as Nat_instPartialOrder
+use "Nat.instPreorder" as instPreorder
+use "Nat.instSemiring" as instSemiring
+use "Nat.instStarOrderedRing" as instStarOrderedRing
+use "Nat.instStarRing" as instStarRing
+use "Ne" as Ne
+use "NonUnitalCommRing.toNonUnitalNonAssocCommRing" as toNonUnitalNonAssocCommRing
+use "NonUnitalNonAssocCommRing.toNonUnitalNonAssocRing" as toNonUnitalNonAssocRing
+use "NonUnitalNonAssocRing.toNonUnitalNonAssocSemiring" as toNonUnitalNonAssocSemiring
+use "NonUnitalSeminormedCommRing.toNonUnitalSeminormedRing" as toNonUnitalSeminormedRing
+use "NonUnitalSeminormedRing.toSeminormedAddCommGroup" as toSeminormedAddCommGroup
+use "Norm.norm" as norm
+use "NormedAddCommGroup.toAddCommGroup" as toAddCommGroup
+use "NormedAddCommGroup.toENormedAddCommMonoid" as toENormedAddCommMonoid
+use "NormedAddCommGroup.toNorm" as toNorm
+use "NormedAddCommGroup.toSeminormedAddCommGroup" as NormedAddCommGroup_toSeminormedAddCommGroup
+use "NormedCommRing.toNormedRing" as toNormedRing
+use "NormedCommRing.toSeminormedCommRing" as toSeminormedCommRing
+use "NormedField.toNormedSpace" as NormedField_toNormedSpace
+use "NormedRing.toRing" as toRing
+use "NormedSpace.toModule" as toModule
+use "Not" as Not
+use "OAI.ExactModuli.KW.cube" as cube
+use "OAI.ExactModuli.KW.cubeMeasure" as cubeMeasure
+use "OAI.ExactModuli.KW.integrable_multiplier" as integrable_multiplier
+use "OAI.ExactModuli.KW.integrable_rowSum" as integrable_rowSum
+use "OAI.ExactModuli.KW.integral_multiplier" as integral_multiplier
+use "OAI.ExactModuli.KW.measurable_multiplier" as measurable_multiplier
+use "OAI.ExactModuli.KW.mp_ident" as mp_ident
+use "OAI.ExactModuli.KW.mp_integral" as mp_integral
+use "OAI.ExactModuli.KW.multiplier" as multiplier
+use "OAI.ExactModuli.KW.rowSum" as rowSum
+use "OfNat.ofNat" as ofNat
+use "One.toOfNat1" as toOfNat1
+use "PartialOrder.toPreorder" as toPreorder
+use "Pi.instSub" as instSub
+use "Preorder.toLT" as toLT
+use "ProbabilityTheory.IdentDistrib" as IdentDistrib
+use "ProbabilityTheory.IdentDistrib.integral_eq" as integral_eq
+use "ProbabilityTheory.IdentDistrib.symm" as IdentDistrib_symmetry
+use "ProbabilityTheory.IdentDistrib.trans" as IdentDistrib_trans
+use "ProbabilityTheory.iIndepFun" as iIndepFun
+use "ProbabilityTheory.iIndepFun.indepFun" as indepFun
+use "ProbabilityTheory.iIndepFun_infinitePi" as iIndepFun_infinitePi
+use "ProbabilityTheory.strong_law_Lp" as strong_law_Lp
+use "PseudoMetricSpace.toUniformSpace" as toUniformSpace
+use "RCLike.toInnerProductSpaceReal" as toInnerProductSpaceReal
+use "Real" as Real
+use "Real.borelSpace" as borelSpace
+use "Real.commRing" as commRing
+use "Real.instAddCommMonoid" as instAddCommMonoid
+use "Real.instAddGroup" as instAddGroup
+use "Real.instCompleteSpace" as instCompleteSpace
+use "Real.instInv" as instInv
+use "Real.instIsOrderedAddMonoid" as instIsOrderedAddMonoid
+use "Real.instLT" as instLT
+use "Real.instMonoid" as instMonoid
+use "Real.instMul" as instMul
+use "Real.instNatCast" as instNatCast
+use "Real.instOne" as Real_instOne
+use "Real.instRCLike" as instRCLike
+use "Real.instSub" as Real_instSub
+use "Real.instZero" as Real_instZero
+use "Real.lattice" as lattice
+use "Real.linearOrder" as linearOrder
+use "Real.measurableSpace" as measurableSpace
+use "Real.normedAddCommGroup" as normedAddCommGroup
+use "Real.normedCommRing" as normedCommRing
+use "Real.normedField" as normedField
+use "Real.pseudoMetricSpace" as pseudoMetricSpace
+use "Real.semiring" as semiring
+use "Ring.toSemiring" as Ring_toSemiring
+use "SMulZeroClass.toSMul" as toSMul
+use "SemilatticeSup.toPartialOrder" as toPartialOrder
+use "SeminormedAddCommGroup.toPseudoMetricSpace" as toPseudoMetricSpace
+use "SeminormedAddCommGroup.toSeminormedAddGroup" as toSeminormedAddGroup
+use "SeminormedAddGroup.toContinuousENorm" as toContinuousENorm
+use "SeminormedAddGroup.toPseudoMetricSpace" as SeminormedAddGroup_toPseudoMetricSpace
+use "SeminormedCommRing.toNonUnitalSeminormedCommRing" as toNonUnitalSeminormedCommRing
+use "Set" as Set
+use "Set.Elem" as Elem
+use "Set.instMembership" as instMembership
+use "SetLike.instMembership" as SetLike_instMembership
+use "StarOrderedRing.toIsOrderedRing" as toIsOrderedRing
+use "SubNegMonoid.toAddMonoid" as toAddMonoid
+use "SubNegMonoid.toSub" as toSub
+use "Subtype.instMeasurableSpace" as instMeasurableSpace
+use "Top.top" as top
+use "True" as True
+use "True.intro" as True_intro
+use "UniformSpace.toTopologicalSpace" as toTopologicalSpace
+use "Zero.toOfNat0" as toOfNat0
+use "abs" as abs
+use "autoParam" as autoParam
+use "congr" as congr
+use "congrArg" as congrArg
+use "congrFun'" as congrFun_prime
+use "eq_false" as eq_false
+use "eq_of_heq" as eq_of_heq
+use "eq_true" as eq_true
+use "funext" as functionExtensionality
+use "id" as id
+use "instArchimedeanNat" as instArchimedeanNat
+use "instClosedIciTopology" as instClosedIciTopology
+use "instDistribLatticeOfLinearOrder" as instDistribLatticeOfLinearOrder
+use "instDistribOfSemiring" as instDistribOfSemiring
+use "instHMul" as instHMul
+use "instHSMul" as instHSMul
+use "instHSub" as instHSub
+use "instHasSolidNormReal" as instHasSolidNormReal
+use "instInhabitedNat" as instInhabitedNat
+use "instIsDirectedOrder" as instIsDirectedOrder
+use "instIsTopologicalRingReal" as instIsTopologicalRingReal
+use "instLTNat" as instLTNat
+use "instMulZeroOneClassOfSemiring" as instMulZeroOneClassOfSemiring
+use "instNoTopOrderOfNoMaxOrder" as instNoTopOrderOfNoMaxOrder
+use "instNonemptyOfInhabited" as instNonemptyOfInhabited
+use "instOfNatNat" as instOfNatNat
+use "measurable_pi_apply" as measurable_pi_apply
+use "nhds" as nhds
+use "not_false" as not_false
+use "not_false_eq_true" as not_false_eq_true
+use "of_eq_true" as of_eq_true
+use "one_mul" as one_mul
+use "propext" as propext
+use "unitInterval" as unitInterval
+use "unitInterval.instIsProbabilityMeasureElemRealVolume" as instIsProbabilityMeasureElemRealVolume
+use "unitInterval.instMeasureSpaceElemReal" as instMeasureSpaceElemReal
+
+-- Type
+define infiniteCube as "OAI.ExactModuli.KW.infiniteCube" abbreviation reduction reducible
+  type Type
+  value ∀ (a : Nat), Elem{0}(Real, unitInterval)
+end
+
+-- MeasureTheory.Measure OAI.ExactModuli.KW.infiniteCube
+define infiniteCubeMeasure as "OAI.ExactModuli.KW.infiniteCubeMeasure" abbreviation reduction reducible
+  abbreviate Elem_1 = Elem{0}(Real, unitInterval)
+  abbreviate map_1 = (a : Nat) ↦ Elem_1
+  abbreviate map_2 = (a : Nat) ↦ instMeasurableSpace{0}(Real, (x : Real) ↦ mem{0, 0}(Real, Set{0}(Real), instMembership{0}(Real), unitInterval, x), measurableSpace)
+  type Measure{0}(infiniteCube, pi{0, 0}(Nat, map_1, map_2))
+  value infinitePi{0, 0}(Nat, map_1, map_2, (x : Nat) ↦ volume{0}(Elem_1, instMeasureSpaceElemReal))
+end
+
+-- ∀ {ι : Type uIota} [inst : Fintype ι] (c : ι → ℕ),
+--   Function.Injective c →
+--     MeasureTheory.MeasurePreserving (fun ω i => ω (c i)) OAI.ExactModuli.KW.infiniteCubeMeasure
+--       (OAI.ExactModuli.KW.cubeMeasure ι)
+theorem finite_coordinates_mp as "OAI.ExactModuli.KW.finite_coordinates_mp"{uIota}
+  abbreviate Fintype_1(iota) = Fintype{uIota}(iota)
+  abbreviate condition_1(iota) = ∀ (a : iota), Nat
+  abbreviate Injective_1(iota, c) = Injective{higher(uIota), 1}(iota, Nat, c)
+  abbreviate Elem_1 = Elem{0}(Real, unitInterval)
+  abbreviate condition_2(iota) = ∀ (i : iota), Elem_1
+  abbreviate map_1 = (a : Nat) ↦ Elem_1
+  abbreviate instMeasurableSpace_1 = instMeasurableSpace{0}(Real, (x : Real) ↦ mem{0, 0}(Real, Set{0}(Real), instMembership{0}(Real), unitInterval, x), measurableSpace)
+  abbreviate map_2 = (a : Nat) ↦ instMeasurableSpace_1
+  abbreviate pi_1 = pi{0, 0}(Nat, map_1, map_2)
+  abbreviate pi_2(iota) = pi{uIota, 0}(iota)
+  abbreviate map_3(iota) = (a : iota) ↦ instMeasurableSpace_1
+  abbreviate pi_3(iota) = pi_2(iota)((a : iota) ↦ Elem_1, map_3(iota))
+  abbreviate map_4(iota, c, omega) = (i : iota) ↦ omega(c(i))
+  abbreviate map_5(iota, c) = (omega as "ω" : infiniteCube) ↦ map_4(iota, c, omega)
+  abbreviate cubeMeasure_1(iota, inst) = cubeMeasure{uIota}(iota, inst)
+  abbreviate condition_3(iota, inst) = ∀ (c : condition_1(iota)), ∀ (hc : Injective_1(iota, c)), MeasurePreserving{0, uIota}(infiniteCube, condition_2(iota), pi_1, pi_3(iota), map_5(iota, c), infiniteCubeMeasure, cubeMeasure_1(iota, inst))
+  show ∀ (implicit iota as "ι" : Sort{higher(uIota)}), ∀ (instance inst : Fintype_1(iota)), condition_3(iota, inst)
+proof
+  abbreviate of_eval_1(iota, c) = of_eval{0, uIota, 0}(infiniteCube, iota, (a : iota) ↦ Elem_1, pi_1, map_3(iota), map_5(iota, c), (a : iota) ↦ measurable_pi_apply{0, 0}(Nat, (a_2 as "a" : Nat) ↦ Elem_1, map_2, c(a)))
+  abbreviate Measure_1(iota) = Measure{uIota}(condition_2(iota))
+  abbreviate Measure_2(iota) = Measure_1(iota)(pi_3(iota))
+  abbreviate Eq_1(iota) = Eq{higher(uIota)}(Measure_2(iota))
+  abbreviate Eq_2(iota, inst, c) = Eq_1(iota)(map{0, uIota}(infiniteCube, condition_2(iota), pi_1, pi_3(iota), map_5(iota, c), infiniteCubeMeasure), cubeMeasure_1(iota, inst))
+  abbreviate map_6(iota) = (i : iota) ↦ Elem_1
+  abbreviate map_7(iota) = (i : iota) ↦ instMeasurableSpace_1
+  abbreviate volume_1 = volume{0}(Elem_1, instMeasureSpaceElemReal)
+  abbreviate map_8(iota) = (i : iota) ↦ volume_1
+  abbreviate infinitePi_1(iota) = infinitePi{uIota, 0}(iota, map_6(iota), map_7(iota), map_8(iota))
+  abbreviate Eq_3(iota, inst) = Eq_1(iota)(infinitePi_1(iota), cubeMeasure_1(iota, inst))
+  abbreviate Eq_4 = Eq{1}(Prop)
+  abbreviate pi_4(iota) = pi_2(iota)(map_6(iota))
+  abbreviate pi_5(iota) = pi_4(iota)(map_3(iota))
+  abbreviate Measure_3(iota) = Measure_1(iota)(pi_5(iota))
+  abbreviate condition_4 = ∀ (i : Nat), Elem_1
+  abbreviate map_9 = (x : Nat) ↦ volume_1
+  abbreviate congrArg_1(iota, c) = congrArg{higher(uIota), 1}(Measure_3(iota), Prop, map{0, uIota}(condition_4, condition_2(iota), pi_1, pi_5(iota), (omega as "ω" : condition_4) ↦ map_4(iota, c, omega), infinitePi{0, 0}(Nat, map_1, map_2, map_9)))
+  abbreviate Eq_5(iota, inst, a) = Eq{higher(uIota)}(Measure{uIota}(∀ (i : iota), Elem_1, pi{uIota, 0}(iota, (a_2 as "a" : iota) ↦ Elem_1, (a_2 as "a" : iota) ↦ instMeasurableSpace_1)), a, cubeMeasure{uIota}(iota, inst))
+  abbreviate congrArg_2(iota, inst, c, hc) = congrArg_1(iota, c)(infinitePi_1(iota), (a as "_a" : Measure_3(iota)) ↦ Eq_5(iota, inst, a), map_infinitePi_infinitePi_of_inj{0, uIota, 0}(Nat, iota, map_1, map_2, map_9, (i : Nat) ↦ instIsProbabilityMeasureElemRealVolume, c, hc))
+  abbreviate Measure_pi_1(iota, inst) = Measure_pi{uIota, 0}(iota, map_6(iota), inst, map_7(iota), map_8(iota))
+  abbreviate Eq_6(iota, inst) = Eq_1(iota)(Measure_pi_1(iota, inst), cubeMeasure_1(iota, inst))
+  abbreviate Measure_4(iota) = Measure_1(iota)(pi_4(iota)(map_7(iota)))
+  abbreviate congrArg_3(iota, inst) = congrArg{higher(uIota), 1}(Measure_4(iota), Prop, infinitePi_1(iota), Measure_pi_1(iota, inst), (a as "_a" : Measure_4(iota)) ↦ Eq_5(iota, inst, a), infinitePi_eq_pi{uIota, 0}(iota, map_6(iota), map_7(iota), map_8(iota), (i : iota) ↦ instIsProbabilityMeasureElemRealVolume, inst))
+  abbreviate mpr_1(iota, inst, c, hc) = mpr{0}(Eq_2(iota, inst, c), Eq_3(iota, inst), id{0}(Eq_4(Eq_2(iota, inst, c), Eq_3(iota, inst)), congrArg_2(iota, inst, c, hc)), mpr{0}(Eq_3(iota, inst), Eq_6(iota, inst), id{0}(Eq_4(Eq_3(iota, inst), Eq_6(iota, inst)), congrArg_3(iota, inst)), reflexivity{higher(uIota)}(Measure_2(iota), Measure_pi_1(iota, inst))))
+  abbreviate mk_1(iota, inst, c, hc) = mk{0, uIota}(infiniteCube, condition_2(iota), pi_1, pi_3(iota), map_5(iota, c), infiniteCubeMeasure, cubeMeasure_1(iota, inst), of_eval_1(iota, c), mpr_1(iota, inst, c, hc))
+  by (implicit iota as "ι" : Sort{higher(uIota)}) ↦ (instance inst : Fintype_1(iota)) ↦ (c : condition_1(iota)) ↦ (hc : Injective_1(iota, c)) ↦ mk_1(iota, inst, c, hc)
+end
+
+-- ∀ (i : ℕ),
+--   MeasureTheory.MeasurePreserving (fun ω => ω i) OAI.ExactModuli.KW.infiniteCubeMeasure
+--     MeasureTheory.volume
+theorem infinite_coordinate_mp as "OAI.ExactModuli.KW.infinite_coordinate_mp"
+  abbreviate Elem_1 = Elem{0}(Real, unitInterval)
+  abbreviate map_1 = (a : Nat) ↦ Elem_1
+  abbreviate map_2 = (a : Nat) ↦ instMeasurableSpace{0}(Real, (x : Real) ↦ mem{0, 0}(Real, Set{0}(Real), instMembership{0}(Real), unitInterval, x), measurableSpace)
+  abbreviate pi_1 = pi{0, 0}(Nat, map_1, map_2)
+  abbreviate volume_1 = volume{0}(Elem_1, instMeasureSpaceElemReal)
+  abbreviate toMeasurableSpace_1 = toMeasurableSpace{0}(Elem_1, instMeasureSpaceElemReal)
+  abbreviate map_3(i) = (omega as "ω" : infiniteCube) ↦ omega(i)
+  show ∀ (i : Nat), MeasurePreserving{0, 0}(infiniteCube, Elem_1, pi_1, toMeasurableSpace_1, map_3(i), infiniteCubeMeasure, volume_1)
+proof
+  abbreviate mk_1(i) = mk{0, 0}(infiniteCube, Elem_1, pi_1, toMeasurableSpace_1, map_3(i), infiniteCubeMeasure, volume_1, measurable_pi_apply{0, 0}(Nat, map_1, map_2, i), infinitePi_map_eval{0, 0}(Nat, map_1, map_2, (x : Nat) ↦ volume_1, (i_2 as "i" : Nat) ↦ instIsProbabilityMeasureElemRealVolume, i))
+  by (i : Nat) ↦ mk_1(i)
+end
+
+-- ∀ {p h : ℝ},
+--   1 < p →
+--     0 < h →
+--       ∃ n,
+--         0 < n ∧
+--           ∫ (v : OAI.ExactModuli.KW.cube (Fin n)),
+--               |(↑n)⁻¹ * ∑ j, OAI.ExactModuli.KW.multiplier p (v j) -
+--                   1| ∂OAI.ExactModuli.KW.cubeMeasure (Fin n) <
+--             h
+theorem multiplier_averages as "OAI.ExactModuli.KW.multiplier_averages"
+  abbreviate Elem_1 = Elem{0}(Real, unitInterval)
+  abbreviate instMeasurableSpace_1 = instMeasurableSpace{0}(Real, (x : Real) ↦ mem{0, 0}(Real, Set{0}(Real), instMembership{0}(Real), unitInterval, x), measurableSpace)
+  abbreviate lt_1 = lt{0}(Real)
+  abbreviate lt_2 = lt_1(instLT)
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate ofNat_2 = ofNat_1(1, toOfNat1{0}(Real, Real_instOne))
+  abbreviate lt_3(p) = lt_2(ofNat_2, p)
+  abbreviate ofNat_3 = ofNat_1(0, toOfNat0{0}(Real, Real_instZero))
+  abbreviate lt_4(h) = lt_2(ofNat_3, h)
+  abbreviate Exists_1 = Exists{1}(Nat)
+  abbreviate lt_5 = lt{0}(Nat)
+  abbreviate ofNat_4 = ofNat{0}(Nat, 0, instOfNatNat(0))
+  abbreviate lt_6 = lt_5(instLTNat, ofNat_4)
+  abbreviate And_1(n) = And(lt_6(n))
+  abbreviate Fin_1(n) = Fin(n)
+  abbreviate cube_1(n) = cube{0}(Fin_1(n))
+  abbreviate NormedAddCommGroup_toS_1 = NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup)
+  abbreviate toNormedSpace_1 = toNormedSpace{0, 0}(Real, Real, instRCLike, NormedAddCommGroup_toS_1, toInnerProductSpaceReal{0}(Real, instRCLike))
+  abbreviate integral_1(n) = integral{0, 0}(cube_1(n), Real, normedAddCommGroup, toNormedSpace_1, pi{0, 0}(Fin_1(n), (a : Fin_1(n)) ↦ Elem_1, (a : Fin_1(n)) ↦ instMeasurableSpace_1), cubeMeasure{0}(Fin_1(n), fintype(n)))
+  abbreviate abs_1 = abs{0}(Real, lattice)
+  abbreviate abs_2 = abs_1(instAddGroup)
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real)
+  abbreviate instHSub_1 = instHSub{0}(Real)
+  abbreviate hSub_2 = hSub_1(instHSub_1(Real_instSub))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real)
+  abbreviate instHMul_1 = instHMul{0}(Real)
+  abbreviate hMul_2 = hMul_1(instHMul_1(instMul))
+  abbreviate inv_1 = inv{0}(Real, instInv)
+  abbreviate cast_1 = cast{0}(Real, instNatCast)
+  abbreviate inv_2(n) = inv_1(cast_1(n))
+  abbreviate hMul_3(n) = hMul_2(inv_2(n))
+  abbreviate Fin_2(n) = Fin(n)
+  abbreviate sum_1(n) = sum{0, 0}(Fin_2(n), Real, instAddCommMonoid, univ{0}(Fin_2(n), fintype(n)))
+  abbreviate multiplier_1(p) = multiplier(p)
+  abbreviate term_3(v, j) = v(j)
+  abbreviate integral_2(p, n) = integral_1(n)((v : cube_1(n)) ↦ abs_2(hSub_2(hMul_3(n)(sum_1(n)((j : Fin_2(n)) ↦ multiplier_1(p)(term_3(v, j)))), ofNat_2)))
+  abbreviate condition_1 = ∀ (implicit p : Real), ∀ (implicit h : Real), ∀ (hp : lt_3(p)), ∀ (hh : lt_4(h)), Exists_1((n : Nat) ↦ And_1(n)(lt_2(integral_2(p, n), h)))
+  show condition_1
+proof
+  abbreviate map_1 = (a : Nat) ↦ Elem_1
+  abbreviate map_2 = (a : Nat) ↦ instMeasurableSpace_1
+  abbreviate pi_1 = pi{0, 0}(Nat, map_1, map_2)
+  abbreviate term_1(X, i) = X(i)
+  abbreviate volume_1 = volume{0}(Elem_1, instMeasureSpaceElemReal)
+  abbreviate Eq_1 = Eq{1}(Prop)
+  abbreviate map_3 = (x : Nat) ↦ volume_1
+  abbreviate map_4 = (i : Nat) ↦ instIsProbabilityMeasureElemRealVolume
+  abbreviate Measure_1 = Measure{0}(infiniteCube, pi_1)
+  abbreviate toMeasurableSpace_1 = toMeasurableSpace{0}(Elem_1, instMeasureSpaceElemReal)
+  abbreviate term_2(i, omega) = omega(i)
+  abbreviate map_5(i) = (omega as "ω" : infiniteCube) ↦ term_2(i, omega)
+  abbreviate multiplier_2(p) = multiplier(p)
+  abbreviate Integrable_1 = Integrable{0, 0}(Real)
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Real)
+  abbreviate toUniformSpace_1 = toUniformSpace{0}(Real)
+  abbreviate toTopologicalSpace_2 = toTopologicalSpace_1(toUniformSpace_1(pseudoMetricSpace))
+  abbreviate toContinuousENorm_1 = toContinuousENorm{0}(Real)
+  abbreviate toSeminormedAddGroup_1 = toSeminormedAddGroup{0}(Real)
+  abbreviate toSeminormedAddGroup_2 = toSeminormedAddGroup_1(toSeminormedAddCommGroup{0}(Real, toNonUnitalSeminormedRing{0}(Real, toNonUnitalSeminormedCommRing{0}(Real, toSeminormedCommRing{0}(Real, normedCommRing)))))
+  abbreviate toContinuousENorm_2 = toContinuousENorm_1(toSeminormedAddGroup_2)
+  abbreviate Integrable_2 = Integrable_1(toTopologicalSpace_2, toContinuousENorm_2)
+  abbreviate Integrable_3 = Integrable_2(infiniteCube, pi_1)
+  abbreviate Iff_mpr_1(p, i) = Iff_mpr(Integrable_3(comp{1, 1, 1}(infiniteCube, Elem_1, Real, multiplier_2(p), map_5(i)), infiniteCubeMeasure), Integrable_2(Elem_1, toMeasurableSpace_1, multiplier_2(p), volume_1))
+  abbreviate integrable_comp_1 = integrable_comp{0, 0, 0}(infiniteCube, Elem_1, Real, pi_1, infiniteCubeMeasure, toMeasurableSpace_1, toTopologicalSpace_2, toContinuousENorm_2, volume_1)
+  abbreviate infinite_coordinate_mp_1(i) = infinite_coordinate_mp(i)
+  abbreviate integrable_multiplier_1(p, hp) = integrable_multiplier(p, hp)
+  abbreviate integrable_comp_2(p, hp, i) = integrable_comp_1(multiplier_2(p), map_5(i), infinite_coordinate_mp_1(i), aestronglyMeasurable{0, 0}(Elem_1, Real, toMeasurableSpace_1, volume_1, toTopologicalSpace_2, toContinuousENorm_2, multiplier_2(p), integrable_multiplier_1(p, hp)))
+  abbreviate IdentDistrib_1(p, X, i) = IdentDistrib{0, 0, 0}(infiniteCube, Elem_1, Real, pi_1, toMeasurableSpace_1, measurableSpace, term_1(X, i), multiplier_1(p), infiniteCubeMeasure)
+  abbreviate mp_ident_1(i) = mp_ident{0, 0, 0}(infiniteCube, Elem_1, Real, pi_1, toMeasurableSpace_1, measurableSpace, infiniteCubeMeasure, volume_1, map_5(i))
+  abbreviate map_6 = (x : Nat) ↦ Real
+  abbreviate map_7 = (x : Nat) ↦ measurableSpace
+  abbreviate multiplier_3(p) = multiplier(p)
+  abbreviate iIndepFun_infinitePi_1(p) = iIndepFun_infinitePi{0, 0, 0}(Nat, map_6, map_7, map_1, map_2, map_3, map_4, (i : Nat) ↦ multiplier_3(p), (x : Nat) ↦ measurable_multiplier(p))
+  abbreviate Eq_2 = Eq{1}(Real)
+  abbreviate integral_3 = integral{0, 0}(infiniteCube, Real, normedAddCommGroup)
+  abbreviate integral_4 = integral_3(toNormedSpace_1, pi_1, infiniteCubeMeasure)
+  abbreviate term_4(X) = X(ofNat_4)
+  abbreviate term_5(X, omega) = term_4(X)(omega)
+  abbreviate trans_1 = trans{1}(Real)
+  abbreviate trans_2(p, X) = trans_1(integral_4((x : infiniteCube) ↦ term_5(X, x)), integral{0, 0}(Elem_1, Real, normedAddCommGroup, toNormedSpace_1, toMeasurableSpace_1, volume_1, (x : Elem_1) ↦ multiplier(p, x)))
+  abbreviate term_6(X) = X(ofNat_4)
+  abbreviate integral_eq_1(X) = integral_eq{0, 0, 0}(infiniteCube, Elem_1, Real, pi_1, toMeasurableSpace_1, measurableSpace, infiniteCubeMeasure, volume_1, term_6(X))
+  abbreviate Tendsto_1 = Tendsto{0, 0}(Nat)
+  abbreviate eLpNorm_1 = eLpNorm{0, 0}(infiniteCube, Real)
+  abbreviate toENorm_1 = toENorm{0}(Real)
+  abbreviate SeminormedAddGroup_toP_1 = SeminormedAddGroup_toPseudoMetricSpace{0}(Real)
+  abbreviate toSeminormedAddGroup_3 = toSeminormedAddGroup_1(NormedAddCommGroup_toS_1)
+  abbreviate toContinuousENorm_3 = toContinuousENorm_1(toSeminormedAddGroup_3)
+  abbreviate toENorm_2 = toENorm_1(toTopologicalSpace_1(toUniformSpace_1(SeminormedAddGroup_toP_1(toSeminormedAddGroup_3))), toContinuousENorm_3)
+  abbreviate toTopologicalSpace_3 = toTopologicalSpace_1(toUniformSpace_1(toPseudoMetricSpace{0}(Real, NormedAddCommGroup_toS_1)))
+  abbreviate eLpNorm_2 = eLpNorm_1(toENorm_2, toTopologicalSpace_3, pi_1)
+  abbreviate toAddCommGroup_1 = toAddCommGroup{0}(Real, normedAddCommGroup)
+  abbreviate toAddGroup_1 = toAddGroup{0}(Real, toAddCommGroup_1)
+  abbreviate toSubNegMonoid_1 = toSubNegMonoid{0}(Real, toAddGroup_1)
+  abbreviate toSub_1 = toSub{0}(Real, toSubNegMonoid_1)
+  abbreviate hSub_3 = hSub_1(instHSub_1(toSub_1))
+  abbreviate toAddMonoid_1 = toAddMonoid{0}(Real, toSubNegMonoid_1)
+  abbreviate toAddZeroClass_1 = toAddZeroClass{0}(Real, toAddMonoid_1)
+  abbreviate toAddCommMonoid_1 = toAddCommMonoid{0}(Real, toAddCommGroup_1)
+  abbreviate toDistribSMul_1 = toDistribSMul{0, 0}(Real, Real, instMonoid, toAddMonoid_1, toDistribMulAction{0, 0}(Real, Real, semiring, toAddCommMonoid_1, toModule{0, 0}(Real, Real, normedField, NormedAddCommGroup_toS_1, toNormedSpace_1)))
+  abbreviate instHSMul_1 = instHSMul{0, 0}(Real, Real, toSMul{0, 0}(Real, Real, toZero{0}(Real, toAddZero{0}(Real, toAddZeroClass_1)), toSMulZeroClass{0, 0}(Real, Real, toAddZeroClass_1, toDistribSMul_1)))
+  abbreviate hSMul_1(n) = hSMul{0, 0, 0}(Real, Real, Real, instHSMul_1, inv_2(n))
+  abbreviate sum_2 = sum{0, 0}(Nat, Real)
+  abbreviate range_1(n) = range(n)
+  abbreviate sum_3(n) = sum_2(toAddCommMonoid_1, range_1(n))
+  abbreviate eLpNorm_3(X, n) = eLpNorm_2((omega as "ω" : infiniteCube) ↦ hSub_3(hSMul_1(n)(sum_3(n)((i : Nat) ↦ X(i, omega))), integral_4((x : infiniteCube) ↦ X(ofNat_4, x))))
+  abbreviate ofNat_5 = ofNat{0}(ENNReal)
+  abbreviate ofNat_6 = ofNat_5(1, toOfNat1{0}(ENNReal, instOne))
+  abbreviate atTop_1 = atTop{0}(Nat, instPreorder)
+  abbreviate ofNat_7 = ofNat_5(0, toOfNat0{0}(ENNReal, instZero))
+  abbreviate nhds_1 = nhds{0}(ENNReal, instTopologicalSpace, ofNat_7)
+  abbreviate strong_law_Lp_1 = strong_law_Lp{0, 0}(infiniteCube, pi_1, infiniteCubeMeasure, Real, normedAddCommGroup, toNormedSpace_1, instCompleteSpace, measurableSpace, borelSpace)
+  abbreviate isNat_le_true_1 = isNat_le_true{0}(ENNReal, toSemiring{0}(ENNReal, instCommSemiring), instPartialOrder, instIsOrderedRing, ofNat_6, ofNat_6, 1, 1)
+  abbreviate toAddMonoidWithOne_1 = toAddMonoidWithOne{0}(ENNReal, instAddCommMonoidWithOne)
+  abbreviate isNat_ofNat_1 = isNat_ofNat{0}(ENNReal, toAddMonoidWithOne_1, ofNat_6, 1, cast_one{0}(ENNReal, toAddMonoidWithOne_1))
+  abbreviate Eq_3 = Eq{1}(ENNReal)
+  abbreviate top_1 = top{0}(ENNReal, instTop)
+  abbreviate Eq_4 = Eq_3(ofNat_6, top_1)
+  abbreviate Not_1 = Not(Eq_4)
+  abbreviate trans_3 = trans{1}(Prop)
+  abbreviate trans_4 = trans_3(Not_1)
+  abbreviate Not_2 = Not(False)
+  abbreviate congrArg_1 = congrArg{1, 1}(Prop, Prop)
+  abbreviate eq_false_1 = eq_false(False, not_false)
+  abbreviate trans_5 = trans_4(Not_2, True, congrArg_1(Eq_4, False, Not, trans_3(Eq_4, False, False, one_ne_top_simp_1, eq_false_1)), not_false_eq_true)
+  abbreviate eq_true_1 = eq_true(True, True_intro)
+  abbreviate strong_law_Lp_2 = strong_law_Lp_1(ofNat_6, isNat_le_true_1(isNat_ofNat_1, isNat_ofNat_1, reflexivity{1}(Bool, true)), of_eq_true(Not_1, trans_4(True, True, trans_5, eq_true_1)))
+  abbreviate Iff_mpr_2(X) = Iff_mpr(MemLp{0, 0}(infiniteCube, Real, pi_1, toENorm_1(toTopologicalSpace_3, toContinuousENorm_2), toTopologicalSpace_3, term_4(X), ofNat_6, infiniteCubeMeasure))
+  abbreviate Iff_mpr_3(X) = Iff_mpr_2(X)(Integrable_1(toTopologicalSpace_3, toContinuousENorm_2, infiniteCube, pi_1, term_4(X), infiniteCubeMeasure), memLp_one_iff_integrable{0, 0}(infiniteCube, Real, pi_1, infiniteCubeMeasure, toTopologicalSpace_3, toContinuousENorm_2, term_4(X)))
+  abbreviate indepFun_1(X, hind, i) = indepFun{0, 0, 0}(infiniteCube, Nat, pi_1, infiniteCubeMeasure, map_6, map_7, X, hind, i)
+  abbreviate IdentDistrib_trans_1 = IdentDistrib_trans{0, 0, 0, 0}(infiniteCube, Elem_1, Real, infiniteCube, pi_1, toMeasurableSpace_1, measurableSpace, pi_1, infiniteCubeMeasure)
+  abbreviate multiplier_4(p) = multiplier(p)
+  abbreviate term_7(X) = X(ofNat_4)
+  abbreviate IdentDistrib_symmetry_1(X) = IdentDistrib_symmetry{0, 0, 0}(infiniteCube, Elem_1, Real, pi_1, toMeasurableSpace_1, measurableSpace, infiniteCubeMeasure, volume_1, term_7(X))
+  abbreviate strong_law_Lp_3(p, X, hXi, hdist, hind) = strong_law_Lp_2(X, Iff_mpr_3(X)(term_6(hXi)), (i : Nat) ↦ (j : Nat) ↦ (hij : Ne{1}(Nat, i, j)) ↦ indepFun_1(X, hind, i)(j, hij), (i : Nat) ↦ IdentDistrib_trans_1(volume_1, X(i), multiplier_4(p), infiniteCubeMeasure, term_7(X), hdist(i), IdentDistrib_symmetry_1(X)(multiplier_4(p), term_6(hdist))))
+  abbreviate Tendsto_2 = Tendsto_1(Real)
+  abbreviate comp_1 = comp{1, 1, 1}(Nat, ENNReal, Real, toReal)
+  abbreviate eLpNorm_4(X, n) = eLpNorm_2((omega as "ω" : infiniteCube) ↦ hSub_3(hSMul_1(n)(sum_3(n)((i : Nat) ↦ X(i, omega))), integral_4((x : infiniteCube) ↦ X(ofNat_4, x))))
+  abbreviate map_8(X) = (n : Nat) ↦ eLpNorm_4(X, n)(ofNat_6, infiniteCubeMeasure)
+  abbreviate nhds_2 = nhds{0}(Real, toTopologicalSpace_2)
+  abbreviate nhds_3 = nhds_2(toReal(ofNat_7))
+  abbreviate Eq_5 = Eq_3(ofNat_7, top_1)
+  abbreviate Not_3 = Not(Eq_5)
+  abbreviate trans_6 = trans_3(Not_3)
+  abbreviate trans_7 = trans_6(Not_2, True, congrArg_1(Eq_5, False, Not, trans_3(Eq_5, False, False, zero_ne_top_simp_1, eq_false_1)), not_false_eq_true)
+  abbreviate Tendsto_comp_1(X) = Tendsto_comp{0, 0, 0}(Nat, ENNReal, Real, map_8(X), toReal, atTop_1, nhds_1, nhds_3, tendsto_toReal(ofNat_7, of_eq_true(Not_3, trans_6(True, True, trans_7, eq_true_1))))
+  abbreviate sum_4 = sum_2(instAddCommMonoid)
+  abbreviate sum_5(n) = sum_4(range_1(n))
+  abbreviate map_9(X, omega) = (i : Nat) ↦ X(i, omega)
+  abbreviate toNormedRing_1 = toNormedRing{0}(Real, normedCommRing)
+  abbreviate hMul_4 = hMul_1(instHMul_1(toMul{0}(Real, instDistribOfSemiring{0}(Real, Ring_toSemiring{0}(Real, toRing{0}(Real, toNormedRing_1))))))
+  abbreviate toESeminormedAddCommMo_1 = toESeminormedAddCommMonoid{0}(Real, toTopologicalSpace_2, toENormedAddCommMonoid{0}(Real, normedAddCommGroup))
+  abbreviate sum_6(X, n, x) = sum_2(ESeminormedAddCommMonoid_toAddCommMonoid{0}(Real, toTopologicalSpace_2, toESeminormedAddCommMo_1), range_1(n), map_9(X, x))
+  abbreviate toNonUnitalNonAssocRin_1 = toNonUnitalNonAssocRing{0}(Real, toNonUnitalNonAssocCommRing{0}(Real, toNonUnitalCommRing{0}(Real, commRing)))
+  abbreviate toContinuousAdd_1 = toContinuousAdd{0}(Real, toTopologicalSpace_2, toNonUnitalNonAssocSemiring{0}(Real, toNonUnitalNonAssocRin_1), toIsSemitopologicalSemiring{0}(Real, toTopologicalSpace_2, toNonUnitalNonAssocRin_1, toIsSemitopologicalRing{0}(Real, toTopologicalSpace_2, toNonUnitalNonAssocRin_1, instIsTopologicalRingReal)))
+  abbreviate integrable_finsetSum_1(n) = integrable_finsetSum{0, 0, 0}(infiniteCube, pi_1, infiniteCubeMeasure, Real, toTopologicalSpace_2, toESeminormedAddCommMo_1, toContinuousAdd_1, Nat, range(n))
+  abbreviate Finset_1 = Finset{0}(Nat)
+  abbreviate integrable_finsetSum_2(X, hXi, n) = integrable_finsetSum_1(n)(X, (i : Nat) ↦ (x : mem{0, 0}(Nat, Finset_1, SetLike_instMembership{0, 0}(Finset_1, Nat, instSetLike{0}(Nat)), range_1(n), i)) ↦ hXi(i))
+  abbreviate sub_1(X, hXi, n) = sub{0, 0}(infiniteCube, Real, pi_1, infiniteCubeMeasure, normedAddCommGroup, (x : infiniteCube) ↦ hMul_4(inv_2(n), sum_6(X, n, x)), (omega as "ω" : infiniteCube) ↦ ofNat_2, const_mul{0, 0}(infiniteCube, pi_1, infiniteCubeMeasure, Real, toNormedRing_1, (a : infiniteCube) ↦ sum_6(X, n, a), integrable_finsetSum_2(X, hXi, n), inv_1(cast_1(n))))
+  abbreviate toIsFiniteMeasure_1 = toIsFiniteMeasure{0}(infiniteCube, pi_1, infiniteCubeMeasure, instIsZeroOrProbabilityMeasureOfIsProbabilityMeasure{0}(infiniteCube, pi_1, infiniteCubeMeasure, instIsProbabilityMeasureForallInfinitePi{0, 0}(Nat, map_1, map_2, map_3, map_4)))
+  abbreviate map_10(X, hXi) = (n : Nat) ↦ sub_1(X, hXi, n)(integrable_const{0, 0}(infiniteCube, Real, pi_1, infiniteCubeMeasure, normedAddCommGroup, toIsFiniteMeasure_1, ofNat_2))
+  abbreviate Eventually_1 = Eventually{0}(Nat)
+  abbreviate map_11(X, omega) = (i : Nat) ↦ X(i, omega)
+  abbreviate hSub_4(X, n, omega) = hSub_2(hMul_3(n)(sum_5(n)(map_11(X, omega))), ofNat_2)
+  abbreviate lt_7(h, X, n) = lt_2(integral_4((omega as "ω" : infiniteCube) ↦ abs_2(hSub_4(X, n, omega))), h)
+  abbreviate map_12(h, X) = (n : Nat) ↦ lt_7(h, X, n)
+  abbreviate Eventually_2(h, X) = Eventually_1(map_12(h, X), atTop_1)
+  abbreviate toPreorder_1 = toPreorder{0}(Real, toPartialOrder{0}(Real, toSemilatticeSup{0}(Real, toLattice{0}(Real, instDistribLatticeOfLinearOrder{0}(Real, linearOrder)))))
+  abbreviate lt_8 = lt_1(toLT{0}(Real, toPreorder_1))
+  abbreviate map_13(X, omega) = (i : Nat) ↦ X(i, omega)
+  abbreviate map_14(X) = (n : Nat) ↦ eLpNorm_2((omega as "ω" : infiniteCube) ↦ hSub_3(hMul_3(n)(sum_3(n)(map_13(X, omega))), ofNat_2), ofNat_6, infiniteCubeMeasure)
+  abbreviate lt_9(h, X, x) = lt_8(comp_1(map_14(X), x), h)
+  abbreviate map_15(h, X) = (x : Nat) ↦ lt_9(h, X, x)
+  abbreviate Eventually_3(h, X) = Eventually_1(map_15(h, X), atTop_1)
+  abbreviate condition_2(alpha) = ∀ (a : alpha), Prop
+  abbreviate condition_3(alpha) = ∀ (a : alpha), Prop
+  abbreviate Eq_6(alpha, p) = Eq{1}(condition_3(alpha), p)
+  abbreviate condition_4(alpha) = ∀ (a : alpha), Prop
+  abbreviate Eq_7(alpha) = Eq{1}(condition_4(alpha))
+  abbreviate condition_5(alpha) = ∀ (a : alpha), Prop
+  abbreviate Eq_8(alpha, p) = Eq{1}(condition_5(alpha), p)
+  abbreviate Eventually_4(alpha) = Eventually{0}(alpha)
+  abbreviate HEq_1(alpha, p, f) = HEq{1}(Prop, Eventually_4(alpha)(p, f), Prop)
+  abbreviate condition_6(alpha, p, p_prime, e_prime_2, f, a, x) = ∀ (h : Eq_7(alpha)(p_prime, a)), ∀ (h_2 as "h" : HEq{0}(Eq_8(alpha, p)(p_prime), e_prime_2, Eq_8(alpha, p)(a), x)), HEq_1(alpha, p, f)(Eventually_4(alpha)(p_prime, f))
+  abbreviate Eq_9(alpha) = Eq{1}(condition_2(alpha))
+  abbreviate Eq_10(alpha, p) = Eq_7(alpha)(p)
+  abbreviate condition_7(alpha, p, f, p_prime) = ∀ (e_2 : Eq_10(alpha, p)(p_prime)), ∀ (h : HEq{0}(Eq_8(alpha, p)(p_prime), e_2, Eq_8(alpha, p)(p), reflexivity{1}(condition_5(alpha), p))), HEq_1(alpha, p, f)(Eventually_4(alpha)(p_prime, f))
+  abbreviate Eq_11(alpha, p) = Eq_10(alpha, p)(p)
+  abbreviate map_16(alpha, p, f) = (e_2 : Eq_6(alpha, p)(p)) ↦ (h : HEq{0}(Eq_11(alpha, p), e_2, Eq_11(alpha, p), reflexivity{1}(condition_4(alpha), p))) ↦ HEq_reflexivity{1}(Prop, Eventually{0}(alpha, p, f))
+  abbreviate map_17(alpha, p, p_prime, e_prime_2, f) = (h : Eq_9(alpha)(p_prime, p)) ↦ ndrec{0, 1}(condition_3(alpha), p, (p_prime_2 as "p'" : condition_3(alpha)) ↦ condition_7(alpha, p, f, p_prime_2), map_16(alpha, p, f), p_prime, symmetry{1}(condition_3(alpha), p_prime, p, h), e_prime_2)
+  abbreviate Eq_casesOn_1(alpha, p, p_prime, e_prime_2, f) = Eq_casesOn{0, 1}(condition_2(alpha), p, (a : condition_2(alpha)) ↦ (x : Eq_6(alpha, p)(a)) ↦ condition_6(alpha, p, p_prime, e_prime_2, f, a, x), p_prime, e_prime_2, map_17(alpha, p, p_prime, e_prime_2, f), reflexivity{1}(condition_2(alpha), p_prime), HEq_reflexivity{0}(Eq_9(alpha)(p, p_prime), e_prime_2))
+  abbreviate map_18 = ((alpha as "α" : Type) ↦ (p : ∀ (a : alpha), Prop) ↦ (p_prime as "p'" : ∀ (a : alpha), Prop) ↦ (e_prime_2 as "e'_2" : Eq{1}(∀ (a : alpha), Prop, p, p_prime)) ↦ (f : Filter{0}(alpha)) ↦ Eq_casesOn_1(alpha, p, p_prime, e_prime_2, f))(Nat)
+  abbreviate functionExtensionality_1 = functionExtensionality{1, 1}(Nat)
+  abbreviate Iff_1(h, X, n) = Iff(lt_7(h, X, n))
+  abbreviate sum_7(X, n, omega) = sum_3(n)(map_11(X, omega))
+  abbreviate hSub_5(X, n, omega) = hSub_3(hMul_3(n)(sum_7(X, n, omega)))
+  abbreviate hSub_6(X, n, omega) = hSub_5(X, n, omega)(ofNat_2)
+  abbreviate map_19(X, n) = (omega as "ω" : infiniteCube) ↦ hSub_6(X, n, omega)
+  abbreviate eLpNorm_5(X, n) = eLpNorm_2(map_19(X, n))
+  abbreviate eLpNorm_6(X, n) = eLpNorm_5(X, n)(ofNat_6)
+  abbreviate eLpNorm_7(X, n) = eLpNorm_6(X, n)(infiniteCubeMeasure)
+  abbreviate Iff_2(h, X, n) = Iff_1(h, X, n)(lt_8(toReal(eLpNorm_7(X, n)), h))
+  abbreviate lintegral_1 = lintegral{0}(infiniteCube, pi_1, infiniteCubeMeasure)
+  abbreviate enorm_1 = enorm{0}(Real)
+  abbreviate toENorm_3 = toENorm_1(toTopologicalSpace_1(toUniformSpace_1(SeminormedAddGroup_toP_1(toSeminormedAddGroup_2))), toContinuousENorm_2)
+  abbreviate lintegral_2(X, n) = lintegral_1((x : infiniteCube) ↦ enorm_1(toENorm_3, hSub_4(X, n, x)))
+  abbreviate Iff_3(h, X, n) = Iff_1(h, X, n)(lt_8(toReal(lintegral_2(X, n)), h))
+  abbreviate map_20(X, n) = (omega as "ω" : infiniteCube) ↦ hSub_4(X, n, omega)
+  abbreviate hMul_5(n) = hMul_2(inv_1(cast_1(n)))
+  abbreviate sum_8(n) = sum_4(range(n))
+  abbreviate lt_10(h, X, n) = lt_2(integral_4((omega as "ω" : infiniteCube) ↦ abs_2(hSub_2(hMul_5(n)(sum_8(n)(map_13(X, omega))), ofNat_2))), h)
+  abbreviate Iff_4(h, X, n) = Iff(lt_10(h, X, n))
+  abbreviate congrArg_2(h, X, n) = congrArg{1, 1}(ENNReal, Prop, eLpNorm_1(toENorm_3, toTopologicalSpace_2, pi_1, map_20(X, n), ofNat_6, infiniteCubeMeasure), lintegral_2(X, n), (a as "_a" : ENNReal) ↦ Iff_4(h, X, n)(lt_8(toReal(a), h)))
+  abbreviate aestronglyMeasurable_1(X, havg, n) = aestronglyMeasurable{0, 0}(infiniteCube, Real, pi_1, infiniteCubeMeasure, toTopologicalSpace_2, toContinuousENorm_2, map_20(X, n), term_3(havg, n))
+  abbreviate congrArg_3(h, X, havg, n) = congrArg_2(h, X, n)(eLpNorm_one_eq_lintegral_enorm{0, 0}(infiniteCube, Real, pi_1, toENorm_3, infiniteCubeMeasure, toTopologicalSpace_2, map_20(X, n), aestronglyMeasurable_1(X, havg, n)))
+  abbreviate integral_5(X, n) = integral_3(NormedField_toNormedSpace{0}(Real, normedField), pi_1, infiniteCubeMeasure, (x : infiniteCube) ↦ norm{0}(Real, toNorm{0}(Real, normedAddCommGroup), hSub_4(X, n, x)))
+  abbreviate Iff_5(h, X, n) = Iff_1(h, X, n)(lt_8(integral_5(X, n), h))
+  abbreviate congrArg_4 = congrArg{1, 1}(Real)
+  abbreviate congrArg_5 = congrArg_4(Prop)
+  abbreviate toReal_1(X, n) = toReal(lintegral_1((x : infiniteCube) ↦ enorm_1(toENorm_2, hSub_4(X, n, x))))
+  abbreviate lt_11(a) = lt_8(a)
+  abbreviate symmetry_1 = symmetry{1}(Real)
+  abbreviate congrArg_6(h, X, havg, n) = congrArg_5(toReal_1(X, n), integral_5(X, n), (a as "_a" : Real) ↦ Iff_4(h, X, n)(lt_11(a)(h)), symmetry_1(integral_5(X, n), toReal_1(X, n), integral_norm_eq_lintegral_enorm{0, 0}(infiniteCube, pi_1, infiniteCubeMeasure, Real, normedAddCommGroup, map_20(X, n), aestronglyMeasurable_1(X, havg, n))))
+  abbreviate mpr_1(h, X, havg, n) = mpr{0}(Iff_2(h, X, n), Iff_3(h, X, n), id{0}(Eq_1(Iff_2(h, X, n), Iff_3(h, X, n)), congrArg_3(h, X, havg, n)), mpr{0}(Iff_3(h, X, n), Iff_5(h, X, n), id{0}(Eq_1(Iff_3(h, X, n), Iff_5(h, X, n)), congrArg_6(h, X, havg, n)), Iff_reflexivity(lt_7(h, X, n))))
+  abbreviate map_21(h, X, havg) = map_18(map_12(h, X), map_15(h, X), functionExtensionality_1((x : Nat) ↦ Prop, map_12(h, X), map_15(h, X), (n : Nat) ↦ propext(lt_7(h, X, n), lt_9(h, X, n), id{0}(Iff_1(h, X, n)(lt_9(h, X, n)), mpr_1(h, X, havg, n)))))
+  abbreviate map_22(X) = (n : Nat) ↦ eLpNorm_7(X, n)
+  abbreviate comp_2(X) = comp_1(map_22(X))
+  abbreviate nhds_4 = nhds_2(ofNat_3)
+  abbreviate integral_6(X) = integral_4((x : infiniteCube) ↦ X(ofNat_4, x))
+  abbreviate map_23(X, n) = (omega as "ω" : infiniteCube) ↦ hSub_3(hSMul_1(n)(sum_7(X, n, omega)), integral_6(X))
+  abbreviate eLpNorm_8(X, n) = eLpNorm_2(map_23(X, n))
+  abbreviate eLpNorm_9(X, n) = eLpNorm_8(X, n)(ofNat_6)
+  abbreviate eLpNorm_10(X, n) = eLpNorm_9(X, n)(infiniteCubeMeasure)
+  abbreviate map_24(X) = (n : Nat) ↦ eLpNorm_10(X, n)
+  abbreviate comp_3(X) = comp_1(map_24(X))
+  abbreviate Tendsto_3(X) = Tendsto_2(comp_3(X))
+  abbreviate Tendsto_4(X) = Tendsto_3(X)(atTop_1)
+  abbreviate Tendsto_5(X) = Tendsto_2(comp_2(X))
+  abbreviate Tendsto_6(X) = Tendsto_5(X)(atTop_1)
+  abbreviate Filter_1 = Filter{0}(Real)
+  abbreviate Filter_2 = Filter{0}(Nat)
+  abbreviate condition_8 = ∀ (l as "l₂" : Filter_1), Prop
+  abbreviate condition_9 = ∀ (a : Nat), Real
+  abbreviate condition_10 = ∀ (mu as "μ" : autoParam{1}(Measure_1, eLpNorm_auto_1)), ENNReal
+  abbreviate functionExtensionality_2 = functionExtensionality{1, 1}(infiniteCube, (x : infiniteCube) ↦ Real)
+  abbreviate congrArg_7 = congrArg_4(Real)
+  abbreviate congrArg_8(X, hmean, n) = congrArg{1, 1}(∀ (omega as "ω" : infiniteCube), Real, ∀ (p : ENNReal), condition_10, map_23(X, n), map_19(X, n), eLpNorm_2, functionExtensionality_2((x : infiniteCube) ↦ hSub_5(X, n, x)(integral_6(X)), (x : infiniteCube) ↦ hSub_6(X, n, x), (omega as "ω" : infiniteCube) ↦ congrArg_7(integral_6(X), ofNat_2, hSub_5(X, n, omega), hmean)))
+  abbreviate map_25(X, hmean) = (n : Nat) ↦ congrFun_prime{1, 1}(Measure_1, ENNReal, eLpNorm_9(X, n), eLpNorm_6(X, n), congrFun_prime{1, 1}(ENNReal, condition_10, eLpNorm_8(X, n), eLpNorm_5(X, n), congrArg_8(X, hmean, n), ofNat_6), infiniteCubeMeasure)
+  abbreviate congrArg_9(X, hmean) = congrArg{1, 1}(∀ (n : Nat), ENNReal, condition_9, map_24(X), map_22(X), comp_1, functionExtensionality_1((x : Nat) ↦ ENNReal, (x : Nat) ↦ eLpNorm_10(X, x), (x : Nat) ↦ eLpNorm_7(X, x), map_25(X, hmean)))
+  abbreviate congrFun_prime_1(X, hmean) = congrFun_prime{1, 1}(Filter_2, condition_8, Tendsto_3(X), Tendsto_5(X), congrArg{1, 1}(condition_9, ∀ (l as "l₁" : Filter_2), condition_8, comp_3(X), comp_2(X), Tendsto_2, congrArg_9(X, hmean)), atTop_1)
+  abbreviate eventually_1(h, X, hmean, hreal) = eventually{0, 0}(Nat, Real, comp_2(X), atTop_1, nhds_4, (x : Real) ↦ lt_11(x)(h), mp{0}(Tendsto_4(X)(nhds_3), Tendsto_6(X)(nhds_4), congrFun_prime{1, 1}(Filter_1, Prop, Tendsto_4(X), Tendsto_6(X), congrFun_prime_1(X, hmean), nhds_4), hreal))
+  abbreviate Iio_mem_nhds_1 = Iio_mem_nhds{0}(Real, toTopologicalSpace_2, linearOrder, instClosedIciTopology{0}(Real, toTopologicalSpace_2, toPreorder_1, orderClosedTopology{0}(Real, normedAddCommGroup, lattice, instHasSolidNormReal, instIsOrderedAddMonoid)))
+  abbreviate mpr_2(h, hh, X, hmean, hreal, havg) = mpr{0}(Eventually_2(h, X), Eventually_3(h, X), eq_of_heq{1}(Prop, Eventually_2(h, X), Eventually_3(h, X), map_21(h, X, havg)(atTop_1)), eventually_1(h, X, hmean, hreal)(Iio_mem_nhds_1(h, ofNat_3, hh)))
+  abbreviate lt_12 = lt_5(toLT{0}(Nat, instPreorder), ofNat_4)
+  abbreviate lt_13(x) = lt_12(x)
+  abbreviate lt_14(h, X, x) = lt_2(integral_4((omega as "ω" : infiniteCube) ↦ abs_2(hSub_2(hMul_3(x)(sum_5(x)(map_13(X, omega))), ofNat_2))), h)
+  abbreviate And_2(h, X, x) = And(lt_13(x), lt_14(h, X, x))
+  abbreviate map_26(h, X) = (x : Nat) ↦ And_2(h, X, x)
+  abbreviate map_27(p, n) = (v : cube_1(n)) ↦ abs_2(hSub_2(hMul_3(n)(sum_1(n)((j : Fin_2(n)) ↦ multiplier(p, term_3(v, j)))), ofNat_2))
+  abbreviate atTop_neBot_1 = atTop_neBot{0}(Nat, instPreorder, instIsDirectedOrder{0}(Nat, instSemiring, Nat_instPartialOrder, toIsOrderedRing{0}(Nat, Nat_instCommSemiring, Nat_instPartialOrder, instStarRing, instStarOrderedRing), instArchimedeanNat))
+  abbreviate and_1(h, X) = and{0}(Nat, (x : Nat) ↦ lt_13(x), (n : Nat) ↦ lt_14(h, X, n), atTop_1, eventually_gt_atTop{0}(Nat, instPreorder, instNoTopOrderOfNoMaxOrder{0}(Nat, instPreorder, instNoMaxOrder), ofNat_4))
+  abbreviate Exists_casesOn_1(p, h, X, hevent) = Exists_casesOn{1}(Nat, map_26(h, X), (x : Exists_1(map_26(h, X))) ↦ Exists_1((n : Nat) ↦ And_1(n)(lt_2(integral_1(n)(map_27(p, n)), h))), exists{0}(Nat, map_26(h, X), atTop_1, atTop_neBot_1(instNonemptyOfInhabited{1}(Nat, instInhabitedNat)), and_1(h, X)(hevent)))
+  abbreviate lt_15(n) = lt_12(n)
+  abbreviate map_28(X, n) = (omega as "ω" : infiniteCube) ↦ abs_2(hSub_2(hMul_5(n)(sum_8(n)((i : Nat) ↦ X(i, omega))), ofNat_2))
+  abbreviate lt_16(h, X, n) = lt_2(integral_4(map_28(X, n)), h)
+  abbreviate multiplier_5(p, v, j) = multiplier(p, term_3(v, j))
+  abbreviate lt_17(p, n) = lt_2(integral_1(n)((v : cube_1(n)) ↦ abs_2(hSub_2(hMul_3(n)(sum_1(n)((j : Fin_2(n)) ↦ multiplier_5(p, v, j))), ofNat_2))))
+  abbreviate abs_3(X, n, omega) = abs_2(hSub_2(hMul_2(inv_1(cast_1(n)), sum_4(range(n), (i : Nat) ↦ X(i, omega))), ofNat_2))
+  abbreviate map_29(p, n) = (v : cube_1(n)) ↦ abs_2(hSub_2(hMul_3(n)(sum_1(n)((j : Fin_2(n)) ↦ multiplier(p, term_3(v, j)))), ofNat_2))
+  abbreviate Fin_3(n) = Fin(n)
+  abbreviate cube_2(n) = cube{0}(Fin_3(n))
+  abbreviate pi_2(n) = pi{0, 0}(Fin_3(n), (a : Fin_3(n)) ↦ Elem_1, (a : Fin_3(n)) ↦ instMeasurableSpace_1)
+  abbreviate fintype_1(n) = fintype(n)
+  abbreviate cubeMeasure_1(n) = cubeMeasure{0}(Fin_3(n), fintype_1(n))
+  abbreviate inv_3(n) = inv_1(cast_1(n))
+  abbreviate Fin_4(n) = Fin(n)
+  abbreviate fintype_2(n) = fintype(n)
+  abbreviate abs_4(p, n, v) = abs_2(hSub_2(hMul_2(inv_3(n), sum{0, 0}(Fin_4(n), Real, instAddCommMonoid, univ{0}(Fin_4(n), fintype_2(n)), (j : Fin_4(n)) ↦ multiplier_5(p, v, j))), ofNat_2))
+  abbreviate lt_18(p, h, n) = lt_2(integral{0, 0}(cube_2(n), Real, normedAddCommGroup, toNormedSpace_1, pi_2(n), cubeMeasure_1(n), (v : cube_2(n)) ↦ abs_4(p, n, v)), h)
+  abbreviate MeasurePreserving_1(n) = MeasurePreserving{0, 0}(infiniteCube, ∀ (i : Fin_3(n)), Elem_1, pi_1, pi_2(n), (omega as "ω" : infiniteCube) ↦ (i : Fin_4(n)) ↦ omega(val(n, i)), infiniteCubeMeasure, cubeMeasure_1(n))
+  abbreviate abs_5 = abs_1(toAddGroup_1)
+  abbreviate Fin_5(n) = Fin(n)
+  abbreviate cube_3(n) = cube{0}(Fin_5(n))
+  abbreviate condition_11(n) = ∀ (a : cube_3(n)), Real
+  abbreviate inv_4(n) = inv_1(cast_1(n))
+  abbreviate hMul_6(n) = hMul_4(inv_4(n))
+  abbreviate Fin_6(n) = Fin(n)
+  abbreviate fintype_3(n) = fintype(n)
+  abbreviate hSub_7(p, n) = hSub{0, 0, 0}(condition_11(n), condition_11(n), condition_11(n), instHSub{0}(condition_11(n), instSub{0, 0}(cube_3(n), (a : cube_3(n)) ↦ Real, (i : cube_3(n)) ↦ toSub_1)), (x : cube_3(n)) ↦ hMul_6(n)(rowSum{0}(Fin_6(n), fintype_3(n), p, (x_2 as "x" : Fin_6(n)) ↦ ofNat_2, x)))
+  abbreviate hSub_8(p, n) = hSub_7(p, n)((x : cube_3(n)) ↦ ofNat_2)
+  abbreviate map_30(n, x) = (i : Fin_5(n)) ↦ x(val(n, i))
+  abbreviate condition_12(n) = ∀ (i : Fin_4(n)), Elem_1
+  abbreviate map_31(n) = (a : Fin_4(n)) ↦ Elem_1
+  abbreviate map_32(n) = (a : Fin_4(n)) ↦ instMeasurableSpace_1
+  abbreviate pi_3(n) = pi{0, 0}(Fin_4(n), map_31(n), map_32(n))
+  abbreviate cubeMeasure_2(n) = cubeMeasure{0}(Fin_4(n), fintype_2(n))
+  abbreviate abs_6(p, n, y) = abs_5(hSub_8(p, n)(y))
+  abbreviate Eq_12(p, n) = Eq_2(integral_4((x : infiniteCube) ↦ abs_5(hSub_8(p, n)(map_30(n, x)))), integral{0, 0}(condition_12(n), Real, normedAddCommGroup, toNormedSpace_1, pi_3(n), cubeMeasure_2(n), (y : condition_12(n)) ↦ abs_6(p, n, y)))
+  abbreviate cube_4(n) = cube{0}(Fin_4(n))
+  abbreviate map_33(p, n) = (a : cube_4(n)) ↦ abs_6(p, n, a)
+  abbreviate mp_integral_1(p, n, hmp) = mp_integral{0, 0}(infiniteCube, condition_12(n), pi_1, pi_3(n), infiniteCubeMeasure, cubeMeasure_2(n), (omega as "ω" : infiniteCube) ↦ map_30(n, omega), hmp, map_33(p, n))
+  abbreviate condition_13(n) = ∀ (a : cube_4(n)), Real
+  abbreviate fintype_4(n) = fintype(n)
+  abbreviate map_34(p, n) = (x : cube_4(n)) ↦ hMul_4(inv_1(cast_1(n)), rowSum{0}(Fin_5(n), fintype_4(n), p, (x_2 as "x" : Fin_5(n)) ↦ ofNat_2, x))
+  abbreviate map_35(n) = (x : cube_4(n)) ↦ ofNat_2
+  abbreviate hSub_9(p, n) = hSub{0, 0, 0}(condition_13(n), condition_13(n), condition_13(n), instHSub{0}(condition_13(n), instSub{0, 0}(cube_4(n), (a : cube_4(n)) ↦ Real, (i : cube_4(n)) ↦ toSub_1)), map_34(p, n), map_35(n))
+  abbreviate Integrable_abs_1(p, n) = Integrable_abs{0, 0}(cube_4(n), pi_3(n), cubeMeasure_2(n), Real, normedAddCommGroup, lattice, instHasSolidNormReal, instIsOrderedAddMonoid, hSub_9(p, n))
+  abbreviate map_36(n) = (x : Fin_4(n)) ↦ ofNat_2
+  abbreviate const_mul_1(p, hp, n) = const_mul{0, 0}(cube_4(n), pi_3(n), cubeMeasure_2(n), Real, toNormedRing_1, rowSum{0}(Fin_4(n), fintype_2(n), p, map_36(n)), integrable_rowSum{0}(Fin_4(n), fintype_2(n), p, hp, map_36(n)))
+  abbreviate instIsFiniteMeasure_1(n) = instIsFiniteMeasure{0, 0}(Fin_4(n), map_31(n), fintype_2(n), map_32(n), (x : Fin_4(n)) ↦ volume_1, (i : Fin_4(n)) ↦ toIsFiniteMeasure{0}(Elem_1, instMeasurableSpace_1, volume_1, instIsZeroOrProbabilityMeasureOfIsProbabilityMeasure{0}(Elem_1, instMeasurableSpace_1, volume_1, instIsProbabilityMeasureElemRealVolume)))
+  abbreviate sub_2(p, hp, n) = sub{0, 0}(cube_4(n), Real, pi_3(n), cubeMeasure_2(n), normedAddCommGroup, map_34(p, n), map_35(n), const_mul_1(p, hp, n)(inv_3(n)), integrable_const{0, 0}(cube_4(n), Real, pi_3(n), cubeMeasure_2(n), normedAddCommGroup, instIsFiniteMeasure_1(n), ofNat_2))
+  abbreviate mp_integral_2(p, hp, n, hmp) = mp_integral_1(p, n, hmp)(aestronglyMeasurable{0, 0}(cube_4(n), Real, pi_3(n), cubeMeasure_2(n), toTopologicalSpace_3, toContinuousENorm_3, map_33(p, n), Integrable_abs_1(p, n)(sub_2(p, hp, n))))
+  abbreviate pi_4(n) = pi{0, 0}(Fin_5(n), (a : Fin_5(n)) ↦ Elem_1, (a : Fin_5(n)) ↦ instMeasurableSpace_1)
+  abbreviate cubeMeasure_3(n) = cubeMeasure{0}(Fin_5(n), fintype_4(n))
+  abbreviate univ_1(n) = univ{0}(Fin_6(n), fintype_3(n))
+  abbreviate sum_9(n) = sum{0, 0}(Fin_6(n), Real, instAddCommMonoid, univ_1(n))
+  abbreviate multiplier_6(p) = multiplier(p)
+  abbreviate multiplier_7(p, v, j) = multiplier_6(p)(term_3(v, j))
+  abbreviate integral_7(p, n) = integral{0, 0}(cube_3(n), Real, normedAddCommGroup, toNormedSpace_1, pi_4(n), cubeMeasure_3(n), (v : cube_3(n)) ↦ abs_2(hSub_2(hMul_2(inv_4(n), sum_9(n)((j : Fin_6(n)) ↦ multiplier_7(p, v, j))), ofNat_2)))
+  abbreviate lt_19(p, h, n) = lt_2(integral_7(p, n), h)
+  abbreviate term_8(n, x, x_2) = x(val(n, x_2))
+  abbreviate multiplier_8(p, n, x, x_2) = multiplier_6(p)(term_8(n, x, x_2))
+  abbreviate map_37(p, n, x) = (x_2 as "x" : Fin_6(n)) ↦ multiplier_8(p, n, x, x_2)
+  abbreviate sum_10(p, n, x) = sum_9(n)(map_37(p, n, x))
+  abbreviate hMul_7(p, n, x) = hMul_6(n)(sum_10(p, n, x))
+  abbreviate hSub_10(p, n, x) = hSub_3(hMul_7(p, n, x))
+  abbreviate hSub_11(p, n, x) = hSub_10(p, n, x)(ofNat_2)
+  abbreviate map_38(p, n) = (x : infiniteCube) ↦ abs_5(hSub_11(p, n, x))
+  abbreviate integral_8(p, n) = integral_4(map_38(p, n))
+  abbreviate lt_20(p, h, n) = lt_2(integral_8(p, n), h)
+  abbreviate condition_14(n) = ∀ (i : Fin_5(n)), Elem_1
+  abbreviate integral_9(n) = integral{0, 0}(condition_14(n), Real, normedAddCommGroup, toNormedSpace_1, pi_4(n), cubeMeasure_3(n))
+  abbreviate hSub_12(p, n, y) = hSub_3(hMul_6(n)(sum_9(n)((x : Fin_6(n)) ↦ multiplier_7(p, y, x))), ofNat_2)
+  abbreviate abs_7(p, n, y) = abs_5(hSub_12(p, n, y))
+  abbreviate map_39(p, n) = (y : condition_14(n)) ↦ abs_7(p, n, y)
+  abbreviate integral_10(p, n) = integral_9(n)(map_39(p, n))
+  abbreviate cube_5(n) = cube{0}(Fin_6(n))
+  abbreviate condition_15(n) = ∀ (a : cube_5(n)), Real
+  abbreviate hSub_13(n) = hSub{0, 0, 0}(condition_15(n), condition_15(n), condition_15(n), instHSub{0}(condition_15(n), instSub{0, 0}(cube_5(n), (a : cube_5(n)) ↦ Real, (i : cube_5(n)) ↦ toSub_1)))
+  abbreviate hMul_8(n) = hMul_4(inv_1(cast_1(n)))
+  abbreviate Fin_7(n) = Fin(n)
+  abbreviate fintype_5(n) = fintype(n)
+  abbreviate rowSum_1(p, n, x) = rowSum{0}(Fin_7(n), fintype_5(n), p, (x_2 as "x" : Fin_7(n)) ↦ ofNat_2, x)
+  abbreviate map_40(p, n) = (x : cube_5(n)) ↦ hMul_8(n)(rowSum_1(p, n, x))
+  abbreviate hSub_14(p, n) = hSub_13(n)(map_40(p, n))
+  abbreviate map_41(n) = (x : cube_5(n)) ↦ ofNat_2
+  abbreviate hSub_15(p, n) = hSub_14(p, n)(map_41(n))
+  abbreviate map_42(n, x) = (i : Fin_6(n)) ↦ term_8(n, x, i)
+  abbreviate hSub_16(p, n, x) = hSub_15(p, n)(map_42(n, x))
+  abbreviate map_43(p, n) = (x : infiniteCube) ↦ abs_5(hSub_16(p, n, x))
+  abbreviate integral_11(p, n) = integral_4(map_43(p, n))
+  abbreviate Eq_13(p, n) = Eq_2(integral_11(p, n))
+  abbreviate hSub_17(p, n, y) = hSub_15(p, n)(y)
+  abbreviate abs_8(p, n, y) = abs_5(hSub_17(p, n, y))
+  abbreviate map_44(p, n) = (y : condition_14(n)) ↦ abs_8(p, n, y)
+  abbreviate integral_12(p, n) = integral_9(n)(map_44(p, n))
+  abbreviate Eq_14(p, n) = Eq_2(integral_8(p, n))
+  abbreviate congrArg_10 = congrArg_4(∀ (a : Real), Prop)
+  abbreviate congrArg_11 = congrArg{1, 1}(∀ (x : infiniteCube), Real, Real)
+  abbreviate univ_2(n) = univ{0}(Fin_7(n), fintype_5(n))
+  abbreviate sum_11(n) = sum{0, 0}(Fin_7(n), Real, instAddCommMonoid, univ_2(n))
+  abbreviate multiplier_9(p) = multiplier(p)
+  abbreviate multiplier_10(p, x, x_2) = multiplier_9(p)(term_3(x, x_2))
+  abbreviate map_45(p, n, x) = (x_2 as "x" : Fin_7(n)) ↦ multiplier_10(p, x, x_2)
+  abbreviate sum_12(p, n, x) = sum_11(n)(map_45(p, n, x))
+  abbreviate map_46(p, n) = (x : cube_5(n)) ↦ hMul_8(n)(sum_12(p, n, x))
+  abbreviate hSub_18(p, n) = hSub_13(n)(map_46(p, n))
+  abbreviate hSub_19(p, n) = hSub_18(p, n)(map_41(n))
+  abbreviate Fin_8(n) = Fin(n)
+  abbreviate Finset_2(n) = Finset{0}(Fin_7(n))
+  abbreviate sum_congr_1(p, n, x) = sum_congr{0, 0}(Fin_7(n), Real, univ_2(n), univ_2(n), instAddCommMonoid, (j : Fin_7(n)) ↦ hMul_2(((x_2 as "x" : Fin_8(n)) ↦ ofNat_2)(j), multiplier_10(p, x, j)), map_45(p, n, x), reflexivity{1}(Finset_2(n), univ_2(n)))
+  abbreviate Finset_3(n) = Finset{0}(Fin_8(n))
+  abbreviate map_47(p, n, x, x_2) = (a : mem{0, 0}(Fin_8(n), Finset_3(n), SetLike_instMembership{0, 0}(Finset_3(n), Fin_8(n), instSetLike{0}(Fin_8(n))), univ{0}(Fin_8(n), fintype(n)), x_2)) ↦ one_mul{0}(Real, toMulOneClass{0}(Real, instMulZeroOneClassOfSemiring{0}(Real, semiring)), multiplier(p, x(x_2)))
+  abbreviate functionExtensionality_3(p, n) = functionExtensionality{1, 1}(cube_5(n), (x : cube_5(n)) ↦ Real, map_40(p, n), map_46(p, n), (x : cube_5(n)) ↦ congrArg_7(rowSum_1(p, n, x), sum_12(p, n, x), hMul_8(n), sum_congr_1(p, n, x)((x_2 as "x" : Fin_7(n)) ↦ map_47(p, n, x, x_2))))
+  abbreviate congrFun_prime_2(p, n) = congrFun_prime{1, 1}(∀ (x : cube_5(n)), Real, condition_15(n), hSub_14(p, n), hSub_18(p, n), congrArg{1, 1}(∀ (x : cube_5(n)), Real, ∀ (a : condition_15(n)), ∀ (a_2 as "a" : cube{0}(Fin_7(n))), Real, map_40(p, n), map_46(p, n), hSub_13(n), functionExtensionality_3(p, n)))
+  abbreviate congrFun_prime_3(p, n) = congrFun_prime{1, 1}(∀ (i : Fin_6(n)), Elem_1, Real, hSub_15(p, n), hSub_19(p, n), congrFun_prime_2(p, n)(map_41(n)))
+  abbreviate congrFun_prime_4 = congrFun_prime{1, 1}(Real)
+  abbreviate congrFun_prime_5 = congrFun_prime_4(Real)
+  abbreviate val_1(n) = val(n)
+  abbreviate val_2(n, i) = val_1(n)(i)
+  abbreviate map_48(p, n, x) = (x_2 as "x" : Fin_6(n)) ↦ multiplier_6(p)(((i : Fin_7(n)) ↦ x(val_2(n, i)))(x_2))
+  abbreviate sum_13(p, n, x) = sum_9(n)(map_48(p, n, x))
+  abbreviate hMul_9(p, n, x) = hMul_6(n)(sum_13(p, n, x))
+  abbreviate congrArg_12 = congrArg_4(∀ (a : Real), Real)
+  abbreviate map_49(p, n, x, x_2) = (a : mem{0, 0}(Fin_7(n), Finset_2(n), SetLike_instMembership{0, 0}(Finset_2(n), Fin_7(n), instSetLike{0}(Fin_7(n))), univ_2(n), x_2)) ↦ reflexivity{1}(Real, multiplier_9(p)(x(val_1(n)(x_2))))
+  abbreviate sum_congr_2(p, n, x) = sum_congr{0, 0}(Fin_6(n), Real, univ_1(n), univ_1(n), instAddCommMonoid, map_48(p, n, x), map_37(p, n, x), reflexivity{1}(Finset{0}(Fin_6(n)), univ_1(n)), (x_2 as "x" : Fin_6(n)) ↦ map_49(p, n, x, x_2))
+  abbreviate congrFun_prime_6(p, n, x) = congrFun_prime_5(hSub_3(hMul_9(p, n, x)), hSub_10(p, n, x), congrArg_12(hMul_9(p, n, x), hMul_7(p, n, x), hSub_3, congrArg_7(sum_13(p, n, x), sum_10(p, n, x), hMul_6(n), sum_congr_2(p, n, x))), ofNat_2)
+  abbreviate functionExtensionality_4(p, n) = functionExtensionality_2(map_43(p, n), map_38(p, n), (x : infiniteCube) ↦ congrArg_7(hSub_16(p, n, x), hSub_11(p, n, x), abs_5, trans_1(hSub_16(p, n, x), hSub_19(p, n)(map_42(n, x)), hSub_11(p, n, x), congrFun_prime_3(p, n)(map_42(n, x)), congrFun_prime_6(p, n, x))))
+  abbreviate congr_1(p, n) = congr{1, 1}(Real, Prop, Eq_13(p, n), Eq_14(p, n), integral_12(p, n), integral_10(p, n), congrArg_10(integral_11(p, n), integral_8(p, n), Eq_2, congrArg_11(map_43(p, n), map_38(p, n), integral_4, functionExtensionality_4(p, n))))
+  abbreviate functionExtensionality_5(p, n) = functionExtensionality{1, 1}(condition_14(n), (x : condition_14(n)) ↦ Real, (x : condition_14(n)) ↦ abs_8(p, n, x), (x : condition_14(n)) ↦ abs_7(p, n, x), (y : condition_14(n)) ↦ congrArg_7(hSub_17(p, n, y), hSub_12(p, n, y), abs_5, congrFun_prime_3(p, n)(y)))
+  abbreviate mp_1(p, n) = mp{0}(Eq_13(p, n)(integral_12(p, n)), Eq_14(p, n)(integral_10(p, n)), congr_1(p, n)(congrArg{1, 1}(∀ (y : condition_14(n)), Real, Real, map_44(p, n), map_39(p, n), integral_9(n), functionExtensionality_5(p, n))))
+  abbreviate id_1(p, h, n, heq) = id{0}(Eq_1(lt_19(p, h, n), lt_20(p, h, n)), congrArg_5(integral_10(p, n), integral_8(p, n), (a as "_a" : Real) ↦ lt_2(a, h), symmetry_1(integral_8(p, n), integral_10(p, n), mp_1(p, n)(heq))))
+  abbreviate sum_14(p, n, x) = sum_11(n)((x_2 as "x" : Fin_7(n)) ↦ multiplier_9(p)(x(val_2(n, x_2))))
+  abbreviate hMul_10(p, n, x) = hMul_8(n)(sum_14(p, n, x))
+  abbreviate hSub_20(p, n, x) = hSub_3(hMul_10(p, n, x))
+  abbreviate hSub_21(p, n, x) = hSub_20(p, n, x)(ofNat_2)
+  abbreviate map_50(p, n) = (x : infiniteCube) ↦ abs_5(hSub_21(p, n, x))
+  abbreviate integral_13(p, n) = integral_4(map_50(p, n))
+  abbreviate lt_21(p, n) = lt_2(integral_13(p, n))
+  abbreviate lt_22(p, h, n) = lt_21(p, n)(h)
+  abbreviate sum_15(X, n, x) = sum_4(range(n), (i : Nat) ↦ X(i, x))
+  abbreviate hMul_11(X, n, x) = hMul_8(n)(sum_15(X, n, x))
+  abbreviate hSub_22(X, n, x) = hSub_3(hMul_11(X, n, x))
+  abbreviate hSub_23(X, n, x) = hSub_22(X, n, x)(ofNat_2)
+  abbreviate map_51(X, n) = (x : infiniteCube) ↦ abs_5(hSub_23(X, n, x))
+  abbreviate integral_14(X, n) = integral_4(map_51(X, n))
+  abbreviate lt_23(X, n) = lt_2(integral_14(X, n))
+  abbreviate lt_24(h, X, n) = lt_23(X, n)(h)
+  abbreviate congrFun_prime_7(p, X, n, hefin, x) = congrFun_prime_5(hSub_20(p, n, x), hSub_22(X, n, x), congrArg_12(hMul_10(p, n, x), hMul_11(X, n, x), hSub_3, congrArg_7(sum_14(p, n, x), sum_15(X, n, x), hMul_8(n), ((omega as "ω" : infiniteCube) ↦ term_1(hefin, omega))(x))))
+  abbreviate congrArg_13(p, X, n, hefin) = congrArg_11(map_50(p, n), map_51(X, n), integral_4, functionExtensionality_2(map_50(p, n), map_51(X, n), (x : infiniteCube) ↦ congrArg_7(hSub_21(p, n, x), hSub_23(X, n, x), abs_5, congrFun_prime_7(p, X, n, hefin, x)(ofNat_2))))
+  abbreviate id_2(p, h, X, n, hefin) = id{0}(Eq_1(lt_22(p, h, n), lt_24(h, X, n)), congrFun_prime_4(Prop, lt_21(p, n), lt_23(X, n), congrArg_10(integral_13(p, n), integral_14(X, n), lt_2, congrArg_13(p, X, n, hefin)), h))
+  abbreviate step_1(p, h, X, n, hn_prime) = have hefin : ∀ (omega as "ω" : infiniteCube), Eq_2(sum_9(n)((j : Fin_6(n)) ↦ multiplier_8(p, n, omega, j)), sum_4(range(n), (i : Nat) ↦ X(i, omega))) = (omega as "ω" : infiniteCube) ↦ sum_univ_eq_sum_range{0}(Real, instAddCommMonoid, (j : Nat) ↦ multiplier_7(p, omega, j), n) in mpr{0}(lt_22(p, h, n), lt_24(h, X, n), id_2(p, h, X, n, hefin), hn_prime)
+  abbreviate step_2(p, h, hp, X, n, hn_prime) = have hmp : MeasurePreserving_1(n) = finite_coordinates_mp{0}(Fin_3(n), fintype_1(n), (j : Fin_3(n)) ↦ val(n, j), val_injective(n)) in have heq : Eq_12(p, n) = mp_integral_2(p, hp, n, hmp) in mpr{0}(lt_19(p, h, n), lt_20(p, h, n), id_1(p, h, n, heq), step_1(p, h, X, n, hn_prime))
+  abbreviate Exists_intro_1(p, h, hp, X, n, hn, hn_prime) = Exists_intro{1}(Nat, (n_2 as "n" : Nat) ↦ And_1(n_2)(lt_2(integral_1(n_2)(map_29(p, n_2)), h)), n, intro(lt_6(n), lt_18(p, h, n), hn, step_2(p, h, hp, X, n, hn_prime)))
+  abbreviate casesOn_1(p, h, hp, X, n, h_2) = casesOn{0}(lt_15(n), lt_16(h, X, n), (x : And(lt_15(n), lt_16(h, X, n))) ↦ Exists_1((n_2 as "n" : Nat) ↦ And_1(n_2)(lt_17(p, n_2)(h))), h_2, (hn : lt_15(n)) ↦ (hn_prime as "hn'" : lt_2(integral_4((omega as "ω" : infiniteCube) ↦ abs_3(X, n, omega)), h)) ↦ Exists_intro_1(p, h, hp, X, n, hn, hn_prime))
+  abbreviate step_3(p, h, hp, hh, X, hXi, hmean, hreal) = have havg : ∀ (n : Nat), Integrable_3((omega as "ω" : infiniteCube) ↦ hSub_2(hMul_3(n)(sum_5(n)(map_9(X, omega))), ofNat_2), infiniteCubeMeasure) = map_10(X, hXi) in have hevent : Eventually_2(h, X) = mpr_2(h, hh, X, hmean, hreal, havg) in Exists_casesOn_1(p, h, X, hevent)((n : Nat) ↦ (h_2 as "h" : And_2(h, X, n)) ↦ casesOn_1(p, h, hp, X, n, h_2))
+  abbreviate step_4(p, h, hp, hh, X, hXi, hdist, hind, hmean) = have hLLN : Tendsto_1(ENNReal, (n : Nat) ↦ eLpNorm_3(X, n)(ofNat_6, infiniteCubeMeasure), atTop_1, nhds_1) = strong_law_Lp_3(p, X, hXi, hdist, hind) in have hreal : Tendsto_2(comp_1(map_8(X)), atTop_1, nhds_3) = Tendsto_comp_1(X)(hLLN) in step_3(p, h, hp, hh, X, hXi, hmean, hreal)
+  abbreviate step_5(p, h, hp, hh, X, hXi, hdist, hind) = have hmean : Eq_2(integral_4((omega as "ω" : infiniteCube) ↦ term_5(X, omega)), ofNat_2) = trans_2(p, X)(ofNat_2, integral_eq_1(X)(multiplier_3(p), normedAddCommGroup, toNormedSpace_1, borelSpace, hdist(ofNat_4)), integral_multiplier(p, hp)) in step_4(p, h, hp, hh, X, hXi, hdist, hind, hmean)
+  abbreviate step_6(p, h, hp, hh, X, hXi) = have hdist : ∀ (i : Nat), IdentDistrib_1(p, X, i)(volume_1) = (i : Nat) ↦ mp_ident_1(i)(infinite_coordinate_mp_1(i), multiplier_1(p), measurable_multiplier(p)) in have hind : iIndepFun{0, 0, 0}(infiniteCube, Nat, pi_1, map_6, map_7, X, infiniteCubeMeasure) = iIndepFun_infinitePi_1(p) in step_5(p, h, hp, hh, X, hXi, hdist, hind)
+  abbreviate step_7(p, h, hp, hh) = let X : ∀ (a : Nat), ∀ (a_2 as "a" : infiniteCube), Real = (i : Nat) ↦ (omega as "ω" : infiniteCube) ↦ multiplier_2(p)(term_2(i, omega)) in have hXi : ∀ (i : Nat), Integrable_3(term_3(X, i), infiniteCubeMeasure) = (i : Nat) ↦ Iff_mpr_1(p, i)(integrable_comp_2(p, hp, i), integrable_multiplier_1(p, hp)) in step_6(p, h, hp, hh, X, hXi)
+  by (implicit p : Real) ↦ (implicit h : Real) ↦ (hp : lt_3(p)) ↦ (hh : lt_4(h)) ↦ step_7(p, h, hp, hh)
+end

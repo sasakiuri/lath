@@ -1,0 +1,816 @@
+-- Adapted from OpenAI's lean/OAI/Analysis/Daugavet/ProductModels.lean.
+-- Apache-2.0. See the notices in formal-math.md.
+-- Recovered from the checked declarations at 25d68c071b4859f800ddbe07a3d51f37830104d2.
+module OAI.Analysis.Daugavet.ProductModels
+import OAI.Analysis.Daugavet.HeavyTails
+explicit arguments
+
+use "AddCommMonoid.toAddMonoid" as toAddMonoid
+use "AddMonoid.toAddZeroClass" as toAddZeroClass
+use "AddZero.toAdd" as toAdd
+use "AddZeroClass.toAddZero" as toAddZero
+use "Bool" as Bool
+use "Bool.false" as false
+use "Bool.false_eq_true" as false_eq_true
+use "Bool.of_not_eq_true" as of_not_eq_true
+use "Bool.true" as true
+use "CommRing.toNonUnitalCommRing" as toNonUnitalCommRing
+use "CompletelyRegularSpace.instRegularSpace" as instRegularSpace
+use "ConditionallyCompleteLinearOrder.toCompactIccSpace" as toCompactIccSpace
+use "ContinuousAdd.measurableMul₂" as measurableMul
+use "ContinuousMul.measurableMul₂" as ContinuousMul_measurableMul
+use "DivInvMonoid.toDiv" as toDiv
+use "EMetric.instIsCountablyGeneratedUniformity" as instIsCountablyGeneratedUniformity
+use "EMetricSpace.metrizableSpace" as metrizableSpace
+use "EMetricSpace.toPseudoEMetricSpace" as toPseudoEMetricSpace
+use "ENormedAddCommMonoid.toESeminormedAddCommMonoid" as toESeminormedAddCommMonoid
+use "Eq" as Eq
+use "Eq.mpr" as mpr
+use "Eq.rec" as rec
+use "Eq.refl" as reflexivity
+use "Eq.symm" as symmetry
+use "Eq.trans" as trans
+use "False" as False
+use "Finset" as Finset
+use "Finset.instSetLike" as instSetLike
+use "Finset.measurable_sum" as measurable_sum
+use "Finset.sum" as sum
+use "Finset.univ" as univ
+use "Fintype" as Fintype
+use "Function.comp" as comp
+use "Function.eval" as eval
+use "HDiv.hDiv" as hDiv
+use "HMul.hMul" as hMul
+use "HPow.hPow" as hPow
+use "Iff.mpr" as Iff_mpr
+use "InnerProductSpace.toNormedSpace" as toNormedSpace
+use "IsSemitopologicalRing.toIsSemitopologicalSemiring" as toIsSemitopologicalSemiring
+use "IsSemitopologicalSemiring.toContinuousAdd" as toContinuousAdd
+use "IsTopologicalRing.toIsSemitopologicalRing" as toIsSemitopologicalRing
+use "IsTopologicalRing.toIsTopologicalSemiring" as toIsTopologicalSemiring
+use "IsTopologicalSemiring.toContinuousMul" as toContinuousMul
+use "LE.le" as le
+use "LT.lt" as lt
+use "Measurable" as Measurable
+use "Measurable.aemeasurable" as aemeasurable
+use "Measurable.comp" as Measurable_comp
+use "Measurable.mul" as mul
+use "MeasurableSpace" as MeasurableSpace
+use "MeasurableSpace.pi" as pi
+use "MeasureTheory.AEStronglyMeasurable" as AEStronglyMeasurable
+use "MeasureTheory.Integrable" as Integrable
+use "MeasureTheory.Integrable.aestronglyMeasurable" as aestronglyMeasurable
+use "MeasureTheory.Integrable.const_mul" as const_mul
+use "MeasureTheory.IsZeroOrProbabilityMeasure.toIsFiniteMeasure" as toIsFiniteMeasure
+use "MeasureTheory.Measure" as Measure
+use "MeasureTheory.Measure.InnerRegularCompactLTTop.instRegularOfBorelSpaceOfR1SpaceOfIsFiniteMeasure" as instRegularOfBorelSpaceOfR1SpaceOfIsFiniteMeasure
+use "MeasureTheory.Measure.Regular.toIsFiniteMeasureOnCompacts" as toIsFiniteMeasureOnCompacts
+use "MeasureTheory.Measure.map" as map
+use "MeasureTheory.Measure.map_map" as map_map
+use "MeasureTheory.Measure.pi" as Measure_pi
+use "MeasureTheory.Measure.pi.instIsProbabilityMeasure" as instIsProbabilityMeasure
+use "MeasureTheory.Measure.pi.sigmaFinite" as sigmaFinite
+use "MeasureTheory.Measure.prod.instIsProbabilityMeasure" as prod_instIsProbabilityMeasure
+use "MeasureTheory.Measure.real" as real
+use "MeasureTheory.MeasurePreserving" as MeasurePreserving
+use "MeasureTheory.MeasurePreserving._auto_1" as MeasurePreserving_auto_1
+use "MeasureTheory.MeasurePreserving._auto_3" as MeasurePreserving_auto_3
+use "MeasureTheory.MeasurePreserving.aemeasurable" as MeasurePreserving_aemeasurable
+use "MeasureTheory.MeasurePreserving.integrable_comp" as integrable_comp
+use "MeasureTheory.MeasurePreserving.map_eq" as map_eq
+use "MeasureTheory.MeasurePreserving.measurable" as measurable
+use "MeasureTheory.MeasureSpace.toMeasurableSpace" as toMeasurableSpace
+use "MeasureTheory.MeasureSpace.volume" as volume
+use "MeasureTheory.instInnerRegularCompactLTTopOfIsCompletelyPseudoMetrizableSpace" as instInnerRegularCompactLTTopOfIsCompletelyPseudoMetrizableSpace
+use "MeasureTheory.instIsZeroOrProbabilityMeasureOfIsProbabilityMeasure" as instIsZeroOrProbabilityMeasureOfIsProbabilityMeasure
+use "MeasureTheory.instSFiniteOfSigmaFinite" as instSFiniteOfSigmaFinite
+use "MeasureTheory.integrable_finsetSum" as integrable_finsetSum
+use "MeasureTheory.integral" as integral
+use "MeasureTheory.integral_map" as integral_map
+use "MeasureTheory.isLocallyFiniteMeasure_of_isFiniteMeasureOnCompacts" as isLocallyFiniteMeasure_of_isFiniteMeasureOnCompacts
+use "MeasureTheory.measurePreserving_eval" as measurePreserving_eval
+use "MeasureTheory.measurePreserving_fst" as measurePreserving_fst
+use "MeasureTheory.measurePreserving_pi" as measurePreserving_pi
+use "MeasureTheory.measurePreserving_snd" as measurePreserving_snd
+use "MeasureTheory.sigmaFinite_of_locallyFinite" as sigmaFinite_of_locallyFinite
+use "Membership.mem" as mem
+use "MetricSpace.toEMetricSpace" as toEMetricSpace
+use "Nat" as Nat
+use "Nat.instAtLeastTwoHAddOfNat" as instAtLeastTwoHAddOfNat
+use "Nat.instNeZeroSucc" as instNeZeroSucc
+use "NonUnitalCommRing.toNonUnitalNonAssocCommRing" as toNonUnitalNonAssocCommRing
+use "NonUnitalNonAssocCommRing.toNonUnitalNonAssocRing" as toNonUnitalNonAssocRing
+use "NonUnitalNonAssocRing.toNonUnitalNonAssocSemiring" as toNonUnitalNonAssocSemiring
+use "NonUnitalSeminormedCommRing.toNonUnitalSeminormedRing" as toNonUnitalSeminormedRing
+use "NonUnitalSeminormedRing.toSeminormedAddCommGroup" as toSeminormedAddCommGroup
+use "NormedAddCommGroup.toENormedAddCommMonoid" as toENormedAddCommMonoid
+use "NormedAddCommGroup.toSeminormedAddCommGroup" as NormedAddCommGroup_toSeminormedAddCommGroup
+use "NormedCommRing.toNormedRing" as toNormedRing
+use "NormedCommRing.toSeminormedCommRing" as toSeminormedCommRing
+use "Not" as Not
+use "OAI.ExactModuli.KW.coefficientNorm" as coefficientNorm
+use "OAI.ExactModuli.KW.difference" as difference
+use "OAI.ExactModuli.KW.heavy_tail_lower" as heavy_tail_lower
+use "OAI.ExactModuli.KW.heavy_tail_upper" as heavy_tail_upper
+use "OAI.ExactModuli.KW.integrable_difference" as integrable_difference
+use "OAI.ExactModuli.KW.integrable_multiplier" as integrable_multiplier
+use "OAI.ExactModuli.KW.measurable_difference" as measurable_difference
+use "OAI.ExactModuli.KW.measurable_multiplier" as measurable_multiplier
+use "OAI.ExactModuli.KW.multiplier" as multiplier
+use "OAI.ExactModuli.KW.pairedMeasure" as pairedMeasure
+use "OAI.ExactModuli.KW.scale" as scale
+use "OfNat.ofNat" as ofNat
+use "One.toOfNat1" as toOfNat1
+use "PolishSpace.toIsCompletelyMetrizableSpace" as toIsCompletelyMetrizableSpace
+use "ProbabilityTheory.IdentDistrib" as IdentDistrib
+use "ProbabilityTheory.IdentDistrib.mk" as mk
+use "ProbabilityTheory.iIndepFun_pi" as iIndepFun_pi
+use "Prod" as Prod
+use "Prod.fst" as fst
+use "Prod.instMeasurableSpace" as instMeasurableSpace
+use "Prod.snd" as snd
+use "PseudoMetricSpace.toUniformSpace" as toUniformSpace
+use "RCLike.toInnerProductSpaceReal" as toInnerProductSpaceReal
+use "Real" as Real
+use "Real.borelSpace" as borelSpace
+use "Real.commRing" as commRing
+use "Real.instAddCommMonoid" as instAddCommMonoid
+use "Real.instAddGroup" as instAddGroup
+use "Real.instConditionallyCompleteLinearOrder" as instConditionallyCompleteLinearOrder
+use "Real.instDivInvMonoid" as instDivInvMonoid
+use "Real.instLE" as instLE
+use "Real.instLT" as instLT
+use "Real.instMul" as instMul
+use "Real.instNatCast" as instNatCast
+use "Real.instOne" as instOne
+use "Real.instPow" as instPow
+use "Real.instPreorder" as instPreorder
+use "Real.instRCLike" as instRCLike
+use "Real.instZero" as instZero
+use "Real.lattice" as lattice
+use "Real.measurableSpace" as measurableSpace
+use "Real.measureSpace" as measureSpace
+use "Real.metricSpace" as metricSpace
+use "Real.normedAddCommGroup" as normedAddCommGroup
+use "Real.normedCommRing" as normedCommRing
+use "Real.pseudoMetricSpace" as pseudoMetricSpace
+use "SeminormedAddCommGroup.toSeminormedAddGroup" as toSeminormedAddGroup
+use "SeminormedAddGroup.toContinuousENorm" as toContinuousENorm
+use "SeminormedCommRing.toNonUnitalSeminormedCommRing" as toNonUnitalSeminormedCommRing
+use "Set" as Set
+use "Set.Elem" as Elem
+use "Set.instMembership" as instMembership
+use "Set.ofPred" as ofPred
+use "SetLike.instMembership" as SetLike_instMembership
+use "Subtype.borelSpace" as Subtype_borelSpace
+use "Subtype.instMeasurableSpace" as Subtype_instMeasurableSpace
+use "Subtype.pseudoMetricSpace" as Subtype_pseudoMetricSpace
+use "Subtype.t0Space" as t0Space
+use "T35Space.toT0Space" as toT0Space
+use "T4Space.instT35Space" as instT35Space
+use "TopologicalSpace.IsCompletelyMetrizableSpace.of_completeSpace_metrizable" as of_completeSpace_metrizable
+use "TopologicalSpace.IsCompletelyMetrizableSpace.toIsCompletelyPseudoMetrizableSpace" as toIsCompletelyPseudoMetrizableSpace
+use "TopologicalSpace.SecondCountableTopology.to_separableSpace" as to_separableSpace
+use "TopologicalSpace.Subtype.secondCountableTopology" as secondCountableTopology
+use "True" as True
+use "UniformSpace.toCompletelyRegularSpace" as toCompletelyRegularSpace
+use "UniformSpace.toTopologicalSpace" as toTopologicalSpace
+use "Zero.toOfNat0" as toOfNat0
+use "abs" as abs
+use "autoParam" as autoParam
+use "compactSpace_Icc" as compactSpace_Icc
+use "complete_of_proper" as complete_of_proper
+use "congrArg" as congrArg
+use "congrFun'" as congrFun_prime
+use "dite" as dite
+use "eq_self" as eq_self
+use "funext" as functionExtensionality
+use "id" as id
+use "instDecidableEqBool" as instDecidableEqBool
+use "instHDiv" as instHDiv
+use "instHMul" as instHMul
+use "instHPow" as instHPow
+use "instIsCountablyGeneratedProdElemUniformity" as instIsCountablyGeneratedProdElemUniformity
+use "instIsTopologicalRingReal" as instIsTopologicalRingReal
+use "instOfNatAtLeastTwo" as instOfNatAtLeastTwo
+use "instOfNatNat" as instOfNatNat
+use "instOrderTopologyReal" as instOrderTopologyReal
+use "instPolishSpaceOfSeparableSpaceOfIsCompletelyMetrizableSpace" as instPolishSpaceOfSeparableSpaceOfIsCompletelyMetrizableSpace
+use "instR1Space" as instR1Space
+use "instR1SpaceSubtype" as instR1SpaceSubtype
+use "instSecondCountableTopologyReal" as instSecondCountableTopologyReal
+use "instT4SpaceOfMetrizableSpace" as instT4SpaceOfMetrizableSpace
+use "instTopologicalSpaceSubtype" as instTopologicalSpaceSubtype
+use "instUniformSpaceSubtype" as instUniformSpaceSubtype
+use "instWeaklyLocallyCompactSpaceOfLocallyCompactSpace" as instWeaklyLocallyCompactSpaceOfLocallyCompactSpace
+use "ite" as ite
+use "ite_eq_left_of_eq_true" as ite_eq_left_of_eq_true
+use "ite_eq_right_of_eq_false" as ite_eq_right_of_eq_false
+use "locallyCompact_of_proper" as locallyCompact_of_proper
+use "measurable_const" as measurable_const
+use "measurable_pi_apply" as measurable_pi_apply
+use "proper_of_compact" as proper_of_compact
+use "unitInterval" as unitInterval
+use "unitInterval.instIsProbabilityMeasureElemRealVolume" as instIsProbabilityMeasureElemRealVolume
+use "unitInterval.instMeasureSpaceElemReal" as instMeasureSpaceElemReal
+
+-- Type uIota → Type uIota
+define cube as "OAI.ExactModuli.KW.cube"{uIota} abbreviation reduction reducible
+  type ∀ (iota as "ι" : Sort{higher(uIota)}), Sort{higher(uIota)}
+  value (iota as "ι" : Sort{higher(uIota)}) ↦ ∀ (a : iota), Elem{0}(Real, unitInterval)
+end
+
+-- {ι : Type uIota} → [Fintype ι] → ℝ → (ι → ℝ) → (ι → ↑unitInterval × ↑unitInterval) → ℝ
+define diffRowSum as "OAI.ExactModuli.KW.diffRowSum"{uIota} unfolding 43
+  abbreviate Elem_1 = Elem{0}(Real, unitInterval)
+  abbreviate Fintype_1(iota) = Fintype{uIota}(iota)
+  abbreviate condition_1(iota) = ∀ (a : iota), Real
+  abbreviate condition_2(iota) = ∀ (a : iota), Prod{0, 0}(Elem_1, Elem_1)
+  type ∀ (implicit iota as "ι" : Sort{higher(uIota)}), ∀ (instance inst : Fintype_1(iota)), ∀ (p : Real), ∀ (a : condition_1(iota)), ∀ (v : condition_2(iota)), Real
+  abbreviate map_1(iota, p, a, v) = (j : iota) ↦ hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), a(j), difference(p, v(j)))
+  abbreviate map_2(iota) = (instance inst : Fintype_1(iota)) ↦ (p : Real) ↦ (a : condition_1(iota)) ↦ (v : condition_2(iota)) ↦ sum{uIota, 0}(iota, Real, instAddCommMonoid, univ{uIota}(iota, inst), map_1(iota, p, a, v))
+  value (implicit iota as "ι" : Sort{higher(uIota)}) ↦ map_2(iota)
+end
+
+-- ∀ {α : Type uAlpha} {β : Type uBeta} {γ : Type uGamma} [inst : MeasurableSpace α]
+--   [inst_1 : MeasurableSpace β] [inst_2 : MeasurableSpace γ] {μ : MeasureTheory.Measure α}
+--   {ν : MeasureTheory.Measure β} {f : α → β},
+--   MeasureTheory.MeasurePreserving f μ ν →
+--     ∀ {g : β → γ}, Measurable g → ProbabilityTheory.IdentDistrib (g ∘ f) g μ ν
+theorem mp_ident as "OAI.ExactModuli.KW.mp_ident"{uBeta, uAlpha, uGamma}
+  abbreviate MeasurableSpace_1(alpha) = MeasurableSpace{uAlpha}(alpha)
+  abbreviate MeasurableSpace_2(beta) = MeasurableSpace{uBeta}(beta)
+  abbreviate MeasurableSpace_3(gamma) = MeasurableSpace{uGamma}(gamma)
+  abbreviate Measure_1(alpha, inst) = Measure{uAlpha}(alpha, inst)
+  abbreviate Measure_2(beta, inst) = Measure{uBeta}(beta, inst)
+  abbreviate condition_1(alpha, beta) = ∀ (a : alpha), beta
+  abbreviate MeasurePreserving_1(alpha, beta, inst, inst_2, mu, nu, f) = MeasurePreserving{uAlpha, uBeta}(alpha, beta, inst, inst_2, f, mu, nu)
+  abbreviate condition_2(beta, gamma) = ∀ (a : beta), gamma
+  abbreviate Measurable_1(beta, gamma, inst, inst_2, g) = Measurable{uBeta, uGamma}(beta, gamma, inst, inst_2, g)
+  abbreviate comp_1(alpha, beta, gamma, f, g) = comp{higher(uAlpha), higher(uBeta), higher(uGamma)}(alpha, beta, gamma, g, f)
+  abbreviate IdentDistrib_1(alpha, beta, gamma, inst, inst_2, inst_3, mu, f, g) = IdentDistrib{uAlpha, uBeta, uGamma}(alpha, beta, gamma, inst, inst_2, inst_3, comp_1(alpha, beta, gamma, f, g), g, mu)
+  abbreviate condition_3(alpha, beta, gamma, inst) = ∀ (instance inst_2 as "inst" : MeasurableSpace_2(beta)), ∀ (instance inst_3 as "inst" : MeasurableSpace_3(gamma)), ∀ (implicit mu as "μ" : Measure_1(alpha, inst)), ∀ (implicit nu as "ν" : Measure_2(beta, inst_2)), ∀ (implicit f : condition_1(alpha, beta)), ∀ (hf : MeasurePreserving_1(alpha, beta, inst, inst_2, mu, nu, f)), ∀ (implicit g : condition_2(beta, gamma)), ∀ (hg : Measurable_1(beta, gamma, inst_2, inst_3, g)), IdentDistrib_1(alpha, beta, gamma, inst, inst_2, inst_3, mu, f, g)(nu)
+  show ∀ (implicit alpha as "α" : Sort{higher(uAlpha)}), ∀ (implicit beta as "β" : Sort{higher(uBeta)}), ∀ (implicit gamma as "γ" : Sort{higher(uGamma)}), ∀ (instance inst : MeasurableSpace_1(alpha)), condition_3(alpha, beta, gamma, inst)
+proof
+  abbreviate Eq_1 = Eq{1}(Prop)
+  abbreviate mk_1(alpha, beta, gamma, inst, inst_2, inst_3, mu, f, g) = mk{uAlpha, uBeta, uGamma}(alpha, beta, gamma, inst, inst_2, inst_3, comp_1(alpha, beta, gamma, f, g), g, mu)
+  abbreviate Measurable_comp_1(alpha, beta, gamma, inst, inst_2, inst_3, f, g, hg) = Measurable_comp{uAlpha, uBeta, uGamma}(alpha, beta, gamma, inst, inst_2, inst_3, g, f, hg)
+  abbreviate measurable_1(alpha, beta, inst, inst_2, mu, nu, f, hf) = measurable{uAlpha, uBeta}(alpha, beta, inst, inst_2, f, mu, nu, hf)
+  abbreviate mk_2(alpha, beta, gamma, inst, inst_2, inst_3, mu, nu, f, hf, g, hg) = mk_1(alpha, beta, gamma, inst, inst_2, inst_3, mu, f, g)(nu, aemeasurable{uAlpha, uGamma}(alpha, gamma, inst, inst_3, comp_1(alpha, beta, gamma, f, g), mu, Measurable_comp_1(alpha, beta, gamma, inst, inst_2, inst_3, f, g, hg)(measurable_1(alpha, beta, inst, inst_2, mu, nu, f, hf))), aemeasurable{uBeta, uGamma}(beta, gamma, inst_2, inst_3, g, nu, hg))
+  abbreviate Measure_3(gamma, inst) = Measure{uGamma}(gamma, inst)
+  abbreviate Eq_2(gamma, inst) = Eq{higher(uGamma)}(Measure_3(gamma, inst))
+  abbreviate map_1(alpha, beta, gamma, inst, inst_2, mu, f, g) = map{uAlpha, uGamma}(alpha, gamma, inst, inst_2, comp_1(alpha, beta, gamma, f, g), mu)
+  abbreviate map_2(beta, gamma, inst, inst_2, g) = map{uBeta, uGamma}(beta, gamma, inst, inst_2, g)
+  abbreviate map_3(beta, gamma, inst, inst_2, nu, g) = map_2(beta, gamma, inst, inst_2, g)(nu)
+  abbreviate Eq_3(alpha, beta, gamma, inst, inst_2, inst_3, mu, nu, f, g) = Eq_2(gamma, inst_3)(map_1(alpha, beta, gamma, inst, inst_3, mu, f, g), map_3(beta, gamma, inst_2, inst_3, nu, g))
+  abbreviate map_4(alpha, beta, inst, inst_2, mu, f) = map{uAlpha, uBeta}(alpha, beta, inst, inst_2, f, mu)
+  abbreviate map_5(alpha, beta, gamma, inst, inst_2, inst_3, mu, f, g) = map_2(beta, gamma, inst_2, inst_3, g)(map_4(alpha, beta, inst, inst_2, mu, f))
+  abbreviate Eq_4(alpha, beta, gamma, inst, inst_2, inst_3, mu, nu, f, g) = Eq_2(gamma, inst_3)(map_5(alpha, beta, gamma, inst, inst_2, inst_3, mu, f, g), map_3(beta, gamma, inst_2, inst_3, nu, g))
+  abbreviate Eq_5(gamma, inst) = Eq{higher(uGamma)}(Measure{uGamma}(gamma, inst))
+  abbreviate map_6(beta, gamma, inst, inst_2, g) = map{uBeta, uGamma}(beta, gamma, inst, inst_2, g)
+  abbreviate map_7(beta, gamma, inst, inst_2, nu, g) = map_6(beta, gamma, inst, inst_2, g)(nu)
+  abbreviate map_map_1(alpha, beta, gamma, inst, inst_2, inst_3, mu, f, g) = map_map{uAlpha, uBeta, uGamma}(alpha, beta, gamma, inst, inst_2, inst_3, mu, g, f)
+  abbreviate congrArg_1(alpha, beta, gamma, inst, inst_2, inst_3, mu, nu, f, hf, g, hg) = congrArg{higher(uGamma), 1}(Measure_3(gamma, inst_3), Prop, map_1(alpha, beta, gamma, inst, inst_3, mu, f, g), map_5(alpha, beta, gamma, inst, inst_2, inst_3, mu, f, g), (a as "_a" : Measure_3(gamma, inst_3)) ↦ Eq_5(gamma, inst_3)(a, map_7(beta, gamma, inst_2, inst_3, nu, g)), symmetry{higher(uGamma)}(Measure_3(gamma, inst_3), map_5(alpha, beta, gamma, inst, inst_2, inst_3, mu, f, g), map_1(alpha, beta, gamma, inst, inst_3, mu, f, g), map_map_1(alpha, beta, gamma, inst, inst_2, inst_3, mu, f, g)(hg, measurable_1(alpha, beta, inst, inst_2, mu, nu, f, hf))))
+  abbreviate Eq_6(beta, gamma, inst, inst_2, nu, g) = Eq_2(gamma, inst_2)(map_3(beta, gamma, inst, inst_2, nu, g), map_3(beta, gamma, inst, inst_2, nu, g))
+  abbreviate Measure_4(beta, inst) = Measure{uBeta}(beta, inst)
+  abbreviate congrArg_2(alpha, beta, gamma, inst, inst_2, inst_3, mu, nu, f, hf, g) = congrArg{higher(uBeta), 1}(Measure_4(beta, inst_2), Prop, map_4(alpha, beta, inst, inst_2, mu, f), nu, (a as "_a" : Measure_4(beta, inst_2)) ↦ Eq_5(gamma, inst_3)(map_6(beta, gamma, inst_2, inst_3, g)(a), map_7(beta, gamma, inst_2, inst_3, nu, g)), map_eq{uAlpha, uBeta}(alpha, beta, inst, inst_2, f, mu, nu, hf))
+  abbreviate mpr_1(alpha, beta, gamma, inst, inst_2, inst_3, mu, nu, f, hf, g, hg) = mpr{0}(Eq_3(alpha, beta, gamma, inst, inst_2, inst_3, mu, nu, f, g), Eq_4(alpha, beta, gamma, inst, inst_2, inst_3, mu, nu, f, g), id{0}(Eq_1(Eq_3(alpha, beta, gamma, inst, inst_2, inst_3, mu, nu, f, g), Eq_4(alpha, beta, gamma, inst, inst_2, inst_3, mu, nu, f, g)), congrArg_1(alpha, beta, gamma, inst, inst_2, inst_3, mu, nu, f, hf, g, hg)), mpr{0}(Eq_4(alpha, beta, gamma, inst, inst_2, inst_3, mu, nu, f, g), Eq_6(beta, gamma, inst_2, inst_3, nu, g), id{0}(Eq_1(Eq_4(alpha, beta, gamma, inst, inst_2, inst_3, mu, nu, f, g), Eq_6(beta, gamma, inst_2, inst_3, nu, g)), congrArg_2(alpha, beta, gamma, inst, inst_2, inst_3, mu, nu, f, hf, g)), reflexivity{higher(uGamma)}(Measure_3(gamma, inst_3), map_3(beta, gamma, inst_2, inst_3, nu, g))))
+  abbreviate map_8(alpha, beta, gamma, inst) = (instance inst_2 as "inst" : MeasurableSpace_2(beta)) ↦ (instance inst_3 as "inst" : MeasurableSpace_3(gamma)) ↦ (implicit mu as "μ" : Measure_1(alpha, inst)) ↦ (implicit nu as "ν" : Measure_2(beta, inst_2)) ↦ (implicit f : condition_1(alpha, beta)) ↦ (hf : MeasurePreserving_1(alpha, beta, inst, inst_2, mu, nu, f)) ↦ (implicit g : condition_2(beta, gamma)) ↦ (hg : Measurable_1(beta, gamma, inst_2, inst_3, g)) ↦ mk_2(alpha, beta, gamma, inst, inst_2, inst_3, mu, nu, f, hf, g, hg)(mpr_1(alpha, beta, gamma, inst, inst_2, inst_3, mu, nu, f, hf, g, hg))
+  by (implicit alpha as "α" : Sort{higher(uAlpha)}) ↦ (implicit beta as "β" : Sort{higher(uBeta)}) ↦ (implicit gamma as "γ" : Sort{higher(uGamma)}) ↦ (instance inst : MeasurableSpace_1(alpha)) ↦ map_8(alpha, beta, gamma, inst)
+end
+
+-- ∀ {α : Type uAlpha} {β : Type uBeta} [inst : MeasurableSpace α] [inst_1 : MeasurableSpace β]
+--   {μ : MeasureTheory.Measure α} {ν : MeasureTheory.Measure β} {f : α → β},
+--   MeasureTheory.MeasurePreserving f μ ν →
+--     ∀ {g : β → ℝ},
+--       MeasureTheory.AEStronglyMeasurable g ν → ∫ (x : α), g (f x) ∂μ = ∫ (y : β), g y ∂ν
+theorem mp_integral as "OAI.ExactModuli.KW.mp_integral"{uBeta, uAlpha}
+  abbreviate toNormedSpace_1 = toNormedSpace{0, 0}(Real, Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike))
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace))
+  abbreviate MeasurableSpace_1(alpha) = MeasurableSpace{uAlpha}(alpha)
+  abbreviate MeasurableSpace_2(beta) = MeasurableSpace{uBeta}(beta)
+  abbreviate Measure_1(alpha, inst) = Measure{uAlpha}(alpha, inst)
+  abbreviate Measure_2(beta, inst) = Measure{uBeta}(beta, inst)
+  abbreviate condition_1(alpha, beta) = ∀ (a : alpha), beta
+  abbreviate MeasurePreserving_1(alpha, beta, inst, inst_2, mu, nu, f) = MeasurePreserving{uAlpha, uBeta}(alpha, beta, inst, inst_2, f, mu, nu)
+  abbreviate condition_2(beta) = ∀ (a : beta), Real
+  abbreviate AEStronglyMeasurable_1(beta, inst, nu, g) = AEStronglyMeasurable{uBeta, 0}(beta, Real, toTopologicalSpace_1, inst, inst, g, nu)
+  abbreviate term_1(f, x) = f(x)
+  abbreviate Eq_1(alpha, beta, inst, inst_2, mu, nu, f, g) = Eq{1}(Real, integral{uAlpha, 0}(alpha, Real, normedAddCommGroup, toNormedSpace_1, inst, mu, (x : alpha) ↦ g(term_1(f, x))), integral{uBeta, 0}(beta, Real, normedAddCommGroup, toNormedSpace_1, inst_2, nu, (y : beta) ↦ g(y)))
+  abbreviate condition_3(alpha) = ∀ (implicit beta as "β" : Sort{higher(uBeta)}), ∀ (instance inst : MeasurableSpace_1(alpha)), ∀ (instance inst_2 as "inst" : MeasurableSpace_2(beta)), ∀ (implicit mu as "μ" : Measure_1(alpha, inst)), ∀ (implicit nu as "ν" : Measure_2(beta, inst_2)), ∀ (implicit f : condition_1(alpha, beta)), ∀ (hf : MeasurePreserving_1(alpha, beta, inst, inst_2, mu, nu, f)), ∀ (implicit g : condition_2(beta)), ∀ (hg : AEStronglyMeasurable_1(beta, inst_2, nu, g)), Eq_1(alpha, beta, inst, inst_2, mu, nu, f, g)
+  show ∀ (implicit alpha as "α" : Sort{higher(uAlpha)}), condition_3(alpha)
+proof
+  abbreviate map_1(alpha, beta, inst, inst_2, mu, f) = map{uAlpha, uBeta}(alpha, beta, inst, inst_2, f, mu)
+  abbreviate Measure_3(beta, inst) = Measure{uBeta}(beta, inst)
+  abbreviate Measure_4(beta, inst) = Measure{uBeta}(beta, inst)
+  abbreviate map_2(beta, inst, nu, g) = (x : Measure_3(beta, inst)) ↦ (h : Eq{higher(uBeta)}(Measure_4(beta, inst), nu, x)) ↦ AEStronglyMeasurable{uBeta, 0}(beta, Real, toTopologicalSpace_1, inst, inst, g, x)
+  abbreviate symmetry_1(alpha, beta, inst, inst_2, mu, nu, f, hf) = symmetry{higher(uBeta)}(Measure_3(beta, inst_2), map_1(alpha, beta, inst, inst_2, mu, f), nu, map_eq{uAlpha, uBeta}(alpha, beta, inst, inst_2, f, mu, nu, hf))
+  abbreviate integral_1(alpha, inst, mu, f, g) = integral{uAlpha, 0}(alpha, Real, normedAddCommGroup, toNormedSpace_1, inst, mu, (x : alpha) ↦ g(f(x)))
+  abbreviate integral_2(beta, inst) = integral{uBeta, 0}(beta, Real, normedAddCommGroup, toNormedSpace_1, inst)
+  abbreviate map_3(alpha, beta, inst, inst_2, mu, f) = map{uAlpha, uBeta}(alpha, beta, inst, inst_2, f, mu)
+  abbreviate map_4(beta, g) = (y : beta) ↦ g(y)
+  abbreviate integral_3(alpha, beta, inst, inst_2, mu, f, g) = integral_2(beta, inst_2)(map_3(alpha, beta, inst, inst_2, mu, f), map_4(beta, g))
+  abbreviate integral_map_1(alpha, beta, inst, inst_2, mu, f) = integral_map{uAlpha, 0, uBeta}(alpha, Real, normedAddCommGroup, toNormedSpace_1, inst, mu, beta, inst_2, f)
+  abbreviate integral_map_2(alpha, beta, inst, inst_2, mu, nu, f, hf) = integral_map_1(alpha, beta, inst, inst_2, mu, f)(MeasurePreserving_aemeasurable{uAlpha, uBeta}(alpha, beta, inst, inst_2, mu, nu, f, hf))
+  abbreviate trans_1(alpha, beta, inst, inst_2, mu, nu, f, hf, g, hm) = trans{1}(Real, integral_1(alpha, inst, mu, f, g), integral_3(alpha, beta, inst, inst_2, mu, f, g), integral_2(beta, inst_2)(nu, map_4(beta, g)), symmetry{1}(Real, integral_3(alpha, beta, inst, inst_2, mu, f, g), integral_1(alpha, inst, mu, f, g), integral_map_2(alpha, beta, inst, inst_2, mu, nu, f, hf)(g, hm)))
+  abbreviate congrArg_1(alpha, beta, inst, inst_2, mu, nu, f, g) = congrArg{higher(uBeta), 1}(Measure_4(beta, inst_2), Real, map_3(alpha, beta, inst, inst_2, mu, f), nu, (P : Measure_4(beta, inst_2)) ↦ integral{uBeta, 0}(beta, Real, normedAddCommGroup, toNormedSpace_1, inst_2, P, (y : beta) ↦ term_1(g, y)))
+  abbreviate congrArg_2(alpha, beta, inst, inst_2, mu, nu, f, hf, g) = congrArg_1(alpha, beta, inst, inst_2, mu, nu, f, g)(map_eq{uAlpha, uBeta}(alpha, beta, inst, inst_2, f, mu, nu, hf))
+  abbreviate step_1(alpha, beta, inst, inst_2, mu, nu, f, hf, g, hg) = have hm : AEStronglyMeasurable{uBeta, 0}(beta, Real, toTopologicalSpace_1, inst_2, inst_2, g, map_1(alpha, beta, inst, inst_2, mu, f)) = rec{0, higher(uBeta)}(Measure_3(beta, inst_2), nu, map_2(beta, inst_2, nu, g), hg, map_1(alpha, beta, inst, inst_2, mu, f), symmetry_1(alpha, beta, inst, inst_2, mu, nu, f, hf)) in trans_1(alpha, beta, inst, inst_2, mu, nu, f, hf, g, hm)(congrArg_2(alpha, beta, inst, inst_2, mu, nu, f, hf, g))
+  abbreviate map_5(alpha) = (implicit beta as "β" : Sort{higher(uBeta)}) ↦ (instance inst : MeasurableSpace_1(alpha)) ↦ (instance inst_2 as "inst" : MeasurableSpace_2(beta)) ↦ (implicit mu as "μ" : Measure_1(alpha, inst)) ↦ (implicit nu as "ν" : Measure_2(beta, inst_2)) ↦ (implicit f : condition_1(alpha, beta)) ↦ (hf : MeasurePreserving_1(alpha, beta, inst, inst_2, mu, nu, f)) ↦ (implicit g : condition_2(beta)) ↦ (hg : AEStronglyMeasurable_1(beta, inst_2, nu, g)) ↦ step_1(alpha, beta, inst, inst_2, mu, nu, f, hf, g, hg)
+  by (implicit alpha as "α" : Sort{higher(uAlpha)}) ↦ map_5(alpha)
+end
+
+-- (ι : Type uIota) → [Fintype ι] → MeasureTheory.Measure (ι → ↑unitInterval × ↑unitInterval)
+define pairCubeMeasure as "OAI.ExactModuli.KW.pairCubeMeasure"{uIota} abbreviation reduction reducible
+  abbreviate Elem_1 = Elem{0}(Real, unitInterval)
+  abbreviate Subtype_instMeasurable_1 = Subtype_instMeasurableSpace{0}(Real, (x : Real) ↦ mem{0, 0}(Real, Set{0}(Real), instMembership{0}(Real), unitInterval, x), measurableSpace)
+  abbreviate Fintype_1(iota) = Fintype{uIota}(iota)
+  abbreviate Prod_1 = Prod{0, 0}(Elem_1, Elem_1)
+  abbreviate map_1(iota) = (a : iota) ↦ Prod_1
+  abbreviate map_2(iota) = (a : iota) ↦ instMeasurableSpace{0, 0}(Elem_1, Elem_1, Subtype_instMeasurable_1, Subtype_instMeasurable_1)
+  type ∀ (iota as "ι" : Sort{higher(uIota)}), ∀ (instance inst : Fintype_1(iota)), Measure{uIota}(∀ (a : iota), Prod_1, pi{uIota, 0}(iota, map_1(iota), map_2(iota)))
+  value (iota as "ι" : Sort{higher(uIota)}) ↦ (instance inst : Fintype_1(iota)) ↦ Measure_pi{uIota, 0}(iota, map_1(iota), inst, map_2(iota), (x : iota) ↦ pairedMeasure)
+end
+
+-- (ι : Type uIota) → [Fintype ι] → MeasureTheory.Measure (OAI.ExactModuli.KW.cube ι)
+define cubeMeasure as "OAI.ExactModuli.KW.cubeMeasure"{uIota} abbreviation reduction reducible
+  abbreviate Elem_1 = Elem{0}(Real, unitInterval)
+  abbreviate Fintype_1(iota) = Fintype{uIota}(iota)
+  abbreviate map_1(iota) = (a : iota) ↦ Elem_1
+  abbreviate map_2(iota) = (a : iota) ↦ Subtype_instMeasurableSpace{0}(Real, (x : Real) ↦ mem{0, 0}(Real, Set{0}(Real), instMembership{0}(Real), unitInterval, x), measurableSpace)
+  type ∀ (iota as "ι" : Sort{higher(uIota)}), ∀ (instance inst : Fintype_1(iota)), Measure{uIota}(cube{uIota}(iota), pi{uIota, 0}(iota, map_1(iota), map_2(iota)))
+  value (iota as "ι" : Sort{higher(uIota)}) ↦ (instance inst : Fintype_1(iota)) ↦ Measure_pi{uIota, 0}(iota, map_1(iota), inst, map_2(iota), (x : iota) ↦ volume{0}(Elem_1, instMeasureSpaceElemReal))
+end
+
+-- ∀ {ι : Type uIota} [inst : Fintype ι] {p : ℝ},
+--   1 < p →
+--     p ≤ 3 / 2 →
+--       ∀ (a : ι → ℝ),
+--         OAI.ExactModuli.KW.coefficientNorm p a / 54 ≤
+--           ∫ (v : ι → ↑unitInterval × ↑unitInterval),
+--             |OAI.ExactModuli.KW.diffRowSum p a v| ∂OAI.ExactModuli.KW.pairCubeMeasure ι
+theorem diffRowSum_lower as "OAI.ExactModuli.KW.diffRowSum_lower"{uIota}
+  abbreviate Elem_1 = Elem{0}(Real, unitInterval)
+  abbreviate Subtype_instMeasurable_1 = Subtype_instMeasurableSpace{0}(Real, (x : Real) ↦ mem{0, 0}(Real, Set{0}(Real), instMembership{0}(Real), unitInterval, x), measurableSpace)
+  abbreviate Fintype_1(iota) = Fintype{uIota}(iota)
+  abbreviate Prod_1 = Prod{0, 0}(Elem_1, Elem_1)
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate lt_1(p) = lt{0}(Real, instLT, ofNat_1(1, toOfNat1{0}(Real, instOne)), p)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)))
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate ofNat_3 = ofNat_2(1, instOfNatNat(1))
+  abbreviate hDiv_2 = hDiv_1(ofNat_1(3, instOfNatAtLeastTwo_1(3, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(2, instOfNatNat(2)), instNeZeroSucc(ofNat_3)))), ofNat_1(2, instOfNatAtLeastTwo_1(2, instNatCast, instAtLeastTwoHAddOfNat(ofNat_3, instNeZeroSucc(ofNat_2(0, instOfNatNat(0)))))))
+  abbreviate le_2(p) = le_1(p, hDiv_2)
+  abbreviate condition_1(iota) = ∀ (a : iota), Real
+  abbreviate ofNat_4 = ofNat_1(54, instOfNatAtLeastTwo_1(54, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(53, instOfNatNat(53)), instNeZeroSucc(ofNat_2(52, instOfNatNat(52))))))
+  abbreviate condition_2(iota) = ∀ (a : iota), Prod_1
+  abbreviate integral_1(iota) = integral{uIota, 0}(condition_2(iota), Real, normedAddCommGroup, toNormedSpace{0, 0}(Real, Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike)))
+  abbreviate map_1(iota) = (a : iota) ↦ Prod_1
+  abbreviate instMeasurableSpace_1 = instMeasurableSpace{0, 0}(Elem_1, Elem_1, Subtype_instMeasurable_1, Subtype_instMeasurable_1)
+  abbreviate map_2(iota) = (a : iota) ↦ instMeasurableSpace_1
+  abbreviate pi_1(iota) = pi{uIota, 0}(iota, map_1(iota), map_2(iota))
+  abbreviate pairCubeMeasure_1(iota, inst) = pairCubeMeasure{uIota}(iota, inst)
+  abbreviate integral_2(iota, inst, p, a) = integral_1(iota)(pi_1(iota), pairCubeMeasure_1(iota, inst), (v : condition_2(iota)) ↦ abs{0}(Real, lattice, instAddGroup, diffRowSum{uIota}(iota, inst, p, a, v)))
+  abbreviate condition_3(iota, inst, p) = ∀ (a : condition_1(iota)), le_1(hDiv_1(coefficientNorm{uIota}(iota, inst, p, a), ofNat_4), integral_2(iota, inst, p, a))
+  show ∀ (implicit iota as "ι" : Sort{higher(uIota)}), ∀ (instance inst : Fintype_1(iota)), ∀ (implicit p : Real), ∀ (hp : lt_1(p)), ∀ (hpmax : le_2(p)), condition_3(iota, inst, p)
+proof
+  abbreviate volume_1 = volume{0}(Elem_1, instMeasureSpaceElemReal)
+  abbreviate map_3(iota) = (x : iota) ↦ pairedMeasure
+  abbreviate prod_instIsProbability_1 = prod_instIsProbabilityMeasure{0, 0}(Elem_1, Elem_1)
+  abbreviate map_4(iota) = (i : iota) ↦ prod_instIsProbability_1(toMeasurableSpace{0}(Elem_1, instMeasureSpaceElemReal), Subtype_instMeasurable_1, volume_1, volume_1, instIsProbabilityMeasureElemRealVolume, instIsProbabilityMeasureElemRealVolume)
+  abbreviate condition_4(iota) = ∀ (a : iota), Prod_1
+  abbreviate term_1(j, v) = v(j)
+  abbreviate heavy_tail_lower_1(iota, inst, p) = heavy_tail_lower{uIota, uIota}(iota, inst, condition_2(iota), pi_1(iota), pairCubeMeasure_1(iota, inst), instIsProbabilityMeasure{uIota, 0}(iota, map_1(iota), inst, map_2(iota), map_3(iota), map_4(iota)), (j : iota) ↦ (v : condition_4(iota)) ↦ difference(p, term_1(j, v)))
+  abbreviate pi_2(iota) = pi{uIota, 0}(iota)
+  abbreviate map_5(iota) = (a : iota) ↦ Prod_1
+  abbreviate map_6(iota) = (a : iota) ↦ instMeasurableSpace_1
+  abbreviate difference_1(p) = difference(p)
+  abbreviate measurable_difference_1(p) = measurable_difference(p)
+  abbreviate Measurable_comp_1(iota, p, j) = Measurable_comp{uIota, 0, 0}(condition_4(iota), Prod_1, Real, pi_2(iota)(map_5(iota), map_6(iota)), instMeasurableSpace_1, measurableSpace, difference_1(p), (v : condition_4(iota)) ↦ term_1(j, v), measurable_difference_1(p))
+  abbreviate prod_instIsProbability_2 = prod_instIsProbability_1(Subtype_instMeasurable_1, Subtype_instMeasurable_1, volume_1, volume_1, instIsProbabilityMeasureElemRealVolume, instIsProbabilityMeasureElemRealVolume)
+  abbreviate iIndepFun_pi_1(iota, inst, p) = iIndepFun_pi{uIota, 0, 0}(iota, inst, map_1(iota), map_2(iota), map_3(iota), (i : iota) ↦ prod_instIsProbability_2, (x : iota) ↦ Real, (x : iota) ↦ measurableSpace, (j : iota) ↦ difference_1(p))
+  abbreviate iIndepFun_pi_2(iota, inst, p) = iIndepFun_pi_1(iota, inst, p)((x : iota) ↦ aemeasurable{0, 0}(Prod_1, Real, instMeasurableSpace_1, measurableSpace, difference_1(p), pairedMeasure, measurable_difference_1(p)))
+  abbreviate heavy_tail_lower_2(iota, inst, p) = heavy_tail_lower_1(iota, inst, p)((j : iota) ↦ Measurable_comp_1(iota, p, j)(measurable_pi_apply{uIota, 0}(iota, map_5(iota), map_6(iota), j)), iIndepFun_pi_2(iota, inst, p), p)
+  abbreviate map_7(iota) = (x : iota) ↦ Prod_1
+  abbreviate map_8(iota) = (i : iota) ↦ instMeasurableSpace_1
+  abbreviate map_9(iota) = (x : iota) ↦ pairedMeasure
+  abbreviate mp_ident_1(iota, inst) = mp_ident{0, uIota, 0}(∀ (x : iota), Prod_1, Prod_1, Real, pi_2(iota)(map_7(iota), map_8(iota)), instMeasurableSpace_1, measurableSpace, Measure_pi{uIota, 0}(iota, map_7(iota), inst, map_8(iota), map_9(iota)))
+  abbreviate mp_ident_2(iota, inst, j) = mp_ident_1(iota, inst)(pairedMeasure, eval{higher(uIota), 1}(iota, map_7(iota), j), measurePreserving_eval{uIota, 0}(iota, map_7(iota), inst, map_8(iota), map_9(iota), (i : iota) ↦ prod_instIsProbability_2, j))
+  abbreviate map_10(iota, inst) = (implicit p : Real) ↦ (hp : lt_1(p)) ↦ (hpmax : le_2(p)) ↦ (a : condition_1(iota)) ↦ heavy_tail_lower_2(iota, inst, p)(hp, hpmax, (j : iota) ↦ mp_ident_2(iota, inst, j)(difference_1(p), measurable_difference_1(p)), a)
+  by (implicit iota as "ι" : Sort{higher(uIota)}) ↦ (instance inst : Fintype_1(iota)) ↦ map_10(iota, inst)
+end
+
+-- ∀ {ι : Type uIota} [inst : Fintype ι] {p : ℝ},
+--   1 < p →
+--     p ≤ 3 / 2 →
+--       ∀ (a : ι → ℝ) {r : ℝ},
+--         0 < r →
+--           (OAI.ExactModuli.KW.pairCubeMeasure ι).real
+--               {v | r < |OAI.ExactModuli.KW.diffRowSum p a v|} ≤
+--             10 * (OAI.ExactModuli.KW.scale p * OAI.ExactModuli.KW.coefficientNorm p a / r) ^ p
+theorem diffRowSum_tail as "OAI.ExactModuli.KW.diffRowSum_tail"{uIota}
+  abbreviate Elem_1 = Elem{0}(Real, unitInterval)
+  abbreviate Subtype_instMeasurable_1 = Subtype_instMeasurableSpace{0}(Real, (x : Real) ↦ mem{0, 0}(Real, Set{0}(Real), instMembership{0}(Real), unitInterval, x), measurableSpace)
+  abbreviate Fintype_1(iota) = Fintype{uIota}(iota)
+  abbreviate Prod_1 = Prod{0, 0}(Elem_1, Elem_1)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate lt_1 = lt{0}(Real, instLT)
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate lt_2(p) = lt_1(ofNat_1(1, toOfNat1{0}(Real, instOne)), p)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)))
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate ofNat_3 = ofNat_2(1, instOfNatNat(1))
+  abbreviate hDiv_2 = hDiv_1(ofNat_1(3, instOfNatAtLeastTwo_1(3, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(2, instOfNatNat(2)), instNeZeroSucc(ofNat_3)))), ofNat_1(2, instOfNatAtLeastTwo_1(2, instNatCast, instAtLeastTwoHAddOfNat(ofNat_3, instNeZeroSucc(ofNat_2(0, instOfNatNat(0)))))))
+  abbreviate le_2(p) = le_1(p, hDiv_2)
+  abbreviate condition_1(iota) = ∀ (a : iota), Real
+  abbreviate instMeasurableSpace_1 = instMeasurableSpace{0, 0}(Elem_1, Elem_1, Subtype_instMeasurable_1, Subtype_instMeasurable_1)
+  abbreviate lt_3(r) = lt_1(ofNat_1(0, toOfNat0{0}(Real, instZero)), r)
+  abbreviate condition_2(iota) = ∀ (a : iota), Prod_1
+  abbreviate map_1(iota) = (a : iota) ↦ Prod_1
+  abbreviate map_2(iota) = (a : iota) ↦ instMeasurableSpace_1
+  abbreviate pi_1(iota) = pi{uIota, 0}(iota, map_1(iota), map_2(iota))
+  abbreviate pairCubeMeasure_1(iota, inst) = pairCubeMeasure{uIota}(iota, inst)
+  abbreviate ofPred_1(iota, inst, p, a, r) = ofPred{uIota}(condition_2(iota), (v : condition_2(iota)) ↦ lt_1(r, abs{0}(Real, lattice, instAddGroup, diffRowSum{uIota}(iota, inst, p, a, v))))
+  abbreviate ofNat_4 = ofNat_1(10, instOfNatAtLeastTwo_1(10, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(9, instOfNatNat(9)), instNeZeroSucc(ofNat_2(8, instOfNatNat(8))))))
+  abbreviate hPow_1(iota, inst, p, a, r) = hPow{0, 0, 0}(Real, Real, Real, instHPow{0, 0}(Real, Real, instPow), hDiv_1(hMul_1(scale(p), coefficientNorm{uIota}(iota, inst, p, a)), r))
+  abbreviate condition_3(iota, inst, p) = ∀ (a : condition_1(iota)), ∀ (implicit r : Real), ∀ (hr : lt_3(r)), le_1(real{uIota}(condition_2(iota), pi_1(iota), pairCubeMeasure_1(iota, inst), ofPred_1(iota, inst, p, a, r)), hMul_1(ofNat_4, hPow_1(iota, inst, p, a, r)(p)))
+  show ∀ (implicit iota as "ι" : Sort{higher(uIota)}), ∀ (instance inst : Fintype_1(iota)), ∀ (implicit p : Real), ∀ (hp : lt_2(p)), ∀ (hpmax : le_2(p)), condition_3(iota, inst, p)
+proof
+  abbreviate volume_1 = volume{0}(Elem_1, instMeasureSpaceElemReal)
+  abbreviate prod_instIsProbability_1 = prod_instIsProbabilityMeasure{0, 0}(Elem_1, Elem_1)
+  abbreviate term_1(j, v) = v(j)
+  abbreviate prod_instIsProbability_2 = prod_instIsProbability_1(Subtype_instMeasurable_1, Subtype_instMeasurable_1, volume_1, volume_1, instIsProbabilityMeasureElemRealVolume, instIsProbabilityMeasureElemRealVolume)
+  abbreviate map_3(iota) = (x : iota) ↦ pairedMeasure
+  abbreviate map_4(iota) = (i : iota) ↦ prod_instIsProbability_1(toMeasurableSpace{0}(Elem_1, instMeasureSpaceElemReal), Subtype_instMeasurable_1, volume_1, volume_1, instIsProbabilityMeasureElemRealVolume, instIsProbabilityMeasureElemRealVolume)
+  abbreviate condition_4(iota) = ∀ (a : iota), Prod_1
+  abbreviate heavy_tail_upper_1(iota, inst, p) = heavy_tail_upper{uIota, uIota}(iota, inst, condition_2(iota), pi_1(iota), pairCubeMeasure_1(iota, inst), instIsProbabilityMeasure{uIota, 0}(iota, map_1(iota), inst, map_2(iota), map_3(iota), map_4(iota)), (j : iota) ↦ (v : condition_4(iota)) ↦ difference(p, term_1(j, v)))
+  abbreviate pi_2(iota) = pi{uIota, 0}(iota)
+  abbreviate map_5(iota) = (a : iota) ↦ Prod_1
+  abbreviate map_6(iota) = (a : iota) ↦ instMeasurableSpace_1
+  abbreviate difference_1(p) = difference(p)
+  abbreviate measurable_difference_1(p) = measurable_difference(p)
+  abbreviate Measurable_comp_1(iota, p, j) = Measurable_comp{uIota, 0, 0}(condition_4(iota), Prod_1, Real, pi_2(iota)(map_5(iota), map_6(iota)), instMeasurableSpace_1, measurableSpace, difference_1(p), (v : condition_4(iota)) ↦ term_1(j, v), measurable_difference_1(p))
+  abbreviate iIndepFun_pi_1(iota, inst, p) = iIndepFun_pi{uIota, 0, 0}(iota, inst, map_1(iota), map_2(iota), map_3(iota), (i : iota) ↦ prod_instIsProbability_2, (x : iota) ↦ Real, (x : iota) ↦ measurableSpace, (j : iota) ↦ difference_1(p))
+  abbreviate iIndepFun_pi_2(iota, inst, p) = iIndepFun_pi_1(iota, inst, p)((x : iota) ↦ aemeasurable{0, 0}(Prod_1, Real, instMeasurableSpace_1, measurableSpace, difference_1(p), pairedMeasure, measurable_difference_1(p)))
+  abbreviate heavy_tail_upper_2(iota, inst, p) = heavy_tail_upper_1(iota, inst, p)((j : iota) ↦ Measurable_comp_1(iota, p, j)(measurable_pi_apply{uIota, 0}(iota, map_5(iota), map_6(iota), j)), iIndepFun_pi_2(iota, inst, p), p)
+  abbreviate map_7(iota) = (x : iota) ↦ Prod_1
+  abbreviate map_8(iota) = (i : iota) ↦ instMeasurableSpace_1
+  abbreviate map_9(iota) = (x : iota) ↦ pairedMeasure
+  abbreviate mp_ident_1(iota, inst) = mp_ident{0, uIota, 0}(∀ (x : iota), Prod_1, Prod_1, Real, pi_2(iota)(map_7(iota), map_8(iota)), instMeasurableSpace_1, measurableSpace, Measure_pi{uIota, 0}(iota, map_7(iota), inst, map_8(iota), map_9(iota)))
+  abbreviate mp_ident_2(iota, inst, j) = mp_ident_1(iota, inst)(pairedMeasure, eval{higher(uIota), 1}(iota, map_7(iota), j), measurePreserving_eval{uIota, 0}(iota, map_7(iota), inst, map_8(iota), map_9(iota), (i : iota) ↦ prod_instIsProbability_2, j))
+  abbreviate map_10(iota, inst, p, hp, hpmax, a) = (implicit r : Real) ↦ (hr : lt_3(r)) ↦ heavy_tail_upper_2(iota, inst, p)(hp, hpmax, (j : iota) ↦ mp_ident_2(iota, inst, j)(difference_1(p), measurable_difference_1(p)), a, r, hr)
+  by (implicit iota as "ι" : Sort{higher(uIota)}) ↦ (instance inst : Fintype_1(iota)) ↦ (implicit p : Real) ↦ (hp : lt_2(p)) ↦ (hpmax : le_2(p)) ↦ (a : condition_1(iota)) ↦ map_10(iota, inst, p, hp, hpmax, a)
+end
+
+-- ∀ {ι : Type uIota} [inst : Fintype ι] {p : ℝ},
+--   1 < p →
+--     ∀ (a : ι → ℝ),
+--       MeasureTheory.Integrable (OAI.ExactModuli.KW.diffRowSum p a)
+--         (OAI.ExactModuli.KW.pairCubeMeasure ι)
+theorem integrable_diffRowSum as "OAI.ExactModuli.KW.integrable_diffRowSum"{uIota}
+  abbreviate Elem_1 = Elem{0}(Real, unitInterval)
+  abbreviate Subtype_instMeasurable_1 = Subtype_instMeasurableSpace{0}(Real, (x : Real) ↦ mem{0, 0}(Real, Set{0}(Real), instMembership{0}(Real), unitInterval, x), measurableSpace)
+  abbreviate Fintype_1(iota) = Fintype{uIota}(iota)
+  abbreviate Prod_1 = Prod{0, 0}(Elem_1, Elem_1)
+  abbreviate lt_1(p) = lt{0}(Real, instLT, ofNat{0}(Real, 1, toOfNat1{0}(Real, instOne)), p)
+  abbreviate instMeasurableSpace_1 = instMeasurableSpace{0, 0}(Elem_1, Elem_1, Subtype_instMeasurable_1, Subtype_instMeasurable_1)
+  abbreviate condition_2(iota) = ∀ (a : iota), Real
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace))
+  abbreviate toContinuousENorm_1 = toContinuousENorm{0}(Real, toSeminormedAddGroup{0}(Real, toSeminormedAddCommGroup{0}(Real, toNonUnitalSeminormedRing{0}(Real, toNonUnitalSeminormedCommRing{0}(Real, toSeminormedCommRing{0}(Real, normedCommRing))))))
+  abbreviate Integrable_1 = Integrable{0, uIota}(Real, toTopologicalSpace_1, toContinuousENorm_1)
+  abbreviate condition_3(iota) = ∀ (a : iota), Prod_1
+  abbreviate pi_1(iota) = pi{uIota, 0}(iota, (a : iota) ↦ Prod_1, (a : iota) ↦ instMeasurableSpace_1)
+  abbreviate pairCubeMeasure_1(iota, inst) = pairCubeMeasure{uIota}(iota, inst)
+  abbreviate condition_4(iota, inst) = ∀ (implicit p : Real), ∀ (hp : lt_1(p)), ∀ (a : condition_2(iota)), Integrable_1(condition_3(iota), pi_1(iota), diffRowSum{uIota}(iota, inst, p, a), pairCubeMeasure_1(iota, inst))
+  show ∀ (implicit iota as "ι" : Sort{higher(uIota)}), ∀ (instance inst : Fintype_1(iota)), condition_4(iota, inst)
+proof
+  abbreviate volume_1 = volume{0}(Elem_1, instMeasureSpaceElemReal)
+  abbreviate difference_1(p) = difference(p)
+  abbreviate condition_1(iota) = ∀ (x : iota), Prod_1
+  abbreviate map_1(iota) = (i : iota) ↦ instMeasurableSpace_1
+  abbreviate map_2(iota) = (i : iota) ↦ prod_instIsProbabilityMeasure{0, 0}(Elem_1, Elem_1, Subtype_instMeasurable_1, Subtype_instMeasurable_1, volume_1, volume_1, instIsProbabilityMeasureElemRealVolume, instIsProbabilityMeasureElemRealVolume)
+  abbreviate toNonUnitalNonAssocRin_1 = toNonUnitalNonAssocRing{0}(Real, toNonUnitalNonAssocCommRing{0}(Real, toNonUnitalCommRing{0}(Real, commRing)))
+  abbreviate toContinuousAdd_1 = toContinuousAdd{0}(Real, toTopologicalSpace_1, toNonUnitalNonAssocSemiring{0}(Real, toNonUnitalNonAssocRin_1), toIsSemitopologicalSemiring{0}(Real, toTopologicalSpace_1, toNonUnitalNonAssocRin_1, toIsSemitopologicalRing{0}(Real, toTopologicalSpace_1, toNonUnitalNonAssocRin_1, instIsTopologicalRingReal)))
+  abbreviate integrable_finsetSum_1(iota, inst) = integrable_finsetSum{uIota, 0, uIota}(condition_3(iota), pi_1(iota), pairCubeMeasure_1(iota, inst), Real, toTopologicalSpace_1, toESeminormedAddCommMonoid{0}(Real, toTopologicalSpace_1, toENormedAddCommMonoid{0}(Real, normedAddCommGroup)), toContinuousAdd_1, iota)
+  abbreviate term_1(a, i) = a(i)
+  abbreviate map_3(iota, p, a) = (i : iota) ↦ (a_2 as "a" : ∀ (a_2 as "a" : iota), Prod_1) ↦ hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), term_1(a, i), difference_1(p)(a_2(i)))
+  abbreviate Finset_1(iota) = Finset{uIota}(iota)
+  abbreviate map_4(iota) = (x : iota) ↦ Prod_1
+  abbreviate pi_2(iota) = pi{uIota, 0}(iota, map_4(iota), map_1(iota))
+  abbreviate map_5(iota) = (x : iota) ↦ pairedMeasure
+  abbreviate Measure_pi_1(iota, inst) = Measure_pi{uIota, 0}(iota, map_4(iota), inst, map_1(iota), map_5(iota))
+  abbreviate eval_1(iota, j) = eval{higher(uIota), 1}(iota, map_4(iota), j)
+  abbreviate comp_1(iota, p, j) = comp{higher(uIota), 1, 1}(condition_1(iota), Prod_1, Real, difference_1(p), eval_1(iota, j))
+  abbreviate Iff_mpr_1(iota, inst, p, j) = Iff_mpr(Integrable_1(condition_1(iota), pi_2(iota), comp_1(iota, p, j), Measure_pi_1(iota, inst)), Integrable{0, 0}(Real, toTopologicalSpace_1, toContinuousENorm_1, Prod_1, instMeasurableSpace_1, difference_1(p), pairedMeasure))
+  abbreviate integrable_comp_1(iota, inst) = integrable_comp{uIota, 0, 0}(condition_1(iota), Prod_1, Real, pi_2(iota), Measure_pi_1(iota, inst), instMeasurableSpace_1, toTopologicalSpace_1, toContinuousENorm_1, pairedMeasure)
+  abbreviate integrable_difference_1(p, hp) = integrable_difference(p, hp)
+  abbreviate integrable_comp_2(iota, inst, p, hp, j) = integrable_comp_1(iota, inst)(difference_1(p), eval_1(iota, j), measurePreserving_eval{uIota, 0}(iota, map_4(iota), inst, map_1(iota), map_5(iota), map_2(iota), j), aestronglyMeasurable{0, 0}(Prod_1, Real, instMeasurableSpace_1, pairedMeasure, toTopologicalSpace_1, toContinuousENorm_1, difference_1(p), integrable_difference_1(p, hp)))
+  abbreviate map_6(iota, inst, p, hp, a, j) = (a_2 as "a" : mem{uIota, uIota}(iota, Finset_1(iota), SetLike_instMembership{uIota, uIota}(Finset_1(iota), iota, instSetLike{uIota}(iota)), univ{uIota}(iota, inst), j)) ↦ const_mul{uIota, 0}(condition_1(iota), pi_2(iota), Measure_pi_1(iota, inst), Real, toNormedRing{0}(Real, normedCommRing), comp_1(iota, p, j), Iff_mpr_1(iota, inst, p, j)(integrable_comp_2(iota, inst, p, hp, j), integrable_difference_1(p, hp)), term_1(a, j))
+  abbreviate map_7(iota) = (instance inst : Fintype_1(iota)) ↦ (implicit p : Real) ↦ (hp : lt_1(p)) ↦ (a : condition_2(iota)) ↦ integrable_finsetSum_1(iota, inst)(univ{uIota}(iota, inst), map_3(iota, p, a), (j : iota) ↦ map_6(iota, inst, p, hp, a, j))
+  by (implicit iota as "ι" : Sort{higher(uIota)}) ↦ map_7(iota)
+end
+
+-- ∀ {ι : Type uIota} [inst : Fintype ι] (p : ℝ) (a : ι → ℝ),
+--   Measurable (OAI.ExactModuli.KW.diffRowSum p a)
+theorem measurable_diffRowSum as "OAI.ExactModuli.KW.measurable_diffRowSum"{uIota}
+  abbreviate Elem_1 = Elem{0}(Real, unitInterval)
+  abbreviate Subtype_instMeasurable_1 = Subtype_instMeasurableSpace{0}(Real, (x : Real) ↦ mem{0, 0}(Real, Set{0}(Real), instMembership{0}(Real), unitInterval, x), measurableSpace)
+  abbreviate Fintype_1(iota) = Fintype{uIota}(iota)
+  abbreviate condition_1(iota) = ∀ (a : iota), Real
+  abbreviate Prod_1 = Prod{0, 0}(Elem_1, Elem_1)
+  abbreviate condition_2(iota) = ∀ (a : iota), Prod_1
+  abbreviate instMeasurableSpace_1 = instMeasurableSpace{0, 0}(Elem_1, Elem_1, Subtype_instMeasurable_1, Subtype_instMeasurable_1)
+  abbreviate pi_2(iota) = pi{uIota, 0}(iota, (a : iota) ↦ Prod_1, (a : iota) ↦ instMeasurableSpace_1)
+  abbreviate Measurable_1(iota, inst, p, a) = Measurable{uIota, 0}(condition_2(iota), Real, pi_2(iota), measurableSpace, diffRowSum{uIota}(iota, inst, p, a))
+  show ∀ (implicit iota as "ι" : Sort{higher(uIota)}), ∀ (instance inst : Fintype_1(iota)), ∀ (p : Real), ∀ (a : condition_1(iota)), Measurable_1(iota, inst, p, a)
+proof
+  abbreviate difference_1(p) = difference(p)
+  abbreviate condition_3(iota) = ∀ (a : iota), Prod_1
+  abbreviate map_1(iota) = (a : iota) ↦ Prod_1
+  abbreviate map_2(iota) = (a : iota) ↦ instMeasurableSpace_1
+  abbreviate pi_1(iota) = pi{uIota, 0}(iota, map_1(iota), map_2(iota))
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace))
+  abbreviate toNonUnitalNonAssocRin_1 = toNonUnitalNonAssocRing{0}(Real, toNonUnitalNonAssocCommRing{0}(Real, toNonUnitalCommRing{0}(Real, commRing)))
+  abbreviate toNonUnitalNonAssocSem_1 = toNonUnitalNonAssocSemiring{0}(Real, toNonUnitalNonAssocRin_1)
+  abbreviate term_1(a, j) = a(j)
+  abbreviate measurableMul_1 = measurableMul{0}(Real, toTopologicalSpace_1, measurableSpace, borelSpace, instSecondCountableTopologyReal, toAdd{0}(Real, toAddZero{0}(Real, toAddZeroClass{0}(Real, toAddMonoid{0}(Real, instAddCommMonoid)))))
+  abbreviate measurableMul_2 = measurableMul_1(toContinuousAdd{0}(Real, toTopologicalSpace_1, toNonUnitalNonAssocSem_1, toIsSemitopologicalSemiring{0}(Real, toTopologicalSpace_1, toNonUnitalNonAssocRin_1, toIsSemitopologicalRing{0}(Real, toTopologicalSpace_1, toNonUnitalNonAssocRin_1, instIsTopologicalRingReal))))
+  abbreviate map_3(iota, p, a) = (j : iota) ↦ (v : ∀ (a_2 as "a" : iota), Prod_1) ↦ hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), term_1(a, j), difference_1(p)(v(j)))
+  abbreviate measurable_sum_1(iota, inst, p, a) = measurable_sum{0, uIota, uIota}(Real, iota, condition_2(iota), instAddCommMonoid, measurableSpace, measurableMul_2, pi_2(iota), map_3(iota, p, a), univ{uIota}(iota, inst))
+  abbreviate Finset_1(iota) = Finset{uIota}(iota)
+  abbreviate term_2(j, v) = v(j)
+  abbreviate ContinuousMul_measurab_1 = ContinuousMul_measurableMul{0}(Real, toTopologicalSpace_1, measurableSpace, borelSpace, instSecondCountableTopologyReal, instMul, toContinuousMul{0}(Real, toTopologicalSpace_1, toNonUnitalNonAssocSem_1, toIsTopologicalSemiring{0}(Real, toTopologicalSpace_1, toNonUnitalNonAssocRin_1, instIsTopologicalRingReal)))
+  abbreviate mul_1(iota, p, a, j) = mul{0, uIota}(Real, condition_3(iota), measurableSpace, instMul, pi_1(iota), (x : condition_3(iota)) ↦ a(j), (v : condition_3(iota)) ↦ difference(p, term_2(j, v)), ContinuousMul_measurab_1)
+  abbreviate Measurable_comp_1(iota, p, j) = Measurable_comp{uIota, 0, 0}(condition_3(iota), Prod_1, Real, pi_1(iota), instMeasurableSpace_1, measurableSpace, difference_1(p), (v : condition_3(iota)) ↦ term_2(j, v), measurable_difference(p))
+  abbreviate map_4(iota, inst, p, a, j) = (x : mem{uIota, uIota}(iota, Finset_1(iota), SetLike_instMembership{uIota, uIota}(Finset_1(iota), iota, instSetLike{uIota}(iota)), univ{uIota}(iota, inst), j)) ↦ mul_1(iota, p, a, j)(measurable_const{0, uIota}(Real, condition_3(iota), measurableSpace, pi_1(iota), term_1(a, j)), Measurable_comp_1(iota, p, j)(measurable_pi_apply{uIota, 0}(iota, map_1(iota), map_2(iota), j)))
+  by (implicit iota as "ι" : Sort{higher(uIota)}) ↦ (instance inst : Fintype_1(iota)) ↦ (p : Real) ↦ (a : condition_1(iota)) ↦ id{0}(Measurable_1(iota, inst, p, a), measurable_sum_1(iota, inst, p, a)((j : iota) ↦ map_4(iota, inst, p, a, j)))
+end
+
+-- (κ : Type uKappa) →
+--   (ι : Type uIota) →
+--     [Fintype κ] → [Fintype ι] → MeasureTheory.Measure (κ → ι → ↑unitInterval × ↑unitInterval)
+define pairedArrayMeasure as "OAI.ExactModuli.KW.pairedArrayMeasure"{uIota, uKappa} abbreviation reduction reducible
+  abbreviate Fintype_1(kappa) = Fintype{uKappa}(kappa)
+  abbreviate Fintype_2(iota) = Fintype{uIota}(iota)
+  abbreviate Elem_1 = Elem{0}(Real, unitInterval)
+  abbreviate Subtype_instMeasurable_1 = Subtype_instMeasurableSpace{0}(Real, (x : Real) ↦ mem{0, 0}(Real, Set{0}(Real), instMembership{0}(Real), unitInterval, x), measurableSpace)
+  abbreviate Prod_1 = Prod{0, 0}(Elem_1, Elem_1)
+  abbreviate condition_1(iota) = ∀ (a : iota), Prod_1
+  abbreviate map_1(kappa, iota) = (a : kappa) ↦ condition_1(iota)
+  abbreviate map_2(kappa, iota) = (a : kappa) ↦ pi{uIota, 0}(iota, (a_2 as "a" : iota) ↦ Prod_1, (a_2 as "a" : iota) ↦ instMeasurableSpace{0, 0}(Elem_1, Elem_1, Subtype_instMeasurable_1, Subtype_instMeasurable_1))
+  type ∀ (kappa as "κ" : Sort{higher(uKappa)}), ∀ (iota as "ι" : Sort{higher(uIota)}), ∀ (instance inst : Fintype_1(kappa)), ∀ (instance inst_2 as "inst" : Fintype_2(iota)), Measure{max(uIota, uKappa)}(∀ (a : kappa), condition_1(iota), pi{uKappa, uIota}(kappa, map_1(kappa, iota), map_2(kappa, iota)))
+  abbreviate map_3 = (kappa as "κ" : Sort{higher(uKappa)}) ↦ (iota as "ι" : Sort{higher(uIota)}) ↦ (instance inst : Fintype_1(kappa)) ↦ (instance inst_2 as "inst" : Fintype_2(iota)) ↦ Measure_pi{uKappa, uIota}(kappa, map_1(kappa, iota), inst, map_2(kappa, iota), (x : kappa) ↦ pairCubeMeasure{uIota}(iota, inst_2))
+  value map_3
+end
+
+-- {ι : Type uIota} → [Fintype ι] → ℝ → (ι → ℝ) → OAI.ExactModuli.KW.cube ι → ℝ
+define rowSum as "OAI.ExactModuli.KW.rowSum"{uIota} unfolding 42
+  abbreviate cube_1(iota) = cube{uIota}(iota)
+  abbreviate Fintype_1(iota) = Fintype{uIota}(iota)
+  abbreviate condition_1(iota) = ∀ (a : iota), Real
+  type ∀ (implicit iota as "ι" : Sort{higher(uIota)}), ∀ (instance inst : Fintype_1(iota)), ∀ (p : Real), ∀ (a : condition_1(iota)), ∀ (v : cube_1(iota)), Real
+  abbreviate map_1(iota, p, a, v) = (j : iota) ↦ hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), a(j), multiplier(p, v(j)))
+  abbreviate map_2(iota) = (instance inst : Fintype_1(iota)) ↦ (p : Real) ↦ (a : condition_1(iota)) ↦ (v : cube_1(iota)) ↦ sum{uIota, 0}(iota, Real, instAddCommMonoid, univ{uIota}(iota, inst), map_1(iota, p, a, v))
+  value (implicit iota as "ι" : Sort{higher(uIota)}) ↦ map_2(iota)
+end
+
+-- {κ : Type uKappa} →
+--   {ι : Type uIota} →
+--     (κ → Bool) → (κ → ι → ↑unitInterval × ↑unitInterval) → κ → OAI.ExactModuli.KW.cube ι
+define selectRows as "OAI.ExactModuli.KW.selectRows"{uIota, uKappa} unfolding 5
+  abbreviate Elem_1 = Elem{0}(Real, unitInterval)
+  abbreviate condition_1(kappa) = ∀ (a : kappa), Bool
+  abbreviate condition_2(kappa, iota) = ∀ (a : kappa), ∀ (a_2 as "a" : iota), Prod{0, 0}(Elem_1, Elem_1)
+  type ∀ (implicit kappa as "κ" : Sort{higher(uKappa)}), ∀ (implicit iota as "ι" : Sort{higher(uIota)}), ∀ (b : condition_1(kappa)), ∀ (v : condition_2(kappa, iota)), ∀ (a : kappa), cube{uIota}(iota)
+  abbreviate term_1(b, k) = b(k)
+  abbreviate term_2(v, k, j) = v(k, j)
+  abbreviate ite_1(b, v, k, j) = ite{1}(Elem_1, Eq{1}(Bool, term_1(b, k), true), instDecidableEqBool(term_1(b, k), true), snd{0, 0}(Elem_1, Elem_1, term_2(v, k, j)), fst{0, 0}(Elem_1, Elem_1, term_2(v, k, j)))
+  value (implicit kappa as "κ" : Sort{higher(uKappa)}) ↦ (implicit iota as "ι" : Sort{higher(uIota)}) ↦ (b : condition_1(kappa)) ↦ (v : condition_2(kappa, iota)) ↦ (k : kappa) ↦ (j : iota) ↦ ite_1(b, v, k, j)
+end
+
+-- (κ : Type uKappa) →
+--   (ι : Type uIota) →
+--     [Fintype κ] → [Fintype ι] → MeasureTheory.Measure (κ → OAI.ExactModuli.KW.cube ι)
+define arrayMeasure as "OAI.ExactModuli.KW.arrayMeasure"{uIota, uKappa} abbreviation reduction reducible
+  abbreviate Fintype_1(kappa) = Fintype{uKappa}(kappa)
+  abbreviate Fintype_2(iota) = Fintype{uIota}(iota)
+  abbreviate cube_1(iota) = cube{uIota}(iota)
+  abbreviate map_1(kappa, iota) = (a : kappa) ↦ cube_1(iota)
+  abbreviate map_2(iota) = (a : iota) ↦ Subtype_instMeasurableSpace{0}(Real, (x : Real) ↦ mem{0, 0}(Real, Set{0}(Real), instMembership{0}(Real), unitInterval, x), measurableSpace)
+  abbreviate map_3(kappa, iota) = (a : kappa) ↦ pi{uIota, 0}(iota, (a_2 as "a" : iota) ↦ Elem{0}(Real, unitInterval), map_2(iota))
+  type ∀ (kappa as "κ" : Sort{higher(uKappa)}), ∀ (iota as "ι" : Sort{higher(uIota)}), ∀ (instance inst : Fintype_1(kappa)), ∀ (instance inst_2 as "inst" : Fintype_2(iota)), Measure{max(uIota, uKappa)}(∀ (a : kappa), cube_1(iota), pi{uKappa, uIota}(kappa, map_1(kappa, iota), map_3(kappa, iota)))
+  abbreviate map_4 = (kappa as "κ" : Sort{higher(uKappa)}) ↦ (iota as "ι" : Sort{higher(uIota)}) ↦ (instance inst : Fintype_1(kappa)) ↦ (instance inst_2 as "inst" : Fintype_2(iota)) ↦ Measure_pi{uKappa, uIota}(kappa, map_1(kappa, iota), inst, map_3(kappa, iota), (x : kappa) ↦ cubeMeasure{uIota}(iota, inst_2))
+  value map_4
+end
+
+-- ∀ {ι : Type uIota} [inst : Fintype ι] {p : ℝ},
+--   1 < p →
+--     ∀ (a : ι → ℝ),
+--       MeasureTheory.Integrable (OAI.ExactModuli.KW.rowSum p a) (OAI.ExactModuli.KW.cubeMeasure ι)
+theorem integrable_rowSum as "OAI.ExactModuli.KW.integrable_rowSum"{uIota}
+  abbreviate Elem_1 = Elem{0}(Real, unitInterval)
+  abbreviate Subtype_instMeasurable_1 = Subtype_instMeasurableSpace{0}(Real, (x : Real) ↦ mem{0, 0}(Real, Set{0}(Real), instMembership{0}(Real), unitInterval, x), measurableSpace)
+  abbreviate Fintype_1(iota) = Fintype{uIota}(iota)
+  abbreviate lt_1(p) = lt{0}(Real, instLT, ofNat{0}(Real, 1, toOfNat1{0}(Real, instOne)), p)
+  abbreviate condition_1(iota) = ∀ (a : iota), Real
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace))
+  abbreviate toContinuousENorm_1 = toContinuousENorm{0}(Real, toSeminormedAddGroup{0}(Real, toSeminormedAddCommGroup{0}(Real, toNonUnitalSeminormedRing{0}(Real, toNonUnitalSeminormedCommRing{0}(Real, toSeminormedCommRing{0}(Real, normedCommRing))))))
+  abbreviate Integrable_1 = Integrable{0, uIota}(Real, toTopologicalSpace_1, toContinuousENorm_1)
+  abbreviate cube_1(iota) = cube{uIota}(iota)
+  abbreviate pi_1(iota) = pi{uIota, 0}(iota, (a : iota) ↦ Elem_1, (a : iota) ↦ Subtype_instMeasurable_1)
+  abbreviate cubeMeasure_1(iota, inst) = cubeMeasure{uIota}(iota, inst)
+  abbreviate condition_2(iota, inst) = ∀ (implicit p : Real), ∀ (hp : lt_1(p)), ∀ (a : condition_1(iota)), Integrable_1(cube_1(iota), pi_1(iota), rowSum{uIota}(iota, inst, p, a), cubeMeasure_1(iota, inst))
+  show ∀ (implicit iota as "ι" : Sort{higher(uIota)}), ∀ (instance inst : Fintype_1(iota)), condition_2(iota, inst)
+proof
+  abbreviate volume_1 = volume{0}(Elem_1, instMeasureSpaceElemReal)
+  abbreviate toNonUnitalNonAssocRin_1 = toNonUnitalNonAssocRing{0}(Real, toNonUnitalNonAssocCommRing{0}(Real, toNonUnitalCommRing{0}(Real, commRing)))
+  abbreviate toContinuousAdd_1 = toContinuousAdd{0}(Real, toTopologicalSpace_1, toNonUnitalNonAssocSemiring{0}(Real, toNonUnitalNonAssocRin_1), toIsSemitopologicalSemiring{0}(Real, toTopologicalSpace_1, toNonUnitalNonAssocRin_1, toIsSemitopologicalRing{0}(Real, toTopologicalSpace_1, toNonUnitalNonAssocRin_1, instIsTopologicalRingReal)))
+  abbreviate term_1(a, i) = a(i)
+  abbreviate Finset_1(iota) = Finset{uIota}(iota)
+  abbreviate integrable_finsetSum_1(iota, inst) = integrable_finsetSum{uIota, 0, uIota}(cube_1(iota), pi_1(iota), cubeMeasure_1(iota, inst), Real, toTopologicalSpace_1, toESeminormedAddCommMonoid{0}(Real, toTopologicalSpace_1, toENormedAddCommMonoid{0}(Real, normedAddCommGroup)), toContinuousAdd_1, iota)
+  abbreviate multiplier_1(p) = multiplier(p)
+  abbreviate map_1(iota, p, a) = (i : iota) ↦ (a_2 as "a" : cube{uIota}(iota)) ↦ hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), term_1(a, i), multiplier_1(p)(a_2(i)))
+  abbreviate condition_3(iota) = ∀ (x : iota), Elem_1
+  abbreviate map_2(iota) = (x : iota) ↦ Elem_1
+  abbreviate map_3(iota) = (i : iota) ↦ Subtype_instMeasurable_1
+  abbreviate pi_2(iota) = pi{uIota, 0}(iota, map_2(iota), map_3(iota))
+  abbreviate map_4(iota) = (x : iota) ↦ volume_1
+  abbreviate Measure_pi_1(iota, inst) = Measure_pi{uIota, 0}(iota, map_2(iota), inst, map_3(iota), map_4(iota))
+  abbreviate eval_1(iota, j) = eval{higher(uIota), 1}(iota, map_2(iota), j)
+  abbreviate comp_1(iota, p, j) = comp{higher(uIota), 1, 1}(condition_3(iota), Elem_1, Real, multiplier_1(p), eval_1(iota, j))
+  abbreviate Iff_mpr_1(iota, inst, p, j) = Iff_mpr(Integrable_1(condition_3(iota), pi_2(iota), comp_1(iota, p, j), Measure_pi_1(iota, inst)), Integrable{0, 0}(Real, toTopologicalSpace_1, toContinuousENorm_1, Elem_1, Subtype_instMeasurable_1, multiplier_1(p), volume_1))
+  abbreviate integrable_comp_1(iota, inst) = integrable_comp{uIota, 0, 0}(condition_3(iota), Elem_1, Real, pi_2(iota), Measure_pi_1(iota, inst), Subtype_instMeasurable_1, toTopologicalSpace_1, toContinuousENorm_1, volume_1)
+  abbreviate integrable_multiplier_1(p, hp) = integrable_multiplier(p, hp)
+  abbreviate integrable_comp_2(iota, inst, p, hp, j) = integrable_comp_1(iota, inst)(multiplier_1(p), eval_1(iota, j), measurePreserving_eval{uIota, 0}(iota, map_2(iota), inst, map_3(iota), map_4(iota), (i : iota) ↦ instIsProbabilityMeasureElemRealVolume, j), aestronglyMeasurable{0, 0}(Elem_1, Real, toMeasurableSpace{0}(Elem_1, instMeasureSpaceElemReal), volume_1, toTopologicalSpace_1, toContinuousENorm_1, multiplier_1(p), integrable_multiplier_1(p, hp)))
+  abbreviate map_5(iota, inst, p, hp, a, j) = (a_2 as "a" : mem{uIota, uIota}(iota, Finset_1(iota), SetLike_instMembership{uIota, uIota}(Finset_1(iota), iota, instSetLike{uIota}(iota)), univ{uIota}(iota, inst), j)) ↦ const_mul{uIota, 0}(condition_3(iota), pi_2(iota), Measure_pi_1(iota, inst), Real, toNormedRing{0}(Real, normedCommRing), comp_1(iota, p, j), Iff_mpr_1(iota, inst, p, j)(integrable_comp_2(iota, inst, p, hp, j), integrable_multiplier_1(p, hp)), term_1(a, j))
+  abbreviate map_6(iota) = (instance inst : Fintype_1(iota)) ↦ (implicit p : Real) ↦ (hp : lt_1(p)) ↦ (a : condition_1(iota)) ↦ integrable_finsetSum_1(iota, inst)(univ{uIota}(iota, inst), map_1(iota, p, a), (j : iota) ↦ map_5(iota, inst, p, hp, a, j))
+  by (implicit iota as "ι" : Sort{higher(uIota)}) ↦ map_6(iota)
+end
+
+-- ∀ {ι : Type uIota} [inst : Fintype ι] (p : ℝ) (a : ι → ℝ),
+--   Measurable (OAI.ExactModuli.KW.rowSum p a)
+theorem measurable_rowSum as "OAI.ExactModuli.KW.measurable_rowSum"{uIota}
+  abbreviate cube_1(iota) = cube{uIota}(iota)
+  abbreviate Elem_1 = Elem{0}(Real, unitInterval)
+  abbreviate Subtype_instMeasurable_1 = Subtype_instMeasurableSpace{0}(Real, (x : Real) ↦ mem{0, 0}(Real, Set{0}(Real), instMembership{0}(Real), unitInterval, x), measurableSpace)
+  abbreviate pi_1(iota) = pi{uIota, 0}(iota, (a : iota) ↦ Elem_1, (a : iota) ↦ Subtype_instMeasurable_1)
+  abbreviate Fintype_1(iota) = Fintype{uIota}(iota)
+  abbreviate condition_1(iota) = ∀ (a : iota), Real
+  abbreviate Measurable_1(iota, inst, p, a) = Measurable{uIota, 0}(cube_1(iota), Real, pi_1(iota), measurableSpace, rowSum{uIota}(iota, inst, p, a))
+  show ∀ (implicit iota as "ι" : Sort{higher(uIota)}), ∀ (instance inst : Fintype_1(iota)), ∀ (p : Real), ∀ (a : condition_1(iota)), Measurable_1(iota, inst, p, a)
+proof
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace))
+  abbreviate toNonUnitalNonAssocRin_1 = toNonUnitalNonAssocRing{0}(Real, toNonUnitalNonAssocCommRing{0}(Real, toNonUnitalCommRing{0}(Real, commRing)))
+  abbreviate toNonUnitalNonAssocSem_1 = toNonUnitalNonAssocSemiring{0}(Real, toNonUnitalNonAssocRin_1)
+  abbreviate term_1(a, j) = a(j)
+  abbreviate cube_2(iota) = cube{uIota}(iota)
+  abbreviate measurableMul_1 = measurableMul{0}(Real, toTopologicalSpace_1, measurableSpace, borelSpace, instSecondCountableTopologyReal, toAdd{0}(Real, toAddZero{0}(Real, toAddZeroClass{0}(Real, toAddMonoid{0}(Real, instAddCommMonoid)))))
+  abbreviate measurableMul_2 = measurableMul_1(toContinuousAdd{0}(Real, toTopologicalSpace_1, toNonUnitalNonAssocSem_1, toIsSemitopologicalSemiring{0}(Real, toTopologicalSpace_1, toNonUnitalNonAssocRin_1, toIsSemitopologicalRing{0}(Real, toTopologicalSpace_1, toNonUnitalNonAssocRin_1, instIsTopologicalRingReal))))
+  abbreviate Finset_1(iota) = Finset{uIota}(iota)
+  abbreviate term_2(j, v) = v(j)
+  abbreviate ContinuousMul_measurab_1 = ContinuousMul_measurableMul{0}(Real, toTopologicalSpace_1, measurableSpace, borelSpace, instSecondCountableTopologyReal, instMul, toContinuousMul{0}(Real, toTopologicalSpace_1, toNonUnitalNonAssocSem_1, toIsTopologicalSemiring{0}(Real, toTopologicalSpace_1, toNonUnitalNonAssocRin_1, instIsTopologicalRingReal)))
+  abbreviate multiplier_1(p) = multiplier(p)
+  abbreviate map_1(iota, p, a) = (j : iota) ↦ (v : cube{uIota}(iota)) ↦ hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), term_1(a, j), multiplier_1(p)(v(j)))
+  abbreviate measurable_sum_1(iota, inst, p, a) = measurable_sum{0, uIota, uIota}(Real, iota, cube_1(iota), instAddCommMonoid, measurableSpace, measurableMul_2, pi_1(iota), map_1(iota, p, a), univ{uIota}(iota, inst))
+  abbreviate map_2(iota) = (a : iota) ↦ Elem_1
+  abbreviate map_3(iota) = (a : iota) ↦ Subtype_instMeasurable_1
+  abbreviate pi_2(iota) = pi{uIota, 0}(iota, map_2(iota), map_3(iota))
+  abbreviate mul_1(iota, p, a, j) = mul{0, uIota}(Real, cube_2(iota), measurableSpace, instMul, pi_2(iota), (x : cube_2(iota)) ↦ a(j), (v : cube_2(iota)) ↦ multiplier(p, term_2(j, v)), ContinuousMul_measurab_1)
+  abbreviate Measurable_comp_1(iota, p, j) = Measurable_comp{uIota, 0, 0}(cube_2(iota), Elem_1, Real, pi_2(iota), Subtype_instMeasurable_1, measurableSpace, multiplier_1(p), (v : cube_2(iota)) ↦ term_2(j, v), measurable_multiplier(p))
+  abbreviate map_4(iota, inst, p, a, j) = (x : mem{uIota, uIota}(iota, Finset_1(iota), SetLike_instMembership{uIota, uIota}(Finset_1(iota), iota, instSetLike{uIota}(iota)), univ{uIota}(iota, inst), j)) ↦ mul_1(iota, p, a, j)(measurable_const{0, uIota}(Real, cube_2(iota), measurableSpace, pi_2(iota), term_1(a, j)), Measurable_comp_1(iota, p, j)(measurable_pi_apply{uIota, 0}(iota, map_2(iota), map_3(iota), j)))
+  by (implicit iota as "ι" : Sort{higher(uIota)}) ↦ (instance inst : Fintype_1(iota)) ↦ (p : Real) ↦ (a : condition_1(iota)) ↦ id{0}(Measurable_1(iota, inst, p, a), measurable_sum_1(iota, inst, p, a)((j : iota) ↦ map_4(iota, inst, p, a, j)))
+end
+
+-- ∀ {κ : Type uKappa} {ι : Type uIota} (b : κ → Bool) (v : κ → ι → ↑unitInterval × ↑unitInterval)
+--   (k : κ) (j : ι),
+--   OAI.ExactModuli.KW.selectRows b v k j = if b k = true then (v k j).2 else (v k j).1
+theorem eq_1 as "OAI.ExactModuli.KW.selectRows.eq_1"{uIota, uKappa}
+  abbreviate Elem_1 = Elem{0}(Real, unitInterval)
+  abbreviate condition_1(kappa) = ∀ (a : kappa), Bool
+  abbreviate condition_2(kappa, iota) = ∀ (a : kappa), ∀ (a_2 as "a" : iota), Prod{0, 0}(Elem_1, Elem_1)
+  abbreviate term_1(b, k) = b(k)
+  abbreviate term_2(v, k, j) = v(k, j)
+  abbreviate ite_1(b, v, k, j) = ite{1}(Elem_1, Eq{1}(Bool, term_1(b, k), true), instDecidableEqBool(term_1(b, k), true), snd{0, 0}(Elem_1, Elem_1, term_2(v, k, j)), fst{0, 0}(Elem_1, Elem_1, term_2(v, k, j)))
+  abbreviate selectRows_1(kappa, iota, b, v, k, j) = selectRows{uIota, uKappa}(kappa, iota, b, v, k, j)
+  abbreviate condition_3 = ∀ (implicit kappa as "κ" : Sort{higher(uKappa)}), ∀ (implicit iota as "ι" : Sort{higher(uIota)}), ∀ (b : condition_1(kappa)), ∀ (v : condition_2(kappa, iota)), ∀ (k : kappa), ∀ (j : iota), Eq{1}(Elem_1, selectRows_1(kappa, iota, b, v, k, j), ite_1(b, v, k, j))
+  show condition_3
+proof
+  by (implicit kappa as "κ" : Sort{higher(uKappa)}) ↦ (implicit iota as "ι" : Sort{higher(uIota)}) ↦ (b : condition_1(kappa)) ↦ (v : condition_2(kappa, iota)) ↦ (k : kappa) ↦ (j : iota) ↦ reflexivity{1}(Elem_1, selectRows_1(kappa, iota, b, v, k, j))
+end
+
+-- ∀ {κ : Type uKappa} {ι : Type uIota} [inst : Fintype κ] [inst_1 : Fintype ι] (b : κ → Bool),
+--   MeasureTheory.MeasurePreserving (OAI.ExactModuli.KW.selectRows b)
+--     (OAI.ExactModuli.KW.pairedArrayMeasure κ ι) (OAI.ExactModuli.KW.arrayMeasure κ ι)
+theorem measurePreserving_selectRows as "OAI.ExactModuli.KW.measurePreserving_selectRows"{uIota, uKappa}
+  abbreviate Fintype_1(kappa) = Fintype{uKappa}(kappa)
+  abbreviate Fintype_2(iota) = Fintype{uIota}(iota)
+  abbreviate Elem_1 = Elem{0}(Real, unitInterval)
+  abbreviate map_1 = (x : Real) ↦ mem{0, 0}(Real, Set{0}(Real), instMembership{0}(Real), unitInterval, x)
+  abbreviate Subtype_instMeasurable_1 = Subtype_instMeasurableSpace{0}(Real, map_1, measurableSpace)
+  abbreviate Prod_1 = Prod{0, 0}(Elem_1, Elem_1)
+  abbreviate instMeasurableSpace_1 = instMeasurableSpace{0, 0}(Elem_1, Elem_1, Subtype_instMeasurable_1, Subtype_instMeasurable_1)
+  abbreviate condition_1(iota) = ∀ (a : iota), Prod_1
+  abbreviate pi_1(iota) = pi{uIota, 0}(iota)
+  abbreviate pi_2(iota) = pi_1(iota)((a : iota) ↦ Prod_1, (a : iota) ↦ instMeasurableSpace_1)
+  abbreviate cube_1(iota) = cube{uIota}(iota)
+  abbreviate pi_3(iota) = pi_1(iota)((a : iota) ↦ Elem_1, (a : iota) ↦ Subtype_instMeasurable_1)
+  abbreviate condition_2(kappa) = ∀ (a : kappa), Bool
+  abbreviate pi_4(kappa) = pi{uKappa, uIota}(kappa)
+  abbreviate MeasurePreserving_1(kappa, iota) = MeasurePreserving{max(uIota, uKappa), max(uIota, uKappa)}(∀ (a : kappa), condition_1(iota), ∀ (a : kappa), cube_1(iota), pi_4(kappa)((a : kappa) ↦ condition_1(iota), (a : kappa) ↦ pi_2(iota)), pi_4(kappa)((a : kappa) ↦ cube_1(iota), (a : kappa) ↦ pi_3(iota)))
+  abbreviate MeasurePreserving_2(kappa, iota, inst, inst_2, b) = MeasurePreserving_1(kappa, iota)(selectRows{uIota, uKappa}(kappa, iota, b), pairedArrayMeasure{uIota, uKappa}(kappa, iota, inst, inst_2), arrayMeasure{uIota, uKappa}(kappa, iota, inst, inst_2))
+  show ∀ (implicit kappa as "κ" : Sort{higher(uKappa)}), ∀ (implicit iota as "ι" : Sort{higher(uIota)}), ∀ (instance inst : Fintype_1(kappa)), ∀ (instance inst_2 as "inst" : Fintype_2(iota)), ∀ (b : condition_2(kappa)), MeasurePreserving_2(kappa, iota, inst, inst_2, b)
+proof
+  abbreviate volume_1 = volume{0}(Elem_1, instMeasureSpaceElemReal)
+  abbreviate term_1(v, j) = v(j)
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate toMeasurableSpace_1 = toMeasurableSpace{0}(Elem_1, instMeasureSpaceElemReal)
+  abbreviate toUniformSpace_1 = toUniformSpace{0}(Real, pseudoMetricSpace)
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Real, toUniformSpace_1)
+  abbreviate term_2(b, k) = b(k)
+  abbreviate term_3(b, k) = b(k)
+  abbreviate measurePreserving_pi_1(kappa, iota, inst, inst_2) = measurePreserving_pi{uIota, uKappa, uIota}(kappa, inst, (x : kappa) ↦ condition_1(iota), (x : kappa) ↦ cube_1(iota), (i : kappa) ↦ pi_2(iota), (i : kappa) ↦ pi_3(iota), (x : kappa) ↦ pairCubeMeasure{uIota}(iota, inst_2))
+  abbreviate ite_1 = ite{1}(Elem_1)
+  abbreviate Eq_1 = Eq{1}(Bool)
+  abbreviate ite_2(b, k) = ite_1(Eq_1(term_3(b, k), true), instDecidableEqBool(term_3(b, k), true))
+  abbreviate snd_1 = snd{0, 0}(Elem_1, Elem_1)
+  abbreviate fst_1 = fst{0, 0}(Elem_1, Elem_1)
+  abbreviate map_2(iota) = (i : iota) ↦ Subtype_instMeasurable_1
+  abbreviate sigmaFinite_of_locally_1 = sigmaFinite_of_locallyFinite{0}(Elem_1)
+  abbreviate instTopologicalSpaceSu_1 = instTopologicalSpaceSubtype{0}(Real, map_1, toTopologicalSpace_1)
+  abbreviate secondCountableTopolog_1 = secondCountableTopology{0}(Real, toTopologicalSpace_1, unitInterval, instSecondCountableTopologyReal)
+  abbreviate isLocallyFiniteMeasure_1 = isLocallyFiniteMeasure_of_isFiniteMeasureOnCompacts{0}(Elem_1)
+  abbreviate Subtype_pseudoMetricSp_1 = Subtype_pseudoMetricSpace{0}(Real, pseudoMetricSpace, map_1)
+  abbreviate compactSpace_Icc_1 = compactSpace_Icc{0}(Real, instPreorder, toTopologicalSpace_1, toCompactIccSpace{0}(Real, instConditionallyCompleteLinearOrder, toTopologicalSpace_1, instOrderTopologyReal), ofNat_1(0, toOfNat0{0}(Real, instZero)))
+  abbreviate proper_of_compact_1 = proper_of_compact{0}(Elem_1, Subtype_pseudoMetricSp_1, compactSpace_Icc_1(ofNat_1(1, toOfNat1{0}(Real, instOne))))
+  abbreviate instWeaklyLocallyCompa_1 = instWeaklyLocallyCompactSpaceOfLocallyCompactSpace{0}(Elem_1, instTopologicalSpaceSu_1, locallyCompact_of_proper{0}(Elem_1, Subtype_pseudoMetricSp_1, proper_of_compact_1))
+  abbreviate toIsFiniteMeasureOnCom_1 = toIsFiniteMeasureOnCompacts{0}(Elem_1)
+  abbreviate instRegularOfBorelSpac_1 = instRegularOfBorelSpaceOfR1SpaceOfIsFiniteMeasure{0}(Elem_1)
+  abbreviate Subtype_borelSpace_1 = Subtype_borelSpace{0}(Real, toTopologicalSpace_1)
+  abbreviate Subtype_borelSpace_2 = Subtype_borelSpace_1(measurableSpace, borelSpace, map_1)
+  abbreviate instR1SpaceSubtype_1 = instR1SpaceSubtype{0}(Real, toTopologicalSpace_1, instR1Space{0}(Real, toTopologicalSpace_1, instRegularSpace{0}(Real, toTopologicalSpace_1, toCompletelyRegularSpace{0}(Real, toUniformSpace_1))), map_1)
+  abbreviate instInnerRegularCompac_1 = instInnerRegularCompactLTTopOfIsCompletelyPseudoMetrizableSpace{0}(Elem_1)
+  abbreviate toEMetricSpace_1 = toEMetricSpace{0}(Real, metricSpace)
+  abbreviate of_completeSpace_metri_1 = of_completeSpace_metrizable{0}(Elem_1, instUniformSpaceSubtype{0}(Real, map_1, toUniformSpace_1), complete_of_proper{0}(Elem_1, Subtype_pseudoMetricSp_1, proper_of_compact_1), instIsCountablyGeneratedProdElemUniformity{0}(Real, toUniformSpace_1, instIsCountablyGeneratedUniformity{0}(Real, toPseudoEMetricSpace{0}(Real, toEMetricSpace_1)), unitInterval))
+  abbreviate t0Space_1 = t0Space{0}(Real, toTopologicalSpace_1, toT0Space{0}(Real, toTopologicalSpace_1, instT35Space{0}(Real, toTopologicalSpace_1, instT4SpaceOfMetrizableSpace{0}(Real, toTopologicalSpace_1, metrizableSpace{0}(Real, toEMetricSpace_1)))))
+  abbreviate toIsCompletelyPseudoMe_1 = toIsCompletelyPseudoMetrizableSpace{0}(Elem_1, instTopologicalSpaceSu_1, toIsCompletelyMetrizableSpace{0}(Elem_1, instTopologicalSpaceSu_1, instPolishSpaceOfSeparableSpaceOfIsCompletelyMetrizableSpace{0}(Elem_1, instTopologicalSpaceSu_1, to_separableSpace{0}(Elem_1, instTopologicalSpaceSu_1, secondCountableTopolog_1), of_completeSpace_metri_1(t0Space_1(map_1)))))
+  abbreviate toIsFiniteMeasure_1 = toIsFiniteMeasure{0}(Elem_1)
+  abbreviate instIsZeroOrProbabilit_1 = instIsZeroOrProbabilityMeasureOfIsProbabilityMeasure{0}(Elem_1)
+  abbreviate instRegularOfBorelSpac_2 = instRegularOfBorelSpac_1(Subtype_instMeasurable_1, volume_1, instTopologicalSpaceSu_1, Subtype_borelSpace_2, instR1SpaceSubtype_1, instInnerRegularCompac_1(Subtype_instMeasurable_1, instTopologicalSpaceSu_1, secondCountableTopolog_1, toIsCompletelyPseudoMe_1, Subtype_borelSpace_2, volume_1), toIsFiniteMeasure_1(Subtype_instMeasurable_1, volume_1, instIsZeroOrProbabilit_1(Subtype_instMeasurable_1, volume_1, instIsProbabilityMeasureElemRealVolume)))
+  abbreviate sigmaFinite_of_locally_2 = sigmaFinite_of_locally_1(Subtype_instMeasurable_1, volume_1, instTopologicalSpaceSu_1, secondCountableTopolog_1, isLocallyFiniteMeasure_1(Subtype_instMeasurable_1, volume_1, instTopologicalSpaceSu_1, instWeaklyLocallyCompa_1, toIsFiniteMeasureOnCom_1(Subtype_instMeasurable_1, instTopologicalSpaceSu_1, volume_1, instRegularOfBorelSpac_2)))
+  abbreviate map_3(iota) = (i : iota) ↦ sigmaFinite_of_locally_2
+  abbreviate measurePreserving_pi_2(kappa, iota, inst, inst_2, b) = measurePreserving_pi_1(kappa, iota, inst, inst_2)((x : kappa) ↦ cubeMeasure{uIota}(iota, inst_2), (k : kappa) ↦ (v : condition_1(iota)) ↦ (j : iota) ↦ ite_2(b, k)(snd_1(term_1(v, j)), fst_1(term_1(v, j))), (i : kappa) ↦ sigmaFinite{uIota, 0}(iota, (i_2 as "i" : iota) ↦ Elem_1, inst_2, map_2(iota), (x : iota) ↦ volume_1, map_3(iota)))
+  abbreviate measurePreserving_pi_3(iota, inst) = measurePreserving_pi{0, uIota, 0}(iota, inst, (x : iota) ↦ Prod_1, (x : iota) ↦ Elem_1, (i : iota) ↦ instMeasurableSpace_1, map_2(iota), (x : iota) ↦ pairedMeasure, (x : iota) ↦ volume_1)
+  abbreviate snd_2(v) = snd_1(v)
+  abbreviate fst_2(v) = fst_1(v)
+  abbreviate map_4(b, k) = (v : Prod_1) ↦ ite_2(b, k)(snd_2(v), fst_2(v))
+  abbreviate MeasurePreserving_3 = MeasurePreserving{0, 0}(Prod_1, Elem_1, instMeasurableSpace_1, Subtype_instMeasurable_1)
+  abbreviate Eq_2(b, k) = Eq_1(term_2(b, k), true)
+  abbreviate term_4(b, k) = b(k)
+  abbreviate Eq_3(b, k) = Eq_1(term_4(b, k))
+  abbreviate Eq_4(b, k) = Eq_3(b, k)(true)
+  abbreviate instDecidableEqBool_1(b, k) = instDecidableEqBool(term_4(b, k), true)
+  abbreviate ite_3(b, k, v) = ite_1(Eq_4(b, k), instDecidableEqBool_1(b, k), snd_2(v), fst_2(v))
+  abbreviate map_5(b, k) = (v : Prod_1) ↦ ite_3(b, k, v)
+  abbreviate MeasurePreserving_4(b, k) = MeasurePreserving_3(map_5(b, k))
+  abbreviate MeasurePreserving_5(b, k) = MeasurePreserving_4(b, k)(pairedMeasure)
+  abbreviate MeasurePreserving_6(b, k) = MeasurePreserving_5(b, k)(volume_1)
+  abbreviate mpr_1(b, k) = mpr{0}(MeasurePreserving_6(b, k))
+  abbreviate map_6 = (v : Prod_1) ↦ snd_2(v)
+  abbreviate MeasurePreserving_7 = MeasurePreserving_3(map_6)
+  abbreviate MeasurePreserving_8 = MeasurePreserving_7(pairedMeasure)
+  abbreviate MeasurePreserving_9 = MeasurePreserving_8(volume_1)
+  abbreviate Eq_5(b, k) = Eq{1}(Prop, MeasurePreserving_6(b, k))
+  abbreviate Measure_1 = Measure{0}(Elem_1)
+  abbreviate congrFun_prime_1(b, k) = congrFun_prime{1, 1}(Measure_1(toMeasurableSpace_1), Prop, MeasurePreserving_5(b, k))
+  abbreviate Measure_2 = Measure{0}(Prod_1, instMeasurableSpace_1)
+  abbreviate condition_3 = ∀ (mub as "μb" : autoParam{1}(Measure_1(Subtype_instMeasurable_1), MeasurePreserving_auto_3)), Prop
+  abbreviate congrFun_prime_2(b, k) = congrFun_prime{1, 1}(Measure_2, condition_3, MeasurePreserving_4(b, k))
+  abbreviate congrArg_1(b, k) = congrArg{1, 1}(∀ (v : Prod_1), Elem_1, ∀ (mua as "μa" : autoParam{1}(Measure_2, MeasurePreserving_auto_1)), condition_3, map_5(b, k))
+  abbreviate functionExtensionality_1(b, k) = functionExtensionality{1, 1}(Prod_1, (x : Prod_1) ↦ Elem_1, (x : Prod_1) ↦ ite_3(b, k, x))
+  abbreviate trans_1(b, k) = trans{1}(Prop, Eq_4(b, k))
+  abbreviate Eq_6 = Eq_1(true)
+  abbreviate congrFun_prime_3(b, k) = congrFun_prime{1, 1}(Bool, Prop, Eq_3(b, k))
+  abbreviate congrArg_2(b, k) = congrArg{1, 1}(Bool, ∀ (a : Bool), Prop, term_4(b, k))
+  abbreviate trans_2(b, k, hb) = trans_1(b, k)(Eq_6(true), True, congrFun_prime_3(b, k)(Eq_6, congrArg_2(b, k)(true, Eq_1, hb), true), eq_self{1}(Bool, true))
+  abbreviate congrArg_3(b, k, hb) = congrArg_1(b, k)(map_6, MeasurePreserving_3, functionExtensionality_1(b, k)(snd_1, (v : Prod_1) ↦ ite_eq_left_of_eq_true{1}(Elem_1, Eq_4(b, k), instDecidableEqBool_1(b, k), snd_2(v), fst_2(v), trans_2(b, k, hb))))
+  abbreviate instSFiniteOfSigmaFini_1 = instSFiniteOfSigmaFinite{0}(Elem_1)
+  abbreviate Subtype_borelSpace_3 = Subtype_borelSpace_1(toMeasurableSpace{0}(Real, measureSpace), borelSpace, map_1)
+  abbreviate instRegularOfBorelSpac_3 = instRegularOfBorelSpac_1(toMeasurableSpace_1, volume_1, instTopologicalSpaceSu_1, Subtype_borelSpace_3, instR1SpaceSubtype_1, instInnerRegularCompac_1(toMeasurableSpace_1, instTopologicalSpaceSu_1, secondCountableTopolog_1, toIsCompletelyPseudoMe_1, Subtype_borelSpace_3, volume_1), toIsFiniteMeasure_1(toMeasurableSpace_1, volume_1, instIsZeroOrProbabilit_1(toMeasurableSpace_1, volume_1, instIsProbabilityMeasureElemRealVolume)))
+  abbreviate sigmaFinite_of_locally_3 = sigmaFinite_of_locally_1(toMeasurableSpace_1, volume_1, instTopologicalSpaceSu_1, secondCountableTopolog_1, isLocallyFiniteMeasure_1(toMeasurableSpace_1, volume_1, instTopologicalSpaceSu_1, instWeaklyLocallyCompa_1, toIsFiniteMeasureOnCom_1(toMeasurableSpace_1, instTopologicalSpaceSu_1, volume_1, instRegularOfBorelSpac_3)))
+  abbreviate mpr_2(b, k, hb) = mpr_1(b, k)(MeasurePreserving_9, id{0}(Eq_5(b, k)(MeasurePreserving_9), congrFun_prime_1(b, k)(MeasurePreserving_8, congrFun_prime_2(b, k)(MeasurePreserving_7, congrArg_3(b, k, hb), pairedMeasure), volume_1)), measurePreserving_snd{0, 0}(Elem_1, Elem_1, toMeasurableSpace_1, toMeasurableSpace_1, volume_1, volume_1, instSFiniteOfSigmaFini_1(toMeasurableSpace_1, volume_1, sigmaFinite_of_locally_3), instIsProbabilityMeasureElemRealVolume))
+  abbreviate map_7 = (v : Prod_1) ↦ fst_2(v)
+  abbreviate MeasurePreserving_10 = MeasurePreserving_3(map_7)
+  abbreviate MeasurePreserving_11 = MeasurePreserving_10(pairedMeasure)
+  abbreviate MeasurePreserving_12 = MeasurePreserving_11(volume_1)
+  abbreviate Eq_7 = Eq_1(false)
+  abbreviate trans_3(b, k, hb) = trans_1(b, k)(Eq_7(true), False, congrFun_prime_3(b, k)(Eq_7, congrArg_2(b, k)(false, Eq_1, of_not_eq_true(term_4(b, k), hb)), true), false_eq_true)
+  abbreviate congrArg_4(b, k, hb) = congrArg_1(b, k)(map_7, MeasurePreserving_3, functionExtensionality_1(b, k)(fst_1, (v : Prod_1) ↦ ite_eq_right_of_eq_false{1}(Elem_1, Eq_4(b, k), instDecidableEqBool_1(b, k), snd_2(v), fst_2(v), trans_3(b, k, hb))))
+  abbreviate mpr_3(b, k, hb) = mpr_1(b, k)(MeasurePreserving_12, id{0}(Eq_5(b, k)(MeasurePreserving_12), congrFun_prime_1(b, k)(MeasurePreserving_11, congrFun_prime_2(b, k)(MeasurePreserving_10, congrArg_4(b, k, hb), pairedMeasure), volume_1)), measurePreserving_fst{0, 0}(Elem_1, Elem_1, toMeasurableSpace_1, Subtype_instMeasurable_1, volume_1, volume_1, instSFiniteOfSigmaFini_1(Subtype_instMeasurable_1, volume_1, sigmaFinite_of_locally_2), instIsProbabilityMeasureElemRealVolume))
+  abbreviate dite_1(b, k) = dite{0}(MeasurePreserving_3(map_4(b, k), pairedMeasure, volume_1), Eq_2(b, k), instDecidableEqBool(term_2(b, k), true), (hb : Eq_2(b, k)) ↦ mpr_2(b, k, hb), (hb : Not(Eq_2(b, k))) ↦ mpr_3(b, k, hb))
+  abbreviate map_8(kappa, iota, inst) = (instance inst_2 as "inst" : Fintype_2(iota)) ↦ (b : condition_2(kappa)) ↦ id{0}(MeasurePreserving_2(kappa, iota, inst, inst_2, b), measurePreserving_pi_2(kappa, iota, inst, inst_2, b)((k : kappa) ↦ measurePreserving_pi_3(iota, inst_2)((x : iota) ↦ map_4(b, k), map_3(iota), (j : iota) ↦ dite_1(b, k))))
+  by (implicit kappa as "κ" : Sort{higher(uKappa)}) ↦ (implicit iota as "ι" : Sort{higher(uIota)}) ↦ (instance inst : Fintype_1(kappa)) ↦ map_8(kappa, iota, inst)
+end
