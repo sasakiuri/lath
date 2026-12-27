@@ -1,0 +1,35 @@
+test_both_checked_endpoints (tests.qualification_w01.DirectedEquality.test_both_checked_endpoints) ...   changeSecond 22ba6c30b519f415b8a5ebdf4eff31d75c7fac60d5208cb1eb6570bc0347e37c ∀ (x y : ℕ), x = y → x + x = x + y
+  changeFirst f329e7b20c35dd71ac973e44c251e2038457163b32bbedd93a8808a246079bd1 ∀ (x y : ℝ), x = y → x + x = y + x
+  restoreSecond 053cf029ecad1cc884ca907a39d9b2fd3705de4bcc0e06a3ceb8106ed8e89fe6 ∀ (x y : ℝ), x = y → y + y = y + x
+  restoreFirst 78855c933b9472cf456c9377eac6c569270f3c8f263e5f8d9078751e3bce36e9 ∀ (x y : ℕ), x = y → y + y = x + y
+  factorInside 855c3fe5d36e83f8f0ff91a6469204e6e2e3a8259bef1871a2d49e9f7708223c ∀ (x y : ℝ), x = y → x * x + x = x * y + x
+  twoLinks 77bc56b456ef404455a71df3c06897929a54f506b08a0a3fa3dee936790562ed ∀ (x y : ℕ), x = y → x = y → x * x = y * y
+  DirectedEquality.lean six complete proofs, seven selected occurrences
+  DirectedEquality.lath six complete proofs, seven selected occurrences
+ok
+test_inspection (tests.qualification_w01.DirectedEquality.test_inspection) ...   changeSecond 1 h [68, 69] forward x + x → x + y
+  changeFirst 1 h [194, 195] forward x + x → y + x
+  restoreSecond 1 h [330, 331] reverse y + y → y + x
+  restoreFirst 1 h [468, 469] reverse y + y → x + y
+  factorInside 1 h [656, 657] forward (x * x) + x → (x * y) + x
+  twoLinks 1 k [923, 924] forward x * x → x * y
+  twoLinks 2 h [927, 928] forward x * y → y * y
+ok
+test_lean_rejection_and_changed_operand (tests.qualification_w01.DirectedEquality.test_lean_rejection_and_changed_operand) ...   .pos [2] → .pos [1] rejected by Lean
+  [h] → [← h] rejected by Lean
+  k → h accepted by Lean, rejected by ordered body comparison
+ok
+test_scope_and_selection (tests.qualification_w01.DirectedEquality.test_scope_and_selection) ...   proof.replacement_ambiguous 'by substitution using h\nend'
+  proof.replacement_result 'by substitution using h at occurrence 1\nend'
+  proof.replacement_occurrence 'by substitution using h at occurrence 3\nend'
+  proof.replacement_result 'by substitution using h at occurrence 2\nend'
+  proof.replacement_equality 'by substitution using h at occurrence 2\nend'
+  scope.capture 'take y\n  by substitution using h at occurrence 2\nend'
+  scope.unbound 'have q : x = y\n  proof\n    have k : x = y by h\n    by k\n  end\n  by substitution using k at occurrence 2\nend'
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 178.231s
+
+OK
+Report SHA-256 988b6ba5530223fecccfcaa8ecf2f6620e36bdce15d9fdef983ce2d2861f36f1

@@ -907,12 +907,12 @@ title = "Rewrite a selected occurrence using a named equality"
 priority = "P2"
 milestone = "v0.10"
 dependencies = ["S03", "R04", "N03"]
-status = "Implemented"
+status = "Done"
 acceptance = "Check both directions and both occurrences of x in x + x given x = y. Record the chosen equality and typed occurrence. Reject ambiguous, out-of-scope and capturing substitutions. Verify the Lean proof and both conversion endpoints against the original claim."
 verify = "python3 tools/qualify.py run W01"
-evidence = ""
+evidence = "docs/evidence/W01.md"
 commit = "57eef41b3cdbe872fc6ef4370680346ab52ffb8d"
-issues = "Codex on work at /workspace/lath, base cb35c2029fb8ae0c98a21eb77cc69de7d422b79e. Typed one-occurrence substitution, inspection and paired conversions for naturals and reals implemented. Qualification with the six independent Lean declarations and altered controls pending."
+issues = "Verified seven selected uses in six declarations from both endpoints. Both directions and positions tested over natural and real sums and products. Rewriting under binders remains with SM01."
 weight = 4
 
 [[task]]
@@ -921,12 +921,12 @@ title = "Show each step of a bounded simplification"
 priority = "P2"
 milestone = "v0.10"
 dependencies = ["W01", "T03"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Demonstrate removal of additive zero and multiplicative one on both sides over ℕ and ℝ. Replay each prefix with the original goal, show residual obligations on exhaustion and preserve the ordered premises in a round trip. Reject the false identity x * 0 = x."
 verify = "python3 tools/qualify.py run W02"
 evidence = ""
 commit = ""
-issues = "Use a terminating list of identities and the shared search budget."
+issues = "Codex on work at /workspace/lath, base a6e774ef14106c61d1bd3521716759a162b1e9dd. Expose each step of removing additive zero and multiplicative one, using a bounded search with replay of partial results against the original equality and both endpoints."
 weight = 3
 
 [[task]]
