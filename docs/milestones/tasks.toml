@@ -1005,12 +1005,12 @@ title = "Preview proof impact across unsaved modules"
 priority = "P2"
 milestone = "v0.13"
 dependencies = ["J01", "A03", "H02"]
-status = "In Progress"
+status = "Done"
 acceptance = "Overlay two open files without changing disk sources or locks. Show the dependency path from an edited lemma to affected claims. Match clean checks after edit, undo and close. Discard late, cancelled and stale results and retain unrelated outcomes."
 verify = "python3 tools/qualify.py run J02"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base cf830797f0d168052332e8f6384dcd606c218d41. Unsaved relinking and restoration landed in 91d2413. Compare current dependency paths and all visible declaration outcomes against fresh project checks. Check cancellation, privacy, removal and rerouting."
+evidence = "docs/evidence/J02.md"
+commit = "90df3915a38cfb9374386f0167f8873cc51275af"
+issues = "All six cases passed. Fresh checks matched through dependency edits, route changes, removal, undo and close. Impact rechecks the entire linked project. A divergent edit to a shared diamond package is refused."
 weight = 4
 
 [[task]]
