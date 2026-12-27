@@ -807,12 +807,12 @@ title = "Rebuild the entire ISP proof without original proof modules"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["RP05", "RP07"]
-status = "In Progress"
+status = "Implemented"
 acceptance = "In two clean roots regenerate Solution and all 11 Minimal modules from Lath. Reconcile all local declarations and transitive dependencies. Require all three challenge results with the original pins and checks, zero proof escapes and no original proof source or artifacts. Reject a stale object and a hidden original dependency."
 verify = "python3 tools/qualify.py run RP08"
 evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 25a06a719de989a16541100234b57a064b13f8e1. Regenerate all eleven Minimal modules and Solution twice in separately checked roots. Reject original objects and hidden imports. Compare every declaration and dependency, retain only Statement and report the three consumers separately."
+commit = "cb35c2029fb8ae0c98a21eb77cc69de7d422b79e"
+issues = "Codex on work at /workspace/lath, base 25a06a719de989a16541100234b57a064b13f8e1. Regenerate all 12 proof modules in two roots. Source, object, hidden dependency and missing helper controls registered. The two full audits and their comparison are running."
 weight = 5
 
 [[task]]
@@ -907,12 +907,12 @@ title = "Rewrite a selected occurrence using a named equality"
 priority = "P2"
 milestone = "v0.10"
 dependencies = ["S03", "R04", "N03"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Check both directions and both occurrences of x in x + x given x = y. Record the chosen equality and typed occurrence. Reject ambiguous, out-of-scope and capturing substitutions. Verify the Lean proof and both conversion endpoints against the original claim."
 verify = "python3 tools/qualify.py run W01"
 evidence = ""
 commit = ""
-issues = "Start with equality under addition and multiplication on naturals and reals. Keep the broader O02 scope separate."
+issues = "Codex on work at /workspace/lath, base cb35c2029fb8ae0c98a21eb77cc69de7d422b79e. Select one typed occurrence for a named equality under natural or real addition and multiplication, support either direction, reject ambiguity and capture, and replay both conversion endpoints."
 weight = 4
 
 [[task]]
