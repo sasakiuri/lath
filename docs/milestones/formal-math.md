@@ -269,6 +269,13 @@ formalization.
 
 ## Source notices
 
+[ExactModuli.lath](Daugavet/ExactModuli.lath) adapts the two theorems in
+[OpenAI's ExactModuli.lean](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/Analysis/Daugavet/ExactModuli.lean)
+under the [Apache License 2.0](../../LICENSE). The supporting proof
+uses the positive one-sided modulus itself as the approximation error.
+At the normalized witness the upper bound on the pointwise modulus
+would then be strictly smaller than its infimum over all unit centers.
+
 [Main.lath](Daugavet/Main.lath) adapts the two published proofs in
 [OpenAI's Main.lean](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/Analysis/Daugavet/Main.lean)
 to explicit witness fields and ordered arguments under the

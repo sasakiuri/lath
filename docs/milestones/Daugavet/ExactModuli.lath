@@ -1,0 +1,132 @@
+-- Adapted from OpenAI's OAI/Analysis/Daugavet/ExactModuli.lean.
+-- Apache-2.0. See the notices in formal-math.md.
+module OAI.Analysis.Daugavet.ExactModuli
+import OAI.Analysis.Daugavet.EquivalentNorm
+namespace OAI.ExactModuli
+
+universe uX
+universe u_1
+use NormedAddCommGroup as NormedAddCommGroup
+use NormedSpace as NormedSpace
+use MeasurableSpace as MeasurableSpace
+use MeasureTheory.Measure as Measure
+use MeasureTheory.IsProbabilityMeasure as IsProbabilityMeasure
+use Submodule as Submodule
+use MeasureTheory.Lp as Lp
+use Set as Set
+use IsClosed as IsClosed
+use FiniteDimensional as FiniteDimensional
+use OAI.ExactModuli.MeasurePrecompactBall as MeasurePrecompactBall
+use OAI.ExactModuli.UnitSliceProperty as UnitSliceProperty
+use OAI.ExactModuli.Daugavet as Daugavet
+use OAI.ExactModuli.H as H
+use OAI.ExactModuli.D as D
+use Max.max as max
+use normSeminorm as normSeminorm
+use OAI.ExactModuli.averagedModulus as averagedModulus
+use OAI.ExactModuli.oneSidedModulus as oneSidedModulus
+use Seminorm as Seminorm
+use OAI.ExactModuli.EquivalentNorm as EquivalentNorm
+use OAI.ExactModuli.AUC as AUC
+
+use OAI.ExactModuli.equivalentNorm_supremum as supremum
+use OAI.ExactModuli.equivalentNorm_pos as positiveNorm
+use OAI.ExactModuli.seminorm_normalize as normalize
+use OAI.ExactModuli.normD_bound_at_original_unit as normBound
+use OAI.ExactModuli.normD_centers_bddBelow as bounded
+use OAI.ExactModuli.exact_pointwise as pointwise
+use OAI.ExactModuli.exact_center_infima as centers
+use OAI.ExactModuli.daugavet_unitSlice as slicesFromDaugavet
+
+use div_pos as positiveDivision
+use mul_pos as positiveProduct
+use four_pos as fourPositive
+use zero_lt_one as onePositive
+use lt_of_lt_of_eq as transport
+use Eq.symm as reverseEquality
+use Iff.mp as forward
+use Iff.mpr as backward
+use norm_pos_iff as normPositiveIff
+use add_pos as positiveSum
+use "div_lt_iff₀" as division
+use mul_comm as commute
+use "sub_lt_iff_lt_add'" as subtraction
+use le_of_lt as weaken
+use Inv.inv as inverse
+use csInf_le as infimumBound
+use Exists.intro as witness
+use And.intro as pair
+use Eq.refl as reflexivity
+use le_trans as transitive
+use not_lt_of_ge as incompatible
+
+theorem no_equivalent_auc
+  implicit X : Type(uX)
+  instance NormedAddCommGroup(X)
+  instance NormedSpace(ℝ, X)
+  assume infinite : ¬ FiniteDimensional(ℝ, X)
+  assume slices : UnitSliceProperty(X)
+  let N : Seminorm(ℝ, X)
+  assume equivalent : EquivalentNorm(N)
+  show ¬ AUC(N)
+proof
+  obtain R, positiveR, bound, approximate from supremum(infinite, equivalent)
+  have valid by equivalent
+  obtain a, b, positiveA, positiveB, comparison from equivalent
+  let t = a / (4 * b)
+  have tPositive by (positiveDivision(positiveA, positiveProduct(fourPositive, positiveB)) : 0 < t)
+
+  -- A positive modulus supplies its own approximation error.
+  assume convex
+  let error = oneSidedModulus(N, t)
+  have positive by convex(t, tPositive)
+  obtain x, unit, optimal from approximate(error, positive)
+  have normPositive by transport(onePositive, reverseEquality(unit))
+  have nonzero by forward(normPositiveIff, normPositive)
+  have positiveImage by positiveNorm(valid, nonzero)
+  have unitImage by normalize(N, positiveImage)
+  have upper by normBound(slices, N, positiveA, positiveB, comparison, bound, unit)
+
+  -- The upper bound at the normalized point is strictly below the infimum.
+  have productLimit by forward(division(positiveSum(onePositive, positive)), optimal)
+  have reversed by transport(productLimit, commute(N(x), 1 + error))
+  have quotient by backward(division(positiveImage), reversed)
+  have strict by backward(subtraction, quotient)
+  let y = inverse(N(x)) • x
+  have lower by infimumBound(bounded(infinite, valid, weaken(tPositive)),
+    witness(y, pair(unitImage, reflexivity(D(N, y, t)))))
+  by incompatible(transitive(lower, upper), strict)
+end
+
+theorem exact_main
+  implicit Omega : Type(u_1)
+  instance MeasurableSpace(Omega)
+  let measure : Measure(Omega)
+  instance IsProbabilityMeasure(measure)
+  let E : Submodule(ℝ, Lp(ℝ, 1, measure))
+  assume _ : IsClosed((E : Set(Lp(ℝ, 1, measure))))
+  assume infinite : ¬ FiniteDimensional(ℝ, E)
+  assume precompact : MeasurePrecompactBall(measure, E)
+  assume daugavet : Daugavet(E)
+  show (∀ x : E, ‖x‖ = 1 → ∀ t : ℝ, 0 < t →
+      H(normSeminorm(ℝ, E), x, t) = max(t / 2, t - 1) ∧
+      D(normSeminorm(ℝ, E), x, t) = max(0, t - 2)) ∧
+    (∀ t : ℝ, 0 < t →
+      averagedModulus(normSeminorm(ℝ, E), t) = max(t / 2, t - 1) ∧
+      oneSidedModulus(normSeminorm(ℝ, E), t) = max(0, t - 2)) ∧
+    (∀ N : Seminorm(ℝ, E), EquivalentNorm(N) → ¬ AUC(N))
+proof
+  first part
+    take x
+    assume unit
+    take t
+    assume positive
+    by pointwise(E, infinite, precompact, daugavet, unit, positive)
+  second part
+    first part
+      take t
+      assume positive
+      by centers(E, infinite, precompact, daugavet, positive)
+    second part
+      by no_equivalent_auc(infinite, slicesFromDaugavet(daugavet))
+end
