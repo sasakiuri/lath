@@ -1,0 +1,29 @@
+  lake build
+test_consumers_and_structures (tests.qualification_rp05.FinalOperator.test_consumers_and_structures) ...   lake env lean scripts/PrintAxioms.lean
+  lake env lean LathAudit.lean
+  lake env lean LathChallenge.lean
+  IspMinimal.exists_no_invariant_subspace checked supporting statement 63f81f9389793ee93aca181710d54cc4443c3b1d1380b42c6f89ad53fba85eb6
+  IspMinimal.ℓ2_separable checked supporting statement 951afbd8f4c8e249c5682ebed182e7b66ac6e5a35e81f47d7c0f4059aa086424
+  IspMinimal.ℓ2_not_finiteDimensional checked supporting statement 755e29a01c52e08623c823d1404db0daf0eab53b986ba642daeb92fd7eab425a
+  IspMinimal.theorem checked supporting statement 6110d60dc52a9bd3cd2f10cba719a7f8cc85a9f48ec6d0987f12b60362dad4f0
+  Solution.onL2 checked body 386857678a5be45b4ad2cd5d295346f61b46deb0b75a75fdf857db1bf5c5fe59
+  Solution.not_ISP checked body d8760b094d8f27f8e219376f48ef42a7ecc4c40429ce987b404acd88c07763c1
+  Solution.hilbert_space_form checked body becdd04272ff421c2d82208ba0d99e1b8a02b58b569833627945d909b04f5958
+  lake env comparator comparator.json
+  Running nanoda kernel on solution
+  nanoda kernel accepts the solution
+  Running Lean default kernel on solution.
+  Lean default kernel accepts the solution
+  Your solution is okay!
+ok
+test_finite_substitution_and_missing_density (tests.qualification_rp05.FinalOperator.test_finite_substitution_and_missing_density) ...   rejected ¬ FiniteDimensional(C, C) Module.Finite
+  rejected have dense by orthonormal(basis) type mismatch
+ok
+test_hidden_dependency_and_escapes (tests.qualification_rp05.FinalOperator.test_hidden_dependency_and_escapes) ... ok
+  report SHA256 11eeed7182a52a91f41ff798d1238e5954aac53366eeacc96282f09cd082b770
+
+----------------------------------------------------------------------
+Ran 3 tests in 1171.860s
+
+OK
+Report SHA-256 1d06280d07a99f81966771234cbfbf1f8fdf2664e97530aacf0844d833bbee2b

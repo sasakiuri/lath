@@ -723,12 +723,12 @@ title = "Reconstruct the final operator argument in Minimal.Main"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["RP04"]
-status = "In Progress"
+status = "Done"
 acceptance = "Replace Minimal.Main with Lath proofs of the existence theorem, separability, infinite dimensionality and existential formulation. Preserve generated instances and verify all three consumers without the original Main object. Reject finite-dimensional substitution and a missing density proof."
 verify = "python3 tools/qualify.py run RP05"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base f36c1696c98107710d9fc4a94515802c6818eb1e. Write the four Minimal.Main theorems, including density and an infinite linearly independent family. Remove the original Main and Solution sources, check instance choices and replay all three entry points."
+evidence = "docs/evidence/RP05.md"
+commit = "de571ea8148b2fd4269a18b2dec0379412d7ff86"
+issues = "Four checked Minimal.Main results and all three unchanged entry-point proof terms. Nanoda and Lean accepted the candidate. Ten published Minimal modules remain for RP06–RP08, including the two clean rebuilds."
 weight = 5
 
 [[task]]
