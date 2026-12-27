@@ -963,12 +963,12 @@ title = "Import typed local facts from Lean proofs"
 priority = "P2"
 milestone = "v0.12"
 dependencies = ["T03", "K03"]
-status = "In Progress"
+status = "Implemented"
 acceptance = "Import a typed have with an admitted proof term followed by exact or calc. Preserve local scope, proof uses and source locations in both directions. Reject escaping references and preserve unsupported source without running general tactics."
 verify = "python3 tools/qualify.py run L01"
 evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 1646b6e83261044c4a9b9f5d1ab71479bced1f46. Check the scope and source ranges of typed local Lean facts through exact and calculation finishes, including an explicit second premise. Preserve unsupported input before evaluation."
+commit = "039f9c5ce504380b8f445a8651bf41d7c607051d"
+issues = "Codex on work at /workspace/lath, base 1646b6e83261044c4a9b9f5d1ab71479bced1f46. Review the two endpoint replays, step ranges, same-named branch binders and pre-submission rejection cases."
 weight = 4
 
 [[task]]
