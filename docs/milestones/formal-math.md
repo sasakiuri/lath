@@ -242,6 +242,16 @@ Record this independently of the Daugavet project.
 
 Use [zeta23](https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f389da9b/zeta23) at the Anthropic revision
 with its own Lean `v4.33.0-rc2` and [Mathlib lock](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/zeta23/lake-manifest.json).
+The [project inventory](../../tools/formal_zeta.py) pins the separate
+`tools33` checkout, the upstream Landrun wrapper and the 17 names in
+comparator order. Read the imports of all 316 library sources, both
+challenge files and the solution with [the pinned Lean
+parser](../../backends/lean/formal/Imports.lean). Preserve the order and
+multiplicity of imports. The first entry point needs 117 library modules
+plus `ChallengeDeps` and the new `Solution`. The original 17 results
+reach 188 library modules plus those two modules. Build `Challenge`
+separately from the solution in both cases.
+
 For RP09 distinguish `two_thirds_on_critical_line` on the interval from
 $T$ to $2T$ from its cumulative variant starting at zero. Verify the
 quantifiers, real casts and lower bound after exporting the first proof.

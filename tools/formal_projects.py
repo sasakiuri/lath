@@ -55,6 +55,19 @@ def module_file(module):
 
 
 @dataclass(frozen=True)
+class Toolchain:
+    version: str
+    lean: str
+    mathlib: str
+    directory: str
+    tools: tuple[tuple[str, str], ...]
+    landrun_wrapper: tuple[str, str] | None = None
+
+
+LEAN_4341 = Toolchain("4.34.1", LEAN, MATHLIB, "tools34", tuple(TOOLS.items()))
+
+
+@dataclass(frozen=True)
 class Project:
     task: str
     checkout: str
@@ -70,10 +83,13 @@ class Project:
     extras: tuple[str, ...]
     nanoda: bool
     interfaces: tuple[str, ...] = ()
+    toolchain: Toolchain = LEAN_4341
+    library_root: str | None = None
+    default_build: bool = False
 
     @property
     def tools(self):
-        return {k: v for k, v in TOOLS.items() if k != "nanoda" or self.nanoda}
+        return {k: v for k, v in self.toolchain.tools if k != "nanoda" or self.nanoda}
 
     @property
     def modules(self):
@@ -85,7 +101,7 @@ class Project:
 
     @property
     def build(self):
-        if self.checkout == "anthropic":
+        if self.default_build:
             return ["lake", "build"]
         return ["lake", "build", self.solution, self.challenge]
 
@@ -96,7 +112,7 @@ class Project:
         project = repo / self.directory
         names = ["lean-toolchain", "lake-manifest.json", self.config, *self.extras,
                  *(module_file(m) for m in self.import_roots)]
-        folder = Path(module_file(self.library[0])).parent
+        folder = self.library_root or Path(module_file(self.library[0])).parent
         actual = {p.relative_to(project).as_posix() for p in (project / folder).rglob("*.lean")}
         require(actual == set(map(module_file, self.library)), "Missing or additional library module")
         if self.checkout == "openai":
@@ -116,9 +132,10 @@ class Project:
         manifest = files["lake-manifest.json"]
         require(digest(manifest) == self.manifest, "Foreign lock")
         packages = json.loads(manifest)["packages"]
-        require([p["rev"] for p in packages if p["name"] == "mathlib"] == [MATHLIB],
+        require([p["rev"] for p in packages if p["name"] == "mathlib"] == [self.toolchain.mathlib],
                 "Unexpected Mathlib revision")
-        require(files["lean-toolchain"] == b"leanprover/lean4:v4.34.1\n", "Foreign Lean pin")
+        pin = f"leanprover/lean4:v{self.toolchain.version}\n".encode()
+        require(files["lean-toolchain"] == pin, "Foreign Lean pin")
         config = files[self.config]
         spec = json.loads(config)
         require(spec["theorem_names"] == list(self.targets), "Changed theorem inventory")
@@ -215,26 +232,39 @@ ANTHROPIC = Project(
         Blocks Slots Lemma1 Lemma2Setup Lemma2Reach Lemma2Split Lemma2 Tower Construction Limit Main
     """.split()),
     ("lakefile.toml", "scripts/PrintAxioms.lean", "LICENSE", "NOTICE"), True, ("Statement",),
+    default_build=True,
 )
 
 
 def environment(root, project):
-    """Use a provisioned Lean 4.34.1 and checked, fixed comparison tools."""
+    """Use the project’s provisioned Lean and fixed comparison tools."""
+    compiler = project.toolchain
+    directory = root / compiler.directory
     env = {k: v for k, v in os.environ.items()
            if k in {"HOME", "PATH", "LANG", "LC_ALL", "LAKE_HOME", "TMPDIR"}}
     env.update(GIT_ALLOW_PROTOCOL="file", GIT_TERMINAL_PROMPT="0",
                MATHLIB_NO_CACHE_ON_UPDATE="1", LEAN_NUM_THREADS="3", LEAN_ABORT_ON_PANIC="1")
-    require(run(["lean", "--githash"], root, env).decode().strip() == LEAN, "Wrong Lean compiler")
-    require("Lean version 4.34.1" in run(["lake", "--version"], root, env).decode(), "Wrong Lake")
+    require(run(["lean", "--githash"], root, env).decode().strip() == compiler.lean,
+            "Wrong Lean compiler")
+    lake = run(["lake", "--version"], root, env).decode().strip()
+    require(lake.endswith(f"(Lean version {compiler.version})"), "Wrong Lake")
     for tool, pin in project.tools.items():
-        repo = root / "tools34" / tool
+        repo = directory / tool
         require(git(repo, "rev-parse", "HEAD", env=env).decode().strip() == pin
                 and not git(repo, "status", "--porcelain", env=env), f"Unpinned {tool}")
         name = "nanoda_bin" if tool == "nanoda" else tool
         path = shutil.which(name, path=env["PATH"])
-        expected = {"landrun": root / "tools34/bin/landrun",
+        expected = {"landrun": directory / "bin/landrun",
                     "nanoda": repo / "target/release/nanoda_bin"}.get(tool, repo / ".lake/build/bin" / name)
         require(path and Path(path).resolve() == expected, f"Wrong {tool} path")
         if tool != "comparator":
             env["COMPARATOR_" + tool.upper()] = str(Path(path).resolve())
+    if compiler.landrun_wrapper:
+        script, expected_hash = compiler.landrun_wrapper
+        wrapper = root / project.checkout / project.directory / script
+        require(script in project.extras and wrapper.resolve() == wrapper
+                and wrapper.is_file() and os.access(wrapper, os.X_OK)
+                and digest(wrapper.read_bytes()) == expected_hash, "Foreign Landrun wrapper")
+        env["PALOMAR_LANDRUN_BIN"] = env["COMPARATOR_LANDRUN"]
+        env["COMPARATOR_LANDRUN"] = str(wrapper)
     return env
