@@ -1,0 +1,34 @@
+test_both_endpoints (tests.qualification_m01.Integers.test_both_endpoints) ...   truncated 783115c1b9e05b8d19a409a9a335064d055811ad74a7eb4b352a44463dac5166 2 - 5 = 0 instSubNat instHSub instOfNatNat instOfNatNat instOfNatNat
+  signed fe5a9725af314039a7289e345bda6390670091632e8ed0148fef1b979093c5cd 2 - 5 = -3 Int.instSub instHSub instOfNat instOfNat Int.instNegInt instOfNat
+  negated 1ba3e737bf50b6cc082f7e48ad658512f54d0041f07d8c14ea4b3a592e112fb5 -(2 - 5) = 3 Int.instNegInt Int.instSub instHSub instOfNat instOfNat instOfNat
+  castFirst 1343db1ba2935e4f77092ec49df9e768eb203c8b3c00e73d757a52f22a35a319 ↑2 - 5 = -3 Int.instSub instHSub instNatCastInt instOfNatNat instOfNat Int.instNegInt instOfNat
+  castLast d0fa9877874e486d02a348cd8ba12ed5224c63cdb34e72650d105c77a9489a2d ↑(2 - 5) = 0 instNatCastInt instSubNat instHSub instOfNatNat instOfNatNat instOfNat
+  difference 9e9389605f5fed5b9235f59018e237257506da7f479b9eaba80883c22e87961a ∀ (n : ℕ) (z : ℤ), -(↑n - z) < -(↑n - z) + 1 Int.instLTInt Int.instNegInt Int.instSub instHSub instNatCastInt Int.instAdd instHAdd instOfNat
+  Integers.lean six statements and proof bodies checked
+  Integers.lath six statements and proof bodies checked
+ok
+test_kernel_controls (tests.qualification_m01.Integers.test_kernel_controls) ...   (2 : ℤ) - 5 = 0 rejected by Lean
+  (2 : ℕ) - 5 = 3 rejected by Lean
+  (↑(2 : ℕ) : ℤ) - 5 = 0 rejected by Lean
+  (↑((2 : ℕ) - 5) : ℤ) = -3 rejected by Lean
+  5 - 2 = 3 has distinct propositions over ℕ and ℤ
+ok
+test_paper (tests.qualification_m01.Integers.test_paper) ...   six mapped formulas and inferred domain ((2 - 5 : \mathbb{Z}) = (-3 : \mathbb{Z}))
+ok
+test_rejected_domains (tests.qualification_m01.Integers.test_rejected_domains) ...   (2 : ℕ) - 5 = 3 proof.reflexivity
+  (2 : ℤ) - 5 = 0 proof.reflexivity
+  (↑(2 : ℕ) : ℤ) - 5 = 0 proof.reflexivity
+  (↑((2 : ℕ) - 5) : ℤ) = -3 proof.reflexivity
+  2 - 5 = 0 type.ambiguous
+  n - z = z type.mismatch
+  -n = z type.mismatch
+  n = z type.mismatch
+  (n : ℤ) = z type.mismatch
+  (↑z : ℤ) = z type.mismatch
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 81.896s
+
+OK
+Report SHA-256 8afcdffc5746378eb8f91d047f5f16de982604546a34ac7ace04491e509a56b4

@@ -935,12 +935,12 @@ title = "Add integer expressions and explicit natural casts"
 priority = "P2"
 milestone = "v0.11"
 dependencies = ["S01", "R04", "T03"]
-status = "Implemented"
+status = "Done"
 acceptance = "Support ℤ literals, unary negation, integer and natural subtraction and explicit casts from ℕ. Check that 2 - 5 gives -3 in ℤ and 0 in ℕ. Reject accidental coercions. Preserve types, operations and chosen instances in Lean round trips and displayed formulas."
 verify = "python3 tools/qualify.py run M01"
-evidence = ""
+evidence = "docs/evidence/M01.md"
 commit = "e09d5e0ea98bcf4fc4908f0f5e53bb373b3a9f98"
-issues = "Codex on work at /workspace/lath, base f59bb2fd0173703085e5bbeeff811ef1590de7fb. Both endpoints, exact instance heads, cast order, rendered domains and ten negative cases passed locally. Recheck the four registered tests at the detached revision and review the evidence."
+issues = "Six statements and proof bodies passed from both endpoints, with explicit cast order and domains in the paper. Ten service counterexamples and four Lean rejections passed. Closed equality checks are bounded."
 weight = 5
 
 [[task]]
@@ -949,12 +949,12 @@ title = "Check exact fractions and rational cancellation"
 priority = "P2"
 milestone = "v0.11"
 dependencies = ["M01"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Represent ℚ literals, fractions and explicit integer casts exactly. Verify 1/3 + 1/6 = 1/2 and round-trip its types. Require evidence of x ≠ 0 for x / x = 1. Leave a missing premise open and reject zero-denominator fraction literals."
 verify = "python3 tools/qualify.py run M02"
 evidence = ""
 commit = ""
-issues = "Distinguish a written fraction from division by a variable. Follow Lean division semantics."
+issues = "Codex on work at /workspace/lath, base b7f7b529e1103b2c10f3281c1c3bb2dd0421b2a5. Add exact rational fractions and explicit integer embeddings. Preserve written operands and typed Lean instances, reject zero literal denominators and require the correct nonzero premise for cancellation."
 weight = 5
 
 [[task]]
