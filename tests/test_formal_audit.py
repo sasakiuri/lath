@@ -8,6 +8,7 @@ import unittest
 
 from tests.formal_audit import (check_comparator, printed_axioms, proof_boundary, read_records,
                                 reconcile)
+from tests.formal_reference import name_array
 from tools.formal_projects import ANTHROPIC
 
 
@@ -71,6 +72,15 @@ def sample():
 
 
 class EvidenceControls(unittest.TestCase):
+    def test_large_names(self):
+        self.assertEqual(name_array(["One", "Two"]), "#[`One, `Two]")
+        names = [f"OAI.Project.M{i}" for i in range(2924)]
+        term = name_array(names)
+        self.assertEqual(term.split('"')[1].split(" "), names)
+        for key in ("M..Foreign", "A B", "A.3", 'M"', "M\\A", "N\n#eval", "_root_.7"):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "Unsupported module"):
+                name_array(names + [key])
+
     def test_source_headers_and_proof_dependencies(self):
         solution, challenge, printed = sample()
         modules = solution[0]

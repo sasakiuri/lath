@@ -6,6 +6,7 @@ from hashlib import file_digest
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -25,10 +26,16 @@ def file_hash(path):
         return file_digest(stream, "sha256").hexdigest()
 
 
-def inspect_source(project, challenge):
-    def array(names):
+def name_array(names):
+    """Avoid a deeply nested array term for multi-thousand-module drivers."""
+    if len(names) <= 128:
         return "#[" + ", ".join("`" + n for n in names) + "]"
+    require(all(re.fullmatch(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*", n, re.ASCII) for n in names),
+            "Unsupported module name in large inventory")
+    return '(("' + " ".join(names) + '".splitOn " ").toArray.map String.toName)'
 
+
+def inspect_source(project, challenge):
     if challenge:
         first = project.challenge
         modules = (first,)
@@ -39,8 +46,8 @@ def inspect_source(project, challenge):
         forbidden = (project.challenge,)
     return (f"import {first}\n" + INSPECT.read_text(encoding="utf-8")
             + "\nset_option maxHeartbeats 400000000 in\nrun_meta do\n"
-            + f"  Lath.Reference.inspect {array(project.targets)} {array(modules)} "
-            + f"{array(forbidden)} {str(challenge).lower()}\n")
+            + f"  Lath.Reference.inspect {name_array(project.targets)} {name_array(modules)} "
+            + f"{name_array(forbidden)} {str(challenge).lower()}\n")
 
 
 @contextmanager

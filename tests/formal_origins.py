@@ -4,12 +4,12 @@ from collections import defaultdict
 import json
 
 from tests.formal_audit import encode, names
-from tests.formal_reference import INSPECT
+from tests.formal_reference import INSPECT, name_array
 from tools.formal_projects import digest, require
 
 
 def origin_driver(project):
-    array = "#[" + ", ".join("`" + m for m in project.modules) + "]"
+    array = name_array(project.modules)
     code = INSPECT.with_name("Origins.lean").read_text().removeprefix("import Lean\n")
     return ("\n" + code + "\nset_option maxHeartbeats 800000000 in\nrun_meta do\n"
             f"  Lath.Origins.inspect {array}\n")
