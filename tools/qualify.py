@@ -1230,6 +1230,27 @@ SUITES["H02"] = Suite(
 )
 
 
+REPLACEMENT_INPUTS = (
+    *SCALAR_INPUTS, "crates/lath/tests/replacement.rs", "docs/specification/language.md",
+    "docs/specification/directed-equality.md", "docs/specification/conversion.md",
+    "docs/milestones/features.md", "docs/milestones/DirectedEquality.lath",
+    "docs/milestones/DirectedEquality.lean", "tests/test_specification.py", "tests/test_mir.py",
+)
+REPLACEMENT_BINARIES = (*SCALAR_BINARIES, ".lake/build/lib/lean/backends/lean/Search.olean",
+                        ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Data/Real/Basic.olean")
+
+SUITES["W01"] = Suite(
+    "tests.qualification_w01",
+    (
+        "DirectedEquality.test_both_checked_endpoints",
+        "DirectedEquality.test_inspection",
+        "DirectedEquality.test_lean_rejection_and_changed_operand",
+        "DirectedEquality.test_scope_and_selection",
+    ),
+    REPLACEMENT_INPUTS, binaries=REPLACEMENT_BINARIES, executables=("lean", "lake"),
+)
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
