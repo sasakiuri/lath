@@ -991,12 +991,12 @@ title = "Navigate definitions and references across a locked project"
 priority = "P2"
 milestone = "v0.13"
 dependencies = ["P02", "P03", "A04"]
-status = "In Progress"
+status = "Done"
 acceptance = "On the four-file project fixture, follow conclusion to selected and fixed. Resolve both qualified value declarations independently. Give exact UTF-16 ranges for visible references and exclude private declarations. Keep standalone sessions isolated."
 verify = "python3 tools/qualify.py run J01"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base c84d48792dc2ab1389798bf004d602a7acce4238. Add opt-in locked project navigation for the four-file example with identity-scoped definitions, references and hover, exact UTF-16 locations and standalone isolation."
+evidence = "docs/evidence/J01.md"
+commit = "cf830797f0d168052332e8f6384dcd606c218d41"
+issues = "All five stdio checks passed. Exact UTF-16 locations, two qualified values, module visibility, input freshness and standalone isolation are covered. J02 owns unsaved overlays and proof checks."
 weight = 4
 
 [[task]]
@@ -1005,12 +1005,12 @@ title = "Preview proof impact across unsaved modules"
 priority = "P2"
 milestone = "v0.13"
 dependencies = ["J01", "A03", "H02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Overlay two open files without changing disk sources or locks. Show the dependency path from an edited lemma to affected claims. Match clean checks after edit, undo and close. Discard late, cancelled and stale results and retain unrelated outcomes."
 verify = "python3 tools/qualify.py run J02"
 evidence = ""
 commit = ""
-issues = "Use full project rechecking whenever dependency information is incomplete."
+issues = "Codex on work at /workspace/lath, base cf830797f0d168052332e8f6384dcd606c218d41. Overlay multiple open sources on a validated project, compare clean per-claim results and affected dependency paths, and retire stale or cancelled work across edit, undo and close."
 weight = 4
 
 [[task]]

@@ -1,0 +1,11 @@
+test_follow_proof (tests.qualification_j01.Navigation.test_follow_proof) ... ok
+test_isolation (tests.qualification_j01.Navigation.test_isolation) ... ok
+test_qualified_values (tests.qualification_j01.Navigation.test_qualified_values) ... ok
+test_stale_input (tests.qualification_j01.Navigation.test_stale_input) ... ok
+test_visibility (tests.qualification_j01.Navigation.test_visibility) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 19.494s
+
+OK
+Report SHA-256 48d9c5676ce7730581d609c93cc63a2dd1132ff071ca1be52f17775ae5a86271
