@@ -1,0 +1,89 @@
+# Reproduce the public Lean references
+
+OA02 and RP02 are optional development qualifications. Run them in a
+dedicated Linux x86-64 shell. Keep the ordinary Lath toolchain on Lean
+4.19.0. The commands below use the development split and do not import
+either project into Lath's worker.
+
+## Provision once
+
+Use a directory outside the Lath repository as `LATH_FORMAL_MATH_ROOT`.
+Review these exact revisions and their build scripts before provisioning.
+The paths in the table are relative to that directory.
+
+| Path | Repository | Commit |
+| --- | --- | --- |
+| `openai` | [openai/math](https://github.com/openai/math) | `25d68c071b4859f800ddbe07a3d51f37830104d2` |
+| `anthropic` | [anthropics/formal-math](https://github.com/anthropics/formal-math) | `6bb031d7ecd6f25331359cd20e5d4333f389da9b` |
+| `tools34/comparator` | [leanprover/comparator](https://github.com/leanprover/comparator) | `d03acab154d269c06e60e4de7e4cc85deebff94b` |
+| `tools34/lean4export` | [leanprover/lean4export](https://github.com/leanprover/lean4export) | `076e8e57707e813375e8f9da8bf989799ace9680` |
+| `tools34/landrun` | [zouuup/landrun](https://github.com/zouuup/landrun) | `811cfff51ceaf3d9843708aa6d22e9b84ccac8b4` |
+| `tools34/nanoda` (ISP) | [ammkrn/nanoda_lib](https://github.com/ammkrn/nanoda_lib) | `0da9f98feadd3a0a2ef4b3dbcf52a298a6fef929` |
+
+Use the native `lean` and `lake` binaries for Lean 4.34.1
+(`5045d0056413266e57c625dcd7c365b10e377c52`) on PATH for both project
+builds. Configure each dependency tree separately. Both lock Mathlib
+at `d13f23b723b8a846827a245b89c10fc7d3f11612`. Keep distinct package
+directories and cache roots. In `openai/lean` follow the
+[upstream instructions](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/ComparatorChallenges/README.md)
+including `lake update` to apply the published patches. Require an
+unchanged manifest afterwards. In `anthropic/isp-hilbert-spaces`
+use the committed lock. Provision external objects with
+`lake exe cache get` in each project. Retain the original Git objects
+of the packages. Only the published OpenAI patches may change them.
+
+Build Comparator with its own Lean 4.34.0 pin using `lake build comparator`.
+Build lean4export with Lean 4.34.1 using `lake build lean4export` from
+the native release, following the patch-version fallback in the
+[upstream script](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/.github/scripts/comparator-check.sh).
+Use `cargo build --release --locked` in nanoda for RP02. Put the
+landrun binary built from the pinned source in `tools34/bin/landrun`.
+Keep these tool repositories clean. Use a trusted installation and
+external Mathlib cache. The suite records tool hashes and checks sources
+and revisions. It does not bootstrap the compiler or rebuild Mathlib.
+
+## Replay
+
+Start in the Lath repository with native Lean 4.34.1 already on PATH.
+The results directory is optional. When present, each suite creates a
+new task directory with logs, a JSON report and gzip-compressed raw
+inspection records. Use a fresh results directory on each replay.
+
+```sh
+t="$LATH_FORMAL_MATH_ROOT/tools34"
+export PATH="$t/bin:$t/comparator/.lake/build/bin:$t/lean4export/.lake/build/bin:$t/nanoda/target/release:$PATH"
+export LATH_FORMAL_RESULTS="$(mktemp -d)"
+python3 tools/qualify.py run OA02 > "$LATH_FORMAL_RESULTS/OA02.json"
+python3 tools/qualify.py run RP02 > "$LATH_FORMAL_RESULTS/RP02.json"
+```
+
+Each suite verifies the selected Git blobs and the full lock, copies
+sources to a new directory and links only the track's provisioned package
+tree. It checks the fresh object inventory and the unchanged upstream
+comparison in that directory. The project lock, checked sources, package
+trees and tools are checked again after the run. No update command is
+part of qualification.
+
+* OA02 runs `lake build OAI.Analysis.Daugavet.Main ComparatorChallenges.DaugavetModuli`,
+  prints the axioms for all three names, and runs
+  `lake env comparator ComparatorChallenges/DaugavetModuli.json`.
+  The project disables nanoda.
+* RP02 runs `lake build`, `lake env lean scripts/PrintAxioms.lean` and
+  `lake env comparator comparator.json`. Require separate successful Lean
+  and nanoda verdicts.
+
+[Inspect.lean](../backends/lean/formal/Inspect.lean) runs twice in separate
+processes. Each imports one side and rejects imports of the other side's
+proofs. RP02 shares only the statement interface. Challenge placeholders
+may appear only on the statement side. Compare the checked types using
+ordered Core trees with explicit universe levels, application binder
+kinds and instance positions. Ignore binder spelling and node sharing.
+Compare every theorem's transitive axiom set with both Lean reports.
+Record direct type and proof edges, module inventories and the reachable
+local declarations. A graph digest hashes the concatenated compact JSON
+records in name order, UTF-8 with sorted keys and one LF per record.
+
+The qualification JSON binds the Lath revision, suite inputs and executable
+hashes. The transcript links the detailed project report by SHA-256.
+Build times, log hashes and binary artifacts can vary between machines.
+A reference pass alone earns no Lath entry-point credit.

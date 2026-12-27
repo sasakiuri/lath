@@ -985,6 +985,36 @@ SUITES["RP01"] = Suite(
     executables=("lean", "lake"),
 )
 
+FORMAL_PROJECT_INPUTS = (
+    "tools/formal_projects.py", "tests/formal_reference.py", "tests/formal_audit.py",
+    "tests/test_formal_projects.py", "tests/test_formal_audit.py",
+    "backends/lean/formal/Inspect.lean", "lath/backend.py", "tests/qualification_explicit.py",
+    "tests/test_check.py", "tests/test_reasons.py", "benchmarks/completion.py",
+    "docs/formal-builds.md", "docs/milestones/formal-math.md",
+    "docs/specification/audit.md", "docs/specification/correspondence.md",
+)
+FORMAL_TOOLS = ("git", "lean", "lake", "comparator", "landrun", "lean4export")
+
+SUITES["OA02"] = Suite(
+    "tests.qualification_oa02",
+    (
+        "Daugavet.test_foreign_lock",
+        "Daugavet.test_missing_target_or_changed_settings",
+        "Daugavet.test_reference",
+    ),
+    FORMAL_PROJECT_INPUTS, executables=FORMAL_TOOLS,
+)
+
+SUITES["RP02"] = Suite(
+    "tests.qualification_rp02",
+    (
+        "InvariantSubspace.test_foreign_lock",
+        "InvariantSubspace.test_missing_target_or_changed_settings",
+        "InvariantSubspace.test_reference",
+    ),
+    FORMAL_PROJECT_INPUTS, executables=(*FORMAL_TOOLS, "nanoda_bin"),
+)
+
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()

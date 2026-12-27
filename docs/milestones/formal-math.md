@@ -70,6 +70,9 @@ the analytic hypotheses is still part of the full proof.
 
 ## FM1 · First lemmas and reference builds
 
+See [isolated reference builds](../formal-builds.md) for the separate
+Lean 4.34.1 environment and the OA02 and RP02 commands.
+
 ### OpenAI · DaugavetModuli
 
 **OA01.** Port [`OAI.ExactModuli.half_envelope`](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/Analysis/Daugavet/UpperBounds.lean#L14-L19).
