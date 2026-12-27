@@ -935,12 +935,12 @@ title = "Add integer expressions and explicit natural casts"
 priority = "P2"
 milestone = "v0.11"
 dependencies = ["S01", "R04", "T03"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Support ℤ literals, unary negation, integer and natural subtraction and explicit casts from ℕ. Check that 2 - 5 gives -3 in ℤ and 0 in ℕ. Reject accidental coercions. Preserve types, operations and chosen instances in Lean round trips and displayed formulas."
 verify = "python3 tools/qualify.py run M01"
 evidence = ""
 commit = ""
-issues = "Add typed fixtures and independently written Lean targets for each new form. Preserve the existing natural-number grammar."
+issues = "Codex on work at /workspace/lath, base f59bb2fd0173703085e5bbeeff811ef1590de7fb. Extend the scalar grammar and typed expressions with integers, unary minus, truncated natural subtraction and written natural casts. Compare independent Lean terms, reject implicit coercions and check displayed formulas."
 weight = 5
 
 [[task]]
