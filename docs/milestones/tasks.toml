@@ -751,12 +751,12 @@ title = "Develop the finite-dimensional construction in Lath"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["RP04"]
-status = "Ready"
+status = "In Progress"
 acceptance = "Rebuild Blocks, Slots, Lemma1, Lemma2Setup, Lemma2Reach, Lemma2Split and Lemma2 in dependency order. Audit every local definition and proof, including the square bound, and replay their downstream uses. Reject a changed norm bound and a wrong index."
 verify = "python3 tools/qualify.py run RP06"
 evidence = ""
 commit = ""
-issues = "Start from Blocks and Slots. Develop the multiplier, reach and splitting arguments as reusable Lath declarations."
+issues = "Codex on work at /workspace/lath, base de571ea8148b2fd4269a18b2dec0379412d7ff86. Reconstruct all seven finite-dimensional modules. Develop explicit dependent expressions for complete proofs, compare every typed declaration to an independent inventory and replay downstream modules. Reject altered bounds and indices."
 weight = 5
 
 [[task]]
