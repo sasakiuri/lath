@@ -779,12 +779,12 @@ title = "Construct the tower and prove its limit properties"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["RP06"]
-status = "In Progress"
+status = "Implemented"
 acceptance = "Replace Tower, Construction and Limit with native declarations and proofs. Recheck the recursion, embeddings, convergence and invariant-subspace argument against the pinned statements. Reject an omitted limit estimate and an unavailable tower field."
 verify = "python3 tools/qualify.py run RP07"
 evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 9bbfb8e1c8116d4e2f4eade5aaeab8edcb93f6ce. Rebuild Tower, Construction and Limit. Add native support for their single-constructor families, audit recursors and all proof dependencies, and reject missing tower fields and limit bounds."
+commit = "153b1ff67205f960f61af251ade14cf138f157a3"
+issues = "Codex on work at /workspace/lath, base 9bbfb8e1c8116d4e2f4eade5aaeab8edcb93f6ce. The ten explicit modules, Main and Solution build without any original support. Confirm the independent declaration audit, two missing-premise controls and comparator on the pinned revision."
 weight = 5
 
 [[task]]
