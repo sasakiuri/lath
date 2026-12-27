@@ -1,0 +1,42 @@
+  lake build OAI.Analysis.Daugavet.Main ComparatorChallenges.DaugavetModuli
+test_all_three_proofs (tests.qualification_oa04.ExactModuli.test_all_three_proofs) ...   lake env lean LathAxioms.lean
+  lake env lean LathAudit.lean
+  lake env lean LathChallenge.lean
+  OAI.ExactModuli.no_equivalent_auc checked supporting statement 09d38fc123d39e3cc30fd9b26d9e54a6a6f3061e9af7b02d22b233e7bed8b6ec
+  OAI.ExactModuli.exact_main checked body f5bae6171ce3cd99d6f4947aae3001aba561e3db805035d8aefdb4fc74a56d58
+  OAI.ExactModuli.kadets_werner_existence checked body 97df82a43c5aac45b360619bea207b7f292eb0d33f44ae98f810f0773a699277
+  OAI.ExactModuli.exact_example checked body 352d279dff321cbfe6292357b6881c4bd8ff0a973b5988382a2c1ed0b65fb949
+  lake env comparator ComparatorChallenges/DaugavetModuli.json
+  Running Lean default kernel on solution.
+  Lean default kernel accepts the solution
+  Your solution is okay!
+ok
+test_forbidden_imports_and_admissions (tests.qualification_oa04.ExactModuli.test_forbidden_imports_and_admissions) ... ok
+test_modulus_and_strict_positivity (tests.qualification_oa04.ExactModuli.test_modulus_and_strict_positivity) ...   rejected oneSidedModulus(normSeminorm(ℝ, E), t) = max(0, t - 1) Type mismatch
+  rejected 0 ≤ t →
+      averagedModulus type mismatch
+  rejected pair(unit, type mismatch
+ok
+test_quantifiers_and_closure (tests.qualification_oa04.ExactModuli.test_quantifiers_and_closure) ...   Lean accepted (averagedModulus(normSeminorm(ℝ, E), 1) = max(1 / 2, 1 - 1) ∧
+      oneSidedModulus(normSeminorm(ℝ, E), 1) = max(0, 1 - 2)) ∧
+    (∀ N : Seminorm(ℝ, E), EquivalentNorm(N) → ¬ AUC(N))
+proof
+  first part
+    take x
+    assume unit
+    take t
+    assume positive
+    by pointwise(E, infinite, precompact, daugavet, unit, positive)
+  second part
+    first part
+      by centers(E, infinite, precompact, daugavet, (onePositive : (0 : ℝ) < 1))
+ comparison rejected Changed statement
+  Lean accepted  comparison rejected Changed statement
+ok
+  report SHA256 4883346751265f7b3dcfa3052bf23d5c5936fe2b3d13da11ae8b84398d7abb34
+
+----------------------------------------------------------------------
+Ran 4 tests in 1871.570s
+
+OK
+Report SHA-256 70aabf1a6c82bf9fc8906d33d009c3fa5487fca0c540e04ec395836e89b77567

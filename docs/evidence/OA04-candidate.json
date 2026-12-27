@@ -1,0 +1,2932 @@
+{
+  "allowedAxioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "audit": {
+    "challengeInventorySHA256": "1e5aed91c566b75aaf67abb154652f0abd69c79458191dbdf660741f1cba7ae7",
+    "graphSHA256": "a611359a7f6bf5f7f5ca2f3422fbd8b05fb3ff21d8174ad9917ce5f3ace759a3",
+    "localDeclarations": 493,
+    "localReachable": 374,
+    "modules": {
+      "OAI.Analysis.Daugavet.Clipping": {
+        "declarations": 36,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.Model"
+        ],
+        "inventorySHA256": "464ab23e29717215baf55e0f8b701aea85a6a641200821cdfa8ce95a423a2891",
+        "reachable": [
+          "OAI.ExactModuli.abs_scalarClip_eq_min",
+          "OAI.ExactModuli.abs_scalarClip_le",
+          "OAI.ExactModuli.abs_scalarClip_sub_le",
+          "OAI.ExactModuli.abs_sub_scalarClip",
+          "OAI.ExactModuli.clip",
+          "OAI.ExactModuli.clip._proof_1",
+          "OAI.ExactModuli.clipHeight",
+          "OAI.ExactModuli.clipHeight._proof_1",
+          "OAI.ExactModuli.clipHeight._proof_2",
+          "OAI.ExactModuli.clipHeight_nonneg",
+          "OAI.ExactModuli.clip_small_tail",
+          "OAI.ExactModuli.coeFn_clip",
+          "OAI.ExactModuli.coeFn_clipHeight",
+          "OAI.ExactModuli.cofinite_ker",
+          "OAI.ExactModuli.finite_clip_net",
+          "OAI.ExactModuli.finite_cokernel_half_clip",
+          "OAI.ExactModuli.finite_norming_kernel",
+          "OAI.ExactModuli.half_mass_of_norming",
+          "OAI.ExactModuli.half_mass_of_norming._abel_1_1",
+          "OAI.ExactModuli.measureDistance_nonneg",
+          "OAI.ExactModuli.measureDistance_threshold_nonempty",
+          "OAI.ExactModuli.norm_sub_clip",
+          "OAI.ExactModuli.overlap_identity",
+          "OAI.ExactModuli.scalarClip",
+          "OAI.ExactModuli.scalarClip_bounds",
+          "OAI.ExactModuli.scalarClip_diff_le_two",
+          "OAI.ExactModuli.scalarClip_eq_of_mem",
+          "OAI.ExactModuli.scalarClip_mono",
+          "OAI.ExactModuli.scalarClip_sub_le",
+          "OAI.ExactModuli.scalar_average_abs",
+          "OAI.ExactModuli.scalar_overlap",
+          "OAI.ExactModuli.small_set_integral_norm",
+          "OAI.ExactModuli.tail_lt_of_measureDistance_lt"
+        ]
+      },
+      "OAI.Analysis.Daugavet.ClosedUnion": {
+        "declarations": 13,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.Stages"
+        ],
+        "inventorySHA256": "52933e097f48193c77db157dc3cd594b179b3f5e199b8b8751d0437b050168fd",
+        "reachable": [
+          "OAI.ExactModuli.KW.constructedSpace_infiniteDimensional",
+          "OAI.ExactModuli.KW.constructedSpace_infiniteDimensional._proof_1_1",
+          "OAI.ExactModuli.KW.constructedSpace_measurePrecompact",
+          "OAI.ExactModuli.KW.constructedSpace_measurePrecompact._simp_1_1",
+          "OAI.ExactModuli.KW.constructedSpace_measurePrecompact._simp_1_2",
+          "OAI.ExactModuli.KW.constructed_ball_approx",
+          "OAI.ExactModuli.KW.constructed_ball_stage_control",
+          "OAI.ExactModuli.KW.constructed_sphere_approx",
+          "OAI.ExactModuli.KW.constructed_union_approx",
+          "OAI.ExactModuli.KW.stageError_eventually_small",
+          "OAI.ExactModuli.KW.stageError_tendsto",
+          "OAI.ExactModuli.KW.stage_ball_control",
+          "OAI.ExactModuli.KW.stage_ball_control_uniform"
+        ]
+      },
+      "OAI.Analysis.Daugavet.Diameter": {
+        "declarations": 10,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.Slices"
+        ],
+        "inventorySHA256": "dc029714799d22801b1d0cf62a33d3b440c818de0fde2830af6f26f38d1f7b01",
+        "reachable": [
+          "OAI.ExactModuli.cofinite_antipodal_endpoint",
+          "OAI.ExactModuli.cofinite_antipodal_endpoint._abel_1_1",
+          "OAI.ExactModuli.cofinite_antipodal_endpoint._abel_1_2",
+          "OAI.ExactModuli.cofinite_diametral_correction",
+          "OAI.ExactModuli.diametral_finite_image",
+          "OAI.ExactModuli.diametral_finite_norm",
+          "OAI.ExactModuli.dual_apply_le_norm",
+          "OAI.ExactModuli.slice_add_almost",
+          "OAI.ExactModuli.slices_finite_sum",
+          "OAI.ExactModuli.slices_finite_sum._abel_1_1"
+        ]
+      },
+      "OAI.Analysis.Daugavet.Enlargement": {
+        "declarations": 28,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.Joining"
+        ],
+        "inventorySHA256": "9caba72c5a193062542614754d502255360cc36beaf4c2f6c20d0078f3f01860",
+        "reachable": [
+          "OAI.ExactModuli.KW.EnlargementData",
+          "OAI.ExactModuli.KW.EnlargementData.additive",
+          "OAI.ExactModuli.KW.EnlargementData.averages",
+          "OAI.ExactModuli.KW.EnlargementData.contains",
+          "OAI.ExactModuli.KW.EnlargementData.copies",
+          "OAI.ExactModuli.KW.EnlargementData.copies_pos",
+          "OAI.ExactModuli.KW.EnlargementData.finiteCoordinates",
+          "OAI.ExactModuli.KW.EnlargementData.finiteDimensional",
+          "OAI.ExactModuli.KW.EnlargementData.mk",
+          "OAI.ExactModuli.KW.EnlargementData.space",
+          "OAI.ExactModuli.KW.EnlargementData.vectors",
+          "OAI.ExactModuli.KW.EnlargementData.vectors_mem",
+          "OAI.ExactModuli.KW.EnlargementData.vectors_unit",
+          "OAI.ExactModuli.KW.EnlargementData.wholeBall",
+          "OAI.ExactModuli.KW.finite_dimensional_enlargement"
+        ]
+      },
+      "OAI.Analysis.Daugavet.EquivalentNorm": {
+        "declarations": 22,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.UpperBounds"
+        ],
+        "inventorySHA256": "de99a9b4c71be0160ab1e967cc14f066388c8704cbe7836423ba5623f940c843",
+        "reachable": [
+          "OAI.ExactModuli.cofinite_has_Nunit",
+          "OAI.ExactModuli.equivalentNorm_pos",
+          "OAI.ExactModuli.equivalentNorm_supremum",
+          "OAI.ExactModuli.normD_bound_at_original_unit",
+          "OAI.ExactModuli.normD_bound_at_original_unit._abel_1_1",
+          "OAI.ExactModuli.normD_bound_at_original_unit._abel_1_2",
+          "OAI.ExactModuli.normD_centers_bddBelow",
+          "OAI.ExactModuli.normD_ge_neg_one",
+          "OAI.ExactModuli.normD_outer_bddAbove",
+          "OAI.ExactModuli.normOneSidedValues",
+          "OAI.ExactModuli.normOneSidedValues_bddBelow",
+          "OAI.ExactModuli.normOneSidedValues_nonempty",
+          "OAI.ExactModuli.seminorm_normalize",
+          "OAI.ExactModuli.seminorm_normalized_segment",
+          "OAI.ExactModuli.seminorm_segment_le"
+        ]
+      },
+      "OAI.Analysis.Daugavet.ExactModuli": {
+        "declarations": 2,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.EquivalentNorm"
+        ],
+        "inventorySHA256": "b97ea2e7d197f893efdb192ddc1ee902f538247fa335df76ce24fb4d9ff7c928",
+        "reachable": [
+          "OAI.ExactModuli.exact_main",
+          "OAI.ExactModuli.no_equivalent_auc"
+        ]
+      },
+      "OAI.Analysis.Daugavet.FiniteCoordinates": {
+        "declarations": 23,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.Recovery"
+        ],
+        "inventorySHA256": "e7ca9ded1052590b23df6d3ff5b1c82edffc6c1b8bb7aedc20d324aaae8bd401",
+        "reachable": [
+          "OAI.ExactModuli.KW.FiniteCoordinates",
+          "OAI.ExactModuli.KW.FiniteCoordinates._proof_1",
+          "OAI.ExactModuli.KW.FiniteCoordinates._proof_2",
+          "OAI.ExactModuli.KW.FiniteCoordinates._proof_3",
+          "OAI.ExactModuli.KW.KWL1",
+          "OAI.ExactModuli.KW.L1_norm_of_ae",
+          "OAI.ExactModuli.KW.coeFn_L1_smul_sum",
+          "OAI.ExactModuli.KW.coeFn_L1_sum",
+          "OAI.ExactModuli.KW.coordinatesL1",
+          "OAI.ExactModuli.KW.curry_mp",
+          "OAI.ExactModuli.KW.extend_coordinates",
+          "OAI.ExactModuli.KW.extend_coordinates._proof_1_1",
+          "OAI.ExactModuli.KW.extend_coordinates._proof_1_2",
+          "OAI.ExactModuli.KW.integrableL1",
+          "OAI.ExactModuli.KW.integrableL1._proof_1",
+          "OAI.ExactModuli.KW.integrableL1_ae",
+          "OAI.ExactModuli.KW.kwMeasure_probability",
+          "OAI.ExactModuli.KW.oldL1",
+          "OAI.ExactModuli.KW.oldL1._proof_1",
+          "OAI.ExactModuli.KW.oldL1_ae",
+          "OAI.ExactModuli.KW.splitCoordinates",
+          "OAI.ExactModuli.KW.splitCoordinates_mp"
+        ]
+      },
+      "OAI.Analysis.Daugavet.HeavyTails": {
+        "declarations": 34,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.SignAverages"
+        ],
+        "inventorySHA256": "3cde84c9236a9cb4a04dc7e23fbc322fd9b91a2c20a95a5289bc6790e0738cae",
+        "reachable": [
+          "OAI.ExactModuli.KW.abs_le_coefficientNorm",
+          "OAI.ExactModuli.KW.coefficientNorm",
+          "OAI.ExactModuli.KW.coefficientNorm_nonneg",
+          "OAI.ExactModuli.KW.coefficientNorm_rpow",
+          "OAI.ExactModuli.KW.difference_law_tail",
+          "OAI.ExactModuli.KW.heavy_tail_lower",
+          "OAI.ExactModuli.KW.heavy_tail_upper",
+          "OAI.ExactModuli.KW.scaled_difference_max_tail",
+          "OAI.ExactModuli.KW.scaled_difference_symmetric",
+          "OAI.ExactModuli.KW.scaled_difference_tail_lower",
+          "OAI.ExactModuli.KW.scaled_difference_tail_upper",
+          "OAI.ExactModuli.KW.sum_scaled_coefficients"
+        ]
+      },
+      "OAI.Analysis.Daugavet.Joining": {
+        "declarations": 11,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.ProductApproximation"
+        ],
+        "inventorySHA256": "6049d9c5bbf78c1c21a02fefccd3ac47c7a1b6bf072552b88b2ead44ebff94de",
+        "reachable": [
+          "OAI.ExactModuli.KW.finiteDimensional_model",
+          "OAI.ExactModuli.KW.joinedCoordinates",
+          "OAI.ExactModuli.KW.joinedCoordinates_mp",
+          "OAI.ExactModuli.KW.joinedL1",
+          "OAI.ExactModuli.KW.joinedL1_measureDistance",
+          "OAI.ExactModuli.KW.joinedL1_old",
+          "OAI.ExactModuli.KW.joinedL1_range",
+          "OAI.ExactModuli.KW.productOperator_single"
+        ]
+      },
+      "OAI.Analysis.Daugavet.LimitingSlices": {
+        "declarations": 4,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.ClosedUnion"
+        ],
+        "inventorySHA256": "94b24ba0881d8c6f360d4c8723707012f1556c4ab60ed5007005e0ec4f466d9e",
+        "reachable": [
+          "OAI.ExactModuli.KW.constructedSpace_daugavet",
+          "OAI.ExactModuli.KW.constructedSpace_unitSlice",
+          "OAI.ExactModuli.KW.constructedSpace_unitSlice._abel_1_1",
+          "OAI.ExactModuli.unit_in_nonempty_slice"
+        ]
+      },
+      "OAI.Analysis.Daugavet.LowerBounds": {
+        "declarations": 27,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.Clipping"
+        ],
+        "inventorySHA256": "3cd00d7b13d0ee57faf940d59af7f25c9101dc0b035fc0c1de0c5051c06f69da",
+        "reachable": [
+          "OAI.ExactModuli.D_outer_bddAbove",
+          "OAI.ExactModuli.H_ge_half",
+          "OAI.ExactModuli.H_ge_t_sub_one",
+          "OAI.ExactModuli.H_outer_bddAbove",
+          "OAI.ExactModuli.averageValues",
+          "OAI.ExactModuli.averageValues_bddBelow",
+          "OAI.ExactModuli.averageValues_nonempty",
+          "OAI.ExactModuli.averagedIncrement_ge_t_sub_one",
+          "OAI.ExactModuli.averagedIncrement_le",
+          "OAI.ExactModuli.clipping_lower_bound",
+          "OAI.ExactModuli.cofinite_has_unit",
+          "OAI.ExactModuli.cofinite_nontrivial",
+          "OAI.ExactModuli.cofinite_top",
+          "OAI.ExactModuli.increment_normalize_le",
+          "OAI.ExactModuli.increment_normalize_le._simp_1_2",
+          "OAI.ExactModuli.le_D_of_cofinite",
+          "OAI.ExactModuli.le_H_of_cofinite",
+          "OAI.ExactModuli.norm_average_scale_le",
+          "OAI.ExactModuli.norm_ray_endpoint_bound",
+          "OAI.ExactModuli.norm_ray_ge_t_sub_one",
+          "OAI.ExactModuli.norm_ray_ge_t_sub_one._abel_1_1",
+          "OAI.ExactModuli.oneSidedValues",
+          "OAI.ExactModuli.oneSidedValues_bddBelow",
+          "OAI.ExactModuli.oneSidedValues_nonempty",
+          "OAI.ExactModuli.oneSided_lower_bound"
+        ]
+      },
+      "OAI.Analysis.Daugavet.Main": {
+        "declarations": 2,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.LimitingSlices"
+        ],
+        "inventorySHA256": "b66c2db5064d1adfa696b1a1cf99ab1169b828871663bd41c05783c9c4def31e",
+        "reachable": [
+          "OAI.ExactModuli.exact_example",
+          "OAI.ExactModuli.kadets_werner_existence"
+        ]
+      },
+      "OAI.Analysis.Daugavet.MeasureDistance": {
+        "declarations": 9,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.Enlargement"
+        ],
+        "inventorySHA256": "4fcfeadca32b78bbcba0e7413aeeeb307555c5008314f9410cfbf4a93b6880be",
+        "reachable": [
+          "OAI.ExactModuli.KW.normalizeL1_approx",
+          "OAI.ExactModuli.KW.sphere_normalize_approx",
+          "OAI.ExactModuli.measureDistance_le_of_norm_sub_lt_sq",
+          "OAI.ExactModuli.measureDistance_self",
+          "OAI.ExactModuli.measureDistance_triangle",
+          "OAI.ExactModuli.measureDistance_triangle._simp_1_1",
+          "OAI.ExactModuli.measureDistance_triangle._simp_1_2",
+          "OAI.ExactModuli.measureDistance_triangle._simp_1_3"
+        ]
+      },
+      "OAI.Analysis.Daugavet.Model": {
+        "declarations": 21,
+        "imports": [
+          "Init",
+          "Init",
+          "Mathlib"
+        ],
+        "inventorySHA256": "92e64066a9840ca9f10d4179b652b629768a4719f66c8628b4e34b029ce31646",
+        "reachable": [
+          "OAI.ExactModuli.AUC",
+          "OAI.ExactModuli.Cofinite",
+          "OAI.ExactModuli.D",
+          "OAI.ExactModuli.Daugavet",
+          "OAI.ExactModuli.Daugavet._proof_1",
+          "OAI.ExactModuli.Daugavet._proof_2",
+          "OAI.ExactModuli.Daugavet._proof_3",
+          "OAI.ExactModuli.EquivalentNorm",
+          "OAI.ExactModuli.H",
+          "OAI.ExactModuli.KWOmega",
+          "OAI.ExactModuli.MeasurePrecompactBall",
+          "OAI.ExactModuli.MeasurePrecompactBall._proof_1",
+          "OAI.ExactModuli.MeasurePrecompactBall._proof_2",
+          "OAI.ExactModuli.UnitSliceProperty",
+          "OAI.ExactModuli.averagedIncrement",
+          "OAI.ExactModuli.averagedIncrement._proof_1",
+          "OAI.ExactModuli.averagedModulus",
+          "OAI.ExactModuli.kwMeasure",
+          "OAI.ExactModuli.measureDistance",
+          "OAI.ExactModuli.measureDistance._proof_1",
+          "OAI.ExactModuli.oneSidedModulus"
+        ]
+      },
+      "OAI.Analysis.Daugavet.Multipliers": {
+        "declarations": 25,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.SliceCharacterization"
+        ],
+        "inventorySHA256": "2126397d36e825d9f82fd61d8a384c9c88ff53ba5eb2254d30a309a40980c267",
+        "reachable": [
+          "OAI.ExactModuli.KW.difference",
+          "OAI.ExactModuli.KW.difference_symmetric",
+          "OAI.ExactModuli.KW.difference_tail_lower",
+          "OAI.ExactModuli.KW.difference_tail_upper",
+          "OAI.ExactModuli.KW.integrable_difference",
+          "OAI.ExactModuli.KW.integrable_multiplier",
+          "OAI.ExactModuli.KW.integral_multiplier",
+          "OAI.ExactModuli.KW.measurable_difference",
+          "OAI.ExactModuli.KW.measurable_multiplier",
+          "OAI.ExactModuli.KW.multiplier",
+          "OAI.ExactModuli.KW.multiplier_nonneg",
+          "OAI.ExactModuli.KW.multiplier_tail",
+          "OAI.ExactModuli.KW.multiplier_tail_le",
+          "OAI.ExactModuli.KW.pairedMeasure",
+          "OAI.ExactModuli.KW.scale",
+          "OAI.ExactModuli.KW.scale_pos"
+        ]
+      },
+      "OAI.Analysis.Daugavet.ProductApproximation": {
+        "declarations": 16,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.ProductOperators"
+        ],
+        "inventorySHA256": "98f3c9d583d1989d0fb580639acb5d39ed7f8b60dbaa6d0ffd671b5719669439",
+        "reachable": [
+          "OAI.ExactModuli.KW.atoms_average_norm",
+          "OAI.ExactModuli.KW.atoms_average_norm._simp_1_1",
+          "OAI.ExactModuli.KW.normalizeL1",
+          "OAI.ExactModuli.KW.normalizeL1._proof_1",
+          "OAI.ExactModuli.KW.normalizeL1._proof_2",
+          "OAI.ExactModuli.KW.normalizeL1._proof_3",
+          "OAI.ExactModuli.KW.normalizeL1.eq_1",
+          "OAI.ExactModuli.KW.normalizeL1_ae",
+          "OAI.ExactModuli.KW.normalizeL1_mem",
+          "OAI.ExactModuli.KW.normalizeL1_norm",
+          "OAI.ExactModuli.KW.oldCombination_ae",
+          "OAI.ExactModuli.KW.productOperator_control",
+          "OAI.ExactModuli.measureDistance_le_of_tail",
+          "OAI.ExactModuli.measureDistance_pullback"
+        ]
+      },
+      "OAI.Analysis.Daugavet.ProductModels": {
+        "declarations": 18,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.HeavyTails"
+        ],
+        "inventorySHA256": "b58fc1525af2e901d796f5f4f05015c2c5ad0c73490b4582304a37152716bcbd",
+        "reachable": [
+          "OAI.ExactModuli.KW.arrayMeasure",
+          "OAI.ExactModuli.KW.cube",
+          "OAI.ExactModuli.KW.cubeMeasure",
+          "OAI.ExactModuli.KW.diffRowSum",
+          "OAI.ExactModuli.KW.diffRowSum_lower",
+          "OAI.ExactModuli.KW.diffRowSum_tail",
+          "OAI.ExactModuli.KW.integrable_diffRowSum",
+          "OAI.ExactModuli.KW.integrable_rowSum",
+          "OAI.ExactModuli.KW.measurable_rowSum",
+          "OAI.ExactModuli.KW.measurePreserving_selectRows",
+          "OAI.ExactModuli.KW.mp_ident",
+          "OAI.ExactModuli.KW.mp_integral",
+          "OAI.ExactModuli.KW.pairCubeMeasure",
+          "OAI.ExactModuli.KW.pairedArrayMeasure",
+          "OAI.ExactModuli.KW.rowSum",
+          "OAI.ExactModuli.KW.selectRows"
+        ]
+      },
+      "OAI.Analysis.Daugavet.ProductOperators": {
+        "declarations": 24,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.FiniteCoordinates"
+        ],
+        "inventorySHA256": "3535b0c2a6ef97d0f16d1d5aa5d34b77f8369be3d535de76518437651d025da7",
+        "reachable": [
+          "OAI.ExactModuli.KW.arrayMultiplier",
+          "OAI.ExactModuli.KW.arrayMultiplier_tail",
+          "OAI.ExactModuli.KW.array_coordinate_mp",
+          "OAI.ExactModuli.KW.atomL1",
+          "OAI.ExactModuli.KW.atomL1._proof_1",
+          "OAI.ExactModuli.KW.atomL1._proof_2",
+          "OAI.ExactModuli.KW.atomL1_ae",
+          "OAI.ExactModuli.KW.atomL1_near_additive",
+          "OAI.ExactModuli.KW.integrable_arrayMultiplier",
+          "OAI.ExactModuli.KW.integral_arrayMultiplier",
+          "OAI.ExactModuli.KW.matrixCombination",
+          "OAI.ExactModuli.KW.matrixCombination._proof_1",
+          "OAI.ExactModuli.KW.matrixCombination._proof_2",
+          "OAI.ExactModuli.KW.measurable_arrayMultiplier",
+          "OAI.ExactModuli.KW.norm_atomL1",
+          "OAI.ExactModuli.KW.productOperator",
+          "OAI.ExactModuli.KW.productOperator._proof_1",
+          "OAI.ExactModuli.KW.productOperator_ae",
+          "OAI.ExactModuli.KW.productOperator_zero_coeff"
+        ]
+      },
+      "OAI.Analysis.Daugavet.ProductSeparation": {
+        "declarations": 13,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.WholeBallCoefficients"
+        ],
+        "inventorySHA256": "eb7a149b7b874fae174795141e61b84589177701f5975fc6e93dc1f5c01688f3",
+        "reachable": [
+          "OAI.ExactModuli.KW.integrable_normalizeFunction",
+          "OAI.ExactModuli.KW.near_additivity",
+          "OAI.ExactModuli.KW.normalizeFunction",
+          "OAI.ExactModuli.KW.normalizeFunction_bounds",
+          "OAI.ExactModuli.KW.old_norm_on_good_set",
+          "OAI.ExactModuli.KW.restricted_markov"
+        ]
+      },
+      "OAI.Analysis.Daugavet.Recovery": {
+        "declarations": 5,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.WholeBallConcentration"
+        ],
+        "inventorySHA256": "cfb98520817caa18707ccf48fd484a5fd907ccab57082cfd986cd27ff190511e",
+        "reachable": [
+          "OAI.ExactModuli.KW.finite_coordinates_mp",
+          "OAI.ExactModuli.KW.infiniteCube",
+          "OAI.ExactModuli.KW.infiniteCubeMeasure",
+          "OAI.ExactModuli.KW.infinite_coordinate_mp",
+          "OAI.ExactModuli.KW.multiplier_averages"
+        ]
+      },
+      "OAI.Analysis.Daugavet.SignAverages": {
+        "declarations": 26,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.TailEstimates"
+        ],
+        "inventorySHA256": "653e30a5dfebc9cf0e42270ff0426b20882ba82eecfcb27145256071eb91d331",
+        "reachable": [
+          "OAI.ExactModuli.KW.expectation_lower_from_power_tail",
+          "OAI.ExactModuli.KW.expected_max_le_expected_abs_sum",
+          "OAI.ExactModuli.KW.independent_max_tail_lower",
+          "OAI.ExactModuli.KW.independent_max_tail_lower._simp_1_1",
+          "OAI.ExactModuli.KW.independent_max_tail_lower._simp_1_2",
+          "OAI.ExactModuli.KW.independent_max_tail_lower._simp_1_3",
+          "OAI.ExactModuli.KW.integrable_real_tail",
+          "OAI.ExactModuli.KW.norm_le_signAverage",
+          "OAI.ExactModuli.KW.one_sub_exp_neg_ge_half",
+          "OAI.ExactModuli.KW.signAverage",
+          "OAI.ExactModuli.KW.signSum",
+          "OAI.ExactModuli.KW.signSum_identDistrib"
+        ]
+      },
+      "OAI.Analysis.Daugavet.SliceCharacterization": {
+        "declarations": 2,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.ExactModuli"
+        ],
+        "inventorySHA256": "a370bcd735920b4ffacc10c048d99cbcac39554c8c19a001ce6b1ef5d9b20fb5",
+        "reachable": [
+          "OAI.ExactModuli.normalized_functional_slice_nonempty",
+          "OAI.ExactModuli.unitSlice_daugavet"
+        ]
+      },
+      "OAI.Analysis.Daugavet.Slices": {
+        "declarations": 7,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.LowerBounds"
+        ],
+        "inventorySHA256": "ffe9d69d3067b94e50d8702cb9a74e3fc444753149098fd35ce339a2569ae46c",
+        "reachable": [
+          "OAI.ExactModuli.bourgain_image",
+          "OAI.ExactModuli.closure_convexHull_exposed",
+          "OAI.ExactModuli.daugavet_normalized_slice",
+          "OAI.ExactModuli.daugavet_unitSlice",
+          "OAI.ExactModuli.exists_unit_near_opNorm",
+          "OAI.ExactModuli.exposed_small_slice",
+          "OAI.ExactModuli.exposed_support_approx"
+        ]
+      },
+      "OAI.Analysis.Daugavet.Stages": {
+        "declarations": 71,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.MeasureDistance"
+        ],
+        "inventorySHA256": "974475574a1fa79f46248128469ee38cb0b7169f7286adc7b93f567bef56f725",
+        "reachable": [
+          "OAI.ExactModuli.KW.ConstructionStage",
+          "OAI.ExactModuli.KW.ConstructionStage.finiteCoordinates",
+          "OAI.ExactModuli.KW.ConstructionStage.finiteDimensional",
+          "OAI.ExactModuli.KW.ConstructionStage.mk",
+          "OAI.ExactModuli.KW.ConstructionStage.nonzero",
+          "OAI.ExactModuli.KW.ConstructionStage.space",
+          "OAI.ExactModuli.KW.StepEstimates",
+          "OAI.ExactModuli.KW.StepEstimates.averages",
+          "OAI.ExactModuli.KW.StepEstimates.mk",
+          "OAI.ExactModuli.KW.StepEstimates.proper",
+          "OAI.ExactModuli.KW.StepEstimates.wholeBall",
+          "OAI.ExactModuli.KW.constructedSpace",
+          "OAI.ExactModuli.KW.constructedSpace._proof_1",
+          "OAI.ExactModuli.KW.constructedSpace._proof_2",
+          "OAI.ExactModuli.KW.constructedSpace_closed",
+          "OAI.ExactModuli.KW.constructedSpace_nonzero",
+          "OAI.ExactModuli.KW.initialStage",
+          "OAI.ExactModuli.KW.initialStage._proof_1",
+          "OAI.ExactModuli.KW.initialStage._proof_2",
+          "OAI.ExactModuli.KW.initialStage._proof_3",
+          "OAI.ExactModuli.KW.initialStage._proof_4",
+          "OAI.ExactModuli.KW.nextStage",
+          "OAI.ExactModuli.KW.nextStage._proof_1",
+          "OAI.ExactModuli.KW.nextStage_estimates",
+          "OAI.ExactModuli.KW.oneVector",
+          "OAI.ExactModuli.KW.oneVector._proof_1",
+          "OAI.ExactModuli.KW.oneVector._proof_2",
+          "OAI.ExactModuli.KW.oneVector._proof_3",
+          "OAI.ExactModuli.KW.oneVector._proof_4",
+          "OAI.ExactModuli.KW.oneVector_finiteCoordinates",
+          "OAI.ExactModuli.KW.oneVector_norm",
+          "OAI.ExactModuli.KW.stageError",
+          "OAI.ExactModuli.KW.stageError._proof_1",
+          "OAI.ExactModuli.KW.stageError_lt_one",
+          "OAI.ExactModuli.KW.stageError_pos",
+          "OAI.ExactModuli.KW.stageError_succ",
+          "OAI.ExactModuli.KW.stageSpace",
+          "OAI.ExactModuli.KW.stageSpace_finite",
+          "OAI.ExactModuli.KW.stageSpace_le_constructed",
+          "OAI.ExactModuli.KW.stageSpace_mono",
+          "OAI.ExactModuli.KW.stageSpace_nonzero",
+          "OAI.ExactModuli.KW.stageSpace_strictMono",
+          "OAI.ExactModuli.KW.stage_enlargement",
+          "OAI.ExactModuli.KW.stage_enlargement._simp_1_1",
+          "OAI.ExactModuli.KW.stage_enlargement._simp_1_2",
+          "OAI.ExactModuli.KW.stages",
+          "OAI.ExactModuli.KW.stages._f",
+          "OAI.ExactModuli.KW.stages.match_1",
+          "OAI.ExactModuli.KW.step_estimates",
+          "OAI.ExactModuli.KW.unionSpace"
+        ]
+      },
+      "OAI.Analysis.Daugavet.TailEstimates": {
+        "declarations": 13,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.Multipliers"
+        ],
+        "inventorySHA256": "a07c6bec37a6d88a6e14672cd7ac2bfb64e17141016756e51bc18873703dab35",
+        "reachable": [
+          "OAI.ExactModuli.KW.abs_hardTruncate_le",
+          "OAI.ExactModuli.KW.hardTruncate",
+          "OAI.ExactModuli.KW.hardTruncate_memLp",
+          "OAI.ExactModuli.KW.hardTruncate_neg",
+          "OAI.ExactModuli.KW.hardTruncate_sq_le_min_sq",
+          "OAI.ExactModuli.KW.hardTruncate_variance_bound",
+          "OAI.ExactModuli.KW.independent_symmetric_sum_tail",
+          "OAI.ExactModuli.KW.integral_hardTruncate_zero",
+          "OAI.ExactModuli.KW.integral_min_abs_sq",
+          "OAI.ExactModuli.KW.integral_min_sq_tail_bound",
+          "OAI.ExactModuli.KW.measurable_hardTruncate",
+          "OAI.ExactModuli.KW.measurable_real_tail"
+        ]
+      },
+      "OAI.Analysis.Daugavet.UpperBounds": {
+        "declarations": 6,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.Diameter"
+        ],
+        "inventorySHA256": "ab40af17c5b52f0cbb220a1177480e2796b98d840856a69034f4062e2c8d0a47",
+        "reachable": [
+          "OAI.ExactModuli.averaged_upper_bound",
+          "OAI.ExactModuli.cofinite_direction_upper",
+          "OAI.ExactModuli.exact_center_infima",
+          "OAI.ExactModuli.exact_pointwise",
+          "OAI.ExactModuli.half_envelope",
+          "OAI.ExactModuli.oneSided_upper_bound"
+        ]
+      },
+      "OAI.Analysis.Daugavet.WholeBallCoefficients": {
+        "declarations": 13,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.ProductModels"
+        ],
+        "inventorySHA256": "ccd721839babf996e116429722bb039746d611688e97c436aa1742b05eb8a83f",
+        "reachable": [
+          "OAI.ExactModuli.KW.abs_add_lower",
+          "OAI.ExactModuli.KW.coefficient_bound_108",
+          "OAI.ExactModuli.KW.concentration_center",
+          "OAI.ExactModuli.KW.diffRowSum_prod_tail",
+          "OAI.ExactModuli.KW.enlargedFunction",
+          "OAI.ExactModuli.KW.integrable_enlargedFunction",
+          "OAI.ExactModuli.KW.resampling_difference",
+          "OAI.ExactModuli.KW.resampling_difference._simp_1_2",
+          "OAI.ExactModuli.KW.rowSum_concentration"
+        ]
+      },
+      "OAI.Analysis.Daugavet.WholeBallConcentration": {
+        "declarations": 12,
+        "imports": [
+          "Init",
+          "Init",
+          "OAI.Analysis.Daugavet.ProductSeparation"
+        ],
+        "inventorySHA256": "50909c012645f2d6574e9ef70f19fc581f52814425b419f0659ea4a85aeb0884",
+        "reachable": [
+          "OAI.ExactModuli.KW.enlargement_parameters",
+          "OAI.ExactModuli.KW.integrable_oldCombination",
+          "OAI.ExactModuli.KW.oldCombination",
+          "OAI.ExactModuli.KW.whole_ball_approximation",
+          "OAI.ExactModuli.KW.whole_ball_approximation._simp_1_1",
+          "OAI.ExactModuli.KW.whole_ball_approximation._simp_1_2",
+          "OAI.ExactModuli.KW.whole_ball_approximation._simp_1_3",
+          "OAI.ExactModuli.KW.whole_ball_approximation._simp_1_4",
+          "OAI.ExactModuli.KW.whole_ball_approximation._simp_1_5",
+          "OAI.ExactModuli.KW.whole_ball_estimate"
+        ]
+      }
+    },
+    "reachable": 46735,
+    "targets": [
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "challenge": {
+          "core": "d339c460c83f009be699d2829d2e78721efa97a74f9e8cb00975282808bd81b4",
+          "instances": 9940,
+          "levelParams": [
+            "u_1"
+          ],
+          "nodes": 32897,
+          "statement": "∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure μ]\n  (E : Submodule ℝ ↥(MeasureTheory.Lp ℝ 1 μ)),\n  IsClosed ↑E →\n    ¬FiniteDimensional ℝ ↥E →\n      OAI.ExactModuli.MeasurePrecompactBall μ E →\n        OAI.ExactModuli.Daugavet ↥E →\n          (∀ (x : ↥E),\n              ‖x‖ = 1 →\n                ∀ (t : ℝ),\n                  0 < t →\n                    OAI.ExactModuli.H (normSeminorm ℝ ↥E) x t = max (t / 2) (t - 1) ∧\n                      OAI.ExactModuli.D (normSeminorm ℝ ↥E) x t = max 0 (t - 2)) ∧\n            (∀ (t : ℝ),\n                0 < t →\n                  OAI.ExactModuli.averagedModulus (normSeminorm ℝ ↥E) t = max (t / 2) (t - 1) ∧\n                    OAI.ExactModuli.oneSidedModulus (normSeminorm ℝ ↥E) t = max 0 (t - 2)) ∧\n              ∀ (N : Seminorm ℝ ↥E), OAI.ExactModuli.EquivalentNorm N → ¬OAI.ExactModuli.AUC N"
+        },
+        "challengeAxioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext",
+          "sorryAx"
+        ],
+        "local": 116,
+        "localProofDependencies": [
+          "OAI.ExactModuli.AUC",
+          "OAI.ExactModuli.D",
+          "OAI.ExactModuli.Daugavet",
+          "OAI.ExactModuli.EquivalentNorm",
+          "OAI.ExactModuli.H",
+          "OAI.ExactModuli.MeasurePrecompactBall",
+          "OAI.ExactModuli.averagedModulus",
+          "OAI.ExactModuli.daugavet_unitSlice",
+          "OAI.ExactModuli.exact_center_infima",
+          "OAI.ExactModuli.exact_pointwise",
+          "OAI.ExactModuli.no_equivalent_auc",
+          "OAI.ExactModuli.oneSidedModulus"
+        ],
+        "localSHA256": "aabf0263f705efe0b6bbcc5ef6241c825ed109e1bbee463f065c4bd08f428fc5",
+        "module": "OAI.Analysis.Daugavet.ExactModuli",
+        "name": "OAI.ExactModuli.exact_main",
+        "printedAxioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "proofDependencies": [
+          "AddCommGroup.toAddGroup",
+          "AddGroup.toSubNegMonoid",
+          "AddMonoid.toAddZeroClass",
+          "AddSubgroup",
+          "AddSubgroup.instAddSubgroupClass",
+          "AddSubgroup.instSetLike",
+          "AddSubgroupClass.toAddSubmonoidClass",
+          "AddSubmonoidClass.toAddCommMonoid",
+          "AddSubmonoidClass.toAddMonoid",
+          "AddZero.toZero",
+          "AddZeroClass.toAddZero",
+          "Algebra.id",
+          "And",
+          "And.intro",
+          "CommRing.toNonUnitalCommRing",
+          "CommSemiring.toSemiring",
+          "DistribMulAction.toDistribSMul",
+          "DistribSMul.toSMulZeroClass",
+          "DivInvMonoid.toDiv",
+          "ENNReal",
+          "ENNReal.instOne",
+          "Eq",
+          "FiniteDimensional",
+          "HDiv.hDiv",
+          "HSub.hSub",
+          "InnerProductSpace.toNormedSpace",
+          "IsClosed",
+          "IsScalarTower.left",
+          "IsScalarTower.right",
+          "IsSemitopologicalRing.toIsSemitopologicalSemiring",
+          "IsSemitopologicalSemiring.toContinuousAdd",
+          "IsTopologicalRing.toIsSemitopologicalRing",
+          "LT.lt",
+          "Max.max",
+          "MeasurableSpace",
+          "MeasureTheory.AEEqFun",
+          "MeasureTheory.AEEqFun.instAddCommMonoid",
+          "MeasureTheory.AEEqFun.instAddGroup",
+          "MeasureTheory.AEEqFun.instAddMonoid",
+          "MeasureTheory.IsProbabilityMeasure",
+          "MeasureTheory.Lp",
+          "MeasureTheory.Lp.instAddCommGroup",
+          "MeasureTheory.Lp.instIsScalarTower",
+          "MeasureTheory.Lp.instModule",
+          "MeasureTheory.Lp.instNormedAddCommGroup",
+          "MeasureTheory.Lp.instNormedSpace",
+          "MeasureTheory.Lp.instNormedSpace._proof_1",
+          "MeasureTheory.Measure",
+          "Membership.mem",
+          "Module.toDistribMulAction",
+          "Monoid.toMulAction",
+          "Nat",
+          "Nat.instAtLeastTwoHAddOfNat",
+          "Nat.instNeZeroSucc",
+          "NonUnitalCommRing.toNonUnitalNonAssocCommRing",
+          "NonUnitalNonAssocCommRing.toNonUnitalNonAssocRing",
+          "NonUnitalNonAssocRing.toNonUnitalNonAssocSemiring",
+          "Norm.norm",
+          "NormedAddCommGroup.toAddCommGroup",
+          "NormedAddCommGroup.toNorm",
+          "NormedAddCommGroup.toSeminormedAddCommGroup",
+          "NormedCommRing.toNormedRing",
+          "NormedCommRing.toSeminormedCommRing",
+          "NormedRing.toRing",
+          "NormedSpace.toModule",
+          "Not",
+          "OAI.ExactModuli.AUC",
+          "OAI.ExactModuli.D",
+          "OAI.ExactModuli.Daugavet",
+          "OAI.ExactModuli.EquivalentNorm",
+          "OAI.ExactModuli.H",
+          "OAI.ExactModuli.MeasurePrecompactBall",
+          "OAI.ExactModuli.averagedModulus",
+          "OAI.ExactModuli.daugavet_unitSlice",
+          "OAI.ExactModuli.exact_center_infima",
+          "OAI.ExactModuli.exact_pointwise",
+          "OAI.ExactModuli.no_equivalent_auc",
+          "OAI.ExactModuli.oneSidedModulus",
+          "OfNat.ofNat",
+          "One.toOfNat1",
+          "PseudoMetricSpace.toUniformSpace",
+          "RCLike.toInnerProductSpaceReal",
+          "Real",
+          "Real.commRing",
+          "Real.instAddCommMonoid",
+          "Real.instAddGroup",
+          "Real.instAddMonoid",
+          "Real.instCommSemiring",
+          "Real.instDivInvMonoid",
+          "Real.instDivisionRing",
+          "Real.instLT",
+          "Real.instMax",
+          "Real.instMonoid",
+          "Real.instMul",
+          "Real.instNatCast",
+          "Real.instOne",
+          "Real.instRCLike",
+          "Real.instRing",
+          "Real.instSub",
+          "Real.instZero",
+          "Real.isBoundedSMul",
+          "Real.normedAddCommGroup",
+          "Real.normedCommRing",
+          "Real.normedField",
+          "Real.semiring",
+          "Ring.toSemiring",
+          "SMulZeroClass.toSMul",
+          "Seminorm",
+          "SeminormedAddCommGroup.toIsTopologicalAddGroup",
+          "SeminormedAddCommGroup.toPseudoMetricSpace",
+          "SeminormedCommRing.toSeminormedRing",
+          "Semiring.toModule",
+          "SetLike.coe",
+          "SetLike.instMembership",
+          "Submodule",
+          "Submodule.addCommGroup",
+          "Submodule.module",
+          "Submodule.normedAddCommGroup",
+          "Submodule.normedSpace",
+          "Submodule.seminormedAddCommGroup",
+          "Submodule.setLike",
+          "Submodule.smul",
+          "Subtype",
+          "UniformSpace.toTopologicalSpace",
+          "Zero.toOfNat0",
+          "fact_one_le_one_ennreal",
+          "instHDiv",
+          "instHSub",
+          "instIsTopologicalAddGroupReal",
+          "instIsTopologicalRingReal",
+          "instOfNatAtLeastTwo",
+          "instOfNatNat",
+          "instSMulOfMul",
+          "normSeminorm"
+        ],
+        "solution": {
+          "core": "d339c460c83f009be699d2829d2e78721efa97a74f9e8cb00975282808bd81b4",
+          "instances": 9940,
+          "levelParams": [
+            "u_1"
+          ],
+          "nodes": 32897,
+          "statement": "∀ {Omega : Type u_1} [inst : MeasurableSpace Omega] (measure : MeasureTheory.Measure Omega)\n  [MeasureTheory.IsProbabilityMeasure measure] (E : Submodule ℝ ↥(MeasureTheory.Lp ℝ 1 measure)),\n  IsClosed ↑E →\n    ¬FiniteDimensional ℝ ↥E →\n      OAI.ExactModuli.MeasurePrecompactBall measure E →\n        OAI.ExactModuli.Daugavet ↥E →\n          (∀ (x : ↥E),\n              ‖x‖ = 1 →\n                ∀ (t : ℝ),\n                  0 < t →\n                    OAI.ExactModuli.H (normSeminorm ℝ ↥E) x t = max (t / 2) (t - 1) ∧\n                      OAI.ExactModuli.D (normSeminorm ℝ ↥E) x t = max 0 (t - 2)) ∧\n            (∀ (t : ℝ),\n                0 < t →\n                  OAI.ExactModuli.averagedModulus (normSeminorm ℝ ↥E) t = max (t / 2) (t - 1) ∧\n                    OAI.ExactModuli.oneSidedModulus (normSeminorm ℝ ↥E) t = max 0 (t - 2)) ∧\n              ∀ (N : Seminorm ℝ ↥E), OAI.ExactModuli.EquivalentNorm N → ¬OAI.ExactModuli.AUC N"
+        },
+        "transitive": 35115,
+        "transitiveSHA256": "f1c8631262672c077445b331df2aba8883c20b8cd9c170b248afc9528340d14a",
+        "typeDependencies": [
+          "AddCommGroup.toAddGroup",
+          "AddGroup.toSubNegMonoid",
+          "AddMonoid.toAddZeroClass",
+          "AddSubgroup",
+          "AddSubgroup.instAddSubgroupClass",
+          "AddSubgroup.instSetLike",
+          "AddSubgroupClass.toAddSubmonoidClass",
+          "AddSubmonoidClass.toAddCommMonoid",
+          "AddSubmonoidClass.toAddMonoid",
+          "AddZero.toZero",
+          "AddZeroClass.toAddZero",
+          "Algebra.id",
+          "And",
+          "CommRing.toNonUnitalCommRing",
+          "CommSemiring.toSemiring",
+          "DistribMulAction.toDistribSMul",
+          "DistribSMul.toSMulZeroClass",
+          "DivInvMonoid.toDiv",
+          "ENNReal",
+          "ENNReal.instOne",
+          "Eq",
+          "FiniteDimensional",
+          "HDiv.hDiv",
+          "HSub.hSub",
+          "InnerProductSpace.toNormedSpace",
+          "IsClosed",
+          "IsScalarTower.left",
+          "IsScalarTower.right",
+          "IsSemitopologicalRing.toIsSemitopologicalSemiring",
+          "IsSemitopologicalSemiring.toContinuousAdd",
+          "IsTopologicalRing.toIsSemitopologicalRing",
+          "LT.lt",
+          "Max.max",
+          "MeasurableSpace",
+          "MeasureTheory.AEEqFun",
+          "MeasureTheory.AEEqFun.instAddCommMonoid",
+          "MeasureTheory.AEEqFun.instAddGroup",
+          "MeasureTheory.AEEqFun.instAddMonoid",
+          "MeasureTheory.IsProbabilityMeasure",
+          "MeasureTheory.Lp",
+          "MeasureTheory.Lp.instAddCommGroup",
+          "MeasureTheory.Lp.instIsScalarTower",
+          "MeasureTheory.Lp.instModule",
+          "MeasureTheory.Lp.instNormedAddCommGroup",
+          "MeasureTheory.Lp.instNormedSpace",
+          "MeasureTheory.Lp.instNormedSpace._proof_1",
+          "MeasureTheory.Measure",
+          "Membership.mem",
+          "Module.toDistribMulAction",
+          "Monoid.toMulAction",
+          "Nat",
+          "Nat.instAtLeastTwoHAddOfNat",
+          "Nat.instNeZeroSucc",
+          "NonUnitalCommRing.toNonUnitalNonAssocCommRing",
+          "NonUnitalNonAssocCommRing.toNonUnitalNonAssocRing",
+          "NonUnitalNonAssocRing.toNonUnitalNonAssocSemiring",
+          "Norm.norm",
+          "NormedAddCommGroup.toAddCommGroup",
+          "NormedAddCommGroup.toNorm",
+          "NormedAddCommGroup.toSeminormedAddCommGroup",
+          "NormedCommRing.toNormedRing",
+          "NormedCommRing.toSeminormedCommRing",
+          "NormedRing.toRing",
+          "NormedSpace.toModule",
+          "Not",
+          "OAI.ExactModuli.AUC",
+          "OAI.ExactModuli.D",
+          "OAI.ExactModuli.Daugavet",
+          "OAI.ExactModuli.EquivalentNorm",
+          "OAI.ExactModuli.H",
+          "OAI.ExactModuli.MeasurePrecompactBall",
+          "OAI.ExactModuli.averagedModulus",
+          "OAI.ExactModuli.oneSidedModulus",
+          "OfNat.ofNat",
+          "One.toOfNat1",
+          "PseudoMetricSpace.toUniformSpace",
+          "RCLike.toInnerProductSpaceReal",
+          "Real",
+          "Real.commRing",
+          "Real.instAddCommMonoid",
+          "Real.instAddGroup",
+          "Real.instAddMonoid",
+          "Real.instCommSemiring",
+          "Real.instDivInvMonoid",
+          "Real.instDivisionRing",
+          "Real.instLT",
+          "Real.instMax",
+          "Real.instMonoid",
+          "Real.instMul",
+          "Real.instNatCast",
+          "Real.instOne",
+          "Real.instRCLike",
+          "Real.instRing",
+          "Real.instSub",
+          "Real.instZero",
+          "Real.isBoundedSMul",
+          "Real.normedAddCommGroup",
+          "Real.normedCommRing",
+          "Real.normedField",
+          "Real.semiring",
+          "Ring.toSemiring",
+          "SMulZeroClass.toSMul",
+          "Seminorm",
+          "SeminormedAddCommGroup.toIsTopologicalAddGroup",
+          "SeminormedAddCommGroup.toPseudoMetricSpace",
+          "SeminormedCommRing.toSeminormedRing",
+          "Semiring.toModule",
+          "SetLike.coe",
+          "SetLike.instMembership",
+          "Submodule",
+          "Submodule.addCommGroup",
+          "Submodule.module",
+          "Submodule.normedAddCommGroup",
+          "Submodule.normedSpace",
+          "Submodule.seminormedAddCommGroup",
+          "Submodule.setLike",
+          "Submodule.smul",
+          "Subtype",
+          "UniformSpace.toTopologicalSpace",
+          "Zero.toOfNat0",
+          "fact_one_le_one_ennreal",
+          "instHDiv",
+          "instHSub",
+          "instIsTopologicalAddGroupReal",
+          "instIsTopologicalRingReal",
+          "instOfNatAtLeastTwo",
+          "instOfNatNat",
+          "instSMulOfMul",
+          "normSeminorm"
+        ]
+      },
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "challenge": {
+          "core": "c5baaf633ea443a5b3aa92dfb9822e6cc1925c52a9173247446e8846177a9fcc",
+          "instances": 116,
+          "levelParams": [],
+          "nodes": 408,
+          "statement": "∃ E,\n  IsClosed ↑E ∧\n    ¬FiniteDimensional ℝ ↥E ∧\n      OAI.ExactModuli.MeasurePrecompactBall OAI.ExactModuli.kwMeasure E ∧\n        OAI.ExactModuli.UnitSliceProperty ↥E ∧ OAI.ExactModuli.Daugavet ↥E"
+        },
+        "challengeAxioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext",
+          "sorryAx"
+        ],
+        "local": 271,
+        "localProofDependencies": [
+          "OAI.ExactModuli.Daugavet",
+          "OAI.ExactModuli.KW.constructedSpace",
+          "OAI.ExactModuli.KW.constructedSpace_closed",
+          "OAI.ExactModuli.KW.constructedSpace_daugavet",
+          "OAI.ExactModuli.KW.constructedSpace_infiniteDimensional",
+          "OAI.ExactModuli.KW.constructedSpace_measurePrecompact",
+          "OAI.ExactModuli.KW.constructedSpace_unitSlice",
+          "OAI.ExactModuli.KWOmega",
+          "OAI.ExactModuli.MeasurePrecompactBall",
+          "OAI.ExactModuli.UnitSliceProperty",
+          "OAI.ExactModuli.kwMeasure"
+        ],
+        "localSHA256": "28b834a30ff5b244b8d4a31e5d843a1f04d6a4f7ac13bbb779ba5b29d989f10d",
+        "module": "OAI.Analysis.Daugavet.Main",
+        "name": "OAI.ExactModuli.kadets_werner_existence",
+        "printedAxioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "proofDependencies": [
+          "AddCommGroup.toAddGroup",
+          "AddGroup.toSubNegMonoid",
+          "AddSubgroup",
+          "AddSubgroup.instAddSubgroupClass",
+          "AddSubgroup.instSetLike",
+          "AddSubgroupClass.toAddSubmonoidClass",
+          "AddSubmonoidClass.toAddCommMonoid",
+          "Algebra.id",
+          "And",
+          "And.intro",
+          "CommRing.toNonUnitalCommRing",
+          "CommSemiring.toSemiring",
+          "ENNReal",
+          "ENNReal.instOne",
+          "Exists.intro",
+          "FiniteDimensional",
+          "InnerProductSpace.toNormedSpace",
+          "IsClosed",
+          "IsScalarTower.right",
+          "IsSemitopologicalRing.toIsSemitopologicalSemiring",
+          "IsSemitopologicalSemiring.toContinuousAdd",
+          "IsTopologicalRing.toIsSemitopologicalRing",
+          "MeasurableSpace.pi",
+          "MeasureTheory.AEEqFun",
+          "MeasureTheory.AEEqFun.instAddCommMonoid",
+          "MeasureTheory.AEEqFun.instAddGroup",
+          "MeasureTheory.Lp",
+          "MeasureTheory.Lp.instAddCommGroup",
+          "MeasureTheory.Lp.instIsScalarTower",
+          "MeasureTheory.Lp.instModule",
+          "MeasureTheory.Lp.instNormedAddCommGroup",
+          "MeasureTheory.Lp.instNormedSpace",
+          "MeasureTheory.Lp.instNormedSpace._proof_1",
+          "Membership.mem",
+          "Nat",
+          "NonUnitalCommRing.toNonUnitalNonAssocCommRing",
+          "NonUnitalNonAssocCommRing.toNonUnitalNonAssocRing",
+          "NonUnitalNonAssocRing.toNonUnitalNonAssocSemiring",
+          "NormedAddCommGroup.toAddCommGroup",
+          "NormedAddCommGroup.toSeminormedAddCommGroup",
+          "NormedCommRing.toNormedRing",
+          "NormedRing.toRing",
+          "NormedSpace.toModule",
+          "Not",
+          "OAI.ExactModuli.Daugavet",
+          "OAI.ExactModuli.KW.constructedSpace",
+          "OAI.ExactModuli.KW.constructedSpace_closed",
+          "OAI.ExactModuli.KW.constructedSpace_daugavet",
+          "OAI.ExactModuli.KW.constructedSpace_infiniteDimensional",
+          "OAI.ExactModuli.KW.constructedSpace_measurePrecompact",
+          "OAI.ExactModuli.KW.constructedSpace_unitSlice",
+          "OAI.ExactModuli.KWOmega",
+          "OAI.ExactModuli.MeasurePrecompactBall",
+          "OAI.ExactModuli.UnitSliceProperty",
+          "OAI.ExactModuli.kwMeasure",
+          "OfNat.ofNat",
+          "One.toOfNat1",
+          "PseudoMetricSpace.toUniformSpace",
+          "RCLike.toInnerProductSpaceReal",
+          "Real",
+          "Real.commRing",
+          "Real.instAddCommMonoid",
+          "Real.instAddGroup",
+          "Real.instCommSemiring",
+          "Real.instDivisionRing",
+          "Real.instMul",
+          "Real.instRCLike",
+          "Real.instRing",
+          "Real.isBoundedSMul",
+          "Real.measurableSpace",
+          "Real.normedAddCommGroup",
+          "Real.normedCommRing",
+          "Real.normedField",
+          "Real.semiring",
+          "Ring.toSemiring",
+          "SeminormedAddCommGroup.toIsTopologicalAddGroup",
+          "SeminormedAddCommGroup.toPseudoMetricSpace",
+          "Semiring.toModule",
+          "Set",
+          "Set.Elem",
+          "Set.instMembership",
+          "SetLike.coe",
+          "SetLike.instMembership",
+          "Submodule",
+          "Submodule.addCommGroup",
+          "Submodule.module",
+          "Submodule.normedAddCommGroup",
+          "Submodule.normedSpace",
+          "Submodule.setLike",
+          "Subtype",
+          "Subtype.instMeasurableSpace",
+          "UniformSpace.toTopologicalSpace",
+          "fact_one_le_one_ennreal",
+          "instIsTopologicalAddGroupReal",
+          "instIsTopologicalRingReal",
+          "instSMulOfMul",
+          "unitInterval"
+        ],
+        "solution": {
+          "core": "c5baaf633ea443a5b3aa92dfb9822e6cc1925c52a9173247446e8846177a9fcc",
+          "instances": 116,
+          "levelParams": [],
+          "nodes": 408,
+          "statement": "∃ E,\n  IsClosed ↑E ∧\n    ¬FiniteDimensional ℝ ↥E ∧\n      OAI.ExactModuli.MeasurePrecompactBall OAI.ExactModuli.kwMeasure E ∧\n        OAI.ExactModuli.UnitSliceProperty ↥E ∧ OAI.ExactModuli.Daugavet ↥E"
+        },
+        "transitive": 46140,
+        "transitiveSHA256": "c261613f274a1aab953bf1fd9c6b434742a62792c7148aca1b9fd14fb79bff66",
+        "typeDependencies": [
+          "AddCommGroup.toAddGroup",
+          "AddGroup.toSubNegMonoid",
+          "AddSubgroup",
+          "AddSubgroup.instAddSubgroupClass",
+          "AddSubgroup.instSetLike",
+          "AddSubgroupClass.toAddSubmonoidClass",
+          "AddSubmonoidClass.toAddCommMonoid",
+          "Algebra.id",
+          "And",
+          "CommRing.toNonUnitalCommRing",
+          "CommSemiring.toSemiring",
+          "ENNReal",
+          "ENNReal.instOne",
+          "Exists",
+          "FiniteDimensional",
+          "InnerProductSpace.toNormedSpace",
+          "IsClosed",
+          "IsScalarTower.right",
+          "IsSemitopologicalRing.toIsSemitopologicalSemiring",
+          "IsSemitopologicalSemiring.toContinuousAdd",
+          "IsTopologicalRing.toIsSemitopologicalRing",
+          "MeasurableSpace.pi",
+          "MeasureTheory.AEEqFun",
+          "MeasureTheory.AEEqFun.instAddCommMonoid",
+          "MeasureTheory.AEEqFun.instAddGroup",
+          "MeasureTheory.Lp",
+          "MeasureTheory.Lp.instAddCommGroup",
+          "MeasureTheory.Lp.instIsScalarTower",
+          "MeasureTheory.Lp.instModule",
+          "MeasureTheory.Lp.instNormedAddCommGroup",
+          "MeasureTheory.Lp.instNormedSpace",
+          "MeasureTheory.Lp.instNormedSpace._proof_1",
+          "Membership.mem",
+          "Nat",
+          "NonUnitalCommRing.toNonUnitalNonAssocCommRing",
+          "NonUnitalNonAssocCommRing.toNonUnitalNonAssocRing",
+          "NonUnitalNonAssocRing.toNonUnitalNonAssocSemiring",
+          "NormedAddCommGroup.toAddCommGroup",
+          "NormedAddCommGroup.toSeminormedAddCommGroup",
+          "NormedCommRing.toNormedRing",
+          "NormedRing.toRing",
+          "NormedSpace.toModule",
+          "Not",
+          "OAI.ExactModuli.Daugavet",
+          "OAI.ExactModuli.KWOmega",
+          "OAI.ExactModuli.MeasurePrecompactBall",
+          "OAI.ExactModuli.UnitSliceProperty",
+          "OAI.ExactModuli.kwMeasure",
+          "OfNat.ofNat",
+          "One.toOfNat1",
+          "PseudoMetricSpace.toUniformSpace",
+          "RCLike.toInnerProductSpaceReal",
+          "Real",
+          "Real.commRing",
+          "Real.instAddCommMonoid",
+          "Real.instAddGroup",
+          "Real.instCommSemiring",
+          "Real.instDivisionRing",
+          "Real.instMul",
+          "Real.instRCLike",
+          "Real.instRing",
+          "Real.isBoundedSMul",
+          "Real.measurableSpace",
+          "Real.normedAddCommGroup",
+          "Real.normedCommRing",
+          "Real.normedField",
+          "Real.semiring",
+          "Ring.toSemiring",
+          "SeminormedAddCommGroup.toIsTopologicalAddGroup",
+          "SeminormedAddCommGroup.toPseudoMetricSpace",
+          "Semiring.toModule",
+          "Set",
+          "Set.Elem",
+          "Set.instMembership",
+          "SetLike.coe",
+          "SetLike.instMembership",
+          "Submodule",
+          "Submodule.addCommGroup",
+          "Submodule.module",
+          "Submodule.normedAddCommGroup",
+          "Submodule.normedSpace",
+          "Submodule.setLike",
+          "Subtype",
+          "Subtype.instMeasurableSpace",
+          "UniformSpace.toTopologicalSpace",
+          "fact_one_le_one_ennreal",
+          "instIsTopologicalAddGroupReal",
+          "instIsTopologicalRingReal",
+          "instSMulOfMul",
+          "unitInterval"
+        ]
+      },
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "challenge": {
+          "core": "7903dca7b53b33e0ce5653992c9729941479c517a951a1e21ff9a08e4b823fb7",
+          "instances": 200,
+          "levelParams": [],
+          "nodes": 833,
+          "statement": "∃ E,\n  IsClosed ↑E ∧\n    ¬FiniteDimensional ℝ ↥E ∧\n      OAI.ExactModuli.MeasurePrecompactBall OAI.ExactModuli.kwMeasure E ∧\n        OAI.ExactModuli.UnitSliceProperty ↥E ∧\n          OAI.ExactModuli.Daugavet ↥E ∧\n            (∀ (x : ↥E),\n                ‖x‖ = 1 →\n                  ∀ (t : ℝ),\n                    0 < t →\n                      OAI.ExactModuli.H (normSeminorm ℝ ↥E) x t = max (t / 2) (t - 1) ∧\n                        OAI.ExactModuli.D (normSeminorm ℝ ↥E) x t = max 0 (t - 2)) ∧\n              (∀ (t : ℝ),\n                  0 < t →\n                    OAI.ExactModuli.averagedModulus (normSeminorm ℝ ↥E) t = max (t / 2) (t - 1) ∧\n                      OAI.ExactModuli.oneSidedModulus (normSeminorm ℝ ↥E) t = max 0 (t - 2)) ∧\n                ∀ (N : Seminorm ℝ ↥E), OAI.ExactModuli.EquivalentNorm N → ¬OAI.ExactModuli.AUC N"
+        },
+        "challengeAxioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext",
+          "sorryAx"
+        ],
+        "local": 374,
+        "localProofDependencies": [
+          "OAI.ExactModuli.AUC",
+          "OAI.ExactModuli.D",
+          "OAI.ExactModuli.Daugavet",
+          "OAI.ExactModuli.EquivalentNorm",
+          "OAI.ExactModuli.H",
+          "OAI.ExactModuli.KW.kwMeasure_probability",
+          "OAI.ExactModuli.KWOmega",
+          "OAI.ExactModuli.MeasurePrecompactBall",
+          "OAI.ExactModuli.UnitSliceProperty",
+          "OAI.ExactModuli.averagedModulus",
+          "OAI.ExactModuli.exact_main",
+          "OAI.ExactModuli.kadets_werner_existence",
+          "OAI.ExactModuli.kwMeasure",
+          "OAI.ExactModuli.oneSidedModulus"
+        ],
+        "localSHA256": "8e3529c5812f007072d651881ba0543d55d3054a202635142692c4bb19c98137",
+        "module": "OAI.Analysis.Daugavet.Main",
+        "name": "OAI.ExactModuli.exact_example",
+        "printedAxioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "proofDependencies": [
+          "AddCommGroup.toAddGroup",
+          "AddGroup.toSubNegMonoid",
+          "AddMonoid.toAddZeroClass",
+          "AddSubgroup",
+          "AddSubgroup.instAddSubgroupClass",
+          "AddSubgroup.instSetLike",
+          "AddSubgroupClass.toAddSubmonoidClass",
+          "AddSubmonoidClass.toAddCommMonoid",
+          "AddSubmonoidClass.toAddMonoid",
+          "AddZero.toZero",
+          "AddZeroClass.toAddZero",
+          "Algebra.id",
+          "And",
+          "And.casesOn",
+          "And.intro",
+          "CommRing.toNonUnitalCommRing",
+          "CommSemiring.toSemiring",
+          "DistribMulAction.toDistribSMul",
+          "DistribSMul.toSMulZeroClass",
+          "DivInvMonoid.toDiv",
+          "ENNReal",
+          "ENNReal.instOne",
+          "Eq",
+          "Exists",
+          "Exists.casesOn",
+          "Exists.intro",
+          "FiniteDimensional",
+          "HDiv.hDiv",
+          "HSub.hSub",
+          "InnerProductSpace.toNormedSpace",
+          "IsClosed",
+          "IsScalarTower.left",
+          "IsScalarTower.right",
+          "IsSemitopologicalRing.toIsSemitopologicalSemiring",
+          "IsSemitopologicalSemiring.toContinuousAdd",
+          "IsTopologicalRing.toIsSemitopologicalRing",
+          "LT.lt",
+          "Max.max",
+          "MeasurableSpace.pi",
+          "MeasureTheory.AEEqFun",
+          "MeasureTheory.AEEqFun.instAddCommMonoid",
+          "MeasureTheory.AEEqFun.instAddGroup",
+          "MeasureTheory.AEEqFun.instAddMonoid",
+          "MeasureTheory.IsProbabilityMeasure",
+          "MeasureTheory.Lp",
+          "MeasureTheory.Lp.instAddCommGroup",
+          "MeasureTheory.Lp.instIsScalarTower",
+          "MeasureTheory.Lp.instModule",
+          "MeasureTheory.Lp.instNormedAddCommGroup",
+          "MeasureTheory.Lp.instNormedSpace",
+          "MeasureTheory.Lp.instNormedSpace._proof_1",
+          "Membership.mem",
+          "Module.toDistribMulAction",
+          "Monoid.toMulAction",
+          "Nat",
+          "Nat.instAtLeastTwoHAddOfNat",
+          "Nat.instNeZeroSucc",
+          "NonUnitalCommRing.toNonUnitalNonAssocCommRing",
+          "NonUnitalNonAssocCommRing.toNonUnitalNonAssocRing",
+          "NonUnitalNonAssocRing.toNonUnitalNonAssocSemiring",
+          "Norm.norm",
+          "NormedAddCommGroup.toAddCommGroup",
+          "NormedAddCommGroup.toNorm",
+          "NormedAddCommGroup.toSeminormedAddCommGroup",
+          "NormedCommRing.toNormedRing",
+          "NormedCommRing.toSeminormedCommRing",
+          "NormedRing.toRing",
+          "NormedSpace.toModule",
+          "Not",
+          "OAI.ExactModuli.AUC",
+          "OAI.ExactModuli.D",
+          "OAI.ExactModuli.Daugavet",
+          "OAI.ExactModuli.EquivalentNorm",
+          "OAI.ExactModuli.H",
+          "OAI.ExactModuli.KW.kwMeasure_probability",
+          "OAI.ExactModuli.KWOmega",
+          "OAI.ExactModuli.MeasurePrecompactBall",
+          "OAI.ExactModuli.UnitSliceProperty",
+          "OAI.ExactModuli.averagedModulus",
+          "OAI.ExactModuli.exact_main",
+          "OAI.ExactModuli.kadets_werner_existence",
+          "OAI.ExactModuli.kwMeasure",
+          "OAI.ExactModuli.oneSidedModulus",
+          "OfNat.ofNat",
+          "One.toOfNat1",
+          "PseudoMetricSpace.toUniformSpace",
+          "RCLike.toInnerProductSpaceReal",
+          "Real",
+          "Real.commRing",
+          "Real.instAddCommMonoid",
+          "Real.instAddGroup",
+          "Real.instAddMonoid",
+          "Real.instCommSemiring",
+          "Real.instDivInvMonoid",
+          "Real.instDivisionRing",
+          "Real.instLT",
+          "Real.instMax",
+          "Real.instMonoid",
+          "Real.instMul",
+          "Real.instNatCast",
+          "Real.instOne",
+          "Real.instRCLike",
+          "Real.instRing",
+          "Real.instSub",
+          "Real.instZero",
+          "Real.isBoundedSMul",
+          "Real.measurableSpace",
+          "Real.normedAddCommGroup",
+          "Real.normedCommRing",
+          "Real.normedField",
+          "Real.semiring",
+          "Ring.toSemiring",
+          "SMulZeroClass.toSMul",
+          "Seminorm",
+          "SeminormedAddCommGroup.toIsTopologicalAddGroup",
+          "SeminormedAddCommGroup.toPseudoMetricSpace",
+          "SeminormedCommRing.toSeminormedRing",
+          "Semiring.toModule",
+          "Set",
+          "Set.Elem",
+          "Set.instMembership",
+          "SetLike.coe",
+          "SetLike.instMembership",
+          "Submodule",
+          "Submodule.addCommGroup",
+          "Submodule.module",
+          "Submodule.normedAddCommGroup",
+          "Submodule.normedSpace",
+          "Submodule.seminormedAddCommGroup",
+          "Submodule.setLike",
+          "Submodule.smul",
+          "Subtype",
+          "Subtype.instMeasurableSpace",
+          "UniformSpace.toTopologicalSpace",
+          "Zero.toOfNat0",
+          "fact_one_le_one_ennreal",
+          "instHDiv",
+          "instHSub",
+          "instIsTopologicalAddGroupReal",
+          "instIsTopologicalRingReal",
+          "instOfNatAtLeastTwo",
+          "instOfNatNat",
+          "instSMulOfMul",
+          "normSeminorm",
+          "unitInterval"
+        ],
+        "solution": {
+          "core": "7903dca7b53b33e0ce5653992c9729941479c517a951a1e21ff9a08e4b823fb7",
+          "instances": 200,
+          "levelParams": [],
+          "nodes": 833,
+          "statement": "∃ E,\n  IsClosed ↑E ∧\n    ¬FiniteDimensional ℝ ↥E ∧\n      OAI.ExactModuli.MeasurePrecompactBall OAI.ExactModuli.kwMeasure E ∧\n        OAI.ExactModuli.UnitSliceProperty ↥E ∧\n          OAI.ExactModuli.Daugavet ↥E ∧\n            (∀ (x : ↥E),\n                ‖x‖ = 1 →\n                  ∀ (t : ℝ),\n                    0 < t →\n                      OAI.ExactModuli.H (normSeminorm ℝ ↥E) x t = max (t / 2) (t - 1) ∧\n                        OAI.ExactModuli.D (normSeminorm ℝ ↥E) x t = max 0 (t - 2)) ∧\n              (∀ (t : ℝ),\n                  0 < t →\n                    OAI.ExactModuli.averagedModulus (normSeminorm ℝ ↥E) t = max (t / 2) (t - 1) ∧\n                      OAI.ExactModuli.oneSidedModulus (normSeminorm ℝ ↥E) t = max 0 (t - 2)) ∧\n                ∀ (N : Seminorm ℝ ↥E), OAI.ExactModuli.EquivalentNorm N → ¬OAI.ExactModuli.AUC N"
+        },
+        "transitive": 46735,
+        "transitiveSHA256": "a611359a7f6bf5f7f5ca2f3422fbd8b05fb3ff21d8174ad9917ce5f3ace759a3",
+        "typeDependencies": [
+          "AddCommGroup.toAddGroup",
+          "AddGroup.toSubNegMonoid",
+          "AddMonoid.toAddZeroClass",
+          "AddSubgroup",
+          "AddSubgroup.instAddSubgroupClass",
+          "AddSubgroup.instSetLike",
+          "AddSubgroupClass.toAddSubmonoidClass",
+          "AddSubmonoidClass.toAddCommMonoid",
+          "AddSubmonoidClass.toAddMonoid",
+          "AddZero.toZero",
+          "AddZeroClass.toAddZero",
+          "Algebra.id",
+          "And",
+          "CommRing.toNonUnitalCommRing",
+          "CommSemiring.toSemiring",
+          "DistribMulAction.toDistribSMul",
+          "DistribSMul.toSMulZeroClass",
+          "DivInvMonoid.toDiv",
+          "ENNReal",
+          "ENNReal.instOne",
+          "Eq",
+          "Exists",
+          "FiniteDimensional",
+          "HDiv.hDiv",
+          "HSub.hSub",
+          "InnerProductSpace.toNormedSpace",
+          "IsClosed",
+          "IsScalarTower.left",
+          "IsScalarTower.right",
+          "IsSemitopologicalRing.toIsSemitopologicalSemiring",
+          "IsSemitopologicalSemiring.toContinuousAdd",
+          "IsTopologicalRing.toIsSemitopologicalRing",
+          "LT.lt",
+          "Max.max",
+          "MeasurableSpace.pi",
+          "MeasureTheory.AEEqFun",
+          "MeasureTheory.AEEqFun.instAddCommMonoid",
+          "MeasureTheory.AEEqFun.instAddGroup",
+          "MeasureTheory.AEEqFun.instAddMonoid",
+          "MeasureTheory.Lp",
+          "MeasureTheory.Lp.instAddCommGroup",
+          "MeasureTheory.Lp.instIsScalarTower",
+          "MeasureTheory.Lp.instModule",
+          "MeasureTheory.Lp.instNormedAddCommGroup",
+          "MeasureTheory.Lp.instNormedSpace",
+          "MeasureTheory.Lp.instNormedSpace._proof_1",
+          "Membership.mem",
+          "Module.toDistribMulAction",
+          "Monoid.toMulAction",
+          "Nat",
+          "Nat.instAtLeastTwoHAddOfNat",
+          "Nat.instNeZeroSucc",
+          "NonUnitalCommRing.toNonUnitalNonAssocCommRing",
+          "NonUnitalNonAssocCommRing.toNonUnitalNonAssocRing",
+          "NonUnitalNonAssocRing.toNonUnitalNonAssocSemiring",
+          "Norm.norm",
+          "NormedAddCommGroup.toAddCommGroup",
+          "NormedAddCommGroup.toNorm",
+          "NormedAddCommGroup.toSeminormedAddCommGroup",
+          "NormedCommRing.toNormedRing",
+          "NormedCommRing.toSeminormedCommRing",
+          "NormedRing.toRing",
+          "NormedSpace.toModule",
+          "Not",
+          "OAI.ExactModuli.AUC",
+          "OAI.ExactModuli.D",
+          "OAI.ExactModuli.Daugavet",
+          "OAI.ExactModuli.EquivalentNorm",
+          "OAI.ExactModuli.H",
+          "OAI.ExactModuli.KWOmega",
+          "OAI.ExactModuli.MeasurePrecompactBall",
+          "OAI.ExactModuli.UnitSliceProperty",
+          "OAI.ExactModuli.averagedModulus",
+          "OAI.ExactModuli.kwMeasure",
+          "OAI.ExactModuli.oneSidedModulus",
+          "OfNat.ofNat",
+          "One.toOfNat1",
+          "PseudoMetricSpace.toUniformSpace",
+          "RCLike.toInnerProductSpaceReal",
+          "Real",
+          "Real.commRing",
+          "Real.instAddCommMonoid",
+          "Real.instAddGroup",
+          "Real.instAddMonoid",
+          "Real.instCommSemiring",
+          "Real.instDivInvMonoid",
+          "Real.instDivisionRing",
+          "Real.instLT",
+          "Real.instMax",
+          "Real.instMonoid",
+          "Real.instMul",
+          "Real.instNatCast",
+          "Real.instOne",
+          "Real.instRCLike",
+          "Real.instRing",
+          "Real.instSub",
+          "Real.instZero",
+          "Real.isBoundedSMul",
+          "Real.measurableSpace",
+          "Real.normedAddCommGroup",
+          "Real.normedCommRing",
+          "Real.normedField",
+          "Real.semiring",
+          "Ring.toSemiring",
+          "SMulZeroClass.toSMul",
+          "Seminorm",
+          "SeminormedAddCommGroup.toIsTopologicalAddGroup",
+          "SeminormedAddCommGroup.toPseudoMetricSpace",
+          "SeminormedCommRing.toSeminormedRing",
+          "Semiring.toModule",
+          "Set",
+          "Set.Elem",
+          "Set.instMembership",
+          "SetLike.coe",
+          "SetLike.instMembership",
+          "Submodule",
+          "Submodule.addCommGroup",
+          "Submodule.module",
+          "Submodule.normedAddCommGroup",
+          "Submodule.normedSpace",
+          "Submodule.seminormedAddCommGroup",
+          "Submodule.setLike",
+          "Submodule.smul",
+          "Subtype",
+          "Subtype.instMeasurableSpace",
+          "UniformSpace.toTopologicalSpace",
+          "Zero.toOfNat0",
+          "fact_one_le_one_ennreal",
+          "instHDiv",
+          "instHSub",
+          "instIsTopologicalAddGroupReal",
+          "instIsTopologicalRingReal",
+          "instOfNatAtLeastTwo",
+          "instOfNatNat",
+          "instSMulOfMul",
+          "normSeminorm",
+          "unitInterval"
+        ]
+      }
+    ]
+  },
+  "baseline": "5034dedff5a428aa8069497c8ba93d90ec4bc23a35433c79263126aa79690c01",
+  "boundary": {
+    "OAI.ExactModuli.exact_example": {
+      "helpers": [
+        "OAI.ExactModuli.no_equivalent_auc"
+      ],
+      "reachable": 46719,
+      "sha256": "8aa329111eabbebafbe0dc01c526d2a327708e73c65dda7337f127606b564937"
+    },
+    "OAI.ExactModuli.exact_main": {
+      "helpers": [
+        "OAI.ExactModuli.no_equivalent_auc"
+      ],
+      "reachable": 35098,
+      "sha256": "dcb2a3515ae6fcfd7b19b883f5f558e2d6b82762232fdfa69a590ef07d5bb86a"
+    },
+    "OAI.ExactModuli.kadets_werner_existence": {
+      "helpers": [],
+      "reachable": 46140,
+      "sha256": "c261613f274a1aab953bf1fd9c6b434742a62792c7148aca1b9fd14fb79bff66"
+    }
+  },
+  "built": [
+    "OAI.Analysis.Daugavet.Model",
+    "ComparatorChallenges.DaugavetModuli",
+    "OAI.Analysis.Daugavet.Clipping",
+    "OAI.Analysis.Daugavet.LowerBounds",
+    "OAI.Analysis.Daugavet.Slices",
+    "OAI.Analysis.Daugavet.Diameter",
+    "OAI.Analysis.Daugavet.UpperBounds",
+    "OAI.Analysis.Daugavet.EquivalentNorm",
+    "OAI.Analysis.Daugavet.ExactModuli",
+    "OAI.Analysis.Daugavet.SliceCharacterization",
+    "OAI.Analysis.Daugavet.Multipliers",
+    "OAI.Analysis.Daugavet.TailEstimates",
+    "OAI.Analysis.Daugavet.SignAverages",
+    "OAI.Analysis.Daugavet.HeavyTails",
+    "OAI.Analysis.Daugavet.ProductModels",
+    "OAI.Analysis.Daugavet.WholeBallCoefficients",
+    "OAI.Analysis.Daugavet.ProductSeparation",
+    "OAI.Analysis.Daugavet.WholeBallConcentration",
+    "OAI.Analysis.Daugavet.Recovery",
+    "OAI.Analysis.Daugavet.FiniteCoordinates",
+    "OAI.Analysis.Daugavet.ProductOperators",
+    "OAI.Analysis.Daugavet.ProductApproximation",
+    "OAI.Analysis.Daugavet.Joining",
+    "OAI.Analysis.Daugavet.Enlargement",
+    "OAI.Analysis.Daugavet.MeasureDistance",
+    "OAI.Analysis.Daugavet.Stages",
+    "OAI.Analysis.Daugavet.ClosedUnion",
+    "OAI.Analysis.Daugavet.LimitingSlices",
+    "OAI.Analysis.Daugavet.Main"
+  ],
+  "commands": [
+    {
+      "argv": [
+        "lake",
+        "build",
+        "OAI.Analysis.Daugavet.Main",
+        "ComparatorChallenges.DaugavetModuli"
+      ],
+      "exit": 0,
+      "logSHA256": "aeb2f609c2f7819622d0356b9ba41393a21d3e2c50918d801fd48fc466369af7"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "LathAxioms.lean"
+      ],
+      "exit": 0,
+      "logSHA256": "3477833aad7fe41e7cfcd4908269347c75cc252a4260dda5b1b9bd55e3ed7c61",
+      "sourceSHA256": "33b2306b827ef036882f6a9a41821d4473d9a9a4395e9af445badcfc12a86826"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "LathAudit.lean"
+      ],
+      "exit": 0,
+      "logSHA256": "da74925406086bf5658b30475b0f61388323663f98397eac092472f2b2d24d26",
+      "recordsSHA256": "1a652af0b20ba761e5a326f0607252ff45eeebf92296b575486d5d46ac271ea7",
+      "sourceSHA256": "e5d4bb38f43fe3a65139c244ed02c8b5977846db10459d6da80c0cb2bfc3638f"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "LathChallenge.lean"
+      ],
+      "exit": 0,
+      "logSHA256": "da74925406086bf5658b30475b0f61388323663f98397eac092472f2b2d24d26",
+      "recordsSHA256": "54e62b4e471bfad04aacb52c07046b9ac80a13bb83cb802fa049b260218eb587",
+      "sourceSHA256": "6465af491d12fb2cdc03a775838499d83723dbd7c31efc15ea1283366d587247"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "comparator",
+        "ComparatorChallenges/DaugavetModuli.json"
+      ],
+      "exit": 0,
+      "logSHA256": "7da1edf68d8f1330fcef39eebbc0e45467e2695a96f8b02661281785745241de"
+    }
+  ],
+  "comparator": {
+    "exports": [
+      "ComparatorChallenges.DaugavetModuli",
+      "OAI.Analysis.Daugavet.Main"
+    ],
+    "targets": [
+      "OAI.ExactModuli.exact_main",
+      "OAI.ExactModuli.kadets_werner_existence",
+      "OAI.ExactModuli.exact_example"
+    ],
+    "verdicts": [
+      "Running Lean default kernel on solution.",
+      "Lean default kernel accepts the solution",
+      "Your solution is okay!"
+    ]
+  },
+  "generated": {
+    "OAI.Analysis.Daugavet.ExactModuli": {
+      "emission": "14c1e37c0c3ff575b39298444fb94c7aeba034e5b7d69cf880df4a9f3577445f",
+      "evidence": {
+        "inspectorSHA256": "5f8d5e08b4542b9633b2dcb3be38679316e42d23ff6cd442f31dd31b2a36a119",
+        "module": "InspectProofs",
+        "observationsSHA256": "2afe0fb25a2163e626562fa2e7677e25d8ac80a58ed3fba67255418f684b7772",
+        "terms": [
+          {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "binders": [
+              {
+                "directUses": [],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "X",
+                "node": 18596,
+                "type": "Type uX"
+              },
+              {
+                "directUses": [],
+                "instanceUses": [
+                  9723,
+                  11494,
+                  12030,
+                  12587,
+                  17603,
+                  17076,
+                  1196
+                ],
+                "kind": "lambda",
+                "name": "inst",
+                "node": 18595,
+                "type": "NormedAddCommGroup X"
+              },
+              {
+                "directUses": [],
+                "instanceUses": [
+                  9725,
+                  11496,
+                  12032,
+                  12589,
+                  17605,
+                  17078,
+                  1198
+                ],
+                "kind": "lambda",
+                "name": "inst",
+                "node": 18594,
+                "type": "NormedSpace ℝ X"
+              },
+              {
+                "directUses": [
+                  17079,
+                  1199
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "infinite",
+                "node": 18593,
+                "type": "¬FiniteDimensional ℝ X"
+              },
+              {
+                "directUses": [
+                  12590
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "slices",
+                "node": 18592,
+                "type": "OAI.ExactModuli.UnitSliceProperty X"
+              },
+              {
+                "directUses": [
+                  9726,
+                  12033,
+                  12592,
+                  14468,
+                  16534,
+                  17606
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "N",
+                "node": 18591,
+                "type": "Seminorm ℝ X"
+              },
+              {
+                "directUses": [
+                  4487,
+                  4974,
+                  1203
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "equivalent",
+                "node": 18590,
+                "type": "OAI.ExactModuli.EquivalentNorm N"
+              },
+              {
+                "directUses": [],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "R",
+                "node": 18588,
+                "type": "ℝ"
+              },
+              {
+                "directUses": [
+                  2616
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "h",
+                "node": 18587,
+                "type": "0 < R ∧ (∀ (u : X), ‖u‖ ≤ 1 → N u ≤ R) ∧ ∀ (ε : ℝ), 0 < ε → ∃ x, ‖x‖ = 1 ∧ R / (1 + ε) < N x"
+              },
+              {
+                "directUses": [],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "positiveR",
+                "node": 18585,
+                "type": "0 < R"
+              },
+              {
+                "directUses": [
+                  4017
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "right",
+                "node": 18584,
+                "type": "(∀ (u : X), ‖u‖ ≤ 1 → N u ≤ R) ∧ ∀ (ε : ℝ), 0 < ε → ∃ x, ‖x‖ = 1 ∧ R / (1 + ε) < N x"
+              },
+              {
+                "directUses": [
+                  12606
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "bound",
+                "node": 18582,
+                "type": "∀ (u : X), ‖u‖ ≤ 1 → N u ≤ R"
+              },
+              {
+                "directUses": [
+                  10214
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "approximate",
+                "node": 18581,
+                "type": "∀ (ε : ℝ), 0 < ε → ∃ x, ‖x‖ = 1 ∧ R / (1 + ε) < N x"
+              },
+              {
+                "directUses": [
+                  11499,
+                  17083
+                ],
+                "instanceUses": [],
+                "kind": "let",
+                "name": "valid",
+                "node": 18580,
+                "type": "OAI.ExactModuli.EquivalentNorm N"
+              },
+              {
+                "directUses": [
+                  9545
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "a",
+                "node": 18578,
+                "type": "ℝ"
+              },
+              {
+                "directUses": [
+                  6355
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "h",
+                "node": 18577,
+                "type": "∃ b, 0 < a ∧ 0 < b ∧ ∀ (x : X), a * ‖x‖ ≤ N x ∧ N x ≤ b * ‖x‖"
+              },
+              {
+                "directUses": [
+                  9573
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "b",
+                "node": 18575,
+                "type": "ℝ"
+              },
+              {
+                "directUses": [
+                  7730
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "h",
+                "node": 18574,
+                "type": "0 < a ∧ 0 < b ∧ ∀ (x : X), a * ‖x‖ ≤ N x ∧ N x ≤ b * ‖x‖"
+              },
+              {
+                "directUses": [
+                  9656,
+                  12600
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "positiveA",
+                "node": 18572,
+                "type": "0 < a"
+              },
+              {
+                "directUses": [
+                  9095
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "right",
+                "node": 18571,
+                "type": "0 < b ∧ ∀ (x : X), a * ‖x‖ ≤ N x ∧ N x ≤ b * ‖x‖"
+              },
+              {
+                "directUses": [
+                  9708,
+                  12602
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "positiveB",
+                "node": 18569,
+                "type": "0 < b"
+              },
+              {
+                "directUses": [
+                  12604
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "comparison",
+                "node": 18568,
+                "type": "∀ (x : X), a * ‖x‖ ≤ N x ∧ N x ≤ b * ‖x‖"
+              },
+              {
+                "directUses": [
+                  9728,
+                  9742,
+                  17610
+                ],
+                "instanceUses": [],
+                "kind": "let",
+                "name": "t",
+                "node": 18567,
+                "type": "ℝ"
+              },
+              {
+                "directUses": [
+                  9744,
+                  17101
+                ],
+                "instanceUses": [],
+                "kind": "let",
+                "name": "tPositive",
+                "node": 18566,
+                "type": "0 < a / (4 * b)"
+              },
+              {
+                "directUses": [
+                  9741
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "convex",
+                "node": 18565,
+                "type": "OAI.ExactModuli.AUC N"
+              },
+              {
+                "directUses": [
+                  14473,
+                  10215
+                ],
+                "instanceUses": [],
+                "kind": "let",
+                "name": "error",
+                "node": 18564,
+                "type": "ℝ"
+              },
+              {
+                "directUses": [
+                  13586,
+                  10217
+                ],
+                "instanceUses": [],
+                "kind": "let",
+                "name": "positive",
+                "node": 18563,
+                "type": "0 < OAI.ExactModuli.oneSidedModulus N t"
+              },
+              {
+                "directUses": [
+                  14470,
+                  16540,
+                  16536
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "x",
+                "node": 18561,
+                "type": "X"
+              },
+              {
+                "directUses": [
+                  10904
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "h",
+                "node": 18560,
+                "type": "‖x‖ = 1 ∧ R / (1 + error) < N x"
+              },
+              {
+                "directUses": [
+                  11178,
+                  12610
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "unit",
+                "node": 18558,
+                "type": "‖x‖ = 1"
+              },
+              {
+                "directUses": [
+                  13590
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "optimal",
+                "node": 18557,
+                "type": "R / (1 + error) < N x"
+              },
+              {
+                "directUses": [
+                  11280
+                ],
+                "instanceUses": [],
+                "kind": "let",
+                "name": "normPositive",
+                "node": 18556,
+                "type": "0 < ‖x‖"
+              },
+              {
+                "directUses": [
+                  11503
+                ],
+                "instanceUses": [],
+                "kind": "let",
+                "name": "nonzero",
+                "node": 18555,
+                "type": "x ≠ 0"
+              },
+              {
+                "directUses": [
+                  12037,
+                  15335
+                ],
+                "instanceUses": [],
+                "kind": "let",
+                "name": "positiveImage",
+                "node": 18554,
+                "type": "0 < N x"
+              },
+              {
+                "directUses": [
+                  17596
+                ],
+                "instanceUses": [],
+                "kind": "let",
+                "name": "unitImage",
+                "node": 18553,
+                "type": "N ((N x)⁻¹ • x) = 1"
+              },
+              {
+                "directUses": [
+                  18541
+                ],
+                "instanceUses": [],
+                "kind": "let",
+                "name": "upper",
+                "node": 18552,
+                "type": "OAI.ExactModuli.D N ((N x)⁻¹ • x) (a / (4 * b)) ≤ R / N x - 1"
+              },
+              {
+                "directUses": [
+                  14260
+                ],
+                "instanceUses": [],
+                "kind": "let",
+                "name": "productLimit",
+                "node": 18551,
+                "type": "R < N x * (1 + OAI.ExactModuli.oneSidedModulus N t)"
+              },
+              {
+                "directUses": [
+                  15338
+                ],
+                "instanceUses": [],
+                "kind": "let",
+                "name": "reversed",
+                "node": 18550,
+                "type": "R < (1 + error) * N x"
+              },
+              {
+                "directUses": [
+                  16234
+                ],
+                "instanceUses": [],
+                "kind": "let",
+                "name": "quotient",
+                "node": 18549,
+                "type": "R / N x < 1 + error"
+              },
+              {
+                "directUses": [
+                  18544
+                ],
+                "instanceUses": [],
+                "kind": "let",
+                "name": "strict",
+                "node": 18548,
+                "type": "R / N x - 1 < error"
+              },
+              {
+                "directUses": [
+                  17608,
+                  17352
+                ],
+                "instanceUses": [],
+                "kind": "let",
+                "name": "y",
+                "node": 18547,
+                "type": "X"
+              },
+              {
+                "directUses": [
+                  18539
+                ],
+                "instanceUses": [],
+                "kind": "let",
+                "name": "lower",
+                "node": 18546,
+                "type": "sInf {r | ∃ x, N x = 1 ∧ r = OAI.ExactModuli.D N x (a / (4 * b))} ≤ OAI.ExactModuli.D N y t"
+              }
+            ],
+            "body": {
+              "core": "2c4c01ae7e6a890e66a239348e8aeb52222a233ad0e329163b9e06f1d9a2bf13",
+              "dependencies": 165,
+              "instances": 5270,
+              "nodes": 18597
+            },
+            "levelParams": [
+              "uX"
+            ],
+            "name": "OAI.ExactModuli.no_equivalent_auc",
+            "proof": "fun {X} [NormedAddCommGroup X] [NormedSpace ℝ X] infinite slices N equivalent =>\n  Exists.casesOn (OAI.ExactModuli.equivalentNorm_supremum infinite equivalent) fun R h =>\n    And.casesOn h fun positiveR right =>\n      And.casesOn right fun bound approximate =>\n        have valid := equivalent;\n        Exists.casesOn equivalent fun a h =>\n          Exists.casesOn h fun b h =>\n            And.casesOn h fun positiveA right =>\n              And.casesOn right fun positiveB comparison =>\n                let t := a / (4 * b);\n                have tPositive := div_pos positiveA (mul_pos four_pos positiveB);\n                fun convex =>\n                let error := OAI.ExactModuli.oneSidedModulus N t;\n                have positive := convex t tPositive;\n                Exists.casesOn (approximate error positive) fun x h =>\n                  And.casesOn h fun unit optimal =>\n                    have normPositive := lt_of_lt_of_eq zero_lt_one (Eq.symm unit);\n                    have nonzero := norm_pos_iff.mp normPositive;\n                    have positiveImage := OAI.ExactModuli.equivalentNorm_pos valid nonzero;\n                    have unitImage := OAI.ExactModuli.seminorm_normalize N positiveImage;\n                    have upper :=\n                      OAI.ExactModuli.normD_bound_at_original_unit slices N positiveA positiveB comparison bound unit;\n                    have productLimit := (div_lt_iff₀ (add_pos zero_lt_one positive)).mp optimal;\n                    have reversed := lt_of_lt_of_eq productLimit (mul_comm (N x) (1 + error));\n                    have quotient := (div_lt_iff₀ positiveImage).mpr reversed;\n                    have strict := sub_lt_iff_lt_add'.mpr quotient;\n                    let y := (N x)⁻¹ • x;\n                    have lower :=\n                      csInf_le (OAI.ExactModuli.normD_centers_bddBelow infinite valid (le_of_lt tPositive))\n                        (Exists.intro y ⟨unitImage, Eq.refl (OAI.ExactModuli.D N y t)⟩);\n                    not_lt_of_ge (le_trans lower upper) strict",
+            "statement": "∀ {X : Type uX} [inst : NormedAddCommGroup X] [inst_1 : NormedSpace ℝ X],\n  ¬FiniteDimensional ℝ X →\n    OAI.ExactModuli.UnitSliceProperty X →\n      ∀ (N : Seminorm ℝ X), OAI.ExactModuli.EquivalentNorm N → ¬OAI.ExactModuli.AUC N",
+            "type": {
+              "core": "09d38fc123d39e3cc30fd9b26d9e54a6a6f3061e9af7b02d22b233e7bed8b6ec",
+              "dependencies": 30,
+              "instances": 48,
+              "nodes": 201
+            }
+          },
+          {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "binders": [
+              {
+                "directUses": [],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "Omega",
+                "node": 56522,
+                "type": "Type u_1"
+              },
+              {
+                "directUses": [],
+                "instanceUses": [
+                  52909,
+                  37104
+                ],
+                "kind": "lambda",
+                "name": "inst",
+                "node": 56521,
+                "type": "MeasurableSpace Omega"
+              },
+              {
+                "directUses": [],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "measure",
+                "node": 56520,
+                "type": "MeasureTheory.Measure Omega"
+              },
+              {
+                "directUses": [],
+                "instanceUses": [
+                  52913,
+                  37108
+                ],
+                "kind": "lambda",
+                "name": "inst",
+                "node": 56519,
+                "type": "MeasureTheory.IsProbabilityMeasure measure"
+              },
+              {
+                "directUses": [
+                  52914,
+                  37109
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "E",
+                "node": 56518,
+                "type": "Submodule ℝ ↥(MeasureTheory.Lp ℝ 1 measure)"
+              },
+              {
+                "directUses": [],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "x",
+                "node": 56517,
+                "type": "IsClosed ↑E"
+              },
+              {
+                "directUses": [
+                  54718,
+                  52916,
+                  37111
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "infinite",
+                "node": 56516,
+                "type": "¬FiniteDimensional ℝ ↥E"
+              },
+              {
+                "directUses": [
+                  52918,
+                  37113
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "precompact",
+                "node": 56515,
+                "type": "OAI.ExactModuli.MeasurePrecompactBall measure E"
+              },
+              {
+                "directUses": [
+                  56509,
+                  52920,
+                  37115
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "daugavet",
+                "node": 56514,
+                "type": "OAI.ExactModuli.Daugavet ↥E"
+              },
+              {
+                "directUses": [],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "t",
+                "node": 52927,
+                "type": "ℝ"
+              },
+              {
+                "directUses": [
+                  52924
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "positive",
+                "node": 52926,
+                "type": "0 < t"
+              },
+              {
+                "directUses": [],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "x",
+                "node": 37128,
+                "type": "↥E"
+              },
+              {
+                "directUses": [
+                  37119
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "unit",
+                "node": 37127,
+                "type": "‖x‖ = 1"
+              },
+              {
+                "directUses": [],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "t",
+                "node": 37126,
+                "type": "ℝ"
+              },
+              {
+                "directUses": [
+                  37123
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "positive",
+                "node": 37125,
+                "type": "0 < t"
+              }
+            ],
+            "body": {
+              "core": "f5bae6171ce3cd99d6f4947aae3001aba561e3db805035d8aefdb4fc74a56d58",
+              "dependencies": 134,
+              "instances": 17097,
+              "nodes": 56523
+            },
+            "levelParams": [
+              "u_1"
+            ],
+            "name": "OAI.ExactModuli.exact_main",
+            "proof": "fun {Omega} [MeasurableSpace Omega] measure [MeasureTheory.IsProbabilityMeasure measure] E x infinite precompact\n    daugavet =>\n  ⟨fun x unit t positive => OAI.ExactModuli.exact_pointwise E infinite precompact daugavet unit positive,\n    ⟨fun t positive => OAI.ExactModuli.exact_center_infima E infinite precompact daugavet positive,\n      OAI.ExactModuli.no_equivalent_auc infinite (OAI.ExactModuli.daugavet_unitSlice daugavet)⟩⟩",
+            "statement": "∀ {Omega : Type u_1} [inst : MeasurableSpace Omega] (measure : MeasureTheory.Measure Omega)\n  [MeasureTheory.IsProbabilityMeasure measure] (E : Submodule ℝ ↥(MeasureTheory.Lp ℝ 1 measure)),\n  IsClosed ↑E →\n    ¬FiniteDimensional ℝ ↥E →\n      OAI.ExactModuli.MeasurePrecompactBall measure E →\n        OAI.ExactModuli.Daugavet ↥E →\n          (∀ (x : ↥E),\n              ‖x‖ = 1 →\n                ∀ (t : ℝ),\n                  0 < t →\n                    OAI.ExactModuli.H (normSeminorm ℝ ↥E) x t = max (t / 2) (t - 1) ∧\n                      OAI.ExactModuli.D (normSeminorm ℝ ↥E) x t = max 0 (t - 2)) ∧\n            (∀ (t : ℝ),\n                0 < t →\n                  OAI.ExactModuli.averagedModulus (normSeminorm ℝ ↥E) t = max (t / 2) (t - 1) ∧\n                    OAI.ExactModuli.oneSidedModulus (normSeminorm ℝ ↥E) t = max 0 (t - 2)) ∧\n              ∀ (N : Seminorm ℝ ↥E), OAI.ExactModuli.EquivalentNorm N → ¬OAI.ExactModuli.AUC N",
+            "type": {
+              "core": "d339c460c83f009be699d2829d2e78721efa97a74f9e8cb00975282808bd81b4",
+              "dependencies": 129,
+              "instances": 9940,
+              "nodes": 32897
+            }
+          }
+        ]
+      },
+      "imports": [
+        "OAI.Analysis.Daugavet.EquivalentNorm"
+      ],
+      "library": [
+        "NormedAddCommGroup",
+        "NormedSpace",
+        "MeasurableSpace",
+        "MeasureTheory.Measure",
+        "MeasureTheory.IsProbabilityMeasure",
+        "Submodule",
+        "MeasureTheory.Lp",
+        "Set",
+        "IsClosed",
+        "FiniteDimensional",
+        "OAI.ExactModuli.MeasurePrecompactBall",
+        "OAI.ExactModuli.UnitSliceProperty",
+        "OAI.ExactModuli.Daugavet",
+        "OAI.ExactModuli.H",
+        "OAI.ExactModuli.D",
+        "Max.max",
+        "normSeminorm",
+        "OAI.ExactModuli.averagedModulus",
+        "OAI.ExactModuli.oneSidedModulus",
+        "Seminorm",
+        "OAI.ExactModuli.EquivalentNorm",
+        "OAI.ExactModuli.AUC",
+        "OAI.ExactModuli.equivalentNorm_supremum",
+        "OAI.ExactModuli.equivalentNorm_pos",
+        "OAI.ExactModuli.seminorm_normalize",
+        "OAI.ExactModuli.normD_bound_at_original_unit",
+        "OAI.ExactModuli.normD_centers_bddBelow",
+        "OAI.ExactModuli.exact_pointwise",
+        "OAI.ExactModuli.exact_center_infima",
+        "OAI.ExactModuli.daugavet_unitSlice",
+        "div_pos",
+        "mul_pos",
+        "four_pos",
+        "zero_lt_one",
+        "lt_of_lt_of_eq",
+        "Eq.symm",
+        "Iff.mp",
+        "Iff.mpr",
+        "norm_pos_iff",
+        "add_pos",
+        "div_lt_iff₀",
+        "mul_comm",
+        "sub_lt_iff_lt_add'",
+        "le_of_lt",
+        "Inv.inv",
+        "csInf_le",
+        "Exists.intro",
+        "And.intro",
+        "Eq.refl",
+        "le_trans",
+        "not_lt_of_ge"
+      ],
+      "mir": "7f172b9197e77198bbf7170fe9b6419eb7c7c894b0ec3db53f4206f259c79f63",
+      "original": "e7de53b9c3ead5a19d24a9eff3be3cdf75698e05cef1db68f973633a7dc72ad6",
+      "path": "Daugavet/ExactModuli.lath",
+      "roundTrip": {
+        "emittedSHA256": "14c1e37c0c3ff575b39298444fb94c7aeba034e5b7d69cf880df4a9f3577445f",
+        "roles": [
+          "assume",
+          "assume",
+          "let",
+          "assume",
+          "assume",
+          "let",
+          "let",
+          "assume",
+          "assume",
+          "assume",
+          "take",
+          "assume",
+          "take",
+          "assume",
+          "take",
+          "assume"
+        ],
+        "sourceSHA256": "b2bedd302f8cb44d25086d39169265c977fb735c53da7f200e5e75e7d485bd42",
+        "structureSHA256": "16e4ef092175d7f776fdb9a2ee354943714ccaca11cdd75b7bcc19e1de7a8b6b"
+      },
+      "source": "37aa5953a015a540735df6ff10afbec1f9547372deb1c8df73a23d35d9ade2c8",
+      "steps": [
+        "obtain",
+        "have",
+        "obtain",
+        "let",
+        "have",
+        "assume",
+        "let",
+        "have",
+        "obtain",
+        "have",
+        "have",
+        "have",
+        "have",
+        "have",
+        "have",
+        "have",
+        "have",
+        "have",
+        "let",
+        "have",
+        "direct",
+        "components",
+        "take",
+        "assume",
+        "take",
+        "assume",
+        "direct",
+        "components",
+        "take",
+        "assume",
+        "direct",
+        "direct"
+      ],
+      "targets": [
+        "OAI.ExactModuli.no_equivalent_auc",
+        "OAI.ExactModuli.exact_main"
+      ]
+    },
+    "OAI.Analysis.Daugavet.Main": {
+      "emission": "3b26ceedf352e7baac749b3e34f0f6380ffd8168ef967edc2dd220c893c41c71",
+      "evidence": {
+        "inspectorSHA256": "2a4246b8cff75d9b762fdd001b8af7a666fbd1caff0a192bc781671825258987",
+        "module": "InspectProofs",
+        "observationsSHA256": "dbde9ad82f489f89daa8cbeadb1752b4d9d7042211b3c1ab6b933b73c431ff88",
+        "terms": [
+          {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "binders": [],
+            "body": {
+              "core": "97df82a43c5aac45b360619bea207b7f292eb0d33f44ae98f810f0773a699277",
+              "dependencies": 97,
+              "instances": 123,
+              "nodes": 462
+            },
+            "levelParams": [],
+            "name": "OAI.ExactModuli.kadets_werner_existence",
+            "proof": "Exists.intro OAI.ExactModuli.KW.constructedSpace\n  ⟨OAI.ExactModuli.KW.constructedSpace_closed,\n    ⟨OAI.ExactModuli.KW.constructedSpace_infiniteDimensional,\n      ⟨OAI.ExactModuli.KW.constructedSpace_measurePrecompact,\n        ⟨OAI.ExactModuli.KW.constructedSpace_unitSlice, OAI.ExactModuli.KW.constructedSpace_daugavet⟩⟩⟩⟩",
+            "statement": "∃ E,\n  IsClosed ↑E ∧\n    ¬FiniteDimensional ℝ ↥E ∧\n      OAI.ExactModuli.MeasurePrecompactBall OAI.ExactModuli.kwMeasure E ∧\n        OAI.ExactModuli.UnitSliceProperty ↥E ∧ OAI.ExactModuli.Daugavet ↥E",
+            "type": {
+              "core": "c5baaf633ea443a5b3aa92dfb9822e6cc1925c52a9173247446e8846177a9fcc",
+              "dependencies": 90,
+              "instances": 116,
+              "nodes": 408
+            }
+          },
+          {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "binders": [
+              {
+                "directUses": [],
+                "instanceUses": [
+                  1980
+                ],
+                "kind": "let",
+                "name": "this",
+                "node": 4616,
+                "type": "MeasureTheory.IsProbabilityMeasure OAI.ExactModuli.kwMeasure"
+              },
+              {
+                "directUses": [
+                  2681,
+                  1981
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "E",
+                "node": 4614,
+                "type": "Submodule ℝ ↥(MeasureTheory.Lp ℝ 1 OAI.ExactModuli.kwMeasure)"
+              },
+              {
+                "directUses": [
+                  1066
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "h",
+                "node": 4613,
+                "type": "IsClosed ↑E ∧\n  ¬FiniteDimensional ℝ ↥E ∧\n    OAI.ExactModuli.MeasurePrecompactBall OAI.ExactModuli.kwMeasure E ∧\n      OAI.ExactModuli.UnitSliceProperty ↥E ∧ OAI.ExactModuli.Daugavet ↥E"
+              },
+              {
+                "directUses": [
+                  3000,
+                  1983
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "closed",
+                "node": 4611,
+                "type": "IsClosed ↑E"
+              },
+              {
+                "directUses": [
+                  1220
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "right",
+                "node": 4610,
+                "type": "¬FiniteDimensional ℝ ↥E ∧\n  OAI.ExactModuli.MeasurePrecompactBall OAI.ExactModuli.kwMeasure E ∧\n    OAI.ExactModuli.UnitSliceProperty ↥E ∧ OAI.ExactModuli.Daugavet ↥E"
+              },
+              {
+                "directUses": [
+                  3313,
+                  1985
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "infinite",
+                "node": 4608,
+                "type": "¬FiniteDimensional ℝ ↥E"
+              },
+              {
+                "directUses": [
+                  1335
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "right",
+                "node": 4607,
+                "type": "OAI.ExactModuli.MeasurePrecompactBall OAI.ExactModuli.kwMeasure E ∧\n  OAI.ExactModuli.UnitSliceProperty ↥E ∧ OAI.ExactModuli.Daugavet ↥E"
+              },
+              {
+                "directUses": [
+                  3609,
+                  1987
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "precompact",
+                "node": 4605,
+                "type": "OAI.ExactModuli.MeasurePrecompactBall OAI.ExactModuli.kwMeasure E"
+              },
+              {
+                "directUses": [
+                  1425
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "right",
+                "node": 4604,
+                "type": "OAI.ExactModuli.UnitSliceProperty ↥E ∧ OAI.ExactModuli.Daugavet ↥E"
+              },
+              {
+                "directUses": [
+                  3901
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "slice",
+                "node": 4602,
+                "type": "OAI.ExactModuli.UnitSliceProperty ↥E"
+              },
+              {
+                "directUses": [
+                  4178,
+                  1989
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "daugavet",
+                "node": 4601,
+                "type": "OAI.ExactModuli.Daugavet ↥E"
+              },
+              {
+                "directUses": [
+                  4440
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "pointwise",
+                "node": 4599,
+                "type": "∀ (x : ↥E),\n  ‖x‖ = 1 →\n    ∀ (t : ℝ),\n      0 < t →\n        OAI.ExactModuli.H (normSeminorm ℝ ↥E) x t = max (t / 2) (t - 1) ∧\n          OAI.ExactModuli.D (normSeminorm ℝ ↥E) x t = max 0 (t - 2)"
+              },
+              {
+                "directUses": [
+                  2536
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "right",
+                "node": 4598,
+                "type": "(∀ (t : ℝ),\n    0 < t →\n      OAI.ExactModuli.averagedModulus (normSeminorm ℝ ↥E) t = max (t / 2) (t - 1) ∧\n        OAI.ExactModuli.oneSidedModulus (normSeminorm ℝ ↥E) t = max 0 (t - 2)) ∧\n  ∀ (N : Seminorm ℝ ↥E), OAI.ExactModuli.EquivalentNorm N → ¬OAI.ExactModuli.AUC N"
+              },
+              {
+                "directUses": [
+                  4584
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "centers",
+                "node": 4596,
+                "type": "∀ (t : ℝ),\n  0 < t →\n    OAI.ExactModuli.averagedModulus (normSeminorm ℝ ↥E) t = max (t / 2) (t - 1) ∧\n      OAI.ExactModuli.oneSidedModulus (normSeminorm ℝ ↥E) t = max 0 (t - 2)"
+              },
+              {
+                "directUses": [
+                  4586
+                ],
+                "instanceUses": [],
+                "kind": "lambda",
+                "name": "obstruction",
+                "node": 4595,
+                "type": "∀ (N : Seminorm ℝ ↥E), OAI.ExactModuli.EquivalentNorm N → ¬OAI.ExactModuli.AUC N"
+              }
+            ],
+            "body": {
+              "core": "352d279dff321cbfe6292357b6881c4bd8ff0a973b5988382a2c1ed0b65fb949",
+              "dependencies": 145,
+              "instances": 687,
+              "nodes": 4617
+            },
+            "levelParams": [],
+            "name": "OAI.ExactModuli.exact_example",
+            "proof": "let this := OAI.ExactModuli.KW.kwMeasure_probability;\nExists.casesOn OAI.ExactModuli.kadets_werner_existence fun E h =>\n  And.casesOn h fun closed right =>\n    And.casesOn right fun infinite right =>\n      And.casesOn right fun precompact right =>\n        And.casesOn right fun slice daugavet =>\n          And.casesOn (OAI.ExactModuli.exact_main OAI.ExactModuli.kwMeasure E closed infinite precompact daugavet)\n            fun pointwise right =>\n            And.casesOn right fun centers obstruction =>\n              Exists.intro E\n                ⟨closed, ⟨infinite, ⟨precompact, ⟨slice, ⟨daugavet, ⟨pointwise, ⟨centers, obstruction⟩⟩⟩⟩⟩⟩⟩",
+            "statement": "∃ E,\n  IsClosed ↑E ∧\n    ¬FiniteDimensional ℝ ↥E ∧\n      OAI.ExactModuli.MeasurePrecompactBall OAI.ExactModuli.kwMeasure E ∧\n        OAI.ExactModuli.UnitSliceProperty ↥E ∧\n          OAI.ExactModuli.Daugavet ↥E ∧\n            (∀ (x : ↥E),\n                ‖x‖ = 1 →\n                  ∀ (t : ℝ),\n                    0 < t →\n                      OAI.ExactModuli.H (normSeminorm ℝ ↥E) x t = max (t / 2) (t - 1) ∧\n                        OAI.ExactModuli.D (normSeminorm ℝ ↥E) x t = max 0 (t - 2)) ∧\n              (∀ (t : ℝ),\n                  0 < t →\n                    OAI.ExactModuli.averagedModulus (normSeminorm ℝ ↥E) t = max (t / 2) (t - 1) ∧\n                      OAI.ExactModuli.oneSidedModulus (normSeminorm ℝ ↥E) t = max 0 (t - 2)) ∧\n                ∀ (N : Seminorm ℝ ↥E), OAI.ExactModuli.EquivalentNorm N → ¬OAI.ExactModuli.AUC N",
+            "type": {
+              "core": "7903dca7b53b33e0ce5653992c9729941479c517a951a1e21ff9a08e4b823fb7",
+              "dependencies": 137,
+              "instances": 200,
+              "nodes": 833
+            }
+          }
+        ]
+      },
+      "imports": [
+        "OAI.Analysis.Daugavet.LimitingSlices"
+      ],
+      "library": [
+        "Submodule",
+        "MeasureTheory.Lp",
+        "Set",
+        "IsClosed",
+        "FiniteDimensional",
+        "OAI.ExactModuli.MeasurePrecompactBall",
+        "OAI.ExactModuli.UnitSliceProperty",
+        "OAI.ExactModuli.Daugavet",
+        "OAI.ExactModuli.H",
+        "OAI.ExactModuli.D",
+        "Max.max",
+        "normSeminorm",
+        "OAI.ExactModuli.averagedModulus",
+        "OAI.ExactModuli.oneSidedModulus",
+        "Seminorm",
+        "OAI.ExactModuli.EquivalentNorm",
+        "OAI.ExactModuli.AUC",
+        "OAI.ExactModuli.kwMeasure",
+        "OAI.ExactModuli.KW.kwMeasure_probability",
+        "OAI.ExactModuli.KW.constructedSpace",
+        "OAI.ExactModuli.KW.constructedSpace_closed",
+        "OAI.ExactModuli.KW.constructedSpace_infiniteDimensional",
+        "OAI.ExactModuli.KW.constructedSpace_measurePrecompact",
+        "OAI.ExactModuli.KW.constructedSpace_unitSlice",
+        "OAI.ExactModuli.KW.constructedSpace_daugavet",
+        "OAI.ExactModuli.exact_main"
+      ],
+      "mir": "c4a2a9e559746f90c3c69d0a4bb9eed9046c96bdf90b12b981cc5a7e18655af2",
+      "original": "6b76519001931d9ecb5b323098665f95350d2e9e6725358581a198082a423356",
+      "path": "Daugavet/Main.lath",
+      "roundTrip": {
+        "emittedSHA256": "3b26ceedf352e7baac749b3e34f0f6380ffd8168ef967edc2dd220c893c41c71",
+        "roles": [],
+        "sourceSHA256": "3566b83a2deb585f54d6700a388151bcd792df1e7d7e811b9cc61804b36c7955",
+        "structureSHA256": "f6c4d7bf59a0b42528321b8599551dd0cdfba7e1a307088e3c4309ce8e1df3a8"
+      },
+      "source": "91358d1ee731884be31be060872dc61b34cda31b3182d7ba03e8e1f9e07baf48",
+      "steps": [
+        "construction",
+        "instance",
+        "obtain",
+        "obtain",
+        "construction"
+      ],
+      "targets": [
+        "OAI.ExactModuli.kadets_werner_existence",
+        "OAI.ExactModuli.exact_example"
+      ]
+    }
+  },
+  "lath": "f36c1696c98107710d9fc4a94515802c6818eb1e",
+  "lock": "b0848e3682e0e50761a717d4ea92a40321db8d695a22d3790b3e8b8b13814168",
+  "mutations": [
+    {
+      "after": "oneSidedModulus(normSeminorm(ℝ, E), t) = max(0, t - 1)",
+      "before": "oneSidedModulus(normSeminorm(ℝ, E), t) = max(0, t - 2)",
+      "code": "43d22bed99687b81c047857e08112f42637e8ca7b53eba577ecba387923d15b0",
+      "error": "Wrong.lean:37:6: error: Type mismatch\n  exact_center_infima E infinite precompact daugavet positive\nhas type\n  averagedModulus (normSeminorm ℝ ↥E) t = max (t / 2) (t - 1) ∧ oneSidedModulus (normSeminorm ℝ ↥E) t = max 0 (t - 2)\nbut is expected to have type\n  averagedModulus (normSeminorm ℝ ↥E) t = max (t / 2) (t - 1) ∧ oneSidedModulus (normSeminorm ℝ ↥E) t = max 0 (t - 1)",
+      "exit": 1,
+      "source": "d474329beb6a4b084aec9e43827d3774406011a37635e19c95cb54317c495c98"
+    },
+    {
+      "after": "0 ≤ t →\n      averagedModulus",
+      "before": "0 < t →\n      averagedModulus",
+      "code": "2b8aa8827f12984cc625a418937143ebcc7be1a6d2bf16775ddbcea215db2f53",
+      "error": "Wrong.lean:37:101: error: Application type mismatch: The argument\n  positive\nhas type\n  0 ≤ t\nbut is expected to have type\n  0 < t\nin the application\n  exact_center_infima E infinite precompact daugavet positive",
+      "exit": 1,
+      "source": "79a3c697f8aa2542925313286dd6064288e6d5f56866bade90cbc527b353c4d0"
+    },
+    {
+      "after": "pair(unit,",
+      "before": "pair(unitImage,",
+      "code": "6a075086f1b092e5f4cdbe8c2abc262641ffa10f1d7f149b08f6ffedaa8d01b7",
+      "error": "Wrong.lean:26:193: error: Application type mismatch: The argument\n  unit\nhas type\n  ‖x‖ = 1\nbut is expected to have type\n  N y = 1\nin the application\n  And.intro unit",
+      "exit": 1,
+      "source": "8ef78f605c754b8559a3a945cd9a7362549f82ae1855509609cce800d7441364"
+    },
+    {
+      "after": "(averagedModulus(normSeminorm(ℝ, E), 1) = max(1 / 2, 1 - 1) ∧\n      oneSidedModulus(normSeminorm(ℝ, E), 1) = max(0, 1 - 2)) ∧\n    (∀ N : Seminorm(ℝ, E), EquivalentNorm(N) → ¬ AUC(N))\nproof\n  first part\n    take x\n    assume unit\n    take t\n    assume positive\n    by pointwise(E, infinite, precompact, daugavet, unit, positive)\n  second part\n    first part\n      by centers(E, infinite, precompact, daugavet, (onePositive : (0 : ℝ) < 1))\n",
+      "before": "(∀ t : ℝ, 0 < t →\n      averagedModulus(normSeminorm(ℝ, E), t) = max(t / 2, t - 1) ∧\n      oneSidedModulus(normSeminorm(ℝ, E), t) = max(0, t - 2)) ∧\n    (∀ N : Seminorm(ℝ, E), EquivalentNorm(N) → ¬ AUC(N))\nproof\n  first part\n    take x\n    assume unit\n    take t\n    assume positive\n    by pointwise(E, infinite, precompact, daugavet, unit, positive)\n  second part\n    first part\n      take t\n      assume positive\n      by centers(E, infinite, precompact, daugavet, positive)\n",
+      "body": {
+        "core": "a4d29a1bb0ed90ad7a3033869b2a42772fa9ed455a12900a622996e0dea70ad3",
+        "dependencies": 144,
+        "instances": 17113,
+        "nodes": 56521
+      },
+      "exit": 0,
+      "rejected": "Changed statement",
+      "source": "02ba506b4e125f053383f2505dbb998a6c585231db9d7ce2c03d5c98306aa85e",
+      "type": {
+        "core": "321133e9a3b23ca358b3ae52e304100481e1f78ade388ae87bff36b53604ba5b",
+        "dependencies": 129,
+        "instances": 9940,
+        "nodes": 32887
+      }
+    },
+    {
+      "after": "",
+      "before": "  assume _ : IsClosed((E : Set(Lp(ℝ, 1, measure))))\n",
+      "body": {
+        "core": "9bc8d0c76da3f39a5c9ac2724c78903e9eb4f35b75eb4025c105da299f83be37",
+        "dependencies": 132,
+        "instances": 16709,
+        "nodes": 55221
+      },
+      "exit": 0,
+      "rejected": "Changed statement",
+      "source": "75bf38e0a64b2f84ae9b2ea69edf20a9659b6d9a6cb3f73b5cf0fef6e6392271",
+      "type": {
+        "core": "c7be5f2e083148cc5a721f7b2d9337346440d5c9f192a819f3e8ca3d96a13bbd",
+        "dependencies": 127,
+        "instances": 9552,
+        "nodes": 31595
+      }
+    }
+  ],
+  "objects": {
+    "ComparatorChallenges.DaugavetModuli": "47ed77e63afbef84fe7763c9e2dc0fa1599385323a46211fae75f02aef025650",
+    "OAI.Analysis.Daugavet.Clipping": "83cd64ce34c073e1a3c269afb047dd909e4b2d213334d7156ef3c7c87e319689",
+    "OAI.Analysis.Daugavet.ClosedUnion": "e55f9681f6e53c5bda02beb324442d840ee1006add4628fd596abe90f2ccd737",
+    "OAI.Analysis.Daugavet.Diameter": "35faf586a350f52994e2134450baa102f3e6db63abac66d844556a9cad7fc09b",
+    "OAI.Analysis.Daugavet.Enlargement": "0c74bf249d824a4929cae18b9f4945f8ea5d65ee1f1f03fcc0b38bb042eb22da",
+    "OAI.Analysis.Daugavet.EquivalentNorm": "6f10c1853b6c5fcd5d5cff90406e7dc4f1cc21a5d8cde9c39447c0e98dbad234",
+    "OAI.Analysis.Daugavet.ExactModuli": "5739a64aee576d8e36f38be8bedb98f9d7340d2d1df417962053cecfceb30220",
+    "OAI.Analysis.Daugavet.FiniteCoordinates": "99ff809eacf8a8f5db609959e54653b4244d9fcf16596861067cdc454c54ab17",
+    "OAI.Analysis.Daugavet.HeavyTails": "6edc8be191313c3248a1ab32f7d6a382a17420e0e1a428c3836c4611cf4bd983",
+    "OAI.Analysis.Daugavet.Joining": "caccf7051acbbbeeacbc26d339ae8432cd6717398ad35fe5e7033c0109ba87b2",
+    "OAI.Analysis.Daugavet.LimitingSlices": "0d43f4f8115d287fad208de2cf3151e3350674f6a56c135d0cca487760a765a9",
+    "OAI.Analysis.Daugavet.LowerBounds": "2c22bca5102bcc5757c81d4bf8f294fb4d2621fbc9bf5023b959601fe20bfee5",
+    "OAI.Analysis.Daugavet.Main": "9566afc1a08855e87f4514faedd244c067efe60eac302092e31161ec8d2b0578",
+    "OAI.Analysis.Daugavet.MeasureDistance": "fc9a8b92a31d57b4039a5a007cc6ce1030afae986ba9f5102932920c3c962c21",
+    "OAI.Analysis.Daugavet.Model": "98365429ac20a8c8ff1ce30c08e415c0d4daaeb9cdede508c2b65ac83713de59",
+    "OAI.Analysis.Daugavet.Multipliers": "d9010e8be5fc937c500c95003be6c0c161a1d1e3d449c24639bae9169cb9e6c2",
+    "OAI.Analysis.Daugavet.ProductApproximation": "772eea5c75ceef0718ac8a4fefe4783699eda8c5190738be05921edb5dd1edc5",
+    "OAI.Analysis.Daugavet.ProductModels": "10a572a210f779bdba6ed1509db8e5929df7ecc832b4da727dc6fce800d8bd15",
+    "OAI.Analysis.Daugavet.ProductOperators": "767321c3798f6826ad5b78d8751ea24180f2d8ac29ea64cfced7c68a3aacf067",
+    "OAI.Analysis.Daugavet.ProductSeparation": "d757e2e7ad2efe474551dcff32773d77d062c0275fb858ff8d6a9f0298f17fc5",
+    "OAI.Analysis.Daugavet.Recovery": "22faa89e339cd1792fa924e26a45d996b3cf760fcaaef2e6fbe97aedcb965e33",
+    "OAI.Analysis.Daugavet.SignAverages": "168904e519a075a943c81bb8bd5930eb20f218b8da3d1aec3becbc09e6b2d661",
+    "OAI.Analysis.Daugavet.SliceCharacterization": "d08ac0541b3724c276a7d1fef815802b4b2331e6d614073a54249f6e971b69ce",
+    "OAI.Analysis.Daugavet.Slices": "5fe4123a969fe67c027b8e234c27a14114eea5ff027e922ab9faf151d1f95fcc",
+    "OAI.Analysis.Daugavet.Stages": "fee46503e6ac73b52d26bacaf4e7b47934ea49204819f2630fbdd49b82049298",
+    "OAI.Analysis.Daugavet.TailEstimates": "e8ea3fa25ec032e29d700fb76e562c21d45b1ede9bb7aa0701114c2fe026da03",
+    "OAI.Analysis.Daugavet.UpperBounds": "cfd7bcb2f208473fb8b6c02cafb6491b36f933fd2e8155fc35dd31ef22690e61",
+    "OAI.Analysis.Daugavet.WholeBallCoefficients": "990c1c30a80d999a32334d41b4375d9caa837f2741270d1322e75da185d2433f",
+    "OAI.Analysis.Daugavet.WholeBallConcentration": "cb54574ad0dedeff0c2055e57877168fe5913f522131636367007a99ec1c5a7d"
+  },
+  "originalHelpers": {
+    "OAI.ExactModuli.no_equivalent_auc": {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "body": {
+        "core": "d2a1d75f7789de02e486e976db5d4a9aa4fb0aff496400698fd5f25980ba27d7",
+        "dependencies": 275,
+        "instances": 34743,
+        "nodes": 122202
+      },
+      "levelParams": [
+        "uX"
+      ],
+      "name": "OAI.ExactModuli.no_equivalent_auc",
+      "statement": "∀ {X : Type uX} [inst : NormedAddCommGroup X] [inst_1 : NormedSpace ℝ X],\n  ¬FiniteDimensional ℝ X →\n    OAI.ExactModuli.UnitSliceProperty X →\n      ∀ (N : Seminorm ℝ X), OAI.ExactModuli.EquivalentNorm N → ¬OAI.ExactModuli.AUC N",
+      "type": {
+        "core": "09d38fc123d39e3cc30fd9b26d9e54a6a6f3061e9af7b02d22b233e7bed8b6ec",
+        "dependencies": 30,
+        "instances": 48,
+        "nodes": 201
+      }
+    }
+  },
+  "reference": "8a25d375fe653d2b0dbeaaf926673120cdb8fd0c4499d102b46803202650b736",
+  "retained": [
+    "OAI.Analysis.Daugavet.Model",
+    "OAI.Analysis.Daugavet.Clipping",
+    "OAI.Analysis.Daugavet.LowerBounds",
+    "OAI.Analysis.Daugavet.Slices",
+    "OAI.Analysis.Daugavet.Diameter",
+    "OAI.Analysis.Daugavet.UpperBounds",
+    "OAI.Analysis.Daugavet.EquivalentNorm",
+    "OAI.Analysis.Daugavet.SliceCharacterization",
+    "OAI.Analysis.Daugavet.Multipliers",
+    "OAI.Analysis.Daugavet.TailEstimates",
+    "OAI.Analysis.Daugavet.SignAverages",
+    "OAI.Analysis.Daugavet.HeavyTails",
+    "OAI.Analysis.Daugavet.ProductModels",
+    "OAI.Analysis.Daugavet.WholeBallCoefficients",
+    "OAI.Analysis.Daugavet.ProductSeparation",
+    "OAI.Analysis.Daugavet.WholeBallConcentration",
+    "OAI.Analysis.Daugavet.Recovery",
+    "OAI.Analysis.Daugavet.FiniteCoordinates",
+    "OAI.Analysis.Daugavet.ProductOperators",
+    "OAI.Analysis.Daugavet.ProductApproximation",
+    "OAI.Analysis.Daugavet.Joining",
+    "OAI.Analysis.Daugavet.Enlargement",
+    "OAI.Analysis.Daugavet.MeasureDistance",
+    "OAI.Analysis.Daugavet.Stages",
+    "OAI.Analysis.Daugavet.ClosedUnion",
+    "OAI.Analysis.Daugavet.LimitingSlices"
+  ],
+  "task": "OA04",
+  "upstream": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+  "version": 1
+}

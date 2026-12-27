@@ -681,12 +681,12 @@ title = "Reproduce exact_main and verify all three OpenAI statements"
 priority = "P2"
 milestone = "FM2"
 dependencies = ["OA03"]
-status = "In Progress"
+status = "Done"
 acceptance = "Rebuild ExactModuli from Lath including exact_main. Recompile its consumers without the original ExactModuli or Main objects. Require all three original Comparator targets, unchanged definitions, complete dependency audits and zero proof escapes. Reject a lost quantifier or changed modulus."
 verify = "python3 tools/qualify.py run OA04"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base fa2dc9790b6c11f414ce9658bdb2b83cfcb89b11. Regenerate ExactModuli and Main. Check the new supporting proof's type, axiom set and dependency boundary, all three target bodies, the original Comparator and quantifier and modulus controls."
+evidence = "docs/evidence/OA04.md"
+commit = "f36c1696c98107710d9fc4a94515802c6818eb1e"
+issues = "All three original statements and ordered proof bodies matched. Both Lath modules built with the other 26 upstream modules and passed the unchanged Lean Comparator. The alternative renorming proof passed full dependency and axiom checks. Nanoda is disabled by the pinned configuration. OA05–OA08 cover the supporting library."
 weight = 5
 
 [[task]]
@@ -709,12 +709,12 @@ title = "Rebuild the first eight Daugavet modules through ExactModuli"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["OA04"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Replace Model through ExactModuli, including clipping, bounds, slices, diameter and equivalent norms. Match every definition, private helper and proof against the reference. Recheck all three downstream targets. Reject an altered bound and a dropped infinite dimension hypothesis."
 verify = "python3 tools/qualify.py run OA05"
 evidence = ""
 commit = ""
-issues = "Start with the norm and measure definitions. Integrate the native half_envelope proof into UpperBounds and reuse the OA04 port."
+issues = "Codex on work at /workspace/lath, base 7f5e0bc52a3e66113cd3e48ebe6f02d2d161bc10. Reconstruct the first eight modules, integrate the half-envelope calculation, keep the new ExactModuli proof and audit every helper. Replay all consumers and reject the altered bound and missing infinite-dimensional hypothesis."
 weight = 5
 
 [[task]]
