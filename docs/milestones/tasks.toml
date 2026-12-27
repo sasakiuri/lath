@@ -639,12 +639,12 @@ title = "Establish the three-theorem Anthropic ISP reference on its own Lean pin
 priority = "P2"
 milestone = "FM1"
 dependencies = ["K03", "P03"]
-status = "In Progress"
+status = "Done"
 acceptance = "Rebuild the pinned isp-hilbert-spaces reference in isolation. Record all 11 Minimal modules, the typed statement and proof dependencies, tool and lock hashes, axiom reports and successful Comparator and nanoda checks for exactly three names. Reject a changed lock and a missing target."
 verify = "python3 tools/qualify.py run RP02"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 1a8aee2a2f6eb68c9692a3f8d5552b0e044774fd. Inspect the pinned 11-module Minimal graph and provision an isolated reference. Check Comparator and nanoda separately and reject missing targets."
+evidence = "docs/evidence/RP02.md"
+commit = "65a6ada0dc349cdad11ef794a2a810e703be2179"
+issues = "Pinned ISP build passed all three target checks with the Lean kernel and nanoda. No challenge imports or solution placeholders. RP03 and RP04 replace the proofs without the original Solution."
 weight = 4
 
 [[task]]
@@ -667,12 +667,12 @@ title = "Reproduce Solution.not_ISP with the original library available"
 priority = "P2"
 milestone = "FM2"
 dependencies = ["RP01", "RP02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Recheck the native square lemma on the project pin. Write Solution.not_ISP in Lath with the original Statement and Minimal.Main, preserving the operator, instances, subspace witness and both exclusions. Compare with the independent challenge and audit the proof without loading the original Solution. Reject swapped exclusions and an added premise."
 verify = "python3 tools/qualify.py run RP03"
 evidence = ""
 commit = ""
-issues = "Extend InvariantCases.lath to typed objects, specialize ISP to L2 and recover the two witnesses. Track imported lemmas explicitly."
+issues = "Codex on work at /workspace/lath, base e2ebb53dce8c608f0b36d5e73d1358d0277b14c2. Use the typed library proof extension to specialize ISP, recover both witnesses and check both exclusions. Replay the square lemma and reject added premises."
 weight = 5
 
 [[task]]

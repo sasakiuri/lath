@@ -1,0 +1,23 @@
+test_foreign_lock (tests.qualification_rp02.InvariantSubspace.test_foreign_lock) ... ok
+test_missing_target_or_changed_settings (tests.qualification_rp02.InvariantSubspace.test_missing_target_or_changed_settings) ... ok
+test_reference (tests.qualification_rp02.InvariantSubspace.test_reference) ...   lake build
+  lake env lean scripts/PrintAxioms.lean
+  lake env lean LathAudit.lean
+  lake env lean LathChallenge.lean
+  Solution.onL2 c51e4c5aebbbbd679b4b9c19ac1f0f32342de951720067cd3af81e132c9de213 55843 declarations ['Classical.choice', 'Quot.sound', 'propext']
+  Solution.not_ISP a2ecd75efd7b93dddd6151e4300657d5027a8dca9fab6d771e1b8046eabcf5e5 55845 declarations ['Classical.choice', 'Quot.sound', 'propext']
+  Solution.hilbert_space_form 7e40dba6649fcacde1b097b43202cfc8522324da381c89a958265c574270da5b 55844 declarations ['Classical.choice', 'Quot.sound', 'propext']
+  lake env comparator comparator.json
+  Running nanoda kernel on solution
+  nanoda kernel accepts the solution
+  Running Lean default kernel on solution.
+  Lean default kernel accepts the solution
+  Your solution is okay!
+  report SHA256 4ef30bada9f7ecd6123ce06a4b595ae9a1f46656fcb9f92c11b71376335ef85a
+ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 725.116s
+
+OK
+Report SHA-256 eb273b2211dedf40021ceb95c4d07ab70c65a48a986dbde1931d516fd938afda
