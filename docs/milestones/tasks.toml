@@ -1010,7 +1010,7 @@ acceptance = "Overlay two open files without changing disk sources or locks. Sho
 verify = "python3 tools/qualify.py run J02"
 evidence = ""
 commit = ""
-issues = "Codex on work at /workspace/lath, base cf830797f0d168052332e8f6384dcd606c218d41. Overlay multiple open sources on a validated project, compare clean per-claim results and affected dependency paths, and retire stale or cancelled work across edit, undo and close."
+issues = "Codex on work at /workspace/lath, base cf830797f0d168052332e8f6384dcd606c218d41. Unsaved relinking and restoration landed in 91d2413. Compare current dependency paths and all visible declaration outcomes against fresh project checks. Check cancellation, privacy, removal and rerouting."
 weight = 4
 
 [[task]]
@@ -1019,12 +1019,12 @@ title = "Produce an accessible HTML reading view"
 priority = "P2"
 milestone = "v0.14"
 dependencies = ["D02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Match every formula, proof state and link in the LaTeX fixtures and pass keyboard navigation tests."
 verify = "python3 tools/qualify.py run O05"
 evidence = ""
 commit = ""
-issues = "Render the linked paper tree offline. Keep status text and links usable from the keyboard."
+issues = "Codex on work at /workspace/lath, base 91d2413e1b239bccb0374720667dc7f86a6f2d32. Build offline accessible HTML from the checked paper graph. Compare formula provenance, statuses, bibliography links and keyboard traversal against the LaTeX fixtures. Investigate the cross-package paper reference in the four-file example."
 weight = 3
 
 [[task]]
