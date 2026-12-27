@@ -1,0 +1,19 @@
+test_duplicate_package (tests.qualification_j02.Buffers.test_duplicate_package) ... ok
+test_recovery (tests.qualification_j02.Buffers.test_recovery) ... ok
+test_two_buffers (tests.qualification_j02.Buffers.test_two_buffers) ... ok
+test_cancel_and_redact (tests.qualification_j02.Impact.test_cancel_and_redact) ...   compared 10 visible declarations, 7 affected, 1 unsaved units, verified
+ok
+test_changed_route_and_removal (tests.qualification_j02.Impact.test_changed_route_and_removal) ...   compared 9 visible declarations, 3 affected, 3 unsaved units, incomplete
+ok
+test_matches_clean_checks (tests.qualification_j02.Impact.test_matches_clean_checks) ...   compared 13 visible declarations, 0 affected, 0 unsaved units, verified
+  compared 13 visible declarations, 4 affected, 2 unsaved units, incomplete
+  compared 13 visible declarations, 3 affected, 1 unsaved units, incomplete
+  compared 10 visible declarations, 0 affected, 0 unsaved units, verified
+ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 301.128s
+
+OK
+usage: qualify.py [-h] {run,check,verify} ...
+qualify.py: error: Missing, duplicate or unexpected result

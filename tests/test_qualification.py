@@ -77,6 +77,29 @@ class QualificationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Empty"):
             q.execute(unittest.TestSuite(), [])
 
+    def test_reordered_cases_stop_before_fixtures(self):
+        started = []
+
+        class Work(unittest.TestCase):
+            @classmethod
+            def setUpClass(cls):
+                started.append("fixture")
+
+            def test_first(self):
+                started.append("first")
+
+            def test_second(self):
+                started.append("second")
+
+        first, second = (Work(method) for method in ("test_first", "test_second"))
+        suite = unittest.TestSuite([unittest.TestSuite([first]), unittest.TestSuite([second])])
+        with self.assertRaisesRegex(ValueError, "unexpected test at position 1"):
+            q.execute(suite, [second.id(), first.id()])
+        self.assertEqual(started, [])
+        with redirect_stderr(io.StringIO()):
+            q.execute(suite, [first.id(), second.id()])
+        self.assertEqual(started, ["fixture", "first", "second"])
+
     def test_failed_skipped_error_and_expected_failures(self):
         class Faults(unittest.TestCase):
             def test_fail(self):

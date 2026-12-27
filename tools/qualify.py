@@ -1422,12 +1422,12 @@ SUITES["J01"] = Suite(
 SUITES["J02"] = Suite(
     "tests.qualification_j02",
     (
-        "Buffers.test_two_buffers",
-        "Buffers.test_recovery",
         "Buffers.test_duplicate_package",
-        "Impact.test_matches_clean_checks",
+        "Buffers.test_recovery",
+        "Buffers.test_two_buffers",
         "Impact.test_cancel_and_redact",
         "Impact.test_changed_route_and_removal",
+        "Impact.test_matches_clean_checks",
     ),
     (*SUITES["J01"].inputs, "tests/qualification_j01.py"),
     binaries=SUITES["J01"].binaries, executables=SUITES["J01"].executables,
@@ -1521,10 +1521,25 @@ class Results(unittest.TextTestResult):
         self.passed.append(test.id())
 
 
+def discovered(tests):
+    """Inspect nested unittest suites without starting their fixtures."""
+    for case in tests:
+        if isinstance(case, unittest.TestSuite):
+            yield from discovered(case)
+        else:
+            yield case.id()
+
+
 def execute(tests, expected):
     """An ordinary unittest OK can include skipped and expected failures."""
     if not expected or tests.countTestCases() != len(expected):
         raise ValueError("Empty or incomplete test selection")
+    selected = list(discovered(tests))
+    if selected != expected:
+        first = next((i for i, pair in enumerate(zip(selected, expected)) if pair[0] != pair[1]),
+                     min(len(selected), len(expected)))
+        raise ValueError(f"Missing, duplicate or unexpected test at position {first + 1} ("
+                         f"expected {expected[first:first + 1]}, discovered {selected[first:first + 1]})")
     runner = unittest.TextTestRunner(verbosity=2, resultclass=Results)
     with redirect_stdout(sys.stderr):
         outcome = runner.run(tests)
