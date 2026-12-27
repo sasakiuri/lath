@@ -1,0 +1,33 @@
+test_both_endpoints (tests.qualification_m02.Rationals.test_both_endpoints) ...   thirdAndSixth bc8cb8989c66e52a7f1b60feb6b73fa90363d544b4e40719b9f3e17489be253f 1 / 3 + 1 / 6 = 1 / 2 Rat.instAdd instHAdd Rat.instDiv instHDiv Rat.instOfNat Rat.instOfNat Rat.instOfNat Rat.instOfNat
+  reduceFraction 496ae7cd42a1e1f9e2e1d4e958f672dab6ebf9e8ed537afdc9be34f47e7238d8 2 / 4 = 1 / 2 Rat.instDiv instHDiv Rat.instOfNat Rat.instOfNat Rat.instOfNat
+  negativeDenominator 223861ed83c8607ef4153afc3824de6fbf0de56c41d79ee459658204d8dc82c7 3 / -6 = -1 / 2 Rat.instDiv instHDiv Rat.instOfNat Rat.instNeg Rat.instOfNat Rat.instOfNat Rat.instOfNat
+  shiftInteger 2358ca69d7e951efdb733d7185852807180cc17e9cfae90943940da5ac5b38c5 ∀ (z : ℤ), ↑z < ↑z + 1 Rat.instLT Rat.instIntCast Rat.instAdd instHAdd Rat.instOfNat
+  cancel 913fb7ec04884d9e10642590e31bc4fa201ad13a28934dbf9794c052030a6cde ∀ (x : ℚ), x ≠ 0 → x / x = 1 Rat.instOfNat Rat.instDiv instHDiv Rat.instOfNat
+  Rationals.lean five typed proofs, seven fractions, div_self h
+  Rationals.lath five typed proofs, seven fractions, div_self h
+ok
+test_kernel_controls (tests.qualification_m02.Rationals.test_kernel_controls) ...   Lean rejected (x : ℚ) : x / x = 1 := div_self
+  Lean rejected (x y : ℚ) (h : y ≠ 0) : x / x = 1 := div_self h
+  Lean rejected (x : ℚ) (h : 0 ≠ x) : x / x = 1 := div_self h
+  distinct div_self operands at one accepted proposition
+ok
+test_open_and_rejected (tests.qualification_m02.Rationals.test_open_and_rejected) ...   (1 : ℚ) / 0 = 0 fraction.zero_denominator
+  (3 : ℚ) / (-0) = 0 fraction.zero_denominator
+  (170141183460469231731687303715884105728 : ℚ) / 1 = 0 fraction.range
+  (9007199254740993 : ℚ) / 9007199254740992 = 1 / 1 proof.reason_type_mismatch
+  (1 : ℚ) / 3 + 1 / 7 = 1 / 2 proof.reason_type_mismatch
+  (3 : ℚ) / 6 = -1 / 2 proof.reason_type_mismatch
+  (↑n : ℚ) = 1 type.mismatch
+  x / x = 1 proof.reason_type_mismatch
+  x / x = 1 proof.reason_type_mismatch
+  x / y = 1 proof.reason_type_mismatch
+  missing premise ['≠', 'Prop', ['reference', 'ℚ', 'binder:syntax/decl:value/0/0/1/2/1'], ['number', 'ℚ', '0']] and open arithmetic limit
+ok
+test_paper (tests.qualification_m02.Rationals.test_paper) ...   six mapped formulas preserve written fractions, cast and premise
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 112.141s
+
+OK
+Report SHA-256 ebd7478fec37dcb74d772135daa43b94fb7704203cea2f6774be3d17baece9d3
