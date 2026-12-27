@@ -907,12 +907,12 @@ title = "Rewrite a selected occurrence using a named equality"
 priority = "P2"
 milestone = "v0.10"
 dependencies = ["S03", "R04", "N03"]
-status = "In Progress"
+status = "Implemented"
 acceptance = "Check both directions and both occurrences of x in x + x given x = y. Record the chosen equality and typed occurrence. Reject ambiguous, out-of-scope and capturing substitutions. Verify the Lean proof and both conversion endpoints against the original claim."
 verify = "python3 tools/qualify.py run W01"
 evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base cb35c2029fb8ae0c98a21eb77cc69de7d422b79e. Select one typed occurrence for a named equality under natural or real addition and multiplication, support either direction, reject ambiguity and capture, and replay both conversion endpoints."
+commit = "57eef41b3cdbe872fc6ef4370680346ab52ffb8d"
+issues = "Codex on work at /workspace/lath, base cb35c2029fb8ae0c98a21eb77cc69de7d422b79e. Typed one-occurrence substitution, inspection and paired conversions for naturals and reals implemented. Qualification with the six independent Lean declarations and altered controls pending."
 weight = 4
 
 [[task]]
