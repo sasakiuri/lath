@@ -26,22 +26,28 @@ fn main() -> io::Result<()> {
         .iter()
         .map(|(r, n)| (r.as_str(), n.as_str()))
         .collect();
-    let result = match mode.as_str() {
-        "lock" if approvals.is_empty() => packages::build(&req.root, true),
+    let render = if mode.starts_with("html-") {
+        paper::render_html
+    } else {
+        paper::render
+    };
+    let operation = mode.strip_prefix("html-").unwrap_or(&mode);
+    let result = match operation {
+        "lock" if mode == "lock" && approvals.is_empty() => packages::build(&req.root, true),
         "render" | "cancel" | "unbound" => {
-            let start = if mode == "unbound" {
+            let start = if operation == "unbound" {
                 Worker::start
             } else {
                 Worker::start_provisioned
             };
             let mut worker =
                 start(Duration::from_secs(180)).map_err(|e| io::Error::other(e.message))?;
-            if mode == "cancel" {
+            if operation == "cancel" {
                 worker.cancellation().cancel();
             }
-            paper::render(&req.root, Some(&mut worker), &approvals)
+            render(&req.root, Some(&mut worker), &approvals)
         }
-        "offline" => paper::render(&req.root, None, &approvals),
+        "offline" => render(&req.root, None, &approvals),
         _ => return Err(io::Error::other("invalid operation")),
     };
     let value =

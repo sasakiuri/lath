@@ -48,6 +48,51 @@ or lock is created or refreshed. The response includes
 Otherwise `output` is null. Clients using the service protocol cannot
 request filesystem publication.
 
+## Offline reading view
+
+Use `--html` to read the same checked paper in a browser. The local
+command prints one self-contained UTF-8 document. To save it in a new
+directory with the same publication checks as TeX, use
+
+```sh
+lath-preview doc Study --html --output Reading
+```
+
+Open `Reading/article.html` locally. All links stay within the document.
+Native MathML, inline styles and the manuscript text work offline without
+scripts, external fonts, a TeX installation or a running server. A content
+security policy blocks external resources. The generated source excerpts
+and proof steps can contain private manuscript material. Share them only
+with readers who should see that source.
+
+Tab to the skip link or a contents entry and press Enter to move focus.
+Each theorem links to its hypotheses, proof when present, bibliography
+when bound and original source. Each excerpt links back to its display.
+The view keeps visible focus indicators, textual status labels and the
+names of any conditional premises. A display equation carries no verdict.
+The same rules for unavailable evidence and dangling paper links apply
+to both formats.
+
+With `--html --json` the CLI returns the usual TeX article and adds
+`html`, `htmlSha256` and `htmlRanges`. The arrays `htmlRanges.items`
+and `htmlRanges.formulas` give half-open UTF-8 byte ranges in HTML in
+the exact order of `items` and `formulas`. For each formula the range
+selects its MathML element with the original TeX annotation. The array
+`htmlRanges.sources` records an item index, logical path and the
+`generated` interval of its escaped source. Decoding HTML entities
+recovers the original source interval, including carriage returns.
+`--output` records the filename and digest of the chosen artifact.
+Without `--html` the CLI and existing service requests retain their
+original response shape.
+
+The Rust `paper::render_html` entry point provides the paired views for
+a locked project, with the same worker and premise approval arguments
+as `paper::render`. A draft with no live backend retains its unavailable
+labels. Run `python3 tools/qualify.py run O05` after building the release
+binary and `paper_probe` example. The keyboard checks use Chromium and
+the Python Playwright package with networking and document scripts
+disabled.
+
 ## Locked rendering API
 
 The [Rust renderer](../../crates/lath/src/paper.rs) produces a LaTeX article

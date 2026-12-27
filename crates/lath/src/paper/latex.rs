@@ -160,7 +160,8 @@ impl Graph<'_> {
             ("apply", [a, b]) => format!("{}({})", sub(a)?, sub(b)?),
             (_, [a, b]) => {
                 let symbol = match op {
-                    "=" | "<" | "+" | "-" => op,
+                    "=" | "<" | ">" | "+" | "-" => op,
+                    "≥" => r"\ge",
                     "≠" => r"\ne",
                     "*" => r"\cdot",
                     "≤" => r"\le",

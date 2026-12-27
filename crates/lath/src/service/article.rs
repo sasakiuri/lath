@@ -1,5 +1,5 @@
 //! Build an article entirely from held inputs. The CLI may separately
-//! publish one generated TeX file. No service request can select a path.
+//! publish one generated TeX or HTML file. No service request can select a path.
 use super::{Call, Fault, Session};
 use crate::{
     module_files::linux::{self, directory_handle},
@@ -25,14 +25,19 @@ impl Session {
             return Err(Fault::params("Expected a Lath manuscript"));
         }
         let mut article = match root {
-            Some(path) => {
-                paper::render_session(path, Some(self.worker()?), &[], Some(&call.receipt))
-            }
+            Some(path) => paper::render_session(
+                path,
+                Some(self.worker()?),
+                &[],
+                Some(&call.receipt),
+                call.html,
+            ),
             None => paper::standalone(
                 &call.source,
                 &call.unit,
                 &call.receipt,
                 Some(self.worker()?),
+                call.html,
             ),
         }?;
         let unavailable = article["claims"]
@@ -84,7 +89,7 @@ fn owns(file: &File, path: &Path) -> bool {
 // A root package can own newly generated output. Its declared children,
 // however, are content-pinned in the parent lock. Check every ancestor
 // manifest so a nested project cannot hide an enclosing dependency.
-fn location(output: &Path) -> Result<PathBuf, Fault> {
+fn location(output: &Path, file: &str) -> Result<PathBuf, Fault> {
     let raw = output.to_str().ok_or_else(unsafe_output)?;
     if raw.len() > 4096
         || raw.contains(['\\', ':'])
@@ -132,7 +137,7 @@ fn location(output: &Path) -> Result<PathBuf, Fault> {
             .map_err(output_error)?
             .is_some();
         if relative.components().count() > 48
-            || relative.join(FILE).as_os_str().len() > 4096
+            || relative.join(file).as_os_str().len() > 4096
             || (locked
                 && settings
                     .dependencies
@@ -189,6 +194,7 @@ fn install(parent: &File, from: &Path, to: &str) -> Result<(), Fault> {
 }
 
 struct Stage {
+    filename: &'static str,
     path: PathBuf,
     dir: File,
     file: Option<File>,
@@ -196,7 +202,7 @@ struct Stage {
 }
 
 impl Stage {
-    fn write(parent: &File, bytes: &[u8]) -> Result<Self, Fault> {
+    fn write(parent: &File, filename: &'static str, bytes: &[u8]) -> Result<Self, Fault> {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let suffix = NEXT.fetch_add(1, Ordering::Relaxed);
         let path =
@@ -208,6 +214,7 @@ impl Stage {
         let held = linux::open(&path, true, "article").map_err(output_error)?;
         let dir = File::open(directory_handle(&held)).map_err(output_error)?;
         let mut stage = Self {
+            filename,
             path,
             dir,
             file: None,
@@ -217,7 +224,7 @@ impl Stage {
             .create_new(true)
             .write(true)
             .mode(0o600)
-            .open(directory_handle(&stage.dir).join(FILE))
+            .open(directory_handle(&stage.dir).join(filename))
             .map_err(output_error)?;
         stage.file = Some(file);
         let file = stage.file.as_mut().unwrap();
@@ -229,7 +236,8 @@ impl Stage {
 
     fn check(&self, path: &Path, bytes: &[u8]) -> Result<(), Fault> {
         let dir = directory_handle(&self.dir);
-        let file = linux::open(&dir.join(FILE), false, FILE).map_err(output_error)?;
+        let file =
+            linux::open(&dir.join(self.filename), false, self.filename).map_err(output_error)?;
         if !owns(&self.dir, path)
             || !same(self.file.as_ref().ok_or_else(unsafe_output)?, &file)
             || file.metadata().map_err(output_error)?.nlink() != 1
@@ -253,7 +261,7 @@ impl Drop for Stage {
         if self.installed || !owns(&self.dir, &self.path) {
             return;
         }
-        let entry = directory_handle(&self.dir).join(FILE);
+        let entry = directory_handle(&self.dir).join(self.filename);
         if let Some(file) = &self.file {
             if !owns(file, &entry) {
                 return;
@@ -266,7 +274,12 @@ impl Drop for Stage {
 
 pub(super) fn publish(reply: &mut Value, output: &Path) -> Result<(), Fault> {
     let result = &reply["result"];
-    let text = result["tex"].as_str().ok_or_else(unsafe_output)?;
+    let (filename, field, hash) = if result.get("html").is_some() {
+        ("article.html", "html", "htmlSha256")
+    } else {
+        (FILE, "tex", "texSha256")
+    };
+    let text = result[field].as_str().ok_or_else(unsafe_output)?;
     let bytes = text.as_bytes();
     let digest = sha256(bytes);
     if reply["command"] != "doc"
@@ -274,7 +287,7 @@ pub(super) fn publish(reply: &mut Value, output: &Path) -> Result<(), Fault> {
         || result["exitCode"] != 0
         || result["format"] != "lath.paper"
         || result["version"] != 1
-        || result["texSha256"] != digest
+        || result[hash] != digest
         || !result["snapshot"].is_string()
         || result["snapshot"] != reply["snapshot"]
         || !result["output"].is_null()
@@ -282,7 +295,7 @@ pub(super) fn publish(reply: &mut Value, output: &Path) -> Result<(), Fault> {
     {
         return Err(unsafe_output());
     }
-    let path = location(output)?;
+    let path = location(output, filename)?;
     let base = path.parent().ok_or_else(unsafe_output)?;
     let name = path
         .file_name()
@@ -292,9 +305,11 @@ pub(super) fn publish(reply: &mut Value, output: &Path) -> Result<(), Fault> {
     let parent = File::open(directory_handle(&held)).map_err(output_error)?;
     parent.try_lock().map_err(output_error)?;
     absent(&parent, name)?;
-    let mut stage = Stage::write(&parent, bytes)?;
+    let mut stage = Stage::write(&parent, filename, bytes)?;
     stage.check(&stage.path, bytes)?;
-    if location(output)? != path || !same(&parent, &linux::directory(base).map_err(output_error)?) {
+    if location(output, filename)? != path
+        || !same(&parent, &linux::directory(base).map_err(output_error)?)
+    {
         return Err(unsafe_output());
     }
     absent(&parent, name)?;
@@ -302,7 +317,7 @@ pub(super) fn publish(reply: &mut Value, output: &Path) -> Result<(), Fault> {
     stage.installed = true;
     parent.sync_all().map_err(output_error)?;
     stage.check(&path, bytes)?;
-    reply["result"]["output"] = json!({"file":FILE,"sha256":digest});
+    reply["result"]["output"] = json!({"file":filename,"sha256":digest});
     Ok(())
 }
 
@@ -334,7 +349,7 @@ mod tests {
     fn draft(source: &str) -> Result<Value, Error> {
         let receipt = json!({"snapshot":"s","lockSha256":null,"mode":"standalone",
             "revisions":{"Main.lath":sha256(source.as_bytes())},"settings":{"budget":512}});
-        paper::standalone(source, "Main.lath", &receipt, None)
+        paper::standalone(source, "Main.lath", &receipt, None, false)
     }
 
     #[test]

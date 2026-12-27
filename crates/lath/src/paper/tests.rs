@@ -83,7 +83,18 @@ fn retains_typed_operations_and_origins() {
         let graphs = [graph];
         let index = Index::bind(&graphs, None).unwrap();
         let states = claims::assess(None, &units, &[], 512).unwrap();
-        let paper = render::document(&graphs, &index, &states).unwrap();
+        let mut paper = render::document(&graphs, &index, &states).unwrap();
+        html::attach(
+            &graphs,
+            &index,
+            &states,
+            &json!({"snapshot":"test"}),
+            &mut paper,
+        )
+        .unwrap();
+        let page = field(&paper, "html");
+        let ranges = paper["htmlRanges"]["formulas"].as_array().unwrap();
+        assert_eq!(ranges.len(), paper["formulas"].as_array().unwrap().len());
         let graph = &graphs[0];
         let mut expected = graph.unit.resolution["mir"]["edges"]
             .as_array()
@@ -107,16 +118,24 @@ fn retains_typed_operations_and_origins() {
         let tex = field(&paper, "tex");
         assert_eq!(paper["verified"], false);
         assert!(!expected.is_empty());
-        for row in paper["formulas"].as_array().unwrap() {
+        for (i, row) in paper["formulas"].as_array().unwrap().iter().enumerate() {
             let id = field(row, "id");
             assert!(expected.remove(&(field(row, "owner"), field(row, "role"), id)));
             assert_eq!(row["source"], json!(graph.range(id)));
             assert_eq!(row["type"], graph.nodes[id]["type"]);
             let [a, b]: Span = serde_json::from_value(row["generated"].clone()).unwrap();
             assert_eq!(&tex[a..b], field(row, "tex"));
+            let [lo, hi]: Span = serde_json::from_value(ranges[i].clone()).unwrap();
+            let math = &page[lo..hi];
+            assert!(math.starts_with("<math ") && math.ends_with("</math>"));
+            assert!(math.contains(&format!(r#"data-node="{id}""#)));
+            assert!(math.contains(&format!(r#"data-formula="{i}""#)));
         }
         assert_eq!(expected, BTreeSet::new());
         if source.contains("positiveImage") {
+            for symbol in ["⊆", "∩", "∪", "↑", "∘"] {
+                assert!(page.contains(&format!("<mo>{symbol}</mo>")), "{symbol}");
+            }
             for expression in [
                 r"(A \subseteq B)",
                 r"(A \cap B)",

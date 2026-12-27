@@ -163,6 +163,8 @@ struct Call {
     receipt: Value,
     candidate_id: Option<String>,
     ci_requested: bool,
+    // Only the local doc launcher selects a second output format.
+    html: bool,
     interrupts: Option<repair::Interrupts>,
 }
 

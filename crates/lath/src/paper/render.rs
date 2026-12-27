@@ -15,6 +15,34 @@ const STATES: [&str; 5] = [
 ];
 const LIMIT: usize = 32 * 1024 * 1024;
 
+pub(super) fn heading(
+    g: &Graph<'_>,
+    id: &str,
+    claim: &Value,
+) -> Result<(&'static str, usize, &'static str)> {
+    let node = g.nodes[id];
+    let title = match field(node, "form") {
+        "definition" => "Definition",
+        "theorem" => "Theorem",
+        "lemma" => "Lemma",
+        "conjecture" => "Conjecture",
+        "axiom" => "Axiom",
+        _ => return Err(g.error(id, "formula")),
+    };
+    let (level, status) = match claim["state"].as_str() {
+        Some("verified") if claim["verified"] == true => (0, "Verified"),
+        Some("conditional") => (1, "Conditional"),
+        Some("axiom") if claim["authorized"] == true => (1, "Authorized axiom"),
+        Some("axiom") => (4, "Unapproved axiom"),
+        Some("incomplete") => (2, "Incomplete"),
+        Some("conjecture") => (2, "Conjecture"),
+        Some("unavailable") => (3, "Verification unavailable"),
+        Some("rejected") => (4, "Rejected"),
+        _ => return Err(g.error(id, "evidence")),
+    };
+    Ok((title, level, status))
+}
+
 #[derive(Default)]
 struct Paper {
     tex: String,
@@ -95,25 +123,7 @@ impl Paper {
 
     fn declaration(&mut self, g: &Graph<'_>, id: &str, n: usize, claim: &Value) -> Result<()> {
         let node = g.nodes[id];
-        let title = match field(node, "form") {
-            "definition" => "Definition",
-            "theorem" => "Theorem",
-            "lemma" => "Lemma",
-            "conjecture" => "Conjecture",
-            "axiom" => "Axiom",
-            _ => return Err(g.error(id, "formula")),
-        };
-        let (level, status) = match claim["state"].as_str() {
-            Some("verified") if claim["verified"] == true => (0, "Verified"),
-            Some("conditional") => (1, "Conditional"),
-            Some("axiom") if claim["authorized"] == true => (1, "Authorized axiom"),
-            Some("axiom") => (4, "Unapproved axiom"),
-            Some("incomplete") => (2, "Incomplete"),
-            Some("conjecture") => (2, "Conjecture"),
-            Some("unavailable") => (3, "Verification unavailable"),
-            Some("rejected") => (4, "Rejected"),
-            _ => return Err(g.error(id, "evidence")),
-        };
+        let (title, level, status) = heading(g, id, claim)?;
         self.results += 1;
         self.severity = self.severity.max(level);
         let key = text(field(claim, "id"));

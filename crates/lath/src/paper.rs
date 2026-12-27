@@ -3,6 +3,7 @@
 //! declaration verdict or a string of executable typesetting commands.
 
 pub(crate) mod claims;
+mod html;
 mod latex;
 mod render;
 
@@ -336,8 +337,12 @@ fn article(
     verdicts: BTreeMap<String, Value>,
     receipt: &Value,
     diagnostics: Value,
+    reading: bool,
 ) -> Result<Value> {
     let mut result = render::document(graphs, &index, &verdicts)?;
+    if reading {
+        html::attach(graphs, &index, &verdicts, receipt, &mut result)?;
+    }
     result["diagnostics"] = diagnostics;
     result["format"] = json!("lath.paper");
     result["version"] = json!(1);
@@ -356,6 +361,7 @@ pub(crate) fn standalone(
     path: &str,
     receipt: &Value,
     worker: Option<&mut Worker>,
+    reading: bool,
 ) -> Result<Value> {
     let (link, resolution) = crate::modules::isolated_manuscript(source, path)?;
     if receipt["mode"] != "standalone"
@@ -384,7 +390,7 @@ pub(crate) fn standalone(
         json!([{"code":"paper.backend_unavailable"}])
     };
     let verdicts = claims::assess(worker, &units, &[], budget)?;
-    article(&graphs, index, verdicts, receipt, diagnostics)
+    article(&graphs, index, verdicts, receipt, diagnostics, reading)
 }
 
 /// Typeset the root package in deterministic module order. A trusted
@@ -395,7 +401,16 @@ pub fn render(
     worker: Option<&mut Worker>,
     approvals: &[(&str, &str)],
 ) -> Result<Value> {
-    render_session(root, worker, approvals, None)
+    render_session(root, worker, approvals, None, false)
+}
+
+/// Produce the matching offline HTML and TeX views from one checked input.
+pub fn render_html(
+    root: &Path,
+    worker: Option<&mut Worker>,
+    approvals: &[(&str, &str)],
+) -> Result<Value> {
+    render_session(root, worker, approvals, None, true)
 }
 
 // A service receipt describes the originally acquired input, before the
@@ -406,6 +421,7 @@ pub(crate) fn render_session(
     mut worker: Option<&mut Worker>,
     approvals: &[(&str, &str)],
     expected: Option<&Value>,
+    reading: bool,
 ) -> Result<Value> {
     let (report, active) =
         packages::with_manuscript(root, |mut receipt, mut views, resource, executable| {
@@ -473,7 +489,7 @@ pub(crate) fn render_session(
                 json!([{"code":"paper.backend_unavailable"}])
             };
             Ok((
-                article(&graphs, index, verdicts, &receipt, diagnostics)?,
+                article(&graphs, index, verdicts, &receipt, diagnostics, reading)?,
                 active,
             ))
         })?;
@@ -481,7 +497,7 @@ pub(crate) fn render_session(
     // the same session. Make a draft from scratch, with no cached evidence.
     if let (Some(image), Some(w)) = (active, worker) {
         if !w.bound_to(&image) {
-            let mut draft = render_session(root, None, approvals, expected)?;
+            let mut draft = render_session(root, None, approvals, expected, reading)?;
             if draft["snapshot"] != report["snapshot"] {
                 return Err(problem("stale", "project snapshot"));
             }

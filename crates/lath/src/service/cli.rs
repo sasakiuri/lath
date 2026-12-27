@@ -17,6 +17,7 @@ struct Options {
     file: Option<PathBuf>,
     baseline: Option<(PathBuf, Value)>,
     json: bool,
+    html: bool,
     stream: bool,
     output: Option<PathBuf>,
 }
@@ -53,6 +54,7 @@ fn parse(args: &[String]) -> Result<Options, Fault> {
         };
         match arg {
             "--json" if !stream => (),
+            "--html" if cmd == "doc" => (),
             "--check" if cmd == "format" => params.check = Some(true),
             "--root" if cmd != "capabilities" => session.root = Some(value()?.into()),
             "--protocol" if stream => {
@@ -152,6 +154,7 @@ fn parse(args: &[String]) -> Result<Options, Fault> {
         file,
         baseline,
         json: flags.contains("--json"),
+        html: flags.contains("--html"),
         stream,
         output,
     })
@@ -246,6 +249,7 @@ pub fn run(args: &[String]) -> u8 {
                     3
                 };
             }
+            call.html = options.html;
             text = !options.json
                 && (matches!(
                     call.command.as_str(),
@@ -312,7 +316,11 @@ pub fn run(args: &[String]) -> u8 {
             println!("Proposed proof verified. Source unchanged.");
         }
     } else if text && exit == 0 {
-        let field = if call.command == "doc" { "tex" } else { "text" };
+        let field = match (call.command.as_str(), call.html) {
+            ("doc", true) => "html",
+            ("doc", false) => "tex",
+            _ => "text",
+        };
         print!("{}", reply["result"][field].as_str().unwrap_or_default());
     } else {
         println!("{reply}");

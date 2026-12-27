@@ -773,15 +773,25 @@
     "docResult":{
       "type":"object","required":["format","version","tex","texSha256","snapshot","paperSnapshot","lockSha256",
         "items","formulas","references","citations","bibliography","claims","output"],
+      "dependentRequired":{"html":["htmlSha256","htmlRanges"],"htmlSha256":["html"],"htmlRanges":["html"]},
       "properties":{
         "format":{"const":"lath.paper"},"version":{"const":1},"exitCode":{"const":0},"diagnostics":{"maxItems":0},
         "tex":{"$ref":"#/$defs/text"},"texSha256":{"$ref":"#/$defs/sha256"},
+        "html":{"$ref":"#/$defs/text"},"htmlSha256":{"$ref":"#/$defs/sha256"},
+        "htmlRanges":{"type":"object","required":["items","formulas","sources"],"additionalProperties":false,
+          "properties":{
+            "items":{"type":"array","items":{"$ref":"#/$defs/span"}},
+            "formulas":{"type":"array","items":{"$ref":"#/$defs/span"}},
+            "sources":{"type":"array","items":{"type":"object","required":["item","path","generated"],
+              "additionalProperties":false,"properties":{"item":{"type":"integer","minimum":0},
+                "path":{"$ref":"#/$defs/text"},"generated":{"$ref":"#/$defs/span"}}}}
+          }},
         "snapshot":{"$ref":"#/$defs/sha256"},"paperSnapshot":{"$ref":"#/$defs/sha256"},
         "lockSha256":{"oneOf":[{"$ref":"#/$defs/sha256"},{"type":"null"}]},
         "items":{"type":"array"},"formulas":{"type":"array"},"references":{"type":"array"},"citations":{"type":"array"},
         "bibliography":{"type":["object","null"]},"claims":{"type":"object","additionalProperties":{"$ref":"#/$defs/claim"}},
         "output":{"type":["object","null"],"required":["file","sha256"],
-          "properties":{"file":{"const":"article.tex"},"sha256":{"$ref":"#/$defs/sha256"}}}
+          "properties":{"file":{"enum":["article.tex","article.html"]},"sha256":{"$ref":"#/$defs/sha256"}}}
       },
       "if":{"properties":{"verified":{"const":true}}},
       "then":{"properties":{"state":{"const":"verified"},"claims":{"minProperties":1},

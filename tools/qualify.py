@@ -71,6 +71,8 @@ RUST_INPUTS = (
     "crates/lath/src/paper.rs", "crates/lath/src/paper/claims.rs",
     "crates/lath/src/paper/claims/projection.rs", "crates/lath/src/paper/claims/tests.rs",
     "crates/lath/src/paper/latex.rs", "crates/lath/src/paper/render.rs",
+    "crates/lath/src/paper/html.rs", "crates/lath/src/paper/html/mathml.rs",
+    "crates/lath/src/paper/html/reading.css",
     "crates/lath/src/paper/tests.rs",
     "crates/lath/src/packages/buffers.rs",
     "crates/lath/src/packages/input.rs", "crates/lath/src/service.rs",
@@ -1431,6 +1433,25 @@ SUITES["J02"] = Suite(
     ),
     (*SUITES["J01"].inputs, "tests/qualification_j01.py"),
     binaries=SUITES["J01"].binaries, executables=SUITES["J01"].executables,
+)
+
+
+SUITES["O05"] = Suite(
+    "tests.qualification_o05",
+    (
+        "Reading.test_claims",
+        "Reading.test_escaping_and_failure",
+        "Reading.test_keyboard_and_parity",
+        "Reading.test_missing_destination",
+        "Reading.test_publication",
+        "Reading.test_rust_controls",
+    ),
+    (
+        *dict.fromkeys((*SUITES["D02"].inputs, *SUITES["J01"].inputs)),
+        "tests/qualification_typesetting.py",
+    ),
+    binaries=tuple(dict.fromkeys((*SUITES["D02"].binaries, *SUITES["J01"].binaries))),
+    executables=("cargo", "rustc", "lake", "lean", "chromium"),
 )
 
 
