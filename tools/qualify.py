@@ -1455,6 +1455,26 @@ SUITES["O05"] = Suite(
 )
 
 
+SUITES["O09"] = Suite(
+    "tests.qualification_o09",
+    (
+        "Live.test_assumptions_and_request_boundary",
+        "Live.test_cancel_and_supersede",
+        "Live.test_imported_frontier",
+        "Live.test_live_changes",
+        "Live.test_missing_and_changed_statement",
+        "Live.test_worker_recovery",
+    ),
+    (
+        *dict.fromkeys((*SUITES["O05"].inputs, *SUITES["J02"].inputs)),
+        "tests/qualification_o05.py",
+        "tests/qualification_j02.py",
+    ),
+    binaries=SUITES["O05"].binaries,
+    executables=(*SUITES["O05"].executables, "ps"),
+)
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
