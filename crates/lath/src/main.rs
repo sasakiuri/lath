@@ -48,6 +48,7 @@ fn run(command: &str, input: &str) -> Result<Value, Error> {
                 serde_json::from_str(input).map_err(|e| Error::new(0, e.to_string()))?;
             lath_preview::modules::resolve(&project.root, &project.files)
         }
+        "library-proof" => lath_preview::mir::library::compile(input),
         "resolve" => lath_preview::mir::resolve(input, "Main"),
         "resolve-batch" => {
             #[derive(serde::Deserialize)]
@@ -145,6 +146,7 @@ fn probe(command: &str) -> bool {
         "tokens"
             | "syntax"
             | "syntax-batch"
+            | "library-proof"
             | "resolve"
             | "resolve-batch"
             | "search-batch"

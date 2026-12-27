@@ -36,6 +36,8 @@ def _name(decl):
 
 def _anchor(node, index):
     """Do not renumber declarations when a paper section or sibling moves."""
+    if node.kind == "libraryClaim":
+        return "decl:" + node.children[1].text
     if node.kind == "item":
         item = node.children[0]
         if item.kind == "declaration":

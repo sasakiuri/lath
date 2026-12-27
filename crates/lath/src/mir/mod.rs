@@ -4,6 +4,7 @@
 mod diagnostics;
 mod document;
 mod expression;
+pub mod library;
 mod logic;
 mod obligations;
 pub mod premises;
@@ -76,7 +77,23 @@ struct Graph<'a> {
     links: Vec<(String, String)>,
 }
 
-impl Graph<'_> {
+impl<'s> Graph<'s> {
+    fn new(source: &'s str, tree: &'s [parser::Syntax]) -> Self {
+        Self {
+            source,
+            tree,
+            origins: vec![String::new(); tree.len()],
+            nodes: Vec::new(),
+            index: HashMap::new(),
+            edges: Vec::new(),
+            closed_claims: HashMap::new(),
+            fact_shapes: HashMap::new(),
+            argument_errors: Vec::new(),
+            anchors: HashMap::new(),
+            links: Vec::new(),
+        }
+    }
+
     fn kind(&self, node: usize) -> &'static str {
         self.tree[node].kind
     }
@@ -325,6 +342,23 @@ impl Graph<'_> {
     }
 }
 
+fn excessive_depth(tree: &[parser::Syntax]) -> Option<[usize; 2]> {
+    let mut depths = Vec::with_capacity(tree.len());
+    for node in tree {
+        let depth = 1 + node
+            .children
+            .iter()
+            .map(|&i| depths[i])
+            .max()
+            .unwrap_or(0usize);
+        if depth > 128 {
+            return Some(node.span);
+        }
+        depths.push(depth);
+    }
+    None
+}
+
 fn token_row(leaf: &parser::Leaf<'_>) -> Value {
     let token = leaf.token;
     let kind = match token.kind {
@@ -376,19 +410,9 @@ pub(crate) fn resolve_with_policy(
         return Ok(json!({"verified":false,"complete":false,"mir":null,
             "diagnostics":tree.diagnostics,"obligations":[],"declarations":[],"libraryUses":[]}));
     }
-    let mut depths = Vec::with_capacity(tree.syntax.len());
-    for node in &tree.syntax {
-        let depth = 1 + node
-            .children
-            .iter()
-            .map(|&i| depths[i])
-            .max()
-            .unwrap_or(0usize);
-        if depth > 128 {
-            return Ok(json!({"verified":false,"complete":false,"mir":null,
-                "diagnostics":[{"code":"scope.limit","span":node.span}],"obligations":[],"declarations":[],"libraryUses":[]}));
-        }
-        depths.push(depth);
+    if let Some(span) = excessive_depth(&tree.syntax) {
+        return Ok(json!({"verified":false,"complete":false,"mir":null,
+            "diagnostics":[{"code":"scope.limit","span":span}],"obligations":[],"declarations":[],"libraryUses":[]}));
     }
     let root = tree.syntax.len() - 1;
     if let Some(first) = tree.syntax[root].children.first() {
@@ -398,19 +422,7 @@ pub(crate) fn resolve_with_policy(
                 "obligations":[],"declarations":[],"libraryUses":[]}));
         }
     }
-    let mut graph = Graph {
-        source,
-        tree: &tree.syntax,
-        origins: vec![String::new(); tree.syntax.len()],
-        nodes: Vec::new(),
-        index: HashMap::new(),
-        edges: Vec::new(),
-        closed_claims: HashMap::new(),
-        fact_shapes: HashMap::new(),
-        argument_errors: Vec::new(),
-        anchors: HashMap::new(),
-        links: Vec::new(),
-    };
+    let mut graph = Graph::new(source, &tree.syntax);
     let syntax = graph.locations(root);
     graph.document(root, scope);
     if graph.nodes.len() != graph.index.len() {

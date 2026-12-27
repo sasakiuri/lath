@@ -1,0 +1,441 @@
+//! Lower dependent arguments and proof steps over a provisioned library.
+//!
+//! This produces inert, unverified candidates. Only an external project with
+//! an approved import list and a separate statement can check the result.
+
+use super::{excessive_depth, token_row, Graph, Scope};
+use crate::{parser, settings::sha256, Error};
+use serde_json::{json, Value};
+use std::collections::BTreeSet;
+
+struct Compiler<'s> {
+    graph: Graph<'s>,
+    module: String,
+    namespace: String,
+    imports: Vec<String>,
+    targets: Vec<String>,
+    code: String,
+    mapping: Vec<Value>,
+}
+
+#[derive(Debug)]
+struct Failure {
+    node: usize,
+    code: &'static str,
+}
+
+type Result<T> = std::result::Result<T, Failure>;
+
+fn reject<T>(node: usize, code: &'static str) -> Result<T> {
+    Err(Failure { node, code })
+}
+
+fn quote(name: &str) -> String {
+    format!("«{}»", name.replace('.', "».«"))
+}
+
+// A quoted external name may contain mathematical letters. Nothing in
+// it is interpreted as Lean syntax, an escape or an antiquotation.
+fn valid_external(name: &str) -> bool {
+    name.split('.').all(|part| {
+        let mut chars = part.chars();
+        chars.next().is_some_and(char::is_alphabetic)
+            && chars.all(|ch| ch.is_alphanumeric() || matches!(ch, '_' | '\''))
+            && !matches!(part, "sorryAx" | "sorry" | "admit")
+    })
+}
+
+fn text(g: &Graph, n: usize) -> String {
+    g.text(n).to_owned()
+}
+
+fn bind(g: &mut Graph, scope: &mut Scope, owner: &str, n: usize, role: &str) -> Result<String> {
+    let name = text(g, n);
+    if scope.get(&name).is_some() || name == "Type" {
+        return reject(n, "scope.duplicate");
+    }
+    let key = g.bind(owner, scope, n, role, None, None);
+    g.row_mut(&key)["status"] = json!("pending");
+    Ok(quote(&name))
+}
+
+fn reference(g: &mut Graph, scope: &Scope, owner: &str, n: usize) -> Result<String> {
+    let name = text(g, n);
+    let Some((key, _)) = scope.get(&name) else {
+        return reject(n, "scope.unknown");
+    };
+    g.reference(owner, n, scope);
+    let row = g.row(key);
+    Ok(match row["external"].as_str() {
+        Some(full) => format!("_root_.{}", quote(full)),
+        None => quote(&name),
+    })
+}
+
+fn expression(g: &mut Graph, scope: &Scope, owner: &str, n: usize) -> Result<String> {
+    let c = g.children(n).to_vec();
+    match g.kind(n) {
+        "judgment" => {
+            let id = g.record(n, "expression", json!({"status":"pending"}));
+            g.edge(owner, "expression", &id);
+            if g.kind(c[0]) == "quantifier" {
+                let quantifier = g.words(c[0]);
+                let typ = expression(g, scope, &id, c[3])?;
+                let mut nested = scope.clone();
+                let x = bind(g, &mut nested, &id, c[1], "quantified")?;
+                let body = expression(g, &nested, &id, *c.last().unwrap())?;
+                return Ok(format!("({quantifier} {x} : {typ}, {body})"));
+            }
+            let first = expression(g, scope, &id, c[0])?;
+            if c.len() == 1 {
+                return Ok(first);
+            }
+            let next = *g.children(c[1]).last().unwrap();
+            let right = expression(g, scope, &id, next)?;
+            Ok(format!("({first} → {right})"))
+        }
+        "predicate" if g.text(c[0]) == "¬" => {
+            let q = expression(g, scope, owner, c[1])?;
+            Ok(format!("(¬ {q})"))
+        }
+        "alternatives" | "conditions" | "predicate" | "quantity" | "factors" => {
+            let mut term = expression(g, scope, owner, c[0])?;
+            if c.len() == 1 {
+                return Ok(term);
+            }
+            for &tail in &c[1..] {
+                let args = g.children(tail);
+                let op = g.words(args[0]);
+                let right = expression(g, scope, owner, *args.last().unwrap())?;
+                let op = if op == "<=" { "≤" } else { &op };
+                term.push_str(&format!(" {op} {right}"));
+            }
+            Ok(format!("({term})"))
+        }
+        "operand" => match (g.kind(c[0]), g.text(c[0])) {
+            ("NUM", _) | ("domain", _) => Ok(g.words(c[0])),
+            ("NAME", _) => {
+                let is_type = g.text(c[0]) == "Type";
+                let head = if is_type {
+                    "Type".to_owned()
+                } else {
+                    reference(g, scope, owner, c[0])?
+                };
+                if c.len() == 1 {
+                    return Ok(head);
+                }
+                let args = g.children(c[1]).to_vec();
+                if is_type {
+                    let name = g.words(args[1]);
+                    if args.len() != 3
+                        || !scope
+                            .get(&name)
+                            .is_some_and(|(id, _)| g.row(id)["role"] == "universe")
+                    {
+                        return reject(n, "scope.universe");
+                    }
+                }
+                let mut values = vec![head, expression(g, scope, owner, args[1])?];
+                for &extra in &args[2..args.len() - 1] {
+                    let arg = *g.children(extra).last().unwrap();
+                    values.push(expression(g, scope, owner, arg)?);
+                }
+                Ok(format!("({})", values.join(" ")))
+            }
+            (_, "‖") => Ok(format!("‖{}‖", expression(g, scope, owner, c[1])?)),
+            (_, "(") => {
+                let val = expression(g, scope, owner, c[1])?;
+                if c.len() == 3 {
+                    return Ok(format!("({val})"));
+                }
+                let typ = expression(g, scope, owner, g.children(c[2])[1])?;
+                Ok(format!("({val} : {typ})"))
+            }
+            _ => reject(n, "syntax.unsupported"),
+        },
+        _ => reject(n, "syntax.unsupported"),
+    }
+}
+
+impl Compiler<'_> {
+    fn line(&mut self, n: usize, indent: usize, text: &str) {
+        let start = self.code.len();
+        self.code.push_str(&"  ".repeat(indent));
+        self.code.push_str(text);
+        self.code.push('\n');
+        self.mapping.push(json!({"origin":self.graph.origin(n),
+            "span":self.graph.tree[n].span,"lean":[start,self.code.len()]}));
+    }
+
+    fn step(&mut self, n: usize, scope: &mut Scope, owner: &str) -> Result<String> {
+        let g = &mut self.graph;
+        let c = g.children(n).to_vec();
+        let form = text(g, c[0]);
+        let id = g.record(n, "step", json!({"form":form,"status":"pending"}));
+        g.edge(owner, "step", &id);
+        match form.as_str() {
+            "take" | "assume" => {
+                let name = bind(g, scope, &id, c[1], &form)?;
+                Ok(format!("intro {name}"))
+            }
+            "use" => {
+                g.row_mut(&id)["form"] = json!("instance");
+                let value = expression(g, scope, &id, c[2])?;
+                Ok(format!("haveI := {value}"))
+            }
+            "have" => {
+                let value = expression(g, scope, &id, c[3])?;
+                let name = bind(g, scope, &id, c[1], "fact")?;
+                Ok(format!("have {name} := {value}"))
+            }
+            "obtain" => {
+                let value = expression(g, scope, &id, c[c.len() - 2])?;
+                let mut names = vec![bind(g, scope, &id, c[1], "component")?];
+                for &other in &c[2..c.len() - 3] {
+                    let token = g.children(other)[1];
+                    names.push(bind(g, scope, &id, token, "component")?);
+                }
+                Ok(format!("obtain ⟨{}⟩ := {value}", names.join(", ")))
+            }
+            _ => reject(n, "proof.unsupported"),
+        }
+    }
+
+    fn deduction(&mut self, n: usize, mut scope: Scope, owner: &str, indent: usize) -> Result<()> {
+        let c = self.graph.children(n).to_vec();
+        for &step in &c[..c.len() - 1] {
+            let code = self.step(step, &mut scope, owner)?;
+            self.line(step, indent, &code);
+        }
+        let last = *c.last().unwrap();
+        let g = &mut self.graph;
+        let end = g.children(last).to_vec();
+        let head = end[0];
+        let form = if end.len() == 1 {
+            g.kind(head).to_owned()
+        } else if end.len() == 3 {
+            "direct".to_owned()
+        } else {
+            text(g, end[1])
+        };
+        let id = g.record(last, "step", json!({"form":form,"status":"pending"}));
+        g.edge(owner, "step", &id);
+        let code = match form.as_str() {
+            "direct" => expression(g, &scope, &id, end[1])?,
+            "contradiction" => {
+                let negation = reference(g, &scope, &id, end[2])?;
+                let fact = reference(g, &scope, &id, end[3])?;
+                format!("({negation} {fact} : False)")
+            }
+            "construction" => {
+                let mut fields = vec![expression(g, &scope, &id, end[2])?];
+                for &field in &end[3..end.len() - 1] {
+                    let term = *g.children(field).last().unwrap();
+                    fields.push(expression(g, &scope, &id, term)?);
+                }
+                format!("⟨{}⟩", fields.join(", "))
+            }
+            "separation" | "components" => {
+                let branches = g.all(head, "deduction");
+                let mut left = scope.clone();
+                let line = if form == "separation" {
+                    let b = g.children(head).to_vec();
+                    let sum = expression(g, &scope, &id, b[1])?;
+                    let a = bind(g, &mut left, &id, b[5], "left")?;
+                    let z = bind(g, &mut scope, &id, b[10], "right")?;
+                    format!("rcases {sum} with {a} | {z}")
+                } else {
+                    "apply And.intro".to_owned()
+                };
+                self.line(head, indent, &line);
+                for (branch, ctx) in branches.into_iter().zip([left, scope]) {
+                    let key = self.graph.record(branch, "branch", json!({}));
+                    self.graph.edge(&id, "branch", &key);
+                    self.line(branch, indent, "·");
+                    self.deduction(branch, ctx, &key, indent + 1)?;
+                }
+                return Ok(());
+            }
+            _ => return reject(last, "proof.unsupported"),
+        };
+        self.line(last, indent, &format!("exact {code}"));
+        Ok(())
+    }
+
+    fn claim(&mut self, n: usize, outer: &mut Scope) -> Result<()> {
+        let g = &mut self.graph;
+        let c = g.children(n);
+        let name = text(g, c[1]);
+        let full = format!("{}.{}", self.namespace, name);
+        if outer.get(&name).is_some() || name == "Type" {
+            return reject(n, "scope.duplicate");
+        }
+        let id = g.record(
+            n,
+            "declaration",
+            json!({"name":full,"form":g.words(c[0]),"status":"pending"}),
+        );
+        let mut scope = outer.clone();
+        let mut line = format!("theorem {}", quote(&name));
+        for b in g.all(n, "libraryBinder") {
+            let fields = g.children(b);
+            let form = text(g, fields[0]);
+            let first = fields[1];
+            let body = fields[fields.len() - 2];
+            let key = g.record(b, "argument", json!({"form":form}));
+            g.edge(&id, "argument", &key);
+            let typ = expression(g, &scope, &key, body)?;
+            if form == "instance" {
+                line.push_str(&format!(" [{typ}]"));
+            } else {
+                let var = bind(g, &mut scope, &key, first, &form)?;
+                if form == "implicit" {
+                    line.push_str(&format!(" {{{var} : {typ}}}"));
+                } else {
+                    line.push_str(&format!(" ({var} : {typ})"));
+                }
+            }
+        }
+        let goal = g.one(n, "judgment").unwrap();
+        let target = expression(g, &scope, &id, goal)?;
+        let proof = g.one(n, "deduction").unwrap();
+        self.line(n, 0, &format!("{line} : {target} := by"));
+        self.deduction(proof, scope, &id, 1)?;
+        self.targets.push(full);
+        outer.insert(name, (id, None));
+        Ok(())
+    }
+
+    fn module(&mut self, n: usize) -> Result<()> {
+        let g = &mut self.graph;
+        let m = g.one(n, "module").unwrap();
+        self.module = g.words(g.children(m)[1]);
+        let ns = g.one(n, "reference").unwrap();
+        self.namespace = g.words(ns);
+        let owner = g.record(
+            m,
+            "module",
+            json!({"name":self.module,"namespace":self.namespace}),
+        );
+        let targets: BTreeSet<_> = g
+            .all(n, "libraryClaim")
+            .into_iter()
+            .map(|i| format!("{}.{}", self.namespace, g.text(g.children(i)[1])))
+            .collect();
+        let mut scope = Scope::default();
+        let mut externals = BTreeSet::new();
+        for import in g.all(n, "libraryImport") {
+            let name = g.words(g.children(import)[1]);
+            if self.module == name || self.imports.contains(&name) {
+                return reject(import, "module.import");
+            }
+            let key = g.record(import, "module", json!({"form":"import","name":name}));
+            g.edge(&owner, "import", &key);
+            self.imports.push(name);
+        }
+        for (import, name) in self
+            .graph
+            .all(n, "libraryImport")
+            .into_iter()
+            .zip(self.imports.clone())
+        {
+            self.line(import, 0, &format!("import {}", quote(&name)));
+        }
+        self.line(ns, 0, "set_option autoImplicit false");
+        self.line(ns, 0, &format!("namespace {}", quote(&self.namespace)));
+        for level in self.graph.all(n, "universe") {
+            let id = self.graph.children(level)[1];
+            let name = bind(&mut self.graph, &mut scope, &owner, id, "universe")?;
+            self.line(level, 0, &format!("universe {name}"));
+        }
+        let g = &mut self.graph;
+        for imported in g.all(n, "libraryUse") {
+            let c = g.children(imported);
+            let original = g.children(c[1])[0];
+            let alias = text(g, c[3]);
+            let external = if g.kind(original) == "TEXT" {
+                serde_json::from_str::<String>(g.text(original)).unwrap_or_default()
+            } else {
+                g.words(original)
+            };
+            if !valid_external(&external)
+                || !externals.insert(external.clone())
+                || targets.contains(&external)
+            {
+                return reject(original, "module.reference");
+            }
+            if scope.get(&alias).is_some() || alias == "Type" {
+                return reject(imported, "scope.duplicate");
+            }
+            let id = g.record(
+                imported,
+                "library",
+                json!({
+                    "name":alias,"external":external,"status":"pending"
+                }),
+            );
+            g.edge(&owner, "use", &id);
+            scope.insert(alias, (id, None));
+        }
+        for claim in g.all(n, "libraryClaim") {
+            self.claim(claim, &mut scope)?;
+        }
+        self.line(ns, 0, &format!("end {}", quote(&self.namespace)));
+        Ok(())
+    }
+}
+
+fn failure(diagnostics: Value) -> Value {
+    json!({"complete":false,"verified":false,"state":"rejected",
+        "diagnostics":diagnostics,"mir":null,"emission":null})
+}
+
+/// Compile from the shared document tree. No files are read, evaluated or written.
+/// All imported constants, inferred types and goals still require kernel evidence.
+pub fn compile(source: &str) -> std::result::Result<Value, Error> {
+    let tree = parser::parse(source, "document")?;
+    if !tree.complete {
+        return Ok(failure(json!(tree.diagnostics)));
+    }
+    if let Some(span) = excessive_depth(&tree.syntax) {
+        return Ok(failure(json!([{"code":"scope.limit","span":span}])));
+    }
+    let root = tree.syntax.len() - 1;
+    let mut graph = Graph::new(source, &tree.syntax);
+    let Some(module) = graph.one(root, "libraryModule") else {
+        return Ok(failure(
+            json!([{"code":"module.required","span":tree.syntax[root].span}]),
+        ));
+    };
+    let syntax = graph.locations(root);
+    let mut compiler = Compiler {
+        graph,
+        module: String::new(),
+        namespace: String::new(),
+        imports: vec![],
+        targets: vec![],
+        mapping: vec![],
+        code: String::new(),
+    };
+    if let Err(Failure { node, code }) = compiler.module(module) {
+        return Ok(failure(
+            json!([{"code":code,"span":tree.syntax[node].span}]),
+        ));
+    }
+    let graph = compiler.graph;
+    if graph.nodes.len() != graph.index.len() {
+        return Err(Error::new(0, "duplicate mathematical identity"));
+    }
+    let mut mir = json!({"format":"lath.mir","version":2,"edgeVersion":1,"grammar":1,"catalog":1,
+        "unit":compiler.module,"revision":sha256(source.as_bytes()),"production":"document",
+        "extensions":{"libraryProofs":1},"verified":false,"errors":[]});
+    mir["tokens"] = Value::Array(tree.tokens.iter().map(token_row).collect());
+    mir["syntax"] = Value::Array(syntax);
+    mir["nodes"] = Value::Array(graph.nodes);
+    mir["edges"] = Value::Array(graph.edges);
+    let mut report = json!({"complete":true,"verified":false,"state":"pending",
+        "diagnostics":[],"emission":{"module":compiler.module,"names":compiler.targets,
+            "imports":compiler.imports,"code":compiler.code,"mapping":compiler.mapping}});
+    report["mir"] = mir;
+    Ok(report)
+}

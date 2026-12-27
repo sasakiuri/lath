@@ -13,6 +13,9 @@ impl Graph<'_> {
         }
     }
     fn anchor(&self, i: usize, node: usize) -> String {
+        if self.kind(node) == "libraryClaim" {
+            return format!("decl:{}", self.text(self.children(node)[1]));
+        }
         if self.kind(node) == "item" {
             let item = self.children(node)[0];
             match self.kind(item) {
