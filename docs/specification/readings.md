@@ -94,8 +94,16 @@ capability to execute or verify saved evidence.
    index to the binder in scope at that occurrence. The `premises` subset
    identifies uses of the declaration's named hypotheses. Each declaration's
    `branchNames` lists proof assumptions introduced by case analysis or
-   induction. Each decision's `locals` records uses of those assumptions
-   beneath the selected occurrence. For a directed substitution it also
+   induction. A binder for a typed local fact has a `fact` record. It
+   identifies the zero-based layout `step`, the Lean instruction's byte
+   `span` and the `valuePath` to its evidence. For a nested proof the
+   span covers the heading and each link has separate provenance.
+   Lean's `letFun` may give the same name to a parameter of the motive
+   and the bound proof in the continuation. Only the continuation binds
+   the fact for later steps. A local proof use records `factStep` on the
+   actual bound variable. A decision's `locals` includes those uses and
+   uses of branch assumptions under its selected occurrence. For a
+   directed substitution it also
    records the cited local equality. Its binder must enclose the selected
    application and its use must resolve to that binder. Hypotheses of
    the theorem remain in `premises`. A case split reserves the application

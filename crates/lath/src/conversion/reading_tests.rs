@@ -111,6 +111,63 @@ fn missing_evidence() {
 }
 
 #[test]
+fn have_evidence_precedes_the_continuation_and_uses_its_actual_binder() {
+    let implicit = "Lean.BinderInfo.implicit";
+    let explicit = "Lean.BinderInfo.default";
+    let (mut row, _) = fixture();
+    row["dependencies"] = json!(["P", "letFun"]);
+    row["instances"]["bodyExpr"] = json!([]);
+    // Both lambdas are called rev. They even share the same bvar node.
+    // The motive and the value are outside the continuation's scope.
+    row["bodyExpr"] = json!({"root":10,"nodes":[
+        {"kind":"const","name":"P","levels":[]},
+        {"kind":"const","name":"letFun","levels":[]},
+        {"kind":"bvar","index":0},
+        {"kind":"app","function":1,"argument":0,"binderInfo":implicit},
+        {"kind":"lambda","domain":0,"body":2,"name":"rev","binderInfo":explicit},
+        {"kind":"app","function":3,"argument":4,"binderInfo":implicit},
+        {"kind":"app","function":5,"argument":2,"binderInfo":explicit},
+        {"kind":"lambda","domain":0,"body":2,"name":"rev","binderInfo":explicit},
+        {"kind":"app","function":6,"argument":7,"binderInfo":explicit},
+        {"kind":"lambda","domain":0,"body":8,"name":"h","binderInfo":explicit},
+        {"kind":"lambda","domain":0,"body":9,"name":"x","binderInfo":explicit}
+    ]});
+    let mut layout = json!({"parameters":[{"names":["x"],"premise":false},
+        {"names":["h"],"premise":true}],"steps":[
+        {"kind":"have","span":[3,21],"words":["have","rev",":","P",":=","h"]},
+        {"kind":"exact","span":[24,33],"words":["exact","rev"]}
+    ]});
+    let summary = view(&row, &layout);
+    let bindings = &summary["bindings"];
+    assert!(bindings[2].get("fact").is_none());
+    assert_eq!(bindings[3]["node"], 7);
+    assert_eq!(
+        bindings[3]["fact"],
+        json!({"step":0,"span":[3,21],
+        "valuePath":"bodyExpr.body.body.function.argument"})
+    );
+    assert_eq!(summary["premises"][0]["binder"], 9);
+    assert!(summary["premises"][0].get("factStep").is_none());
+    assert!(summary["uses"][0].get("factStep").is_none());
+    assert_eq!(summary["uses"][2]["factStep"], 0);
+    assert_eq!(summary["uses"][2]["binder"], 7);
+
+    let mut used = HashSet::new();
+    let fact = choose(&summary, &layout["steps"][0], 0, "h", &mut used);
+    assert_eq!(fact["path"], bindings[3]["fact"]["valuePath"]);
+    let finish = choose(&summary, &layout["steps"][1], 1, "rev", &mut used);
+    assert_eq!(finish["locals"][0]["binder"], 7);
+    assert_eq!(finish["locals"][0]["factStep"], 0);
+    assert_eq!(finish["path"], "bodyExpr.body.body.argument.body");
+
+    layout["steps"][0]["words"][1] = json!("unrelated");
+    assert!(summarize(&row, &layout, &mut 100_000).is_none());
+    layout["steps"][0]["words"][1] = json!("rev");
+    row["bodyExpr"]["nodes"][7]["name"] = json!("different");
+    assert!(summarize(&row, &layout, &mut 100_000).is_none());
+}
+
+#[test]
 fn substitution_tracks_the_enclosing_local_equality() {
     let (row, layout) = fixture();
     let mut summary = view(&row, &layout);

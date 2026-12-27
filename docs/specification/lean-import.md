@@ -88,6 +88,29 @@ declarations for an ordinary data-valued `def`. An unaccounted declaration
 fails the audit. The importer never changes that source to a
 `noncomputable def` to obtain acceptance.
 
+## Typed local facts
+
+The importer checks a `have` in two stages. It reads its type and
+evidence in the preceding scope, then introduces its name for later
+steps of this branch. A term can use a previous local proof. A nested
+`by` block here admits only the indented calculation grammar. An
+unsupported tactic anywhere stops submission of the whole document.
+
+```lean
+theorem withCalculation (a b c : ℕ) (h : a = b) (k : a = c) : b = c := by
+  have rev : b = a := Eq.symm h
+  calc
+    b = a := rev
+    _ = c := k
+```
+
+The [Lean examples](../milestones/LocalFacts.lean) also use `exact rev`
+and a calculation inside a local proof. The [Lath examples](../milestones/LocalFacts.lath)
+keep the fact and each subsequent use in order. The [reading](readings.md)
+associates their source ranges with the checked binder and proof operands.
+The same identifier can be used again in another declaration or a
+separate branch. It cannot escape its original scope.
+
 ## Reading the record
 
 Every version 1 report retains `source`, its exact SHA-256 `revision`,

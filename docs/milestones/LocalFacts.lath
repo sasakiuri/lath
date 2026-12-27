@@ -1,0 +1,36 @@
+theorem reverseOnce
+  let a, b ∈ ℕ
+  assume h : a = b
+  show b = a
+proof
+  have rev : b = a by symmetry
+  by rev
+end
+
+theorem withCalculation
+  let a, b, c ∈ ℕ
+  assume h : a = b
+  assume k : a = c
+  show b = c
+proof
+  have rev : b = a by symmetry
+  calculation
+    b = a by rev
+    = c by k
+end
+
+theorem reverseChain
+  let a, b, c ∈ ℕ
+  assume h : a = b
+  assume k : b = c
+  show c = a
+proof
+  have across : a = c
+  proof
+    calculation
+      a = b by h
+      = c by k
+  end
+  have rev : c = a by symmetry
+  by rev
+end

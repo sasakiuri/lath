@@ -61,6 +61,21 @@ fn index(node: &Value, field: &str) -> Option<usize> {
     usize::try_from(node[field].as_u64()?).ok()
 }
 
+// Lean elaborates a nondependent have to letFun α motive value continuation.
+// Both motive and continuation may bind the same name. Only the final
+// argument introduces the proof that later steps are allowed to use.
+fn fact_continuation(nodes: &[Value], id: usize) -> Option<usize> {
+    let mut head = id;
+    for _ in 0..4 {
+        head = index(nodes.get(head)?, "function")?;
+    }
+    if nodes[head]["kind"] != "const" || nodes[head]["name"] != "letFun" {
+        return None;
+    }
+    let continuation = index(&nodes[id], "argument")?;
+    (nodes[continuation]["kind"] == "lambda").then_some(continuation)
+}
+
 // The same DAG node can occur under different binders or in different proof
 // steps. Record each occurrence, limiting the expansion by the path budget.
 pub(crate) fn summarize(row: &Value, layout: &Value, space: &mut usize) -> Option<Value> {
@@ -102,6 +117,14 @@ pub(crate) fn summarize(row: &Value, layout: &Value, space: &mut usize) -> Optio
             _ => {}
         }
     }
+    let mut written_facts = layout["steps"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .enumerate()
+        .filter(|(_, s)| matches!(s["kind"].as_str(), Some("have" | "subproof")))
+        .peekable();
+    let mut continuations = HashMap::new();
     let mut applications = vec![];
     let mut bindings = vec![];
     let mut premises = vec![];
@@ -126,11 +149,22 @@ pub(crate) fn summarize(row: &Value, layout: &Value, space: &mut usize) -> Optio
                 let domain = if kind == "let" { "type" } else { "domain" };
                 let operator = &nodes[heads[index(node, domain)?]];
                 let predicate = (operator["kind"] == "const").then(|| &operator["name"]);
-                bindings.push(
-                    json!({"node":id,"path":path,"kind":kind,"name":node["name"],
+                let mut binding = json!({"node":id,"path":path,"kind":kind,"name":node["name"],
                     "sourceName":source,"domainHead":predicate,
-                    "domain":node[domain],"premise":premise,"binderInfo":node["binderInfo"]}),
-                );
+                    "domain":node[domain],"premise":premise,"binderInfo":node["binderInfo"]});
+                if let Some(&(step, fact)) = written_facts.peek() {
+                    let value = match kind {
+                        "let" => Some(format!("{path}.value")),
+                        "lambda" => continuations.remove(&path),
+                        _ => None,
+                    };
+                    if let Some(value) = value.filter(|_| fact["words"][1] == source) {
+                        binding["fact"] =
+                            json!({"step":step,"span":fact["span"],"valuePath":value});
+                        written_facts.next();
+                    }
+                }
+                bindings.push(binding);
                 let next = scopes.len();
                 scopes.push((id, scope));
                 if kind == "let" {
@@ -142,6 +176,14 @@ pub(crate) fn summarize(row: &Value, layout: &Value, space: &mut usize) -> Optio
             "app" => {
                 let head = heads[id];
                 let constant = (nodes[head]["kind"] == "const").then(|| &nodes[head]["name"]);
+                if constant.is_some_and(|name| name == "letFun")
+                    && fact_continuation(nodes, id).is_some()
+                {
+                    continuations.insert(
+                        format!("{path}.argument"),
+                        format!("{path}.function.argument"),
+                    );
+                }
                 applications.push(json!({"node":id,"path":path,"head":head,
                     "constant":constant,"function":node["function"],
                     "argument":node["argument"],"binderInfo":node["binderInfo"]}));
@@ -162,8 +204,13 @@ pub(crate) fn summarize(row: &Value, layout: &Value, space: &mut usize) -> Optio
                     .get(&binder)
                     .copied()
                     .unwrap_or((nodes[binder]["name"].as_str()?, false));
-                let usage = json!({"node":id,"path":path,"index":offset,"binder":binder,
+                let mut usage = json!({"node":id,"path":path,"index":offset,"binder":binder,
                     "name":nodes[binder]["name"],"sourceName":source});
+                // The scope stack and binding rows grow in lockstep. The cursor
+                // identifies this occurrence even if the graph shares a node.
+                if let Some(fact) = bindings.get(cursor)?.get("fact") {
+                    usage["factStep"] = fact["step"].clone();
+                }
                 if premise {
                     premises.push(usage.clone());
                 }
@@ -172,6 +219,9 @@ pub(crate) fn summarize(row: &Value, layout: &Value, space: &mut usize) -> Optio
             "nat" | "sort" | "string" => {}
             _ => return None,
         }
+    }
+    if written_facts.next().is_some() {
+        return None;
     }
     Some(json!({"name":row["name"],"kind":row["kind"],
         "applications":applications,"bindings":bindings,"premises":premises,
@@ -206,7 +256,12 @@ fn claimed(path: &str, used: &HashSet<String>) -> bool {
 // Explicitly distinguish a theorem application from a mere mention of a
 // library word in source text. Dotted cast syntax elaborates to Iff.mp/mpr
 // applied to the cast theorem. The full argument spine remains in the report.
-fn site<'a>(summary: &'a Value, head: &str, used: &HashSet<String>) -> Option<&'a str> {
+fn site<'a>(
+    summary: &'a Value,
+    head: &str,
+    used: &HashSet<String>,
+    evidence: Option<&str>,
+) -> Option<&'a str> {
     let reference = crate::target_mir::library(head);
     let constant = reference.strip_prefix("_root_.").unwrap_or(&reference);
     let apps = summary["applications"].as_array()?;
@@ -224,7 +279,11 @@ fn site<'a>(summary: &'a Value, head: &str, used: &HashSet<String>) -> Option<&'
     }
     apps.iter().find_map(|app| {
         let path = app["path"].as_str()?;
-        if app["constant"] != name || path.ends_with(".function") || claimed(path, used) {
+        if app["constant"] != name
+            || path.ends_with(".function")
+            || claimed(path, used)
+            || evidence.is_some_and(|prefix| !inside(prefix, app))
+        {
             return None;
         }
         if let Some(base) = cast {
@@ -242,10 +301,19 @@ fn site<'a>(summary: &'a Value, head: &str, used: &HashSet<String>) -> Option<&'
 
 // In a proof by contradiction the function itself is a local hypothesis.
 // Check the occurrence, not just the shared node id or the printed name.
-fn local_site<'a>(summary: &'a Value, head: &str, used: &HashSet<String>) -> Option<&'a str> {
+fn local_site<'a>(
+    summary: &'a Value,
+    head: &str,
+    used: &HashSet<String>,
+    evidence: Option<&str>,
+) -> Option<&'a str> {
     summary["applications"].as_array()?.iter().find_map(|app| {
         let path = app["path"].as_str()?;
-        if !app["constant"].is_null() || app["head"] != app["function"] || claimed(path, used) {
+        if !app["constant"].is_null()
+            || app["head"] != app["function"]
+            || claimed(path, used)
+            || evidence.is_some_and(|prefix| !inside(prefix, app))
+        {
             return None;
         }
         let function = format!("{path}.function");
@@ -336,9 +404,19 @@ pub(crate) fn choose(
         "substitution" if words.get(1) == Some(&"using") => "Eq.mpr",
         _ => crate::mir::scalar::head(original).unwrap_or(first),
     };
-    let application = site(summary, head, used).or_else(|| {
+    let bindings = summary["bindings"]
+        .as_array()
+        .map_or(&[][..], Vec::as_slice);
+    let evidence = bindings.iter().find_map(|b| {
+        let fact = b.get("fact")?;
+        (fact["step"] == index).then_some(fact["valuePath"].as_str()?)
+    });
+    let named_fact = bindings
+        .iter()
+        .any(|b| b.get("fact").is_some() && b["sourceName"] == head);
+    let application = site(summary, head, used, evidence).or_else(|| {
         if explicit.is_some() && words.len() == 2 {
-            return local_site(summary, head, used);
+            return local_site(summary, head, used, evidence);
         }
         None
     });
@@ -347,7 +425,11 @@ pub(crate) fn choose(
             for row in summary[group].as_array()? {
                 let path = row["path"].as_str()?;
                 let name = row.get("sourceName").unwrap_or(&row["name"]);
-                if name == head && !claimed(path, used) {
+                if name == head
+                    && !claimed(path, used)
+                    && evidence.is_none_or(|prefix| inside(prefix, row))
+                    && (!named_fact || row["factStep"].as_u64().is_some_and(|s| s < index as u64))
+                {
                     return Some(path);
                 }
             }
@@ -375,6 +457,7 @@ pub(crate) fn choose(
             path.is_some_and(|prefix| {
                 inside(prefix, p)
                     && (branch_names.contains(&p["sourceName"])
+                        || p["factStep"].as_u64().is_some_and(|s| s < index as u64)
                         || (substitution
                             && p["sourceName"] == words[2]
                             && local_equality(summary, prefix, p)))
@@ -383,26 +466,19 @@ pub(crate) fn choose(
         .collect();
     // Only a bvar resolving to that specific header binder can account
     // for an explicit premise. Equal types or labels alone are insufficient.
-    let bound = summary["bindings"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .all(|b| {
-            b["premise"] != true
-                || !words.iter().any(|w| b["sourceName"] == *w)
-                || selected.iter().any(|p| p["binder"] == b["node"])
-        })
-        && branch_names.iter().all(|name| {
-            !words.iter().any(|word| name == *word)
-                || locals.iter().any(|p| p["sourceName"] == *name)
-        })
-        && (!substitution
-            || selected
-                .iter()
-                .chain(&locals)
-                .filter(|p| p["sourceName"] == words[2])
-                .count()
-                == 1);
+    let bound = bindings.iter().all(|b| {
+        b["premise"] != true
+            || !words.iter().any(|w| b["sourceName"] == *w)
+            || selected.iter().any(|p| p["binder"] == b["node"])
+    }) && branch_names.iter().all(|name| {
+        !words.iter().any(|word| name == *word) || locals.iter().any(|p| p["sourceName"] == *name)
+    }) && (!substitution
+        || selected
+            .iter()
+            .chain(&locals)
+            .filter(|p| p["sourceName"] == words[2])
+            .count()
+            == 1);
     let mut fallback = None;
     let mut candidate = original.to_owned();
     if explicit.is_some() && application.is_none() {
@@ -532,7 +608,8 @@ pub(super) fn propose(
                 .as_array()
                 .is_some_and(|steps| steps.iter().any(|s| s["kind"] == "rcases"))
             {
-                if let Some(path) = site(&reading["declarations"][i], "lt_or_eq_of_le", &used) {
+                if let Some(path) = site(&reading["declarations"][i], "lt_or_eq_of_le", &used, None)
+                {
                     used.insert(path.to_owned());
                 }
             }

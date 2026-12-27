@@ -1342,6 +1342,21 @@ SUITES["M02"] = Suite(
 )
 
 
+LOCAL_FACT_INPUTS = (
+    *SIMPLIFICATION_INPUTS, "docs/milestones/LocalFacts.lath", "docs/milestones/LocalFacts.lean",
+)
+
+SUITES["L01"] = Suite(
+    "tests.qualification_l01",
+    (
+        "LocalFacts.test_exact_calc_and_nested_proof",
+        "LocalFacts.test_sibling_scopes",
+        "LocalFacts.test_unsupported_before_submission",
+    ),
+    LOCAL_FACT_INPUTS, binaries=REPLACEMENT_BINARIES, executables=("lean", "lake"),
+)
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
