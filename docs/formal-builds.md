@@ -218,3 +218,33 @@ to transitivity. The original uses `LE.le.trans` and the calculation
 uses `Trans.trans`. These scalar checks require the same statement and
 retain both proof digests. For the reconstructed entry points the suite
 also requires equality of the complete checked proof terms.
+
+## Inspect all declarations, including private helpers
+
+[Declarations.lean](../backends/lean/formal/Declarations.lean) reads the
+kernel environment of a separately built project. Given an approved
+module list, it walks each module's actual constant table. It records
+ordered application arguments, universe instantiations, binder visibility,
+let dependency, projections, values, constructor and recursor information,
+and relevant attributes. The observer drops expression metadata and
+erases macro scopes from binder display names only. External identifiers
+retain their complete name components. Reading a declaration does not
+make it safe to use as evidence.
+
+The [inventory reader](../tools/formal_declarations.py) checks for
+cycles, missing operands, open variables, unbound universes, duplicate
+declarations and truncation. Its per-root hashes ignore term sharing,
+traversal order and binder spelling. They retain binding indices, argument
+order and all implicit operands. A changed term can be a valid proof of
+the same statement. Compare the statements and audit the dependency
+closures in addition to comparing proof hashes.
+
+Lean can produce a separate partial implementation of a recursive
+definition for evaluation. Preserve its name, type, flags and dependencies
+in the original inventory. Do not give a partial implementation credit
+as a proof or allow it in a proof's transitive closure. A candidate must
+account for the companion explicitly.
+
+Run the independent record controls with
+`python3 -m unittest -v tests.test_formal_declarations`. This format is
+internal inspection data. It conveys no verification status.
