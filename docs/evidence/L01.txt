@@ -1,0 +1,23 @@
+test_exact_calc_and_nested_proof (tests.qualification_l01.LocalFacts.test_exact_calc_and_nested_proof) ...   reverseOnce 55a3fdae6c5784e4161c3b1b03ff169ef836f7f7624594bde8cd52fd8fff8a6b ∀ (a b : ℕ), a = b → b = a
+  withCalculation a2a8b022f1a6a89d8ce02602ef54274fd21b31045b12d8ca8d3f71be549af7fa ∀ (a b c : ℕ), a = b → a = c → b = c
+  reverseChain 04ae560fb7381b3bc88a9a234dfa5e036b4429c9d0ff9bf0e9be3219fbc58558 ∀ (a b c : ℕ), a = b → b = c → c = a
+  checked local uses [('reverseOnce', 'rev', 0, 1, 'exact'), ('withCalculation', 'rev', 0, 2, 'link'), ('reverseChain', 'across', 0, 4, 'have'), ('reverseChain', 'rev', 4, 5, 'exact')]
+  checked local uses [('reverseOnce', 'rev', 0, 1, 'exact'), ('withCalculation', 'rev', 0, 2, 'link'), ('reverseChain', 'across', 0, 4, 'have'), ('reverseChain', 'rev', 4, 5, 'exact')]
+ok
+test_sibling_scopes (tests.qualification_l01.LocalFacts.test_sibling_scopes) ...   checked local uses [('branches', 'saved', 2, 3, 'exact'), ('branches', 'saved', 5, 6, 'exact')]
+ok
+test_unsupported_before_submission (tests.qualification_l01.LocalFacts.test_unsupported_before_submission) ...   stopped before submission [120, 123] rev
+  stopped before submission [130, 137] missing
+  stopped before submission [115, 119] simp
+  stopped before submission [101, 103] :=
+  stopped before submission [136, 140] skip
+  stopped before submission [178, 183] saved
+  stopped before submission [456, 461] exact
+  wrong direction rejected at [112, 113]
+ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 76.694s
+
+OK
+Report SHA-256 8c042200efc2d299132629dd8a22a21770ab280308b80438f9ea50aef83ed626

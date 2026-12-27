@@ -963,12 +963,12 @@ title = "Import typed local facts from Lean proofs"
 priority = "P2"
 milestone = "v0.12"
 dependencies = ["T03", "K03"]
-status = "Implemented"
+status = "Done"
 acceptance = "Import a typed have with an admitted proof term followed by exact or calc. Preserve local scope, proof uses and source locations in both directions. Reject escaping references and preserve unsupported source without running general tactics."
 verify = "python3 tools/qualify.py run L01"
-evidence = ""
+evidence = "docs/evidence/L01.md"
 commit = "039f9c5ce504380b8f445a8651bf41d7c607051d"
-issues = "Codex on work at /workspace/lath, base 1646b6e83261044c4a9b9f5d1ab71479bced1f46. Review the two endpoint replays, step ranges, same-named branch binders and pre-submission rejection cases."
+issues = "Two checked directions preserve four uses, sibling scopes and byte ranges. Seven unsupported sources stop before submission and Lean rejects a reversed operand."
 weight = 4
 
 [[task]]
@@ -977,12 +977,12 @@ title = "Recover a named reason without switching premises"
 priority = "P2"
 milestone = "v0.12"
 dependencies = ["L01", "H01"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Recover two proofs using Eq.symm h and Eq.symm k as distinct readings. Preserve the selected premise and local fact across both conversion directions. Detect a swapped operand and retain the explicit application when natural wording cannot preserve it."
 verify = "python3 tools/qualify.py run L02"
 evidence = ""
 commit = ""
-issues = "Use the premise identity selected by the original proof, even if several candidates have equal types."
+issues = "Codex on work at /workspace/lath, base 25d14082710feae2e2d88d087f5ff1127e79f9f8. Recover distinct symmetry reasons for equally typed premises, including local facts. Check both endpoints, swapped selections and explicit fallback."
 weight = 3
 
 [[task]]
