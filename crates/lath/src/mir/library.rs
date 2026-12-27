@@ -159,10 +159,12 @@ fn expression(g: &mut Graph, scope: &Scope, owner: &str, n: usize) -> Result<Str
 
 impl Compiler<'_> {
     fn line(&mut self, n: usize, indent: usize, text: &str) {
+        self.fragment(n, &format!("{}{text}\n", "  ".repeat(indent)));
+    }
+
+    fn fragment(&mut self, n: usize, text: &str) {
         let start = self.code.len();
-        self.code.push_str(&"  ".repeat(indent));
         self.code.push_str(text);
-        self.code.push('\n');
         self.mapping.push(json!({"origin":self.graph.origin(n),
             "span":self.graph.tree[n].span,"lean":[start,self.code.len()]}));
     }
@@ -177,6 +179,11 @@ impl Compiler<'_> {
             "take" | "assume" => {
                 let name = bind(g, scope, &id, c[1], &form)?;
                 Ok(format!("intro {name}"))
+            }
+            "let" if c.len() == 5 => {
+                let value = expression(g, scope, &id, c[3])?;
+                let name = bind(g, scope, &id, c[1], "localDefinition")?;
+                Ok(format!("let {name} := {value}"))
             }
             "use" | "let" => {
                 g.row_mut(&id)["form"] = json!("instance");
@@ -207,9 +214,25 @@ impl Compiler<'_> {
 
     fn deduction(&mut self, n: usize, mut scope: Scope, owner: &str, indent: usize) -> Result<()> {
         let c = self.graph.children(n).to_vec();
-        for &step in &c[..c.len() - 1] {
+        let mut continuing = false;
+        for pair in c.windows(2) {
+            let step = pair[0];
             let code = self.step(step, &mut scope, owner)?;
-            self.line(step, indent, &code);
+            if let Some(name) = code.strip_prefix("intro ") {
+                // Adjacent introductions form one tactic. Keep disjoint
+                // generated ranges so each binder still has its own origin.
+                let lead = if continuing {
+                    String::new()
+                } else {
+                    format!("{}intro", "  ".repeat(indent))
+                };
+                let next = self.graph.children(pair[1])[0];
+                continuing = matches!(self.graph.text(next), "take" | "assume");
+                let eol = if continuing { "" } else { "\n" };
+                self.fragment(step, &format!("{lead} {name}{eol}"));
+            } else {
+                self.line(step, indent, &code);
+            }
         }
         let last = *c.last().unwrap();
         let g = &mut self.graph;
@@ -291,6 +314,9 @@ impl Compiler<'_> {
             let typ = expression(g, &scope, &key, body)?;
             if form == "instance" {
                 line.push_str(&format!(" [{typ}]"));
+            } else if g.text(first) == "_" {
+                g.row_mut(&key)["anonymous"] = json!(true);
+                line.push_str(&format!(" (_ : {typ})"));
             } else {
                 let var = bind(g, &mut scope, &key, first, &form)?;
                 if form == "implicit" {

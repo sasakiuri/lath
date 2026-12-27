@@ -6,6 +6,46 @@ use serde_json::json;
 const EXAMPLE: &str = include_str!("../../../tests/formal/Alternatives.lath");
 
 #[test]
+fn unused_assumptions_and_local_definitions_preserve_arguments_and_scope() {
+    let source = "module Examples.Introduction
+import Mathlib.Data.Real.Basic
+namespace Examples
+
+theorem preserve
+  assume _ : 0 < 1
+  show ∀ x : ℕ, x = 0 → x = 0
+proof
+  take x
+  assume equal
+  let y = x
+  by (equal : y = 0)
+end
+";
+    let report = mir::library::compile(source).unwrap();
+    assert_eq!(report["state"], "pending", "{report}");
+    let code = report["emission"]["code"].as_str().unwrap();
+    assert!(code.contains(" (_ : (0 < 1))"));
+    assert!(code.contains("  intro «x» «equal»\n  let «y» := «x»\n"));
+    let mut fragments = Vec::new();
+    for row in report["emission"]["mapping"].as_array().unwrap() {
+        let range = |key: &str| {
+            row[key][0].as_u64().unwrap() as usize..row[key][1].as_u64().unwrap() as usize
+        };
+        let origin = source[range("span")].trim();
+        if matches!(origin, "take x" | "assume equal") {
+            fragments.push(&code[range("lean")]);
+        }
+    }
+    assert_eq!(fragments, ["  intro «x»", " «equal»\n"]);
+    reject(&source.replace("let y = x", "let y = y"), "scope.unknown");
+    reject(&source.replace("let y = x", "let x = x"), "scope.duplicate");
+    reject(
+        &source.replace("equal : y", "equal : missing"),
+        "scope.unknown",
+    );
+}
+
+#[test]
 fn library_proofs_require_their_own_environment() {
     for input in [EXAMPLE.to_owned(), EXAMPLE.replace('\n', "\r\n")] {
         let parsed = parser::parse(&input, "document").unwrap();

@@ -66,7 +66,8 @@ as an imported proof.
 
 An explicit `let`, implicit parameter, instance and assumption each bind
 one argument in source order. Use `instance C(x)` for an unnamed instance
-binder. The statement begins with `show`. Proof steps see the binders and
+binder and `assume _ : P` for an anonymous premise. The latter remains an
+explicit argument even when no later step uses it. The statement begins with `show`. Proof steps see the binders and
 earlier claims, with no recursive access to the current claim.
 
 * Write application as `f(x, y)`. Each argument is a judgment. The proof
@@ -80,7 +81,8 @@ earlier claims, with no recursive access to the current claim.
   through the entire following judgment. Line breaks after logical
   connectives and commas in argument lists can continue a statement.
 * `take` and `assume` introduce one local object or hypothesis from the
-  goal. `have h by f(x)` records the resulting fact. `use instance proof`
+  goal. `let y = f(x)` defines a local object after checking its right side.
+  It cannot refer to itself. `have h by f(x)` records the resulting fact. `use instance proof`
   supplies a local proof available to instance synthesis. Write
   `let instance value` for a local definition whose value may be
   unfolded. The two have different dependency annotations in Lean.
