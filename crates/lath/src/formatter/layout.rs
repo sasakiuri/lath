@@ -47,6 +47,7 @@ fn spelling(tree: &Tree<'_>, id: usize, plan: &mut [Piece<'_>]) {
             }
             return;
         }
+        "implicitType" => (0, ":", "∈"),
         "typeMark" => (0, "∈", ":"),
         "annotation" => {
             let value = &tree.syntax[c[1]];
@@ -117,6 +118,17 @@ pub(super) fn plan<'s>(tree: &Tree<'s>) -> Vec<Piece<'s>> {
         }
     }
     spacing(tree, &mut plan);
+    for max in tree
+        .syntax
+        .iter()
+        .filter(|n| n.kind == "maximum" && n.children.len() == 6)
+    {
+        plan[start(tree, max.children[1])].before = 0;
+    }
+    for abs in tree.syntax.iter().filter(|n| n.kind == "absolute") {
+        plan[start(tree, abs.children[1])].before = 0;
+        plan[start(tree, abs.children[2])].before = 0;
+    }
     for chain in tree.syntax.iter().filter(|s| s.kind == "chain") {
         align(tree, &chain.children, &mut plan);
     }

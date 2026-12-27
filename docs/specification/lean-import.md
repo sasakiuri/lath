@@ -25,7 +25,7 @@ both the statement and the evidence for the author's choice.
 Require exactly `import Mathlib.Data.Real.Basic` followed by one or more
 top-level declarations. Use ordinary spaces, LF or CRLF, and optional
 `--` line comments. Keep declarations at column one, with continuations
-indented. Preserve explicit binder groups in order. Use single ASCII names
+indented. Preserve binder groups and their visibility in order. Use ASCII names
 beginning with a letter and continuing with letters, digits or underscores.
 A name may be enclosed in `«»`. Reject shadowing, unescaped keywords,
 unsupported combined tokens and unrecognized names. A declaration enters scope only after its body.
@@ -35,10 +35,13 @@ Qualified library references come from the fixed proof vocabulary in
 | Form | Admitted structure |
 | --- | --- |
 | Definition | `def` or `noncomputable def`, name, at most one scalar parameter, declared result type, `:=` and a mathematical expression |
-| Theorem or lemma | Name, explicit typed parameters and hypotheses, a claim after `:`, and a proof after `:=` |
+| Theorem or lemma | A simple or dotted name, ordered typed parameters (including implicit scalars in braces) and explicit hypotheses, a claim after `:`, and a proof after `:=` |
 | Types and expressions | Natural and real numbers, propositions, unary functions, predicates and sets. Use mathematical operators, decimal literals, square, annotation, the natural embedding, application, composition, comprehension, logic and scalar quantifiers. Lean determines types, precedence, instances and implicit arguments. |
 | Explicit proof | An in-scope reference, an admitted proof term or application, or an inline `by exact` or `by rfl` |
 | Block proof | After `by`, indent steps by two spaces. Optional `intro` and `refine ⟨witness, ?_⟩` precede the finish. A refinement placeholder must be discharged by the proof. |
+| Local facts | A sequence of typed `have` statements with an admitted term or a nested calculation. A fact enters scope only after its evidence. |
+| Real scalar evidence | The [fixed real rules](real-scalars.md) in a fact or link. Only the single forward replacement `by rw [h]` with a local reference is admitted. |
+| Disjunction | `apply Or.elim h` followed by exactly two `· intro name` lines with separately scoped facts and finishes |
 | Finish | `exact`, `rfl`, or `calc` with one or more links indented two spaces farther. A later link may inherit its left endpoint with `_`. |
 | Split | `rcases lt_or_eq_of_le h with hlt \| heq`, then two bullet branches with their own finish |
 | Induction | `induction n with` on a local name, then `\| zero =>` and `\| succ k ih =>` with their own indented finishes. Inside the branches use the branch binders in place of the induction variable. |

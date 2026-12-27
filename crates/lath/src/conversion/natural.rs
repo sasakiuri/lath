@@ -98,6 +98,7 @@ pub(crate) fn summarize(row: &Value, layout: &Value, space: &mut usize) -> Optio
         match step["kind"].as_str() {
             Some("rcases") => local_names.extend([words[4].as_str()?, words[6].as_str()?]),
             Some("case") if words[1] == "succ" => local_names.push(words[3].as_str()?),
+            Some("case") if words[1] == "intro" => local_names.push(words[2].as_str()?),
             _ => {}
         }
     }
@@ -212,7 +213,7 @@ fn site<'a>(summary: &'a Value, head: &str, used: &HashSet<String>) -> Option<&'
     let mut name = constant;
     let mut cast = None;
     if let Some((base, direction @ ("mp" | "mpr"))) = constant.rsplit_once('.') {
-        if base.starts_with("Nat.cast_") {
+        if base.starts_with("Nat.cast_") || matches!(base, "sub_nonpos" | "sub_nonneg") {
             name = if direction == "mp" {
                 "Iff.mp"
             } else {
@@ -307,13 +308,14 @@ pub(crate) fn choose(
         .collect::<Vec<_>>();
     let first = words.first().copied().unwrap_or_default();
     let head = match first {
+        _ if words.len() == 1 => first,
         "conjunction" => "And.intro",
         "first" => "And.left",
         "second" => "And.right",
         "forward" => "Iff.mp",
         "backward" => "Iff.mpr",
         "falsity" => "False.elim",
-        _ => first,
+        _ => crate::mir::scalar::head(original).unwrap_or(first),
     };
     let application = site(summary, head, used).or_else(|| {
         if explicit.is_some() && words.len() == 2 {
@@ -377,7 +379,18 @@ pub(crate) fn choose(
     } else if path.is_none() {
         fallback = Some("reading.no_application");
     } else if explicit.is_some() {
-        if head == "And.intro" && application.is_some_and(|p| directions(summary, p, &selected)) {
+        if head == "le_abs_self" && words.len() == 2 {
+            candidate = "absolute value bound".into();
+        } else if head == "abs_le_of_sq_le_sq"
+            && words.len() == 3
+            && selected.len() == 2
+            && selected[0]["sourceName"] == words[1]
+            && selected[1]["sourceName"] == words[2]
+        {
+            candidate = format!("comparison of squares {} {}", words[1], words[2]);
+        } else if head == "And.intro"
+            && application.is_some_and(|p| directions(summary, p, &selected))
+        {
             candidate = "automatic reasoning".into();
         } else if words.len() == 2
             && selected.len() == 2
@@ -391,6 +404,21 @@ pub(crate) fn choose(
             candidate = format!("contradiction {head} {}", words[1]);
         } else if head == "Eq.symm" && words.iter().skip(1).any(|w| *w == "Eq.symm") {
             fallback = Some("reading.nested_application");
+        } else if head == "Eq.symm"
+            && words.len() == 2
+            && application.is_some_and(|path| {
+                let ty = format!("{path}.function.function.function.argument");
+                let fact = format!("{path}.argument");
+                summary["constants"]
+                    .as_array()
+                    .is_some_and(|cs| cs.iter().any(|c| c["path"] == ty && c["name"] == "Real"))
+                    && summary["uses"].as_array().is_some_and(|uses| {
+                        uses.iter()
+                            .any(|u| u["path"] == fact && u["sourceName"] == words[1])
+                    })
+            })
+        {
+            candidate = format!("reversing equality {}", words[1]);
         } else if head == "Eq.trans"
             && selected.is_empty()
             && summary["applications"]

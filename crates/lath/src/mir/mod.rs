@@ -8,6 +8,7 @@ mod logic;
 mod obligations;
 pub mod premises;
 mod proof;
+pub(crate) mod scalar;
 
 use crate::{parser, source::Kind, Error};
 use serde_json::{json, Value};
@@ -54,6 +55,13 @@ impl Scope {
     }
 }
 
+pub(crate) fn scalar_extension(row: &Value) -> bool {
+    row["implicit"] == true
+        || matches!(row["op"].as_str(), Some("abs" | "max" | "-" | "/"))
+        || row["form"] == "scalar"
+        || (row["kind"] == "declaration" && row["name"].as_str().is_some_and(|n| n.contains('.')))
+}
+
 struct Graph<'a> {
     source: &'a str,
     tree: &'a [parser::Syntax],
@@ -87,7 +95,7 @@ impl Graph<'_> {
         if self.children(node).is_empty() {
             return self.text(node).to_owned();
         }
-        let separator = if matches!(self.kind(node), "reference" | "component") {
+        let separator = if matches!(self.kind(node), "reference" | "qualified" | "component") {
             ""
         } else {
             " "
@@ -231,6 +239,9 @@ impl Graph<'_> {
         if self.row(id)["kind"] == "declaration" {
             for edge in self.edges.iter().filter(|e| e["from"] == *id) {
                 if edge["role"] == "binds" {
+                    if self.row(edge["to"].as_str()?)["implicit"] == true {
+                        continue;
+                    }
                     if slot == position {
                         return domain(&self.row(edge["to"].as_str()?)["type"]);
                     }
@@ -402,6 +413,9 @@ pub(crate) fn resolve_with_policy(
         "unit":unit,"revision":crate::settings::sha256(source.as_bytes()),"production":"document",
         "verified":false,"errors":[]});
     mir["tokens"] = Value::Array(tree.tokens.iter().map(token_row).collect());
+    if graph.nodes.iter().any(scalar_extension) {
+        mir["extensions"] = json!({"realScalars":1});
+    }
     if !external.is_empty() {
         // A local graph may only refer to its own IDs. The linked view
         // additionally resolves references into other source units.

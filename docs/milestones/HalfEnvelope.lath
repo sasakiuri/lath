@@ -1,0 +1,54 @@
+-- Adapted from OpenAI's OAI/Analysis/Daugavet/UpperBounds.lean.
+-- Apache-2.0. See the notices in formal-math.md.
+lemma OAI.ExactModuli.half_envelope
+  let t ∈ ℝ
+  show (t + max(0, t - 2)) / 2 = max(t / 2, t - 1)
+proof
+  have neutral : t + 0 = t by additive identity
+  have first : (t + 0) / 2 = t / 2 by substitution neutral
+  have regroup : t + (t - 2) = t + t - 2 by regrouping a difference
+  have twice : (t + t) / 2 = t by halving a double
+  have unit : (2 : ℝ) / 2 = 1 by two divided by two
+  have second : (t + (t - 2)) / 2 = t - 1
+  proof
+    calculation
+      (t + (t - 2)) / 2 = (t + t - 2) / 2 by substitution regroup
+                        = (t + t) / 2 - 2 / 2 by division of a difference
+                        = t - 2 / 2 by substitution twice
+                        = t - 1 by substitution unit
+  end
+  have alternatives : t ≤ 2 ∨ 2 ≤ t by totality of order
+  cases alternatives
+  case left below
+    have sign : t - 2 ≤ 0 by nonpositive difference below
+    have inner : max(0, t - 2) = 0 by left maximum sign
+    have sums : t + (t - 2) ≤ t + 0 by adding on the left sign
+    have bound : t - 1 ≤ t / 2
+    proof
+      calculation
+        t - 1 = (t + (t - 2)) / 2 by reversing equality second
+              ≤ (t + 0) / 2 by halving both sides sums
+              = t / 2 by first
+    end
+    have outer : max(t / 2, t - 1) = t / 2 by left maximum bound
+    calculation
+      (t + max(0, t - 2)) / 2 = (t + 0) / 2 by substitution inner
+                              = t / 2 by first
+                              = max(t / 2, t - 1) by reversing equality outer
+  case right above
+    have sign : 0 ≤ t - 2 by nonnegative difference above
+    have inner : max(0, t - 2) = t - 2 by right maximum sign
+    have sums : t + 0 ≤ t + (t - 2) by adding on the left sign
+    have bound : t / 2 ≤ t - 1
+    proof
+      calculation
+        t / 2 = (t + 0) / 2 by reversing equality first
+              ≤ (t + (t - 2)) / 2 by halving both sides sums
+              = t - 1 by second
+    end
+    have outer : max(t / 2, t - 1) = t - 1 by right maximum bound
+    calculation
+      (t + max(0, t - 2)) / 2 = (t + (t - 2)) / 2 by substitution inner
+                              = t - 1 by second
+                              = max(t / 2, t - 1) by reversing equality outer
+end

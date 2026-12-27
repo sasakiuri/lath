@@ -6,6 +6,11 @@ Prefer mathematical clarity over syntactic brevity. Every keyword should communi
 
 This page describes the runnable reference. The [v1.0.0 target contract](specification/README.md) separates planned extensions from current syntax.
 
+The Rust preview also implements the versioned [real scalar extension](specification/real-scalars.md).
+It includes implicit scalar parameters, qualified claim names and explicit
+proofs about absolute values and maxima. The Python reference compiler
+retains its historical fragment.
+
 ## 1. Chaining inequalities over the reals
 
 > Let a, b, c be real numbers with a ≤ b and b < c. Then a ≤ b < c, so a < c.

@@ -38,7 +38,7 @@ const KEYWORDS: &str =
     unset_option until using variable variables whatsnew where while with
     with_annotate_term with_weak_namespace without_expected_type";
 const IMPORT: &str = "Mathlib.Data.Real.Basic";
-const PROOFS: &str = "rfl Eq.refl Eq.symm Eq.trans congr congrArg congrFun Add.add Mul.mul
+const PROOFS: &str = "le_abs_self abs_le_of_sq_le_sq rfl Eq.refl Eq.symm Eq.trans congr congrArg congrFun Add.add Mul.mul
     le_refl lt_trans le_trans lt_of_le_of_lt lt_of_lt_of_le le_of_lt le_of_eq le_antisymm
     add_comm mul_comm add_assoc mul_assoc add_left_comm add_right_comm mul_left_comm
     mul_right_comm two_mul mul_two pow_two mul_add add_mul add_zero zero_add mul_one one_mul
@@ -61,7 +61,7 @@ const RESERVED: &str = "by def noncomputable theorem lemma import unsafe partial
     have show from exact intro refine induction rcases calc try repeat simp simp_all rw apply
     constructor assumption trivial eval in at as forall exists Type Prop Sort Set Nat Real True False theory";
 const RELATIONS: &str = "= ≤ < ⊆ ↔";
-const ATOMS: &str = "True False ⊥";
+const ATOMS: &str = "True False ⊥ Max.max max";
 
 fn listed(word: &str, table: &'static str) -> Option<&'static str> {
     table
@@ -198,8 +198,28 @@ impl<'a> Reader<'a> {
         Ok(name)
     }
 
+    // A path is legal only as a declaration or a reference to an earlier
+    // local declaration. Never extend the set of imported constants here.
+    fn path(&self) -> Checked<&'a str> {
+        let name = self.word();
+        if !name.contains('.') {
+            return self.identifier();
+        }
+        if listed(name, PROOFS).is_some()
+            || !name.split('.').all(|component| {
+                component.len() <= 128
+                    && crate::parser::is_name(component)
+                    && listed(component, KEYWORDS).is_none()
+                    && listed(component, RESERVED).is_none()
+            })
+        {
+            return Err(self.error("Invalid qualified declaration"));
+        }
+        Ok(name)
+    }
+
     fn reference(&mut self) -> Checked<()> {
-        let name = self.identifier()?;
+        let name = self.path()?;
         if !self.scope.contains(name) {
             return Err(self.error("Unknown name or unsupported application"));
         }
@@ -298,14 +318,16 @@ impl<'a> Reader<'a> {
             if left && listed(self.word(), RELATIONS).is_some() {
                 break;
             }
-            if matches!(self.word(), "" | ":=" | ":" | ")" | "," | "}" | "⟩") {
+            if matches!(self.word(), "" | ":=" | ":" | ")" | "," | "}" | "⟩")
+                || (operand && self.word() == "|")
+            {
                 break;
             }
             count += 1;
             if count > 256 {
                 return Err(self.error("Expression length limit"));
             }
-            if operand && self.consume("+ * = < ≤ ∈ ⊆ ∪ ∩ ∧ ∨ → ↔ ∘").is_some()
+            if operand && self.consume("+ - * / = < ≤ ∈ ⊆ ∪ ∩ ∧ ∨ → ↔ ∘").is_some()
             {
                 operand = false;
                 continue;
@@ -315,7 +337,10 @@ impl<'a> Reader<'a> {
                 continue;
             }
             let checkpoint = self.binders.len();
-            if self.eat("(") {
+            if self.eat("|") {
+                self.expr(false, depth + 1, false)?;
+                self.expect("|")?;
+            } else if self.eat("(") {
                 if self.eat("↑") {
                     self.expr(false, depth + 1, false)?;
                     self.expect(":")?;
@@ -364,7 +389,10 @@ impl<'a> Reader<'a> {
                 && !(proof && self.consume(PROOFS).is_some())
                 && !(proof
                     && operand
-                    && matches!(self.tokens[self.at - 1].word, "Nat.zero_le" | "le_refl")
+                    && matches!(
+                        self.tokens[self.at - 1].word,
+                        "Nat.zero_le" | "le_refl" | "le_abs_self"
+                    )
                     && self.eat("_"))
             {
                 self.reference()?;
@@ -379,6 +407,37 @@ impl<'a> Reader<'a> {
         }
     }
 
+    // Recognize the complete, fixed argument skeleton of a real rule. In
+    // particular, `rw` can consume one in-scope equality and nothing else.
+    fn evidence(&mut self) -> Checked<()> {
+        let tokens = &self.tokens[self.at..self.end];
+        for (_, pattern) in crate::mir::scalar::RULES {
+            if tokens.len() == pattern.len()
+                && tokens
+                    .iter()
+                    .zip(*pattern)
+                    .all(|(t, s)| *s == "$" || t.word == *s)
+            {
+                for word in *pattern {
+                    if *word == "$" {
+                        if pattern[0] == "by" && !self.binders.contains(&self.identifier()?) {
+                            return Err(self.error("Expected a local equality"));
+                        }
+                        self.reference()?;
+                    } else {
+                        self.expect(word)?;
+                    }
+                }
+                return Ok(());
+            }
+        }
+        if self.eat("by") && !self.eat("exact") {
+            self.expect("rfl")
+        } else {
+            self.expr(true, 0, false)
+        }
+    }
+
     fn link(&mut self, first: bool) -> Checked<()> {
         let start = self.at;
         let end = self.end;
@@ -390,11 +449,7 @@ impl<'a> Reader<'a> {
             .ok_or_else(|| self.error("Expected a calculation relation"))?;
         self.expr(false, 0, false)?;
         self.expect(":=")?;
-        if self.eat("by") && !self.eat("exact") {
-            self.expect("rfl")?;
-        } else {
-            self.expr(true, 0, false)?;
-        }
+        self.evidence()?;
         self.done()?;
         self.end = end;
         self.record("link", start);
@@ -432,7 +487,30 @@ impl<'a> Reader<'a> {
         let end = self.end;
         self.end = self.line_end();
         let scope = self.binders.len();
-        if self.eat("rcases") {
+        if self.eat("apply") {
+            self.expect("Or.elim")?;
+            self.reference()?;
+            self.done()?;
+            self.end = end;
+            self.record("disjunction", start);
+            for _ in 0..2 {
+                if !self.indent(2) {
+                    return Err(self.error("Expected a disjunction branch"));
+                }
+                let marker = self.at;
+                self.end = self.line_end();
+                self.expect("·")?;
+                self.expect("intro")?;
+                let name = self.fresh()?;
+                self.done()?;
+                self.end = end;
+                self.record("case", marker);
+                self.bind(name);
+                self.facts(4)?;
+                self.finish(4)?;
+                self.pop(scope);
+            }
+        } else if self.eat("rcases") {
             self.expect("lt_or_eq_of_le")?;
             self.reference()?;
             self.expect("with")?;
@@ -493,6 +571,40 @@ impl<'a> Reader<'a> {
         Ok(())
     }
 
+    // A local fact enters the scope only after its own evidence. A nested
+    // calculation has a single, unambiguous end at its last indented link.
+    fn facts(&mut self, indent: usize) -> Checked<()> {
+        let end = self.end;
+        while self.indent(indent) && self.word() == "have" {
+            let start = self.at;
+            self.end = self.line_end();
+            self.expect("have")?;
+            let name = self.fresh()?;
+            self.expect(":")?;
+            self.expr(false, 0, false)?;
+            self.expect(":=")?;
+            if self.word() == "by" && self.at + 1 == self.end {
+                self.expect("by")?;
+                self.end = end;
+                self.record("subproof", start);
+                if !self.indent(indent + 2) || self.word() != "calc" {
+                    return Err(self.error("Expected a nested calculation"));
+                }
+                self.finish(indent + 2)?;
+            } else {
+                self.evidence()?;
+                self.done()?;
+                self.end = end;
+                self.record("have", start);
+            }
+            self.bind(name);
+        }
+        if !self.indent(indent) {
+            return Err(self.error("Missing proof conclusion"));
+        }
+        Ok(())
+    }
+
     fn proof(&mut self) -> Checked<()> {
         let first = self.at;
         if !self.eat("by") {
@@ -535,8 +647,9 @@ impl<'a> Reader<'a> {
         if !self.indent(2) {
             return Err(self.error("Expected proof at indentation 2"));
         }
+        self.facts(2)?;
         match self.word() {
-            "rcases" | "induction" => self.branches(),
+            "apply" | "rcases" | "induction" => self.branches(),
             _ => self.finish(2),
         }
     }
@@ -550,13 +663,26 @@ impl<'a> Reader<'a> {
             self.consume("def theorem lemma")
                 .ok_or_else(|| self.error("Unsupported declaration kind"))?
         };
-        let name = self.fresh()?;
-        while self.eat("(") {
-            self.group(kind == "def", 0)?;
+        let name = if kind != "def" && self.word().contains('.') {
+            let path = self.path()?;
+            if self.scope.contains(path) {
+                return Err(self.error("Duplicate declaration"));
+            }
+            self.emit(path);
+            path
+        } else {
+            self.fresh()?
+        };
+        while self.word() == "(" || (kind != "def" && self.word() == "{") {
+            let implicit = self.eat("{");
+            if !implicit {
+                self.expect("(")?;
+            }
+            self.group(kind == "def" || implicit, 0)?;
             if kind == "def" && self.binders.len() > 1 {
                 return Err(self.error("Definitions take at most one scalar input"));
             }
-            self.expect(")")?;
+            self.expect(if implicit { "}" } else { ")" })?;
         }
         self.expect(":")?;
         let t = self.at;

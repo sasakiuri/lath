@@ -144,7 +144,7 @@ impl Body<'_> {
         {
             return Err(self.error(step, "unresolved proof reference"));
         }
-        quote(target["name"].as_str().unwrap_or_default())
+        Ok(crate::target_mir::quoted(crate::target_mir::name(target)?))
     }
 
     // Only the private derivation engine can supply a candidate term.

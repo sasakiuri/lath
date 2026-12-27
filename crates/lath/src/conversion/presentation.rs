@@ -63,7 +63,10 @@ fn statement<'a>(
     if binders.is_empty() {
         return Ok(command.to_owned());
     }
-    let mut prefix = format!("theorem «{name}» : {body} := by\n  intro");
+    let mut prefix = format!(
+        "theorem {} : {body} := by\n  intro",
+        target_mir::quoted(name)
+    );
     for binder in binders {
         let n = target_mir::name(graph.row(binder)?)?;
         prefix.push_str(&format!(" «{n}»"));
@@ -73,7 +76,8 @@ fn statement<'a>(
         .filter(|s| s.starts_with('\n'))
         .ok_or_else(invalid)?;
     let (header, claim) = parameters(body).ok_or_else(invalid)?;
-    Ok(format!("theorem «{name}» {header} : {claim} := by{proof}"))
+    let label = target_mir::quoted(name);
+    Ok(format!("theorem {label} {header} : {claim} := by{proof}"))
 }
 
 // Quoted user names contain ASCII letters, digits and underscores only.
@@ -93,10 +97,14 @@ fn spell(command: &str, names: &HashSet<&str>) -> Result<String, Error> {
             ));
         }
     }
-    let bare = command
+    let mut bare = command
         .replace("_root_.MulZeroClass.", "")
         .replace("_root_.", "")
         .replace(" ^ (2 : ℕ)", " ^ 2");
+    for name in names.iter().filter(|n| n.contains('.')) {
+        // The closed importer checks the spelling of each unquoted component.
+        bare = bare.replace(&target_mir::quoted(name), name);
+    }
     Ok(bare
         .lines()
         .map(|line| {

@@ -1,0 +1,12 @@
+-- Adapted from Anthropic's isp-hilbert-spaces, Minimal/Slots.lean.
+-- Copyright 2026 Anthropic, PBC. Apache-2.0. See the notices in formal-math.md.
+theorem IspMinimal.le_of_sq_le
+  implicit a, b ∈ ℝ
+  assume hb : 0 ≤ b
+  assume h : a ^ 2 ≤ b ^ 2
+  show a ≤ b
+proof
+  calculation
+    a ≤ |a|  by absolute value bound
+      ≤ b    by comparison of squares h hb
+end

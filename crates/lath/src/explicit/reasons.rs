@@ -73,7 +73,7 @@ impl Reason<'_> {
                     }
                     _ => return Err(malformed()),
                 }
-                quote(name)
+                Ok(crate::target_mir::quoted(crate::target_mir::name(target)?))
             }
             "unknown" => {
                 // An unbound use is only admissible at a library position
@@ -254,6 +254,20 @@ pub(super) fn render(resolution: &Value, reason_id: &str) -> Result<String> {
             logic,
             value.split_whitespace().next().ok_or_else(malformed)?,
         )?,
+        ("scalar", [id]) => {
+            let parts = children(resolution, id)?;
+            let arity = reason.uses.len();
+            let phrase = mir::scalar::phrase(value, arity).ok_or_else(malformed)?;
+            let offset = phrase.split_whitespace().count();
+            if parts.len() != offset + arity {
+                return Err(malformed());
+            }
+            let refs = parts[offset..]
+                .iter()
+                .map(|part| reason.reference(part))
+                .collect::<Result<Vec<_>>>()?;
+            mir::scalar::emit(phrase, &refs).ok_or_else(malformed)?
+        }
         ("method", [_]) => reason.method(value)?,
         ("automatic", _) => return Err(reason.needs_search()),
         _ => return Err(malformed()),

@@ -11,10 +11,11 @@ _FOLDS = {"term", "intersection", "sum", "product", "conjunction", "disjunction"
 _FORMULAS = {"formula", "quantified", "implication", "disjunction", "conjunction",
              "proposition", "comparison"}
 EXPRESSIONS = _FOLDS | _FORMULAS | {
-    "power", "expression", "composition", "atom", "cast", "reference", "NUM",
+    "power", "expression", "composition", "atom", "absolute", "maximum", "cast", "reference", "NUM",
 }
 _TYPES = sorted({t for signature in SIGNATURES for t in signature[1:]})
-_OPERATORS = {}
+_OPERATORS = {op: [("ℝ", "ℝ", "ℝ")] for op in ("max", "-", "/")}
+_OPERATORS["abs"] = [("ℝ", "ℝ")]
 for (_symbol, *_operands), _result in SIGNATURES.items():
     _OPERATORS.setdefault(_symbol, []).append((*_operands, _result))
 
@@ -78,6 +79,11 @@ def lower(node: Node, bindings: dict[str, tuple[str, str | None]],
             for i in reversed(range(len(functions))):
                 right = emit(c[i + 1] if i else part, "∘", functions[i], right)
             return right
+        if kind == "maximum":
+            x, y = (c[1], c[2]) if len(c) == 3 else (c[2], c[4])
+            return emit(part, "max", visit(x, scope), visit(y, scope))
+        if kind == "absolute":
+            return emit(part, "abs", visit(c[1], scope))
         if kind == "cast":
             return emit(part, "↑", visit(c[2], scope))
         if kind == "power" and len(c) == 2:

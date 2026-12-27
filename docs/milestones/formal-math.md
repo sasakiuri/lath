@@ -37,16 +37,18 @@ with the Rust preview built, run the local checks.
 ```sh
 cargo build --locked --offline --release --bin lath-preview
 python3 -m unittest -v tests.formal_math
+target/release/lath-preview roundtrip docs/milestones/HalfEnvelope.lath --json
+target/release/lath-preview roundtrip docs/milestones/SquareBound.lath --json
 ```
 
 | Local check | What it establishes |
 | --- | --- |
 | [ModuliExample.lath](ModuliExample.lath) against [ModuliExample.lean](ModuliExample.lean) | Reconstruct [the final assembly of `exact_example`](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/Analysis/Daugavet/Main.lean#L33-L36) for a fixed witness using a propositional model. |
 | Wrong hypothesis | Passing the unit-slice property in the slot for the Daugavet property fails with `proof.implication`. Any conversion between them needs a proof. |
-| [HalfEnvelope.lean](HalfEnvelope.lean) | Lean checks the scalar maximum identity and a counterexample to dropping the first branch. Its Lath proof is OA01. |
+| [HalfEnvelope.lath](HalfEnvelope.lath) and [HalfEnvelope.lean](HalfEnvelope.lean) | The Lath proof uses the two cases at 2. The independent Lean proof distributes the maximum and checks a counterexample to dropping the first branch. |
 | [InvariantCases.lath](InvariantCases.lath) against [InvariantCases.lean](InvariantCases.lean) | Lath checks the propositional argument in [the last three lines of the proof](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces/Solution.lean#L27-L29) against a separately written Lean statement. |
 | Wrong right branch | Using the exclusion of the zero subspace to rule out the whole space must fail with `proof.negation`. |
-| [SquareBound.lean](SquareBound.lean) | Lean checks the first target lemma and a counterexample to removing the sign hypothesis. Its Lath proof is RP01. |
+| [SquareBound.lath](SquareBound.lath) and [SquareBound.lean](SquareBound.lean) | Both proofs chain the absolute value bounds. Lean checks a counterexample to removing the sign hypothesis. |
 
 The local checks use Lath's [Lean 4.19.0 pin](../../lean-toolchain).
 They earn **no upstream theorem credit**. In the OpenAI example the
@@ -254,3 +256,22 @@ and their variants from [fresh authorship comparisons](lean-parity.md#acceptance
 A reproduction result concerns the exact formal statements on the recorded
 pins. It does not evaluate the correspondence between a paper and its
 formalization.
+
+## Source notices
+
+The [real scalar extension](../specification/real-scalars.md) is used for
+both ports. HalfEnvelope adapts the statement and case analysis in OpenAI's
+[UpperBounds.lean](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/Analysis/Daugavet/UpperBounds.lean#L14-L19)
+under the [Apache License 2.0](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/LICENSE).
+It replaces the original arithmetic tactics with explicit equalities and
+order arguments.
+
+SquareBound adapts
+[Minimal/Slots.lean](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces/Minimal/Slots.lean#L179-L184),
+Copyright 2026 Anthropic, PBC, by expressing the two steps as a calculation.
+The [upstream notice](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces/NOTICE)
+credits the proof of `le_of_sq_le_sq` in Mathlib's
+`Mathlib/Algebra/Order/Ring/Abs.lean`, Copyright (c) 2016 Jeremy Avigad.
+All rights reserved. Authors include Jeremy Avigad, Leonardo de Moura and
+Mario Carneiro. Both sources are released under the
+[Apache License 2.0](../../LICENSE).

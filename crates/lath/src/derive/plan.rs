@@ -112,7 +112,7 @@ impl Plan {
             let method = match form {
                 "method" => name,
                 "conclusion" | "since" | "automatic" => "",
-                "logic" | "explicit" | "application" => continue,
+                "logic" | "scalar" | "explicit" | "application" => continue,
                 _ => return Err(SHAPE),
             };
             self.offset = r["mir"]["syntax"]

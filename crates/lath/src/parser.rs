@@ -504,8 +504,8 @@ fn abstract_tree(source: &str, syntax: &[Syntax]) -> Vec<Ast> {
             "HOLE" => emit("hole", Some(here[1..].into()), vec![], origin),
             "TEXT" => emit("text", serde_json::from_str(here).ok(), vec![], origin),
             "literal" => emit("symbol", Some(canonical(here).into()), vec![], origin),
-            "reference" => emit(
-                "reference",
+            "reference" | "qualified" => emit(
+                part.kind,
                 Some(here.split_ascii_whitespace().collect()),
                 vec![],
                 origin,
@@ -541,6 +541,11 @@ fn abstract_tree(source: &str, syntax: &[Syntax]) -> Vec<Ast> {
                 emit("apply", None, vec![child(0), child(1)], origin)
             }
             "power" if c.len() == 2 => emit("^ 2", None, vec![child(0)], origin),
+            "maximum" => {
+                let (left, right) = if c.len() == 3 { (1, 2) } else { (2, 4) };
+                emit("max", None, vec![child(left), child(right)], origin)
+            }
+            "absolute" => emit("abs", None, vec![child(1)], origin),
             "atom" if c.len() == 5 => emit("annotate", None, vec![child(1), child(3)], origin),
             "cast" => emit("↑", None, vec![child(2)], origin),
             "composition" => {
@@ -601,7 +606,7 @@ fn abstract_tree(source: &str, syntax: &[Syntax]) -> Vec<Ast> {
             ),
             "binding" => emit(
                 "binding",
-                None,
+                (word(0) == "implicit").then(|| "implicit".to_owned()),
                 c[1..c.len() - 1].iter().map(|&i| ids[i]).collect(),
                 origin,
             ),

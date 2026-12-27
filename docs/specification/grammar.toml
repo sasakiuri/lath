@@ -2,6 +2,9 @@
 # See language.md for lexical rules, binding, judgments and compatibility.
 version = 1
 
+[extensions]
+realScalars = 1
+
 [grammar]
 document = 'module? dependency* item+'
 module = '"module" reference NL'
@@ -20,8 +23,10 @@ value = '":" "Prop" "=" formula | ":" domain "=" term | "=" term'
 claim = 'proved statement "proof" NL proof "end" NL'
 proved = '"lemma" | "theorem"'
 assertion = '"conjecture" statement "end" NL | "axiom" statement "end" NL'
-statement = 'NAME NL binding* premise* "show" formula NL'
-binding = '"let" NAME moreName* annotation NL'
+statement = 'NAME NL binding* premise* "show" formula NL | qualified NL binding* premise* "show" formula NL'
+qualified = 'NAME component+'
+binding = '"let" NAME moreName* annotation NL | "implicit" NAME moreName* implicitType NL'
+implicitType = '":" domain | "∈" domain'
 moreName = '"," NAME'
 annotation = '"∈" domain | ":" signature'
 signature = '"Set" domain | "Prop" | domain codomain?'
@@ -49,15 +54,17 @@ unionPart = '"∪" intersection'
 intersection = 'sum intersectionPart*'
 intersectionPart = '"∩" sum'
 sum = 'product summand*'
-summand = '"+" product'
+summand = '"+" product | "-" product'
 product = 'power factor*'
-factor = '"*" power | "×" power | "·" power'
+factor = '"*" power | "×" power | "·" power | "/" power'
 power = 'expression square?'
 square = '"^" "2"'
-expression = 'composition atom? | reference atom? | atom'
+expression = 'maximum | composition atom? | reference atom? | atom'
+maximum = '"max" "(" term "," term ")" | "max" atom atom'
 composition = '"(" reference compositePart+ ")"'
 compositePart = '"∘" reference'
-atom = 'NUM | reference | cast | "(" term ":" domain ")" | "(" term ")"'
+atom = 'NUM | reference | cast | "(" term ":" domain ")" | "(" term ")" | absolute'
+absolute = '"|" term "|"'
 cast = '"(" "↑" atom ":" "ℝ" ")"'
 reference = 'NAME component*'
 component = '"." NAME'
@@ -86,7 +93,8 @@ equality = '"case" "equality" | "case" "eq"'
 induction = '"induction" NAME NL "case" "zero" NL proof successor NAME NAME NL proof'
 successor = '"case" "successor" | "case" "succ"'
 
-reason = 'HOLE | "sorry" | "admit" | "automatic" "reasoning" | "auto" | METHOD | logic | "Lean" application | application'
+reason = 'HOLE | "sorry" | "admit" | "automatic" "reasoning" | "auto" | METHOD | logic | scalar | "Lean" application | application'
+scalar = '"absolute" "value" "bound" | "comparison" "of" "squares" reference reference | "totality" "of" "order" | "nonpositive" "difference" reference | "nonnegative" "difference" reference | "left" "maximum" reference | "right" "maximum" reference | "adding" "on" "the" "left" reference | "halving" "both" "sides" reference | "regrouping" "a" "difference" | "division" "of" "a" "difference" | "halving" "a" "double" | "two" "divided" "by" "two" | "substitution" reference | "reversing" "equality" reference'
 logic = 'binary reference reference | projection reference | "specialization" reference "at" term'
 binary = '"implication" | "inclusion" | "conjunction" | "contradiction"'
 projection = '"first" "conjunct" | "second" "conjunct" | "forward" "direction" | "backward" "direction" | "falsity"'
@@ -114,6 +122,8 @@ claim = ["lemma self\nlet x ∈ ℝ\nshow x = x\nproof\nby reflexivity\nend", "l
 proved = ["theorem", "axiom"]
 assertion = ["conjecture larger\nshow ∀ x : ℝ, ∃ y : ℝ, x < y\nend", "axiom h\nshow P\nproof\nby h\nend"]
 statement = ["bound\nlet x ∈ ℝ\nassume h : 0 < x\nshow 0 < x", "bound\nassume h : x = x\nlet x ∈ ℝ\nshow x = x"]
+qualified = ["Analysis.bound", "Analysis..bound"]
+implicitType = ["∈ ℝ", ": Set ℝ"]
 binding = ["let A, B : Set ℝ", "let A ∈ Set ℝ"]
 moreName = [", y", ", 2"]
 annotation = [": ℕ → ℝ", "∈ ℕ → ℝ"]
@@ -150,6 +160,8 @@ square = ["^ 2", "^ 3"]
 expression = ["bump (x + 1)", "bump (x, y)"]
 composition = ["(f ∘ g)", "(f ∘)"]
 compositePart = ["∘ g", "∘"]
+absolute = ["|x + y|", "|x + y"]
+maximum = ["max(t / 2, t - 1)", "max(t, )"]
 atom = ["(1 : ℕ)", "(1 : Set ℕ)"]
 cast = ["(↑(1 : ℕ) : ℝ)", "(↑x : ℕ)"]
 reference = ["Order.lowerBound", "Order..lowerBound"]
@@ -179,6 +191,7 @@ equality = ["case equality", "case equal"]
 induction = ["induction n\ncase zero\nby z\ncase successor k prior\nby step k prior", "induction n\ncase zero\nby z"]
 successor = ["case successor", "case next"]
 
+scalar = ["comparison of squares h hb", "comparison of squares h"]
 reason = ["Lean Eq.symm h", "Lean sorry"]
 logic = ["specialization bound at x", "specialization bound"]
 binary = ["implication", "implications"]

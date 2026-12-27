@@ -5,11 +5,11 @@ use serde_json::{json, Value};
 use std::collections::HashMap;
 
 impl Graph<'_> {
-    fn declaration_name(&self, node: usize) -> &str {
+    fn declaration_name(&self, node: usize) -> String {
         if self.kind(node) == "definition" {
-            self.text(self.children(node)[1])
+            self.words(self.children(node)[1])
         } else {
-            self.text(self.children(self.one(node, "statement").unwrap())[0])
+            self.words(self.children(self.one(node, "statement").unwrap())[0])
         }
     }
     fn anchor(&self, i: usize, node: usize) -> String {
@@ -100,10 +100,13 @@ impl Graph<'_> {
 
     fn statement(&mut self, decl: &str, node: usize, scope: &mut Scope) -> String {
         for binding in self.all(node, "binding") {
-            let typ = self.words(self.children(self.one(binding, "annotation").unwrap())[1]);
+            let typ = {
+                let parts = self.children(binding);
+                self.words(self.children(parts[parts.len() - 2])[1])
+            };
             let names = std::iter::once(binding).chain(self.all(binding, "moreName"));
             for name in names {
-                self.bind(
+                let id = self.bind(
                     decl,
                     scope,
                     self.children(name)[1],
@@ -111,6 +114,9 @@ impl Graph<'_> {
                     Some(&typ),
                     None,
                 );
+                if self.text(self.children(binding)[0]) == "implicit" {
+                    self.row_mut(&id)["implicit"] = json!(true);
+                }
             }
         }
         for premise in self.all(node, "premise") {
@@ -134,7 +140,7 @@ impl Graph<'_> {
             .one(wrapper, "visibility")
             .map_or("public".into(), |v| self.words(v));
         let node = *self.children(wrapper).last().unwrap();
-        let name = self.declaration_name(node).to_owned();
+        let name = self.declaration_name(node);
         let form = if self.kind(node) == "definition" {
             "definition".into()
         } else {

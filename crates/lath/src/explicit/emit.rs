@@ -162,8 +162,8 @@ pub(crate) fn with_terms(resolution: &Value, terms: &HashMap<String, Derived>) -
             Body::Definition(command) => code.push_str(&command),
             Body::Statement(statement) => {
                 code.push_str(&format!(
-                    "theorem «{}» : {statement} := by",
-                    declaration.name
+                    "theorem {} : {statement} := by",
+                    target_mir::quoted(declaration.name)
                 ));
                 let binders = graph.targets(id, "binds");
                 if !binders.is_empty() {

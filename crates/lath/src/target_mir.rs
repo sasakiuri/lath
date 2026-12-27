@@ -42,14 +42,23 @@ pub(crate) fn library(name: &str) -> String {
     }
 }
 
-// Names in this namespace are single ASCII identifiers. Quoting also
-// protects Lean keywords. Neither guillemet can occur in a source name.
+// Each dot separates Lean name components. Quoting the entire path
+// would declare a different constant whose one component contains dots.
+pub(crate) fn quoted(name: &str) -> String {
+    format!("«{}»", name.replace('.', "».«"))
+}
+
 pub(crate) fn name(row: &Value) -> Result<&str> {
     let s = text(&row["name"])?;
-    let mut bytes = s.bytes();
+    let claim =
+        row["kind"] == "declaration" && matches!(row["form"].as_str(), Some("lemma" | "theorem"));
     check(
-        bytes.next().is_some_and(|c| c.is_ascii_alphabetic())
-            && bytes.all(|c| c.is_ascii_alphanumeric() || c == b'_'),
+        (claim || !s.contains('.'))
+            && s.split('.').all(|part| {
+                let mut bytes = part.bytes();
+                bytes.next().is_some_and(|c| c.is_ascii_alphabetic())
+                    && bytes.all(|c| c.is_ascii_alphanumeric() || c == b'_')
+            }),
         "invalid identifier",
     )?;
     Ok(s)
@@ -84,6 +93,17 @@ impl<'a> Graph<'a> {
                 && mir["production"] == "document"
                 && array(&mir["errors"])?.is_empty(),
             "expected a standalone MIR v2 document",
+        )?;
+        let scalar = array(&mir["nodes"])?
+            .iter()
+            .any(crate::mir::scalar_extension);
+        check(
+            if scalar {
+                mir["extensions"] == serde_json::json!({"realScalars":1})
+            } else {
+                mir.get("extensions").is_none()
+            },
+            "unknown or missing manuscript extension",
         )?;
         let mut nodes = HashMap::new();
         for row in array(&mir["nodes"])? {
@@ -374,10 +394,13 @@ impl<'a> Graph<'a> {
             ("⊥", [], None) => "_root_.False".to_owned(),
             ("¬", [a], None) => format!("(¬ {a})"),
             ("↑", [a], None) => format!("(↑{a} : ℝ)"),
+            ("max", [a, b], None) => format!("(_root_.Max.max {a} {b})"),
+            ("abs", [a], None) => format!("(|{a}|)"),
             ("^ 2", [a], None) => format!("({a} ^ (2 : ℕ))"),
             ("apply", [f, x], None) => format!("({f} {x})"),
             (
-                "+" | "*" | "=" | "<" | "≤" | "∈" | "⊆" | "∩" | "∪" | "∘" | "∧" | "∨" | "→" | "↔",
+                "+" | "-" | "*" | "/" | "=" | "<" | "≤" | "∈" | "⊆" | "∩" | "∪" | "∘" | "∧" | "∨"
+                | "→" | "↔",
                 [a, b],
                 None,
             ) => format!("({a} {op} {b})"),
@@ -430,7 +453,13 @@ impl<'a> Graph<'a> {
                 _ => return Err(invalid("unsupported statement binder")),
             };
             let (n, _) = self.bind(arg, scope)?;
-            binders.push(format!("(«{n}» : {typ})"));
+            binders.push(match binder.get("implicit") {
+                None => format!("(«{n}» : {typ})"),
+                Some(Value::Bool(true)) if !premises && matches!(typ.as_str(), "ℕ" | "ℝ") => {
+                    format!("{{«{n}» : {typ}}}")
+                }
+                _ => return Err(invalid("invalid binder visibility")),
+            });
         }
         let goal = self.expression(self.one(id, "conclusion")?, scope, "Prop")?;
         if binders.is_empty() {
@@ -514,8 +543,8 @@ pub(crate) fn render(resolution: &Value) -> Result<Vec<Target>> {
                 Body::Statement(statement) => (
                     "theorem",
                     format!(
-                        "theorem «{}» : ({statement}) → ({statement}) := fun h => h",
-                        decl.name
+                        "theorem {} : ({statement}) → ({statement}) := fun h => @h",
+                        quoted(decl.name)
                     ),
                 ),
             };
@@ -562,7 +591,7 @@ mod tests {
             "noncomputable def «lift» : ℕ → ℝ := (fun («n» : ℕ) => (↑(«n» + «base») : ℝ))"
         );
         assert_eq!(rows[2].kind, "theorem");
-        assert_eq!(rows[2].code,"theorem «bound» : ((∀ («x» : ℕ) («y» : ℕ) («h» : («x» < «y»)) («k» : («y» ≤ «base»)), ((«lift» «x») ≤ («lift» «y»)))) → ((∀ («x» : ℕ) («y» : ℕ) («h» : («x» < «y»)) («k» : («y» ≤ «base»)), ((«lift» «x») ≤ («lift» «y»)))) := fun h => h");
+        assert_eq!(rows[2].code,"theorem «bound» : ((∀ («x» : ℕ) («y» : ℕ) («h» : («x» < «y»)) («k» : («y» ≤ «base»)), ((«lift» «x») ≤ («lift» «y»)))) → ((∀ («x» : ℕ) («y» : ℕ) («h» : («x» < «y»)) («k» : («y» ≤ «base»)), ((«lift» «x») ≤ («lift» «y»)))) := fun h => @h");
     }
 
     #[test]

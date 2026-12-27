@@ -15,6 +15,8 @@ struct Binding<'a> {
     names: Words<'a>,
     domain: Words<'a>,
     premise: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    implicit: bool,
 }
 
 #[derive(Serialize)]
@@ -51,6 +53,7 @@ impl<'a> Tokens<'a> {
             let s = span(&entry[0])?;
             let text = source.get(s[0]..s[1])?;
             let word = match text {
+                "Max.max" => "max",
                 "Real" => "ℝ",
                 "Nat" => "ℕ",
                 "False" => "⊥",
@@ -84,7 +87,12 @@ impl<'a> Tokens<'a> {
         let end_of_header = self.0.partition_point(|(s, _)| s[0] < typ[0]);
         while !groups.is_empty() {
             let start = end_of_header.checked_sub(groups.len() + 1)?;
-            let rest = groups.strip_prefix(&["("])?;
+            let (left, rest) = groups.split_first()?;
+            let close = match *left {
+                "(" => ")",
+                "{" => "}",
+                _ => return None,
+            };
             let colon = rest.iter().position(|s| *s == ":")?;
             let mut depth = 0;
             let end = rest.iter().position(|word| match *word {
@@ -92,7 +100,7 @@ impl<'a> Tokens<'a> {
                     depth += 1;
                     false
                 }
-                ")" if depth == 0 => true,
+                token if token == close && depth == 0 => true,
                 ")" => {
                     depth -= 1;
                     false
@@ -106,6 +114,7 @@ impl<'a> Tokens<'a> {
                 names: rest[..colon].to_vec(),
                 domain,
                 premise,
+                implicit: *left == "{",
             });
             groups = &rest[end + 1..];
         }
@@ -129,6 +138,11 @@ impl<'a> Tokens<'a> {
 }
 
 fn reason(words: &[&str], tactic: bool) -> Option<String> {
+    if !matches!(words.first(), Some(&"Eq.symm" | &"abs_le_of_sq_le_sq")) {
+        if let Some(reading) = crate::mir::scalar::reading(words) {
+            return Some(reading);
+        }
+    }
     // A Lean tactic rfl and the term rfl can have different Core heads.
     // Even a successful tactic cannot silently substitute a different proof.
     Some(match words {
@@ -187,14 +201,21 @@ impl Declaration<'_> {
                     lines.push(format!("  assume {name} : {ty}"));
                 }
             } else {
-                lines.push(format!("  let {} : {ty}", binding.names.join(", ")));
+                let keyword = if binding.implicit { "implicit" } else { "let" };
+                lines.push(format!("  {keyword} {} : {ty}", binding.names.join(", ")));
             }
         }
         lines.push(format!("  show {goal}"));
         lines.push("proof".into());
         let mut branches = vec![];
         let mut depth = 1;
+        let mut nested = false;
         for (index, step) in self.steps.iter().enumerate() {
+            if nested && step.kind != "link" && self.steps[index - 1].kind == "link" {
+                depth -= 1;
+                lines.push(format!("{}end", "  ".repeat(depth)));
+                nested = false;
+            }
             let line = match (step.kind, step.words.as_slice()) {
                 ("intro", ["intro", names @ ..]) => {
                     for name in names {
@@ -204,6 +225,23 @@ impl Declaration<'_> {
                 }
                 ("refine", ["refine", "⟨", term @ .., ",", "?_", "⟩"]) => {
                     format!("choose {}", term.join(" "))
+                }
+                ("have" | "subproof", ["have", name, ":", rest @ ..]) => {
+                    let i = rest.iter().position(|w| *w == ":=")?;
+                    let head = format!("have {name} : {}", rest[..i].join(" "));
+                    if step.kind == "subproof" {
+                        lines.push(format!("{}{head}", "  ".repeat(depth)));
+                        lines.push(format!("{}proof", "  ".repeat(depth)));
+                        nested = true;
+                        depth += 1;
+                        continue;
+                    }
+                    let why = evidence(&rest[i + 1..])?;
+                    format!("{head} by {}", choose(index, why))
+                }
+                ("disjunction", ["apply", "Or.elim", h]) => {
+                    branches = vec!["right".to_owned(), "left".to_owned()];
+                    format!("cases {h}")
                 }
                 ("rcases", ["rcases", "lt_or_eq_of_le", h, "with", left, "|", right]) => {
                     branches = vec![
@@ -216,6 +254,7 @@ impl Declaration<'_> {
                 ("case", words) => {
                     let label = match words {
                         ["·"] => branches.pop()?,
+                        ["·", "intro", name] => format!("{} {name}", branches.pop()?),
                         ["|", "zero", "=>"] => "zero".into(),
                         ["|", "succ", n, ih, "=>"] => format!("successor {n} {ih}"),
                         _ => return None,
@@ -228,11 +267,7 @@ impl Declaration<'_> {
                 ("link", words) => {
                     let i = words.iter().position(|w| *w == ":=")?;
                     let lhs = words[..i].strip_prefix(&["_"]).unwrap_or(&words[..i]);
-                    let why = match &words[i + 1..] {
-                        ["by", "exact", args @ ..] => reason(args, false)?,
-                        ["by", args @ ..] => reason(args, true)?,
-                        args => reason(args, false)?,
-                    };
+                    let why = evidence(&words[i + 1..])?;
                     let chosen = choose(index, why);
                     // Let the normalizer reconstruct its own one-link calc.
                     // Extra ascriptions on the intermediate operands can
@@ -259,6 +294,15 @@ impl Declaration<'_> {
         }
         lines.push("end\n".into());
         Some(lines.join("\n"))
+    }
+}
+
+fn evidence(words: &[&str]) -> Option<String> {
+    match words {
+        ["by", "rw", ..] => crate::mir::scalar::reading(words),
+        ["by", "exact", args @ ..] => reason(args, false),
+        ["by", args @ ..] => reason(args, true),
+        args => reason(args, false),
     }
 }
 

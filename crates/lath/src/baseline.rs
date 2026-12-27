@@ -54,7 +54,7 @@ type Readings = Vec<(Type, String)>;
 struct Interpreter<'a> {
     source: &'a str,
     syntax: &'a [Syntax],
-    declared: BTreeMap<&'a str, Type>,
+    declared: BTreeMap<String, Type>,
     bound: Vec<(&'a str, Type)>,
 }
 
@@ -68,7 +68,8 @@ fn protected(name: &str) -> bool {
         zero_le_one lt_add_one lt_add_of_pos_right lt_add_of_pos_left le_add_of_nonneg_right
         le_add_of_nonneg_left add_le_add add_lt_add add_lt_add_of_le_of_lt add_lt_add_of_lt_of_le
         mul_le_mul_of_nonneg_left mul_le_mul_of_nonneg_right mul_lt_mul_of_pos_left
-        mul_lt_mul_of_pos_right add_pos add_nonneg mul_pos mul_nonneg sq_nonneg mul_self_nonneg";
+        mul_lt_mul_of_pos_right add_pos add_nonneg mul_pos mul_nonneg sq_nonneg mul_self_nonneg
+        le_abs_self abs_le_of_sq_le_sq";
     NAMES.split_ascii_whitespace().any(|id| id == name)
 }
 
@@ -191,6 +192,8 @@ impl<'a> Interpreter<'a> {
                     ("=", Number(_) | Set(_) | Function(_, Some(_)), _) if l == r => {
                         (Prop, call("Eq"))
                     }
+                    ("-", Number(Scalar::Real), Number(Scalar::Real)) => (*l, call("HSub.hSub")),
+                    ("/", Number(Scalar::Real), Number(Scalar::Real)) => (*l, call("HDiv.hDiv")),
                     ("+", Number(a), Number(b)) if a == b => (*l, call("HAdd.hAdd")),
                     ("*" | "·" | "×", Number(a), Number(b)) if a == b => (*l, call("HMul.hMul")),
                     ("≤" | "<=", Number(a), Number(b)) if a == b => (Prop, call("LE.le")),
@@ -241,6 +244,15 @@ impl<'a> Interpreter<'a> {
             ("cast", [_, _, value, _, _, _]) => {
                 let arg = self.expected(*value, Number(Natural))?;
                 one(Number(Real), format!("(_root_.Nat.cast {arg} : ℝ)"))
+            }
+            ("maximum", [_, a, b] | [_, _, a, _, b, _]) => {
+                let x = self.expected(*a, Number(Real))?;
+                let y = self.expected(*b, Number(Real))?;
+                one(Number(Real), format!("(_root_.Max.max {x} {y})"))
+            }
+            ("absolute", [_, value, _]) => {
+                let arg = self.expected(*value, Number(Real))?;
+                one(Number(Real), format!("(_root_.abs {arg})"))
             }
             ("atom" | "proposition", [_, value, _]) => self.read(*value),
             ("proposition", [v]) if self.token_is_false(*v) => one(Prop, "_root_.False".into()),
@@ -317,7 +329,7 @@ impl<'a> Interpreter<'a> {
         self.children(id).is_empty() && self.token(id) == "⊥"
     }
 
-    fn definition(&mut self, id: usize) -> Checked<(&'a str, Type, String)> {
+    fn definition(&mut self, id: usize) -> Checked<(String, Type, String)> {
         use Type::*;
         let def = self.children(id);
         let name = self.fresh(def[1])?;
@@ -353,15 +365,34 @@ impl<'a> Interpreter<'a> {
             _ => return Err(self.error(id, "unsupported definition")),
         };
         Ok((
-            name,
+            name.to_owned(),
             typ,
             format!("noncomputable def «{name}» {assignment}"),
         ))
     }
 
-    fn claim(&mut self, id: usize) -> Checked<(&'a str, Type, String)> {
+    fn claim(&mut self, id: usize) -> Checked<(String, Type, String)> {
         let statement = self.children(self.children(id)[1]);
-        let name = self.fresh(statement[0])?;
+        let label = statement[0];
+        let name = if self.kind(label) == "qualified" {
+            let parts = self.children(label);
+            let mut n = self.token(parts[0]).to_owned();
+            for component in &parts[1..] {
+                n.push('.');
+                n.push_str(self.token(self.children(*component)[1]));
+            }
+            if self.declared.contains_key(&n) {
+                return Err(self.error(label, "duplicate declaration"));
+            }
+            n
+        } else {
+            self.fresh(label)?.to_owned()
+        };
+        let lean_name = name
+            .split('.')
+            .map(|s| format!("«{s}»"))
+            .collect::<Vec<_>>()
+            .join(".");
         let mut binders = String::new();
         for item in &statement[2..statement.len() - 3] {
             let c = self.children(*item);
@@ -375,7 +406,11 @@ impl<'a> Interpreter<'a> {
                             slot
                         };
                         let x = self.bind(token, ty)?;
-                        binders.push_str(&format!(" («{x}» : {})", ty.lean()));
+                        if self.token(c[0]) == "implicit" {
+                            binders.push_str(&format!(" {{«{x}» : {}}}", ty.lean()));
+                        } else {
+                            binders.push_str(&format!(" («{x}» : {})", ty.lean()));
+                        }
                     }
                 }
                 "premise" => {
@@ -393,7 +428,8 @@ impl<'a> Interpreter<'a> {
         Ok((
             name,
             Type::Evidence,
-            format!("theorem «{name}» : ({goal}) → ({goal}) := fun h => h"),
+            // @ suppresses Lean's automatic lambda insertion for implicit binders.
+            format!("theorem {lean_name} : ({goal}) → ({goal}) := fun h => @h"),
         ))
     }
 
@@ -421,9 +457,9 @@ impl<'a> Interpreter<'a> {
         // The definition cannot reference itself. Its parameters leave
         // scope before the new name becomes available to the next item.
         self.bound.clear();
-        self.declared.insert(name, ty);
+        self.declared.insert(name.clone(), ty);
         Ok(Target {
-            name: name.into(),
+            name,
             kind: kind.into(),
             visibility: visibility.into(),
             span: self.syntax[id].span,
@@ -498,7 +534,7 @@ mod tests {
         assert_eq!(target.visibility, "private");
         assert_eq!(target.span, ["-- λ\r\n".len(), source.len()]);
         assert_eq!(target.code,
-            "theorem «question» : (∀ («n» : ℕ) («m» : ℕ) («hm» : (_root_.LE.le «n» «m»)) («hn» : (_root_.Eq «n» «n»)), (∀ («k» : ℕ), ((_root_.LT.lt «m» «k») → (_root_.LT.lt «n» «k»)))) → (∀ («n» : ℕ) («m» : ℕ) («hm» : (_root_.LE.le «n» «m»)) («hn» : (_root_.Eq «n» «n»)), (∀ («k» : ℕ), ((_root_.LT.lt «m» «k») → (_root_.LT.lt «n» «k»)))) := fun h => h");
+            "theorem «question» : (∀ («n» : ℕ) («m» : ℕ) («hm» : (_root_.LE.le «n» «m»)) («hn» : (_root_.Eq «n» «n»)), (∀ («k» : ℕ), ((_root_.LT.lt «m» «k») → (_root_.LT.lt «n» «k»)))) → (∀ («n» : ℕ) («m» : ℕ) («hm» : (_root_.LE.le «n» «m»)) («hn» : (_root_.Eq «n» «n»)), (∀ («k» : ℕ), ((_root_.LT.lt «m» «k») → (_root_.LT.lt «n» «k»)))) := fun h => @h");
         let changed = source.replace("by ?hole", "by Lean Eq.symm hn");
         assert_eq!(target.code, interpret(&changed).unwrap()[0].code);
         assert_ne!(

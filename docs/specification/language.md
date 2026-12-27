@@ -58,8 +58,8 @@ The second column of each pair is a syntax error even before typing.
   Write `by Lean symmetry` to select evidence named `symmetry`. Every
   explicit or legacy application is inert syntax until resolution and
   type checking. Reject tactics, commands and unresolved placeholders.
-* In decreasing precedence use parentheses and application, square,
-  multiplication, addition, intersection, union, comparison, negation,
+* In decreasing precedence use parentheses, absolute value and application, square,
+  multiplication and division, addition and subtraction, intersection, union, comparison, negation,
   conjunction, disjunction, implication, equivalence. Fold repeated binary
   operators left except for right-associative implication and composition.
   Always enclose composition in parentheses, as in `(g ∘ f)(x)`. Comparison,
@@ -75,6 +75,10 @@ The second column of each pair is a syntax error even before typing.
   by changing the statement.
 
 ## Declarations and typing
+
+The [real scalar extension](real-scalars.md) adds qualified claims,
+implicit scalar parameters, four operations and explicit real proof rules.
+See its version and typing restrictions before consuming an extended graph.
 
 Write Γ for the ordered scope and Γ ⊢ e : T for a uniquely resolved term.
 A name denotes the identity introduced at its binding site. Reject a second

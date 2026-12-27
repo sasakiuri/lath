@@ -24,14 +24,14 @@ def _one(node, kind):
 def _words(node):
     if not node.children:
         return node.text
-    sep = "" if node.kind in {"reference", "component"} else " "
+    sep = "" if node.kind in {"reference", "qualified", "component"} else " "
     return sep.join(_words(child) for child in node.children if child.kind != "NL")
 
 
 def _name(decl):
     if decl.kind == "definition":
         return decl.children[1].text
-    return _one(decl, "statement").children[0].text
+    return _words(_one(decl, "statement").children[0])
 
 
 def _anchor(node, index):
@@ -154,10 +154,12 @@ class _Graph:
 
     def statement(self, decl, statement, scope):
         for binding in _all(statement, "binding"):
-            typ = _words(_one(binding, "annotation").children[1])
+            typ = _words(binding.children[-2].children[1])
             names = [binding.children[1], *(part.children[1] for part in _all(binding, "moreName"))]
             for name in names:
-                self.bind(decl, scope, name, "parameter", typ)
+                key = self.bind(decl, scope, name, "parameter", typ)
+                if binding.children[0].text == "implicit":
+                    self.nodes[key]["implicit"] = True
         for premise in _all(statement, "premise"):
             prop = self.expr(_one(premise, "formula"), scope, "Prop")
             self.bind(decl, scope, premise.children[1], "premise", "Proof", prop)
@@ -432,6 +434,9 @@ def export(source: str, production: str = "document", *, unit: str = "Main") -> 
         return result
     graph = _Graph(root)
     graph.build(root)
+    if any(r.get("implicit") or r.get("op") in ("abs", "max", "-", "/") or r.get("form") == "scalar" or
+           r["kind"] == "declaration" and "." in r["name"] for r in graph.nodes.values()):
+        result["extensions"] = {"realScalars": 1}
     result.update(syntax=graph.syntax, nodes=list(graph.nodes.values()), edges=graph.edges)
     return result
 

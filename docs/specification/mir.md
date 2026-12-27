@@ -44,6 +44,12 @@ a graph submitted for comparison.
 | `verified` | Boolean false in every export, including a complete local analysis |
 | `tokens`, `syntax`, `nodes`, `edges`, `errors` | Arrays defined below |
 
+The conditional field `extensions` must equal `{"realScalars": 1}` exactly
+when mathematical nodes use the [real scalar extension](real-scalars.md).
+This adds the optional true flag `implicit` to scalar parameters, dotted
+claim names, the operators `abs`, `max`, `-` and `/`, and the reason form
+`scalar`. Otherwise omit the field. Reject unknown extensions.
+
 Address a node by unit, revision, production and ID. Within the graph the
 ID alone is unique. The syntax root is `syntax`. Append slash-separated
 zero-based child indices in grammar order. Anchor declaration items by

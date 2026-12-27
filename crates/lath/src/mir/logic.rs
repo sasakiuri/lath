@@ -311,6 +311,19 @@ impl<'a> Logic<'a> {
                     usage["status"] == "bound"
                         && usage["name"] == text.strip_prefix("Lean ").unwrap_or(text)
                 });
+        if form == "scalar" {
+            let goal = self.reduce(&item["goal"])?;
+            let mut facts = Vec::with_capacity(uses.len());
+            for usage in uses {
+                let key = self
+                    .targets(usage, "refers")
+                    .first()
+                    .ok_or("scope.unbound")?;
+                let fact = item["premises"].get(*key).ok_or(MISSING)?;
+                facts.push(self.reduce(fact)?);
+            }
+            return super::scalar::check(text, &goal, &facts);
+        }
         if !matches!(form, "method" | "logic") && !direct {
             return Ok(());
         }

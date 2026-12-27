@@ -36,7 +36,8 @@ pub(crate) fn signature(op: &str, args: &[&str]) -> Option<String> {
             "Prop"
         }
         ("∀" | "∃", [t, "Prop"]) if scalar(t) => "Prop",
-        ("↑", ["ℕ"]) => "ℝ",
+        ("↑", ["ℕ"]) | ("abs", ["ℝ"]) => "ℝ",
+        ("max" | "-" | "/", ["ℝ", "ℝ"]) => "ℝ",
         ("^ 2", [t]) if scalar(t) => t,
         ("*" | "+", [a, b]) if a == b && scalar(a) => a,
         ("<" | "≤", [a, b]) if a == b && scalar(a) => "Prop",
@@ -96,6 +97,8 @@ pub(super) fn is_expression(kind: &str) -> bool {
                 | "expression"
                 | "composition"
                 | "atom"
+                | "absolute"
+                | "maximum"
                 | "cast"
                 | "reference"
                 | "NUM"
@@ -316,6 +319,13 @@ impl Graph<'_> {
                 tasks.push(Read(c[1]));
             }
             "cast" => unary(tasks, "↑", c[2]),
+            "maximum" => {
+                let (left, right) = if c.len() == 3 { (1, 2) } else { (2, 4) };
+                tasks.push(Apply(node, "max".into(), 2));
+                tasks.push(Read(c[right]));
+                tasks.push(Read(c[left]));
+            }
+            "absolute" => unary(tasks, "abs", c[1]),
             "atom" if c.len() == 5 => unary(tasks, "annotate", c[1]),
             "power" if c.len() == 2 => unary(tasks, "^ 2", c[0]),
             "proposition" if self.text(c[0]) == "¬" => unary(tasks, "¬", c[1]),
