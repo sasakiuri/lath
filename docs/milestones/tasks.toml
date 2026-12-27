@@ -893,12 +893,12 @@ title = "Preview a reason as an editor code action"
 priority = "P2"
 milestone = "v0.9"
 dependencies = ["H01", "A02", "A04"]
-status = "In Progress"
+status = "Done"
 acceptance = "Return the selected reason as a versioned edit of the hole alone. Match the CLI trial and the checked result for the edited document. Preserve comments, Unicode and CRLF. Reject a stale or cancelled action and keep other holes visible."
 verify = "python3 tools/qualify.py run H02"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base c6e9a4f0d3564c52c3951f9161ac7ce75dfa01da. Present revision-bound choices as code actions. Use the same replay as the CLI and return a single versioned edit for explicit review. Test UTF-16, CRLF, stale results, cancellation and remaining goals."
+evidence = "docs/evidence/H02.md"
+commit = "3030d3a6e8e6c04c1bd43655184991ea02c5521e"
+issues = "A selected candidate now yields a single versioned quick fix for a standalone buffer. The CLI, isolated step audit, checked Lean operands and stale or cancelled editor requests passed. Unsaved project state remains J02."
 weight = 3
 
 [[task]]
@@ -1499,12 +1499,12 @@ title = "Inventory mathematical declarations and proof operations on the Lean pi
 priority = "P2"
 milestone = "v0.31"
 dependencies = ["K03", "T03", "U04"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Record toolchain, Mathlib, editor and module hashes. Classify every declaration kind, expression and level constructor, mathematical command, method and editor action with a native target and a reproducer. Diff two independent enumerations. Missing, duplicate and unclassified entries must fail."
 verify = "python3 tools/qualify.py run BC01"
 evidence = ""
 commit = ""
-issues = "Start with LeanParity.lean and the ten public Mathlib examples. Label infrastructure separately and include every dependency of mathematical declarations."
+issues = "Codex on work at /workspace/lath, base d3d74e897268b2d255b0680d04e6875299d1ee95. Start the Lean comparison inventory alongside proof editing. Freeze the public LeanParity and ten Mathlib examples, pin the editor and tool versions, and diff independent readings including their dependencies and negative controls."
 weight = 3
 
 [[task]]

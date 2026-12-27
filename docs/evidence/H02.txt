@@ -1,0 +1,12 @@
+test_calculation_and_partial_suggestions (tests.qualification_h02.ReasonActions.test_calculation_and_partial_suggestions) ... ok
+test_checked_second_premise (tests.qualification_h02.ReasonActions.test_checked_second_premise) ...   second binder checked twice 61c19766c64a02576425b8924e48845daca598df793ab9655878e2a5ed5f1151 1f294e707e9a6abdc3129cf1d8b5dde7e6cc524e9dfc660b3743e372641db35a
+ok
+test_other_holes_stay_open (tests.qualification_h02.ReasonActions.test_other_holes_stay_open) ...   single-step audit d623a04419ede5f0bde3b7fc5e38cb365f7e409240062e145eca1353a749ead2 remaining again.s1
+ok
+test_stale_cancelled_and_forged (tests.qualification_h02.ReasonActions.test_stale_cancelled_and_forged) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 180.386s
+
+OK
+Report SHA-256 36524529d147e70b32db566872e27128857b8a495096b3279011aa65bec1f500
