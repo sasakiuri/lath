@@ -5,6 +5,49 @@ use serde_json::json;
 
 const EXAMPLE: &str = include_str!("../../../tests/formal/Alternatives.lath");
 
+#[test]
+fn published_names_keep_one_local_binding_and_a_unique_owner() {
+    let source = r#"module Examples.Basis
+import Basic
+namespace Examples
+use True as P
+use True.intro as fact
+theorem base as "ℓ2_case"
+  show P
+proof
+  by fact
+end
+theorem next as "theorem"
+  show P
+proof
+  by base
+end
+"#;
+    let result = mir::library::compile(source).unwrap();
+    let out = &result["emission"];
+    assert_eq!(
+        out["names"],
+        json!(["Examples.ℓ2_case", "Examples.theorem"])
+    );
+    let code = out["code"].as_str().unwrap();
+    assert!(code.contains("exact _root_.«Examples».«ℓ2_case»"));
+    let mut request = json!({"module":out["module"],"code":code});
+    assert_eq!(recover(request.clone())["emission"]["code"], code);
+    request["aliases"] = json!({"Examples.ℓ2_case":"base","Examples.theorem":"next"});
+    let restored = recover(request);
+    assert!(restored["source"].as_str().unwrap().contains("by base\n"));
+    assert_eq!(restored["emission"]["names"], out["names"]);
+    for bad in ["evil.command", "sorryAx", "bad»", "A B", ""] {
+        reject(&source.replace("ℓ2_case", bad), "module.name");
+    }
+    reject(&source.replace("ℓ2_case", "theorem"), "scope.duplicate");
+    reject(&source.replace("by fact", "by base"), "scope.unknown");
+    reject(
+        &source.replace("True.intro", "\"Examples.ℓ2_case\""),
+        "module.reference",
+    );
+}
+
 fn recover(candidate: serde_json::Value) -> serde_json::Value {
     mir::library::recover(&candidate.to_string()).unwrap()
 }

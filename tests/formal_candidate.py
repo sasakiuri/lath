@@ -83,9 +83,16 @@ def manuscript_shape(source):
     [module] = parse(source).children
     require(module.kind == "libraryModule", "Missing library module")
     data = source.encode()
+    ns = next(n for n in module.children if n.kind == "reference")
+    namespace = data[ns.start:ns.end].decode().strip()
     aliases, roles = {}, []
 
     def visit(node):
+        if node.kind == "libraryClaim" and node.children[2].kind == "publishedName":
+            actual = json.loads(node.children[2].children[1].text)
+            full = namespace + "." + actual
+            require(full not in aliases, "Duplicate published name")
+            aliases[full] = node.children[1].text
         if node.kind == "libraryUse":
             path = node.children[1].children[0]
             name = (json.loads(path.text) if path.kind == "TEXT" else
@@ -114,7 +121,7 @@ def round_trip(source, emission):
     aliases, roles, shape = manuscript_shape(source)
     code = emission["code"]
     aliases = {path: name for path, name in aliases.items()
-               if "_root_.«" + path.replace(".", "».«") + "»" in code}
+               if path in emission["names"] or "_root_.«" + path.replace(".", "».«") + "»" in code}
     request = dict(code=code, module=emission["module"], aliases=aliases, roles=roles)
     reply = json.loads(subprocess.check_output([PREVIEW, "library-import"], input=encode(request),
                                                cwd=ROOT, timeout=60))

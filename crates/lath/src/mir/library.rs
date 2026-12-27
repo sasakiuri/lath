@@ -62,6 +62,18 @@ fn bind(g: &mut Graph, scope: &mut Scope, owner: &str, n: usize, role: &str) -> 
     Ok(quote(&name))
 }
 
+fn published(g: &Graph, claim: usize) -> Result<String> {
+    let Some(node) = g.one(claim, "publishedName") else {
+        return Ok(text(g, g.children(claim)[1]));
+    };
+    let leaf = g.children(node)[1];
+    let actual = serde_json::from_str::<String>(g.text(leaf)).unwrap_or_default();
+    if !valid_external(&actual) || actual.contains('.') || actual == "Type" {
+        return reject(leaf, "module.name");
+    }
+    Ok(actual)
+}
+
 fn reference(g: &mut Graph, scope: &Scope, owner: &str, n: usize) -> Result<String> {
     let name = text(g, n);
     let Some((key, _)) = scope.get(&name) else {
@@ -71,6 +83,9 @@ fn reference(g: &mut Graph, scope: &Scope, owner: &str, n: usize) -> Result<Stri
     let row = g.row(key);
     Ok(match row["external"].as_str() {
         Some(full) => format!("_root_.{}", quote(full)),
+        None if row.get("published").is_some() => {
+            format!("_root_.{}", quote(row["name"].as_str().unwrap()))
+        }
         None => quote(&name),
     })
 }
@@ -296,7 +311,8 @@ impl Compiler<'_> {
         let g = &mut self.graph;
         let c = g.children(n);
         let name = text(g, c[1]);
-        let full = format!("{}.{}", self.namespace, name);
+        let exported = published(g, n)?;
+        let full = format!("{}.{}", self.namespace, exported);
         if outer.get(&name).is_some() || name == "Type" {
             return reject(n, "scope.duplicate");
         }
@@ -305,8 +321,11 @@ impl Compiler<'_> {
             "declaration",
             json!({"name":full,"form":g.words(c[0]),"status":"pending"}),
         );
+        if g.one(n, "publishedName").is_some() {
+            g.row_mut(&id)["published"] = json!({"local":name,"component":exported});
+        }
         let mut scope = outer.clone();
-        let mut line = format!("theorem {}", quote(&name));
+        let mut line = format!("theorem {}", quote(&exported));
         for b in g.all(n, "libraryBinder") {
             let fields = g.children(b);
             let form = text(g, fields[0]);
@@ -350,11 +369,12 @@ impl Compiler<'_> {
             "module",
             json!({"name":self.module,"namespace":self.namespace}),
         );
-        let targets: BTreeSet<_> = g
-            .all(n, "libraryClaim")
-            .into_iter()
-            .map(|i| format!("{}.{}", self.namespace, g.text(g.children(i)[1])))
-            .collect();
+        let mut targets = BTreeSet::new();
+        for claim in g.all(n, "libraryClaim") {
+            if !targets.insert(format!("{}.{}", self.namespace, published(g, claim)?)) {
+                return reject(claim, "scope.duplicate");
+            }
+        }
         let mut scope = Scope::default();
         let mut externals = BTreeSet::new();
         for import in g.all(n, "libraryImport") {

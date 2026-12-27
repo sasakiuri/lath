@@ -169,8 +169,17 @@ fn role(hints: &mut Option<VecDeque<String>>, data: &'static str) -> Option<&'st
     }
 }
 
-fn theorem(input: &mut Line<'_>, hints: &mut Option<VecDeque<String>>) -> Option<String> {
-    let mut result = format!("theorem {}\n", input.binder()?);
+fn theorem(
+    input: &mut Line<'_>,
+    hints: &mut Option<VecDeque<String>>,
+    namespace: &str,
+) -> Option<String> {
+    let actual = name(input.next()?)?;
+    let mut result = if let Some(alias) = input.aliases.get(&format!("{namespace}.{actual}")) {
+        format!("theorem {alias} as \"{actual}\"\n")
+    } else {
+        format!("theorem {actual}\n")
+    };
     while !input.eat(":") {
         if input.eat("[") {
             result.push_str(&format!("  instance {}\n", input.expr(0)?));
@@ -258,7 +267,7 @@ fn proof(
 }
 
 impl Request {
-    fn uses(&mut self) -> Option<()> {
+    fn uses(&mut self) -> Option<(String, BTreeSet<String>)> {
         if !self.module.split('.').all(local)
             || self
                 .aliases
@@ -269,12 +278,26 @@ impl Request {
         }
         let mut busy = self.aliases.values().cloned().collect::<BTreeSet<_>>();
         let mut needed = BTreeSet::new();
+        let mut namespace = None;
+        let mut claims = BTreeSet::new();
         let mut line = Line {
             rest: &self.code,
             aliases: &self.aliases,
         };
         while let Some(token) = line.next() {
-            if let Some(global) = token.strip_prefix("_root_.") {
+            if token == "namespace" {
+                namespace = Some(name(line.next()?)?);
+            } else if token == "theorem" {
+                let actual = name(line.next()?)?;
+                let full = format!("{}.{actual}", namespace.as_ref()?);
+                if !local(&actual) || self.aliases.contains_key(&full) {
+                    needed.insert(full.clone());
+                }
+                if !claims.insert(full) {
+                    return None;
+                }
+                busy.insert(actual);
+            } else if let Some(global) = token.strip_prefix("_root_.") {
                 needed.insert(name(global)?);
             } else if token.starts_with('«') {
                 busy.insert(name(token)?);
@@ -293,11 +316,11 @@ impl Request {
                 }
             });
         }
-        Some(())
+        Some((namespace?, claims))
     }
 
     fn source(&mut self) -> Option<String> {
-        self.uses()?;
+        let (namespace, claims) = self.uses()?;
         let mut source = format!("module {}\n", self.module);
         let mut branches = Vec::new();
         let mut first = true;
@@ -323,13 +346,16 @@ impl Request {
                     if first {
                         first = false;
                         for (path, alias) in &self.aliases {
+                            if claims.contains(path) {
+                                continue;
+                            }
                             source.push_str(&format!("use \"{path}\" as {alias}\n"));
                         }
                     } else {
                         source.push_str("end\n");
                     }
                     source.push('\n');
-                    source.push_str(&theorem(&mut input, &mut self.roles)?);
+                    source.push_str(&theorem(&mut input, &mut self.roles, &namespace)?);
                     source.push('\n');
                 }
                 "end" => {

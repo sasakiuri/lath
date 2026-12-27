@@ -102,6 +102,14 @@ The surrounding project must approve imports and resolve each name in
 the specified environment. Never substitute the target or its challenge
 as an imported proof.
 
+Use `theorem separable as "ℓ2_separable"` when the public name of a
+theorem differs from its local spelling. The quoted part must be a
+single identifier. It cannot add a namespace or introduce a command.
+Keep referring to `separable` in later proofs. The emitted reference
+uses the public name in the declaring namespace. Both local and public
+names must be unique, and a theorem cannot import itself under an alias.
+The inverse reader also accepts public names in its alias map.
+
 An explicit `let`, implicit parameter, instance and assumption each bind
 one argument in source order. Use `instance C(x)` for an unnamed instance
 binder and `assume _ : P` for an anonymous premise. The latter remains an
