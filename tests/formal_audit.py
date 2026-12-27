@@ -107,18 +107,49 @@ def proof_boundary(graph, targets, helpers):
     return results
 
 
-def reconcile(project, solution, challenge, printed):
+def check_headers(project, modules, challenge, headers):
+    """Compare the compiled import graph with every screened source header.
+
+    A module may re-export other modules without declaring any constants.
+    Require it to be reachable from the entry point, independently of
+    which of its declarations occur in a particular proof term.
+    """
+    require(headers.keys() == modules.keys() | {project.challenge}, "Incomplete source headers")
+    require(challenge["imports"] == headers[project.challenge], "Changed challenge imports")
+    reached = set()
+    todo = [project.solution]
+    while todo:
+        module = todo.pop()
+        if module in reached:
+            continue
+        require(module in modules, f"Missing imported module {module}")
+        reached.add(module)
+        imports = modules[module]["imports"]
+        require(imports == headers[module], f"Changed imports of {module}")
+        for name in imports:
+            if name in modules:
+                todo.append(name)
+            else:
+                require(name in {"Init", "Mathlib", "Batteries.Tactic.Lemma"}
+                        or name.startswith("Mathlib."), f"Foreign import in {module}")
+    require(reached == modules.keys(), "Unimported project module")
+
+
+def reconcile(project, solution, challenge, printed, *, headers=None):
     modules, claims, graph = solution
     interfaces, expected, other = challenge
     require(modules.keys() == set(project.modules), "Missing or foreign module")
     require(list(interfaces) == [project.challenge] and not other, "Invalid challenge context")
     require(tuple(claims) == tuple(expected) == tuple(printed) == project.targets,
             "Incomplete or reordered targets")
+    if headers is not None:
+        check_headers(project, modules, interfaces[project.challenge], headers)
     owners = {}
     for m, data in modules.items():
-        require(set(data["imports"]) <= modules.keys() | {"Init", "Mathlib"},
-                f"Foreign import in {m}")
-        require(data["declarations"], f"Empty module {m}")
+        if headers is None:
+            require(set(data["imports"]) <= modules.keys() | {"Init", "Mathlib"},
+                    f"Foreign import in {m}")
+            require(data["declarations"], f"Empty module {m}")
         for d in data["declarations"]:
             require(d not in owners, f"Duplicate declaration {d}")
             owners[d] = m
@@ -163,8 +194,9 @@ def reconcile(project, solution, challenge, printed):
             "challengeAxioms": reference["axioms"],
         })
     require(selected == graph.keys(), "Unreachable dependency record")
-    require({owners[d] for d in selected & owners.keys()} == modules.keys(),
-            "Unreached project module")
+    if headers is None:
+        require({owners[d] for d in selected & owners.keys()} == modules.keys(),
+                "Unreached project module")
     local = selected & owners.keys()
     return {
         "targets": results,

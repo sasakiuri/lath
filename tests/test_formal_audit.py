@@ -71,6 +71,41 @@ def sample():
 
 
 class EvidenceControls(unittest.TestCase):
+    def test_source_headers_and_proof_dependencies(self):
+        solution, challenge, printed = sample()
+        modules = solution[0]
+        modules["Solution"]["imports"].append("Exports")
+        modules["Exports"] = dict(name="Exports", imports=["Init", "Init", "Mathlib.Tactic"],
+                                  declarations=[])
+        small = replace(SMALL, library=(*SMALL.library, "Exports"))
+        headers = {m: list(v["imports"]) for m, v in {**modules, **challenge[0]}.items()}
+
+        def inspect():
+            return reconcile(small, solution, challenge, printed, headers=headers)
+
+        self.assertEqual(inspect()["modules"]["Exports"]["reachable"], [])
+        with self.assertRaisesRegex(ValueError, "Foreign import|Empty module"):
+            reconcile(small, solution, challenge, printed)
+        headers["Exports"].pop(0)
+        with self.assertRaisesRegex(ValueError, "Changed imports of Exports"):
+            inspect()
+        headers["Exports"].insert(0, "Init")
+        headers["Solution"].reverse()
+        with self.assertRaisesRegex(ValueError, "Changed imports of Solution"):
+            inspect()
+        headers["Solution"].reverse()
+        for name in ["Challenge", "Minimal.Main", "MathlibFake"]:
+            headers["Exports"].append(name)
+            modules["Exports"]["imports"].append(name)
+            with self.assertRaisesRegex(ValueError, "Foreign import in Exports"):
+                inspect()
+            headers["Exports"].pop()
+            modules["Exports"]["imports"].pop()
+        headers["Solution"].pop()
+        modules["Solution"]["imports"].pop()
+        with self.assertRaisesRegex(ValueError, "Unimported project module"):
+            inspect()
+
     def test_typed_statement_and_inventory(self):
         solution, challenge, printed = sample()
         report = reconcile(SMALL, solution, challenge, printed)
