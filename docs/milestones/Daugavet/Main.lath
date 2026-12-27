@@ -1,0 +1,59 @@
+-- Adapted from OpenAI's OAI/Analysis/Daugavet/Main.lean.
+-- Apache-2.0. See the notices in formal-math.md.
+module OAI.Analysis.Daugavet.Main
+import OAI.Analysis.Daugavet.LimitingSlices
+namespace OAI.ExactModuli
+
+use Submodule as Submodule
+use MeasureTheory.Lp as Lp
+use Set as Set
+use IsClosed as IsClosed
+use FiniteDimensional as FiniteDimensional
+use OAI.ExactModuli.MeasurePrecompactBall as MeasurePrecompactBall
+use OAI.ExactModuli.UnitSliceProperty as UnitSliceProperty
+use OAI.ExactModuli.Daugavet as Daugavet
+use OAI.ExactModuli.H as H
+use OAI.ExactModuli.D as D
+use Max.max as max
+use normSeminorm as normSeminorm
+use OAI.ExactModuli.averagedModulus as averagedModulus
+use OAI.ExactModuli.oneSidedModulus as oneSidedModulus
+use Seminorm as Seminorm
+use OAI.ExactModuli.EquivalentNorm as EquivalentNorm
+use OAI.ExactModuli.AUC as AUC
+
+use OAI.ExactModuli.kwMeasure as measure
+use OAI.ExactModuli.KW.kwMeasure_probability as probability
+use OAI.ExactModuli.KW.constructedSpace as space
+use OAI.ExactModuli.KW.constructedSpace_closed as closedSpace
+use OAI.ExactModuli.KW.constructedSpace_infiniteDimensional as infiniteSpace
+use OAI.ExactModuli.KW.constructedSpace_measurePrecompact as precompactBall
+use OAI.ExactModuli.KW.constructedSpace_unitSlice as unitSlice
+use OAI.ExactModuli.KW.constructedSpace_daugavet as daugavetSpace
+use OAI.ExactModuli.exact_main as exact_main
+
+theorem kadets_werner_existence
+  show ∃ E : Submodule(ℝ, Lp(ℝ, 1, measure)),
+    IsClosed((E : Set(Lp(ℝ, 1, measure)))) ∧ ¬ FiniteDimensional(ℝ, E) ∧
+    MeasurePrecompactBall(measure, E) ∧ UnitSliceProperty(E) ∧ Daugavet(E)
+proof
+  by construction space, closedSpace, infiniteSpace, precompactBall, unitSlice, daugavetSpace
+end
+
+theorem exact_example
+  show ∃ E : Submodule(ℝ, Lp(ℝ, 1, measure)),
+    IsClosed((E : Set(Lp(ℝ, 1, measure)))) ∧ ¬ FiniteDimensional(ℝ, E) ∧
+    MeasurePrecompactBall(measure, E) ∧ UnitSliceProperty(E) ∧ Daugavet(E) ∧
+    (∀ x : E, ‖x‖ = 1 → ∀ t : ℝ, 0 < t →
+      H(normSeminorm(ℝ, E), x, t) = max(t / 2, t - 1) ∧
+      D(normSeminorm(ℝ, E), x, t) = max(0, t - 2)) ∧
+    (∀ t : ℝ, 0 < t →
+      averagedModulus(normSeminorm(ℝ, E), t) = max(t / 2, t - 1) ∧
+      oneSidedModulus(normSeminorm(ℝ, E), t) = max(0, t - 2)) ∧
+    (∀ N : Seminorm(ℝ, E), EquivalentNorm(N) → ¬ AUC(N))
+proof
+  let instance probability
+  obtain E, closed, infinite, precompact, slice, daugavet from kadets_werner_existence
+  obtain pointwise, centers, obstruction from exact_main(measure, E, closed, infinite, precompact, daugavet)
+  by construction E, closed, infinite, precompact, slice, daugavet, pointwise, centers, obstruction
+end

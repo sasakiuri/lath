@@ -269,6 +269,11 @@ formalization.
 
 ## Source notices
 
+[Main.lath](Daugavet/Main.lath) adapts the two published proofs in
+[OpenAI's Main.lean](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/Analysis/Daugavet/Main.lean)
+to explicit witness fields and ordered arguments under the
+[Apache License 2.0](../../LICENSE).
+
 [Solution.lath](isp-hilbert-spaces/Solution.lath) adapts the argument in
 [Solution.lean](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces/Solution.lean)
 to the [library proof extension](../specification/library-proofs.md).

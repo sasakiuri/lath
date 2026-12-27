@@ -178,12 +178,14 @@ impl Compiler<'_> {
                 let name = bind(g, scope, &id, c[1], &form)?;
                 Ok(format!("intro {name}"))
             }
-            "use" => {
+            "use" | "let" => {
                 g.row_mut(&id)["form"] = json!("instance");
+                g.row_mut(&id)["definition"] = json!(form == "let");
                 let value = expression(g, scope, &id, c[2])?;
-                // Lean registers local typeclass proofs from `have`.
-                // Keep the proof as a local, so the instance use remains visible.
-                Ok(format!("have := {value}"))
+                // Preserve the kernel distinction between a local definition
+                // and a local proof whose value is hidden from the body.
+                let binder = if form == "let" { "let" } else { "have" };
+                Ok(format!("{binder} := {value}"))
             }
             "have" => {
                 let value = expression(g, scope, &id, c[3])?;

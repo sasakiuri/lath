@@ -135,3 +135,23 @@ fn library_names_are_identifiers_and_theorems_are_ordered() {
         "scope.duplicate",
     );
 }
+
+#[test]
+fn instance_definitions_keep_their_dependency_annotation() {
+    for (phrase, lean) in [("use", "have"), ("let", "let")] {
+        let input = EXAMPLE.replace(
+            "  assume proposed",
+            &format!("  {phrase} instance alternatives\n  assume proposed"),
+        );
+        let report = mir::library::compile(&input).unwrap();
+        let rows = report["mir"]["nodes"].as_array().unwrap();
+        let step = rows.iter().find(|n| n["form"] == "instance").unwrap();
+        assert_eq!(step["definition"], phrase == "let");
+        let emitted = report["emission"]["code"].as_str().unwrap();
+        assert!(emitted.contains(&format!("{lean} := _root_.«Nat».«eq_zero_or_pos»")));
+        reject(
+            &input.replace("instance alternatives", "instance absent"),
+            "scope.unknown",
+        );
+    }
+}

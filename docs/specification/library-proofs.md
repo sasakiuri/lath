@@ -81,7 +81,10 @@ earlier claims, with no recursive access to the current claim.
   connectives and commas in argument lists can continue a statement.
 * `take` and `assume` introduce one local object or hypothesis from the
   goal. `have h by f(x)` records the resulting fact. `use instance proof`
-  supplies a local instance, subject to Lean's instance checks.
+  supplies a local proof available to instance synthesis. Write
+  `let instance value` for a local definition whose value may be
+  unfolded. The two have different dependency annotations in Lean.
+  In both cases check the instance argument in the resulting proof.
 * `obtain x, h, k from e` eliminates a nested existential or conjunction
   left to right. The source is checked before any new names are visible.
   `by construction x, h, k` packages the fields in the written order.
