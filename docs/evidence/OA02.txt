@@ -1,0 +1,21 @@
+test_foreign_lock (tests.qualification_oa02.Daugavet.test_foreign_lock) ... ok
+test_missing_target_or_changed_settings (tests.qualification_oa02.Daugavet.test_missing_target_or_changed_settings) ... ok
+test_reference (tests.qualification_oa02.Daugavet.test_reference) ...   lake build OAI.Analysis.Daugavet.Main ComparatorChallenges.DaugavetModuli
+  lake env lean PrintAxioms.lean
+  lake env lean LathAudit.lean
+  lake env lean LathChallenge.lean
+  OAI.ExactModuli.exact_main d339c460c83f009be699d2829d2e78721efa97a74f9e8cb00975282808bd81b4 35113 declarations ['Classical.choice', 'Quot.sound', 'propext']
+  OAI.ExactModuli.kadets_werner_existence c5baaf633ea443a5b3aa92dfb9822e6cc1925c52a9173247446e8846177a9fcc 46140 declarations ['Classical.choice', 'Quot.sound', 'propext']
+  OAI.ExactModuli.exact_example 7903dca7b53b33e0ce5653992c9729941479c517a951a1e21ff9a08e4b823fb7 46734 declarations ['Classical.choice', 'Quot.sound', 'propext']
+  lake env comparator ComparatorChallenges/DaugavetModuli.json
+  Running Lean default kernel on solution.
+  Lean default kernel accepts the solution
+  Your solution is okay!
+  report SHA256 8a25d375fe653d2b0dbeaaf926673120cdb8fd0c4499d102b46803202650b736
+ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1176.391s
+
+OK
+Report SHA-256 1b5dd21f1eeab5c26625432ef8462ae40597d3446589e33de3f877db175bb52a

@@ -625,12 +625,12 @@ title = "Establish the three-theorem OpenAI DaugavetModuli reference"
 priority = "P2"
 milestone = "FM1"
 dependencies = ["K03", "P03"]
-status = "In Progress"
+status = "Done"
 acceptance = "Build the pinned OpenAI solution and challenge in isolation. Reconcile all 28 local modules, the catalogue entry and the three names in DaugavetModuli.json. Require the unchanged Comparator check and per-theorem axiom reports. Reject an incomplete target list or foreign lock."
 verify = "python3 tools/qualify.py run OA02"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 1a8aee2a2f6eb68c9692a3f8d5552b0e044774fd. Inspect the pinned 28-module Daugavet graph and provision an isolated reference. Check the three unchanged Comparator names and reject foreign locks."
+evidence = "docs/evidence/OA02.md"
+commit = "65a6ada0dc349cdad11ef794a2a810e703be2179"
+issues = "Fresh builds covered 28 modules and the challenge. Comparator and axiom audits accepted all three names. The upstream configuration disables nanoda. OA03 and OA04 replace Main and ExactModuli."
 weight = 4
 
 [[task]]
@@ -653,12 +653,12 @@ title = "Reproduce the two OpenAI proofs in Daugavet.Main"
 priority = "P2"
 milestone = "FM2"
 dependencies = ["OA01", "OA02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Replay the scalar proof on the OpenAI pin. Replace Main with Lath proofs of kadets_werner_existence and exact_example using the approved supporting modules. Keep the same witness, probability instance, five properties and all three conclusions. Reject a substituted witness or swapped premise."
 verify = "python3 tools/qualify.py run OA03"
 evidence = ""
 commit = ""
-issues = "Extend ModuliExample.lath to the actual Lp submodule and apply exact_main with its original dependent arguments. Exclude the reference Main from imports."
+issues = "Codex on work at /workspace/lath, base d5b5c7ddd96000827ef653e79b18675f98fa8631. Reconstruct both Main proofs with the exact witness, local probability instance and complete property list. Recheck half_envelope and reject changed witnesses and premises."
 weight = 5
 
 [[task]]
