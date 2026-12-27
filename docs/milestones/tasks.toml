@@ -751,12 +751,12 @@ title = "Develop the finite-dimensional construction in Lath"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["RP04"]
-status = "Implemented"
+status = "Done"
 acceptance = "Rebuild Blocks, Slots, Lemma1, Lemma2Setup, Lemma2Reach, Lemma2Split and Lemma2 in dependency order. Audit every local definition and proof, including the square bound, and replay their downstream uses. Reject a changed norm bound and a wrong index."
 verify = "python3 tools/qualify.py run RP06"
-evidence = ""
+evidence = "docs/evidence/RP06.md"
 commit = "1dfc89abc843e7d0f713891a14d64592014b8e16"
-issues = "Codex on work at /workspace/lath, base de571ea8148b2fd4269a18b2dec0379412d7ff86. All seven manuscripts and the downstream audit are committed. Qualify on the recorded revision and review the full inventory, comparator and two wrong premises before credit."
+issues = "All 274 declarations in seven modules rebuilt with Main and Solution. All 600 local records reviewed. The comparator accepted 3/3. Tower, Construction and Limit remain upstream pending RP07."
 weight = 5
 
 [[task]]
@@ -779,12 +779,12 @@ title = "Construct the tower and prove its limit properties"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["RP06"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Replace Tower, Construction and Limit with native declarations and proofs. Recheck the recursion, embeddings, convergence and invariant-subspace argument against the pinned statements. Reject an omitted limit estimate and an unavailable tower field."
 verify = "python3 tools/qualify.py run RP07"
 evidence = ""
 commit = ""
-issues = "Develop Tower from Blocks, then join the construction and limit arguments at Minimal.Main."
+issues = "Codex on work at /workspace/lath, base 9bbfb8e1c8116d4e2f4eade5aaeab8edcb93f6ce. Rebuild Tower, Construction and Limit. Add native support for their single-constructor families, audit recursors and all proof dependencies, and reject missing tower fields and limit bounds."
 weight = 5
 
 [[task]]
