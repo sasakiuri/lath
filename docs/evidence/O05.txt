@@ -1,0 +1,21 @@
+test_claims (tests.qualification_o05.Reading.test_claims) ...   paired 15 items, 10 formulas, 45 resolved links, incomplete
+  paired 15 items, 10 formulas, 45 resolved links, rejected
+ok
+test_escaping_and_failure (tests.qualification_o05.Reading.test_escaping_and_failure) ...   paired 16 items, 4 formulas, 26 resolved links, unavailable
+  paired 16 items, 4 formulas, 26 resolved links, unavailable
+  paired 16 items, 4 formulas, 26 resolved links, unavailable
+ok
+test_keyboard_and_parity (tests.qualification_o05.Reading.test_keyboard_and_parity) ...   paired 15 items, 4 formulas, 26 resolved links, verified
+  Chromium 156.0.8078.79 Playwright 1.62.0 keyboard destinations 8, viewport widths 320 768 1280, external requests 0
+ok
+test_missing_destination (tests.qualification_o05.Reading.test_missing_destination) ... D02 rejected document.unresolved
+ok
+test_publication (tests.qualification_o05.Reading.test_publication) ... ok
+test_rust_controls (tests.qualification_o05.Reading.test_rust_controls) ... D02 controls paper::claims::tests::checked_and_conditional paper::claims::tests::dependencies_and_holes paper::claims::tests::exact_approvals paper::claims::tests::identifiers_survive_projection_without_global_capture paper::tests::escapes_text_and_pins_the_index paper::tests::retains_typed_operations_and_origins
+ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 150.605s
+
+OK
+Report SHA-256 d6fa3ee71fb956329fd040fd690e33b816b678fbc2efe1b6afc42ba5440d0a7a

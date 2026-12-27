@@ -1019,12 +1019,12 @@ title = "Produce an accessible HTML reading view"
 priority = "P2"
 milestone = "v0.14"
 dependencies = ["D02"]
-status = "In Progress"
+status = "Done"
 acceptance = "Match every formula, proof state and link in the LaTeX fixtures and pass keyboard navigation tests."
 verify = "python3 tools/qualify.py run O05"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 91d2413e1b239bccb0374720667dc7f86a6f2d32. Build offline accessible HTML from the checked paper graph. Compare formula provenance, statuses, bibliography links and keyboard traversal against the LaTeX fixtures. Investigate the cross-package paper reference in the four-file example."
+evidence = "docs/evidence/O05.md"
+commit = "2a3b3dfee540ae5e63e85e0cde4ef8bd3cb67e2d"
+issues = "Six checks passed. Matched the paired TeX and MathML views, claim states and exact source, exercised offline keyboard traversal, escaping, cancellation and safe publication. External pages still require a destination in the root article."
 weight = 3
 
 [[task]]
@@ -1033,12 +1033,12 @@ title = "Preview live papers and dependency graphs"
 priority = "P2"
 milestone = "v0.14"
 dependencies = ["O05", "J02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Run dev offline on the linked paper fixture. Match every displayed formula, status and dependency to the active snapshot through edits, cancellation and worker failure."
 verify = "python3 tools/qualify.py run O09"
 evidence = ""
 commit = ""
-issues = "Use the same in-memory revision for the reading view and dependency graph. Exercise a missing lemma, a cancelled check and recovery."
+issues = "Codex on work at /workspace/lath, base 2a3b3dfee540ae5e63e85e0cde4ef8bd3cb67e2d. Connect dev to the immutable project overlays. Generate the paper, dependency links, statuses and open goals from one live assessment. Test edits, missing lemmas, cancellation, worker failure and recovery without writing project files."
 weight = 4
 
 # Longer-term feature milestones. See research.md for the worked examples.
