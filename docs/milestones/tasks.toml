@@ -793,12 +793,12 @@ title = "Rebuild the complete OpenAI DaugavetModuli proof from Lath"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["OA07"]
-status = "Implemented"
+status = "Done"
 acceptance = "Regenerate all 28 solution modules in two clean roots. Require the unchanged comparison on exactly three targets, complete declaration and axiom inventories and no hidden source, fallback, original proof artifact or challenge dependency. Reject a stale module and a removed helper."
 verify = "python3 tools/qualify.py run OA08"
-evidence = ""
+evidence = "docs/evidence/OA08.md"
 commit = "1f893fe6898837b49841c58755c166eb34d3a8c0"
-issues = "Codex on work at /workspace/lath, base 376f79635d93002f6b67b5d2efbe58f3064c84a7. The two builds on 93d53b7 agreed, but the omitted helper failed earlier than expected. See docs/evidence/OA08-first-attempt.txt. Recheck both builds with both omission controls."
+issues = "Two fresh roots generated all 28 modules. The upstream comparator accepted 3/3 twice. All 493 declarations and the three-axiom boundary reconciled. The first control failure and corrected replay are retained."
 weight = 5
 
 [[task]]
@@ -821,12 +821,12 @@ title = "Reproduce OpenAI's seven-eighths zeta statement"
 priority = "P2"
 milestone = "FM4"
 dependencies = ["OA08"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Replace OAI.NumberTheory.DirichletL.Nonvanishing with Lath on the OpenAI pin. Check the strict real-part threshold and the Riemann zeta conclusion against QuasiRiemannHypothesis.json. Reject a non-strict bound or an extra pole exclusion on the zeta theorem."
 verify = "python3 tools/qualify.py run OA09"
 evidence = ""
 commit = ""
-issues = "Keep the Dirichlet character pole condition on the supporting result. Count the single zeta target with its remaining library dependencies."
+issues = "Codex on work at /workspace/lath, base 292422e42f4d4fb8c0ad62b54e6782be7d2cc3ac. Pin the separate QuasiRiemannHypothesis challenge, audit its import closure and replace Nonvanishing in Lath. Keep the strict 7/8 threshold and exclude the Dirichlet pole assumption from the zeta statement. Check typed mutations and the original comparator."
 weight = 4
 
 [[task]]
