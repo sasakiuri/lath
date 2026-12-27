@@ -397,6 +397,8 @@ class _Graph:
             self.contents(node, scope, owner)
 
     def contents(self, node, scope, owner):
+        if node.kind == "occurrence":
+            return  # The ordinal selects a site, it is not a scalar argument.
         for child in node.children:
             self.visit(child, scope, owner)
 
@@ -439,6 +441,8 @@ def export(source: str, production: str = "document", *, unit: str = "Main") -> 
     if any(r.get("implicit") or r.get("op") in ("abs", "max", "-", "/") or r.get("form") == "scalar" or
            r["kind"] == "declaration" and "." in r["name"] for r in graph.nodes.values()):
         result["extensions"] = {"realScalars": 1}
+    if any(r.get("form") == "replacement" for r in graph.nodes.values()):
+        result.setdefault("extensions", {})["directedEquality"] = 1
     result.update(syntax=graph.syntax, nodes=list(graph.nodes.values()), edges=graph.edges)
     return result
 

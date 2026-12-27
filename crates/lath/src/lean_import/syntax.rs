@@ -407,9 +407,40 @@ impl<'a> Reader<'a> {
         }
     }
 
+    fn directed(&self) -> bool {
+        let remaining = &self.tokens[self.at..self.end];
+        matches!(remaining, [a, b, c, ..] if a.word == "by" && b.word == "rw" && c.word == "(")
+    }
+
+    // A single named local equality with one positive occurrence.
+    // No location clause, open configuration, term or tactic list.
+    fn replacement(&mut self) -> Checked<()> {
+        for token in ["by", "rw", "(", "occs", ":=", ".pos", "["] {
+            self.expect(token)?;
+        }
+        let digits = self.word();
+        if crate::mir::replacement::ordinal(digits).is_none() {
+            return Err(self.error("Expected a positive occurrence"));
+        }
+        self.emit(digits);
+        for token in ["]", ")", "["] {
+            self.expect(token)?;
+        }
+        self.eat("←");
+        if !self.binders.contains(&self.identifier()?) {
+            return Err(self.error("Expected a local equality"));
+        }
+        self.reference()?;
+        self.expect("]")?;
+        self.done()
+    }
+
     // Recognize the complete, fixed argument skeleton of a real rule. In
     // particular, `rw` can consume one in-scope equality and nothing else.
     fn evidence(&mut self) -> Checked<()> {
+        if self.directed() {
+            return self.replacement();
+        }
         let tokens = &self.tokens[self.at..self.end];
         for (_, pattern) in crate::mir::scalar::RULES {
             if tokens.len() == pattern.len()
@@ -464,7 +495,11 @@ impl<'a> Reader<'a> {
             .consume("exact rfl calc")
             .ok_or_else(|| self.error("Unsupported proof step"))?;
         if kind == "exact" {
-            self.expr(true, 0, false)?;
+            if self.directed() {
+                self.replacement()?;
+            } else {
+                self.expr(true, 0, false)?;
+            }
         }
         self.done()?;
         self.end = end;
@@ -607,6 +642,11 @@ impl<'a> Reader<'a> {
 
     fn proof(&mut self) -> Checked<()> {
         let first = self.at;
+        if self.directed() {
+            self.replacement()?;
+            self.record("direct", first);
+            return Ok(());
+        }
         if !self.eat("by") {
             self.expr(true, 0, false)?;
             self.record("direct", first);

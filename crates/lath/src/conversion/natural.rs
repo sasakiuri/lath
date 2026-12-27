@@ -315,6 +315,7 @@ pub(crate) fn choose(
         "forward" => "Iff.mp",
         "backward" => "Iff.mpr",
         "falsity" => "False.elim",
+        "substitution" if words.get(1) == Some(&"using") => "Eq.mpr",
         _ => crate::mir::scalar::head(original).unwrap_or(first),
     };
     let application = site(summary, head, used).or_else(|| {

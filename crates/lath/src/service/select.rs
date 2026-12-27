@@ -577,6 +577,27 @@ fn branch(report: &Value, entry: &Value) -> Option<&'static str> {
     labels.get(owner["index"].as_u64()? as usize).copied()
 }
 
+fn replacement_view(source: &str, report: &Value, obligation: &Value) -> Option<Value> {
+    let selection = obligation.get("replacement")?;
+    let key = selection["equality"].as_str()?;
+    let proof = node(report, &selection["equality"])?;
+    let names = names(report);
+    let [start, end] = span(&selection["span"])?;
+    let binding = items(&report["resolution"]["mir"]["syntax"])
+        .iter()
+        .find(|s| s["id"] == proof["origin"])?;
+    let [a, b] = span(&binding["span"])?;
+    Some(json!({
+        "equality":key, "name":source.get(a..b)?, "nameSpan":[a,b],
+        "premise":render(&obligation["premises"][key], &names, false)?,
+        "direction":selection["direction"], "domain":selection["domain"],
+        "occurrence":selection["occurrence"], "count":selection["count"],
+        "span":[start,end], "selected":source.get(start..end)?, "path":selection["path"],
+        "before":render(&obligation["goal"][2], &names, false)?,
+        "after":render(&selection["result"], &names, false)?
+    }))
+}
+
 pub(super) fn select(
     source: &str,
     unit: &str,
@@ -627,6 +648,12 @@ pub(super) fn select(
         "requirements":related,"definitions":definitions,"diagnostics":report["diagnostics"],
         "verified":false,"completion":e
     });
+    if let [item] = related.as_slice() {
+        if item.get("replacement").is_some() {
+            result["replacement"] =
+                replacement_view(source, report, item).ok_or_else(unavailable)?;
+        }
+    }
     result["writtenGoal"] = result["goal"].clone();
     if let Ok(reduced) = crate::mir::reduce(&report["resolution"]["mir"], &e["goal"]) {
         if let Some(text) = render(&reduced, &names, false) {

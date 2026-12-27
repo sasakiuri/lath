@@ -254,6 +254,11 @@ pub(super) fn render(resolution: &Value, reason_id: &str) -> Result<String> {
             logic,
             value.split_whitespace().next().ok_or_else(malformed)?,
         )?,
+        ("replacement", [id]) => {
+            let parts = children(resolution, id)?;
+            let fact = reason.reference(parts.get(2).ok_or_else(malformed)?)?;
+            mir::replacement::emit(resolution, obligation, &fact).ok_or_else(malformed)?
+        }
         ("scalar", [id]) => {
             let parts = children(resolution, id)?;
             let arity = reason.uses.len();

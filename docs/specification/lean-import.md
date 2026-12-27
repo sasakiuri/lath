@@ -40,7 +40,8 @@ Qualified library references come from the fixed proof vocabulary in
 | Explicit proof | An in-scope reference, an admitted proof term or application, or an inline `by exact` or `by rfl` |
 | Block proof | After `by`, indent steps by two spaces. Optional `intro` and `refine ⟨witness, ?_⟩` precede the finish. A refinement placeholder must be discharged by the proof. |
 | Local facts | A sequence of typed `have` statements with an admitted term or a nested calculation. A fact enters scope only after its evidence. |
-| Real scalar evidence | The [fixed real rules](real-scalars.md) in a fact or link. Only the single forward replacement `by rw [h]` with a local reference is admitted. |
+| Real scalar evidence | The [fixed real rules](real-scalars.md) in a fact or link, including `by rw [h]` with a local reference. |
+| Directed equality | [One selected occurrence](directed-equality.md) in an equality. Accept `by rw (occs := .pos [2]) [h]` or the reverse form with `[← h]`. Require one positive ordinal and one local reference. |
 | Disjunction | `apply Or.elim h` followed by exactly two `· intro name` lines with separately scoped facts and finishes |
 | Finish | `exact`, `rfl`, or `calc` with one or more links indented two spaces farther. A later link may inherit its left endpoint with `_`. |
 | Split | `rcases lt_or_eq_of_le h with hlt \| heq`, then two bullet branches with their own finish |

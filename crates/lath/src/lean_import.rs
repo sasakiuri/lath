@@ -100,7 +100,9 @@ fn scan(source: &str) -> Checked<Vec<Token<'_>>> {
                 j + '»'.len_utf8()
             } else if rest.starts_with(":=") || rest.starts_with("=>") || rest.starts_with("?_") {
                 2
-            } else if "ℕℝ(){}[]:,+-/*^=<≤↑∀∃∈⊆∪∩∧∨→↔¬⊥∘⟨⟩·|_".contains(first)
+            } else if rest.starts_with(".pos") {
+                4
+            } else if "ℕℝ(){}[]:,+-/*^=<≤↑∀∃∈⊆∪∩∧∨→←↔¬⊥∘⟨⟩·|_".contains(first)
             {
                 first.len_utf8()
             } else {

@@ -56,11 +56,13 @@ annotations and binder identity are checked before emission.
 
 The [closed rule table](../../crates/lath/src/mir/scalar.rs) fixes the
 library heads and proof arguments. It cannot accept an arbitrary tactic.
-For substitution the two sides must differ. The reader permits one forward
+For `substitution h` the two sides must differ. The reader permits one forward
 rewrite in a calculation link or a local fact, with no extra targets or
 modifiers. A failed rewrite, a swapped premise or a missing branch prevents
 verification. A successful reconstruction must replay the full checked
 proof, including implicit arguments, instances and references to local facts.
+For a selected occurrence or the reverse direction see
+[directed equality](directed-equality.md).
 
 ## Representation and compatibility
 

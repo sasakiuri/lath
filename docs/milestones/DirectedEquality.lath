@@ -1,0 +1,52 @@
+lemma changeSecond
+  let x, y ∈ ℕ
+  assume h : x = y
+  show x + x = x + y
+proof
+  by substitution using h at occurrence 2
+end
+
+lemma changeFirst
+  let x, y ∈ ℝ
+  assume h : x = y
+  show x + x = y + x
+proof
+  by substitution using h at occurrence 1
+end
+
+lemma restoreSecond
+  let x, y ∈ ℝ
+  assume h : x = y
+  show y + y = y + x
+proof
+  by substitution using h in reverse at occurrence 2
+end
+
+lemma restoreFirst
+  let x, y ∈ ℕ
+  assume h : x = y
+  show y + y = x + y
+proof
+  by substitution using h in reverse at occurrence 1
+end
+
+lemma factorInside
+  let x, y ∈ ℝ
+  assume h : x = y
+  show x * x + x = x * y + x
+proof
+  have pair : x * x + x = x * y + x by substitution using h at occurrence 2
+  by pair
+end
+
+-- The two assumptions have the same type. Each link uses the named one.
+lemma twoLinks
+  let x, y ∈ ℕ
+  assume h : x = y
+  assume k : x = y
+  show x * x = y * y
+proof
+  calculation
+    x * x = x * y by substitution using k at occurrence 2
+          = y * y by substitution using h at occurrence 1
+end

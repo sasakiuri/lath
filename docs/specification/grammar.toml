@@ -4,6 +4,7 @@ version = 1
 
 [extensions]
 realScalars = 1
+directedEquality = 1
 libraryProofs = 1
 explicitArguments = 1
 explicitFamilies = 1
@@ -96,7 +97,10 @@ equality = '"case" "equality" | "case" "eq"'
 induction = '"induction" NAME NL "case" "zero" NL proof successor NAME NAME NL proof'
 successor = '"case" "successor" | "case" "succ"'
 
-reason = 'HOLE | "sorry" | "admit" | "automatic" "reasoning" | "auto" | METHOD | logic | scalar | "Lean" application | application'
+reason = 'HOLE | "sorry" | "admit" | "automatic" "reasoning" | "auto" | METHOD | logic | replacement | scalar | "Lean" application | application'
+replacement = '"substitution" "using" reference reversal? occurrence?'
+reversal = '"in" "reverse"'
+occurrence = '"at" "occurrence" NUM'
 scalar = '"absolute" "value" "bound" | "comparison" "of" "squares" reference reference | "totality" "of" "order" | "nonpositive" "difference" reference | "nonnegative" "difference" reference | "left" "maximum" reference | "right" "maximum" reference | "adding" "on" "the" "left" reference | "halving" "both" "sides" reference | "regrouping" "a" "difference" | "division" "of" "a" "difference" | "halving" "a" "double" | "two" "divided" "by" "two" | "substitution" reference | "reversing" "equality" reference'
 logic = 'binary reference reference | projection reference | "specialization" reference "at" term'
 binary = '"implication" | "inclusion" | "conjunction" | "contradiction"'
@@ -308,6 +312,9 @@ equality = ["case equality", "case equal"]
 induction = ["induction n\ncase zero\nby z\ncase successor k prior\nby step k prior", "induction n\ncase zero\nby z"]
 successor = ["case successor", "case next"]
 
+replacement = ["substitution using h in reverse at occurrence 2", "substitution using h in reverse at"]
+reversal = ["in reverse", "in"]
+occurrence = ["at occurrence 2", "at occurrence x"]
 scalar = ["comparison of squares h hb", "comparison of squares h"]
 reason = ["Lean Eq.symm h", "Lean sorry"]
 logic = ["specialization bound at x", "specialization bound"]

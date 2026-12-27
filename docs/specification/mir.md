@@ -44,11 +44,13 @@ a graph submitted for comparison.
 | `verified` | Boolean false in every export, including a complete local analysis |
 | `tokens`, `syntax`, `nodes`, `edges`, `errors` | Arrays defined below |
 
-The conditional field `extensions` must equal `{"realScalars": 1}` exactly
-when mathematical nodes use the [real scalar extension](real-scalars.md).
-This adds the optional true flag `implicit` to scalar parameters, dotted
-claim names, the operators `abs`, `max`, `-` and `/`, and the reason form
-`scalar`. Otherwise omit the field. Reject unknown extensions.
+The conditional field `extensions` records exactly the extensions in use.
+Include `"realScalars": 1` for the [real scalar extension](real-scalars.md)
+when using implicit scalar parameters, dotted claim names, the operators
+`abs`, `max`, `-` and `/`, or the reason form `scalar`. Include
+`"directedEquality": 1` for [single-occurrence substitution](directed-equality.md)
+when using the reason form `replacement`. Both tags can occur together.
+Omit the field when neither is used. Reject unknown or missing tags.
 
 Address a node by unit, revision, production and ID. Within the graph the
 ID alone is unique. The syntax root is `syntax`. Append slash-separated
@@ -97,7 +99,7 @@ right-hand segment. Follow operand edges for their complete source extent.
 | `structure` | Exact `signature` array of operator, ordered input types and result type. A resolved catalog expression carries the same array. Quantifiers take the binder domain then the body type. The square operation fixes its exponent at natural 2. |
 | `step` | Written action or finish `form`, `status`, and `side` for disjunction introduction or `op` for a calculation link. |
 | `branch` | Zero-based `index` under a split. Each branch receives a separate scope. |
-| `reason` | `form`, normalized `value` and `status`. Distinguish method, logic, automatic, application, explicit and unfinished reasons. The origin retains exact spelling. |
+| `reason` | `form`, normalized `value` and `status`. Distinguish method, logic, scalar, replacement, automatic, application, explicit and unfinished reasons. The origin retains exact spelling. |
 | `use` | Explicit proof reference `name` with lexical `status` bound or unknown. Library references require later resolution. |
 | `paper` | `form` with decoded text, label, citation, bibliography key or reference name in `value`. |
 | `module` | Module, import or export `form` with `name`. Local references and exports also have binding `status`. |

@@ -423,7 +423,7 @@ pub(crate) fn reason_types(mir: &Value, item: &Value) -> Option<(Value, Value)> 
     }
 }
 
-pub(super) fn check(mir: &Value, obligations: &[Value], diagnostics: &mut Vec<Value>) {
+pub(super) fn check(mir: &Value, obligations: &mut [Value], diagnostics: &mut Vec<Value>) {
     let logic = Logic::new(mir);
     for item in obligations {
         let Some(id) = item["reason"].as_str() else {
@@ -432,8 +432,18 @@ pub(super) fn check(mir: &Value, obligations: &[Value], diagnostics: &mut Vec<Va
         let Some(row) = logic.nodes.get(id) else {
             continue;
         };
-        if let Err(code) = logic.check_reason(item, row, id, &mut None) {
-            diagnostics.push(json!({"origin": row["origin"], "code": code}));
+        let checked = if row["form"] == "replacement" {
+            super::replacement::select(&logic, item, id)
+                .map(|evidence| item["replacement"] = evidence)
+        } else {
+            logic.check_reason(item, row, id, &mut None)
+        };
+        if let Err(code) = checked {
+            let mut issue = json!({"origin": row["origin"], "code": code});
+            if row["form"] == "replacement" {
+                issue["message"] = json!(super::replacement::message(code));
+            }
+            diagnostics.push(issue);
         }
     }
 }

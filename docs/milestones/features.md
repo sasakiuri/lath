@@ -49,7 +49,7 @@ Show the unsolved premise and leave the proof open.
 
 ## v0.10 · Rewrite a calculation one step at a time
 
-**W01 — Directed equality.** Given `h : x = y`, select the second `x`
+**W01 — [Directed equality](../specification/directed-equality.md).** Given `h : x = y`, select the second `x`
 in `x + x` to derive `x + y`. Show the direction, highlighted occurrence,
 source equality and resulting expression. Support the reverse direction.
 Request an explicit choice when the target is ambiguous. Preserve the

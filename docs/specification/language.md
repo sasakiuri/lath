@@ -7,6 +7,9 @@ See the [installed command](../release/contracts.md) and the [historical Python 
 [judgment pairs](judgments.toml) include deliberate semantic errors that
 must survive parsing. They supply test inputs, never verification evidence.
 
+Use [directed equality](directed-equality.md) to change one occurrence
+under addition or multiplication using a named premise.
+
 Two preview forms support proofs in provisioned projects. See
 [library proofs](library-proofs.md) for ordinary mathematical steps and
 [explicit arguments](explicit-arguments.md) for fully applied terms.

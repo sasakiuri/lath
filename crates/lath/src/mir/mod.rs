@@ -10,6 +10,7 @@ mod logic;
 mod obligations;
 pub mod premises;
 mod proof;
+pub(crate) mod replacement;
 pub(crate) mod scalar;
 
 use crate::{parser, source::Kind, Error};
@@ -57,7 +58,18 @@ impl Scope {
     }
 }
 
-pub(crate) fn scalar_extension(row: &Value) -> bool {
+pub(crate) fn extensions(rows: &[Value]) -> Option<Value> {
+    let mut tags = json!({});
+    if rows.iter().any(scalar_extension) {
+        tags["realScalars"] = json!(1);
+    }
+    if rows.iter().any(|row| row["form"] == "replacement") {
+        tags["directedEquality"] = json!(1);
+    }
+    (tags != json!({})).then_some(tags)
+}
+
+fn scalar_extension(row: &Value) -> bool {
     row["implicit"] == true
         || matches!(row["op"].as_str(), Some("abs" | "max" | "-" | "/"))
         || row["form"] == "scalar"
@@ -337,6 +349,7 @@ impl<'s> Graph<'s> {
                     self.edge(key, "expression", &expr);
                 }
                 ("reason", Some(key)) => self.reason(child, scope, key),
+                ("occurrence", _) => (), // A selector, never an arithmetic operand.
                 _ => self.contents(child, scope, owner),
             }
         }
@@ -433,8 +446,8 @@ pub(crate) fn resolve_with_policy(
         "unit":unit,"revision":crate::settings::sha256(source.as_bytes()),"production":"document",
         "verified":false,"errors":[]});
     mir["tokens"] = Value::Array(tree.tokens.iter().map(token_row).collect());
-    if graph.nodes.iter().any(scalar_extension) {
-        mir["extensions"] = json!({"realScalars":1});
+    if let Some(tags) = extensions(&graph.nodes) {
+        mir["extensions"] = tags;
     }
     if !external.is_empty() {
         // A local graph may only refer to its own IDs. The linked view
@@ -448,7 +461,7 @@ pub(crate) fn resolve_with_policy(
     let approved = premises::approved_ids(&mir, approvals);
     let mut diagnostics = graph.argument_errors;
     let mut obligations = obligations::collect(&mir, &mut diagnostics, &approved);
-    logic::check(&mir, &obligations, &mut diagnostics);
+    logic::check(&mir, &mut obligations, &mut diagnostics);
     let (declarations, library) = diagnostics::check(&mir, &mut diagnostics, &approved);
     obligations::exclude_unavailable(&mut obligations, &declarations);
     let mut report = json!({"verified":false,"complete":diagnostics.is_empty()});

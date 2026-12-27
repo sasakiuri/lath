@@ -94,15 +94,8 @@ impl<'a> Graph<'a> {
                 && array(&mir["errors"])?.is_empty(),
             "expected a standalone MIR v2 document",
         )?;
-        let scalar = array(&mir["nodes"])?
-            .iter()
-            .any(crate::mir::scalar_extension);
         check(
-            if scalar {
-                mir["extensions"] == serde_json::json!({"realScalars":1})
-            } else {
-                mir.get("extensions").is_none()
-            },
+            mir.get("extensions") == mir::extensions(array(&mir["nodes"])?).as_ref(),
             "unknown or missing manuscript extension",
         )?;
         let mut nodes = HashMap::new();

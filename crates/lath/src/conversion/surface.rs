@@ -138,6 +138,16 @@ impl<'a> Tokens<'a> {
 }
 
 fn reason(words: &[&str], tactic: bool) -> Option<String> {
+    if let ["by", "rw", "(", "occs", ":=", ".pos", "[", n, "]", ")", "[", args @ .., "]"] = words {
+        let (h, direction) = match args {
+            [h] => (h, ""),
+            ["←", h] => (h, " in reverse"),
+            _ => return None,
+        };
+        return Some(format!(
+            "substitution using {h}{direction} at occurrence {n}"
+        ));
+    }
     if !matches!(words.first(), Some(&"Eq.symm" | &"abs_le_of_sq_le_sq")) {
         if let Some(reading) = crate::mir::scalar::reading(words) {
             return Some(reading);
@@ -299,7 +309,7 @@ impl Declaration<'_> {
 
 fn evidence(words: &[&str]) -> Option<String> {
     match words {
-        ["by", "rw", ..] => crate::mir::scalar::reading(words),
+        ["by", "rw", ..] => reason(words, false),
         ["by", "exact", args @ ..] => reason(args, false),
         ["by", args @ ..] => reason(args, true),
         args => reason(args, false),

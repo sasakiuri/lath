@@ -62,6 +62,7 @@ RUST_INPUTS = (
     "crates/lath/src/mir/proof.rs", "crates/lath/src/mir/expression.rs",
     "crates/lath/src/mir/diagnostics.rs", "crates/lath/src/mir/logic.rs",
     "crates/lath/src/mir/obligations.rs", "crates/lath/src/mir/scalar.rs",
+    "crates/lath/src/mir/replacement.rs",
     "crates/lath/src/module_files.rs", "crates/lath/src/modules.rs",
     "crates/lath/src/package_environment.rs", "crates/lath/package-imports.sha256",
     "crates/lath/src/packages/mod.rs", "crates/lath/src/packages/files.rs",
