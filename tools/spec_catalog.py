@@ -55,11 +55,15 @@ def _signatures(domains) -> dict[tuple[str, ...], str]:
 # The public v1 fixture roster is frozen. The preview extends the same
 # signatures to integer arguments, with explicit cast destinations.
 SIGNATURES = _signatures(DOMAINS)
-PREVIEW_DOMAINS = (*DOMAINS, "ℤ")
+PREVIEW_DOMAINS = (*DOMAINS, "ℤ", "ℚ")
 PREVIEW_SIGNATURES = {
     **_signatures(PREVIEW_DOMAINS),
     **{("-", t, t): t for t in PREVIEW_DOMAINS},
+    **{("≠", t, t): "Prop" for t in PREVIEW_DOMAINS},
     ("neg", "ℤ"): "ℤ",
+    ("neg", "ℚ"): "ℚ",
+    ("↑ℚ", "ℤ"): "ℚ",
+    ("/", "ℚ", "ℚ"): "ℚ",
     ("↑ℤ", "ℕ"): "ℤ",
     ("abs", "ℝ"): "ℝ",
     ("max", "ℝ", "ℝ"): "ℝ",

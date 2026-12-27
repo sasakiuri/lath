@@ -5,7 +5,7 @@ use super::{Graph, Scope};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
 
-const TYPES: [&str; 19] = [
+const TYPES: [&str; 29] = [
     "Prop",
     "ℕ",
     "ℝ",
@@ -25,10 +25,20 @@ const TYPES: [&str; 19] = [
     "ℤ → ℝ",
     "ℝ → ℤ",
     "ℤ → Prop",
+    "ℚ",
+    "Set ℚ",
+    "ℕ → ℚ",
+    "ℤ → ℚ",
+    "ℚ → ℕ",
+    "ℚ → ℤ",
+    "ℚ → ℚ",
+    "ℚ → ℝ",
+    "ℝ → ℚ",
+    "ℚ → Prop",
 ];
 
 pub(crate) fn scalar(t: &str) -> bool {
-    matches!(t, "ℕ" | "ℤ" | "ℝ")
+    matches!(t, "ℕ" | "ℤ" | "ℚ" | "ℝ")
 }
 
 fn function(t: &str) -> Option<(&str, &str)> {
@@ -47,19 +57,24 @@ pub(crate) fn signature(op: &str, args: &[&str]) -> Option<String> {
         ("↑", ["ℕ"]) | ("abs", ["ℝ"]) => "ℝ",
         ("max" | "/", ["ℝ", "ℝ"]) => "ℝ",
         ("neg", ["ℤ"]) | ("↑ℤ", ["ℕ"]) => "ℤ",
+        ("neg", ["ℚ"]) | ("↑ℚ", ["ℤ"]) | ("/", ["ℚ", "ℚ"]) => "ℚ",
         ("^ 2", [t]) if scalar(t) => t,
         ("*" | "+" | "-", [a, b]) if a == b && scalar(a) => a,
-        ("<" | "≤", [a, b]) if a == b && scalar(a) => "Prop",
+        ("<" | "≤" | "≠", [a, b]) if a == b && scalar(a) => "Prop",
         ("=", [a, b])
             if a == b
                 && (scalar(a)
-                    || matches!(*a, "Set ℕ" | "Set ℤ" | "Set ℝ")
+                    || matches!(*a, "Set ℕ" | "Set ℤ" | "Set ℚ" | "Set ℝ")
                     || function(a).is_some()) =>
         {
             "Prop"
         }
-        ("∈", ["ℝ", "Set ℝ"] | ["ℕ", "Set ℕ"] | ["ℤ", "Set ℤ"]) => "Prop",
-        ("∩" | "∪" | "⊆", [a, b]) if a == b && matches!(*a, "Set ℕ" | "Set ℤ" | "Set ℝ") => {
+        ("∈", ["ℝ", "Set ℝ"] | ["ℕ", "Set ℕ"] | ["ℤ", "Set ℤ"] | ["ℚ", "Set ℚ"]) => {
+            "Prop"
+        }
+        ("∩" | "∪" | "⊆", [a, b])
+            if a == b && matches!(*a, "Set ℕ" | "Set ℤ" | "Set ℚ" | "Set ℝ") =>
+        {
             if op == "⊆" {
                 "Prop"
             } else {
@@ -148,12 +163,9 @@ impl Term {
 
 // Enumerate only combinations of operand types that can be produced by the
 // actual operands. The catalog bounds this product even for unknown names.
-fn combinations(op: &str, inputs: &[usize], terms: &[Term], default: Option<&str>) -> Vec<Choice> {
+fn combinations(op: &str, inputs: &[usize], terms: &[Term]) -> Vec<Choice> {
     let mut result = vec![];
     let mut consider = |types: &[&str]| {
-        if default.is_some_and(|t| types.first() != Some(&t)) {
-            return;
-        }
         if let Some(output) = signature(op, types) {
             result.push(Choice {
                 inputs: types.iter().map(|s| (*s).to_owned()).collect(),
@@ -179,6 +191,29 @@ fn combinations(op: &str, inputs: &[usize], terms: &[Term], default: Option<&str
         _ => unreachable!("the v1 expression catalog has arity at most two"),
     }
     result
+}
+
+// Read literal digits without unfolding variables or evaluating expressions.
+// Keep the spelling of each operand alongside the canonical ratio.
+fn signed_digits(terms: &[Term], mut id: usize) -> Option<String> {
+    let mut negative = false;
+    loop {
+        let term = terms.get(id)?;
+        match term.row["op"].as_str()? {
+            "number" => {
+                let value = term.row["value"].as_str()?;
+                return Some(if negative {
+                    format!("-{value}")
+                } else {
+                    value.to_owned()
+                });
+            }
+            "annotate" => (),
+            "neg" => negative = !negative,
+            _ => return None,
+        }
+        id = *term.operands.first()?;
+    }
 }
 
 // An expected type can force a literal or a subexpression. Propagate a
@@ -218,6 +253,18 @@ fn constrain(terms: &mut [Term], root: usize, expected: Option<&str>) {
         } else {
             "resolved"
         };
+        if term.state == "resolved" && term.row["op"] == "/" && term.choices[0].output == "ℚ" {
+            if let (Some(n), Some(d)) = (
+                signed_digits(prior, term.operands[0]),
+                signed_digits(prior, term.operands[1]),
+            ) {
+                let info = super::rational::literal(n, d);
+                if info.get("error").is_some() {
+                    term.state = "invalid";
+                }
+                term.row["fraction"] = info;
+            }
+        }
         term.row["expected"] = json!(term.required);
         term.row["status"] = json!(term.state);
         term.row["type"] = Value::Null;
@@ -331,10 +378,10 @@ impl Graph<'_> {
             }
             "cast" => unary(
                 tasks,
-                if self.text(c[4]) == "ℤ" {
-                    "↑ℤ"
-                } else {
-                    "↑"
+                match self.text(c[4]) {
+                    "ℤ" => "↑ℤ",
+                    "ℚ" => "↑ℚ",
+                    _ => "↑",
                 },
                 c[2],
             ),
@@ -395,7 +442,10 @@ impl Graph<'_> {
             let mut row = json!({"kind":"expression", "origin":origin,
                 "id":format!("expr:{origin}"), "op":op, "args":args});
             let numbers = operands.iter().all(|&a| terms[a].numeric);
-            let numeric = matches!(op.as_str(), "number" | "+" | "-" | "*" | "^ 2") && numbers;
+            let numeric = matches!(
+                op.as_str(),
+                "number" | "+" | "-" | "*" | "/" | "neg" | "^ 2"
+            ) && numbers;
             let choices = match op.as_str() {
                 "reference" => {
                     let name = self.words(part);
@@ -413,7 +463,7 @@ impl Graph<'_> {
                 }
                 "number" => {
                     row["value"] = json!(self.text(part));
-                    vec![Choice::leaf("ℕ"), Choice::leaf("ℝ"), Choice::leaf("ℤ")]
+                    ["ℕ", "ℝ", "ℤ", "ℚ"].map(Choice::leaf).into_iter().collect()
                 }
                 "annotate" => {
                     let typ = self.words(self.children(part)[3]);
@@ -440,7 +490,7 @@ impl Graph<'_> {
                 }
                 _ => {
                     let mut default = None;
-                    if numbers && matches!(op.as_str(), "=" | "<" | "≤") {
+                    if numbers && matches!(op.as_str(), "=" | "≠" | "<" | "≤") {
                         for (key, typ) in bindings.values() {
                             if let Some(t) = typ
                                 .as_deref()
@@ -454,7 +504,22 @@ impl Graph<'_> {
                             }
                         }
                     }
-                    combinations(&op, &operands, &terms, default)
+                    let mut choices = combinations(&op, &operands, &terms);
+                    if let Some(ty) = default.filter(|_| choices.len() > 1) {
+                        if choices.iter().any(|c| c.inputs[0] == ty) {
+                            choices.retain(|c| c.inputs[0] == ty);
+                        }
+                    }
+                    // Preserve the former unique reading of unannotated
+                    // signed integers and real quotients.
+                    if numbers
+                        && matches!(op.as_str(), "=" | "≠" | "<" | "≤")
+                        && choices.len() == 2
+                        && choices.iter().any(|c| c.inputs[0] == "ℚ")
+                    {
+                        choices.retain(|c| c.inputs[0] != "ℚ");
+                    }
+                    choices
                 }
             };
             stack.push(terms.len());
@@ -522,13 +587,19 @@ mod tests {
             }
             n
         };
-        let base: Vec<_> = TYPES.into_iter().filter(|t| !t.contains('ℤ')).collect();
+        let base: Vec<_> = TYPES
+            .into_iter()
+            .filter(|t| !t.contains(['ℤ', 'ℚ']))
+            .collect();
         assert_eq!(count(&operators, &base), 51);
         let mut preview = operators.to_vec();
         preview.extend(["abs", "max", "-", "/", "neg", "↑ℤ"]);
         // The four real operations, natural subtraction and the ℕ input of ↑ℤ.
         assert_eq!(count(&preview, &base), 57);
-        assert_eq!(count(&preview, &TYPES), 102);
+        let integers: Vec<_> = TYPES.into_iter().filter(|t| !t.contains('ℚ')).collect();
+        assert_eq!(count(&preview, &integers), 102);
+        preview.extend(["≠", "↑ℚ"]);
+        assert_eq!(count(&preview, &TYPES), 175);
         assert_eq!(
             signature("apply", &["ℕ → Prop", "ℕ"]).as_deref(),
             Some("Prop")
@@ -589,7 +660,7 @@ mod tests {
             assert!(row["type"].is_null());
             assert!(row.get("signature").is_none());
             if expected == "ambiguous" {
-                assert_eq!(row["candidates"], json!(["ℕ", "ℝ", "ℤ"]));
+                assert_eq!(row["candidates"], json!(["ℕ", "ℚ", "ℝ", "ℤ"]));
             }
         }
     }

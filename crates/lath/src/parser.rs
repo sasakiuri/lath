@@ -548,6 +548,7 @@ fn abstract_tree(source: &str, syntax: &[Syntax]) -> Vec<Ast> {
             }
             "absolute" => emit("abs", None, vec![child(1)], origin),
             "atom" if c.len() == 5 => emit("annotate", None, vec![child(1), child(3)], origin),
+            "cast" if word(4) == "ℚ" => emit("↑ℚ", None, vec![child(2)], origin),
             "cast" if word(4) == "ℤ" => emit("↑ℤ", None, vec![child(2)], origin),
             "cast" => emit("↑", None, vec![child(2)], origin),
             "composition" => {

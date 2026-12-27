@@ -1,6 +1,7 @@
 """Typed expression fixtures for the v2 MIR contract. No Lean verdicts."""
 
 from collections.abc import Callable
+from fractions import Fraction
 
 from tools.spec_catalog import ALIASES, PREVIEW_DOMAINS, PREVIEW_SIGNATURES
 from tools.specification import Node
@@ -84,7 +85,7 @@ def lower(node: Node, bindings: dict[str, tuple[str, str | None]],
         if kind == "absolute":
             return emit(part, "abs", visit(c[1], scope))
         if kind == "cast":
-            return emit(part, "↑ℤ" if c[4].text == "ℤ" else "↑", visit(c[2], scope))
+            return emit(part, {"ℤ": "↑ℤ", "ℚ": "↑ℚ", "ℝ": "↑"}[c[4].text], visit(c[2], scope))
         if kind == "power" and len(c) == 2:
             if c[0].text == "-":
                 return emit(part, "neg", visit(c[1], scope))
@@ -108,6 +109,34 @@ def lower(node: Node, bindings: dict[str, tuple[str, str | None]],
     return records
 
 
+def _signed(index, key):
+    minus = False
+    while (node := index[key])["op"] in ("annotate", "neg"):
+        minus ^= node["op"] == "neg"
+        key = node["args"][0]
+    if node["op"] == "number":
+        return ("-" if minus else "") + node["value"]
+    return None
+
+
+def _fraction(index, a, b):
+    written = [_signed(index, k) for k in (a, b)]
+    if None in written:
+        return None
+    result = {"written": written}
+    digits = [s.removeprefix("-").lstrip("0") or "0" for s in written]
+    if any(len(s) > 39 or int(s) >= 2**127 for s in digits):
+        result["error"] = "fraction.range"
+    elif digits[1] == "0":
+        result["error"] = "fraction.zero_denominator"
+    else:
+        n, d = (-int(s) if w.startswith("-") else int(s)
+                for s, w in zip(digits, written, strict=True))
+        exact = Fraction(n, d)
+        result["value"] = [str(exact.numerator), str(exact.denominator)]
+    return result
+
+
 def _resolve(records, root, expected, defaults):
     """Constrain catalog rows bottom up, then pass required operand types down."""
     index = {r["id"]: r for r in records}
@@ -128,14 +157,17 @@ def _resolve(records, root, expected, defaults):
             rows = [row[1:] for row in _OPERATORS[op] if row[0] == domain]
         else:
             rows = _OPERATORS[op]
-        if op in ("+", "-", "*", "^ 2") and all(a in numeric for a in args):
+        if op in ("+", "-", "*", "/", "neg", "^ 2") and all(a in numeric for a in args):
             numeric.add(key)
         possible = [{row[-1] for row in choices[a]} for a in args]
         rows = [row for row in rows if all(t in p for t, p in zip(row[:-1], possible, strict=True))]
         # A standalone numeric comparison may use the sole scalar domain.
         # An annotation, cast or typed operand takes precedence over this default.
-        if key in defaults and op in ("=", "<", "≤") and all(a in numeric for a in args):
-            rows = [row for row in rows if row[0] == defaults[key]]
+        if op in ("=", "≠", "<", "≤") and all(a in numeric for a in args):
+            if key in defaults and any(row[0] == defaults[key] for row in rows):
+                rows = [row for row in rows if row[0] == defaults[key]]
+            elif len(rows) == 2 and "ℚ" in {row[0] for row in rows}:
+                rows = [row for row in rows if row[0] != "ℚ"]
         choices[key] = rows
 
     required = {root: expected}
@@ -165,6 +197,11 @@ def _resolve(records, root, expected, defaults):
             status = "ambiguous"
         else:
             status = "resolved"
+        if status == "resolved" and r["op"] == "/" and rows[0][-1] == "ℚ":
+            if info := _fraction(index, *r["args"]):
+                r["fraction"] = info
+                if "error" in info:
+                    status = "invalid"
         r["status"] = status
         r["type"] = rows[0][-1] if status == "resolved" else None
         if status == "resolved" and r["op"] in _OPERATORS:

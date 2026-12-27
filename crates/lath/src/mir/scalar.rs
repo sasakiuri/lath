@@ -1,4 +1,4 @@
-//! Explicit real inequalities and equalities. Each rule consumes only its
+//! Explicit scalar inequalities and equalities. Each rule consumes only its
 //! written premises. Lean still checks the instantiated proof and all casts.
 use super::alpha;
 use serde_json::{json, Value};
@@ -26,6 +26,7 @@ pub(crate) const RULES: &[(&str, &[&str])] = &[
     ("division of a difference", &["sub_div", "_", "_", "_"]),
     ("halving a double", &["add_self_div_two", "_"]),
     ("two divided by two", &["div_self", "two_ne_zero"]),
+    ("cancellation", &["div_self", "$"]),
     ("reversing equality", &["Eq.symm", "$"]),
     ("substitution", &["by", "rw", "[", "$", "]"]),
 ];
@@ -37,6 +38,9 @@ pub(crate) fn phrase(text: &str, count: usize) -> Option<&str> {
 /// A reading must point back to the corresponding elaborated application.
 /// Lean elaborates one forward rewrite into transport along an equality.
 pub(crate) fn head(text: &str) -> Option<&'static str> {
+    if let Some(mut proof) = super::rational::certificate(text) {
+        return proof.next();
+    }
     RULES.iter().find_map(|(label, args)| {
         let arity = args.iter().filter(|s| **s == "$").count();
         if phrase(text, arity)? != *label {
@@ -47,6 +51,11 @@ pub(crate) fn head(text: &str) -> Option<&'static str> {
 }
 
 pub(crate) fn emit(phrase: &str, refs: &[String]) -> Option<String> {
+    if refs.is_empty() {
+        if let Some(proof) = super::rational::emit(phrase) {
+            return Some(proof);
+        }
+    }
     let (_, words) = RULES.iter().find(|(name, _)| *name == phrase)?;
     let mut refs = refs.iter();
     let mut term = vec![];
@@ -61,6 +70,9 @@ pub(crate) fn emit(phrase: &str, refs: &[String]) -> Option<String> {
 }
 
 pub(crate) fn reading(words: &[&str]) -> Option<String> {
+    if let Some(phrase) = super::rational::reading(words.iter().copied()) {
+        return Some(phrase.to_owned());
+    }
     RULES.iter().find_map(|(name, pattern)| {
         if words.len() != pattern.len() {
             return None;
@@ -114,6 +126,9 @@ fn substitution(x: &Value, y: &Value, from: &Value, to: &Value) -> bool {
 pub(super) fn check(text: &str, goal: &Value, facts: &[Value]) -> Result<(), &'static str> {
     let (x, y) = (&goal[2], &goal[3]);
     let phrase = phrase(text, facts.len()).ok_or("proof.missing_premise")?;
+    if super::rational::reason(phrase) {
+        return super::rational::check(phrase, goal, facts);
+    }
     let valid = match (phrase, goal[0].as_str(), facts) {
         ("totality of order", Some("∨"), []) => {
             x[0] == "≤" && x[2][1] == "ℝ" && binary(y, "≤", &x[3], &x[2])

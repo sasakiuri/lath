@@ -27,7 +27,8 @@ embeds a natural value in ℤ. Given `n ∈ ℕ` and `z ∈ ℤ`, reject
 `n - z`, `-n`, `(n : ℤ)` and `(↑z : ℤ)`. The mismatch diagnostic for
 `n - z` includes the ordered operand types. With no scalar binders,
 `2 - 5 = 0` is ambiguous. Write the intended domain. A negative literal
-in `2 - 5 = -3` uniquely determines the integer domain in this extension.
+in `2 - 5 = -3` selects ℤ in an empty context. The [rational extension](rationals.md)
+preserves this reading.
 
 ## Typed expressions and display
 

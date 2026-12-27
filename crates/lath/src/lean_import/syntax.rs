@@ -59,7 +59,7 @@ const RESERVED: &str = "by def noncomputable theorem lemma import unsafe partial
     initialize builtin_initialize attribute set_option include omit deriving where with
     let fun do if then else match return sorry sorryAx admit native_decide decide dbg_trace
     have show from exact intro refine induction rcases calc try repeat simp simp_all rw apply
-    constructor assumption trivial eval in at as forall exists Type Prop Sort Set Nat Int Real True False theory";
+    constructor assumption trivial eval in at as forall exists Type Prop Sort Set Nat Int Rat Real True False theory";
 const RELATIONS: &str = "= ≤ < ⊆ ↔";
 const ATOMS: &str = "True False ⊥ Max.max max";
 
@@ -259,8 +259,8 @@ impl<'a> Reader<'a> {
     }
 
     fn scalar(&mut self) -> Checked<()> {
-        self.consume("ℕ ℤ ℝ Nat Int Real")
-            .ok_or_else(|| self.error("Expected ℕ, ℤ or ℝ"))?;
+        self.consume("ℕ ℤ ℚ ℝ Nat Int Rat Real")
+            .ok_or_else(|| self.error("Expected ℕ, ℤ, ℚ or ℝ"))?;
         Ok(())
     }
 
@@ -293,7 +293,7 @@ impl<'a> Reader<'a> {
         self.expect(":")?;
         if scalar_only {
             self.scalar()?;
-        } else if listed(self.word(), "ℕ ℤ ℝ Nat Int Real Prop Set").is_some() {
+        } else if listed(self.word(), "ℕ ℤ ℚ ℝ Nat Int Rat Real Prop Set").is_some() {
             self.signature()?;
         } else {
             self.expr(false, depth + 1, false)?;
@@ -309,6 +309,22 @@ impl<'a> Reader<'a> {
     // order, parentheses or argument order. Lean determines precedence, types
     // and the exact implicit arguments in a fresh environment.
     fn expr(&mut self, proof: bool, depth: usize, left: bool) -> Checked<()> {
+        if proof && depth == 0 {
+            let words = self.tokens[self.at..self.end].iter().map(|t| t.word);
+            if let Some(phrase) = crate::mir::rational::reading(words) {
+                for token in crate::mir::rational::certificate(phrase).unwrap() {
+                    self.expect(token)?;
+                }
+                return Ok(());
+            }
+            if self.word() == "div_self" && self.at + 2 == self.end {
+                self.expect("div_self")?;
+                if !self.binders.contains(&self.identifier()?) {
+                    return Err(self.error("Expected a local nonzero premise"));
+                }
+                return self.reference();
+            }
+        }
         if depth >= 48 {
             return Err(self.error("Expression nesting limit"));
         }
@@ -327,7 +343,7 @@ impl<'a> Reader<'a> {
             if count > 256 {
                 return Err(self.error("Expression length limit"));
             }
-            if operand && self.consume("+ - * / = < ≤ ∈ ⊆ ∪ ∩ ∧ ∨ → ↔ ∘").is_some()
+            if operand && self.consume("+ - * / = ≠ < ≤ ∈ ⊆ ∪ ∩ ∧ ∨ → ↔ ∘").is_some()
             {
                 operand = false;
                 continue;
@@ -344,8 +360,8 @@ impl<'a> Reader<'a> {
                 if self.eat("↑") {
                     self.expr(false, depth + 1, false)?;
                     self.expect(":")?;
-                    self.consume("ℤ ℝ Int Real")
-                        .ok_or_else(|| self.error("Expected an explicit cast to ℤ or ℝ"))?;
+                    self.consume("ℤ ℚ ℝ Int Rat Real")
+                        .ok_or_else(|| self.error("Expected an explicit cast to ℤ, ℚ or ℝ"))?;
                 } else {
                     self.expr(proof, depth + 1, false)?;
                     if self.eat(":") {

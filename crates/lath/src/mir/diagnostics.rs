@@ -10,7 +10,11 @@ fn anchor(origin: &str) -> &str {
 
 fn problem(row: &Value, code: &str) -> Value {
     let mut issue = json!({"origin":row["origin"],"code":code});
-    if row["kind"] == "expression" {
+    if let Some(code) = row["fraction"]["error"].as_str() {
+        issue["code"] = json!(code);
+        issue["message"] = json!(super::rational::message(code));
+        issue["actual"] = row["fraction"]["written"].clone();
+    } else if row["kind"] == "expression" {
         for field in ["op", "expected", "value", "candidates"] {
             if let Some(value) = row.get(field) {
                 issue[field] = value.clone();
@@ -193,9 +197,11 @@ fn local(row: &Value, approved: &HashSet<&str>) -> Option<&'static str> {
 
 pub(super) fn state(code: &str) -> &'static str {
     match code {
-        "proof.hole" | "proof.incomplete_dependency" | "proof.unsupported" | "scope.limit" => {
-            "incomplete"
-        }
+        "proof.hole"
+        | "proof.incomplete_dependency"
+        | "proof.unsupported"
+        | super::rational::MISSING
+        | "scope.limit" => "incomplete",
         _ => "rejected",
     }
 }
@@ -224,7 +230,7 @@ pub(super) fn check(
         }
         if let Some(code) = local(node, approved) {
             let mut issue = problem(node, code);
-            if code == "type.mismatch" {
+            if issue["code"] == "type.mismatch" {
                 let args: Option<Vec<_>> = node["args"].as_array().and_then(|args| {
                     args.iter()
                         .map(|key| by_id.get(key.as_str()?)?["type"].as_str())

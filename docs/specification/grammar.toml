@@ -5,6 +5,7 @@ version = 1
 [extensions]
 realScalars = 1
 integerScalars = 1
+rationalScalars = 1
 directedEquality = 1
 libraryProofs = 1
 explicitArguments = 1
@@ -36,7 +37,7 @@ moreName = '"," NAME'
 annotation = '"∈" domain | ":" signature'
 signature = '"Set" domain | "Prop" | domain codomain?'
 codomain = '"→" domain | "→" "Prop"'
-domain = '"ℕ" | "ℤ" | "ℝ"'
+domain = '"ℕ" | "ℤ" | "ℚ" | "ℝ"'
 premise = '"assume" NAME ":" formula NL'
 
 formula = 'quantified | implication converse?'
@@ -52,7 +53,7 @@ conjunction = 'proposition conjunct*'
 conjunct = '"∧" proposition'
 proposition = '"¬" proposition | "⊥" | comparison | "(" formula ")" | reference atom?'
 comparison = 'term relation term'
-relation = '"∈" | "⊆" | order'
+relation = '"∈" | "⊆" | "≠" | order'
 order = '"=" | "<" | "≤" | "<="'
 term = 'intersection unionPart*'
 unionPart = '"∪" intersection'
@@ -70,7 +71,7 @@ composition = '"(" reference compositePart+ ")"'
 compositePart = '"∘" reference'
 atom = 'NUM | reference | cast | "(" term ":" domain ")" | "(" term ")" | absolute'
 absolute = '"|" term "|"'
-cast = '"(" "↑" atom ":" "ℝ" ")" | "(" "↑" atom ":" "ℤ" ")"'
+cast = '"(" "↑" atom ":" "ℝ" ")" | "(" "↑" atom ":" "ℤ" ")" | "(" "↑" atom ":" "ℚ" ")"'
 reference = 'NAME component*'
 component = '"." NAME'
 
@@ -102,7 +103,7 @@ reason = 'HOLE | "sorry" | "admit" | "automatic" "reasoning" | "auto" | METHOD |
 replacement = '"substitution" "using" reference reversal? occurrence?'
 reversal = '"in" "reverse"'
 occurrence = '"at" "occurrence" NUM'
-scalar = '"absolute" "value" "bound" | "comparison" "of" "squares" reference reference | "totality" "of" "order" | "nonpositive" "difference" reference | "nonnegative" "difference" reference | "left" "maximum" reference | "right" "maximum" reference | "adding" "on" "the" "left" reference | "halving" "both" "sides" reference | "regrouping" "a" "difference" | "division" "of" "a" "difference" | "halving" "a" "double" | "two" "divided" "by" "two" | "substitution" reference | "reversing" "equality" reference'
+scalar = '"absolute" "value" "bound" | "comparison" "of" "squares" reference reference | "totality" "of" "order" | "nonpositive" "difference" reference | "nonnegative" "difference" reference | "left" "maximum" reference | "right" "maximum" reference | "adding" "on" "the" "left" reference | "halving" "both" "sides" reference | "regrouping" "a" "difference" | "division" "of" "a" "difference" | "halving" "a" "double" | "two" "divided" "by" "two" | "substitution" reference | "reversing" "equality" reference | "common" "denominators" | "cross" "multiplication" | "cancellation" reference?'
 logic = 'binary reference reference | projection reference | "specialization" reference "at" term'
 binary = '"implication" | "inclusion" | "conjunction" | "contradiction"'
 projection = '"first" "conjunct" | "second" "conjunct" | "forward" "direction" | "backward" "direction" | "falsity"'

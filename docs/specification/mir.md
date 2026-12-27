@@ -46,11 +46,14 @@ a graph submitted for comparison.
 
 The conditional field `extensions` records exactly the extensions in use.
 Include `"realScalars": 1` for the [real scalar extension](real-scalars.md)
-when using implicit scalar parameters, dotted claim names, the operators
-`abs`, `max`, `-` and `/`, or the reason form `scalar`. Include
-`"directedEquality": 1` for [single-occurrence substitution](directed-equality.md)
-when using the reason form `replacement`. Both tags can occur together.
-Omit the field when neither is used. Reject unknown or missing tags.
+when using implicit scalar parameters, dotted claim names, absolute
+value, maximum, real subtraction or division, or a real proof rule.
+Use `"integerScalars": 1` for [integer types and natural subtraction](integers.md)
+and `"rationalScalars": 1` for [rational types, fractions, cancellation
+and inequality by ≠](rationals.md). Include `"directedEquality": 1` for
+[single-occurrence substitution](directed-equality.md) when using the
+reason form `replacement`. Tags can occur together. Omit the field when
+none apply. Reject unknown or missing tags.
 
 Address a node by unit, revision, production and ID. Within the graph the
 ID alone is unique. The syntax root is `syntax`. Append slash-separated

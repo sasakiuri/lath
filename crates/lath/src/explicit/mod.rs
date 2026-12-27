@@ -93,7 +93,11 @@ fn prepare(source: &str, unit: &str) -> Value {
         !matches!(
             issue["code"].as_str(),
             Some(
-                "proof.hole" | "proof.incomplete_dependency" | "proof.unsupported" | "scope.limit"
+                "proof.hole"
+                    | "proof.incomplete_dependency"
+                    | "proof.unsupported"
+                    | "proof.nonzero_required"
+                    | "scope.limit"
             )
         )
     });

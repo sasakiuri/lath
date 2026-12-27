@@ -117,10 +117,10 @@ pub(super) fn render(term: &Value, names: &Names<'_>, typed: bool) -> Option<Str
     fn display(v: &Value, names: &Names<'_>, typed: bool, nested: bool) -> Option<String> {
         let op = v[0].as_str()?;
         let arg = |i: usize| {
-            let comparison = matches!(op, "=" | "<" | "≤" | "∈" | "⊆")
+            let comparison = matches!(op, "=" | "≠" | "<" | "≤" | "∈" | "⊆")
                 && matches!(v[i][0].as_str(), Some("+" | "*" | "^ 2"));
             let left_associative = i == 2 && matches!(op, "+" | "*") && v[i][0] == op;
-            let application = matches!(op, "=" | "<" | "≤" | "∈" | "⊆") && v[i][0] == "apply";
+            let application = matches!(op, "=" | "≠" | "<" | "≤" | "∈" | "⊆") && v[i][0] == "apply";
             let group = typed || !(comparison || left_associative || application);
             display(&v[i], names, typed, group)
         };
@@ -137,12 +137,14 @@ pub(super) fn render(term: &Value, names: &Names<'_>, typed: bool) -> Option<Str
                 display(&v[4], names, typed, false)?
             ),
             "apply" => format!("{} {}", arg(2)?, arg(3)?),
-            "↑" | "↑ℤ" => return Some(format!("(↑{} : {})", arg(2)?, v[1].as_str()?)),
+            "↑" | "↑ℤ" | "↑ℚ" => {
+                return Some(format!("(↑{} : {})", arg(2)?, v[1].as_str()?))
+            }
             "neg" => format!("-{}", arg(2)?),
             "¬" => format!("¬{}", arg(2)?),
             "^ 2" => format!("{} ^ 2", arg(2)?),
-            "+" | "-" | "*" | "=" | "<" | "≤" | "∈" | "⊆" | "∩" | "∪" | "∘" | "∧" | "∨" | "→"
-            | "↔" => {
+            "+" | "-" | "*" | "/" | "=" | "≠" | "<" | "≤" | "∈" | "⊆" | "∩" | "∪" | "∘" | "∧"
+            | "∨" | "→" | "↔" => {
                 format!("{} {op} {}", arg(2)?, arg(3)?)
             }
             _ => return None,

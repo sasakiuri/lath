@@ -76,6 +76,7 @@ pub(crate) fn ty(t: &str) -> Result<&str> {
         }
         "Set ℕ" => Ok("_root_.Set ℕ"),
         "Set ℤ" => Ok("_root_.Set ℤ"),
+        "Set ℚ" => Ok("_root_.Set ℚ"),
         "Set ℝ" => Ok("_root_.Set ℝ"),
         _ => Err(invalid("unsupported type")),
     }
@@ -392,15 +393,15 @@ impl<'a> Graph<'a> {
             }
             ("⊥", [], None) => "_root_.False".to_owned(),
             ("¬", [a], None) => format!("(¬ {a})"),
-            ("↑" | "↑ℤ", [a], None) => format!("(↑{a} : {t})"),
+            ("↑" | "↑ℤ" | "↑ℚ", [a], None) => format!("(↑{a} : {t})"),
             ("neg", [a], None) => format!("(-{a})"),
             ("max", [a, b], None) => format!("(_root_.Max.max {a} {b})"),
             ("abs", [a], None) => format!("(|{a}|)"),
             ("^ 2", [a], None) => format!("({a} ^ (2 : ℕ))"),
             ("apply", [f, x], None) => format!("({f} {x})"),
             (
-                "+" | "-" | "*" | "/" | "=" | "<" | "≤" | "∈" | "⊆" | "∩" | "∪" | "∘" | "∧" | "∨"
-                | "→" | "↔",
+                "+" | "-" | "*" | "/" | "=" | "≠" | "<" | "≤" | "∈" | "⊆" | "∩" | "∪" | "∘" | "∧"
+                | "∨" | "→" | "↔",
                 [a, b],
                 None,
             ) => format!("({a} {op} {b})"),

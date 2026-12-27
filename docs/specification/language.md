@@ -91,7 +91,9 @@ The second column of each pair is a syntax error even before typing.
 The [real scalar extension](real-scalars.md) adds qualified claims,
 implicit scalar parameters, four operations and explicit real proof rules.
 The [integer extension](integers.md) adds ℤ, unary minus, subtraction
-over ℕ and ℤ and an explicit cast from ℕ to ℤ. Check the extension
+over ℕ and ℤ and an explicit cast from ℕ to ℤ. The [rational
+extension](rationals.md) adds ℚ, fractions, an explicit cast from ℤ,
+scalar disequality and cancellation with evidence. Check the extension
 versions and typing restrictions before consuming an extended graph.
 
 Write Γ for the ordered scope and Γ ⊢ e : T for a uniquely resolved term.

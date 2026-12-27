@@ -1,0 +1,32 @@
+lemma thirdAndSixth
+  show (1 : ℚ) / 3 + 1 / 6 = 1 / 2
+proof
+  by common denominators
+end
+
+lemma reduceFraction
+  show (2 : ℚ) / 4 = 1 / 2
+proof
+  by cross multiplication
+end
+
+lemma negativeDenominator
+  show (3 : ℚ) / (-6) = -1 / 2
+proof
+  by cross multiplication
+end
+
+lemma shiftInteger
+  let z ∈ ℤ
+  show (↑z : ℚ) < (↑z : ℚ) + 1
+proof
+  by adding one
+end
+
+lemma cancel
+  let x ∈ ℚ
+  assume h : x ≠ 0
+  show x / x = 1
+proof
+  by cancellation h
+end

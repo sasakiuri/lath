@@ -8,8 +8,8 @@ typing decisions. The elaboration boundary is Lean 4.19.0 with
 with `autoImplicit` disabled and no additional instances or notation.
 Changing that environment requires a new binding review.
 
-The Rust preview also implements [real scalar](real-scalars.md) and
-[integer](integers.md) extensions. `PREVIEW_SIGNATURES` lists their
+The Rust preview also implements [real scalar](real-scalars.md),
+[integer](integers.md) and [rational](rationals.md) extensions. `PREVIEW_SIGNATURES` lists their
 combined signatures. The tables below and `SIGNATURES` retain the base
 catalog for reproducible evaluation of the public v1 fixtures.
 

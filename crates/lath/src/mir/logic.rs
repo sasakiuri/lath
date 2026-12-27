@@ -486,6 +486,18 @@ pub(super) fn check(mir: &Value, obligations: &mut [Value], diagnostics: &mut Ve
             if row["form"] == "replacement" {
                 issue["message"] = json!(super::replacement::message(code));
             }
+            if row["form"] == "scalar"
+                && super::rational::reason(row["value"].as_str().unwrap_or_default())
+            {
+                issue["message"] = json!(super::rational::message(code));
+                if code == super::rational::MISSING {
+                    if let Ok(goal) = logic.reduce(&item["goal"]) {
+                        let required = json!(super::rational::nonzero(&goal));
+                        issue["expected"] = required.clone();
+                        item["required"] = required;
+                    }
+                }
+            }
             if code == "proof.reflexivity" && item["goal"][0] == "=" {
                 if let Some(domain @ ("ℕ" | "ℤ")) = item["goal"][2][1].as_str() {
                     issue["message"] = json!(format!(

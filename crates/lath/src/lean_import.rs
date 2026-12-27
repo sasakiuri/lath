@@ -78,7 +78,9 @@ fn scan(source: &str) -> Checked<Vec<Token<'_>>> {
                 return Err(bad(token.len(), "Unsupported combined Lean token"));
             }
             let first = rest.chars().next().unwrap();
-            let width = if first.is_ascii_alphabetic() {
+            let width = if rest.starts_with("congrArg₂") {
+                "congrArg₂".len()
+            } else if first.is_ascii_alphabetic() {
                 rest.bytes()
                     .take_while(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'.'))
                     .count()
@@ -102,7 +104,7 @@ fn scan(source: &str) -> Checked<Vec<Token<'_>>> {
                 2
             } else if rest.starts_with(".pos") {
                 4
-            } else if "ℕℤℝ(){}[]:,+-/*^=<≤↑∀∃∈⊆∪∩∧∨→←↔¬⊥∘⟨⟩·|_".contains(first)
+            } else if "ℕℤℚℝ(){}[]:,+-/*^=≠<≤↑∀∃∈⊆∪∩∧∨→←↔¬⊥∘⟨⟩·|_".contains(first)
             {
                 first.len_utf8()
             } else {
@@ -112,7 +114,8 @@ fn scan(source: &str) -> Checked<Vec<Token<'_>>> {
                 return Err(bad(width, "Lean token limit"));
             }
             let id_part = |c: char| {
-                c.is_ascii_alphanumeric() || matches!(c, '«' | '»' | '_' | 'ℕ' | 'ℤ' | 'ℝ')
+                c.is_ascii_alphanumeric()
+                    || matches!(c, '«' | '»' | '_' | '₂' | 'ℕ' | 'ℤ' | 'ℚ' | 'ℝ')
             };
             if rest[..width].ends_with(id_part) && rest[width..].starts_with(id_part) {
                 return Err(bad(width, "Unexpected adjacent identifier fragments"));

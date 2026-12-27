@@ -10,6 +10,7 @@ mod logic;
 mod obligations;
 pub mod premises;
 mod proof;
+pub(crate) mod rational;
 pub(crate) mod replacement;
 pub(crate) mod scalar;
 
@@ -65,10 +66,18 @@ pub(crate) fn extensions(rows: &[Value]) -> Option<Value> {
     }
     if rows.iter().any(|row| {
         row["type"].as_str().is_some_and(|ty| ty.contains('ℤ'))
-            || matches!(row["op"].as_str(), Some("neg" | "↑ℤ"))
+            || row["op"] == "↑ℤ"
             || (row["op"] == "-" && row["type"] == "ℕ")
     }) {
         tags["integerScalars"] = json!(1);
+    }
+    if rows.iter().any(|row| {
+        row["type"].as_str().is_some_and(|ty| ty.contains('ℚ'))
+            || matches!(row["op"].as_str(), Some("↑ℚ" | "≠"))
+            || (row["form"] == "scalar"
+                && rational::reason(row["value"].as_str().unwrap_or_default()))
+    }) {
+        tags["rationalScalars"] = json!(1);
     }
     if rows.iter().any(|row| row["form"] == "replacement") {
         tags["directedEquality"] = json!(1);
@@ -78,9 +87,9 @@ pub(crate) fn extensions(rows: &[Value]) -> Option<Value> {
 
 fn scalar_extension(row: &Value) -> bool {
     row["implicit"] == true
-        || matches!(row["op"].as_str(), Some("abs" | "max" | "/"))
-        || (row["op"] == "-" && row["type"] == "ℝ")
-        || row["form"] == "scalar"
+        || matches!(row["op"].as_str(), Some("abs" | "max"))
+        || (matches!(row["op"].as_str(), Some("-" | "/")) && row["type"] == "ℝ")
+        || (row["form"] == "scalar" && !rational::reason(row["value"].as_str().unwrap_or_default()))
         || (row["kind"] == "declaration" && row["name"].as_str().is_some_and(|n| n.contains('.')))
 }
 

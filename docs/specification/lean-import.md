@@ -36,10 +36,11 @@ Qualified library references come from the fixed proof vocabulary in
 | --- | --- |
 | Definition | `def` or `noncomputable def`, name, at most one scalar parameter, declared result type, `:=` and a mathematical expression |
 | Theorem or lemma | A simple or dotted name, ordered typed parameters (including implicit scalars in braces) and explicit hypotheses, a claim after `:`, and a proof after `:=` |
-| Types and expressions | Natural and real numbers, propositions, unary functions, predicates and sets. Use mathematical operators, decimal literals, square, annotation, the natural embedding, application, composition, comprehension, logic and scalar quantifiers. Lean determines types, precedence, instances and implicit arguments. |
+| Types and expressions | Natural, [integer](integers.md), [rational](rationals.md) and real numbers, propositions, unary functions, predicates and sets. Use mathematical operators, decimal integer literals, square, annotation, explicit embeddings, application, composition, comprehension, logic and scalar quantifiers. Lean determines types, precedence, instances and implicit arguments. |
 | Explicit proof | An in-scope reference, an admitted proof term or application, or an inline `by exact` or `by rfl` |
 | Block proof | After `by`, indent steps by two spaces. Optional `intro` and `refine ⟨witness, ?_⟩` precede the finish. A refinement placeholder must be discharged by the proof. |
 | Local facts | A sequence of typed `have` statements with an admitted term or a nested calculation. A fact enters scope only after its evidence. |
+| Rational evidence | [Fixed calculations](rationals.md) with complete fraction proof terms or `div_self h` with a local nonzero premise. |
 | Real scalar evidence | The [fixed real rules](real-scalars.md) in a fact or link, including `by rw [h]` with a local reference. |
 | Directed equality | [One selected occurrence](directed-equality.md) in an equality. Accept `by rw (occs := .pos [2]) [h]` or the reverse form with `[← h]`. Require one positive ordinal and one local reference. |
 | Disjunction | `apply Or.elim h` followed by exactly two `· intro name` lines with separately scoped facts and finishes |

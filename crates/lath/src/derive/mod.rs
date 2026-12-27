@@ -140,9 +140,9 @@ impl Engine<'_> {
                     .ok_or(SHAPE)?;
                 Ok(format!("({n} : {typ})"))
             }
-            "+" | "-" | "*" => Ok(format!("({} {op} {})", self.scalar(a)?, self.scalar(b)?)),
+            "+" | "-" | "*" | "/" => Ok(format!("({} {op} {})", self.scalar(a)?, self.scalar(b)?)),
             "^ 2" => Ok(format!("({} ^ (2 : ℕ))", self.scalar(a)?)),
-            "↑" | "↑ℤ" => Ok(format!("(↑{} : {typ})", self.scalar(a)?)),
+            "↑" | "↑ℤ" | "↑ℚ" => Ok(format!("(↑{} : {typ})", self.scalar(a)?)),
             "neg" => Ok(format!("(-{})", self.scalar(a)?)),
             "apply" => Ok(format!("({} {})", self.scalar(a)?, self.scalar(b)?)),
             _ => Err(SHAPE),

@@ -14,6 +14,7 @@ type Checked<T> = Result<T, Error>;
 enum Scalar {
     Natural,
     Integer,
+    Rational,
     Real,
 }
 
@@ -22,6 +23,7 @@ impl Scalar {
         match self {
             Self::Natural => "ℕ",
             Self::Integer => "ℤ",
+            Self::Rational => "ℚ",
             Self::Real => "ℝ",
         }
     }
@@ -103,6 +105,7 @@ impl<'a> Interpreter<'a> {
         match self.token(id) {
             "ℕ" => Scalar::Natural,
             "ℤ" => Scalar::Integer,
+            "ℚ" => Scalar::Rational,
             "ℝ" => Scalar::Real,
             _ => unreachable!("domain from the manuscript grammar"),
         }
@@ -196,7 +199,10 @@ impl<'a> Interpreter<'a> {
                         (Prop, call("Eq"))
                     }
                     ("-", Number(a), Number(b)) if a == b => (*l, call("HSub.hSub")),
-                    ("/", Number(Scalar::Real), Number(Scalar::Real)) => (*l, call("HDiv.hDiv")),
+                    ("≠", Number(a), Number(b)) if a == b => (Prop, call("Ne")),
+                    ("/", Number(Scalar::Rational | Scalar::Real), _) if l == r => {
+                        (*l, call("HDiv.hDiv"))
+                    }
                     ("+", Number(a), Number(b)) if a == b => (*l, call("HAdd.hAdd")),
                     ("*" | "·" | "×", Number(a), Number(b)) if a == b => (*l, call("HMul.hMul")),
                     ("≤" | "<=", Number(a), Number(b)) if a == b => (Prop, call("LE.le")),
@@ -217,10 +223,15 @@ impl<'a> Interpreter<'a> {
                 .filter(|(_, ty)| matches!(ty, Number(_)))
                 .map(|(_, ty)| *ty);
             if let Some(domain) = scalars.next().filter(|d| scalars.all(|other| other == *d)) {
-                results.retain(|(ty, _)| *ty == domain);
+                if results.iter().any(|(ty, _)| *ty == domain) {
+                    results.retain(|(ty, _)| *ty == domain);
+                }
+            }
+            if results.len() == 2 && results.iter().any(|(t, _)| *t == Number(Scalar::Rational)) {
+                results.retain(|(ty, _)| *ty != Number(Scalar::Rational));
             }
             if results.len() != 1 {
-                return Err(self.error(id, "ambiguous ℕ, ℤ or ℝ comparison, annotate a numeral"));
+                return Err(self.error(id, "ambiguous ℕ, ℤ, ℚ or ℝ comparison, annotate a numeral"));
             }
         }
         if results.is_empty() {
@@ -236,7 +247,7 @@ impl<'a> Interpreter<'a> {
         let one = |typ, code| Ok(vec![(typ, code)]);
         match (self.kind(id), children) {
             ("reference", _) => self.reference(id),
-            ("NUM", _) => Ok([Natural, Integer, Real]
+            ("NUM", _) => Ok([Natural, Integer, Rational, Real]
                 .into_iter()
                 .map(|d| (Number(d), format!("({} : {})", self.token(id), d.lean())))
                 .collect()),
@@ -245,18 +256,28 @@ impl<'a> Interpreter<'a> {
                 one(ty, self.expected(*value, ty)?)
             }
             ("cast", [_, _, value, _, target, _]) => {
-                let arg = self.expected(*value, Number(Natural))?;
                 let ty = self.domain(*target);
-                one(
-                    Number(ty),
-                    format!("(_root_.Nat.cast {arg} : {})", ty.lean()),
-                )
+                let (source, head) = match ty {
+                    Rational => (Integer, "Int.cast"),
+                    Integer | Real => (Natural, "Nat.cast"),
+                    Natural => return Err(self.error(id, "unexpected cast destination")),
+                };
+                let arg = self.expected(*value, Number(source))?;
+                one(Number(ty), format!("(_root_.{head} {arg} : {})", ty.lean()))
             }
             ("power", [sign, value])
                 if self.children(*sign).is_empty() && self.token(*sign) == "-" =>
             {
-                let arg = self.expected(*value, Number(Integer))?;
-                one(Number(Integer), format!("(_root_.Neg.neg {arg})"))
+                let readings = self
+                    .read(*value)?
+                    .into_iter()
+                    .filter(|(ty, _)| matches!(ty, Number(Integer | Rational)))
+                    .map(|(ty, arg)| (ty, format!("(_root_.Neg.neg {arg})")))
+                    .collect::<Vec<_>>();
+                if readings.is_empty() {
+                    return Err(self.error(id, "expected an integer or rational operand"));
+                }
+                Ok(readings)
             }
             ("maximum", [_, a, b] | [_, _, a, _, b, _]) => {
                 let x = self.expected(*a, Number(Real))?;
