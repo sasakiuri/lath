@@ -779,12 +779,12 @@ title = "Construct the tower and prove its limit properties"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["RP06"]
-status = "Implemented"
+status = "Done"
 acceptance = "Replace Tower, Construction and Limit with native declarations and proofs. Recheck the recursion, embeddings, convergence and invariant-subspace argument against the pinned statements. Reject an omitted limit estimate and an unavailable tower field."
 verify = "python3 tools/qualify.py run RP07"
-evidence = ""
+evidence = "docs/evidence/RP07.md"
 commit = "153b1ff67205f960f61af251ade14cf138f157a3"
-issues = "Codex on work at /workspace/lath, base 9bbfb8e1c8116d4e2f4eade5aaeab8edcb93f6ce. The ten explicit modules, Main and Solution build without any original support. Confirm the independent declaration audit, two missing-premise controls and comparator on the pinned revision."
+issues = "Rebuilt Tower, Construction and Limit and reconciled all 600 local declarations. Both kernels accepted all three targets. Removing a limit bound or the rank lemma failed. Independent clean builds remain for RP08."
 weight = 5
 
 [[task]]
@@ -807,12 +807,12 @@ title = "Rebuild the entire ISP proof without original proof modules"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["RP05", "RP07"]
-status = "Pending"
+status = "In Progress"
 acceptance = "In two clean roots regenerate Solution and all 11 Minimal modules from Lath. Reconcile all local declarations and transitive dependencies. Require all three challenge results with the original pins and checks, zero proof escapes and no original proof source or artifacts. Reject a stale object and a hidden original dependency."
 verify = "python3 tools/qualify.py run RP08"
 evidence = ""
 commit = ""
-issues = "Use the unchanged Statement as the mathematical interface. Keep Challenge isolated from candidate imports and publish separate top-level and full-project results."
+issues = "Codex on work at /workspace/lath, base 25a06a719de989a16541100234b57a064b13f8e1. Regenerate all eleven Minimal modules and Solution twice in separately checked roots. Reject original objects and hidden imports. Compare every declaration and dependency, retain only Statement and report the three consumers separately."
 weight = 5
 
 [[task]]

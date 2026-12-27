@@ -1,0 +1,41 @@
+  generated Minimal.Blocks 66
+  generated Minimal.Slots 77
+  generated Minimal.Lemma1 29
+  generated Minimal.Lemma2Setup 53
+  generated Minimal.Lemma2Reach 3
+  generated Minimal.Lemma2Split 42
+  generated Minimal.Lemma2 4
+  generated Minimal.Tower 143
+  generated Minimal.Construction 108
+  generated Minimal.Limit 61
+  lake build
+test_all_declarations_and_consumers (tests.qualification_rp07.TowerConstruction.test_all_declarations_and_consumers) ...   lake env lean scripts/PrintAxioms.lean
+  lake env lean LathAudit.lean
+  lake env lean LathChallenge.lean
+  lake env lean LathLibrary.lean
+  checked 600 local declarations {'identical': 592, 'totalEquation': 5, 'separateProof': 3}
+  IspMinimal.exists_no_invariant_subspace checked supporting statement 63f81f9389793ee93aca181710d54cc4443c3b1d1380b42c6f89ad53fba85eb6
+  IspMinimal.ℓ2_separable checked supporting statement 951afbd8f4c8e249c5682ebed182e7b66ac6e5a35e81f47d7c0f4059aa086424
+  IspMinimal.ℓ2_not_finiteDimensional checked supporting statement 755e29a01c52e08623c823d1404db0daf0eab53b986ba642daeb92fd7eab425a
+  IspMinimal.theorem checked supporting statement 6110d60dc52a9bd3cd2f10cba719a7f8cc85a9f48ec6d0987f12b60362dad4f0
+  Solution.onL2 checked body 386857678a5be45b4ad2cd5d295346f61b46deb0b75a75fdf857db1bf5c5fe59
+  Solution.not_ISP checked body d8760b094d8f27f8e219376f48ef42a7ecc4c40429ce987b404acd88c07763c1
+  Solution.hilbert_space_form checked body becdd04272ff421c2d82208ba0d99e1b8a02b58b569833627945d909b04f5958
+  lake env comparator comparator.json
+  Running nanoda kernel on solution
+  nanoda kernel accepts the solution
+  Running Lean default kernel on solution.
+  Lean default kernel accepts the solution
+  Your solution is okay!
+ok
+test_missing_limit_estimate (tests.qualification_rp07.TowerConstruction.test_missing_limit_estimate) ...   rejected isLimit_of_inter declaration type mismatch, 'IspMinimal.Tower.isLimit_of_inter'
+ok
+test_unavailable_tower_field (tests.qualification_rp07.TowerConstruction.test_unavailable_tower_field) ...   rejected IspMinimal.Tower.missing_rank_lt Unknown constant `IspMinimal.Tower.missing_rank_lt`
+ok
+  report SHA256 14205280e51cd03b50a908e750e62771f7e9a04c26ab7cfe26efb0565425eab8
+
+----------------------------------------------------------------------
+Ran 3 tests in 1569.061s
+
+OK
+Report SHA-256 158eef0cf037848b704dfbee8580b8417e2e3085e46fece214106535692223b8
