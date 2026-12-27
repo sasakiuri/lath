@@ -1,0 +1,61 @@
+{
+  "boundary": {
+    "OAI.ExactModuli.exact_example": {
+      "helpers": [
+        "OAI.ExactModuli.no_equivalent_auc"
+      ],
+      "reachable": 46719,
+      "sha256": "8aa329111eabbebafbe0dc01c526d2a327708e73c65dda7337f127606b564937"
+    },
+    "OAI.ExactModuli.exact_main": {
+      "helpers": [
+        "OAI.ExactModuli.no_equivalent_auc"
+      ],
+      "reachable": 35098,
+      "sha256": "dcb2a3515ae6fcfd7b19b883f5f558e2d6b82762232fdfa69a590ef07d5bb86a"
+    },
+    "OAI.ExactModuli.kadets_werner_existence": {
+      "helpers": [],
+      "reachable": 46140,
+      "sha256": "c261613f274a1aab953bf1fd9c6b434742a62792c7148aca1b9fd14fb79bff66"
+    }
+  },
+  "graphSHA256": "279998c76c1563e5758869cc2d56ac8e66a46867c1994ea12c196f734718e1d7",
+  "inspector": "f66e63dd1f9bf4039e26bda07e44f2467bfa3d1f1db8a433eb4b9db05f56edd1",
+  "inspectorSHA256": "2365c2aa878b3abba90a24c09e4463ef1f43dc10333e265c83f1d52797090738",
+  "lath": "150352bac3b4968a0ae004b73ba4fe509e8e6757",
+  "module": "InspectProofs",
+  "observationsSHA256": "c7a3f10f84563b3c4ac09d1c0a0d642327f7ed433de41787cde5a8e36067810f",
+  "owners": {
+    "OAI.ExactModuli.no_equivalent_auc": "OAI.Analysis.Daugavet.ExactModuli"
+  },
+  "referenceSHA256": "8a25d375fe653d2b0dbeaaf926673120cdb8fd0c4499d102b46803202650b736",
+  "terms": [
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "body": {
+        "core": "d2a1d75f7789de02e486e976db5d4a9aa4fb0aff496400698fd5f25980ba27d7",
+        "dependencies": 275,
+        "instances": 34743,
+        "nodes": 122202
+      },
+      "levelParams": [
+        "uX"
+      ],
+      "name": "OAI.ExactModuli.no_equivalent_auc",
+      "statement": "∀ {X : Type uX} [inst : NormedAddCommGroup X] [inst_1 : NormedSpace ℝ X],\n  ¬FiniteDimensional ℝ X →\n    OAI.ExactModuli.UnitSliceProperty X →\n      ∀ (N : Seminorm ℝ X), OAI.ExactModuli.EquivalentNorm N → ¬OAI.ExactModuli.AUC N",
+      "type": {
+        "core": "09d38fc123d39e3cc30fd9b26d9e54a6a6f3061e9af7b02d22b233e7bed8b6ec",
+        "dependencies": 30,
+        "instances": 48,
+        "nodes": 201
+      }
+    }
+  ],
+  "upstream": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+  "version": 1
+}

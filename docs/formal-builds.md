@@ -111,6 +111,24 @@ types hidden by the pretty printer. A changed proof can fail even when
 the statement is identical. The original checksums of the full project
 reports are carried in the proof reports.
 
+For a separately written supporting proof, also retain the
+[original type and dependency graph comparison](evidence/OA02-support.json).
+Run this command at Lath revision
+`150352bac3b4968a0ae004b73ba4fe509e8e6757` with the original OA02
+inspection archive. The uncompressed records must match the SHA-256 in
+the reference report.
+
+```sh
+python3 -m tests.formal_proofs OA02 --helper OAI.ExactModuli.no_equivalent_auc \
+  --graph "$LATH_FORMAL_RESULTS/OA02/LathAudit.jsonl.gz"
+```
+
+Each target's extra digest stops at the named helper. It includes every
+declaration reached along another path, even if the helper uses that
+declaration too. The full dependency and axiom audit still follows every
+path through the helper. Its proof may change while its type, owner and
+axiom set stay fixed.
+
 ## Replaying the Lath entry points
 
 Build the Rust preview and its scalar probe in the Lath checkout. Then
