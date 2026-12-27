@@ -1,0 +1,30 @@
+test_both_endpoints (tests.qualification_l02.NamedPremises.test_both_endpoints) ...   firstChoice 831efb9e960d73b215be005d1f8d2a769047e1d7a358e0be5fd37d777fac3848 ∀ (a b : ℕ), a = b → a = b → b = a
+  secondChoice 831efb9e960d73b215be005d1f8d2a769047e1d7a358e0be5fd37d777fac3848 ∀ (a b : ℕ), a = b → a = b → b = a
+  localChoice 831efb9e960d73b215be005d1f8d2a769047e1d7a358e0be5fd37d777fac3848 ∀ (a b : ℕ), a = b → a = b → b = a
+  checked local uses [('firstChoice', 'rev', 0, 1, 'exact'), ('secondChoice', 'rev', 0, 1, 'exact'), ('localChoice', 'saved', 0, 1, 'have'), ('localChoice', 'rev', 1, 2, 'exact')]
+  firstChoice symmetry index 1 at bodyExpr.body.body.body.body.function.argument.argument
+  secondChoice reversing equality k index 0 at bodyExpr.body.body.body.body.function.argument.argument
+  localChoice reversing equality saved index 0 at bodyExpr.body.body.body.body.argument.body.function.argument.argument
+  checked local uses [('firstChoice', 'rev', 0, 1, 'exact'), ('secondChoice', 'rev', 0, 1, 'exact'), ('localChoice', 'saved', 0, 1, 'have'), ('localChoice', 'rev', 1, 2, 'exact')]
+  firstChoice symmetry index 1 at bodyExpr.body.body.body.body.function.argument.argument
+  secondChoice reversing equality k index 0 at bodyExpr.body.body.body.body.function.argument.argument
+  localChoice reversing equality saved index 0 at bodyExpr.body.body.body.body.argument.body.function.argument.argument
+ok
+test_reject_invalid_operands (tests.qualification_l02.NamedPremises.test_reject_invalid_operands) ...   reversing equality k → reversing equality absent scope.unbound
+  reversing equality k → reversing equality rev scope.unbound
+  assume k : a = b → assume k : b = a proof.scalar
+  assume k : a = b → assume k : a ≤ b proof.scalar
+ok
+test_selective_fallback (tests.qualification_l02.NamedPremises.test_selective_fallback) ... T03 proposal selective structured
+ok
+test_swapped_operands (tests.qualification_l02.NamedPremises.test_swapped_operands) ... T03 named first mismatch bodyExpr
+T03 named second mismatch bodyExpr
+T03 named named mismatch bodyExpr
+T03 named local mismatch bodyExpr
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 70.550s
+
+OK
+Report SHA-256 a7a155901719213f259ff58d60f3fa86031fbad1f0485950eab3f5125c829169

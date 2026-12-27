@@ -977,12 +977,12 @@ title = "Recover a named reason without switching premises"
 priority = "P2"
 milestone = "v0.12"
 dependencies = ["L01", "H01"]
-status = "Implemented"
+status = "Done"
 acceptance = "Recover two proofs using Eq.symm h and Eq.symm k as distinct readings. Preserve the selected premise and local fact across both conversion directions. Detect a swapped operand and retain the explicit application when natural wording cannot preserve it."
 verify = "python3 tools/qualify.py run L02"
-evidence = ""
+evidence = "docs/evidence/L02.md"
 commit = "e0c2064e91548d9d6d98a94d50edf0dca1594bc7"
-issues = "Codex on work at /workspace/lath, base 25d14082710feae2e2d88d087f5ff1127e79f9f8. Review the selected de Bruijn indices, scoped saved proof, four controlled substitutions and independent transitivity fallback."
+issues = "Both checked directions distinguish two premises and a local fact. Four well-typed substitutions fail body comparison and selective explicit fallback remains checked."
 weight = 3
 
 [[task]]
@@ -991,12 +991,12 @@ title = "Navigate definitions and references across a locked project"
 priority = "P2"
 milestone = "v0.13"
 dependencies = ["P02", "P03", "A04"]
-status = "Pending"
+status = "In Progress"
 acceptance = "On the four-file project fixture, follow conclusion to selected and fixed. Resolve both qualified value declarations independently. Give exact UTF-16 ranges for visible references and exclude private declarations. Keep standalone sessions isolated."
 verify = "python3 tools/qualify.py run J01"
 evidence = ""
 commit = ""
-issues = "Require an explicit project root. Use shared module identities for definitions, references and hover."
+issues = "Codex on work at /workspace/lath, base c84d48792dc2ab1389798bf004d602a7acce4238. Add opt-in locked project navigation for the four-file example with identity-scoped definitions, references and hover, exact UTF-16 locations and standalone isolation."
 weight = 4
 
 [[task]]
