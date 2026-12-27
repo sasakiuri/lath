@@ -798,7 +798,7 @@ acceptance = "Regenerate all 28 solution modules in two clean roots. Require the
 verify = "python3 tools/qualify.py run OA08"
 evidence = ""
 commit = "1f893fe6898837b49841c58755c166eb34d3a8c0"
-issues = "Codex on work at /workspace/lath, base 376f79635d93002f6b67b5d2efbe58f3064c84a7. Recheck both clean builds. The first trial stopped at a dangling local reference earlier than expected. Require that exact diagnostic and a separate omitted declaration at the inventory boundary."
+issues = "Codex on work at /workspace/lath, base 376f79635d93002f6b67b5d2efbe58f3064c84a7. The two builds on 93d53b7 agreed, but the omitted helper failed earlier than expected. See docs/evidence/OA08-first-attempt.txt. Recheck both builds with both omission controls."
 weight = 5
 
 [[task]]
@@ -835,12 +835,12 @@ title = "Transfer the workflow to the first zeta23 statement"
 priority = "P2"
 milestone = "FM4"
 dependencies = ["RP08"]
-status = "In Progress"
+status = "Implemented"
 acceptance = "On the separate zeta23 pin, reproduce two_thirds_on_critical_line in Lath with screened upstream lemma dependencies. Preserve the strict epsilon condition, threshold, interval and count coercion. Reject changing the interval to the cumulative one or reusing an ISP object."
 verify = "python3 tools/qualify.py run RP09"
 evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base f55d30f8414b442426ab2b40017636781c79423a. Check the interval zero count on the independent zeta23 pin. Bind the original epsilon, threshold and count coercion, screen dependencies and reject cumulative counts and foreign objects."
+commit = "75db0d3179fa2207c56c54205bd2978c4e050349"
+issues = "Codex on work at /workspace/lath, base f55d30f8414b442426ab2b40017636781c79423a. The checked source graph selects 117 library modules. Review the isolated build, shared definitions, interval operands and cumulative, import and ISP controls on Lean 4.33.0-rc2."
 weight = 4
 
 [[task]]

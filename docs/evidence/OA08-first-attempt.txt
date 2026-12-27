@@ -1,0 +1,112 @@
+  generated OAI.Analysis.Daugavet.Model 21
+  generated OAI.Analysis.Daugavet.Clipping 36
+  generated OAI.Analysis.Daugavet.LowerBounds 27
+  generated OAI.Analysis.Daugavet.Slices 7
+  generated OAI.Analysis.Daugavet.Diameter 10
+  generated OAI.Analysis.Daugavet.UpperBounds 6
+  generated OAI.Analysis.Daugavet.EquivalentNorm 22
+  generated OAI.Analysis.Daugavet.SliceCharacterization 2
+  generated OAI.Analysis.Daugavet.Multipliers 25
+  generated OAI.Analysis.Daugavet.TailEstimates 13
+  generated OAI.Analysis.Daugavet.SignAverages 26
+  generated OAI.Analysis.Daugavet.HeavyTails 34
+  generated OAI.Analysis.Daugavet.ProductModels 18
+  generated OAI.Analysis.Daugavet.WholeBallCoefficients 13
+  generated OAI.Analysis.Daugavet.ProductSeparation 13
+  generated OAI.Analysis.Daugavet.WholeBallConcentration 12
+  generated OAI.Analysis.Daugavet.Recovery 5
+  generated OAI.Analysis.Daugavet.FiniteCoordinates 23
+  generated OAI.Analysis.Daugavet.ProductOperators 24
+  generated OAI.Analysis.Daugavet.ProductApproximation 16
+  generated OAI.Analysis.Daugavet.Joining 11
+  generated OAI.Analysis.Daugavet.Enlargement 28
+  generated OAI.Analysis.Daugavet.MeasureDistance 9
+  generated OAI.Analysis.Daugavet.Stages 71
+  generated OAI.Analysis.Daugavet.ClosedUnion 13
+  generated OAI.Analysis.Daugavet.LimitingSlices 4
+  clean root 28 freshly generated modules
+  lake build OAI.Analysis.Daugavet.Main ComparatorChallenges.DaugavetModuli
+test_complete_solution (tests.qualification_oa08.First.test_complete_solution) ...   lake env lean LathAxioms.lean
+  lake env lean LathAudit.lean
+  lake env lean LathChallenge.lean
+  lake env lean LathLibrary.lean
+  checked 493 local declarations {'identical': 490, 'totalEquation': 1, 'separateProof': 2}
+  OAI.ExactModuli.no_equivalent_auc checked supporting statement 09d38fc123d39e3cc30fd9b26d9e54a6a6f3061e9af7b02d22b233e7bed8b6ec
+  OAI.ExactModuli.exact_main checked body f5bae6171ce3cd99d6f4947aae3001aba561e3db805035d8aefdb4fc74a56d58
+  OAI.ExactModuli.kadets_werner_existence checked body 97df82a43c5aac45b360619bea207b7f292eb0d33f44ae98f810f0773a699277
+  OAI.ExactModuli.exact_example checked body 352d279dff321cbfe6292357b6881c4bd8ff0a973b5988382a2c1ed0b65fb949
+  lake env comparator ComparatorChallenges/DaugavetModuli.json
+  Running Lean default kernel on solution.
+  Lean default kernel accepts the solution
+  Your solution is okay!
+ok
+test_hidden_original (tests.qualification_oa08.First.test_hidden_original) ... ok
+test_missing_slice_witness (tests.qualification_oa08.First.test_missing_slice_witness) ... FAIL
+test_stale_coordinates (tests.qualification_oa08.First.test_stale_coordinates) ... ok
+  report SHA256 500429c765cec101fe40855943c5ca222fe458911f9247556480a03efcf4637f
+  generated OAI.Analysis.Daugavet.Model 21
+  generated OAI.Analysis.Daugavet.Clipping 36
+  generated OAI.Analysis.Daugavet.LowerBounds 27
+  generated OAI.Analysis.Daugavet.Slices 7
+  generated OAI.Analysis.Daugavet.Diameter 10
+  generated OAI.Analysis.Daugavet.UpperBounds 6
+  generated OAI.Analysis.Daugavet.EquivalentNorm 22
+  generated OAI.Analysis.Daugavet.SliceCharacterization 2
+  generated OAI.Analysis.Daugavet.Multipliers 25
+  generated OAI.Analysis.Daugavet.TailEstimates 13
+  generated OAI.Analysis.Daugavet.SignAverages 26
+  generated OAI.Analysis.Daugavet.HeavyTails 34
+  generated OAI.Analysis.Daugavet.ProductModels 18
+  generated OAI.Analysis.Daugavet.WholeBallCoefficients 13
+  generated OAI.Analysis.Daugavet.ProductSeparation 13
+  generated OAI.Analysis.Daugavet.WholeBallConcentration 12
+  generated OAI.Analysis.Daugavet.Recovery 5
+  generated OAI.Analysis.Daugavet.FiniteCoordinates 23
+  generated OAI.Analysis.Daugavet.ProductOperators 24
+  generated OAI.Analysis.Daugavet.ProductApproximation 16
+  generated OAI.Analysis.Daugavet.Joining 11
+  generated OAI.Analysis.Daugavet.Enlargement 28
+  generated OAI.Analysis.Daugavet.MeasureDistance 9
+  generated OAI.Analysis.Daugavet.Stages 71
+  generated OAI.Analysis.Daugavet.ClosedUnion 13
+  generated OAI.Analysis.Daugavet.LimitingSlices 4
+  clean root 28 freshly generated modules
+  lake build OAI.Analysis.Daugavet.Main ComparatorChallenges.DaugavetModuli
+test_independent_rebuild (tests.qualification_oa08.Second.test_independent_rebuild) ...   lake env lean LathAxioms.lean
+  lake env lean LathAudit.lean
+  lake env lean LathChallenge.lean
+  lake env lean LathLibrary.lean
+  checked 493 local declarations {'identical': 490, 'totalEquation': 1, 'separateProof': 2}
+  OAI.ExactModuli.no_equivalent_auc checked supporting statement 09d38fc123d39e3cc30fd9b26d9e54a6a6f3061e9af7b02d22b233e7bed8b6ec
+  OAI.ExactModuli.exact_main checked body f5bae6171ce3cd99d6f4947aae3001aba561e3db805035d8aefdb4fc74a56d58
+  OAI.ExactModuli.kadets_werner_existence checked body 97df82a43c5aac45b360619bea207b7f292eb0d33f44ae98f810f0773a699277
+  OAI.ExactModuli.exact_example checked body 352d279dff321cbfe6292357b6881c4bd8ff0a973b5988382a2c1ed0b65fb949
+  lake env comparator ComparatorChallenges/DaugavetModuli.json
+  Running Lean default kernel on solution.
+  Lean default kernel accepts the solution
+  Your solution is okay!
+  two independent builds agree 8aab3b8a0398ca67c3b38fbe5ce75817b098e6b8365792259158fe85797adc51
+ok
+  report SHA256 94c3832b4734e6f0204d0a5ddf0e1a90d4293dca8c4e13b2ee46e90f8ce4f3bc
+
+======================================================================
+FAIL: test_missing_slice_witness (tests.qualification_oa08.First.test_missing_slice_witness)
+----------------------------------------------------------------------
+ValueError: Rejected OAI.Analysis.Daugavet.LimitingSlices: [{'code': 'scope.unknown', 'span': [50007, 50032]}]
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/scratch/check-93d53b74/tests/qualification_oa08.py", line 34, in test_missing_slice_witness
+    self.reject_missing("OAI.Analysis.Daugavet.LimitingSlices", "unit_in_nonempty_slice")
+  File "/workspace/scratch/check-93d53b74/tests/formal_complete.py", line 111, in reject_missing
+    with self.assertRaisesRegex(ValueError, "Wrong declaration roster"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "Wrong declaration roster" does not match "Rejected OAI.Analysis.Daugavet.LimitingSlices: [{'code': 'scope.unknown', 'span': [50007, 50032]}]"
+
+----------------------------------------------------------------------
+Ran 5 tests in 3960.118s
+
+FAILED (failures=1)
+usage: qualify.py [-h] {run,check,verify} ...
+qualify.py: error: Failing or interrupted suite
