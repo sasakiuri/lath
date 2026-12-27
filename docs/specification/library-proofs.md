@@ -23,6 +23,44 @@ Pending expressions and binders rely on the external elaboration record
 for dependent types. A consumer that only understands scalar graphs must
 decline the extension.
 
+## Recover a manuscript from generated Lean
+
+The preview command `lath-preview library-import` accepts a JSON object
+on standard input. Supply `module` (the Lean file's module path) and
+`code` (the canonical output of `library-proof`). For example, the
+following pipeline passes only those two fields to the reader.
+
+```sh
+lath-preview library-proof < tests/formal/Alternatives.lath |
+  python3 -c 'import json,sys; e=json.load(sys.stdin)["emission"]; print(json.dumps({k:e[k] for k in ("module", "code")}))' |
+  lath-preview library-import
+```
+
+The reader reconstructs the imports, namespace, statements, witnesses,
+proof steps and separate branches. It assigns fresh names such as
+`item1` to imported references. Optionally provide `aliases` mapping
+used, fully qualified names to local spellings. Lean erases the distinction
+between explicit data and hypothesis binders, and between the two kinds
+of introduction. The defaults are `let` and `take`. Supply `roles` to
+preserve these choices, one entry for each named explicit binder
+(`let` or `assume`) and each introduction (`take` or `assume`) in
+reading order. Anonymous premises, implicit arguments and instances
+have their own syntax and consume no hints.
+
+The result includes a new editable `source` and the SHA-256 of the
+input code. It preserves neither manuscript comments nor original
+formatting. The reader invokes the shared parser and requires byte
+identity after re-emission. Unsupported input returns no manuscript.
+The request limit is 2 MiB. Both texts are limited to 1 MiB each.
+The reader accepts up to 64 nested expression levels, 128 spaces
+of indentation and 128 bytes per supplied alias. The ordinary
+grammar and MIR depth limits still apply.
+
+Recovery is restricted to the emitter's syntax. The command never runs
+the input or infers a proof from a theorem name. Successful recovery
+remains pending. Check the endpoints against the independently
+specified claim, the project environment and the axiom policy.
+
 ## A first example
 
 [Alternatives.lath](../../tests/formal/Alternatives.lath) rules out a
@@ -67,8 +105,9 @@ as an imported proof.
 An explicit `let`, implicit parameter, instance and assumption each bind
 one argument in source order. Use `instance C(x)` for an unnamed instance
 binder and `assume _ : P` for an anonymous premise. The latter remains an
-explicit argument even when no later step uses it. The statement begins with `show`. Proof steps see the binders and
-earlier claims, with no recursive access to the current claim.
+explicit argument even when no later step uses it. The statement begins
+with `show`. Proof steps see the binders and earlier claims, with no
+recursive access to the current claim.
 
 * Write application as `f(x, y)`. Each argument is a judgment. The proof
   checker infers omitted implicit arguments and instance arguments.
@@ -82,8 +121,8 @@ earlier claims, with no recursive access to the current claim.
   connectives and commas in argument lists can continue a statement.
 * `take` and `assume` introduce one local object or hypothesis from the
   goal. `let y = f(x)` defines a local object after checking its right side.
-  It cannot refer to itself. `have h by f(x)` records the resulting fact. `use instance proof`
-  supplies a local proof available to instance synthesis. Write
+  It cannot refer to itself. `have h by f(x)` records the resulting fact.
+  `use instance proof` supplies a local proof for instance synthesis. Write
   `let instance value` for a local definition whose value may be
   unfolded. The two have different dependency annotations in Lean.
   In both cases check the instance argument in the resulting proof.

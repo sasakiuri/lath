@@ -49,6 +49,7 @@ fn run(command: &str, input: &str) -> Result<Value, Error> {
             lath_preview::modules::resolve(&project.root, &project.files)
         }
         "library-proof" => lath_preview::mir::library::compile(input),
+        "library-import" => lath_preview::mir::library::recover(input),
         "resolve" => lath_preview::mir::resolve(input, "Main"),
         "resolve-batch" => {
             #[derive(serde::Deserialize)]
@@ -91,7 +92,10 @@ fn run(command: &str, input: &str) -> Result<Value, Error> {
                 budget: Option<u16>,
             }
             if !input.trim_start().starts_with('{') {
-                return Err(Error::new(0, format!("expected a {command} request object")));
+                return Err(Error::new(
+                    0,
+                    format!("expected a {command} request object"),
+                ));
             }
             let request: Request =
                 serde_json::from_str(input).map_err(|e| Error::new(0, e.to_string()))?;
@@ -134,7 +138,8 @@ fn run(command: &str, input: &str) -> Result<Value, Error> {
             0,
             concat!(
                 "expected tokens, syntax, syntax-batch, resolve, resolve-batch, ",
-                "search-batch, modules, term, batch, definition, request, settings, project, init or build"
+                "search-batch, modules, library-proof, library-import, term, batch, ",
+                "definition, request, settings, project, init or build"
             ),
         )),
     }
@@ -147,6 +152,7 @@ fn probe(command: &str) -> bool {
             | "syntax"
             | "syntax-batch"
             | "library-proof"
+            | "library-import"
             | "resolve"
             | "resolve-batch"
             | "search-batch"

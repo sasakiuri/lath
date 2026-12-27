@@ -3,6 +3,9 @@
 //! This produces inert, unverified candidates. Only an external project with
 //! an approved import list and a separate statement can check the result.
 
+mod read;
+pub use read::recover;
+
 use super::{excessive_depth, token_row, Graph, Scope};
 use crate::{parser, settings::sha256, Error};
 use serde_json::{json, Value};

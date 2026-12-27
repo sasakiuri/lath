@@ -5,6 +5,102 @@ use serde_json::json;
 
 const EXAMPLE: &str = include_str!("../../../tests/formal/Alternatives.lath");
 
+fn recover(candidate: serde_json::Value) -> serde_json::Value {
+    mir::library::recover(&candidate.to_string()).unwrap()
+}
+
+#[test]
+fn recover_construction_instances_and_both_kinds_of_branch() {
+    let components = "module X
+import Mathlib.Data.Real.Basic
+namespace X
+universe u
+use Inhabited as Inhabited
+use Eq.refl as reflexivity
+
+theorem action
+  implicit E : Type(u)
+  instance Inhabited(E)
+  let y : E
+  assume _ : y = y
+  show y = y ∧ y = y
+proof
+  first part
+    by reflexivity(y)
+  second part
+    by reflexivity(y)
+end
+";
+    for source in [
+        EXAMPLE,
+        components,
+        include_str!("../../../docs/milestones/isp-hilbert-spaces/Solution.lath"),
+        include_str!("../../../docs/milestones/Daugavet/Main.lath"),
+    ] {
+        let candidate = mir::library::compile(source).unwrap();
+        let out = &candidate["emission"];
+        let request = json!({"module":out["module"], "code":out["code"]});
+        let result = recover(request.clone());
+        assert_eq!(result["state"], "pending", "{source}");
+        assert_eq!(result["verified"], false);
+        assert_ne!(result["source"], source);
+        assert_eq!(result["emission"]["code"], out["code"]);
+        assert_eq!(result["emission"]["names"], out["names"]);
+        assert_eq!(result["source"], recover(request)["source"]);
+    }
+}
+
+#[test]
+fn read_restricted_lean_without_a_source_map() {
+    let code = "import «Basic»\nset_option autoImplicit false\nnamespace «Example»\ntheorem «zero» («item1» : ℕ) (_ : («item1» = 0)) : (∀ «x» : ℕ, ((«x» = 0) → («x» = 0))) := by\n  intro «x» «h»\n  let «y» := «x»\n  have «p» := (_root_.«Eq».«symm» «h»)\n  exact ((_root_.«Eq».«symm» «p») : («y» = 0))\nend «Example»\n";
+    let mut request = json!({"code":code, "module":"Example.Zero"});
+    let plain = recover(request.clone());
+    assert!(plain["source"].as_str().unwrap().contains("as item2\n"));
+    request["aliases"] = json!({"Extra.fact":"extra"});
+    assert_eq!(recover(request.clone())["state"], "rejected");
+    request["aliases"] = json!({"Eq.symm":"reverseEquality"});
+    request["roles"] = json!(["let", "take", "assume"]);
+    let result = recover(request.clone());
+    let source = result["source"].as_str().unwrap();
+    assert!(source.contains("  assume _ : item1 = 0\n"));
+    assert!(source.contains("  take x\n  assume h\n  let y = x\n"));
+    assert!(source.contains("  have p by reverseEquality(h)\n  by (reverseEquality(p) : y = 0)\n"));
+    assert_eq!(result["emission"]["code"], code);
+    for roles in [
+        json!(["let"]),
+        json!(["take", "take", "take"]),
+        json!(["let", "take", "admit"]),
+    ] {
+        request["roles"] = roles;
+        assert_eq!(recover(request.clone())["state"], "rejected");
+    }
+}
+
+#[test]
+fn unsupported_lean_does_not_produce_partial_manuscripts() {
+    let out = &mir::library::compile(EXAMPLE).unwrap()["emission"];
+    let original = out["code"].as_str().unwrap();
+    for code in [
+        original.replace("intro", "skip\n  intro"),
+        original.replace(" : False)", " : True)"),
+        original.replace("exact", "admit"),
+        original.replace("rcases", "cases"),
+        original.replace("«positive»", "«bad»\nrun_cmd"),
+        original.replace("autoImplicit false", "autoImplicit true"),
+        original.replace("  ·\n", ""),
+        original.replace("«proposed»", &"(".repeat(1000)),
+        format!("{original}#print axioms Examples.impossible\n"),
+    ] {
+        let result = recover(json!({"module":out["module"], "code":code}));
+        assert_eq!(result["diagnostics"][0]["code"], "library.unsupported");
+        assert!(result.get("source").is_none());
+        assert!(result["emission"].is_null());
+        assert_eq!(result["verified"], false);
+    }
+    let request = json!({"module":out["module"],"code":original,"source":EXAMPLE});
+    assert!(mir::library::recover(&request.to_string()).is_err());
+}
+
 #[test]
 fn unused_assumptions_and_local_definitions_preserve_arguments_and_scope() {
     let source = "module Examples.Introduction

@@ -1,0 +1,390 @@
+//! Recover editable mathematics from the restricted library emitter.
+//! No files or Lean commands are evaluated. Re-emission is only a syntax
+//! check. An independent project must still check the actual proof.
+
+use super::{compile, failure, quote, valid_external};
+use crate::{settings::sha256, Error};
+use serde::Deserialize;
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Request {
+    module: String,
+    code: String,
+    #[serde(default)]
+    aliases: BTreeMap<String, String>,
+    // Only the spellings which Lean erases. Never accept a proposition,
+    // argument, witness or branch as a hint.
+    roles: Option<VecDeque<String>>,
+}
+
+fn local(s: &str) -> bool {
+    s.starts_with(|c: char| c.is_ascii_alphabetic())
+        && s.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_')
+}
+
+fn name(s: &str) -> Option<String> {
+    let value = s.strip_prefix('«')?.strip_suffix('»')?.replace("».«", ".");
+    (valid_external(&value) && quote(&value) == s).then_some(value)
+}
+
+fn delimiter(ch: char) -> bool {
+    "()[]{}‖⟨⟩,:".contains(ch) || ch.is_whitespace()
+}
+
+struct Line<'a> {
+    rest: &'a str,
+    aliases: &'a BTreeMap<String, String>,
+}
+
+impl<'a> Line<'a> {
+    fn next(&mut self) -> Option<&'a str> {
+        let rest = self.rest.trim_start();
+        let ch = rest.chars().next()?;
+        let size = if rest.starts_with(":=") {
+            2
+        } else if delimiter(ch) {
+            ch.len_utf8()
+        } else {
+            rest.find(delimiter).unwrap_or(rest.len())
+        };
+        let (token, rest) = rest.split_at(size);
+        self.rest = rest;
+        Some(token)
+    }
+
+    fn eat(&mut self, literal: &str) -> bool {
+        let mark = self.rest;
+        if self.next() == Some(literal) {
+            true
+        } else {
+            self.rest = mark;
+            false
+        }
+    }
+
+    fn need(&mut self, literal: &str) -> Option<()> {
+        self.eat(literal).then_some(())
+    }
+
+    fn binder(&mut self) -> Option<String> {
+        name(self.next()?).filter(|s| local(s))
+    }
+
+    fn atom(&mut self) -> Option<String> {
+        let x = self.next()?;
+        if let Some(path) = x.strip_prefix("_root_.") {
+            return self.aliases.get(&name(path)?).cloned();
+        }
+        if matches!(x, "Type" | "ℕ" | "ℝ") || x.bytes().all(|c| c.is_ascii_digit()) {
+            return Some(x.to_owned());
+        }
+        name(x).filter(|s| local(s))
+    }
+
+    fn expr(&mut self, depth: usize) -> Option<String> {
+        if depth > 64 {
+            return None;
+        }
+        let d = depth + 1;
+        if self.eat("‖") {
+            let arg = self.expr(d)?;
+            self.need("‖")?;
+            return Some(format!("‖{arg}‖"));
+        }
+        if !self.eat("(") {
+            return self.atom();
+        }
+        let result = if self.eat("¬") {
+            format!("¬ {}", self.expr(d)?)
+        } else if let Some(q) = ["∀", "∃"].into_iter().find(|q| self.eat(q)) {
+            let x = self.binder()?;
+            self.need(":")?;
+            let typ = self.expr(d)?;
+            self.need(",")?;
+            format!("{q} {x} : {typ}, {}", self.expr(d)?)
+        } else {
+            let first = self.expr(d)?;
+            if self.eat(")") {
+                return Some(format!("({first})"));
+            }
+            if self.eat(":") {
+                format!("({first} : {})", self.expr(d)?)
+            } else {
+                let mut operators = String::new();
+                while let Some(op) = ["→", "∨", "∧", "=", "<", "≤", "∈", "+", "-", "*", "/", "•"]
+                    .into_iter()
+                    .find(|op| self.eat(op))
+                {
+                    operators.push_str(&format!(" {op} {}", self.expr(d)?));
+                }
+                if operators.is_empty() {
+                    let mut args = vec![self.expr(d)?];
+                    while !self.eat(")") {
+                        args.push(self.expr(d)?);
+                    }
+                    return Some(format!("{first}({})", args.join(", ")));
+                }
+                format!("{first}{operators}")
+            }
+        };
+        self.need(")")?;
+        Some(result)
+    }
+
+    fn conclusion(&mut self) -> Option<String> {
+        if self.eat("⟨") {
+            let mut fields = vec![self.expr(0)?];
+            while self.eat(",") {
+                fields.push(self.expr(0)?);
+            }
+            self.need("⟩")?;
+            Some(format!("by construction {}", fields.join(", ")))
+        } else if self.rest.ends_with(" : False)") {
+            self.need("(")?;
+            let a = self.atom()?;
+            let b = self.atom()?;
+            self.need(":")?;
+            self.need("False")?;
+            self.need(")")?;
+            Some(format!("by contradiction {a} {b}"))
+        } else {
+            Some(format!("by {}", self.expr(0)?))
+        }
+    }
+}
+
+// Lean uses the same explicit binder for both data and assumptions.
+// Keep neutral spellings unless the caller supplies a role for each one.
+fn role(hints: &mut Option<VecDeque<String>>, data: &'static str) -> Option<&'static str> {
+    let Some(roles) = hints else {
+        return Some(data);
+    };
+    match roles.pop_front()?.as_str() {
+        "assume" => Some("assume"),
+        r if r == data => Some(data),
+        _ => None,
+    }
+}
+
+fn theorem(input: &mut Line<'_>, hints: &mut Option<VecDeque<String>>) -> Option<String> {
+    let mut result = format!("theorem {}\n", input.binder()?);
+    while !input.eat(":") {
+        if input.eat("[") {
+            result.push_str(&format!("  instance {}\n", input.expr(0)?));
+            input.need("]")?;
+            continue;
+        }
+        let (form, var, end) = if input.eat("{") {
+            ("implicit", input.binder()?, "}")
+        } else {
+            input.need("(")?;
+            if input.eat("_") {
+                ("assume", "_".to_owned(), ")")
+            } else {
+                (role(hints, "let")?, input.binder()?, ")")
+            }
+        };
+        input.need(":")?;
+        let typ = input.expr(0)?;
+        input.need(end)?;
+        result.push_str(&format!("  {form} {var} : {typ}\n"));
+    }
+    result.push_str(&format!("  show {}\nproof", input.expr(0)?));
+    input.need(":=")?;
+    input.need("by")?;
+    Some(result)
+}
+
+fn proof(
+    cmd: &str,
+    input: &mut Line<'_>,
+    hints: &mut Option<VecDeque<String>>,
+    branches: &mut Vec<String>,
+    pad: &str,
+) -> Option<String> {
+    let line = match cmd {
+        "intro" => {
+            let mut lines = vec![];
+            while !input.rest.is_empty() {
+                let form = role(hints, "take")?;
+                lines.push(format!("{form} {}", input.binder()?));
+            }
+            lines.join(&format!("\n{pad}"))
+        }
+        "have" | "let" => {
+            if input.eat(":=") {
+                let form = if cmd == "have" { "use" } else { "let" };
+                format!("{form} instance {}", input.expr(0)?)
+            } else {
+                let var = input.binder()?;
+                input.need(":=")?;
+                let op = if cmd == "have" { "by" } else { "=" };
+                format!("{cmd} {var} {op} {}", input.expr(0)?)
+            }
+        }
+        "obtain" => {
+            input.need("⟨")?;
+            let mut names = vec![input.binder()?];
+            while input.eat(",") {
+                names.push(input.binder()?);
+            }
+            input.need("⟩")?;
+            input.need(":=")?;
+            format!("obtain {} from {}", names.join(", "), input.expr(0)?)
+        }
+        "rcases" => {
+            let scrutinee = input.expr(0)?;
+            input.need("with")?;
+            let left = input.binder()?;
+            input.need("|")?;
+            branches.push(format!("case right {}", input.binder()?));
+            branches.push(format!("case left {left}"));
+            format!("cases {scrutinee}")
+        }
+        "apply" => {
+            input.need("And.intro")?;
+            branches.push("second part".to_owned());
+            branches.push("first part".to_owned());
+            return Some(String::new());
+        }
+        "·" => branches.pop()?,
+        "exact" => input.conclusion()?,
+        _ => return None,
+    };
+    Some(format!("{pad}{line}\n"))
+}
+
+impl Request {
+    fn uses(&mut self) -> Option<()> {
+        if !self.module.split('.').all(local)
+            || self
+                .aliases
+                .iter()
+                .any(|(k, v)| !valid_external(k) || !local(v) || v.len() > 128)
+        {
+            return None;
+        }
+        let mut busy = self.aliases.values().cloned().collect::<BTreeSet<_>>();
+        let mut needed = BTreeSet::new();
+        let mut line = Line {
+            rest: &self.code,
+            aliases: &self.aliases,
+        };
+        while let Some(token) = line.next() {
+            if let Some(global) = token.strip_prefix("_root_.") {
+                needed.insert(name(global)?);
+            } else if token.starts_with('«') {
+                busy.insert(name(token)?);
+            }
+        }
+        if self.aliases.keys().any(|key| !needed.contains(key)) {
+            return None;
+        }
+        let mut i = 0;
+        for external in needed {
+            self.aliases.entry(external).or_insert_with(|| loop {
+                i += 1;
+                let alias = format!("item{i}");
+                if busy.insert(alias.clone()) {
+                    return alias;
+                }
+            });
+        }
+        Some(())
+    }
+
+    fn source(&mut self) -> Option<String> {
+        self.uses()?;
+        let mut source = format!("module {}\n", self.module);
+        let mut branches = Vec::new();
+        let mut first = true;
+        for line in self.code.lines() {
+            let mut input = Line {
+                rest: line,
+                aliases: &self.aliases,
+            };
+            let cmd = input.next()?;
+            match cmd {
+                "import" | "namespace" | "universe" => {
+                    let path = name(input.next()?)?;
+                    source.push_str(&format!("{cmd} {path}\n"));
+                }
+                "set_option" => {
+                    input.need("autoImplicit")?;
+                    input.need("false")?;
+                }
+                "theorem" => {
+                    if !branches.is_empty() {
+                        return None;
+                    }
+                    if first {
+                        first = false;
+                        for (path, alias) in &self.aliases {
+                            source.push_str(&format!("use \"{path}\" as {alias}\n"));
+                        }
+                    } else {
+                        source.push_str("end\n");
+                    }
+                    source.push('\n');
+                    source.push_str(&theorem(&mut input, &mut self.roles)?);
+                    source.push('\n');
+                }
+                "end" => {
+                    name(input.next()?)?;
+                    source.push_str("end\n");
+                }
+                _ => {
+                    let pad = &line[..line.len() - line.trim_start().len()];
+                    if pad.len() > 128 {
+                        return None;
+                    }
+                    source.push_str(&proof(
+                        cmd,
+                        &mut input,
+                        &mut self.roles,
+                        &mut branches,
+                        pad,
+                    )?);
+                }
+            }
+            if !input.rest.is_empty() || source.len() > 1_048_576 {
+                return None;
+            }
+        }
+        if !branches.is_empty() || self.roles.as_ref().is_some_and(|r| !r.is_empty()) {
+            return None;
+        }
+        Some(source)
+    }
+}
+
+/// The module name is external to Lean source. Rebuild every other part
+/// from the restricted text and require a byte-for-byte replay.
+pub fn recover(request: &str) -> Result<Value, Error> {
+    if request.len() > 2_097_152 {
+        return Err(Error::new(0, "library import request too large"));
+    }
+    let mut request: Request =
+        serde_json::from_str(request).map_err(|e| Error::new(0, e.to_string()))?;
+    let mut rejected =
+        failure(json!([{"code":"library.unsupported","span":[0,request.code.len()]}]));
+    let digest = sha256(request.code.as_bytes());
+    rejected["inputSHA256"] = json!(digest);
+    if request.code.len() > 1_048_576 {
+        return Ok(rejected);
+    }
+    let Some(source) = request.source() else {
+        return Ok(rejected);
+    };
+    let mut result = compile(&source)?;
+    let out = &result["emission"];
+    if out["code"] != request.code || out["module"] != request.module {
+        return Ok(rejected);
+    }
+    result["inputSHA256"] = json!(digest);
+    result["source"] = json!(source);
+    Ok(result)
+}
