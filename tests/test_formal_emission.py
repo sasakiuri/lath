@@ -1,0 +1,51 @@
+"""A successful compiler exit alone cannot admit Lean commands or substitute inputs."""
+
+from copy import deepcopy
+import json
+import unittest
+
+from tests.formal_emission import BACKEND, validate
+from tools.formal_projects import digest
+
+
+def fixture():
+    source = "module X\nα"
+    reference = {"modules": {"X": {"imports": ["Init", "Init", "Example.Core"]}},
+                 "declarations": {"lemma": {"module": "X"}, "calculation": {"module": "X"}}}
+    mir = dict(format="lath.mir.explicitArguments", version=1, grammar=1, unit="X", verified=False,
+               revision=digest(source.encode()), header=[0, 8], declarations=[["theorem", "lemma"]],
+               declarationOrigins=[[9, 11]], termOrigins=[[9, 11]], expressions=[["sort", 0]],
+               levels=[0])
+    contents = json.dumps('[[0],[["sort",0]],[["theorem","lemma"]]]')
+    code = "import «Example».«Core»\n" + BACKEND.read_text().replace("__LATH_ARGUMENTS__", contents)
+    result = dict(state="pending", verified=False, complete=True, diagnostics=[], mir=mir,
+                  emission=dict(module="X", names=["lemma"], imports=["Example.Core"], code=code))
+    return source, result, reference
+
+
+class Emission(unittest.TestCase):
+    def test_foreign_command_or_reordered_payload(self):
+        source, result, ref = fixture()
+        header, body = validate(source, result, "X", ref, ["calculation"])
+        self.assertEqual(header + body, result["emission"]["code"])
+        for before, after in (("run_meta", "#eval 1\nrun_meta"), ("[0]", "[1]"),
+                              ("«Example»", "«Original»"), ("", "-- extra\n")):
+            foreign = deepcopy(result)
+            foreign["emission"]["code"] = (header + body).replace(before, after, 1)
+            with self.assertRaisesRegex(ValueError, "Unaccounted emission"):
+                validate(source, foreign, "X", ref, ["calculation"])
+
+    def test_missing_names_and_correspondence(self):
+        source, result, ref = fixture()
+        for supplied in ([], ["lemma"], ["foreign"]):
+            with self.assertRaisesRegex(ValueError, "roster"):
+                validate(source, result, "X", ref, supplied)
+        for field, value in (("revision", "other"), ("verified", True), ("declarationOrigins", []),
+                             ("termOrigins", [[9, 10]]), ("header", [0, 1000])):
+            bad = deepcopy(result)
+            bad["mir"][field] = value
+            with self.assertRaises(ValueError):
+                validate(source, bad, "X", ref, ["calculation"])
+        result["emission"]["imports"].append("Original")
+        with self.assertRaisesRegex(ValueError, "Foreign explicit import"):
+            validate(source, result, "X", ref, ["calculation"])

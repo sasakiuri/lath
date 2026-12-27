@@ -1,0 +1,104 @@
+"""Validate explicit-argument manuscript emissions before any candidate Lean invocation."""
+
+import json
+import subprocess
+
+from tests.formal_audit import encode
+from tests.formal_candidate import PREVIEW, ROOT, emit_scalar, file_hash
+from tests.formal_inventory import audit_source
+from tools.formal_projects import ANTHROPIC, digest, require
+
+
+EVIDENCE = ROOT / "docs/evidence"
+SOURCES = ROOT / "docs/milestones"
+BACKEND = ROOT / "backends/lean/formal/Arguments.lean.in"
+
+
+def reference_library(project):
+    path = EVIDENCE / (project.task + "-library.json")
+    record = json.loads(path.read_text())
+    require(file_hash(path) in (EVIDENCE / "formal-inventories.md").read_text()
+            and record["version"] == 1 and record["upstream"] == project.revision
+            and record["referenceSHA256"] == file_hash(EVIDENCE / (project.task + "-reference.json"))
+            and record["sourceSHA256"] == digest(audit_source(project, project.modules).encode()),
+            "Foreign typed inventory")
+    return record, file_hash(path)
+
+
+def qualification(project, task):
+    """Bind the earlier independent Core observation to that run's transcript."""
+    path = EVIDENCE / (task + "-candidate.json")
+    record = json.loads(path.read_text())
+    require("report SHA256 " + file_hash(path) in (EVIDENCE / (task + ".txt")).read_text()
+            and record["task"] == task and record["upstream"] == project.revision
+            and record["reference"] == file_hash(EVIDENCE / (project.task + "-reference.json")),
+            f"Unbound earlier observation {task}")
+    return record
+
+
+def scalar_proof(project):
+    path, module, name, code = emit_scalar(project)
+    task = "RP03" if project == ANTHROPIC else "OA03"
+    evidence = qualification(project, task)["scalar"]
+    require(file_hash(path) == evidence["manuscript"] and digest(code.encode()) == evidence["emitted"],
+            "Changed scalar calculation")
+    [term] = evidence["actual"]["terms"]
+    require(term["name"] == name, "Foreign scalar theorem")
+    return module, term, code
+
+
+def source_path(project, module):
+    directory = "isp-hilbert-spaces/Minimal" if project == ANTHROPIC else "Daugavet"
+    return SOURCES / directory / (module.split(".")[-1] + ".lath")
+
+
+def validate(source, result, module, reference, supplied):
+    require(result["state"] == "pending" and result["verified"] is False
+            and result["complete"] is True and result["diagnostics"] == [], "Rejected module")
+    data = source.encode()
+    mir, out = result["mir"], result["emission"]
+    require(mir["format"] == "lath.mir.explicitArguments" and mir["version"] == mir["grammar"] == 1
+            and mir["verified"] is False and mir["unit"] == out["module"] == module
+            and mir["revision"] == digest(data), "Wrong explicit source identity")
+    require(len(mir["expressions"]) == len(mir["termOrigins"])
+            and len(mir["declarations"]) == len(mir["declarationOrigins"]),
+            "Incomplete source correspondence")
+    for lo, hi in [mir["header"], *mir["termOrigins"], *mir["declarationOrigins"]]:
+        require(0 <= lo < hi <= len(data) and data[lo:hi].decode().strip(), "Invalid source span")
+    expected = {n for n, r in reference["declarations"].items() if r["module"] == module}
+    require(expected and len(out["names"]) == len(set(out["names"]))
+            and set(supplied) <= expected and set(out["names"]) == expected - set(supplied)
+            and out["names"] == [row[1] for row in mir["declarations"]], "Wrong declaration roster")
+    require(["Init", "Init", *out["imports"]] == reference["modules"][module]["imports"],
+            "Foreign explicit import")
+
+    # Compare every emitted byte with a separately reconstructed closed
+    # template. Even whitespace after the data literal is accounted for.
+    header = "".join("import «" + n.replace(".", "».«") + "»\n" for n in out["imports"])
+    values = [mir[k] for k in ("levels", "expressions", "declarations")]
+    literal = json.dumps(json.dumps(values, separators=(",", ":"), ensure_ascii=False),
+                         ensure_ascii=False)
+    backend = BACKEND.read_text()
+    require(backend.count("__LATH_ARGUMENTS__") == 1, "Invalid backend template")
+    body = backend.replace("__LATH_ARGUMENTS__", literal)
+    require(out["code"] == header + body, "Unaccounted emission")
+    return header, body
+
+
+def compile_module(project, module, source, reference, scalar):
+    scalar_module, term, proof = scalar
+    supplied = [term["name"]] if module == scalar_module else []
+    proc = subprocess.run([PREVIEW, "explicit-arguments"], input=source.encode(), cwd=ROOT,
+                          capture_output=True, timeout=300)
+    result = json.loads(proc.stdout)
+    require(proc.returncode == 0 and not proc.stderr,
+            f"Rejected {module}: {str(result.get('diagnostics'))[:400]}")
+    header, body = validate(source, result, module, reference, supplied)
+    # Replace only the 4.19 import. The checked scalar is defined before
+    # any dependent declaration, in precisely the original module.
+    supplement = proof.split("\n", 1)[1] + "\n" if supplied else ""
+    code = (header + supplement + body).encode()
+    out, mir = result["emission"], result["mir"]
+    return code, dict(source=digest(source.encode()), emission=digest(code),
+                      mir=digest(encode(mir)), targets=out["names"], supplied=supplied,
+                      imports=out["imports"], expressions=len(mir["expressions"]))

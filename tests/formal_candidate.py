@@ -156,8 +156,7 @@ def expected(project):
     return record, {t["name"]: t for t in proof["terms"]}
 
 
-def scalar(env, project):
-    """Repeat the native manuscript on this pin against the imported supporting lemma."""
+def emit_scalar(project):
     if project == OPENAI:
         source, ref, name = ("HalfEnvelope", "OAI.Analysis.Daugavet.UpperBounds",
                              "OAI.ExactModuli.half_envelope")
@@ -172,6 +171,12 @@ def scalar(env, project):
     code = emitted["code"]
     require(emitted["names"] == [name] and code.startswith("import Mathlib.Data.Real.Basic\n")
             and code.count("import ") == 1, "Unexpected scalar module")
+    return path, ref, name, code
+
+
+def scalar(env, project):
+    """Repeat the native manuscript on this pin against the imported supporting lemma."""
+    path, ref, name, code = emit_scalar(project)
     # Replay the exact 4.19 output. 4.34.1 renamed the module and
     # reports the two proof-binder names in the square lemma's ∀ type.
     warnings = (("Lean.deprecatedModuleExt",
@@ -221,7 +226,7 @@ def wrong_step(env, code, reason):
         return {"code": digest(code.encode()), "exit": proc.returncode, "error": text.strip()}
 
 
-def expected_helpers(project, baseline, owners, graph):
+def supporting_terms(project, baseline, owners, graph):
     """The reference archive is independent of the replacement proofs."""
     directory = ROOT / "docs/evidence"
     path = directory / (project.task + "-support.json")
@@ -234,9 +239,14 @@ def expected_helpers(project, baseline, owners, graph):
             "Changed supporting inventory")
     for name, owner in owners.items():
         require(graph[name]["module"] == owner, f"Moved supporting theorem {name}")
+    return {t["name"]: t for t in ref["terms"]}, ref["boundary"]
+
+
+def expected_helpers(project, baseline, owners, graph):
+    terms, expected = supporting_terms(project, baseline, owners, graph)
     boundary = proof_boundary(graph, project.targets, tuple(owners))
-    require(boundary == ref["boundary"], "Changed dependency outside supporting proofs")
-    return {t["name"]: t for t in ref["terms"]}, boundary
+    require(boundary == expected, "Changed dependency outside supporting proofs")
+    return terms, boundary
 
 
 def verify_terms(port, baseline, terms, project_report, observations, *, helpers, boundary):
@@ -265,6 +275,13 @@ def verify_terms(port, baseline, terms, project_report, observations, *, helpers
 
 class Candidate(unittest.TestCase):
     """A separate root per suite, retained just for that suite's checks."""
+
+    @classmethod
+    def stage_supplements(cls, generated, rendered):
+        """Additional native modules, if any, belong in the same clean build."""
+
+    def checked_helpers(self, owners, graph):
+        return expected_helpers(self.project, self.baseline, owners, graph)
 
     @classmethod
     def setUpClass(cls):
@@ -298,6 +315,7 @@ class Candidate(unittest.TestCase):
                                                   if n["kind"] == "step"],
                 "library": [n["external"] for n in r["mir"]["nodes"] if n["kind"] == "library"],
             }
+        cls.stage_supplements(generated, rendered)
         # Replace the source bytes in memory before the first file is created.
         # Never materialize a replaced original or copy its build directory.
         ctx = workspace({**files, **generated}, cls.packages)
@@ -361,7 +379,7 @@ class Candidate(unittest.TestCase):
         self.record["audit"] = audit
         helpers, boundary = {}, {}
         if owners:
-            helpers, boundary = expected_helpers(self.project, self.baseline, owners, solution[2])
+            helpers, boundary = self.checked_helpers(owners, solution[2])
             self.record.update(boundary=boundary, originalHelpers=helpers)
         for port in self.ports:
             body = observe(self.lean, f"import {port.module}\n", port.claims,
