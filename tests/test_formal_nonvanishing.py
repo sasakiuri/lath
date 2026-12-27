@@ -4,6 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
+from tests.formal_large import build_fresh, collect_setups
 from tests.formal_nonvanishing import CHARACTER, CHARACTER_NAME, IMPORTS, ZETA, combine
 from tools.formal_nonvanishing import (CHALLENGE, EXCLUDED, ROOT, SOLUTION, TARGET,
                                        closure, fingerprint, select)
@@ -43,6 +44,37 @@ class NonvanishingSources(unittest.TestCase):
                 closure({**graph, foundation: [name]})
         self.assertNotEqual(fingerprint(graph), fingerprint({**graph, SOLUTION: ["Init", foundation]}))
         self.assertNotEqual(fingerprint(graph), fingerprint({**graph, SOLUTION: [foundation, "Init", "Init"]}))
+
+    def test_temporary_setup_lifetime(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp).resolve()
+            build = path / ".lake/build"
+            folder = build / "lib/lean/Scale"
+            folder.mkdir(parents=True)
+            ir = build / "ir/Scale"
+            ir.mkdir(parents=True)
+            pending = {"Scale/Transient"}
+            data = ir / "Transient.setup.json"
+            other = ir / "Foreign.setup.json"
+            data.write_text("transient")
+            other.write_text("outside")
+            for name in ("Transient", "Foreign"):
+                (folder / (name + ".olean")).write_bytes(b"object")
+            collect_setups(path, pending)
+            self.assertTrue(data.exists())
+            for name in ("Transient", "Foreign"):
+                (folder / (name + ".trace")).write_text("trace")
+            collect_setups(path, pending)
+            self.assertFalse(pending)
+            self.assertFalse(data.exists())
+            self.assertEqual(other.read_text(), "outside")
+            self.assertEqual((folder / "Transient.olean").read_bytes(), b"object")
+            data.symlink_to(other)
+            with self.assertRaisesRegex(ValueError, "Foreign setup input"):
+                collect_setups(path, {"Scale/Transient"})
+            self.assertTrue(data.is_symlink())
+            with self.assertRaisesRegex(ValueError, "Stale build root"):
+                build_fresh(OPENAI, path, {}, [], None)
 
     def test_blobs(self):
         with tempfile.TemporaryDirectory() as directory:
