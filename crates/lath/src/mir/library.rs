@@ -100,7 +100,12 @@ fn expression(g: &mut Graph, scope: &Scope, owner: &str, n: usize) -> Result<Str
                 let quantifier = g.words(c[0]);
                 let typ = expression(g, scope, &id, c[3])?;
                 let mut nested = scope.clone();
-                let x = bind(g, &mut nested, &id, c[1], "quantified")?;
+                let x = if g.text(c[1]) == "_" {
+                    g.row_mut(&id)["anonymous"] = json!(true);
+                    "_".to_owned()
+                } else {
+                    bind(g, &mut nested, &id, c[1], "quantified")?
+                };
                 let body = expression(g, &nested, &id, *c.last().unwrap())?;
                 return Ok(format!("({quantifier} {x} : {typ}, {body})"));
             }

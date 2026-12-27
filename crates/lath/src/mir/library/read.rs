@@ -100,7 +100,11 @@ impl<'a> Line<'a> {
         let result = if self.eat("¬") {
             format!("¬ {}", self.expr(d)?)
         } else if let Some(q) = ["∀", "∃"].into_iter().find(|q| self.eat(q)) {
-            let x = self.binder()?;
+            let x = if self.eat("_") {
+                "_".to_owned()
+            } else {
+                self.binder()?
+            };
             self.need(":")?;
             let typ = self.expr(d)?;
             self.need(",")?;

@@ -125,7 +125,12 @@ recursive access to the current claim.
   associate to the left.
 * Comparisons precede negation, then conjunction, disjunction and
   implication. Implication associates to the right. A quantifier extends
-  through the entire following judgment. Line breaks after logical
+  through the entire following judgment. Use `∃ _ : C(x), P(x)` to
+  keep a witness whose only uses are implicit, for example a normed
+  group structure needed by the next field. The anonymous binder still
+  needs its own witness and introduces no name into the body. The same
+  binder syntax works under `∀`. A standalone underscore can never
+  supply the proof or an argument. Line breaks after logical
   connectives and commas in argument lists can continue a statement.
 * `take` and `assume` introduce one local object or hypothesis from the
   goal. `let y = f(x)` defines a local object after checking its right side.

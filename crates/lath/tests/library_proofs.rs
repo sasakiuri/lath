@@ -6,6 +6,38 @@ use serde_json::json;
 const EXAMPLE: &str = include_str!("../../../tests/formal/Alternatives.lath");
 
 #[test]
+fn anonymous_quantifiers_retain_the_domain_and_require_a_witness() {
+    let source = "module Examples.Pairs
+import Basic
+namespace Examples
+use Eq.refl as reflexivity
+theorem inhabited
+  show ∃ _ : ℕ, 0 = 0
+proof
+  by construction 0, reflexivity(0)
+end
+";
+    let report = mir::library::compile(source).unwrap();
+    let out = &report["emission"];
+    assert!(out["code"].as_str().unwrap().contains("(∃ _ : ℕ, (0 = 0))"));
+    let back = recover(json!({"module":out["module"],"code":out["code"]}));
+    assert!(back["source"].as_str().unwrap().contains("∃ _ : ℕ, 0 = 0"));
+    reject(
+        &source.replace("construction 0,", "construction _,"),
+        "syntax.invalid",
+    );
+    reject(&source.replace("0 = 0", "missing = 0"), "scope.unknown");
+    let universal = source
+        .replace("∃ _", "∀ _")
+        .replace("by construction 0, ", "take x\n  by ");
+    let all = mir::library::compile(&universal).unwrap();
+    assert!(all["emission"]["code"]
+        .as_str()
+        .unwrap()
+        .contains("(∀ _ : ℕ, (0 = 0))"));
+}
+
+#[test]
 fn published_names_keep_one_local_binding_and_a_unique_owner() {
     let source = r#"module Examples.Basis
 import Basic
