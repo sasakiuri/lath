@@ -1,0 +1,20 @@
+test_absolute_value_calculation (tests.qualification_rp01.SquareBound.test_absolute_value_calculation) ... IspMinimal.le_of_sq_le  ∀ {a b : ℝ}, 0 ≤ b → a ^ 2 ≤ b ^ 2 → a ≤ b
+  typed statement a20073fbe437f396bfbb4cc2ce8596a6fa569956a6e2afbb4d81aa471f593c00
+  direct dependencies HPow.hPow, LE.le, Monoid.toNatPow, Nat, OfNat.ofNat, Real, Real.instAddGroup, Real.instIsStrictOrderedRing, Real.instLE, Real.instMonoid, Real.instPreorder, Real.instRing, Real.instZero, Real.lattice, Real.linearOrder, Trans.trans, Zero.toOfNat0, abs, abs_le_of_sq_le_sq, instHPow, instIsTransLe, instOfNatNat, instTransOfIsTrans, le_abs_self
+  audited declarations 4836 axioms ['Classical.choice', 'Quot.sound', 'propext']
+ok
+test_explicit_parameters (tests.qualification_rp01.SquareBound.test_explicit_parameters) ... ok
+test_missing_or_reversed_premises (tests.qualification_rp01.SquareBound.test_missing_or_reversed_premises) ...   '  assume hb : 0 ≤ b\n' → ''  scope.unbound
+  'a ^ 2 ≤ b ^ 2' → 'b ^ 2 ≤ a ^ 2'  proof.absolute_value
+  '0 ≤ b' → 'b ≤ 0'  proof.nonnegative_bound
+  'show a ≤ b' → 'show b ≤ a'  proof.chain_goal
+  'comparison of squares h hb' → 'comparison of squares hb h'  proof.nonnegative_bound
+  '|a|' → '|b|'  proof.absolute_value
+  'ℝ' → 'ℕ'  type.mismatch
+ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 94.773s
+
+OK
+Report SHA-256 3957a4cc0c888a6844e2a09e8db76a4384c3237afa986a921b6186750fff898e

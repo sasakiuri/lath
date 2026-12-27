@@ -1,0 +1,20 @@
+test_checked_cases (tests.qualification_oa01.HalfEnvelope.test_checked_cases) ... OAI.ExactModuli.half_envelope  ∀ (t : ℝ), (t + max 0 (t - 2)) / 2 = max (t / 2) (t - 1)
+  typed statement 5a10fb8f7282995b56895fbf98ee6ad1a15e178b8feab5ffc370953fb45d5601
+  direct dependencies AddGroup.toSubNegMonoid, AddGroup.toSubtractionMonoid, AddGroupWithOne.toAddMonoidWithOne, AddMonoid.toAddZeroClass, CommRing.toNonUnitalCommRing, DivInvMonoid.toDiv, DivisionSemiring.toGroupWithZero, Eq, Eq.mpr, Eq.refl, Eq.symm, Field.toSemifield, GroupWithZero.toMonoidWithZero, HAdd.hAdd, HDiv.hDiv, HSub.hSub, Iff.mpr, IsOrderedAddMonoid.toAddLeftMono, IsStrictOrderedRing.toCharZero, IsStrictOrderedRing.toMulPosStrictMono, LE.le, Max.max, MonoidWithZero.toMulZeroOneClass, MulPosReflectLE.toMulPosReflectLT, MulPosStrictMono.toMulPosReflectLE, MulZeroClass.toMul, MulZeroClass.toZero, MulZeroOneClass.toMulZeroClass, Nat, NeZero.charZero_one, NegZeroClass.toZero, NonUnitalCommRing.toNonUnitalNonAssocCommRing, NonUnitalNonAssocCommRing.toNonUnitalNonAssocCommSemiring, NonUnitalNonAssocCommSemiring.toNonUnitalNonAssocSemiring, NonUnitalNonAssocSemiring.toMulZeroClass, OfNat.ofNat, One.toOfNat1, Or, Or.elim, Preorder.toLE, Real, Real.commRing, Real.field, Real.instAdd, Real.instAddCommMonoid, Real.instAddCommSemigroup, Real.instAddGroup, Real.instAddMonoid, Real.instDivInvMonoid, Real.instDivisionRing, Real.instIsOrderedAddMonoid, Real.instIsStrictOrderedRing, Real.instLE, Real.instMax, Real.instNatCast, Real.instOne, Real.instPreorder, Real.instRing, Real.instSub, Real.instZero, Real.instZeroLEOneClass, Real.linearOrder, Real.partialOrder, Real.semiring, Ring.toAddGroupWithOne, Ring.toSemiring, Semifield.toDivisionSemiring, SubNegMonoid.toSub, SubNegZeroMonoid.toNegZeroClass, SubtractionMonoid.toSubNegZeroMonoid, Trans.trans, Zero.toOfNat0, ZeroLEOneClass.neZero.two, add_le_add, add_self_div_two, add_sub, add_zero, congrArg, covariant_swap_add_of_covariant_add, div_le_div_of_nonneg_right, div_self, id, instHAdd, instHDiv, instHSub, instNatAtLeastTwo, instOfNatAtLeastTwo, instOfNatNat, instTransEq, instTransEq_1, le_refl, le_total, letFun, max_eq_left, max_eq_right, sub_div, sub_nonneg, sub_nonpos, two_ne_zero, zero_le_two
+  audited declarations 4873 axioms ['Classical.choice', 'Quot.sound', 'propext']
+ok
+test_extra_positivity (tests.qualification_oa01.HalfEnvelope.test_extra_positivity) ... ok
+test_missing_branch_and_denominator (tests.qualification_oa01.HalfEnvelope.test_missing_branch_and_denominator) ...   '  case right above\n    have sign : 0 ≤ t -' → 'end\n'  syntax.invalid
+  'show (t + max(0, t - 2)) / 2 = max(t / 2, ' → 'show (t + max(0, t - 2)) / 2 = t - 1'  proof.chain_goal
+  ' / 2 = max(t / 2, t - 1)' → ' / 3 = max(t / 2, t - 1)'  proof.chain_goal
+  ' / 2' → ' / 3'  proof.scalar
+  'left maximum sign' → 'right maximum sign'  proof.scalar
+  'substitution twice' → 'substitution unit'  proof.scalar
+  'halving both sides sums' → 'halving both sides sign'  proof.scalar
+ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 111.430s
+
+OK
+Report SHA-256 e9dc7fbce29444d228d3258eebbda20f84ecdfbd0c9b517664229dd56db488c7

@@ -597,12 +597,12 @@ title = "Prove OpenAI's OAI.ExactModuli.half_envelope in Lath"
 priority = "P2"
 milestone = "FM1"
 dependencies = ["K03", "R04", "T03"]
-status = "In Progress"
+status = "Done"
 acceptance = "Prove the identity for every real t. Replay the two cases at t = 2 with the original maxima, subtraction and division. Preserve the namespace, explicit binder and exact statement. Reject a missing branch, altered denominator or extra positivity premise."
 verify = "python3 tools/qualify.py run OA01"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 1a8aee2a2f6eb68c9692a3f8d5552b0e044774fd. Implement a two-branch scalar proof and compare with the independent distributivity proof. Reject the dropped branch at zero and changed denominator."
+evidence = "docs/evidence/OA01.md"
+commit = "4b3ec3322d48bad571e71a6de5940222af3bedf6"
+issues = "Two branches, the overlap at 2 and the independent proof are checked on 4.19.0. The upstream Main replacements and project-pin replay remain OA03."
 weight = 4
 
 [[task]]
@@ -611,12 +611,12 @@ title = "Prove Anthropic's IspMinimal.le_of_sq_le in Lath"
 priority = "P2"
 milestone = "FM1"
 dependencies = ["K03", "R04", "T03"]
-status = "In Progress"
+status = "Done"
 acceptance = "Write an editable Lath proof via the two absolute value bounds. Preserve the namespace, implicit real parameters, both hypotheses in order and the conclusion on export. Replay against the independent local Lean reference. Reject a missing sign premise, reversed inequality or switched binder visibility."
 verify = "python3 tools/qualify.py run RP01"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 1a8aee2a2f6eb68c9692a3f8d5552b0e044774fd. Implement absolute value bounds with implicit real parameters and check the independent Lean reference. Reject the missing sign at (1, -1) and explicit binders."
+evidence = "docs/evidence/RP01.md"
+commit = "4b3ec3322d48bad571e71a6de5940222af3bedf6"
+issues = "Both implicit binders, the ordered square and sign evidence and the negative controls are checked on 4.19.0. The upstream Solution proof and project-pin replay remain RP03."
 weight = 4
 
 [[task]]
