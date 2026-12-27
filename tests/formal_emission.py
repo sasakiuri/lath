@@ -112,6 +112,17 @@ def validate(source, result, module, reference, supplied):
     return header, body
 
 
+def square_parameters(proof):
+    """Move the four introduced names to the declaration, retaining the checked calculation."""
+    # scalar_proof pins the entire emission. In 4.34.1 unused ∀ binder
+    # warnings persist the absolute build directory in the object file.
+    head, sep, rest = proof.partition(" : (∀ ")
+    params, comma, rest = rest.partition(", ")
+    goal, intro, body = rest.partition(") := by\n  intro «a» «b» «hb» «h»\n")
+    require(sep and comma and intro and body.startswith("  calc\n"), "Changed square parameters")
+    return f"{head} {params} : {goal} := by\n{body}"
+
+
 def compile_module(project, module, source, reference, scalar):
     scalar_module, term, proof = scalar
     supplied = [term["name"]] if module == scalar_module else []
@@ -121,10 +132,12 @@ def compile_module(project, module, source, reference, scalar):
     require(proc.returncode == 0 and not proc.stderr,
             f"Rejected {module}: {str(result.get('diagnostics'))[:400]}")
     header, body = validate(source, result, module, reference, supplied)
-    # Replace only the 4.19 import. The checked scalar is defined before
-    # any dependent declaration, in precisely the original module.
+    # Drop the 4.19 import and insert the supplied proof before any
+    # dependent declaration, in precisely the original module.
     supplement = proof.split("\n", 1)[1] + "\n" if supplied else ""
-    if supplied and project != ANTHROPIC:
+    if supplied and project == ANTHROPIC:
+        supplement = square_parameters(supplement)
+    elif supplied:
         # Mathlib as a whole prioritizes a different NeZero (2 : ℝ).
         # Select the same instances as Data.Real.Basic for this theorem
         # only. The independent Core check includes both instance operands.

@@ -324,6 +324,15 @@ results directory. The generated modules are the eleven files in
 The comparator checks the three targets separately from the audit of
 the full library. Both checks must pass in both roots.
 
+Lean 4.34.1 stores absolute source paths with persistent linter warnings.
+For the square bound, placing the two hypothesis names only in a ∀ type
+triggers two unused-variable warnings, even though the calculation uses
+both introduced hypotheses. The library emitter checks the previous
+scalar emission digest, then moves all four binders to the theorem header
+in introduction order. The calculation is byte-identical. The Core witness
+check still compares the proof and its operands. We keep the linters on
+and compare the raw objects without path normalization.
+
 The second report records the digest of the agreed result. Compare
 the staged inputs, generated texts, typed observations, object hashes,
 axioms, dependency graphs and comparator verdicts on the same host.

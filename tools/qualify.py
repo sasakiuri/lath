@@ -1151,6 +1151,7 @@ SUITES["RP08"] = Suite(
         "First.test_complete_solution",
         "First.test_hidden_original",
         "First.test_missing_support",
+        "First.test_square_parameters",
         "First.test_stale_tower",
         "Second.test_independent_rebuild",
     ),
