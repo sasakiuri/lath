@@ -1,0 +1,33 @@
+test_assumptions_and_request_boundary (tests.qualification_o09.Live.test_assumptions_and_request_boundary) ...   dev fe6858e8078d65128039e4a0aa483985fbcafcf9f9c85eff2e1d4617c33f402a rejected 10 formulas, 8 nodes, 51 links
+  checked each display, formula, edge, reverse link and proof against clean inputs
+ok
+test_cancel_and_supersede (tests.qualification_o09.Live.test_cancel_and_supersede) ...   dev 776e61ad050155eedb068b628a20c4864ecda7fe76e321e59e2223820258c8ff verified 7 formulas, 5 nodes, 51 links
+  dev e9225d845b1faeb94353f2fe91d7610886440b38d6023f20718f4aa581ec89a9 incomplete 7 formulas, 5 nodes, 51 links
+  dev 776e61ad050155eedb068b628a20c4864ecda7fe76e321e59e2223820258c8ff verified 7 formulas, 5 nodes, 51 links
+  cancelled, superseded and recovered without a stale success
+ok
+test_imported_frontier (tests.qualification_o09.Live.test_imported_frontier) ...   dev e9359acca36b03ebd8896537cb183feb564d4a489c19ba374f559eaa4eef506a verified 6 formulas, 7 nodes, 38 links
+ok
+test_live_changes (tests.qualification_o09.Live.test_live_changes) ...   dev 776e61ad050155eedb068b628a20c4864ecda7fe76e321e59e2223820258c8ff verified 7 formulas, 5 nodes, 51 links
+  checked each display, formula, edge, reverse link and proof against clean inputs
+  dev e9225d845b1faeb94353f2fe91d7610886440b38d6023f20718f4aa581ec89a9 incomplete 7 formulas, 5 nodes, 51 links
+  checked each display, formula, edge, reverse link and proof against clean inputs
+  dev 776e61ad050155eedb068b628a20c4864ecda7fe76e321e59e2223820258c8ff verified 7 formulas, 5 nodes, 51 links
+  checked each display, formula, edge, reverse link and proof against clean inputs
+  offline reader followed both directions through edit and undo
+ok
+test_missing_and_changed_statement (tests.qualification_o09.Live.test_missing_and_changed_statement) ...   dev 776e61ad050155eedb068b628a20c4864ecda7fe76e321e59e2223820258c8ff verified 7 formulas, 5 nodes, 51 links
+  dev 3fdc22d9ee6694e506059ec530527591b10a7cb5b2fac33efa9c7eaf9cd5eed5 rejected 7 formulas, 5 nodes, 51 links
+  checked each display, formula, edge, reverse link and proof against clean inputs
+  dev 776e61ad050155eedb068b628a20c4864ecda7fe76e321e59e2223820258c8ff verified 7 formulas, 5 nodes, 51 links
+ok
+test_worker_recovery (tests.qualification_o09.Live.test_worker_recovery) ...   dev 776e61ad050155eedb068b628a20c4864ecda7fe76e321e59e2223820258c8ff verified 7 formulas, 5 nodes, 51 links
+  dev 776e61ad050155eedb068b628a20c4864ecda7fe76e321e59e2223820258c8ff verified 7 formulas, 5 nodes, 51 links
+  revoked worker withheld the article, replacement worker matched exactly
+ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 259.969s
+
+OK
+Report SHA-256 dc48937f394927ec773a6dd96c6ef13cdf77b7c8b03ddb95d74ee542070f57c5

@@ -1033,12 +1033,12 @@ title = "Preview live papers and dependency graphs"
 priority = "P2"
 milestone = "v0.14"
 dependencies = ["O05", "J02"]
-status = "Implemented"
+status = "Done"
 acceptance = "Run dev offline on the linked paper fixture. Match every displayed formula, status and dependency to the active snapshot through edits, cancellation and worker failure."
 verify = "python3 tools/qualify.py run O09"
-evidence = ""
+evidence = "docs/evidence/O09.md"
 commit = "8dbdcdeae583ab8803156e06a5b632ada4f4c6b5"
-issues = "Codex on work at /workspace/lath, base 2a3b3dfee540ae5e63e85e0cde4ef8bd3cb67e2d. Review six offline checks for live articles, link destinations, snapshot invalidation, imported status, cancellation and worker replacement against independent expectations."
+issues = "The linked offline article, graph and goals matched clean checks through edit, undo, cancellation and worker loss. Clients must honor invalidation."
 weight = 4
 
 # Longer-term feature milestones. See research.md for the worked examples.
@@ -1049,12 +1049,12 @@ title = "Bind abstract types and functions of several arguments"
 priority = "P2"
 milestone = "v0.15"
 dependencies = ["S03", "T03"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Check a declaration with three abstract domains and an ordered pair of function parameters. Retain universe levels, argument order and result types on both Lean endpoints. Reject a swapped domain and a captured variable."
 verify = "python3 tools/qualify.py run TY01"
 evidence = ""
 commit = ""
-issues = "Begin with the composite of f : A → B and g : B → C. Require explicit type parameters and keep the existing scalar grammar."
+issues = "Codex on work at /workspace/lath, base 18d136e4df51a32235fefc4ca1c006e2ee90d816. Bind three independent abstract types and ordered function parameters. Check universe and argument order in both conversions and reject a reversed domain."
 weight = 5
 
 [[task]]
