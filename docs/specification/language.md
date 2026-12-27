@@ -31,6 +31,10 @@ that real for `t`. Reversing the inclusion changes the theorem and removes the
 evidence for `inside`. Replacing just `inside` by `member` in the last line
 preserves the statement and fails implication elimination.
 
+[Proofs using a project library](library-proofs.md) use the same parser
+and a project-specific environment. The explicit namespace selects this
+extension. Each imported name, binder and proof step needs checked evidence.
+
 ## Reading the grammar
 
 In `grammar.toml`, start at `document`. Each named production must consume its

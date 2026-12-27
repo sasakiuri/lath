@@ -391,6 +391,13 @@ pub(crate) fn resolve_with_policy(
         depths.push(depth);
     }
     let root = tree.syntax.len() - 1;
+    if let Some(first) = tree.syntax[root].children.first() {
+        if tree.syntax[*first].kind == "libraryModule" {
+            return Ok(json!({"verified":false,"complete":false,"mir":null,
+                "diagnostics":[{"code":"module.environment","span":tree.syntax[*first].span}],
+                "obligations":[],"declarations":[],"libraryUses":[]}));
+        }
+    }
     let mut graph = Graph {
         source,
         tree: &tree.syntax,

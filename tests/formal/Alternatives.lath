@@ -1,0 +1,16 @@
+module Examples.Alternatives
+import Mathlib.Data.Real.Basic
+namespace Examples
+use Nat.eq_zero_or_pos as alternatives
+
+theorem impossible
+  show ¬ (∃ n : ℕ, ¬ n = 0 ∧ ¬ 0 < n)
+proof
+  assume proposed
+  obtain n, nonzero, nonpositive from proposed
+  cases alternatives(n)
+  case left zero
+    by contradiction nonzero zero
+  case right positive
+    by contradiction nonpositive positive
+end

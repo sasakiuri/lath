@@ -4,9 +4,10 @@ version = 1
 
 [extensions]
 realScalars = 1
+libraryProofs = 1
 
 [grammar]
-document = 'module? dependency* item+'
+document = 'libraryModule | module? dependency* item+'
 module = '"module" reference NL'
 dependency = '"import" reference NL | "export" NAME NL'
 item = 'declaration | heading | display | link'
@@ -101,9 +102,68 @@ projection = '"first" "conjunct" | "second" "conjunct" | "forward" "direction" |
 application = 'reference argument*'
 argument = 'reference | NUM | "_" | "(" application ")" | "(" term ")"'
 
+# Dependent library proofs share the parser, source ranges and declarations.
+libraryModule = 'module libraryImport+ "namespace" reference NL universe* libraryUse* libraryClaim+'
+libraryImport = '"import" reference NL'
+universe = '"universe" NAME NL'
+libraryUse = '"use" libraryName "as" NAME NL'
+libraryName = 'reference | TEXT'
+libraryClaim = 'proved NAME NL libraryBinder* "show" judgment NL "proof" NL deduction "end" NL'
+libraryBinder = '"let" NAME ":" judgment NL | "implicit" NAME ":" judgment NL | "instance" judgment NL | "assume" NAME ":" judgment NL'
+judgment = 'quantifier NAME ":" judgment "," NL? judgment | alternatives consequence?'
+consequence = '"→" NL? judgment'
+alternatives = 'conditions furtherCase*'
+furtherCase = '"∨" NL? conditions'
+conditions = 'predicate condition*'
+condition = '"∧" NL? predicate'
+predicate = '"¬" predicate | quantity comparisonTail?'
+comparisonTail = 'order quantity | "∈" quantity'
+quantity = 'factors quantityTail*'
+quantityTail = '"+" factors | "-" factors'
+factors = 'operand factorTail*'
+factorTail = '"*" operand | "/" operand | "•" operand'
+operand = 'NAME arguments? | NUM | domain | "(" judgment typeNote? ")" | "‖" quantity "‖"'
+arguments = '"(" judgment nextArgument* ")"'
+nextArgument = '"," NL? judgment'
+typeNote = '":" judgment'
+deduction = 'deductionStep* deductionEnd'
+deductionStep = '"take" NAME NL | "assume" NAME NL | "use" "instance" judgment NL | "obtain" NAME moreName+ "from" judgment NL | "have" NAME "by" judgment NL'
+deductionEnd = '"by" "contradiction" NAME NAME NL | "by" "construction" judgment nextArgument+ NL | "by" judgment NL | separation | components'
+separation = '"cases" judgment NL "case" "left" NAME NL deduction "case" "right" NAME NL deduction'
+components = '"first" "part" NL deduction "second" "part" NL deduction'
+
 # Each pair applies to the named production in isolation. NL at EOF is implicit.
 # A positive fragment assumes a suitable context. A negative fails syntax.
 [pairs]
+libraryModule = ["module Example\nimport Results\nnamespace Example\nuse Results.p as p\ntheorem t\nshow p\nproof\nby p\nend","module Example\nnamespace Example"]
+libraryImport = ["import Minimal.Main","import \"Minimal.Main\""]
+universe = ["universe u","universe 1"]
+libraryUse = ["use \"Example.ℓ2\" as Hilbert","use Example.P as"]
+libraryName = ["\"Example.ℓ2\"","A..B"]
+libraryClaim = ["theorem t\nshow ¬ ISP\nproof\nassume h\nby f(h)\nend","theorem t\nshow P\nproof\nby Lean exact h\nend"]
+libraryBinder = ["instance Probability(measure)","assume h :"]
+judgment = ["∃ M : Subspace(H),\nClosed(M) ∧ ¬ Trivial(M)","∀ x : X → P(x)"]
+consequence = ["→ Q(x)","→"]
+alternatives = ["P ∨ Q ∧ R","P ∨"]
+furtherCase = ["∨ P","∨ ∨ P"]
+conditions = ["P ∧ Q","P ∧"]
+condition = ["∧ Q","∧ → Q"]
+predicate = ["¬ Finite(ℝ, E)","¬"]
+comparisonTail = ["≤ 2","≤ 2 < 3"]
+quantity = ["a - b + c","a -"]
+quantityTail = ["- x","+ + x"]
+factors = ["a / (b * c)","a * / b"]
+factorTail = ["• x","/"]
+operand = ["‖f(x)‖","f(x,)"]
+arguments = ["(x, y, h(z))","(x,)"]
+nextArgument = [", Closed(M)",",, x"]
+typeNote = [": Set(H)",":"]
+deduction = ["obtain T, e from operator\nby e(T)","obtain T, e from operator"]
+deductionStep = ["obtain M, closed, stable from property(H, infinite, T)","obtain M from property"]
+deductionEnd = ["by construction T, closed, stable","by contradiction h"]
+separation = ["cases h(M)\ncase left b\nby nb(b)\ncase right t\nby nt(t)","cases h\ncase left b\nby b"]
+components = ["first part\nby f(x)\nsecond part\nby g(x)","first part\nby p"]
+
 document = ["theorem identity\nlet P : Prop\nshow P → P\nproof\nassume h : P\nby h\nend", "module Empty\n-- no items"]
 module = ["module Analysis.Image", "module .Image"]
 dependency = ["import Analysis.Image", "import"]
