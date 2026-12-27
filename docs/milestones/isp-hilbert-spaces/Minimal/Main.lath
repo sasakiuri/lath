@@ -1,0 +1,96 @@
+-- Adapted from Anthropic's isp-hilbert-spaces/Minimal/Main.lean.
+-- Copyright 2026 Anthropic, PBC. Apache-2.0. See the notices in formal-math.md.
+module Minimal.Main
+import Minimal.Construction
+import Minimal.Limit
+namespace IspMinimal
+
+use "IspMinimal.ℓ2" as Space
+use Complex as C
+use RingHom.id as identity
+use ContinuousLinearMap as Operator
+use Submodule as Submodule
+use Set as Set
+use IsClosed as IsClosed
+use Bot.bot as bottom
+use Top.top as top
+use NormedAddCommGroup as NormedAddCommGroup
+use InnerProductSpace as InnerProductSpace
+use CompleteSpace as CompleteSpace
+use TopologicalSpace.SeparableSpace as SeparableSpace
+use FiniteDimensional as FiniteDimensional
+use inferInstance as structureInstance
+
+use IspMinimal.tower as tower
+use IspMinimal.Tower.K as spaces
+use IspMinimal.Tower.V as transitions
+use IspMinimal.Tower.rank_lt as rankGrowth
+use IspMinimal.exists_embed as embeddings
+use IspMinimal.Tower.exists_limit as limitOperator
+use IspMinimal.Tower.no_invariant_subspace as trivialSubspaces
+
+use HilbertBasis as HilbertBasis
+use HilbertBasis.ofRepr as fromCoordinates
+use LinearIsometryEquiv.refl as identityIsometry
+use HilbertBasis.dense_span as denseSpan
+use HilbertBasis.orthonormal as orthonormal
+use Orthonormal.linearIndependent as independent
+use Module.Finite.not_linearIndependent_of_infinite as finiteExclusion
+use Set.range as range
+use Set.countable_range as countableRange
+use Submodule.span as span
+use Set.Countable.isSeparable as separableSet
+use TopologicalSpace.IsSeparable as IsSeparable
+use TopologicalSpace.IsSeparable.span as separableSpan
+use TopologicalSpace.IsSeparable.closure as separableClosure
+use TopologicalSpace.isSeparable_univ_iff as separableUniverse
+use Iff.mp as forward
+use SetLike.coe as carrier
+use congrArg as congruence
+use Eq.mp as transport
+
+theorem exists_no_invariant_subspace
+  show ∃ T : Operator(identity(C), Space, Space), ∀ M : Submodule(C, Space),
+    IsClosed((M : Set(Space))) → (∀ x : Space, x ∈ M → T(x) ∈ M) → M = bottom ∨ M = top
+proof
+  obtain J, compatible from embeddings(spaces(tower), transitions(tower), rankGrowth(tower))
+  obtain T, limit from limitOperator(tower, J, compatible)
+  by construction T, M ↦ closed ↦ invariant ↦
+    trivialSubspaces(tower, J, compatible, T, limit, M, closed, invariant)
+end
+
+theorem separable as "ℓ2_separable"
+  show SeparableSpace(Space)
+proof
+  -- The coordinate isometry gives a countable basis with dense span.
+  let basis = (fromCoordinates(identityIsometry(C, Space)) : HilbertBasis(ℕ, C, Space))
+  let vectors = (basis : ℕ → Space)
+  let linearSpan = span(C, range(vectors))
+  have countable by countableRange(vectors)
+  have separableVectors by separableSet(countable)
+  have separableSubspace by (separableSpan(separableVectors) : IsSeparable((linearSpan : Set(Space))))
+  have dense by denseSpan(basis)
+  have full by congruence(carrier, dense)
+  have allPoints by transport(congruence(IsSeparable, full), separableClosure(separableSubspace))
+  by forward(separableUniverse, allPoints)
+end
+
+theorem infinite as "ℓ2_not_finiteDimensional"
+  show ¬ FiniteDimensional(C, Space)
+proof
+  assume finite
+  let basis = (fromCoordinates(identityIsometry(C, Space)) : HilbertBasis(ℕ, C, Space))
+  have independentFamily by independent(orthonormal(basis))
+  by finiteExclusion((basis : ℕ → Space), independentFamily)
+end
+
+theorem existence as "theorem"
+  show ∃ H : Type, ∃ _ : NormedAddCommGroup(H),
+    ∃ _ : InnerProductSpace(C, H), ∃ _ : CompleteSpace(H),
+    SeparableSpace(H) ∧ ¬ FiniteDimensional(C, H) ∧
+    (∃ T : Operator(identity(C), H, H), ∀ M : Submodule(C, H),
+      IsClosed((M : Set(H))) → (∀ x : H, x ∈ M → T(x) ∈ M) → M = bottom ∨ M = top)
+proof
+  by construction Space, structureInstance, structureInstance, structureInstance,
+    separable, infinite, exists_no_invariant_subspace
+end

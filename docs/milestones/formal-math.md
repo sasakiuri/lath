@@ -281,6 +281,16 @@ would then be strictly smaller than its infimum over all unit centers.
 to explicit witness fields and ordered arguments under the
 [Apache License 2.0](../../LICENSE).
 
+[Minimal/Main.lath](isp-hilbert-spaces/Minimal/Main.lath) adapts
+[Anthropic's final operator argument](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces/Minimal/Main.lean).
+Copyright 2026 Anthropic, PBC, under the [Apache License 2.0](../../LICENSE).
+For separability the manuscript uses the canonical Hilbert basis, the
+countability of its range and density of its span. For infinite
+dimensionality it uses the linear independence of that same orthonormal
+family. These proofs use the general results in Mathlib's
+`Analysis/InnerProductSpace/l2Space.lean` by Heather Macbeth. See the
+[attribution and licence notices](isp-hilbert-spaces/NOTICE).
+
 [Solution.lath](isp-hilbert-spaces/Solution.lath) adapts all three proofs in
 [Solution.lean](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces/Solution.lean)
 to the [library proof extension](../specification/library-proofs.md).
