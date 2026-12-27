@@ -1,0 +1,21 @@
+  lake build OAI.Analysis.Daugavet.Main ComparatorChallenges.DaugavetModuli
+test_forbidden_imports_and_admissions (tests.qualification_oa03.DaugavetMain.test_forbidden_imports_and_admissions) ... ok
+test_project_scalar (tests.qualification_oa03.DaugavetMain.test_project_scalar) ...   OAI.ExactModuli.half_envelope matched 386913edc70f41c353d9618a67902bd4e718e97f84acf47c00a89b1fd3f29755
+ok
+test_same_subspace (tests.qualification_oa03.DaugavetMain.test_same_subspace) ...   lake env lean LathAxioms.lean
+  lake env lean LathAudit.lean
+  lake env lean LathChallenge.lean
+  OAI.ExactModuli.kadets_werner_existence checked body 97df82a43c5aac45b360619bea207b7f292eb0d33f44ae98f810f0773a699277
+  OAI.ExactModuli.exact_example checked body 352d279dff321cbfe6292357b6881c4bd8ff0a973b5988382a2c1ed0b65fb949
+ok
+test_witness_premise_and_instance (tests.qualification_oa03.DaugavetMain.test_witness_premise_and_instance) ...   rejected by construction space, closed type mismatch
+  rejected infinite, precompact, slice) type mismatch
+  Lean accepted use instance probability comparison rejected Changed proof
+ok
+  report SHA256 fa2e7b7c80ae178c95ff265e9affbe37df77d59d9efa675f0570f3ffbf6c3a8a
+
+----------------------------------------------------------------------
+Ran 4 tests in 1267.851s
+
+OK
+Report SHA-256 e873e6f8fc057afb0988605f06102e91f8035054a2362784a2cd17d9fbbb59c2

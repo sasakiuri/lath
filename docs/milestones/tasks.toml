@@ -653,12 +653,12 @@ title = "Reproduce the two OpenAI proofs in Daugavet.Main"
 priority = "P2"
 milestone = "FM2"
 dependencies = ["OA01", "OA02"]
-status = "In Progress"
+status = "Done"
 acceptance = "Replay the scalar proof on the OpenAI pin. Replace Main with Lath proofs of kadets_werner_existence and exact_example using the approved supporting modules. Keep the same witness, probability instance, five properties and all three conclusions. Reject a substituted witness or swapped premise."
 verify = "python3 tools/qualify.py run OA03"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base d5b5c7ddd96000827ef653e79b18675f98fa8631. Reconstruct both Main proofs with the exact witness, local probability instance and complete property list. Recheck half_envelope and reject changed witnesses and premises."
+evidence = "docs/evidence/OA03.md"
+commit = "da3de760a99ec8bf2a0ab41df24d520b421c3fc0"
+issues = "Both Main proofs matched the original terms, challenge types and transitive dependencies. The other 27 Daugavet modules remained upstream. The native scalar proof passed on both pins."
 weight = 5
 
 [[task]]
@@ -681,12 +681,12 @@ title = "Reproduce exact_main and verify all three OpenAI statements"
 priority = "P2"
 milestone = "FM2"
 dependencies = ["OA03"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Rebuild ExactModuli from Lath including exact_main. Recompile its consumers without the original ExactModuli or Main objects. Require all three original Comparator targets, unchanged definitions, complete dependency audits and zero proof escapes. Reject a lost quantifier or changed modulus."
 verify = "python3 tools/qualify.py run OA04"
 evidence = ""
 commit = ""
-issues = "Check both pointwise identities, both center identities and the renorming conclusion. Record every supporting module still supplied by the original library."
+issues = "Codex on work at /workspace/lath, base fa2dc9790b6c11f414ce9658bdb2b83cfcb89b11. Regenerate ExactModuli and Main. Check the new supporting proof's type, axiom set and dependency boundary, all three target bodies, the original Comparator and quantifier and modulus controls."
 weight = 5
 
 [[task]]
