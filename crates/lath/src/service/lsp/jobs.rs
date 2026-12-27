@@ -2,6 +2,7 @@
 //! this job, so a late cancellation cannot revoke a subsequent request.
 use super::{
     super::{Call, Params, Session},
+    quickfix,
     text::Document,
     views,
 };
@@ -9,12 +10,14 @@ use crate::{parser, worker::Cancellation};
 use serde_json::Value;
 use std::sync::{Arc, Mutex};
 
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub(super) enum Task {
     Check,
     Hover(usize),
     Tokens,
     Format,
+    Actions([usize; 2]),
+    Resolve(Arc<Value>),
 }
 
 #[derive(Default)]
@@ -62,13 +65,15 @@ impl Job {
             return Err(CANCELLED);
         }
         let d = &self.doc;
-        let command = match self.task {
-            Task::Hover(pos) => return Ok(views::hover(d, pos).unwrap_or(Value::Null)),
+        let command = match &self.task {
+            Task::Hover(pos) => return Ok(views::hover(d, *pos).unwrap_or(Value::Null)),
             Task::Tokens => return views::tokens(d).ok_or((-32603, "Source tokens unavailable")),
             Task::Format => "format",
             Task::Check => "verify",
+            Task::Actions(_) => "search",
+            Task::Resolve(_) => "prove",
         };
-        let params = Params {
+        let mut params = Params {
             source: Some(d.source.clone()),
             unit: Some(d.unit.clone()),
             revision: Some(d.revision.clone()),
@@ -80,6 +85,18 @@ impl Job {
             command: command.into(),
             ..Default::default()
         };
+        if let Task::Actions(range) = &self.task {
+            session
+                .acquire(&mut call, &params, None)
+                .map_err(|_| MODIFIED)?;
+            return quickfix::list(d, *range, &mut call);
+        }
+        if let Task::Resolve(action) = &self.task {
+            let key = &action["data"];
+            params.declaration = key["declaration"].as_str().map(str::to_owned);
+            params.step = key["step"].as_str().map(str::to_owned);
+            params.candidate_id = key["candidateId"].as_str().map(str::to_owned);
+        }
         // Keep syntax recovery independent of Lean. For proof operations
         // register the live child before any exchange can block.
         let response = (|| {
@@ -109,6 +126,9 @@ impl Job {
         }
         if reply["snapshot"] != d.snapshot || reply["revisions"][&d.unit] != d.revision {
             return Err(MODIFIED);
+        }
+        if let Task::Resolve(action) = &self.task {
+            return quickfix::resolve(d, &call, action, &reply);
         }
         if self.task == Task::Check {
             Ok(views::diagnostics(d, &reply))

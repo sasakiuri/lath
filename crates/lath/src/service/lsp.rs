@@ -2,6 +2,7 @@
 //! runs the proof service. A pending edit, close or cancellation can retire
 //! its result even after verification has finished.
 mod jobs;
+mod quickfix;
 mod rpc;
 mod text;
 mod views;
@@ -40,6 +41,7 @@ struct Server {
     initialized: bool,
     shutdown: bool,
     exit: Option<u8>,
+    generation: u64,
     buffers: BTreeMap<String, Buffer>,
     queue: VecDeque<Job>,
     active: Option<Job>,
@@ -53,6 +55,7 @@ fn capabilities() -> Value {
             "positionEncoding":"utf-16",
             "textDocumentSync":{"openClose":true,"change":2},
             "hoverProvider":true,
+            "codeActionProvider":{"codeActionKinds":["quickfix"],"resolveProvider":true},
             "semanticTokensProvider":{"full":true,"legend":{"tokenTypes":views::LEGEND,"tokenModifiers":[]}},
             "documentFormattingProvider":true
         }
@@ -101,7 +104,11 @@ impl Server {
             current: None,
         };
         self.buffers.insert(uri.to_owned(), buffer);
-        let doc = source.and_then(|source| Document::new(uri, next, source));
+        self.generation = self
+            .generation
+            .checked_add(1)
+            .ok_or("Document counter exhausted")?;
+        let doc = source.and_then(|source| Document::new(uri, next, self.generation, source));
         let doc = match doc {
             Ok(doc) => Arc::new(doc),
             Err(message) => {
@@ -188,22 +195,29 @@ impl Server {
     fn request(&mut self, method: &str, id: &Value, p: &Value) -> Result<(), (i32, &'static str)> {
         if !matches!(
             method,
-            "textDocument/hover" | "textDocument/semanticTokens/full" | "textDocument/formatting"
+            "textDocument/hover"
+                | "textDocument/semanticTokens/full"
+                | "textDocument/formatting"
+                | "textDocument/codeAction"
+                | "codeAction/resolve"
         ) {
             return Err((-32601, "Method not found"));
         }
-        let td = &p["textDocument"];
+        let resolving = method == "codeAction/resolve";
+        let identity = if resolving { &p["data"] } else { p };
+        let td = &identity["textDocument"];
         let uri = td["uri"]
             .as_str()
             .ok_or((INVALID, "Missing document URI"))?;
-        let buffer = self
-            .buffers
-            .get(uri)
-            .ok_or((INVALID, "Document is not open"))?;
+        let buffer = self.buffers.get(uri).ok_or(if resolving {
+            MODIFIED
+        } else {
+            (INVALID, "Document is not open")
+        })?;
         let doc = buffer.current.as_ref().ok_or(MODIFIED)?;
         if td.get("version").is_some() && version(td) != Some(doc.version)
-            || p.get("revision").is_some_and(|r| r != &doc.revision)
-            || p.get("snapshot").is_some_and(|s| s != &doc.snapshot)
+            || identity.get("revision").is_some_and(|r| r != &doc.revision)
+            || identity.get("snapshot").is_some_and(|s| s != &doc.snapshot)
         {
             return Err(MODIFIED);
         }
@@ -217,6 +231,17 @@ impl Server {
                     .ok_or((INVALID, "Invalid UTF-16 position"))?,
             ),
             "textDocument/semanticTokens/full" => Task::Tokens,
+            "textDocument/codeAction" => {
+                let Some(range) = quickfix::request(doc, p)? else {
+                    self.output.push(response(id, json!([])));
+                    return Ok(());
+                };
+                Task::Actions(range)
+            }
+            "codeAction/resolve" => {
+                quickfix::validate(doc, p)?;
+                Task::Resolve(Arc::new(p.clone()))
+            }
             _ => {
                 let options = &p["options"];
                 if !options["insertSpaces"].is_boolean()
@@ -526,6 +551,54 @@ mod tests {
             server.receive(request("stale"));
             assert_eq!(server.output[0]["error"]["code"], -32801);
         }
+    }
+
+    #[test]
+    fn proof_menu_and_retired_edit() {
+        let mut server = Server::default();
+        server.initialized = true;
+        let uri = "untitled:Main.lath";
+        let source = "-- 🧮\r\nlemma keep\r\nlet P : Prop\r\nassume h : P\r\nassume k : P\r\nshow P\r\nproof\r\nby ?reason -- ?ignored\r\nend";
+        server.changed(uri, 3, Ok(source.into())).unwrap();
+        let check = server.queue.pop_front().unwrap();
+        server.output.clear();
+        let mut session = Session::default();
+        let cursor = source.find("?reason").unwrap();
+        let mut menu = |pos| {
+            Job::new(Task::Actions([pos, pos]), check.doc.clone(), Some(json!(1)))
+                .execute(&mut session)
+                .unwrap()
+        };
+        assert_eq!(menu(source.find("?ignored").unwrap()), json!([]));
+        let choices = menu(cursor + 1);
+        assert!(session.worker.is_none());
+        assert_eq!(choices.as_array().unwrap().len(), 2);
+        assert_eq!(choices[0]["title"], "Replace ?reason with h");
+        assert_eq!(choices[1]["title"], "Replace ?reason with k");
+        assert_eq!(
+            choices[1]["data"]["range"],
+            check.doc.range([cursor, cursor + 7]).unwrap()
+        );
+        let resolve = json!({"jsonrpc":"2.0","id":2,"method":"codeAction/resolve",
+            "params":choices[1]});
+        server.receive(resolve.clone());
+        server.active = server.queue.pop_front();
+        let job = server.active.as_ref().unwrap().clone();
+        server.receive(notify("$/cancelRequest", json!({"id":2})));
+        assert!(job.cancelled());
+        assert_eq!(job.execute(&mut session), Err(CANCELLED));
+        server.finish(Ok(json!({"edit":{}})));
+        assert_eq!(server.output.len(), 1);
+        assert_eq!(server.output[0]["error"]["code"], -32800);
+        server.receive(notify(
+            "textDocument/didClose",
+            json!({"textDocument":{"uri":uri}}),
+        ));
+        server.changed(uri, 3, Ok(source.into())).unwrap();
+        server.output.clear();
+        server.receive(resolve);
+        assert_eq!(server.output[0]["error"]["code"], -32801);
+        assert!(session.worker.is_none());
     }
 
     #[test]

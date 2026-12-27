@@ -699,6 +699,7 @@ class EditorTests(unittest.TestCase):
             "service::lsp::views::tests::source_backed_goal_and_highlighting",
             "service::lsp::tests::cancellation_is_local_to_one_job",
             "service::lsp::tests::late_replies_even_after_identical_reopen",
+            "service::lsp::tests::proof_menu_and_retired_edit",
             "service::lsp::tests::unversioned_change_retires_current_work",
         }
         run = subprocess.run(["cargo", "test", "--locked", "--offline", "--lib", "--release",

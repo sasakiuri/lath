@@ -37,7 +37,7 @@ end
    source locations. Show which facts each candidate uses and what
    remains open. Let the author select `k` in a read-only trial. Bind the
    selection to the source revision and the identity of the premise.
-2. **H02 — Review an edit.** Offer the same choices as editor code actions.
+2. **H02 — Review an edit.** Offer the same choices as [editor code actions](../specification/lsp.md#choose-a-reason).
    Preview the one change from `by ?reason` to `by k`. On approval, return
    a versioned buffer edit. Recheck the whole manuscript after the change.
 

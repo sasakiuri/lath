@@ -556,6 +556,7 @@ class ServiceTests(unittest.TestCase):
             "service::lsp::views::tests::source_backed_goal_and_highlighting",
             "service::lsp::tests::cancellation_is_local_to_one_job",
             "service::lsp::tests::late_replies_even_after_identical_reopen",
+            "service::lsp::tests::proof_menu_and_retired_edit",
             "service::lsp::tests::unversioned_change_retires_current_work",
             "service::trial::tests::one_line_keeps_unrelated_bytes",
             "service::trial::tests::isolated_draft_preserves_the_other_goal",

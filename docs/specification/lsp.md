@@ -75,7 +75,8 @@ pending requests.
 1. Request `initialize` with client capabilities and send `initialized`
    after the reply. The server advertises `positionEncoding: "utf-16"`,
    open and close notifications, incremental synchronization (kind 2),
-   hover, full semantic tokens and document formatting.
+   hover, full semantic tokens, document formatting and quick fixes with
+   lazy resolution.
 2. Notify `textDocument/didOpen` with URI, language ID, integer version
    and full text. Subsequent `textDocument/didChange` versions must
    increase strictly. Changes within one notification apply in order to
@@ -122,6 +123,8 @@ a new check before any proof verdict can change.
 | `textDocument/publishDiagnostics` | Ordered v2 findings with UTF-16 ranges and LSP severity. Each diagnostic retains the service byte span, code and related data in `data`, plus revision, snapshot and version. Suggestions include UTF-16 edit ranges when available. An unlocated diagnostic uses the start of the buffer and retains a null byte span. |
 | `textDocument/hover` | Plaintext step, variables, premises, witnesses and scoped goal. The optional `data` extension preserves the step ID, typed goal, premises and document identity. Outside a unique step the result is null. |
 | `textDocument/semanticTokens/full` | Relative five-integer token groups from the shared parser. The advertised legend orders keyword, variable, number, operator, comment, string, type, function and parameter. Holes use parameter. No modifiers are emitted. The result ID joins version and snapshot with a colon. |
+| `textDocument/codeAction` | Ask for quick fixes at a cursor or over a range. Each entry previews a change to one named hole. |
+| `codeAction/resolve` | Submit the chosen entry unchanged for replay. Only a successful check returns a versioned edit. |
 | `textDocument/formatting` | Supply positive `options.tabSize` and boolean `options.insertSpaces`. The canonical Lath layout governs output. A checked change returns one whole-document edit. An unchanged document returns an empty list. A failed format returns error `-32803` without edits. |
 
 Status and diagnostic notifications carry URI, document version, unit,
@@ -134,6 +137,39 @@ their declaration form and local premises remain visible in the proof
 context. An empty diagnostic list, hover, proposed edit or syntax tree
 supplies no evidence of its own. Closing publishes an empty list with
 state `closed`.
+
+## Choose a reason
+
+Use a client that supports literal actions, `codeAction/resolve` for
+`edit` and versioned `documentChanges`. Open the
+[two-premise example](actions.md) and place the cursor on `?reason`.
+Request `textDocument/codeAction` with the open `textDocument`, a
+UTF-16 `range` and `context.diagnostics`. In Neovim use
+`:lua vim.lsp.buf.code_action()`. Review the title **Replace ?reason
+with k** before selecting the action.
+
+* A cursor on the hole or immediately after it selects that occurrence.
+  A nonempty selection must overlap its token. The optional
+  `context.only` filter must admit `quickfix`. The menu searches up to
+  eight holes and returns up to 32 directly expressible, complete
+  candidates in document and search order. Each action is limited to
+  64 KiB. The menu neither runs a trial nor edits the buffer.
+* Pass the entire action back as the parameters of `codeAction/resolve`.
+  Its `data` identifies the versioned URI, open generation, revision,
+  snapshot, declaration, step, range and [candidate ID](actions.md).
+  The service reconstructs the choice from the open document and checks
+  its evidence. A different title, payload or range cannot supply a
+  replacement. A failed replay returns `-32803` with no edit.
+* On success `edit.documentChanges` contains one `TextDocumentEdit`
+  for the requested URI and version. It replaces just `?reason` with
+  `k`. The client controls application and must check the version.
+  Send `didChange` with a newer version to check the edited manuscript.
+  The server issues no command, file write or `workspace/applyEdit`.
+
+If other holes remain, the selected step needs its own kernel audit
+in the same local context. A draft cannot rely on unchecked local
+facts or branch witnesses. Remaining holes stay visible in the next
+diagnostics, and the document remains incomplete.
 
 ## Cancellation and stale results
 

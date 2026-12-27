@@ -126,7 +126,12 @@ fn aligned(left: &Value, right: &Value, ids: &BTreeMap<&str, &str>) -> bool {
     mir::alpha(&renamed, right)
 }
 
-fn same_scope(original: &Value, selected: &Value, isolated: &Value, entry: &Value) -> Option<()> {
+pub(super) fn same_scope(
+    original: &Value,
+    selected: &Value,
+    isolated: &Value,
+    entry: &Value,
+) -> Option<()> {
     let a = selected["context"].as_array()?;
     let b = entry["context"].as_array()?;
     if a.len() != b.len() {
@@ -229,7 +234,7 @@ pub(super) fn draft_source<'a>(
     Some((selected, isolate(source, after, selected)?))
 }
 
-fn draft_step(
+pub(super) fn draft_step(
     worker: &mut Worker,
     source: &str,
     unit: &str,

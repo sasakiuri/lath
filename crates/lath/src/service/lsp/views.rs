@@ -243,7 +243,7 @@ mod tests {
     fn source_backed_goal_and_highlighting() {
         let text =
             "-- 𝔸\r\nlemma keep\r\nlet x : ℕ\r\nshow x = x\r\nproof\r\nby ?reason\r\nend\r\n";
-        let doc = Document::new("file:///keep.lath", 1, text.into()).unwrap();
+        let doc = Document::new("file:///keep.lath", 1, 1, text.into()).unwrap();
         let view = hover(&doc, text.find('?').unwrap()).unwrap();
         assert!(view["contents"]["value"]
             .as_str()

@@ -1,7 +1,7 @@
 //! Checked, read-only actions. Neither a candidate nor the existence of a
 //! rendering is sufficient to publish a successful proof or conversion.
 mod exchange;
-mod prove;
+pub(super) mod prove;
 #[cfg(test)]
 mod tests;
 

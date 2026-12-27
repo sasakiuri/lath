@@ -10,6 +10,7 @@ pub(super) struct Document {
     pub unit: String,
     pub source: String,
     pub version: i32,
+    pub generation: u64,
     pub revision: String,
     pub snapshot: String,
     pub budget: u16,
@@ -49,7 +50,12 @@ fn unit(uri: &str) -> Option<String> {
 }
 
 impl Document {
-    pub fn new(uri: &str, version: i32, source: String) -> Result<Self, &'static str> {
+    pub fn new(
+        uri: &str,
+        version: i32,
+        generation: u64,
+        source: String,
+    ) -> Result<Self, &'static str> {
         let unit = unit(uri).ok_or("Expected a Lath document URI")?;
         let receipt = packages::memory(&source, &unit, None)
             .map_err(|_| "Document exceeds the source limit or its snapshot is unavailable")?;
@@ -69,6 +75,7 @@ impl Document {
             uri: uri.into(),
             unit,
             version,
+            generation,
             revision,
             snapshot,
             budget,

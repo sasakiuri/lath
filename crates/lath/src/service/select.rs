@@ -151,31 +151,31 @@ pub(super) fn render(term: &Value, names: &Names<'_>, typed: bool) -> Option<Str
     display(term, names, typed, false)
 }
 
-pub(super) fn holes(report: &Value) -> Vec<Value> {
+pub(super) fn numbered_holes(report: &Value) -> impl Iterator<Item = (&str, usize, &Value)> {
     let mut counts = BTreeMap::new();
-    let mut out = Vec::new();
     let mut last = &Value::Null;
-    for e in items(&report["completion"]["entries"]) {
-        let Some(d) = e["declaration"].as_str() else {
-            continue;
-        };
-        let count = counts.entry(d).or_insert(0usize);
-        if *last != e["step"] {
-            *count += 1;
-            last = &e["step"];
-        }
-        if e["name"]
-            .as_str()
-            .is_some_and(|s| s.starts_with('?') || matches!(s, "sorry" | "admit"))
-        {
-            out.push(
-                json!({"ref":format!("{d}.s{count}"),"declaration":d,"step":format!("s{count}"),
-                "name":e["name"],"goal":e["goal"],"context":e["context"],"premises":e["premises"],
-                "stepId":e["step"],"reason":e["reason"]}),
-            );
-        }
-    }
-    out
+    items(&report["completion"]["entries"])
+        .iter()
+        .filter_map(move |e| {
+            let d = e["declaration"].as_str()?;
+            let count = counts.entry(d).or_insert(0usize);
+            if *last != e["step"] {
+                *count += 1;
+                last = &e["step"];
+            }
+            let name = e["name"].as_str()?;
+            (name.starts_with('?') || matches!(name, "sorry" | "admit")).then_some((d, *count, e))
+        })
+}
+
+pub(super) fn holes(report: &Value) -> Vec<Value> {
+    numbered_holes(report)
+        .map(|(d, count, e)| {
+            json!({"ref":format!("{d}.s{count}"),"declaration":d,"step":format!("s{count}"),
+            "name":e["name"],"goal":e["goal"],"context":e["context"],"premises":e["premises"],
+            "stepId":e["step"],"reason":e["reason"]})
+        })
+        .collect()
 }
 
 // Attach legacy display fields only after checking the typed inputs. The

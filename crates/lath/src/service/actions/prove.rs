@@ -3,7 +3,7 @@
 use super::{items, missing, sha256, Call, Fault, Params, Session};
 use crate::{
     completion, mir, parser,
-    service::{choices, compare, diagnostics, repair, select},
+    service::{choices, compare, diagnostics, repair, select, trial},
 };
 use serde_json::{json, Value};
 
@@ -80,7 +80,12 @@ fn explicit(before: &Value, search: &Value, candidate: &Value) -> Option<String>
     Some(text)
 }
 
-fn proposal(call: &Call, before: &Value, search: &Value, candidate: &Value) -> Option<Value> {
+pub(in crate::service) fn proposal(
+    call: &Call,
+    before: &Value,
+    search: &Value,
+    candidate: &Value,
+) -> Option<Value> {
     let source = &call.source;
     let [a, b] = select::span(&search["origin"])?;
     let original = source.get(a..b)?;
@@ -123,7 +128,13 @@ fn substitute(source: &str, diff: &Value) -> Option<String> {
     Some(changed)
 }
 
-fn selected(search: &Value, candidate: &Value, after: &Value, changed: &str) -> Option<()> {
+fn selected(
+    search: &Value,
+    candidate: &Value,
+    after: &Value,
+    changed: &str,
+    step: &Value,
+) -> Option<()> {
     let entry = select::locate(
         changed,
         after,
@@ -135,12 +146,63 @@ fn selected(search: &Value, candidate: &Value, after: &Value, changed: &str) -> 
     if entry["step"] != search["stepId"]
         || entry["reason"] != search["reasonId"]
         || entry["goal"] != search["typedGoal"]
-        || entry["status"] != "checked"
         || entry["premises"] != search["premises"]
-        || !entry["residual"].is_null()
     {
         return None;
     }
+    if after["state"] != "incomplete" {
+        return checked_operands(candidate, after, entry);
+    }
+
+    // With another hole open, the whole document can leave every reason
+    // unattempted. Require the exact same scope and a checked, isolated
+    // step. Compare operand identities in both resolutions.
+    if step["verified"] != true {
+        return None;
+    }
+    let proof = &step["report"];
+    let isolated = select::locate(
+        step["source"].as_str()?,
+        proof,
+        search["declaration"].as_str()?,
+        "s1",
+    )
+    .ok()?
+    .entry;
+    trial::same_scope(after, entry, proof, isolated)?;
+    if entry["name"] != isolated["name"] {
+        return None;
+    }
+    if candidate["kind"] == "derivation" {
+        return checked_operands(candidate, proof, isolated);
+    }
+    operands(candidate, after, entry)?;
+    let mut rebound = candidate.clone();
+    let rebind = |id: &mut Value| {
+        let index = entry["context"]
+            .as_array()?
+            .iter()
+            .position(|old| old == id)?;
+        *id = isolated["context"].get(index)?.clone();
+        Some(())
+    };
+    if candidate["kind"] == "local" {
+        rebind(&mut rebound["id"])?;
+    }
+    for id in rebound["evidence"].as_array_mut()? {
+        rebind(id)?;
+    }
+    checked_operands(&rebound, proof, isolated)
+}
+
+fn checked_operands(candidate: &Value, after: &Value, entry: &Value) -> Option<()> {
+    if entry["status"] != "checked" || !entry["residual"].is_null() {
+        return None;
+    }
+    operands(candidate, after, entry)
+}
+
+fn operands(candidate: &Value, after: &Value, entry: &Value) -> Option<()> {
     if candidate["kind"] == "derivation" {
         let replay = after["derivations"].get(entry["trace"].as_u64()? as usize)?;
         return (entry["term"] == candidate["term"]
@@ -251,11 +313,27 @@ pub(super) fn run(
         "state":after["state"],"diagnostics":after["diagnostics"],"replacement":diff["after"],
         "diff":diff,"candidate":candidate,"axiomDelta":after["axiomDelta"],
         "dependencyDelta":after["dependencyDelta"]});
-    if after["verified"] == true && selected(&search, candidate, &after, &changed).is_none() {
+    if after["verified"] == true
+        && selected(&search, candidate, &after, &changed, &Value::Null).is_none()
+    {
         report["verified"] = json!(false);
         report["state"] = json!("rejected");
         report["diagnostics"] = json!([{"code":"proof.candidate_mismatch","span":search["origin"],
             "message":"Replay did not use the selected evidence"}]);
+    }
+    // An explicit choice can discharge one hole while unrelated holes
+    // remain. Reuse the CLI draft audit. Never promote the document.
+    if call.candidate_id.is_some() && after["state"] == "incomplete" {
+        let old = select::locate(source, &before, declaration, selector)?;
+        if let Some(step) = trial::draft_step(worker, &changed, unit, budget, &before, &after, &old)
+        {
+            if step["state"] == "unavailable" {
+                return Err(missing());
+            }
+            if selected(&search, candidate, &after, &changed, &step).is_some() {
+                report["stepAudit"] = step;
+            }
+        }
     }
     report["source"] = Value::String(changed);
     report["search"] = search;
@@ -265,6 +343,10 @@ pub(super) fn run(
 }
 
 pub(super) fn checked(call: &Call, report: &Value) -> bool {
+    report["verified"] == true && replayed(call, report)
+}
+
+pub(in crate::service) fn replayed(call: &Call, report: &Value) -> bool {
     let search = &report["search"];
     let before = &report["before"];
     let after = &report["after"];
@@ -298,8 +380,21 @@ pub(super) fn checked(call: &Call, report: &Value) -> bool {
         && compare::consistent(before, after)
         && (before["verified"] == false
             || repair::audited(before, &call.unit, &call.source).is_ok())
-        && repair::audited(after, &call.unit, source).is_ok()
-        && selected(search, candidate, after, source).is_some()
+        && after["revision"] == sha256(source.as_bytes())
+        && after["unit"] == call.unit
+        && after["verified"] == report["verified"]
+        && after["state"] == report["state"]
+        && selected(search, candidate, after, source, &report["stepAudit"]).is_some()
+        && if report["verified"] == true {
+            repair::audited(after, &call.unit, source).is_ok()
+        } else {
+            call.candidate_id.is_some()
+                && search["declaration"]
+                    .as_str()
+                    .zip(search["step"].as_str())
+                    .and_then(|(d, s)| select::locate(&call.source, before, d, s).ok())
+                    .is_some_and(|old| repair::audited_draft(call, report, source, &old).is_ok())
+        }
 }
 
 #[cfg(test)]

@@ -582,6 +582,14 @@
     },
     "proveResult":{
       "type":"object","$ref":"#/$defs/actionState","required":["applied","search","candidate","replacement"],
+      "dependentSchemas":{"stepAudit":{
+        "properties":{"state":{"const":"incomplete"},"verified":{"const":false},
+          "replacement":{"$ref":"#/$defs/text"},
+          "after":{"properties":{"state":{"const":"incomplete"},"verified":{"const":false}}},
+          "stepAudit":{"type":"object","required":["step","declaration","revision","source","verified","report","statement"],
+            "properties":{"revision":{"$ref":"#/$defs/sha256"},"verified":{"const":true},
+              "report":{"$ref":"#/$defs/checkedCompletion"}}}}
+      }},
       "properties":{
         "applied":{"const":false},
         "search":{"type":"object","required":["revision","unit","declaration","step","stepId","typedGoal","context",

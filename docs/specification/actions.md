@@ -86,6 +86,14 @@ and `replacement` is the exact replacement for that range. A proof
 suggestion requires review. `applied` stays false. Use a separate
 [revision-checked repair](repairs.md) for an author-approved edit.
 
+An explicit choice can also have a separate `stepAudit` if unrelated
+holes remain. The service checks the edited declaration and context
+against the original and replays the isolated step with its actual
+binders and operands. The surrounding manuscript keeps
+`state: "incomplete"`, `verified: false` and exit 1. No draft can
+supply verification credit to the document. The
+[editor quick fix](lsp.md#choose-a-reason) uses the same trial.
+
 The admitted direct applications include the indexed constructors
 `Iff.intro`, `Or.inl` and `Or.inr`, order antisymmetry `le_antisymm`,
 and `Set.Subset.refl` and `Set.Subset.trans`. Reflexivity supplies the

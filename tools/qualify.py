@@ -110,6 +110,7 @@ RUST_INPUTS = (
     "crates/lath/src/service/ci.rs",
     "crates/lath/src/service/lsp.rs",
     "crates/lath/src/service/lsp/jobs.rs",
+    "crates/lath/src/service/lsp/quickfix.rs",
     "crates/lath/src/service/lsp/rpc.rs",
     "crates/lath/src/service/lsp/text.rs",
     "crates/lath/src/service/lsp/views.rs",

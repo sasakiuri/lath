@@ -208,24 +208,38 @@ fn approved<'a>(call: &Call, p: &Params, trial: &'a Value) -> Result<&'a str, Fa
     }
     if trial["verified"] == true {
         audited(after, &call.unit, proposed)?;
+    } else if p.draft == Some(true) {
+        audited_draft(call, trial, proposed, &selected)?;
     } else {
-        let step = &trial["stepAudit"];
-        let (_, draft) =
-            trial::draft_source(proposed, before, after, &selected).ok_or_else(missing)?;
-        if p.draft != Some(true)
-            || trial["state"] != "incomplete"
-            || step["step"] != format!("s{}", selected.ordinal)
-            || step["declaration"] != declaration
-            || step["revision"] != after["revision"]
-            || step["statement"] != selected.entry["goal"]
-            || step["verified"] != true
-            || step["source"] != draft
-        {
-            return Err(missing());
-        }
-        audited(&step["report"], &call.unit, &draft)?;
+        return Err(missing());
     }
     Ok(proposed)
+}
+
+// Validate a single isolated step without authorizing a write or giving
+// verification credit to its incomplete document.
+pub(super) fn audited_draft(
+    call: &Call,
+    trial: &Value,
+    proposed: &str,
+    selected: &select::Step<'_>,
+) -> Result<(), Fault> {
+    let step = &trial["stepAudit"];
+    let after = &trial["after"];
+    let (_, draft) =
+        trial::draft_source(proposed, &trial["before"], after, selected).ok_or_else(missing)?;
+    if trial["state"] != "incomplete"
+        || trial["verified"] != false
+        || step["step"] != format!("s{}", selected.ordinal)
+        || step["declaration"] != selected.entry["declaration"]
+        || step["revision"] != after["revision"]
+        || step["statement"] != selected.entry["goal"]
+        || step["verified"] != true
+        || step["source"] != draft
+    {
+        return Err(missing());
+    }
+    audited(&step["report"], &call.unit, &draft)
 }
 
 /// Only this module can issue a permit, borrowing the frozen source and
