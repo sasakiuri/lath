@@ -5,6 +5,8 @@
 pub(crate) mod claims;
 mod html;
 mod latex;
+mod preview;
+pub(crate) use preview::preview;
 mod render;
 
 use crate::{packages, parser, settings::sha256, source, worker::Worker, Error};
@@ -341,7 +343,7 @@ fn article(
 ) -> Result<Value> {
     let mut result = render::document(graphs, &index, &verdicts)?;
     if reading {
-        html::attach(graphs, &index, &verdicts, receipt, &mut result)?;
+        html::attach(graphs, &index, &verdicts, receipt, None, &mut result)?;
     }
     result["diagnostics"] = diagnostics;
     result["format"] = json!("lath.paper");

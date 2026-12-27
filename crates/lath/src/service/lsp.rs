@@ -40,6 +40,7 @@ struct Buffer {
 
 #[derive(Default)]
 struct Server {
+    dev: bool,
     project: Option<Arc<Project>>,
     initialized: bool,
     shutdown: bool,
@@ -51,7 +52,13 @@ struct Server {
     output: Vec<Value>,
 }
 
-fn capabilities(project: bool) -> Value {
+fn preview_status(doc: &Document, request: &Value, state: &str) -> Value {
+    let mut status = doc.status(state);
+    status["request"] = request.clone();
+    notify("$/lath/previewStatus", status)
+}
+
+fn capabilities(project: bool, dev: bool) -> Value {
     let mut info = json!({
         "serverInfo":{"name":"Lath","version":env!("CARGO_PKG_VERSION")},
         "capabilities":{
@@ -67,7 +74,11 @@ fn capabilities(project: bool) -> Value {
         let capabilities = info["capabilities"].as_object_mut().unwrap();
         capabilities.remove("codeActionProvider");
         capabilities.remove("documentFormattingProvider");
-        capabilities.insert("experimental".into(), json!({"lathProofImpact":true}));
+        let mut experimental = json!({"lathProofImpact":true});
+        if dev {
+            experimental["lathPreview"] = json!(1);
+        }
+        capabilities.insert("experimental".into(), experimental);
         capabilities.insert("definitionProvider".into(), json!(true));
         capabilities.insert("referencesProvider".into(), json!(true));
     }
@@ -91,6 +102,10 @@ impl Server {
             if !job.cancelled() && selected(job) {
                 job.cancel();
                 if let Some(id) = &job.id {
+                    if matches!(job.task, Task::Preview) {
+                        self.output
+                            .push(preview_status(&job.doc, id, "unavailable"));
+                    }
                     self.output.push(error(id, code, message));
                 }
                 true
@@ -279,6 +294,7 @@ impl Server {
     fn request(&mut self, method: &str, id: &Value, p: &Value) -> Result<(), (i32, &'static str)> {
         match method {
             "textDocument/hover" | "textDocument/semanticTokens/full" => (),
+            "lath/preview" if self.dev && self.project.is_some() => (),
             "textDocument/definition" | "textDocument/references" | "lath/proofImpact"
                 if self.project.is_some() => {}
             "textDocument/formatting" | "textDocument/codeAction" | "codeAction/resolve"
@@ -317,6 +333,23 @@ impl Server {
         let task = match method {
             "textDocument/hover" => Task::Hover(position()?),
             "lath/proofImpact" => Task::Impact,
+            "lath/preview" => {
+                if p.as_object().is_none_or(|o| o.len() != 3)
+                    || td.as_object().is_none_or(|o| o.len() != 2)
+                    || version(td).is_none()
+                    || !p["revision"].is_string()
+                    || !p["snapshot"].is_string()
+                {
+                    return Err((
+                        INVALID,
+                        "Expected just the document, version, revision and snapshot",
+                    ));
+                }
+                for state in ["unchecked", "checking"] {
+                    self.output.push(preview_status(doc, id, state));
+                }
+                Task::Preview
+            }
             "textDocument/definition" => Task::Definition(position()?),
             "textDocument/references" => Task::References(
                 position()?,
@@ -391,7 +424,7 @@ impl Server {
                 } else {
                     self.initialized = true;
                     self.output
-                        .push(response(id, capabilities(self.project.is_some())));
+                        .push(response(id, capabilities(self.project.is_some(), self.dev)));
                 }
             }
             return;
@@ -447,6 +480,9 @@ impl Server {
             Err(MODIFIED)
         };
         if let Some(id) = job.id {
+            if matches!(job.task, Task::Preview) && answer.is_err() {
+                self.output.push(preview_status(doc, &id, "unavailable"));
+            }
             self.output.push(match answer {
                 Ok(value) => response(&id, value),
                 Err((code, msg)) => error(&id, code, msg),
@@ -471,9 +507,11 @@ fn serve(
     events: mpsc::Receiver<Event>,
     work: mpsc::Sender<Job>,
     project: Option<Arc<Project>>,
+    dev: bool,
 ) -> io::Result<u8> {
     let mut server = Server::default();
     server.project = project;
+    server.dev = dev;
     let mut stdout = io::stdout().lock();
     loop {
         match events.recv() {
@@ -516,8 +554,9 @@ impl Drop for Server {
 }
 
 pub(super) fn run(args: &[String]) -> u8 {
+    let dev = args.first().is_some_and(|s| s == "dev");
     let project = match args {
-        [_] => None,
+        [_] if !dev => None,
         [_, flag, root] if flag == "--root" => match Project::open(std::path::Path::new(root)) {
             Ok(project) => Some(Arc::new(project)),
             Err(error) => {
@@ -527,11 +566,16 @@ pub(super) fn run(args: &[String]) -> u8 {
         },
         _ => {
             eprintln!(
-                "Usage: {} lsp [--root DIR]",
+                "Usage: {} {}",
                 if cfg!(feature = "distribution") {
                     "lath"
                 } else {
                     "lath-preview"
+                },
+                if dev {
+                    "dev --root DIR"
+                } else {
+                    "lsp [--root DIR]"
                 }
             );
             return 2;
@@ -576,7 +620,7 @@ pub(super) fn run(args: &[String]) -> u8 {
             }
         });
     let Ok(service) = service else { return 3 };
-    let code = serve(events, work, project).unwrap_or(3);
+    let code = serve(events, work, project, dev).unwrap_or(3);
     if service.join().is_err() {
         3
     } else {

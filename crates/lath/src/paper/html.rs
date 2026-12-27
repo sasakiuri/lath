@@ -47,14 +47,15 @@ fn anchor(item: &Value, n: usize) -> String {
 }
 
 #[derive(Default)]
-struct Page {
+struct Page<'a> {
+    network: Option<&'a super::preview::Network>,
     html: String,
     items: Vec<Span>,
     formulas: Vec<Span>,
     sources: Vec<Value>,
 }
 
-impl Page {
+impl Page<'_> {
     fn bound(&self) -> Result<()> {
         if self.html.len() > 32 * 1024 * 1024 {
             return Err(problem("limit", "HTML paper size"));
@@ -200,6 +201,78 @@ impl Page {
         Ok(())
     }
 
+    fn links(&mut self, id: &str) -> Result<()> {
+        let Some(network) = self.network else {
+            return Ok(());
+        };
+        let node = &network[id];
+        let invalid = || problem("evidence", "unknown dependency");
+        if let Some(holes) = node["holes"].as_array().filter(|a| !a.is_empty()) {
+            self.html
+                .push_str(r#"<section class="goals"><h4>Open goals</h4><ul>"#);
+            for hole in holes {
+                let name = escape(hole["name"].as_str().ok_or_else(invalid)?);
+                let goal = escape(hole["display"].as_str().ok_or_else(invalid)?);
+                write!(
+                    self.html,
+                    r#"<li><code>{name}</code> &nbsp; <code>{goal}</code></li>"#
+                )
+                .unwrap();
+                self.bound()?;
+            }
+            self.html.push_str("</ul></section>");
+        }
+        if node["external"] == false && node["form"] != "axiom" && node["state"] != "conditional" {
+            if let Some(premises) = node["axioms"].as_array().filter(|a| !a.is_empty()) {
+                self.html.push_str(r#"<p class="note">Assumptions"#);
+                for premise in premises {
+                    let text = escape(premise.as_str().unwrap_or("Private imported assumption"));
+                    write!(self.html, " <code>{text}</code>").unwrap();
+                    self.bound()?;
+                }
+                self.html.push_str("</p>");
+            }
+        }
+        for (key, title) in [("uses", "Uses"), ("usedBy", "Used by")] {
+            let Some(names) = node[key].as_array().filter(|a| !a.is_empty()) else {
+                continue;
+            };
+            write!(
+                self.html,
+                r#"<div class="edges" data-direction="{key}"><strong>{title}</strong><ul>"#
+            )
+            .unwrap();
+            for name in names {
+                let name = name.as_str().ok_or_else(invalid)?;
+                let linked = network.get(name).ok_or_else(invalid)?;
+                write!(self.html, r##"<li><a href="#{}"><code>{}</code></a> <span class="muted">({})</span></li>"##,
+                    field(linked, "label"), escape(name), escape(field(linked, "state"))).unwrap();
+                self.bound()?;
+            }
+            self.html.push_str("</ul></div>");
+        }
+        Ok(())
+    }
+
+    fn imports(&mut self) -> Result<()> {
+        let Some(network) = self.network else {
+            return Ok(());
+        };
+        let mut heading = false;
+        for (name, node) in network.iter().filter(|(_, node)| node["external"] == true) {
+            if !heading {
+                self.html.push_str("<h2>Imported declarations</h2>");
+                heading = true;
+            }
+            write!(self.html, r#"<section class="claim" id="{}" tabindex="-1"><h3><code>{}</code></h3><p>Imported {} ({})</p>"#,
+                field(node,"label"),escape(name),escape(field(node,"form")),escape(field(node,"state"))).unwrap();
+            self.links(name)?;
+            self.html.push_str("</section>");
+            self.bound()?;
+        }
+        Ok(())
+    }
+
     fn claim(
         &mut self,
         g: &Graph<'_>,
@@ -273,6 +346,7 @@ impl Page {
             self.formula(g, &formulas[focus])?;
         }
         self.html.push_str("</div>");
+        self.links(field(item, "claim"))?;
         if proof {
             self.proof(g, id, label, &formulas[focus + 1..])?;
         }
@@ -397,11 +471,15 @@ pub(super) fn attach(
     index: &Index,
     claims: &BTreeMap<String, Value>,
     receipt: &Value,
+    network: Option<&super::preview::Network>,
     paper: &mut Value,
 ) -> Result<()> {
     let items = paper["items"].as_array().unwrap();
     let formulas = paper["formulas"].as_array().unwrap();
-    let mut page = Page::default();
+    let mut page = Page {
+        network,
+        ..Page::default()
+    };
     let by_name: BTreeMap<_, _> = graphs.iter().map(|g| (g.unit.name.as_str(), g)).collect();
     page.header(items, field(paper, "state"))?;
     // TeX already records every expression in display order, including
@@ -427,6 +505,7 @@ pub(super) fn attach(
     if page.formulas.len() != formulas.len() {
         return Err(problem("formula", "incomplete reading view"));
     }
+    page.imports()?;
     if items.iter().any(display) {
         page.html
             .push_str(r#"<h2 id="sources" tabindex="-1">Source excerpts</h2>"#);

@@ -7,7 +7,7 @@ pub fn handles(command: &str) -> bool {
     METHODS.contains(&command)
         || matches!(
             command,
-            "serve" | "editor" | "agent" | "to-lean" | "from-lean" | "lsp" | "apply"
+            "serve" | "editor" | "agent" | "to-lean" | "from-lean" | "lsp" | "dev" | "apply"
         )
 }
 
@@ -206,7 +206,7 @@ pub fn run(args: &[String]) -> u8 {
         version: 2,
         ..Call::default()
     };
-    if call.command == "lsp" {
+    if matches!(call.command.as_str(), "lsp" | "dev") {
         return super::lsp::run(args);
     }
     if call.command == "apply" {

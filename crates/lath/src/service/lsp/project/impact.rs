@@ -163,7 +163,73 @@ impl Index {
 }
 
 impl Project {
-    pub(in crate::service::lsp) fn impact(&self, doc: &Document, worker: &mut Worker) -> Answer {
+    fn preview(
+        &self,
+        doc: &Document,
+        index: &Index,
+        mut evaluation: Value,
+        book: Option<&[u8]>,
+    ) -> Answer {
+        if self.receipt["snapshot"] != doc.snapshot || evaluation["exitCode"] == 3 {
+            return Err(MISSING);
+        }
+        // Move the checked claims, including blocked claims, out of the
+        // reviewed assessment. No display claim is checked a second time.
+        let Value::Object(table) = evaluation["assessment"]["claims"].take() else {
+            return Err(MISSING);
+        };
+        let mut claims: BTreeMap<_, _> = table.into_iter().collect();
+        let names: Vec<_> = index
+            .units
+            .iter()
+            .map(|u| select::names(&u.resolution))
+            .collect();
+        let checks = select::items(&evaluation["summary"]["verification"]["declarations"]);
+        if checks.len() != index.definitions.len() || claims.len() != checks.len() {
+            return Err(MISSING);
+        }
+        for (definition, check) in index.definitions.iter().zip(checks) {
+            let declaration = index.row(definition);
+            let id = declaration["id"].as_str().ok_or(MISSING)?;
+            let claim = claims.get_mut(id).ok_or(MISSING)?;
+            if check["id"] != id
+                || check["state"] != claim["state"]
+                || check["verified"] != claim["verified"]
+                || declaration["dependencies"] != claim["dependencies"]
+                || index.units[definition.file].link["revision"] != claim["revision"]
+                || claim["state"] == "unavailable"
+            {
+                return Err(MISSING);
+            }
+            for hole in claim["holes"].as_array_mut().ok_or(MISSING)? {
+                let goal =
+                    select::render(&hole["goal"], &names[definition.file], true).ok_or(MISSING)?;
+                hole["display"] = json!(goal);
+            }
+        }
+        let mut page = crate::paper::preview(&self.receipt, &index.units, book, claims)
+            .map_err(|_| (-32803, "The current manuscript cannot be rendered"))?;
+        for check in checks {
+            let name = check["id"].as_str().ok_or(MISSING)?;
+            if let Some(node) = page["graph"].get_mut(name) {
+                node["coreSha256"] = check["coreSha256"].clone();
+                node["statementPreserved"] = check["statementPreserved"].clone();
+            }
+        }
+        let mut result = doc.status(page["state"].as_str().ok_or(MISSING)?);
+        // The view conveys per-declaration evidence, never an independent
+        // project certificate. Project verification includes other packages.
+        result["verified"] = json!(false);
+        result["article"] = page;
+        Ok(result)
+    }
+
+    pub(in crate::service::lsp) fn assess(
+        &self,
+        doc: &Document,
+        worker: &mut Worker,
+        preview: bool,
+    ) -> Answer {
         let index = self
             .index()
             .map_err(|_| (-32803, "The project cannot be linked"))?;
@@ -178,9 +244,13 @@ impl Project {
             assess::linked_assessment(&call, index.units.clone(), book, &executable, worker)
                 .map_err(|_| MISSING)?;
         let evaluation = ci::evaluation(&call, report).map_err(|_| MISSING)?;
-        let mut result = index
-            .describe(doc, &self.base.index, &evaluation)
-            .ok_or(MISSING)?;
+        let mut result = if preview {
+            self.preview(doc, index, evaluation, book)?
+        } else {
+            index
+                .describe(doc, &self.base.index, &evaluation)
+                .ok_or(MISSING)?
+        };
         result["baseSnapshot"] = self.base.receipt["snapshot"].clone();
         result["lockSha256"] = self.base.receipt["lockSha256"].clone();
         result["overlays"] = json!(self.edits.keys().collect::<Vec<_>>());

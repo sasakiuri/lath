@@ -89,6 +89,7 @@ fn retains_typed_operations_and_origins() {
             &index,
             &states,
             &json!({"snapshot":"test"}),
+            None,
             &mut paper,
         )
         .unwrap();

@@ -72,7 +72,7 @@ RUST_INPUTS = (
     "crates/lath/src/paper/claims/projection.rs", "crates/lath/src/paper/claims/tests.rs",
     "crates/lath/src/paper/latex.rs", "crates/lath/src/paper/render.rs",
     "crates/lath/src/paper/html.rs", "crates/lath/src/paper/html/mathml.rs",
-    "crates/lath/src/paper/html/reading.css",
+    "crates/lath/src/paper/html/reading.css", "crates/lath/src/paper/preview.rs",
     "crates/lath/src/paper/tests.rs",
     "crates/lath/src/packages/buffers.rs",
     "crates/lath/src/packages/input.rs", "crates/lath/src/service.rs",

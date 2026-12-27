@@ -72,6 +72,12 @@ math { white-space: normal; }
 .note { font: .92rem/1.6 var(--sans); color: var(--muted); margin-top: .5rem; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f3f3ee; padding: 1rem; border-radius: .25rem; }
 code { font: .91em/1.65 ui-monospace, "DejaVu Sans Mono", monospace; }
+.goals { background: #fff4dc; border-left: .22rem solid #985714; padding: .7rem 1rem; }
+.goals h4 { margin: 0; }
+.edges { display: flex; gap: .25rem .85rem; flex-wrap: wrap; font-size: .91rem; margin-top: .55rem; }
+.edges strong { min-width: 4.4rem; }
+.edges ul, .goals ul { list-style: none; margin: 0; padding: 0; }
+.edges li + li, .goals li + li { margin-top: .28rem; }
 .source { margin-top: 1.75rem; }
 .source h3 { font-size: 1.05rem; margin-bottom: .5rem; }
 .source p { font-size: .86rem; margin-bottom: .6rem; }

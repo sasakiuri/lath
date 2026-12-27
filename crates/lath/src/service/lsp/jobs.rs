@@ -14,6 +14,7 @@ use std::sync::{Arc, Mutex};
 pub(super) enum Task {
     Check,
     Impact,
+    Preview,
     Hover(usize),
     Definition(usize),
     References(usize, bool),
@@ -63,7 +64,7 @@ impl Job {
         }
     }
 
-    fn impact(&self, project: &super::Project, session: &mut Session) -> Answer {
+    fn check_project(&self, project: &super::Project, session: &mut Session) -> Answer {
         const UNAVAILABLE: (i32, &str) = (-32803, "Project verification is unavailable");
         if !project.current() {
             return Err(MODIFIED);
@@ -77,7 +78,7 @@ impl Job {
                 }
                 control.active = Some(worker.cancellation());
             }
-            project.impact(&self.doc, worker)
+            project.assess(&self.doc, worker, matches!(self.task, Task::Preview))
         })();
         let cancelled = {
             let mut control = self.control.lock().unwrap();
@@ -103,7 +104,7 @@ impl Job {
         if let Some(project) = &d.project {
             match self.task {
                 Task::Check => return Ok(project.diagnostics(d)),
-                Task::Impact => return self.impact(project, session),
+                Task::Impact | Task::Preview => return self.check_project(project, session),
                 Task::Tokens => {
                     return views::tokens(d).ok_or((-32603, "Source tokens unavailable"))
                 }
@@ -122,7 +123,7 @@ impl Job {
             };
         }
         let command = match &self.task {
-            Task::Impact | Task::Definition(_) | Task::References(..) => {
+            Task::Impact | Task::Preview | Task::Definition(_) | Task::References(..) => {
                 return Err((-32601, "Method not found"))
             }
             Task::Hover(pos) => return Ok(views::hover(d, *pos).unwrap_or(Value::Null)),

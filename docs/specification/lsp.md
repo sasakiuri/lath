@@ -162,6 +162,68 @@ For example, replace `by inner` with `by ?reason` in the proof of
 `Scale.Base.increasing` remains verified. Closing the changed file
 restores the disk source. Request a fresh check to obtain its verdict.
 
+### Preview an open manuscript
+
+Launch `lath-preview dev --root /work/Study` on a locked local project.
+It speaks the same framed stdio protocol, inherits project navigation
+and advertises `experimental.lathPreview = 1`. This is an authoring
+session. The entire root manuscript, including its private source
+excerpts, is visible to the client. Plain `lsp` sessions never serve it.
+
+Open a project buffer. On every change clear the previous paper and
+dependency view, including when the changed URI is an import. Read the
+latest document identity from its diagnostics and send a new request.
+For example, in a client that assigns request IDs, use the fields of one
+`textDocument/publishDiagnostics` notification as follows.
+
+```js
+const {uri, version, revision, snapshot} = notification.params
+const result = await request("lath/preview", {
+  textDocument: {uri, version}, revision, snapshot
+})
+```
+
+All four identity fields are mandatory. No client-supplied source,
+approval, verdict, filesystem destination or alternate root is accepted
+by this method. Use ordinary buffer synchronization for edits. For each
+accepted request `$/lath/previewStatus` announces `unchecked` and
+`checking` with the request ID in `request` and the same document identity.
+Failure clears the view with `unavailable` and a request error. Treat
+every error, cancellation, disconnect and stale identity as invalidation.
+Ignore any reply whose request ID, URI, version, revision or snapshot is
+no longer current, even after undoing an edit. Keep the view empty until
+a fresh response arrives.
+
+A successful response contains the document identity, disk
+`baseSnapshot`, `lockSha256`, current `overlays` and an `article`.
+Use the [offline HTML](typesetting.md#offline-reading-view) from
+`article.html` in a script-free viewer. Its source, TeX and MathML
+intervals refer to the ordered items and formulas for this snapshot.
+The `lath.preview` v1 article carries a `graph` keyed by qualified names.
+
+* Follow `uses` to each direct dependency. Follow `usedBy` back to the
+  claims that depend on it. The links in the HTML point to the same
+  `label` fragments. A citation or a prose reference alone adds no proof
+  edge.
+* Each local node records its declaration, source interval, revision,
+  proof state, statement comparison, core digest when available,
+  assumptions and open goals. `holes[].display` renders the typed goal.
+  An unapproved assumption remains visible and blocks dependent proofs.
+* An imported public declaration can be a boundary node. It has
+  `external: true`, `uses: null` and links back into the manuscript.
+  This gives no access to its proof or private dependency graph.
+  A private imported assumption keeps a null entry in `axioms`.
+  An explicit paper reference still needs a page in the root article.
+
+The outer `verified` flag is always false. The article's state describes
+the displayed claims. Each preview consumes a fresh assessment of the
+whole linked project, with the original lock and unsaved buffers.
+Only a full project verification can certify the project. A missing
+lemma, missing page or dead worker returns `-32803` without an article.
+A cancelled request returns `-32800` and an obsolete one returns
+`-32801`. The next request can start a fresh worker. No preview writes
+to disk or opens a network listener.
+
 ## Session protocol
 
 Send JSON-RPC 2.0 objects with a `Content-Length` header counting **bytes**

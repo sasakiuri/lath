@@ -210,7 +210,7 @@ Project      init build doctor
 Manuscript   check verify format lint test ir audit ci doc
 Proof step   inspect search prove explain simplify try apply
 Exchange     import export roundtrip
-Services     serve lsp
+Services     serve lsp dev
 
 Start with lath doctor --json or lath verify Main.lath --json.
 For read-only project checks use lath ci DIR --json.
