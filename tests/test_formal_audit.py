@@ -6,11 +6,39 @@ from io import StringIO
 import json
 import unittest
 
-from tests.formal_audit import check_comparator, printed_axioms, read_records, reconcile
+from tests.formal_audit import (check_comparator, printed_axioms, proof_boundary, read_records,
+                                reconcile)
 from tools.formal_projects import ANTHROPIC
 
 
 SMALL = replace(ANTHROPIC, library=("Example",), targets=("Solution.one",))
+
+
+class SupportingProofs(unittest.TestCase):
+    def test_stop_only_at_named_helpers(self):
+        def row(*deps):
+            return dict(kind="theorem", dependencies=list(deps))
+
+        graph = {"main": row("helper", "shared"), "helper": row("shared", "aux"),
+                 "shared": row("aux"), "aux": row(), "other": row()}
+
+        def inspect():
+            return proof_boundary(graph, ("main", "other"), ("helper",))
+
+        original = inspect()
+        self.assertEqual(original["main"]["helpers"], ["helper"])
+        self.assertEqual(original["other"]["helpers"], [])
+        self.assertEqual(graph["helper"]["dependencies"], ["shared", "aux"])
+        graph["helper"] = row("other")
+        self.assertEqual(inspect(), original)
+        graph["shared"] = row("other")
+        self.assertNotEqual(inspect(), original)
+        for invalid in ((), ("helper", "helper"), ("missing",), ("main",)):
+            with self.assertRaises(ValueError):
+                proof_boundary(graph, ("main",), invalid)
+        graph["helper"]["kind"] = "axiom"
+        with self.assertRaisesRegex(ValueError, "Missing supporting theorem"):
+            inspect()
 
 
 def records(groups):

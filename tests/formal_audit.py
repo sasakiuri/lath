@@ -84,6 +84,29 @@ def checksum(entries, selected):
     return h.hexdigest()
 
 
+def proof_boundary(graph, targets, helpers):
+    """Hold all paths outside separately checked supporting proofs fixed.
+
+    The full graph still goes through reconcile. For this extra comparison,
+    stop only at the named helper theorems. In particular, do not erase a
+    dependency of a helper if any other path also leads to that dependency.
+    """
+    require(helpers and set(helpers).isdisjoint(targets)
+            and len(set(helpers)) == len(helpers), "Invalid supporting inventory")
+    boundary = graph.copy()
+    for name in helpers:
+        require(name in graph and graph[name]["kind"] == "theorem",
+                f"Missing supporting theorem {name}")
+        boundary[name] = dict(graph[name], dependencies=[])
+    encoded = {name: encode(row) for name, row in boundary.items()}
+    results = {}
+    for name in targets:
+        reached = closure(boundary, name)
+        results[name] = dict(reachable=len(reached), sha256=checksum(encoded, reached),
+                             helpers=sorted(reached.intersection(helpers)))
+    return results
+
+
 def reconcile(project, solution, challenge, printed):
     modules, claims, graph = solution
     interfaces, expected, other = challenge

@@ -6,6 +6,8 @@ an original implementation of a module being replaced.
 """
 
 import argparse
+import gzip
+from io import StringIO
 import json
 import os
 from pathlib import Path
@@ -13,7 +15,7 @@ import subprocess
 import tempfile
 
 from lath.backend import _valid_graph
-from tests.formal_audit import names
+from tests.formal_audit import names, proof_boundary, read_records
 from tests.formal_reference import INSPECT, ROOT, file_hash, objects
 from tests.qualification_explicit import core
 from tools.formal_projects import ANTHROPIC, AXIOMS, OPENAI, digest, environment, git, require
@@ -187,7 +189,27 @@ def check_baseline(project, baseline):
             "Wrong reference inventory")
 
 
-def freeze(project):
+def support_record(project, baseline, path, helpers, env):
+    """Recover the qualified graph, then inspect only the named helper bodies."""
+    [command] = [c for c in baseline["commands"] if c["argv"][-1] == "LathAudit.lean"]
+    raw = gzip.decompress(path.read_bytes())
+    require(digest(raw) == command["recordsSHA256"], "Changed reference graph")
+    modules, claims, graph = read_records(StringIO(raw.decode()))
+    require(tuple(claims) == project.targets, "Changed reference targets")
+    boundary = proof_boundary(graph, project.targets, helpers)
+    owners = {n: graph[n]["module"] for n in helpers}
+    require(all(m in modules and n in modules[m]["declarations"] for n, m in owners.items()),
+            "Foreign supporting theorem")
+    report = observe(env, f"import {project.solution}\n", helpers, (project.challenge,))
+    report.update(boundary=boundary, owners=owners, graphSHA256=digest(raw))
+    # Store the identity of the checked original proof. Its pretty printer
+    # output and generated arithmetic binders can be very large.
+    for term in report["terms"]:
+        del term["proof"], term["binders"]
+    return report
+
+
+def freeze(project, *, graph=None, helpers=()):
     """Only run against an existing byte-identical, qualified reference build."""
     base = ROOT / "docs/evidence" / (project.task + "-reference.json")
     baseline = json.loads(base.read_text())
@@ -201,13 +223,17 @@ def freeze(project):
     require({k: digest(v) for k, v in sources.items()} == baseline["inputs"], "Foreign sources")
     require(project.packages(root, sources, env)[1] == baseline["packages"], "Foreign packages")
     require(objects(path, project.import_roots) == baseline["objects"], "Foreign reference objects")
-    report = observe(lean_env(path, env), f"import {project.solution}\n",
-                     project.targets, (project.challenge,))
+    lean = lean_env(path, env)
+    if helpers:
+        report = support_record(project, baseline, graph, helpers, lean)
+    else:
+        report = observe(lean, f"import {project.solution}\n",
+                         project.targets, (project.challenge,))
+        for actual, checked in zip(report["terms"], baseline["audit"]["targets"], strict=True):
+            require(actual["type"]["core"] == checked["solution"]["core"] and
+                    actual["levelParams"] == checked["solution"]["levelParams"]
+                    and actual["axioms"] == checked["axioms"], "Reference evidence changed")
     require(objects(path, project.import_roots) == baseline["objects"], "Changed reference objects")
-    for actual, checked in zip(report["terms"], baseline["audit"]["targets"], strict=True):
-        require(actual["type"]["core"] == checked["solution"]["core"] and
-                actual["levelParams"] == checked["solution"]["levelParams"]
-                and actual["axioms"] == checked["axioms"], "Reference evidence changed")
     report.update(version=1, referenceSHA256=file_hash(base), upstream=project.revision,
                   lath=git(ROOT, "rev-parse", "HEAD").decode().strip(),
                   inspector=file_hash(INSPECT))
@@ -217,6 +243,11 @@ def freeze(project):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", choices=["OA02", "RP02"])
+    parser.add_argument("--graph", type=Path, help="Qualified LathAudit.jsonl.gz")
+    parser.add_argument("--helper", action="append", default=[], help="Local supporting theorem")
     args = parser.parse_args()
-    result = freeze(OPENAI if args.project == "OA02" else ANTHROPIC)
+    if bool(args.graph) != bool(args.helper):
+        parser.error("Specify both --graph and --helper for supporting proofs")
+    result = freeze(OPENAI if args.project == "OA02" else ANTHROPIC,
+                    graph=args.graph, helpers=args.helper)
     print(json.dumps(result, indent=2, ensure_ascii=False, sort_keys=True))

@@ -1,11 +1,15 @@
 """Check proof identity, scope and instance evidence on a tiny closed graph."""
 
 from copy import deepcopy
+import gzip
 from io import StringIO
 import json
+from pathlib import Path
+import tempfile
 import unittest
 
-from tests.formal_proofs import read_proofs, summarize
+from tests.formal_proofs import read_proofs, summarize, support_record
+from tools.formal_projects import OPENAI
 
 
 def choice():
@@ -27,6 +31,14 @@ def choice():
 
 
 class ProofEvidence(unittest.TestCase):
+    def test_unbound_reference_graph_cannot_supply_support(self):
+        command = {"argv": ["lean", "LathAudit.lean"], "recordsSHA256": "0" * 64}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "LathAudit.jsonl.gz"
+            path.write_bytes(gzip.compress(b"changed"))
+            with self.assertRaisesRegex(ValueError, "Changed reference graph"):
+                support_record(OPENAI, {"commands": [command]}, path, ("test",), {})
+
     def test_equal_types_do_not_hide_a_changed_proof(self):
         row = choice()
         original = summarize(row)
