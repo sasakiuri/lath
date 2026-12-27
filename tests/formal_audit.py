@@ -47,6 +47,33 @@ def read_records(stream):
     return tuple(groups.values())
 
 
+def explicit_tree(graph):
+    """Read the binders and explicit operands. The separate Core digest keeps all implicits."""
+    nodes = graph["nodes"]
+
+    def visit(i):
+        node = nodes[i]
+        kind = node["kind"]
+        if kind == "app":
+            args = []
+            while nodes[i]["kind"] == "app":
+                app = nodes[i]
+                if app["binderInfo"] == "Lean.BinderInfo.default":
+                    args.append(visit(app["argument"]))
+                i = app["function"]
+            return [visit(i), *reversed(args)]
+        if kind in ("lambda", "forall"):
+            return [kind, visit(node["domain"]), visit(node["body"])]
+        if kind == "bvar":
+            return node["index"]
+        if kind == "nat":
+            return ["nat", node["value"]]
+        require(kind == "const", f"Unexpected statement operand {kind}")
+        return node["name"]
+
+    return visit(graph["root"])
+
+
 def inspect_type(target):
     graph = target["typeExpr"]
     dependencies = set()
@@ -107,13 +134,14 @@ def proof_boundary(graph, targets, helpers):
     return results
 
 
-def check_headers(project, modules, challenge, headers):
+def check_headers(project, modules, challenge, headers, *, extra_imports=()):
     """Compare the compiled import graph with every screened source header.
 
     A module may re-export other modules without declaring any constants.
     Require it to be reachable from the entry point, independently of
     which of its declarations occur in a particular proof term.
     """
+    require(not set(extra_imports).intersection(project.import_roots), "Project import listed as external")
     require(headers.keys() == modules.keys() | {project.challenge}, "Incomplete source headers")
     require(challenge["imports"] == headers[project.challenge], "Changed challenge imports")
     reached = set()
@@ -130,12 +158,12 @@ def check_headers(project, modules, challenge, headers):
             if name in modules:
                 todo.append(name)
             else:
-                require(name in {"Init", "Mathlib", "Batteries.Tactic.Lemma"}
+                require(name in {"Init", "Mathlib", "Batteries.Tactic.Lemma", *extra_imports}
                         or name.startswith("Mathlib."), f"Foreign import in {module}")
     require(reached == modules.keys(), "Unimported project module")
 
 
-def reconcile(project, solution, challenge, printed, *, headers=None):
+def reconcile(project, solution, challenge, printed, *, headers=None, extra_imports=()):
     modules, claims, graph = solution
     interfaces, expected, other = challenge
     require(modules.keys() == set(project.modules), "Missing or foreign module")
@@ -143,7 +171,8 @@ def reconcile(project, solution, challenge, printed, *, headers=None):
     require(tuple(claims) == tuple(expected) == tuple(printed) == project.targets,
             "Incomplete or reordered targets")
     if headers is not None:
-        check_headers(project, modules, interfaces[project.challenge], headers)
+        check_headers(project, modules, interfaces[project.challenge], headers,
+                      extra_imports=extra_imports)
     owners = {}
     for m, data in modules.items():
         if headers is None:

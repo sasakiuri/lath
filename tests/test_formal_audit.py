@@ -101,6 +101,20 @@ class EvidenceControls(unittest.TestCase):
                 inspect()
             headers["Exports"].pop()
             modules["Exports"]["imports"].pop()
+        extra = "PrimeNumberTheoremAnd.Wiener"
+        headers["Exports"].append(extra)
+        modules["Exports"]["imports"].append(extra)
+        with self.assertRaisesRegex(ValueError, "Foreign import in Exports"):
+            inspect()
+        with self.assertRaisesRegex(ValueError, "Foreign import in Exports"):
+            reconcile(small, solution, challenge, printed, headers=headers,
+                      extra_imports=("PrimeNumberTheoremAnd",))
+        reconcile(small, solution, challenge, printed, headers=headers, extra_imports=(extra,))
+        with self.assertRaisesRegex(ValueError, "Project import listed as external"):
+            reconcile(small, solution, challenge, printed, headers=headers,
+                      extra_imports=(extra, small.challenge))
+        headers["Exports"].pop()
+        modules["Exports"]["imports"].pop()
         headers["Solution"].pop()
         modules["Solution"]["imports"].pop()
         with self.assertRaisesRegex(ValueError, "Unimported project module"):

@@ -4,7 +4,8 @@ from dataclasses import replace
 import gzip
 import shutil
 
-from tests.formal_audit import encode, inspect_type, printed_axioms, read_records, reconcile
+from tests.formal_audit import (encode, explicit_tree, inspect_type, printed_axioms,
+                                read_records, reconcile)
 from tests.formal_candidate import Manuscript
 from tests.formal_origins import effective_modules, origin_driver
 from tests.formal_proofs import read_proofs
@@ -27,33 +28,6 @@ DEFINITIONS = {
 SHARED = DEFINITIONS | {"N0star._proof_1"}
 HELPER = "Zeta23.thmA₀"
 PHYSICAL_GROUPS = "58489b02c1a60500a46ddc30bdba55c4009c1b63356a3625cd4930edd34ee88f"
-
-
-def explicit_tree(graph):
-    """Read the binders and explicit operands. The separate Core digest keeps all implicits."""
-    nodes = graph["nodes"]
-
-    def visit(i):
-        node = nodes[i]
-        kind = node["kind"]
-        if kind == "app":
-            args = []
-            while nodes[i]["kind"] == "app":
-                app = nodes[i]
-                if app["binderInfo"] == "Lean.BinderInfo.default":
-                    args.append(visit(app["argument"]))
-                i = app["function"]
-            return [visit(i), *reversed(args)]
-        if kind in ("lambda", "forall"):
-            return [kind, visit(node["domain"]), visit(node["body"])]
-        if kind == "bvar":
-            return node["index"]
-        if kind == "nat":
-            return ["nat", node["value"]]
-        require(kind == "const", f"Unexpected interval operand {kind}")
-        return node["name"]
-
-    return visit(graph["root"])
 
 
 def specification(*, cumulative=False):
