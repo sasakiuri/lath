@@ -1,4 +1,4 @@
-# The finite-dimensional step
+# From finite blocks to an operator on Hilbert space
 
 The goal of [lemma2](Lemma2.lath#L949) is to replace one nilpotent
 block by a much larger one. The larger operator must stay close to
@@ -54,9 +54,43 @@ companion calls the checked total function. It is never a premise.
 * [lemma2](Lemma2.lath#L949) chooses the perturbation small enough to
   keep `‖S − lift(t)‖ ≤ τ` and `‖S‖ ≤ 1`, then packages both properties.
 
+## 5. Iterate and control the errors
+
+A [Tower](Tower.lath#L837) has an isometry from each level to the next.
+Its [intertwining error](Tower.lath#L8402) on a vector `v` is at most
+`τ(n + 1) ‖v‖`. The [halving condition](Tower.lath#L5552) makes these
+errors summable. [Splitting](Tower.lath#L28639) takes one operator
+for each binary word of length `k` at level `b` and approximates their
+combined action by an element of `I1` at level `b + k`.
+
+[Level](Construction.lath#L633) stores the data of one block.
+[Link](Construction.lath#L1697) records what has to hold between two
+successive levels. [exists_next](Construction.lath#L2151) supplies both
+the new block and the link. The [sequence](Construction.lath#L9667)
+and its [links](Construction.lath#L11269) then produce
+[a tower](Construction.lath#L13843). The evaluation companions of
+`levelSeq`, `up`, `Vs` and `Cop` call the total definitions.
+
+## 6. Pass to the limit
+
+[exists_embed](Limit.lath#L10077) uses strict rank growth to obtain
+compatible isometries `J n` with dense union. The
+[limit operator](Limit.lath#L11987) is a contraction and satisfies
+
+```text
+‖T (J n v) − J n (Tₙ v)‖ ≤ 2 τ(n + 1) ‖v‖.
+```
+
+[isLimit_of_inter](Limit.lath#L5595) uses this estimate to control
+polynomials in the operator. The [projection error](Limit.lath#L18946)
+tends to zero for every vector. Finally,
+[no_invariant_subspace](Limit.lath#L19341) shows that every closed
+invariant complex subspace is zero or the whole space.
+[Main.lath](Main.lath) applies the construction to the specified space.
+
 ## Inspect the manuscripts
 
-These seven files were recovered from the typed declarations in
+These ten files were recovered from the typed declarations in
 [Anthropic's Minimal library](https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces/Minimal).
 See the [licence and attribution notices](../NOTICE) and the
 [Apache License 2.0](../../../../LICENSE). The comments above individual
@@ -64,4 +98,5 @@ declarations show the printed type. The following [explicit arguments](../../../
 give the actual type and value, including typeclass choices. They can
 be verbose. Search for a quoted public name to locate a definition or
 a use. An `abbreviate` line names a subexpression in that declaration.
+The five `family` declarations introduce constructors and recursors.
 [Main.lath](Main.lath) uses ordinary mathematical proof steps.
