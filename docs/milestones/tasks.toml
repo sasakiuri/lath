@@ -879,12 +879,12 @@ title = "Select a specific proof candidate"
 priority = "P2"
 milestone = "v0.9"
 dependencies = ["A01", "N03"]
-status = "In Progress"
+status = "Done"
 acceptance = "Show distinct scoped alternatives with premise identities, source ranges and missing conditions. Replay either of two equal-typed premises by choice while keeping the first-candidate default. Reject unknown, incomplete or stale selections without a write or a substitute proof."
 verify = "python3 tools/qualify.py run H01"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base c174b5566a4887fef5ba60250f0015585cbae466. Expose revision-bound candidate choices with evidence and missing conditions. Replay each equal-typed premise by identity and inspect the checked term. Keep the first-complete default and fail closed for invalid selections."
+evidence = "docs/evidence/H01.md"
+commit = "c6e9a4f0d3564c52c3951f9161ac7ce75dfa01da"
+issues = "All five checks passed on the recorded revision. Both Lean replays selected the requested binder. The CLI and v2 service leave the manuscript untouched. Editor actions remain separate."
 weight = 3
 
 [[task]]
@@ -893,12 +893,12 @@ title = "Preview a reason as an editor code action"
 priority = "P2"
 milestone = "v0.9"
 dependencies = ["H01", "A02", "A04"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Return the selected reason as a versioned edit of the hole alone. Match the CLI trial and the checked result for the edited document. Preserve comments, Unicode and CRLF. Reject a stale or cancelled action and keep other holes visible."
 verify = "python3 tools/qualify.py run H02"
 evidence = ""
 commit = ""
-issues = "Use the shared Rust trial service. The editor owns the buffer and decides whether to apply the edit."
+issues = "Codex on work at /workspace/lath, base c6e9a4f0d3564c52c3951f9161ac7ce75dfa01da. Present revision-bound choices as code actions. Use the same replay as the CLI and return a single versioned edit for explicit review. Test UTF-16, CRLF, stale results, cancellation and remaining goals."
 weight = 3
 
 [[task]]
