@@ -83,10 +83,35 @@ keeping the whole unit ball close in measure.
    than `h`. For [recovery](Recovery.lath#L361), sufficiently many
    independent multipliers have an average within `h` of one in L¹.
 
+## Build the example
+
+1. [Extend the coordinate map](FiniteCoordinates.lath#L1763) by fresh
+   coordinates. On the product, the new [unit vectors](ProductOperators.lath#L1449)
+   are nearly additive with the old ones. [Control of the product
+   operator](ProductApproximation.lath#L3944) gives approximation in
+   measure. [Joining the coordinates](Joining.lath#L1582) puts the old
+   and new functions in the same L¹ space.
+2. [Enlarge](Enlargement.lath#L379) a nonzero finite-dimensional space
+   using a finite net of its sphere. At [step](Stages.lath#L3529) `n`
+   take `h = (1/2)^(n+1)`. Each old unit vector lies within `2h` in norm
+   of an average of new unit vectors. Each summand `v` satisfies
+   `‖w + v‖ ≥ 2 − h` for every old unit vector `w`. Conversely, the new
+   unit ball lies within `h` of the old one in measure.
+3. Take the [closure of the union](Stages.lath#L3638). Strict growth
+   gives [infinite dimension](ClosedUnion.lath#L1215). The
+   [triangle inequality](MeasureDistance.lath#L2307) lets us sum the
+   errors back to a fixed finite stage, giving
+   [precompactness in measure](ClosedUnion.lath#L2582).
+4. For a [slice](LimitingSlices.lath#L880) given by `α < ℓ(x)`, choose
+   a unit vector inside it. Approximate this vector and the prescribed
+   direction at a common stage. When the average still lies in the
+   slice, some summand must also lie in it. The near-additivity bound
+   on that summand yields the [Daugavet property](LimitingSlices.lath#L2475).
+   [Main](Main.lath#L43) applies the modulus theorem to this space.
+
 ## Source and scope
 
-The first seven files and the ten from SliceCharacterization to Recovery
-recover the typed arguments from
+The 26 files with explicit arguments recover the typed arguments from
 [OpenAI's Daugavet library](https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/Analysis/Daugavet)
 under the [Apache License 2.0](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/LICENSE).
 Comments above declarations show the printed mathematical types.
@@ -94,6 +119,5 @@ The [explicit form](../../specification/explicit-arguments.md) includes
 all implicit and instance arguments in the actual applications. Its
 local abbreviations keep repeated terms shared. [ExactModuli](ExactModuli.lath)
 and [Main](Main.lath) use ordinary [library proof steps](../../specification/library-proofs.md).
-The existence of a subspace with the hypotheses needs the remaining
-construction, from finite coordinates through the closed union and
-limiting slices.
+The [separate calculation](../HalfEnvelope.lath) supplies
+`half_envelope` in UpperBounds.
