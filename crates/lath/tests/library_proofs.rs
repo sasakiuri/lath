@@ -6,6 +6,33 @@ use serde_json::json;
 const EXAMPLE: &str = include_str!("../../../tests/formal/Alternatives.lath");
 
 #[test]
+fn inline_functions_bind_only_their_own_bodies() {
+    let source = "module Example
+import Basic
+namespace Example
+theorem keep
+  show ∃ n : ℕ, ∀ x : ℕ, x = n → x = n
+proof
+  by construction 0, x ↦ h ↦
+    (h : x = 0)
+end
+";
+    let compiled = mir::library::compile(source).unwrap();
+    let out = &compiled["emission"];
+    let code = out["code"].as_str().unwrap();
+    assert!(code.contains("⟨0, (fun «x» => (fun «h» => («h» : («x» = 0))))⟩"));
+    let restored = recover(json!({"module":"Example","code":code}));
+    assert!(restored["source"]
+        .as_str()
+        .unwrap()
+        .contains("x ↦ h ↦ (h : x = 0)"));
+    reject(&source.replace("0, x ↦", "x, x ↦"), "scope.unknown");
+    reject(&source.replace("h ↦", "x ↦"), "scope.duplicate");
+    reject(&source.replace("h ↦", "second ↦"), "scope.unknown");
+    reject(&source.replace("x ↦", "fun x =>"), "syntax.invalid");
+}
+
+#[test]
 fn anonymous_quantifiers_retain_the_domain_and_require_a_witness() {
     let source = "module Examples.Pairs
 import Basic

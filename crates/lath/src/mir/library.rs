@@ -96,6 +96,13 @@ fn expression(g: &mut Graph, scope: &Scope, owner: &str, n: usize) -> Result<Str
         "judgment" => {
             let id = g.record(n, "expression", json!({"status":"pending"}));
             g.edge(owner, "expression", &id);
+            if g.kind(c[0]) == "NAME" && c.len() >= 3 && g.text(c[1]) == "↦" {
+                g.row_mut(&id)["form"] = json!("function");
+                let mut nested = scope.clone();
+                let x = bind(g, &mut nested, &id, c[0], "parameter")?;
+                let body = expression(g, &nested, &id, *c.last().unwrap())?;
+                return Ok(format!("(fun {x} => {body})"));
+            }
             if g.kind(c[0]) == "quantifier" {
                 let quantifier = g.words(c[0]);
                 let typ = expression(g, scope, &id, c[3])?;

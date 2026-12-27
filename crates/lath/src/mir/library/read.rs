@@ -97,7 +97,11 @@ impl<'a> Line<'a> {
         if !self.eat("(") {
             return self.atom();
         }
-        let result = if self.eat("¬") {
+        let result = if self.eat("fun") {
+            let x = self.binder()?;
+            self.need("=>")?;
+            format!("{x} ↦ {}", self.expr(d)?)
+        } else if self.eat("¬") {
             format!("¬ {}", self.expr(d)?)
         } else if let Some(q) = ["∀", "∃"].into_iter().find(|q| self.eat(q)) {
             let x = if self.eat("_") {

@@ -119,6 +119,12 @@ recursive access to the current claim.
 
 * Write application as `f(x, y)`. Each argument is a judgment. The proof
   checker infers omitted implicit arguments and instance arguments.
+* Write `x ↦ f(x)` for a function with its domain determined by the
+  surrounding type. The parameter is visible only in the right-hand
+  judgment. Chained binders associate to the right. For example,
+  `by construction T, M ↦ closed ↦ f(T, M, closed)` packages a witness
+  and a function of two arguments. Unknown parameters or conflicting
+  names fail resolution. An undetermined domain fails elaboration.
 * Write `(E : Set(X))` to check the coercion to the indicated type.
   A norm uses `‖x‖`. Multiplication, division and scalar multiplication
   (`•`) bind more tightly than addition and subtraction. Both groups
