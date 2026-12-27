@@ -87,3 +87,27 @@ its statement and a proof term. The language has no field for raw
 commands, tactics, saved proof objects, or evidence from another run.
 Check each result in the configured project with an independent original
 statement, a complete declaration inventory and transitive axiom checks.
+
+## Import a typed proof
+
+The [manuscript reader](../../tools/formal_import.py) takes a complete
+[declaration inventory](../formal-builds.md#inspect-all-declarations-including-private-helpers)
+from Lean. It checks lexical closure before assigning names. It orders
+local declarations by their dependencies, includes the displayed type as
+a comment and writes the actual type with all arguments underneath.
+A repeated expression with free variables becomes a local abbreviation
+whose parameters stand for those variables, from outermost to innermost.
+Two uses under different binders get different actual arguments.
+
+The reader handles total definitions and theorems. For an isolated,
+self-recursive evaluation companion named `_unsafe_rec`, it requires
+the same type and universe parameters as the total function. It writes
+the equation with recursive calls to that total function, and marks
+the change with a comment. It refuses any dependency on such a companion
+from another declaration. Reject other partial declarations, unsafe
+declarations, cycles and unsupported constructs. Preserve the original
+file separately. The source is a draft until independently checked at
+both endpoints.
+
+Run `python3 -m unittest -v tests.test_formal_import` for the name,
+sharing and negative controls.

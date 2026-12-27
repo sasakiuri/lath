@@ -1,0 +1,86 @@
+"""Controls for recovering lexical names and applications in the explicit form."""
+
+import unittest
+
+from tests.test_formal_declarations import example, read
+from tools.formal_declarations import Inventory
+from tools.formal_import import Expressions, aliases, manuscript, universe
+from tools.specification import parse
+
+
+def fixture():
+    group = read(example())
+    group.imports.append("Base")
+    return group
+
+
+class Manuscripts(unittest.TestCase):
+    def test_distinguish_identically_typed_premises(self):
+        group = fixture()
+        source = manuscript(group)
+        self.assertIn("∀ (A : Prop), ∀ (x : A), ∀ (y : A), A", source)
+        self.assertIn("by (A : Prop) ↦ (x : A) ↦ (y : A) ↦ x\n", source)
+        group.terms[7][-1] = 1
+        changed = manuscript(group)
+        self.assertEqual(changed, source.replace("↦ x\n", "↦ y\n"))
+        for s in (source, changed):
+            self.assertEqual(parse(s).children[0].kind, "explicitModule")
+
+    def test_distinct_local_names(self):
+        group = fixture()
+        group.terms[8][1] = ["α"]
+        group.terms[7][1] = ["α"]
+        result = manuscript(group)
+        self.assertIn('(alpha as "α" : A) ↦ (alpha_2 as "α" : A) ↦ alpha', result)
+        parse(result)
+
+    def test_two_different_scopes_use_the_same_abbreviation(self):
+        b = "Lean.BinderInfo.default"
+        terms = [["sort", 0], ["bound", 0], ["constant", ["F"], []], ["apply", 2, 1],
+                 ["function", ["x"], b, 0, 3], ["function", ["y"], b, 0, 3]]
+        exp = Expressions(terms, (4, 5), {("F",): "F"})
+        self.assertEqual(list(exp.describe(4, "type")),
+                         ["  abbreviate F_1(x) = F(x)", "  type (x : Prop) ↦ F_1(x)"])
+        self.assertEqual(list(exp.describe(5, "value")), ["  value (y : Prop) ↦ F_1(y)"])
+
+    def test_recursion_only_via_the_checked_parent(self):
+        parent = dict(fixture().declarations[0], type=1, content=["definition", 0, 1])
+        child = dict(parent, name=[*parent["name"], "_unsafe_rec"], partial=True,
+                     display=parent["display"] + "._unsafe_rec", content=["definition", 2, "opaque"])
+        group = Inventory("Example", ["Init", "Init", "Base"],
+                          [["sort", 0], ["sort", ["succ", 0]], ["constant", child["name"], []]],
+                          [child, parent])
+        source = manuscript(group)
+        self.assertTrue(source.endswith("  value first\nend\n"))
+        self.assertLess(source.index('as "Example.first"'), source.index('as "Example.first._unsafe_rec"'))
+        parse(source)
+        child["type"] = 0
+        with self.assertRaisesRegex(ValueError, "Partial"):
+            manuscript(group)
+        child["type"] = 1
+        group.declarations.append(dict(parent, display="Extra", name=["Extra"], content=["theorem", 2]))
+        with self.assertRaisesRegex(ValueError, "evaluation code"):
+            manuscript(group)
+
+    def test_reject_unrepresentable_and_unsafe_inputs(self):
+        for name in ("sorryAx", "a.b", "id\nimport Bad", "32"):
+            group = fixture()
+            group.declarations[0]["name"] = [name]
+            with self.assertRaisesRegex(ValueError, "Unsupported name"):
+                manuscript(group)
+        for flag in ("unsafe", "partial"):
+            group = fixture()
+            group.declarations[0][flag] = True
+            with self.assertRaisesRegex(ValueError, "declaration"):
+                manuscript(group)
+        group = fixture()
+        group.imports.append("Bad\nimport Other")
+        with self.assertRaisesRegex(ValueError, "Invalid module"):
+            manuscript(group)
+
+    def test_names_and_levels(self):
+        names = aliases([("A", "x")], {("B", "x"), ("A", "a"), ("A", "exact")})
+        self.assertEqual(len(set(names.values())), 4)
+        self.assertNotIn("exact", names.values())
+        self.assertEqual(universe(["imax", ["succ", ["param", ["u"]]], ["max", ["succ", 0], 0]]),
+                         "dependentMax(higher(u), max(1, 0))")
