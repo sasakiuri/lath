@@ -1272,6 +1272,24 @@ SUITES["W01"] = Suite(
 )
 
 
+SIMPLIFICATION_INPUTS = (
+    *dict.fromkeys((*REPLACEMENT_INPUTS, *SERVICE_INPUTS)),
+    "docs/milestones/Simplification.lath", "docs/milestones/Simplification.lean",
+    "docs/specification/simplification.md", "tests/qualification_h01.py", "tests/qualification_w01.py",
+)
+
+SUITES["W02"] = Suite(
+    "tests.qualification_w02",
+    (
+        "Simplification.test_both_endpoints",
+        "Simplification.test_cli_numeric_argument_and_stale_revision",
+        "Simplification.test_every_prefix",
+        "Simplification.test_false_identity",
+    ),
+    SIMPLIFICATION_INPUTS, binaries=REPLACEMENT_BINARIES, executables=("lean", "lake"),
+)
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
