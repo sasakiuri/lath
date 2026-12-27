@@ -123,7 +123,18 @@ python3 -m tests.formal_proofs OA02 --helper OAI.ExactModuli.no_equivalent_auc \
   --graph "$LATH_FORMAL_RESULTS/OA02/LathAudit.jsonl.gz"
 ```
 
-Each target's extra digest stops at the named helper. It includes every
+For the [four original Minimal.Main declarations](evidence/RP02-support.json),
+run the parallel inspection on revision
+`9d994097c9d14f3171903cf4179be07979d7a9d7`.
+
+```sh
+python3 -m tests.formal_proofs RP02 \
+  --helper IspMinimal.exists_no_invariant_subspace \
+  --helper IspMinimal.ℓ2_separable --helper IspMinimal.ℓ2_not_finiteDimensional \
+  --helper IspMinimal.theorem --graph "$LATH_FORMAL_RESULTS/RP02/LathAudit.jsonl.gz"
+```
+
+Each target's extra digest stops at the named helpers. It includes every
 declaration reached along another path, even if the helper uses that
 declaration too. The full dependency and axiom audit still follows every
 path through the helper. Its proof may change while its type, owner and

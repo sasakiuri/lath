@@ -1,0 +1,132 @@
+{
+  "boundary": {
+    "Solution.hilbert_space_form": {
+      "helpers": [
+        "IspMinimal.theorem"
+      ],
+      "reachable": 13932,
+      "sha256": "ee250e1add2146d0d50cb49791ff4cd083aefa0ed89651a9d8ae06ab75da2ac0"
+    },
+    "Solution.not_ISP": {
+      "helpers": [
+        "IspMinimal.exists_no_invariant_subspace",
+        "IspMinimal.ℓ2_not_finiteDimensional",
+        "IspMinimal.ℓ2_separable"
+      ],
+      "reachable": 19463,
+      "sha256": "7c03c1efbc8fc95901989f7f6f45963e46d7c6646cca3114a964661d4dc0e483"
+    },
+    "Solution.onL2": {
+      "helpers": [
+        "IspMinimal.exists_no_invariant_subspace"
+      ],
+      "reachable": 18322,
+      "sha256": "a0e84712a122030797ffa19f1baff783594edff026c5cf8550c5b6cbe1359bbe"
+    }
+  },
+  "graphSHA256": "8fa530e99afc0334ca9a30a05722305ecf5a0fcb0c640a03fc367fb23a536ced",
+  "inspector": "f66e63dd1f9bf4039e26bda07e44f2467bfa3d1f1db8a433eb4b9db05f56edd1",
+  "inspectorSHA256": "9caf9e4d292595eabb3776058be6510a1cff97f39fc135cccd08670ce7abb6c0",
+  "lath": "9d994097c9d14f3171903cf4179be07979d7a9d7",
+  "module": "InspectProofs",
+  "observationsSHA256": "076f27524d8757b09afc21064ee9b60f388f42eda6b0d415edb4a1a120a3cc25",
+  "owners": {
+    "IspMinimal.exists_no_invariant_subspace": "Minimal.Main",
+    "IspMinimal.theorem": "Minimal.Main",
+    "IspMinimal.ℓ2_not_finiteDimensional": "Minimal.Main",
+    "IspMinimal.ℓ2_separable": "Minimal.Main"
+  },
+  "referenceSHA256": "4ef30bada9f7ecd6123ce06a4b595ae9a1f46656fcb9f92c11b71376335ef85a",
+  "terms": [
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "body": {
+        "core": "2bbe12cd1d8fb9b68ea7e170327d1342ef4f083a9de5e8789fd5a3a1a26e8eb8",
+        "dependencies": 95,
+        "instances": 150,
+        "nodes": 562
+      },
+      "levelParams": [],
+      "name": "IspMinimal.exists_no_invariant_subspace",
+      "statement": "∃ T, ∀ (M : Submodule ℂ IspMinimal.ℓ2), IsClosed ↑M → (∀ x ∈ M, T x ∈ M) → M = ⊥ ∨ M = ⊤",
+      "type": {
+        "core": "63f81f9389793ee93aca181710d54cc4443c3b1d1380b42c6f89ad53fba85eb6",
+        "dependencies": 67,
+        "instances": 84,
+        "nodes": 278
+      }
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "body": {
+        "core": "e4c37262a05dffdfc4c2ae314656325d4611f8991d28fb43a5f17a9a770008d1",
+        "dependencies": 164,
+        "instances": 564,
+        "nodes": 2808
+      },
+      "levelParams": [],
+      "name": "IspMinimal.ℓ2_separable",
+      "statement": "TopologicalSpace.SeparableSpace IspMinimal.ℓ2",
+      "type": {
+        "core": "951afbd8f4c8e249c5682ebed182e7b66ac6e5a35e81f47d7c0f4059aa086424",
+        "dependencies": 18,
+        "instances": 12,
+        "nodes": 47
+      }
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "body": {
+        "core": "041d07c69a86e9a151f25be84bd707a0365d23d714ab4ad88868ad39e3c1fc1b",
+        "dependencies": 147,
+        "instances": 215,
+        "nodes": 1494
+      },
+      "levelParams": [],
+      "name": "IspMinimal.ℓ2_not_finiteDimensional",
+      "statement": "¬FiniteDimensional ℂ IspMinimal.ℓ2",
+      "type": {
+        "core": "755e29a01c52e08623c823d1404db0daf0eab53b986ba642daeb92fd7eab425a",
+        "dependencies": 36,
+        "instances": 33,
+        "nodes": 112
+      }
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "body": {
+        "core": "9e723db255e92a85e79177b93626541393b48d7981ec90df14649055dc50ccdd",
+        "dependencies": 61,
+        "instances": 690,
+        "nodes": 1916
+      },
+      "levelParams": [],
+      "name": "IspMinimal.theorem",
+      "statement": "∃ H x x_1,\n  ∃ (_ : CompleteSpace H),\n    TopologicalSpace.SeparableSpace H ∧\n      ¬FiniteDimensional ℂ H ∧ ∃ T, ∀ (M : Submodule ℂ H), IsClosed ↑M → (∀ x_3 ∈ M, T x_3 ∈ M) → M = ⊥ ∨ M = ⊤",
+      "type": {
+        "core": "6110d60dc52a9bd3cd2f10cba719a7f8cc85a9f48ec6d0987f12b60362dad4f0",
+        "dependencies": 39,
+        "instances": 286,
+        "nodes": 1071
+      }
+    }
+  ],
+  "upstream": "6bb031d7ecd6f25331359cd20e5d4333f389da9b",
+  "version": 1
+}
