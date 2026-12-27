@@ -1041,6 +1041,16 @@ SUITES["RP03"] = Suite(
     ISP_INPUTS, binaries=SCALAR_BINARIES, executables=(*FORMAL_TOOLS, "nanoda_bin"),
 )
 
+SUITES["RP04"] = Suite(
+    "tests.qualification_rp04",
+    (
+        "Solution.test_all_three_proofs",
+        "Solution.test_concrete_and_existential_spaces",
+        "Solution.test_forbidden_imports_and_admissions",
+    ),
+    ISP_INPUTS, binaries=SCALAR_BINARIES, executables=(*FORMAL_TOOLS, "nanoda_bin"),
+)
+
 SUITES["OA03"] = Suite(
     "tests.qualification_oa03",
     (

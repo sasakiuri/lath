@@ -139,6 +139,7 @@ the Lath root with a fresh results directory.
 cargo build --release --locked --offline --bin lath-preview --example derive_probe
 python3 tools/qualify.py run RP03 > "$LATH_FORMAL_RESULTS/RP03.json"
 python3 tools/qualify.py run OA03 > "$LATH_FORMAL_RESULTS/OA03.json"
+python3 tools/qualify.py run RP04 > "$LATH_FORMAL_RESULTS/RP04.json"
 ```
 
 Use `target/release/lath-preview library-proof` with the Lath manuscript
@@ -155,11 +156,19 @@ objects. Only external package trees are linked. It compares each new
 body with the archived reference proof and each statement with both
 the reference and the independently compiled challenge.
 
-Each suite replays its real scalar manuscript against the original
-supporting lemma on Lean 4.34.1, using two distinct environments. It
+Each subset suite replays its real scalar manuscript against the original
+supporting lemma on Lean 4.34.1 in two distinct environments. It
 also tests incorrect arguments, forbidden imports and a change that
 still passes the kernel. The subset runs make no claim of a complete
 upstream comparison. That requires OA04 and RP04 respectively.
+
+RP04 generates all of `Solution` in one pass. It checks every entry
+point's type, body, module and dependencies against RP02. It runs the
+unchanged `scripts/PrintAxioms.lean` and Comparator with both
+kernel checks. The audit lists `Statement` and the 11 retained
+`Minimal` modules. The negative cases swap the two applications and
+then substitute an otherwise valid concrete-space theorem for the
+existential theorem.
 
 The scalar replay keeps the original 4.19 import and binder names.
 The 4.34.1 project reports the module rename to
