@@ -274,7 +274,7 @@ formalization.
 to explicit witness fields and ordered arguments under the
 [Apache License 2.0](../../LICENSE).
 
-[Solution.lath](isp-hilbert-spaces/Solution.lath) adapts the argument in
+[Solution.lath](isp-hilbert-spaces/Solution.lath) adapts all three proofs in
 [Solution.lean](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces/Solution.lean)
 to the [library proof extension](../specification/library-proofs.md).
 Copyright 2026 Anthropic, PBC, under the [Apache License 2.0](../../LICENSE).

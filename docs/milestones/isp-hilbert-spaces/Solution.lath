@@ -5,11 +5,20 @@ import Statement
 import Minimal.Main
 namespace Solution
 
+use Statement.OnL2 as OnL2
 use Statement.ISP as ISP
+use Statement.HilbertSpaceForm as HilbertSpaceForm
 use Statement.L2 as Hilbert
 use IspMinimal.exists_no_invariant_subspace as operator
 use "IspMinimal.ℓ2_separable" as separable
 use "IspMinimal.ℓ2_not_finiteDimensional" as infinite
+use IspMinimal.theorem as existence
+
+theorem onL2
+  show OnL2
+proof
+  by operator
+end
 
 theorem not_ISP
   show ¬ ISP
@@ -23,4 +32,10 @@ proof
     by contradiction nonzero bottom
   case right whole
     by contradiction proper whole
+end
+
+theorem hilbert_space_form
+  show HilbertSpaceForm
+proof
+  by existence
 end
