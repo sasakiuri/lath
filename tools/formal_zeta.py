@@ -2,13 +2,11 @@
 
 from dataclasses import replace
 import json
-from pathlib import Path
 
 from tools.formal_projects import (ANTHROPIC, Project, Toolchain, digest, git,
-                                   module_file, require, run)
+                                   parsed_headers, require)
 
 
-IMPORTS = Path(__file__).resolve().parents[1] / "backends/lean/formal/Imports.lean"
 TOOLCHAIN = Toolchain(
     "4.33.0-rc2", "d8b18978322de05a8f3dba51ef03cf5461676c17",
     "51e6992efd06126df61a496bebf8f49482a4e129", "tools33",
@@ -68,18 +66,7 @@ def project(root):
 
 
 def headers(root, upstream, files, env):
-    # Parse imports with the pinned compiler without evaluating project code.
-    # Inspect only the exact files already matched with their Git blobs.
-    names = [module_file(m) for m in upstream.import_roots]
-    path = root / upstream.checkout / upstream.directory
-    require(all((path / n).read_bytes() == files[n] for n in names), "Changed upstream module")
-    rows = run(["lean", "--run", str(IMPORTS), *names], path, env).decode().splitlines()
-    result = {}
-    for expected, line in zip(names, rows, strict=True):
-        name, imports = json.loads(line)
-        require(name == expected and isinstance(imports, list)
-                and all(isinstance(i, str) and i for i in imports), "Invalid import header")
-        result[name[:-5].replace("/", ".")] = imports
+    result = parsed_headers(root, upstream, files, env)
     require(fingerprint(result) == HEADERS, "Changed zeta23 import graph")
     return result
 

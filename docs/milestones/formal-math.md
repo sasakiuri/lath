@@ -234,7 +234,17 @@ on the OpenAI pin. Match [the exact statement](https://github.com/openai/math/bl
 of `OAI.riemannZeta_ne_zero_of_seven_eighths_lt_re`. The hypothesis is
 $7/8 < \operatorname{Re}(s)$. The extra pole condition in the neighboring
 Dirichlet character theorem in [Nonvanishing.lean](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/NumberTheory/DirichletL/Nonvanishing.lean)
-must stay out of this claim. For OA10 regenerate its complete local
+must stay out of this claim.
+
+The [source inventory](../../tools/formal_nonvanishing.py) reads 2,926
+DirichletL files and the challenge at the pinned OpenAI revision. Of
+these library modules, 2,924 are reachable from Nonvanishing. The two
+unreachable modules are Hecke.Nonvanishing and
+Hecke.ConditionalNonvanishing. The challenge imports Mathlib independently.
+The original theorem roster contains one target. The source selection
+does not establish a checked proof.
+
+For OA10 regenerate its complete local
 proof dependency graph and require 1/1 with the unchanged comparison.
 Record this independently of the Daugavet project.
 

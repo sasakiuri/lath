@@ -7,6 +7,7 @@ directories enter the build. A run has its own project and output directory.
 
 from dataclasses import dataclass
 from hashlib import sha256
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -52,6 +53,50 @@ def git(cwd, *args, env=None):
 
 def module_file(module):
     return module.replace(".", "/") + ".lean"
+
+
+def blobs(repo, revision, directory, names):
+    """Compare each selected path to one full Git blob in a single process."""
+    require(names and len(set(names)) == len(names)
+            and all(n and not any(c in n for c in "\n\r\0")
+                    and not Path(n).is_absolute() and ".." not in Path(n).parts for n in names),
+            "Invalid upstream file inventory")
+    queries = "".join(f"{revision}:{directory}/{n}\n" for n in names).encode()
+    result = subprocess.run(
+        ["git", "--no-replace-objects", "-c", "core.fsmonitor=false", "cat-file", "--batch"],
+        cwd=repo, env=dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="file"),
+        capture_output=True, input=queries, timeout=180, check=True,
+    )
+    stream = BytesIO(result.stdout)
+    for name in names:
+        header = stream.readline().split()
+        require(len(header) == 3 and header[1] == b"blob" and header[2].isdigit(),
+                f"Expected an upstream blob for {name}")
+        size = int(header[2])
+        data = stream.read(size)
+        require(len(data) == size and stream.read(1) == b"\n", f"Truncated Git object {name}")
+        yield name, data
+    require(not stream.read(1), "Unexpected upstream object")
+
+
+def parsed_headers(root, upstream, files, env):
+    """Use the pinned parser on the reviewed source bytes, without importing modules."""
+    parser = Path(__file__).resolve().parents[1] / "backends/lean/formal/Imports.lean"
+    names = [module_file(m) for m in upstream.import_roots]
+    path = root / upstream.checkout / upstream.directory
+    require(all((path / n).read_bytes() == files[n] for n in names), "Changed upstream module")
+    result = {}
+    # Bound the argument list even for several thousand long module names.
+    for start in range(0, len(names), 400):
+        group = names[start:start + 400]
+        rows = run(["lean", "--run", str(parser), *group], path, env).decode().splitlines()
+        for expected, line in zip(group, rows, strict=True):
+            name, imports = json.loads(line)
+            require(name == expected and isinstance(imports, list)
+                    and all(isinstance(i, str) and i for i in imports), "Invalid import header")
+            result[name[:-5].replace("/", ".")] = imports
+    require(len(result) == len(names), "Duplicate import header")
+    return result
 
 
 @dataclass(frozen=True)
@@ -119,10 +164,9 @@ class Project:
             patches = git(project, "ls-tree", "-r", "--name-only", self.revision, "--", "patches/")
             names.extend(patches.decode().splitlines())
         files = {}
-        for name in names:
+        for name, data in blobs(repo, self.revision, self.directory, names):
             path = project / name
             require(path.resolve() == path and path.is_file(), f"Missing source {name}")
-            data = git(repo, "cat-file", "blob", f"{self.revision}:{self.directory}/{name}")
             require(data == path.read_bytes(), f"Uncommitted upstream source {name}")
             files[name] = data
         self.validate(files)
