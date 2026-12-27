@@ -100,6 +100,13 @@ pub(super) fn plan<'s>(tree: &Tree<'s>) -> Vec<Piece<'s>> {
         }
         match node.kind {
             "parameter" => plan[start(tree, id)].before = 0,
+            "power" if plan[start(tree, id)].text == "-" => {
+                let operand = &mut plan[start(tree, node.children[1])];
+                // Two adjacent minus signs would introduce a line comment.
+                if operand.text != "-" {
+                    operand.before = 0;
+                }
+            }
             "linkStep" => plan[start(tree, node.children[2])].before = 2,
             _ => (),
         }

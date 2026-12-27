@@ -223,7 +223,23 @@ pub(super) fn check(
             continue;
         }
         if let Some(code) = local(node, approved) {
-            issues.push(problem(node, code));
+            let mut issue = problem(node, code);
+            if code == "type.mismatch" {
+                let args: Option<Vec<_>> = node["args"].as_array().and_then(|args| {
+                    args.iter()
+                        .map(|key| by_id.get(key.as_str()?)?["type"].as_str())
+                        .collect()
+                });
+                if let Some(types) = args.filter(|ts| !ts.is_empty()) {
+                    let op = node["op"].as_str().unwrap_or_default();
+                    let domains = types.join(", ");
+                    issue["actual"] = json!(types);
+                    issue["message"] = json!(format!(
+                        "Cannot apply {op} to operands of type {domains} in this context."
+                    ));
+                }
+            }
+            issues.push(issue);
         }
         let label = if node["kind"] == "declaration" {
             node["name"].as_str()

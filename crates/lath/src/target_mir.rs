@@ -66,10 +66,16 @@ pub(crate) fn name(row: &Value) -> Result<&str> {
 
 pub(crate) fn ty(t: &str) -> Result<&str> {
     match t {
-        "Prop" | "ℕ" | "ℝ" | "ℕ → ℕ" | "ℕ → ℝ" | "ℝ → ℕ" | "ℝ → ℝ" | "ℕ → Prop" | "ℝ → Prop" => {
+        "Prop" => Ok(t),
+        _ if mir::scalar_domain(t) => Ok(t),
+        _ if t.split_once(" → ").is_some_and(|(a, b)| {
+            mir::scalar_domain(a) && (mir::scalar_domain(b) || b == "Prop")
+        }) =>
+        {
             Ok(t)
         }
         "Set ℕ" => Ok("_root_.Set ℕ"),
+        "Set ℤ" => Ok("_root_.Set ℤ"),
         "Set ℝ" => Ok("_root_.Set ℝ"),
         _ => Err(invalid("unsupported type")),
     }
@@ -329,7 +335,7 @@ impl<'a> Graph<'a> {
             let digits = text(&row["value"])?;
             check(
                 args.is_empty()
-                    && matches!(t, "ℕ" | "ℝ")
+                    && mir::scalar_domain(t)
                     && !digits.is_empty()
                     && digits.bytes().all(|b| b.is_ascii_digit()),
                 "invalid numeral",
@@ -339,7 +345,7 @@ impl<'a> Graph<'a> {
         if op == "annotate" {
             let arg = self.one(id, "operand")?;
             check(
-                matches!(t, "ℕ" | "ℝ") && row["value"] == t && self.row(arg)?["type"] == t,
+                mir::scalar_domain(t) && row["value"] == t && self.row(arg)?["type"] == t,
                 "invalid scalar annotation",
             )?;
             let body = self.term(arg, scope, seen, depth + 1)?;
@@ -386,7 +392,8 @@ impl<'a> Graph<'a> {
             }
             ("⊥", [], None) => "_root_.False".to_owned(),
             ("¬", [a], None) => format!("(¬ {a})"),
-            ("↑", [a], None) => format!("(↑{a} : ℝ)"),
+            ("↑" | "↑ℤ", [a], None) => format!("(↑{a} : {t})"),
+            ("neg", [a], None) => format!("(-{a})"),
             ("max", [a, b], None) => format!("(_root_.Max.max {a} {b})"),
             ("abs", [a], None) => format!("(|{a}|)"),
             ("^ 2", [a], None) => format!("({a} ^ (2 : ℕ))"),
@@ -405,10 +412,10 @@ impl<'a> Graph<'a> {
     fn definition(&self, id: &'a str, scope: &mut Scope<'a>, result: &str) -> Result<String> {
         let body = self.one(id, "body")?;
         match self.targets(id, "binds") {
-            [] if matches!(result, "ℕ" | "ℝ") => self.expression(body, scope, result),
+            [] if mir::scalar_domain(result) => self.expression(body, scope, result),
             [arg] => {
                 let (n, domain) = self.bind(arg, scope)?;
-                check(matches!(domain, "ℕ" | "ℝ"), "unsupported parameter domain")?;
+                check(mir::scalar_domain(domain), "unsupported parameter domain")?;
                 match text(&self.row(arg)?["role"])? {
                     "set_element" if result == format!("Set {domain}") => {
                         let predicate = self.expression(body, scope, "Prop")?;
@@ -448,7 +455,7 @@ impl<'a> Graph<'a> {
             let (n, _) = self.bind(arg, scope)?;
             binders.push(match binder.get("implicit") {
                 None => format!("(«{n}» : {typ})"),
-                Some(Value::Bool(true)) if !premises && matches!(typ.as_str(), "ℕ" | "ℝ") => {
+                Some(Value::Bool(true)) if !premises && mir::scalar_domain(typ.as_str()) => {
                     format!("{{«{n}» : {typ}}}")
                 }
                 _ => return Err(invalid("invalid binder visibility")),

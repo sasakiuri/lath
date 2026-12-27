@@ -70,7 +70,8 @@ The second column of each pair is a syntax error even before typing.
   explicit or legacy application is inert syntax until resolution and
   type checking. Reject tactics, commands and unresolved placeholders.
 * In decreasing precedence use parentheses, absolute value and application, square,
-  multiplication and division, addition and subtraction, intersection, union, comparison, negation,
+  unary minus, multiplication and division, addition and subtraction, intersection,
+  union, comparison, logical negation,
   conjunction, disjunction, implication, equivalence. Fold repeated binary
   operators left except for right-associative implication and composition.
   Always enclose composition in parentheses, as in `(g ∘ f)(x)`. Comparison,
@@ -89,7 +90,9 @@ The second column of each pair is a syntax error even before typing.
 
 The [real scalar extension](real-scalars.md) adds qualified claims,
 implicit scalar parameters, four operations and explicit real proof rules.
-See its version and typing restrictions before consuming an extended graph.
+The [integer extension](integers.md) adds ℤ, unary minus, subtraction
+over ℕ and ℤ and an explicit cast from ℕ to ℤ. Check the extension
+versions and typing restrictions before consuming an extended graph.
 
 Write Γ for the ordered scope and Γ ⊢ e : T for a uniquely resolved term.
 A name denotes the identity introduced at its binding site. Reject a second
@@ -111,7 +114,7 @@ source names and report any collision on reification.
    the internal audit.
 2. `let` introduces ordered, fixed parameters. Names in one binding share
    the given signature. A `Prop` parameter is a proposition, not evidence
-   for it. Functions and predicates have a single argument in ℕ or ℝ.
+   for it. Functions and predicates have a single argument in a supported scalar domain.
    Only scalar elements can be quantified. Γ, x : T ⊢ P : Prop yields
    Γ ⊢ ∀ x : T, P : Prop and Γ ⊢ ∃ x : T, P : Prop. A type binder
    contributes no set-membership assumption. Bound membership uses

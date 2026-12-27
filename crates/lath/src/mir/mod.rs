@@ -18,10 +18,10 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashMap};
 
 pub(crate) use diagnostics::is_library;
-pub(crate) use expression::signature;
-pub(crate) use logic::alpha;
+pub(crate) use expression::{scalar as scalar_domain, signature};
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 pub(crate) use logic::reason_types;
+pub(crate) use logic::{alpha, reflexive};
 
 #[cfg(target_os = "linux")]
 pub(crate) fn reduce(mir: &Value, term: &Value) -> Result<Value, &'static str> {
@@ -63,6 +63,13 @@ pub(crate) fn extensions(rows: &[Value]) -> Option<Value> {
     if rows.iter().any(scalar_extension) {
         tags["realScalars"] = json!(1);
     }
+    if rows.iter().any(|row| {
+        row["type"].as_str().is_some_and(|ty| ty.contains('ℤ'))
+            || matches!(row["op"].as_str(), Some("neg" | "↑ℤ"))
+            || (row["op"] == "-" && row["type"] == "ℕ")
+    }) {
+        tags["integerScalars"] = json!(1);
+    }
     if rows.iter().any(|row| row["form"] == "replacement") {
         tags["directedEquality"] = json!(1);
     }
@@ -71,7 +78,8 @@ pub(crate) fn extensions(rows: &[Value]) -> Option<Value> {
 
 fn scalar_extension(row: &Value) -> bool {
     row["implicit"] == true
-        || matches!(row["op"].as_str(), Some("abs" | "max" | "-" | "/"))
+        || matches!(row["op"].as_str(), Some("abs" | "max" | "/"))
+        || (row["op"] == "-" && row["type"] == "ℝ")
         || row["form"] == "scalar"
         || (row["kind"] == "declaration" && row["name"].as_str().is_some_and(|n| n.contains('.')))
 }
@@ -249,7 +257,7 @@ impl<'s> Graph<'s> {
                         .get(&self.words(*arg))?
                         .1
                         .clone()
-                        .filter(|t| matches!(t.as_str(), "ℕ" | "ℝ"));
+                        .filter(|t| scalar_domain(t));
                 }
             }
             return None;

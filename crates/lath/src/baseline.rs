@@ -13,6 +13,7 @@ type Checked<T> = Result<T, Error>;
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Scalar {
     Natural,
+    Integer,
     Real,
 }
 
@@ -20,6 +21,7 @@ impl Scalar {
     fn lean(self) -> &'static str {
         match self {
             Self::Natural => "ℕ",
+            Self::Integer => "ℤ",
             Self::Real => "ℝ",
         }
     }
@@ -100,6 +102,7 @@ impl<'a> Interpreter<'a> {
     fn domain(&self, id: usize) -> Scalar {
         match self.token(id) {
             "ℕ" => Scalar::Natural,
+            "ℤ" => Scalar::Integer,
             "ℝ" => Scalar::Real,
             _ => unreachable!("domain from the manuscript grammar"),
         }
@@ -192,7 +195,7 @@ impl<'a> Interpreter<'a> {
                     ("=", Number(_) | Set(_) | Function(_, Some(_)), _) if l == r => {
                         (Prop, call("Eq"))
                     }
-                    ("-", Number(Scalar::Real), Number(Scalar::Real)) => (*l, call("HSub.hSub")),
+                    ("-", Number(a), Number(b)) if a == b => (*l, call("HSub.hSub")),
                     ("/", Number(Scalar::Real), Number(Scalar::Real)) => (*l, call("HDiv.hDiv")),
                     ("+", Number(a), Number(b)) if a == b => (*l, call("HAdd.hAdd")),
                     ("*" | "·" | "×", Number(a), Number(b)) if a == b => (*l, call("HMul.hMul")),
@@ -217,7 +220,7 @@ impl<'a> Interpreter<'a> {
                 results.retain(|(ty, _)| *ty == domain);
             }
             if results.len() != 1 {
-                return Err(self.error(id, "ambiguous ℕ or ℝ comparison, annotate a numeral"));
+                return Err(self.error(id, "ambiguous ℕ, ℤ or ℝ comparison, annotate a numeral"));
             }
         }
         if results.is_empty() {
@@ -233,7 +236,7 @@ impl<'a> Interpreter<'a> {
         let one = |typ, code| Ok(vec![(typ, code)]);
         match (self.kind(id), children) {
             ("reference", _) => self.reference(id),
-            ("NUM", _) => Ok([Natural, Real]
+            ("NUM", _) => Ok([Natural, Integer, Real]
                 .into_iter()
                 .map(|d| (Number(d), format!("({} : {})", self.token(id), d.lean())))
                 .collect()),
@@ -241,9 +244,19 @@ impl<'a> Interpreter<'a> {
                 let ty = Number(self.domain(*dom));
                 one(ty, self.expected(*value, ty)?)
             }
-            ("cast", [_, _, value, _, _, _]) => {
+            ("cast", [_, _, value, _, target, _]) => {
                 let arg = self.expected(*value, Number(Natural))?;
-                one(Number(Real), format!("(_root_.Nat.cast {arg} : ℝ)"))
+                let ty = self.domain(*target);
+                one(
+                    Number(ty),
+                    format!("(_root_.Nat.cast {arg} : {})", ty.lean()),
+                )
+            }
+            ("power", [sign, value])
+                if self.children(*sign).is_empty() && self.token(*sign) == "-" =>
+            {
+                let arg = self.expected(*value, Number(Integer))?;
+                one(Number(Integer), format!("(_root_.Neg.neg {arg})"))
             }
             ("maximum", [_, a, b] | [_, _, a, _, b, _]) => {
                 let x = self.expected(*a, Number(Real))?;

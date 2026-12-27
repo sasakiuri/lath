@@ -20,7 +20,7 @@ ALIASES = {
 }
 
 
-def _signatures() -> dict[tuple[str, ...], str]:
+def _signatures(domains) -> dict[tuple[str, ...], str]:
     signatures = {
         ("⊥",): "Prop",
         ("¬", "Prop"): "Prop",
@@ -28,7 +28,7 @@ def _signatures() -> dict[tuple[str, ...], str]:
     }
     for op in ("∧", "∨", "→", "↔"):
         signatures[op, "Prop", "Prop"] = "Prop"
-    for t in DOMAINS:
+    for t in domains:
         for op in ("+", "*"):
             signatures[op, t, t] = t
         signatures["^ 2", t] = t
@@ -43,16 +43,28 @@ def _signatures() -> dict[tuple[str, ...], str]:
         for op in ("∩", "∪"):
             signatures[op, s, s] = s
         signatures["apply", f"{t} → Prop", t] = "Prop"
-    for t, u in product(DOMAINS, repeat=2):
+    for t, u in product(domains, repeat=2):
         f = f"{t} → {u}"
         signatures["apply", f, t] = u
         signatures["=", f, f] = "Prop"
-        for v in DOMAINS:
+        for v in domains:
             signatures["∘", f"{u} → {v}", f] = f"{t} → {v}"
     return signatures
 
 
-SIGNATURES = _signatures()
+# The public v1 fixture roster is frozen. The preview extends the same
+# signatures to integer arguments, with explicit cast destinations.
+SIGNATURES = _signatures(DOMAINS)
+PREVIEW_DOMAINS = (*DOMAINS, "ℤ")
+PREVIEW_SIGNATURES = {
+    **_signatures(PREVIEW_DOMAINS),
+    **{("-", t, t): t for t in PREVIEW_DOMAINS},
+    ("neg", "ℤ"): "ℤ",
+    ("↑ℤ", "ℕ"): "ℤ",
+    ("abs", "ℝ"): "ℝ",
+    ("max", "ℝ", "ℝ"): "ℝ",
+    ("/", "ℝ", "ℝ"): "ℝ",
+}
 
 
 def operation(symbol: str, *types: str) -> str:

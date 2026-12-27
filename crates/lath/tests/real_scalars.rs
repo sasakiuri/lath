@@ -77,7 +77,7 @@ fn scalar_rules_fail_on_wrong_premises_or_goals() {
 
 #[test]
 fn real_operators_require_real_operands() {
-    for term in ["|n|", "n - 1", "n / 2", "max(n, 0)", "max 0 n"] {
+    for term in ["|n|", "n - (1 : ℝ)", "n / 2", "max(n, 0)", "max 0 n"] {
         reject(
             &format!("lemma wrong\nlet n ∈ ℕ\nshow {term} = n\nproof\nby reflexivity\nend\n"),
             "type.mismatch",

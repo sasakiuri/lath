@@ -8,7 +8,7 @@ import hashlib
 import json
 from collections import Counter
 
-from tools.spec_catalog import ALIASES, SIGNATURES
+from tools.spec_catalog import ALIASES, PREVIEW_SIGNATURES as SIGNATURES
 from tools.spec_mir_expr import EXPRESSIONS, lower
 from tools.specification import GRAMMAR, parse, tokens
 
@@ -438,9 +438,13 @@ def export(source: str, production: str = "document", *, unit: str = "Main") -> 
         return result
     graph = _Graph(root)
     graph.build(root)
-    if any(r.get("implicit") or r.get("op") in ("abs", "max", "-", "/") or r.get("form") == "scalar" or
+    if any(r.get("implicit") or r.get("op") in ("abs", "max", "/") or r.get("form") == "scalar" or
+           (r.get("op") == "-" and r.get("type") == "ℝ") or
            r["kind"] == "declaration" and "." in r["name"] for r in graph.nodes.values()):
         result["extensions"] = {"realScalars": 1}
+    if any("ℤ" in (r.get("type") or "") or r.get("op") in ("neg", "↑ℤ") or
+           (r.get("op") == "-" and r.get("type") == "ℕ") for r in graph.nodes.values()):
+        result.setdefault("extensions", {})["integerScalars"] = 1
     if any(r.get("form") == "replacement" for r in graph.nodes.values()):
         result.setdefault("extensions", {})["directedEquality"] = 1
     result.update(syntax=graph.syntax, nodes=list(graph.nodes.values()), edges=graph.edges)

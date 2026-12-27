@@ -55,6 +55,7 @@ impl<'a> Tokens<'a> {
             let word = match text {
                 "Max.max" => "max",
                 "Real" => "ℝ",
+                "Int" => "ℤ",
                 "Nat" => "ℕ",
                 "False" => "⊥",
                 w => w
@@ -108,7 +109,7 @@ impl<'a> Tokens<'a> {
                 _ => false,
             })?;
             let domain = rest.get(colon + 1..end)?.to_vec();
-            let premise = !matches!(*domain.first()?, "ℕ" | "ℝ" | "Set" | "Prop");
+            let premise = !matches!(*domain.first()?, "ℕ" | "ℤ" | "ℝ" | "Set" | "Prop");
             parameters.push(Binding {
                 span: [self.0.get(start)?.0[0], self.0.get(start + end + 1)?.0[1]],
                 names: rest[..colon].to_vec(),

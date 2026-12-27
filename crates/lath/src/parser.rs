@@ -540,6 +540,7 @@ fn abstract_tree(source: &str, syntax: &[Syntax]) -> Vec<Ast> {
             "expression" | "proposition" if c.len() == 2 => {
                 emit("apply", None, vec![child(0), child(1)], origin)
             }
+            "power" if c.len() == 2 && word(0) == "-" => emit("neg", None, vec![child(1)], origin),
             "power" if c.len() == 2 => emit("^ 2", None, vec![child(0)], origin),
             "maximum" => {
                 let (left, right) = if c.len() == 3 { (1, 2) } else { (2, 4) };
@@ -547,6 +548,7 @@ fn abstract_tree(source: &str, syntax: &[Syntax]) -> Vec<Ast> {
             }
             "absolute" => emit("abs", None, vec![child(1)], origin),
             "atom" if c.len() == 5 => emit("annotate", None, vec![child(1), child(3)], origin),
+            "cast" if word(4) == "ℤ" => emit("↑ℤ", None, vec![child(2)], origin),
             "cast" => emit("↑", None, vec![child(2)], origin),
             "composition" => {
                 let operand = |i| {

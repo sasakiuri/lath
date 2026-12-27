@@ -51,7 +51,7 @@ pub(super) fn tokens(doc: &Document) -> Option<Value> {
                 }
                 continue;
             }
-            Kind::Symbol if matches!(text, "ℕ" | "ℝ") => 6,
+            Kind::Symbol if crate::mir::scalar_domain(text) => 6,
             Kind::Symbol => 3,
             Kind::Name => match (text, parent) {
                 ("Prop" | "Set", Some(("signature" | "codomain" | "value" | "body", _))) => 6,

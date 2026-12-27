@@ -59,7 +59,7 @@ const RESERVED: &str = "by def noncomputable theorem lemma import unsafe partial
     initialize builtin_initialize attribute set_option include omit deriving where with
     let fun do if then else match return sorry sorryAx admit native_decide decide dbg_trace
     have show from exact intro refine induction rcases calc try repeat simp simp_all rw apply
-    constructor assumption trivial eval in at as forall exists Type Prop Sort Set Nat Real True False theory";
+    constructor assumption trivial eval in at as forall exists Type Prop Sort Set Nat Int Real True False theory";
 const RELATIONS: &str = "= ≤ < ⊆ ↔";
 const ATOMS: &str = "True False ⊥ Max.max max";
 
@@ -259,8 +259,8 @@ impl<'a> Reader<'a> {
     }
 
     fn scalar(&mut self) -> Checked<()> {
-        self.consume("ℕ ℝ Nat Real")
-            .ok_or_else(|| self.error("Expected ℕ or ℝ"))?;
+        self.consume("ℕ ℤ ℝ Nat Int Real")
+            .ok_or_else(|| self.error("Expected ℕ, ℤ or ℝ"))?;
         Ok(())
     }
 
@@ -293,7 +293,7 @@ impl<'a> Reader<'a> {
         self.expect(":")?;
         if scalar_only {
             self.scalar()?;
-        } else if listed(self.word(), "ℕ ℝ Nat Real Prop Set").is_some() {
+        } else if listed(self.word(), "ℕ ℤ ℝ Nat Int Real Prop Set").is_some() {
             self.signature()?;
         } else {
             self.expr(false, depth + 1, false)?;
@@ -344,7 +344,8 @@ impl<'a> Reader<'a> {
                 if self.eat("↑") {
                     self.expr(false, depth + 1, false)?;
                     self.expect(":")?;
-                    self.expect("ℝ")?;
+                    self.consume("ℤ ℝ Int Real")
+                        .ok_or_else(|| self.error("Expected an explicit cast to ℤ or ℝ"))?;
                 } else {
                     self.expr(proof, depth + 1, false)?;
                     if self.eat(":") {
@@ -374,7 +375,7 @@ impl<'a> Reader<'a> {
                 self.expect(",")?;
                 self.expr(true, depth + 1, false)?;
                 self.expect("⟩")?;
-            } else if self.eat("¬") {
+            } else if self.eat("¬") || (!operand && self.eat("-")) {
                 operand = false;
                 continue;
             } else if self

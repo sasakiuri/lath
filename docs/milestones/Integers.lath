@@ -1,0 +1,37 @@
+lemma truncated
+  show (2 : ℕ) - 5 = 0
+proof
+  by reflexivity
+end
+
+lemma signed
+  show (2 : ℤ) - 5 = -3
+proof
+  by reflexivity
+end
+
+lemma negated
+  show -((2 : ℤ) - 5) = 3
+proof
+  by reflexivity
+end
+
+lemma castFirst
+  show (↑(2 : ℕ) : ℤ) - 5 = -3
+proof
+  by reflexivity
+end
+
+lemma castLast
+  show (↑((2 : ℕ) - 5) : ℤ) = 0
+proof
+  by reflexivity
+end
+
+lemma difference
+  let n ∈ ℕ
+  let z ∈ ℤ
+  show -((↑n : ℤ) - z) < -((↑n : ℤ) - z) + 1
+proof
+  by adding one
+end

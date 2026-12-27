@@ -183,10 +183,8 @@ impl Reason<'_> {
         let graph = &self.resolution["mir"];
         let goal = mir::reduce(graph, &self.obligation["goal"]).map_err(|_| malformed())?;
         match (phrase, goal[0].as_str()) {
-            ("reflexivity", Some("=")) if mir::alpha(&goal[2], &goal[3]) => Ok("rfl".into()),
-            ("reflexivity", Some("≤")) if mir::alpha(&goal[2], &goal[3]) => {
-                Ok("_root_.le_refl _".into())
-            }
+            ("reflexivity", Some("=")) if mir::reflexive(&goal) => Ok("rfl".into()),
+            ("reflexivity", Some("≤")) if mir::reflexive(&goal) => Ok("_root_.le_refl _".into()),
             ("adding one", Some("<")) => Ok("_root_.lt_add_one _".into()),
             ("nonnegativity of natural numbers", Some("≤")) => Ok("_root_.Nat.zero_le _".into()),
             ("monotonicity of the successor", Some("≤")) => {

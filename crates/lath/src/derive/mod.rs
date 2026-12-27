@@ -133,16 +133,17 @@ impl Engine<'_> {
                 let name = self.names.get(a.as_str().ok_or(SHAPE)?).ok_or(SHAPE)?;
                 Ok(format!("«{name}»"))
             }
-            "number" if matches!(typ, "ℕ" | "ℝ") => {
+            "number" if mir::scalar_domain(typ) => {
                 let n = a
                     .as_str()
                     .filter(|x| !x.is_empty() && x.bytes().all(|c| c.is_ascii_digit()))
                     .ok_or(SHAPE)?;
                 Ok(format!("({n} : {typ})"))
             }
-            "+" | "*" => Ok(format!("({} {op} {})", self.scalar(a)?, self.scalar(b)?)),
+            "+" | "-" | "*" => Ok(format!("({} {op} {})", self.scalar(a)?, self.scalar(b)?)),
             "^ 2" => Ok(format!("({} ^ (2 : ℕ))", self.scalar(a)?)),
-            "↑" => Ok(format!("(↑{} : ℝ)", self.scalar(a)?)),
+            "↑" | "↑ℤ" => Ok(format!("(↑{} : {typ})", self.scalar(a)?)),
+            "neg" => Ok(format!("(-{})", self.scalar(a)?)),
             "apply" => Ok(format!("({} {})", self.scalar(a)?, self.scalar(b)?)),
             _ => Err(SHAPE),
         }
@@ -162,7 +163,7 @@ impl Engine<'_> {
     }
 
     fn reflexive(&mut self, g: &Value) -> Attempt {
-        if !mir::alpha(&g[2], &g[3]) {
+        if !mir::reflexive(g) {
             return Ok(None);
         }
         match g[0].as_str() {
@@ -255,7 +256,7 @@ impl Engine<'_> {
         };
         if a[0] == "^ 2" {
             let domain = match a[1].as_str() {
-                Some(t @ ("ℕ" | "ℝ")) => t,
+                Some(t) if mir::scalar_domain(t) => t,
                 _ => return Err(SHAPE),
             };
             let term = format!(

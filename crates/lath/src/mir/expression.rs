@@ -5,7 +5,7 @@ use super::{Graph, Scope};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
 
-const TYPES: [&str; 11] = [
+const TYPES: [&str; 19] = [
     "Prop",
     "ℕ",
     "ℝ",
@@ -17,10 +17,18 @@ const TYPES: [&str; 11] = [
     "ℝ → ℝ",
     "ℕ → Prop",
     "ℝ → Prop",
+    "ℤ",
+    "Set ℤ",
+    "ℕ → ℤ",
+    "ℤ → ℕ",
+    "ℤ → ℤ",
+    "ℤ → ℝ",
+    "ℝ → ℤ",
+    "ℤ → Prop",
 ];
 
-fn scalar(t: &str) -> bool {
-    matches!(t, "ℕ" | "ℝ")
+pub(crate) fn scalar(t: &str) -> bool {
+    matches!(t, "ℕ" | "ℤ" | "ℝ")
 }
 
 fn function(t: &str) -> Option<(&str, &str)> {
@@ -37,18 +45,21 @@ pub(crate) fn signature(op: &str, args: &[&str]) -> Option<String> {
         }
         ("∀" | "∃", [t, "Prop"]) if scalar(t) => "Prop",
         ("↑", ["ℕ"]) | ("abs", ["ℝ"]) => "ℝ",
-        ("max" | "-" | "/", ["ℝ", "ℝ"]) => "ℝ",
+        ("max" | "/", ["ℝ", "ℝ"]) => "ℝ",
+        ("neg", ["ℤ"]) | ("↑ℤ", ["ℕ"]) => "ℤ",
         ("^ 2", [t]) if scalar(t) => t,
-        ("*" | "+", [a, b]) if a == b && scalar(a) => a,
+        ("*" | "+" | "-", [a, b]) if a == b && scalar(a) => a,
         ("<" | "≤", [a, b]) if a == b && scalar(a) => "Prop",
         ("=", [a, b])
             if a == b
-                && (scalar(a) || matches!(*a, "Set ℕ" | "Set ℝ") || function(a).is_some()) =>
+                && (scalar(a)
+                    || matches!(*a, "Set ℕ" | "Set ℤ" | "Set ℝ")
+                    || function(a).is_some()) =>
         {
             "Prop"
         }
-        ("∈", ["ℝ", "Set ℝ"] | ["ℕ", "Set ℕ"]) => "Prop",
-        ("∩" | "∪" | "⊆", [a, b]) if a == b && matches!(*a, "Set ℕ" | "Set ℝ") => {
+        ("∈", ["ℝ", "Set ℝ"] | ["ℕ", "Set ℕ"] | ["ℤ", "Set ℤ"]) => "Prop",
+        ("∩" | "∪" | "⊆", [a, b]) if a == b && matches!(*a, "Set ℕ" | "Set ℤ" | "Set ℝ") => {
             if op == "⊆" {
                 "Prop"
             } else {
@@ -318,7 +329,15 @@ impl Graph<'_> {
                 }
                 tasks.push(Read(c[1]));
             }
-            "cast" => unary(tasks, "↑", c[2]),
+            "cast" => unary(
+                tasks,
+                if self.text(c[4]) == "ℤ" {
+                    "↑ℤ"
+                } else {
+                    "↑"
+                },
+                c[2],
+            ),
             "maximum" => {
                 let (left, right) = if c.len() == 3 { (1, 2) } else { (2, 4) };
                 tasks.push(Apply(node, "max".into(), 2));
@@ -327,6 +346,7 @@ impl Graph<'_> {
             }
             "absolute" => unary(tasks, "abs", c[1]),
             "atom" if c.len() == 5 => unary(tasks, "annotate", c[1]),
+            "power" if c.len() == 2 && self.text(c[0]) == "-" => unary(tasks, "neg", c[1]),
             "power" if c.len() == 2 => unary(tasks, "^ 2", c[0]),
             "proposition" if self.text(c[0]) == "¬" => unary(tasks, "¬", c[1]),
             "proposition" if self.text(c[0]) == "⊥" => tasks.push(Apply(node, "⊥".into(), 0)),
@@ -375,7 +395,7 @@ impl Graph<'_> {
             let mut row = json!({"kind":"expression", "origin":origin,
                 "id":format!("expr:{origin}"), "op":op, "args":args});
             let numbers = operands.iter().all(|&a| terms[a].numeric);
-            let numeric = matches!(op.as_str(), "number" | "+" | "*" | "^ 2") && numbers;
+            let numeric = matches!(op.as_str(), "number" | "+" | "-" | "*" | "^ 2") && numbers;
             let choices = match op.as_str() {
                 "reference" => {
                     let name = self.words(part);
@@ -393,7 +413,7 @@ impl Graph<'_> {
                 }
                 "number" => {
                     row["value"] = json!(self.text(part));
-                    vec![Choice::leaf("ℕ"), Choice::leaf("ℝ")]
+                    vec![Choice::leaf("ℕ"), Choice::leaf("ℝ"), Choice::leaf("ℤ")]
                 }
                 "annotate" => {
                     let typ = self.words(self.children(part)[3]);
@@ -489,17 +509,26 @@ mod tests {
             "⊥", "¬", "∧", "∨", "→", "↔", "∀", "∃", "↑", "^ 2", "+", "*", "=", "<", "≤", "∈", "⊆",
             "∪", "∩", "apply", "∘",
         ];
-        let mut count = 0;
-        for op in operators {
-            count += usize::from(signature(op, &[]).is_some());
-            for a in TYPES {
-                count += usize::from(signature(op, &[a]).is_some());
-                for b in TYPES {
-                    count += usize::from(signature(op, &[a, b]).is_some());
+        let count = |ops: &[&str], types: &[&str]| {
+            let mut n = 0;
+            for op in ops {
+                n += usize::from(signature(op, &[]).is_some());
+                for a in types {
+                    n += usize::from(signature(op, &[a]).is_some());
+                    for b in types {
+                        n += usize::from(signature(op, &[a, b]).is_some());
+                    }
                 }
             }
-        }
-        assert_eq!(count, 51);
+            n
+        };
+        let base: Vec<_> = TYPES.into_iter().filter(|t| !t.contains('ℤ')).collect();
+        assert_eq!(count(&operators, &base), 51);
+        let mut preview = operators.to_vec();
+        preview.extend(["abs", "max", "-", "/", "neg", "↑ℤ"]);
+        // The four real operations, natural subtraction and the ℕ input of ↑ℤ.
+        assert_eq!(count(&preview, &base), 57);
+        assert_eq!(count(&preview, &TYPES), 102);
         assert_eq!(
             signature("apply", &["ℕ → Prop", "ℕ"]).as_deref(),
             Some("Prop")
@@ -560,7 +589,7 @@ mod tests {
             assert!(row["type"].is_null());
             assert!(row.get("signature").is_none());
             if expected == "ambiguous" {
-                assert_eq!(row["candidates"], json!(["ℕ", "ℝ"]));
+                assert_eq!(row["candidates"], json!(["ℕ", "ℝ", "ℤ"]));
             }
         }
     }

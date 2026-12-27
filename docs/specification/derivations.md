@@ -188,12 +188,13 @@ from a conjunction.
 
 These are the 42 phrases after `by`. The [naming guide](../naming.md#method-catalog)
 gives further examples. Each variable in a rule can stand for a typed
-compound expression. The arithmetic rules operate within one of `ℕ` and
-`ℝ`. Repeated operands must coincide after reduction, including casts.
+compound expression. The base arithmetic rules operate within one of `ℕ`
+and `ℝ`. See [integers](integers.md) for the scalar extension.
+Repeated operands must coincide after reduction, including casts.
 
 | Method | Required proof or shape |
 | --- | --- |
-| `reflexivity` | Equal endpoints under `=` or `≤`. |
+| `reflexivity` | Equal endpoints under `=` or `≤`. Equality also admits [bounded closed computations](integers.md#closed-equalities) in ℕ and ℤ. |
 | `symmetry` | Reverse a local equality or an unconditional arithmetic identity. |
 | `transitivity` | Compose two to eight local links with shared endpoints. |
 | `congruence` | Prove corresponding arguments equal under `+`, `*` or `^ 2`. |

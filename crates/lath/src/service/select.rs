@@ -137,11 +137,12 @@ pub(super) fn render(term: &Value, names: &Names<'_>, typed: bool) -> Option<Str
                 display(&v[4], names, typed, false)?
             ),
             "apply" => format!("{} {}", arg(2)?, arg(3)?),
-            "↑" => return Some(format!("(↑{} : ℝ)", arg(2)?)),
+            "↑" | "↑ℤ" => return Some(format!("(↑{} : {})", arg(2)?, v[1].as_str()?)),
+            "neg" => format!("-{}", arg(2)?),
             "¬" => format!("¬{}", arg(2)?),
             "^ 2" => format!("{} ^ 2", arg(2)?),
-            "+" | "*" | "=" | "<" | "≤" | "∈" | "⊆" | "∩" | "∪" | "∘" | "∧" | "∨" | "→" | "↔" =>
-            {
+            "+" | "-" | "*" | "=" | "<" | "≤" | "∈" | "⊆" | "∩" | "∪" | "∘" | "∧" | "∨" | "→"
+            | "↔" => {
                 format!("{} {op} {}", arg(2)?, arg(3)?)
             }
             _ => return None,

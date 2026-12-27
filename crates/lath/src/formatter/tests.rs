@@ -47,6 +47,17 @@ fn public_manuscripts() {
 }
 
 #[test]
+fn unary_minus_preserves_the_operand_and_comment_boundary() {
+    let source =
+        "lemma signed\r\nshow - - 3 - - 2 = 5 -- two signs\r\nproof\r\nby reflexivity\r\nend\r\n";
+    let first = format(source).unwrap();
+    assert!(first.contains("show - -3 - -2 = 5  -- two signs\r\n"));
+    assert_eq!(format(&first).unwrap(), first);
+    let examples = include_str!("../../../../docs/milestones/Integers.lath");
+    assert_eq!(format(examples).unwrap(), examples);
+}
+
+#[test]
 fn roles_and_grouping() {
     let source = r#"module Demo . Rule
 import Study . Set

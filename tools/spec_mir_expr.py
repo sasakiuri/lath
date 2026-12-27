@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 
-from tools.spec_catalog import ALIASES, DOMAINS, SIGNATURES
+from tools.spec_catalog import ALIASES, PREVIEW_DOMAINS, PREVIEW_SIGNATURES
 from tools.specification import Node
 
 
@@ -13,10 +13,9 @@ _FORMULAS = {"formula", "quantified", "implication", "disjunction", "conjunction
 EXPRESSIONS = _FOLDS | _FORMULAS | {
     "power", "expression", "composition", "atom", "absolute", "maximum", "cast", "reference", "NUM",
 }
-_TYPES = sorted({t for signature in SIGNATURES for t in signature[1:]})
-_OPERATORS = {op: [("ℝ", "ℝ", "ℝ")] for op in ("max", "-", "/")}
-_OPERATORS["abs"] = [("ℝ", "ℝ")]
-for (_symbol, *_operands), _result in SIGNATURES.items():
+_TYPES = sorted({t for signature in PREVIEW_SIGNATURES for t in signature[1:]})
+_OPERATORS = {}
+for (_symbol, *_operands), _result in PREVIEW_SIGNATURES.items():
     _OPERATORS.setdefault(_symbol, []).append((*_operands, _result))
 
 
@@ -60,7 +59,7 @@ def lower(node: Node, bindings: dict[str, tuple[str, str | None]],
             key = emit(part, ALIASES.get(symbol, symbol), visit(c[0], scope), visit(c[2], scope))
             scalars = {
                 t for ref, t in scope.values()
-                if t in DOMAINS and not ref.startswith("declaration:")
+                if t in PREVIEW_DOMAINS and not ref.startswith("declaration:")
             }
             if len(scalars) == 1:
                 defaults[key] = scalars.pop()
@@ -85,8 +84,10 @@ def lower(node: Node, bindings: dict[str, tuple[str, str | None]],
         if kind == "absolute":
             return emit(part, "abs", visit(c[1], scope))
         if kind == "cast":
-            return emit(part, "↑", visit(c[2], scope))
+            return emit(part, "↑ℤ" if c[4].text == "ℤ" else "↑", visit(c[2], scope))
         if kind == "power" and len(c) == 2:
+            if c[0].text == "-":
+                return emit(part, "neg", visit(c[1], scope))
             return emit(part, "^ 2", visit(c[0], scope))
         if kind == "proposition" and c[0].text == "⊥":
             return emit(part, "⊥")
@@ -116,7 +117,7 @@ def _resolve(records, root, expected, defaults):
     for r in expressions:
         key, op, args = r["id"], r["op"], r["args"]
         if op == "number":
-            rows = [(t,) for t in DOMAINS]
+            rows = [(t,) for t in PREVIEW_DOMAINS]
             numeric.add(key)
         elif op == "reference":
             rows = [(r["type"],)] if r["type"] else [(t,) for t in _TYPES]
@@ -127,7 +128,7 @@ def _resolve(records, root, expected, defaults):
             rows = [row[1:] for row in _OPERATORS[op] if row[0] == domain]
         else:
             rows = _OPERATORS[op]
-        if op in ("+", "*", "^ 2") and all(a in numeric for a in args):
+        if op in ("+", "-", "*", "^ 2") and all(a in numeric for a in args):
             numeric.add(key)
         possible = [{row[-1] for row in choices[a]} for a in args]
         rows = [row for row in rows if all(t in p for t, p in zip(row[:-1], possible, strict=True))]

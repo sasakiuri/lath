@@ -53,6 +53,52 @@ pub(crate) fn alpha(left: &Value, right: &Value) -> bool {
     compare(left, right, &mut Vec::new())
 }
 
+/// A closed arithmetic calculation can justify the same Lean rfl term
+/// as syntactically identical endpoints. Stay within checked arithmetic.
+/// No variable is assigned a value and no proof comes from this evaluator.
+fn integer_value(term: &Value, ty: &str, depth: usize, work: &mut usize) -> Option<i128> {
+    visit(depth, work).ok()?;
+    let [op, domain, args @ ..] = term.as_array()?.as_slice() else {
+        return None;
+    };
+    if domain != ty {
+        return None;
+    }
+    let eval = |t: &Value, work: &mut usize| integer_value(t, ty, depth + 1, work);
+    match (op.as_str()?, args) {
+        ("number", [n]) => n.as_str()?.parse::<i128>().ok().filter(|v| *v >= 0),
+        ("neg", [x]) if ty == "ℤ" => eval(x, work)?.checked_neg(),
+        ("↑ℤ", [x]) if ty == "ℤ" => integer_value(x, "ℕ", depth + 1, work),
+        ("+", [x, y]) => eval(x, work)?.checked_add(eval(y, work)?),
+        ("*", [x, y]) => eval(x, work)?.checked_mul(eval(y, work)?),
+        ("^ 2", [x]) => eval(x, work)?.checked_pow(2),
+        ("-", [x, y]) => {
+            let d = eval(x, work)?.checked_sub(eval(y, work)?)?;
+            Some(if ty == "ℕ" { d.max(0) } else { d })
+        }
+        _ => None,
+    }
+}
+
+pub(crate) fn reflexive(goal: &Value) -> bool {
+    let (a, b) = (&goal[2], &goal[3]);
+    if !matches!(goal[0].as_str(), Some("=" | "≤")) || a[1] != b[1] {
+        return false;
+    }
+    if alpha(a, b) {
+        return true;
+    }
+    let Some(ty @ ("ℕ" | "ℤ")) = a[1].as_str() else {
+        return false;
+    };
+    if goal[0] != "=" {
+        return false;
+    }
+    let mut work = WORK;
+    integer_value(a, ty, 0, &mut work)
+        .is_some_and(|x| integer_value(b, ty, 0, &mut work) == Some(x))
+}
+
 pub(super) struct Logic<'a> {
     pub(super) nodes: HashMap<&'a str, &'a Value>,
     edges: HashMap<&'a str, HashMap<&'a str, Vec<&'a str>>>,
@@ -368,10 +414,7 @@ impl<'a> Logic<'a> {
             return Ok(());
         }
         match text {
-            "reflexivity" => expect(
-                (goal[0] == "=" || goal[0] == "≤") && alpha(&goal[2], &goal[3]),
-                "proof.reflexivity",
-            ),
+            "reflexivity" => expect(reflexive(&goal), "proof.reflexivity"),
             "adding one" => expect(
                 goal[0] == "<" && goal[3] == successor(&goal[2]),
                 "proof.adding_one",
@@ -442,6 +485,13 @@ pub(super) fn check(mir: &Value, obligations: &mut [Value], diagnostics: &mut Ve
             let mut issue = json!({"origin": row["origin"], "code": code});
             if row["form"] == "replacement" {
                 issue["message"] = json!(super::replacement::message(code));
+            }
+            if code == "proof.reflexivity" && item["goal"][0] == "=" {
+                if let Some(domain @ ("ℕ" | "ℤ")) = item["goal"][2][1].as_str() {
+                    issue["message"] = json!(format!(
+                        "Reflexivity could not establish this equality over {domain}."
+                    ));
+                }
             }
             diagnostics.push(issue);
         }

@@ -40,6 +40,7 @@ pub(super) fn text(value: &str) -> String {
             '[' => "{[}",
             ']' => "{]}",
             'ℕ' => r"\ensuremath{\mathbb{N}}",
+            'ℤ' => r"\ensuremath{\mathbb{Z}}",
             'ℝ' => r"\ensuremath{\mathbb{R}}",
             '∀' => r"\ensuremath{\forall}",
             '∃' => r"\ensuremath{\exists}",
@@ -76,9 +77,10 @@ pub(super) fn identifier(value: &str) -> String {
 pub(super) fn ty(t: &str) -> Result<String> {
     let s = match t {
         "ℕ" => r"\mathbb{N}".into(),
+        "ℤ" => r"\mathbb{Z}".into(),
         "ℝ" => r"\mathbb{R}".into(),
         "Prop" => r"\mathrm{Prop}".into(),
-        "Set ℕ" | "Set ℝ" => format!(r"\mathcal{{P}}({})", ty(&t[4..])?),
+        "Set ℕ" | "Set ℤ" | "Set ℝ" => format!(r"\mathcal{{P}}({})", ty(&t[4..])?),
         _ => {
             let Some((a, b)) = t.split_once(" → ") else {
                 return Err(super::problem("formula", t));
@@ -120,7 +122,7 @@ impl Graph<'_> {
         }
         let sub = |key: &str| self.formula(key, depth + 1);
         let s = match (op, args) {
-            ("number", []) if matches!(typ, "ℕ" | "ℝ") => field(node, "value").into(),
+            ("number", []) if crate::mir::scalar_domain(typ) => field(node, "value").into(),
             ("reference", []) => {
                 let target = self.one(id, "refers")?;
                 let declared = if let Some(local) = self.nodes.get(target) {
@@ -142,13 +144,17 @@ impl Graph<'_> {
             ("annotate", [a]) if node["value"] == typ && types == [typ] => {
                 format!("({} : {})", sub(a)?, ty(typ)?)
             }
-            ("↑", [a]) => format!(r"(\uparrow {} : \mathbb{{R}})", sub(a)?),
+            ("↑" | "↑ℤ", [a]) => format!(r"(\uparrow {} : {})", sub(a)?, ty(typ)?),
+            ("neg", [a]) => format!("(-{} : {})", sub(a)?, ty(typ)?),
+            ("-", [a, b]) if matches!(typ, "ℕ" | "ℤ") => {
+                format!("({} - {} : {})", sub(a)?, sub(b)?, ty(typ)?)
+            }
             ("¬", [a]) => format!(r"(\neg {})", sub(a)?),
             ("^ 2", [a]) => format!("({}^{{2}})", sub(a)?),
             ("apply", [a, b]) => format!("{}({})", sub(a)?, sub(b)?),
             (_, [a, b]) => {
                 let symbol = match op {
-                    "=" | "<" | "+" => op,
+                    "=" | "<" | "+" | "-" => op,
                     "*" => r"\cdot",
                     "≤" => r"\le",
                     "∈" => r"\in",

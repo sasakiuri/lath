@@ -102,7 +102,7 @@ fn scan(source: &str) -> Checked<Vec<Token<'_>>> {
                 2
             } else if rest.starts_with(".pos") {
                 4
-            } else if "ℕℝ(){}[]:,+-/*^=<≤↑∀∃∈⊆∪∩∧∨→←↔¬⊥∘⟨⟩·|_".contains(first)
+            } else if "ℕℤℝ(){}[]:,+-/*^=<≤↑∀∃∈⊆∪∩∧∨→←↔¬⊥∘⟨⟩·|_".contains(first)
             {
                 first.len_utf8()
             } else {
@@ -111,8 +111,9 @@ fn scan(source: &str) -> Checked<Vec<Token<'_>>> {
             if tokens.len() >= 32768 || width > 512 {
                 return Err(bad(width, "Lean token limit"));
             }
-            let id_part =
-                |c: char| c.is_ascii_alphanumeric() || matches!(c, '«' | '»' | '_' | 'ℕ' | 'ℝ');
+            let id_part = |c: char| {
+                c.is_ascii_alphanumeric() || matches!(c, '«' | '»' | '_' | 'ℕ' | 'ℤ' | 'ℝ')
+            };
             if rest[..width].ends_with(id_part) && rest[width..].starts_with(id_part) {
                 return Err(bad(width, "Unexpected adjacent identifier fragments"));
             }
