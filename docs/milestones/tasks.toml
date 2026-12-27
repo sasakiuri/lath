@@ -835,12 +835,12 @@ title = "Transfer the workflow to the first zeta23 statement"
 priority = "P2"
 milestone = "FM4"
 dependencies = ["RP08"]
-status = "Implemented"
+status = "In Progress"
 acceptance = "On the separate zeta23 pin, reproduce two_thirds_on_critical_line in Lath with screened upstream lemma dependencies. Preserve the strict epsilon condition, threshold, interval and count coercion. Reject changing the interval to the cumulative one or reusing an ISP object."
 verify = "python3 tools/qualify.py run RP09"
 evidence = ""
-commit = "75db0d3179fa2207c56c54205bd2978c4e050349"
-issues = "Codex on work at /workspace/lath, base f55d30f8414b442426ab2b40017636781c79423a. The checked source graph selects 117 library modules. Review the isolated build, shared definitions, interval operands and cumulative, import and ISP controls on Lean 4.33.0-rc2."
+commit = ""
+issues = "Codex on work at /workspace/lath, base f55d30f8414b442426ab2b40017636781c79423a. Run 75db0d3179fa2207c56c54205bd2978c4e050349 stopped at RHLinalg.posIndex.congr_simp after a clean 120-module build. See docs/evidence/RP09-first-attempt.txt. Check every realized theorem copy against the first owner and active proof before rechecking the interval."
 weight = 4
 
 [[task]]
