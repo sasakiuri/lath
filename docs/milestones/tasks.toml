@@ -949,12 +949,12 @@ title = "Check exact fractions and rational cancellation"
 priority = "P2"
 milestone = "v0.11"
 dependencies = ["M01"]
-status = "In Progress"
+status = "Implemented"
 acceptance = "Represent ℚ literals, fractions and explicit integer casts exactly. Verify 1/3 + 1/6 = 1/2 and round-trip its types. Require evidence of x ≠ 0 for x / x = 1. Leave a missing premise open and reject zero-denominator fraction literals."
 verify = "python3 tools/qualify.py run M02"
 evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base b7f7b529e1103b2c10f3281c1c3bb2dd0421b2a5. Add exact rational fractions and explicit integer embeddings. Preserve written operands and typed Lean instances, reject zero literal denominators and require the correct nonzero premise for cancellation."
+commit = "1646b6e83261044c4a9b9f5d1ab71479bced1f46"
+issues = "Codex on work at /workspace/lath, base b7f7b529e1103b2c10f3281c1c3bb2dd0421b2a5. Replay the fraction, cast, nonzero evidence and publication checks from the recorded revision with the frozen Lean environment."
 weight = 5
 
 [[task]]
@@ -963,12 +963,12 @@ title = "Import typed local facts from Lean proofs"
 priority = "P2"
 milestone = "v0.12"
 dependencies = ["T03", "K03"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Import a typed have with an admitted proof term followed by exact or calc. Preserve local scope, proof uses and source locations in both directions. Reject escaping references and preserve unsupported source without running general tactics."
 verify = "python3 tools/qualify.py run L01"
 evidence = ""
 commit = ""
-issues = "Begin with a single local fact. Exercise nesting only after its scope is explicit."
+issues = "Codex on work at /workspace/lath, base 1646b6e83261044c4a9b9f5d1ab71479bced1f46. Check the scope and source ranges of typed local Lean facts through exact and calculation finishes, including an explicit second premise. Preserve unsupported input before evaluation."
 weight = 4
 
 [[task]]
