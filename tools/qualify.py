@@ -1140,6 +1140,22 @@ SUITES["RP07"] = Suite(
 )
 
 
+COMPLETE_INPUTS = ("tests/formal_complete.py", "tests/test_formal_complete.py")
+
+SUITES["RP08"] = Suite(
+    "tests.qualification_rp08",
+    (
+        "First.test_complete_solution",
+        "First.test_hidden_original",
+        "First.test_missing_support",
+        "First.test_stale_tower",
+        "Second.test_independent_rebuild",
+    ),
+    (*TOWER_INPUTS, *COMPLETE_INPUTS),
+    binaries=SCALAR_BINARIES, executables=(*FORMAL_TOOLS, "nanoda_bin"),
+)
+
+
 BOUNDS_INPUTS = (
     *DAUGAVET_INPUTS, *EXPLICIT_LIBRARY_INPUTS,
     "docs/evidence/OA02-library.json", "docs/evidence/OA02-support.json",

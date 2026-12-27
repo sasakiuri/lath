@@ -301,3 +301,32 @@ and inserted after the imports of Slots. Use the same procedure with
 
 Review the drafts before using them. Neither the recovery command nor
 the original observer stream is needed to compile a manuscript.
+
+### Two complete builds
+
+The [full-project check](../tests/formal_complete.py) stages selected
+files in two temporary directories in succession. It regenerates every
+solution source each time. It verifies the entire file list and the
+bytes on disk against the frozen inputs and emitter receipts before
+starting Lake. The only permitted link is the pinned package directory.
+No project objects or build directory may exist at that point. The
+second run requires the first directory to have gone away.
+
+For the operator project, use the environment and release binaries above.
+
+```sh
+python3 tools/qualify.py run RP08 > "$LATH_FORMAL_RESULTS/RP08.json"
+```
+
+Keep both `RP08/report.json` and `RP08-rebuild/report.json` under that
+results directory. The generated modules are the eleven files in
+`Minimal` and `Solution`. Only `Statement` is shared with the challenge.
+The comparator checks the three targets separately from the audit of
+the full library. Both checks must pass in both roots.
+
+The second report records the digest of the agreed result. Compare
+the staged inputs, generated texts, typed observations, object hashes,
+axioms, dependency graphs and comparator verdicts on the same host.
+Ignore the order in which Lake finished modules and the console log
+hashes. Each run still records its own logs. Negative tests use a
+separate scratch directory or an in-memory copy.

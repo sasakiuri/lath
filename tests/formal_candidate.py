@@ -285,6 +285,12 @@ def verify_terms(port, baseline, terms, project_report, observations, *, helpers
 class Candidate(unittest.TestCase):
     """A separate root per suite, retained just for that suite's checks."""
 
+    output_suffix = ""
+
+    @classmethod
+    def check_workspace(cls, generated, rendered):
+        """Full rebuilds check the staged files before Lake creates any outputs."""
+
     @classmethod
     def stage_supplements(cls, generated, rendered):
         """Additional native modules, if any, belong in the same clean build."""
@@ -302,7 +308,7 @@ class Candidate(unittest.TestCase):
         cls.files = files
         cls.packages, cls.pins = project.packages(cls.root, files, cls.env)
         require(cls.pins == cls.baseline["packages"], "Foreign packages")
-        cls.output = output_directory(cls.task)
+        cls.output = output_directory(cls.task + cls.output_suffix)
         cls.sources = {}
         generated, rendered = {}, {}
         for port in cls.ports:
@@ -330,6 +336,7 @@ class Candidate(unittest.TestCase):
         ctx = workspace({**files, **generated}, cls.packages)
         cls.path = ctx.__enter__()
         cls.addClassCleanup(ctx.__exit__, None, None, None)
+        cls.check_workspace(generated, rendered)
         cls.log = []
         built = check_build(project, command(cls.path, cls.env, project.build, cls.log, cls.output))
         cls.artifacts = objects(cls.path, project.import_roots)
