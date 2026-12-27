@@ -2,7 +2,7 @@
 //! No files or Lean commands are evaluated. Re-emission is only a syntax
 //! check. An independent project must still check the actual proof.
 
-use super::{compile, failure, quote, valid_external};
+use super::{compile, failure, qualified, quote, valid_external};
 use crate::{settings::sha256, Error};
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -78,7 +78,8 @@ impl<'a> Line<'a> {
         if let Some(path) = x.strip_prefix("_root_.") {
             return self.aliases.get(&name(path)?).cloned();
         }
-        if matches!(x, "Type" | "ℕ" | "ℝ") || x.bytes().all(|c| c.is_ascii_digit()) {
+        if matches!(x, "Type" | "ℕ" | "ℤ" | "ℚ" | "ℝ") || x.bytes().all(|c| c.is_ascii_digit())
+        {
             return Some(x.to_owned());
         }
         name(x).filter(|s| local(s))
@@ -122,9 +123,11 @@ impl<'a> Line<'a> {
                 format!("({first} : {})", self.expr(d)?)
             } else {
                 let mut operators = String::new();
-                while let Some(op) = ["→", "∨", "∧", "=", "<", "≤", "∈", "+", "-", "*", "/", "•"]
-                    .into_iter()
-                    .find(|op| self.eat(op))
+                while let Some(op) = [
+                    "→", "∨", "∧", "=", "≠", "<", "≤", ">", "≥", "∈", "+", "-", "*", "/", "•",
+                ]
+                .into_iter()
+                .find(|op| self.eat(op))
                 {
                     operators.push_str(&format!(" {op} {}", self.expr(d)?));
                 }
@@ -183,7 +186,7 @@ fn theorem(
     namespace: &str,
 ) -> Option<String> {
     let actual = name(input.next()?)?;
-    let mut result = if let Some(alias) = input.aliases.get(&format!("{namespace}.{actual}")) {
+    let mut result = if let Some(alias) = input.aliases.get(&qualified(namespace, &actual)) {
         format!("theorem {alias} as \"{actual}\"\n")
     } else {
         format!("theorem {actual}\n")
@@ -295,9 +298,11 @@ impl Request {
         while let Some(token) = line.next() {
             if token == "namespace" {
                 namespace = Some(name(line.next()?)?);
+            } else if token == "section" {
+                namespace = Some(String::new());
             } else if token == "theorem" {
                 let actual = name(line.next()?)?;
-                let full = format!("{}.{actual}", namespace.as_ref()?);
+                let full = qualified(namespace.as_deref()?, &actual);
                 if !local(&actual) || self.aliases.contains_key(&full) {
                     needed.insert(full.clone());
                 }
@@ -343,6 +348,7 @@ impl Request {
                     let path = name(input.next()?)?;
                     source.push_str(&format!("{cmd} {path}\n"));
                 }
+                "section" if namespace.is_empty() => source.push_str("namespace _\n"),
                 "set_option" => {
                     input.need("autoImplicit")?;
                     input.need("false")?;
@@ -367,7 +373,9 @@ impl Request {
                     source.push('\n');
                 }
                 "end" => {
-                    name(input.next()?)?;
+                    if !namespace.is_empty() {
+                        name(input.next()?)?;
+                    }
                     source.push_str("end\n");
                 }
                 _ => {

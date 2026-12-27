@@ -37,6 +37,14 @@ fn quote(name: &str) -> String {
     format!("«{}»", name.replace('.', "».«"))
 }
 
+fn qualified(namespace: &str, name: &str) -> String {
+    if namespace.is_empty() {
+        name.to_owned()
+    } else {
+        format!("{namespace}.{name}")
+    }
+}
+
 // A quoted external name may contain mathematical letters. Nothing in
 // it is interpreted as Lean syntax, an escape or an antiquotation.
 fn valid_external(name: &str) -> bool {
@@ -324,7 +332,7 @@ impl Compiler<'_> {
         let c = g.children(n);
         let name = text(g, c[1]);
         let exported = published(g, n)?;
-        let full = format!("{}.{}", self.namespace, exported);
+        let full = qualified(&self.namespace, &exported);
         if outer.get(&name).is_some() || name == "Type" {
             return reject(n, "scope.duplicate");
         }
@@ -374,8 +382,11 @@ impl Compiler<'_> {
         let g = &mut self.graph;
         let m = g.one(n, "module").unwrap();
         self.module = g.words(g.children(m)[1]);
-        let ns = g.one(n, "reference").unwrap();
-        self.namespace = g.words(ns);
+        let ns = g.one(n, "libraryNamespace").unwrap();
+        self.namespace = g
+            .one(ns, "reference")
+            .map(|r| g.words(r))
+            .unwrap_or_default();
         let owner = g.record(
             m,
             "module",
@@ -383,7 +394,7 @@ impl Compiler<'_> {
         );
         let mut targets = BTreeSet::new();
         for claim in g.all(n, "libraryClaim") {
-            if !targets.insert(format!("{}.{}", self.namespace, published(g, claim)?)) {
+            if !targets.insert(qualified(&self.namespace, &published(g, claim)?)) {
                 return reject(claim, "scope.duplicate");
             }
         }
@@ -407,7 +418,11 @@ impl Compiler<'_> {
             self.line(import, 0, &format!("import {}", quote(&name)));
         }
         self.line(ns, 0, "set_option autoImplicit false");
-        self.line(ns, 0, &format!("namespace {}", quote(&self.namespace)));
+        if self.namespace.is_empty() {
+            self.line(ns, 0, "section");
+        } else {
+            self.line(ns, 0, &format!("namespace {}", quote(&self.namespace)));
+        }
         for level in self.graph.all(n, "universe") {
             let id = self.graph.children(level)[1];
             let name = bind(&mut self.graph, &mut scope, &owner, id, "universe")?;
@@ -445,7 +460,11 @@ impl Compiler<'_> {
         for claim in g.all(n, "libraryClaim") {
             self.claim(claim, &mut scope)?;
         }
-        self.line(ns, 0, &format!("end {}", quote(&self.namespace)));
+        if self.namespace.is_empty() {
+            self.line(ns, 0, "end");
+        } else {
+            self.line(ns, 0, &format!("end {}", quote(&self.namespace)));
+        }
         Ok(())
     }
 }

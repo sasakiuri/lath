@@ -1,0 +1,21 @@
+-- Adapted from Anthropic's zeta23/Solution.lean and Zeta23/Final.lean.
+-- Copyright 2026 Anthropic, PBC. Apache-2.0. See the notices in formal-math.md.
+module Solution
+import ChallengeDeps
+import Zeta23.Final
+namespace _
+
+use Ncount as counted
+use N0star as distinctOnLine
+use "Zeta23.thmA₁" as intervalBound
+use Zeta23.zetaEF as explicitFormula
+
+-- Count the zeros in (T, 2T] with multiplicity on the left.
+-- The right counts distinct zeros on the critical line in that same window.
+theorem two_thirds_on_critical_line
+  show ∀ epsilon : ℝ, epsilon > 0 →
+    ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+      (2 / 3 - epsilon) * (counted(T, 2 * T) : ℝ) ≤ distinctOnLine(T, 2 * T)
+proof
+  by intervalBound(explicitFormula)
+end

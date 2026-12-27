@@ -111,7 +111,8 @@ application = 'reference argument*'
 argument = 'reference | NUM | "_" | "(" application ")" | "(" term ")"'
 
 # Dependent library proofs share the parser, source ranges and declarations.
-libraryModule = 'module libraryImport+ "namespace" reference NL universe* libraryUse* libraryClaim+'
+libraryModule = 'module libraryImport+ "namespace" libraryNamespace NL universe* libraryUse* libraryClaim+'
+libraryNamespace = 'reference | "_"'
 libraryImport = '"import" reference NL'
 universe = '"universe" NAME NL'
 libraryUse = '"use" libraryName "as" NAME NL'
@@ -126,7 +127,7 @@ furtherCase = '"∨" NL? conditions'
 conditions = 'predicate condition*'
 condition = '"∧" NL? predicate'
 predicate = '"¬" predicate | quantity comparisonTail?'
-comparisonTail = 'order quantity | "∈" quantity'
+comparisonTail = 'order quantity | ">" quantity | "≥" quantity | "≠" quantity | "∈" quantity'
 quantity = 'factors quantityTail*'
 quantityTail = '"+" factors | "-" factors'
 factors = 'operand factorTail*'
@@ -197,6 +198,7 @@ levelArguments = ["{max(u, v), 0}", "{u,}"]
 moreLevel = [", higher(u)", ", 1 +"]
 universeLevel = ["dependentMax(1, higher(u))", "max(1)"]
 
+libraryNamespace = ["_", "_.Child"]
 libraryModule = ["module Example\nimport Results\nnamespace Example\nuse Results.p as p\ntheorem t\nshow p\nproof\nby p\nend","module Example\nnamespace Example"]
 libraryImport = ["import Minimal.Main","import \"Minimal.Main\""]
 universe = ["universe u","universe 1"]

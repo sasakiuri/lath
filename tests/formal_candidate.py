@@ -84,14 +84,14 @@ def manuscript_shape(source):
     [module] = parse(source).children
     require(module.kind == "libraryModule", "Missing library module")
     data = source.encode()
-    ns = next(n for n in module.children if n.kind == "reference")
+    ns = next(n for n in module.children if n.kind == "libraryNamespace")
     namespace = data[ns.start:ns.end].decode().strip()
     aliases, roles = {}, []
 
     def visit(node):
         if node.kind == "libraryClaim" and node.children[2].kind == "publishedName":
             actual = json.loads(node.children[2].children[1].text)
-            full = namespace + "." + actual
+            full = actual if namespace == "_" else namespace + "." + actual
             require(full not in aliases, "Duplicate published name")
             aliases[full] = node.children[1].text
         if node.kind == "libraryUse":

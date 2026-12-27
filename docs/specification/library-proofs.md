@@ -93,7 +93,15 @@ second branch is a syntax error. All three changes prevent verification.
 
 ## Declarations and scope
 
-List imports before the single namespace. Use `universe u` for a named
+List imports before the single namespace. Write `namespace _` for a
+project whose theorem names are at the root, as in
+[zeta23](../milestones/zeta23/Solution.lath). The module name identifies
+the source file even in this case. The emitter opens an unnamed Lean
+section, leaves the declaration names unqualified and records the empty
+namespace string in the module node. Importing one of those declarations
+as its own proof is still a scope error.
+
+Use `universe u` for a named
 universe and `Type(u)` for the corresponding sort. A `use` line gives
 an imported name a local spelling. A name containing a non-ASCII letter
 can be written in double quotes, as in `use "Geometry.ℓ2" as space`.
@@ -129,6 +137,10 @@ recursive access to the current claim.
   A norm uses `‖x‖`. Multiplication, division and scalar multiplication
   (`•`) bind more tightly than addition and subtraction. Both groups
   associate to the left.
+* A library judgment permits `=`, `≠`, `<`, `≤`, `>`, `≥` and `∈`. Write
+  `epsilon > 0` for the strict condition and `T ≥ threshold` to include
+  the threshold. Reversing either pair of operands changes the written
+  application. The reader preserves the original order.
 * Comparisons precede negation, then conjunction, disjunction and
   implication. Implication associates to the right. A quantifier extends
   through the entire following judgment. Use `∃ _ : C(x), P(x)` to

@@ -6,6 +6,67 @@ use serde_json::json;
 const EXAMPLE: &str = include_str!("../../../tests/formal/Alternatives.lath");
 
 #[test]
+fn unqualified_targets_preserve_the_interval_and_strict_epsilon_condition() {
+    let source = include_str!("../../../docs/milestones/zeta23/Solution.lath");
+    let report = mir::library::compile(source).unwrap();
+    assert_eq!(report["state"], "pending", "{}", report["diagnostics"]);
+    let emission = &report["emission"];
+    assert_eq!(emission["names"], json!(["two_thirds_on_critical_line"]));
+    let code = emission["code"].as_str().unwrap();
+    assert!(code.contains("\nsection\ntheorem «two_thirds_on_critical_line»"));
+    assert!(code.contains("«epsilon» > 0"));
+    assert!(code.contains("«T» ≥ «threshold»"));
+    for count in ["Ncount", "N0star"] {
+        assert!(code.contains(&format!("_root_.«{count}» «T» (2 * «T»)")));
+    }
+    assert!(code.contains("exact (_root_.«Zeta23».«thmA₁» _root_.«Zeta23».«zetaEF»)"));
+    let back = recover(json!({"module":"Solution","code":code}));
+    assert_eq!(back["emission"]["code"], code);
+    assert!(back["source"].as_str().unwrap().contains("namespace _\n"));
+    reject(
+        &source.replace("namespace _", "namespace _.Nested"),
+        "syntax.invalid",
+    );
+    reject(
+        &source.replace("Zeta23.zetaEF", "two_thirds_on_critical_line"),
+        "module.reference",
+    );
+}
+
+#[test]
+fn root_aliases_do_not_create_a_hidden_namespace() {
+    let source = r#"module Names
+import Basic
+namespace _
+theorem identity as "ℚ_ident"
+  let x : ℚ
+  assume hx : x ≠ 0
+  show x ≠ 0
+proof
+  by hx
+end
+theorem again
+  let x : ℚ
+  assume hx : x ≠ 0
+  show x ≠ 0
+proof
+  by identity(x, hx)
+end
+"#;
+    let report = mir::library::compile(source).unwrap();
+    let emission = &report["emission"];
+    assert_eq!(emission["names"], json!(["ℚ_ident", "again"]));
+    let code = emission["code"].as_str().unwrap();
+    assert!(code.contains("exact (_root_.«ℚ_ident» «x» «hx»)"));
+    let back = recover(json!({"module":"Names","code":code, "aliases":{"ℚ_ident":"identity"}}));
+    assert_eq!(back["emission"]["code"], code);
+    reject(
+        &source.replace("theorem again", "theorem again as \"ℚ_ident\""),
+        "scope.duplicate",
+    );
+}
+
+#[test]
 fn inline_functions_bind_only_their_own_bodies() {
     let source = "module Example
 import Basic

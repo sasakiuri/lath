@@ -245,6 +245,13 @@ with its own Lean `v4.33.0-rc2` and [Mathlib lock](https://github.com/anthropics
 For RP09 distinguish `two_thirds_on_critical_line` on the interval from
 $T$ to $2T$ from its cumulative variant starting at zero. Verify the
 quantifiers, real casts and lower bound after exporting the first proof.
+The [interval manuscript](zeta23/Solution.lath) names both counting
+functions from `ChallengeDeps`. It applies the conditional `Zeta23.thmA₁`
+to `Zeta23.zetaEF`, the proof of Weil's explicit formula. Its two imports
+leave the challenge and the published Solution out of scope. This is a
+library-dependent entry point. Qualification requires the separate pin,
+the checked operands and the independent challenge.
+
 For RP10 enumerate the [17 declared targets](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/zeta23/comparator.json)
 and repeat the entry-point and full-dependency checks separately.
 Keep project caches and scores apart.
@@ -296,6 +303,12 @@ family. These proofs use the general results in Mathlib's
 to the [library proof extension](../specification/library-proofs.md).
 Copyright 2026 Anthropic, PBC, under the [Apache License 2.0](../../LICENSE).
 See the [upstream notice](isp-hilbert-spaces/NOTICE) for attribution.
+
+The [zeta23 manuscript](zeta23/Solution.lath) adapts the interval
+statement in [Solution.lean](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/zeta23/Solution.lean)
+and the application in [Final.lean](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/zeta23/Zeta23/Final.lean#L296-L298).
+Copyright 2026 Anthropic, PBC, under the [Apache License 2.0](../../LICENSE).
+See the [upstream notice](zeta23/NOTICE).
 
 The [real scalar extension](../specification/real-scalars.md) is used for
 both ports. HalfEnvelope adapts the statement and case analysis in OpenAI's
