@@ -71,6 +71,57 @@ DAUGAVET = Manuscript("Daugavet/Main.lath", OPENAI.solution,
                       ("OAI.Analysis.Daugavet.LimitingSlices",), OPENAI.targets[1:])
 
 
+def manuscript_shape(source):
+    """Independently read the ordered grammar, including step and branch forms."""
+    [module] = parse(source).children
+    require(module.kind == "libraryModule", "Missing library module")
+    data = source.encode()
+    aliases, roles = {}, []
+
+    def visit(node):
+        if node.kind == "libraryUse":
+            path = node.children[1].children[0]
+            name = (json.loads(path.text) if path.kind == "TEXT" else
+                    data[path.start:path.end].decode().strip())
+            require(name not in aliases, "Duplicate external name")
+            aliases[name] = node.children[3].text
+            return None
+        if node.kind == "NL":
+            return None
+        if node.kind in ("libraryBinder", "deductionStep"):
+            first, second = node.children[:2]
+            options = ("assume", "let") if node.kind == "libraryBinder" else ("take", "assume")
+            if first.text in options and second.text != "_":
+                roles.append(first.text)
+        if node.kind == "proved":
+            return ("proved",)
+        value = "≤" if node.text == "<=" else node.text
+        return node.kind, value, tuple(y for child in node.children if (y := visit(child)) is not None)
+
+    shape = visit(module)
+    return aliases, roles, digest(encode(shape))
+
+
+def round_trip(source, emission):
+    """Recover the manuscript from Lean, with names but no proof or source map."""
+    aliases, roles, shape = manuscript_shape(source)
+    code = emission["code"]
+    aliases = {path: name for path, name in aliases.items()
+               if "_root_.«" + path.replace(".", "».«") + "»" in code}
+    request = dict(code=code, module=emission["module"], aliases=aliases, roles=roles)
+    reply = json.loads(subprocess.check_output([PREVIEW, "library-import"], input=encode(request),
+                                               cwd=ROOT, timeout=60))
+    require(reply["verified"] is False and reply["state"] == "pending"
+            and reply["diagnostics"] == [] and reply["inputSHA256"] == digest(code.encode()),
+            "Invalid reverse conversion")
+    require(manuscript_shape(reply["source"]) == (aliases, roles, shape),
+            "Changed manuscript structure")
+    for key in ("module", "imports", "names", "code"):
+        require(reply["emission"][key] == emission[key], f"Changed round-trip {key}")
+    return dict(sourceSHA256=digest(reply["source"].encode()), structureSHA256=shape,
+                emittedSHA256=reply["inputSHA256"], roles=roles)
+
+
 def single_claim(source, name):
     """Isolate a written proof, retaining the complete header and no sibling proofs."""
     [module] = parse(source).children
@@ -200,6 +251,7 @@ class Candidate(unittest.TestCase):
             generated[name] = code
             rendered[port.module] = {
                 "path": port.file, "source": digest(source.encode()), "original": digest(files[name]),
+                "roundTrip": round_trip(source, out),
                 "emission": digest(code), "mir": digest(encode(r["mir"])), "imports": out["imports"],
                 "targets": out["names"], "steps": [n["form"] for n in r["mir"]["nodes"]
                                                   if n["kind"] == "step"],

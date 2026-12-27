@@ -7,9 +7,11 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
+from tests.formal_candidate import manuscript_shape, round_trip
 from tests.formal_proofs import read_proofs, summarize, support_record
-from tools.formal_projects import OPENAI
+from tools.formal_projects import OPENAI, digest
 
 
 def choice():
@@ -31,6 +33,25 @@ def choice():
 
 
 class ProofEvidence(unittest.TestCase):
+    def test_recovery_cannot_exchange_premises_or_branches(self):
+        original = (Path(__file__).parent / "formal/Alternatives.lath").read_text()
+        emission = dict(code="_root_.«Nat».«eq_zero_or_pos»", module="Examples.Alternatives",
+                        imports=["Mathlib.Data.Real.Basic"], names=["Examples.impossible"])
+        aliases, roles, _ = manuscript_shape(original)
+        self.assertEqual(aliases, {"Nat.eq_zero_or_pos": "alternatives"})
+        self.assertEqual(roles, ["assume"])
+        reply = dict(state="pending", verified=False, diagnostics=[], emission=emission,
+                     inputSHA256=digest(emission["code"].encode()))
+        clean = json.dumps(dict(reply, source=original)).encode()
+        with patch("tests.formal_candidate.subprocess.check_output", return_value=clean):
+            self.assertEqual(round_trip(original, emission)["roles"], roles)
+        for change in ("nonzero zero", "nonpositive zero"):
+            altered = original.replace("nonpositive positive", change)
+            data = json.dumps(dict(reply, source=altered)).encode()
+            with patch("tests.formal_candidate.subprocess.check_output", return_value=data):
+                with self.assertRaisesRegex(ValueError, "Changed manuscript structure"):
+                    round_trip(original, emission)
+
     def test_unbound_reference_graph_cannot_supply_support(self):
         command = {"argv": ["lean", "LathAudit.lean"], "recordsSHA256": "0" * 64}
         with tempfile.TemporaryDirectory() as tmp:
