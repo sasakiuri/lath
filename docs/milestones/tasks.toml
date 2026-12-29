@@ -1147,12 +1147,12 @@ title = "Insert and replay a chosen library citation"
 priority = "P2"
 milestone = "v0.18"
 dependencies = ["ML01", "AL02", "L02", "H02"]
-status = "In Progress"
+status = "Done"
 acceptance = "Replay applications of all four indexed declarations. Keep the original generality and selected premise identities through export and reimport. Refuse missing premises and wrong instances. Report congr_arg_heq as unsupported when its dependent result cannot be represented."
 verify = "python3 tools/qualify.py run ML02"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 43961791334669e49ba83867d805d5993f653b1e. Preview and insert selected citations into direct library holes. Replay the four public applications and verify their binder identities and generality through both conversions. Reject missing facts and incorrect instances."
+evidence = "docs/evidence/ML02.md"
+commit = "d5f0db6f65dc762c13df132a29214caa1dc8422c"
+issues = "All four direct applications kept their selected local operands, signatures and axiom sets. Duplicate premises, wrong instances, incomplete obligations, stale choices and the dependent boundary were checked."
 weight = 4
 
 [[task]]
@@ -1161,12 +1161,12 @@ title = "Track real divisions and explicit rational casts"
 priority = "P2"
 milestone = "v0.19"
 dependencies = ["M02", "W02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Embed exact rationals in ℝ and display the operand and target of each cast. Check (T / S) * S = T with a proof that S is nonzero. Leave the same cancellation unresolved when that evidence is removed. Preserve division semantics at zero."
 verify = "python3 tools/qualify.py run AR01"
 evidence = ""
 commit = ""
-issues = "Use a positive denominator as one source of nonzero evidence. Do not add a positivity hypothesis during simplification."
+issues = "Codex on work at /workspace/lath, base d5f0db6f65dc762c13df132a29214caa1dc8422c. Track exact rational casts into real expressions and require a proof about the correct denominator for cancellation. Exercise nonzero, positive, unproved and zero cases in both directions."
 weight = 4
 
 [[task]]

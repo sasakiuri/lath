@@ -1,0 +1,38 @@
+test_applications (tests.qualification_ml02.Citations.test_applications) ...   Lath.theorem Examples.contrapositive type a31481d12ad5327291870f1446c7842d10802c6ae7c6227f0c7737d33b9d3f38 value ae5a37257ee2aec3f290507fa26f5180cf06ce1e060278a410e62972216c9fcb axioms []
+  Lath.theorem Examples.member type 1d4cd11ecb35a20c3cae0a4e6c7cbe6671b390b825e46a299c2cbd51f8a5c5a5 value 9fe0bfc29f325da6bce4d240b70cc04800c0346bcf41e02c7cf93f2e2bcdb341 axioms []
+  Lath.theorem Examples.exchange type b772267155190f014750ef34900041bb8a11bb337608f7b33958bd6f3d6697b5 value d7a7f6dd182a738d232a5941edab071e9c2bb6f72b8c2ab2e0a0e9f251040cd2 axioms []
+  Lath.theorem Examples.inverseUnique type c3865f027899e3edec6906d65e3be4eadce87dbc899762cbca90233dcb3134a7 value f9237c98b708fd9401f95048d9130dfa1e34be472598d3893509178054d13bea axioms []
+  Lath.theorem Examples.contrapositive type a31481d12ad5327291870f1446c7842d10802c6ae7c6227f0c7737d33b9d3f38 value ae5a37257ee2aec3f290507fa26f5180cf06ce1e060278a410e62972216c9fcb axioms []
+  Lath.theorem Examples.member type 1d4cd11ecb35a20c3cae0a4e6c7cbe6671b390b825e46a299c2cbd51f8a5c5a5 value 9fe0bfc29f325da6bce4d240b70cc04800c0346bcf41e02c7cf93f2e2bcdb341 axioms []
+  Lath.theorem Examples.exchange type b772267155190f014750ef34900041bb8a11bb337608f7b33958bd6f3d6697b5 value d7a7f6dd182a738d232a5941edab071e9c2bb6f72b8c2ab2e0a0e9f251040cd2 axioms []
+  Lath.theorem Examples.inverseUnique type c3865f027899e3edec6906d65e3be4eadce87dbc899762cbca90233dcb3134a7 value f9237c98b708fd9401f95048d9130dfa1e34be472598d3893509178054d13bea axioms []
+  Examples.contrapositive ['Function.mt', 3, 2, 1, 0] checked Core arguments
+  Examples.member ['Set.mem_of_mem_of_subset', 5, 4, 3, 2, 1, 0] checked Core arguments
+  Examples.exchange ['mul_left_comm', 4, 3, 2, 1, 0] checked Core arguments
+  Examples.inverseUnique ['inv_unique', 6, 5, 4, 3, 2, 1, 0] checked Core arguments
+  Lath.theorem Examples.contrapositive type a31481d12ad5327291870f1446c7842d10802c6ae7c6227f0c7737d33b9d3f38 value ae5a37257ee2aec3f290507fa26f5180cf06ce1e060278a410e62972216c9fcb axioms []
+  Lath.theorem Examples.member type 1d4cd11ecb35a20c3cae0a4e6c7cbe6671b390b825e46a299c2cbd51f8a5c5a5 value 9fe0bfc29f325da6bce4d240b70cc04800c0346bcf41e02c7cf93f2e2bcdb341 axioms []
+  Lath.theorem Examples.exchange type b772267155190f014750ef34900041bb8a11bb337608f7b33958bd6f3d6697b5 value d7a7f6dd182a738d232a5941edab071e9c2bb6f72b8c2ab2e0a0e9f251040cd2 axioms []
+  Lath.theorem Examples.inverseUnique type c3865f027899e3edec6906d65e3be4eadce87dbc899762cbca90233dcb3134a7 value f9237c98b708fd9401f95048d9130dfa1e34be472598d3893509178054d13bea axioms []
+  Examples.contrapositive ['Function.mt', 3, 2, 1, 0] checked Core arguments
+  Examples.member ['Set.mem_of_mem_of_subset', 5, 4, 3, 2, 1, 0] checked Core arguments
+  Examples.exchange ['mul_left_comm', 4, 3, 2, 1, 0] checked Core arguments
+  Examples.inverseUnique ['inv_unique', 6, 5, 4, 3, 2, 1, 0] checked Core arguments
+ok
+test_duplicate_premise (tests.qualification_ml02.Citations.test_duplicate_premise) ...   equal types, distinct identities ['binder:syntax/0/decl:contrapositive/3/1', 'binder:syntax/0/decl:contrapositive/4/1', 'binder:syntax/0/decl:contrapositive/6/1', 'binder:syntax/0/decl:contrapositive/7/1'] [{'citation': 'Function.mt', 'locals': [0, 1, 3, 4], 'name': 'Examples.contrapositive', 'universes': []}]
+ok
+test_missing_or_wrong_instance (tests.qualification_ml02.Citations.test_missing_or_wrong_instance) ...   inactive q excluded, open premise x * z = 1
+ok
+test_stale_or_invented_selection (tests.qualification_ml02.Citations.test_stale_or_invented_selection) ...   refused library.revision: changed source
+  refused library.selection: expected one choice per query
+  refused library.selection: no current complete match for this hole
+  refused library.selection: expected one choice per query
+  refused unknown field `proof`, expected one of `query`, `revision`, `choices` at line 1 column 288
+  congr_arg_heq {'code': 'library.dependentResult', 'span': [150, 163]}
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 171.518s
+
+OK
+Report SHA-256 c97263f766171d5f0681b284fb796efe275fe6e44ea89090a90296febfaa6aa3
