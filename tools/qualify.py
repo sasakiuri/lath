@@ -1532,6 +1532,20 @@ SUITES["TY01"] = Suite(
 )
 
 
+SUITES["TY02"] = Suite(
+    "tests.qualification_ty02",
+    (
+        "Pointwise.test_arbitrary_input",
+        "Pointwise.test_fresh_scope",
+        "Pointwise.test_one_chosen_input",
+        "Pointwise.test_same_statement_different_evidence",
+    ),
+    (*FUNCTION_INPUTS, "docs/milestones/Pointwise.lath", "docs/milestones/Pointwise.lean",
+     "tests/formal/OnePoint.lean"),
+    binaries=("target/release/lath-preview",), executables=("lean",),
+)
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
