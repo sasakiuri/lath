@@ -1175,12 +1175,12 @@ title = "Replay polynomial identities as finite calculations"
 priority = "P2"
 milestone = "v0.19"
 dependencies = ["AR01"]
-status = "In Progress"
+status = "Done"
 acceptance = "Check the one-observation difference of squares in the research plan using explicit ring equalities. Reject a changed coefficient and a changed exponent. Bound expansion, show intermediate equalities and retain an open goal on exhaustion."
 verify = "python3 tools/qualify.py run AR02"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 410dc5cbf2f148f332b5f7665622b90273b08143. Derive a finite chain of ring equalities for the oneRow identity over real and rational operands. Check the intermediate expressions, changed coefficient and exponent, and exhaustion without emission."
+evidence = "docs/evidence/AR02.md"
+commit = "cc332505911f817b1f3c796813970872aee5d38e"
+issues = "Both checked identities use 227 links and expose 11 outer equalities. Replay, changed coefficient and exponent, and exhaustion at 385 units passed. Only squares and bounded coefficients are supported."
 weight = 5
 
 [[task]]
@@ -1189,12 +1189,12 @@ title = "Index finite families and form bounded sums"
 priority = "P2"
 milestone = "v0.20"
 dependencies = ["TY01", "ST01"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Support Fin n and sums over 0 ≤ i < n. Retain index bounds, element types and duplicate observations. Check empty, singleton and repeated rows. Reject an out-of-range access and accidental index capture."
 verify = "python3 tools/qualify.py run FS01"
 evidence = ""
 commit = ""
-issues = "Use indexed families so equal observations at different positions both contribute to the sum."
+issues = "Codex on work at /workspace/lath, base cc332505911f817b1f3c796813970872aee5d38e. Keep the index and element types of bounded sums over Fin n. Check empty, singleton and repeated observations and reject out-of-range indices and capture."
 weight = 5
 
 [[task]]

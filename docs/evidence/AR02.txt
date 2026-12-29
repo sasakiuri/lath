@@ -1,0 +1,26 @@
+test_bounds (tests.qualification_ar02.PolynomialIdentities.test_bounds) ...   2 * (x * y) → 1 * (x * y) derive.unresolved
+  x ^ 2 → x ^ 3 syntax.unsupported
+  x ^ 2 → x derive.unresolved
+  (t - a) → (a - t) derive.unresolved
+  a * x → a * y derive.unresolved
+  open at 0, 2 and 385 units, verified at 386, coefficient limit 16
+ok
+test_counterexamples (tests.qualification_ar02.PolynomialIdentities.test_counterexamples) ...   Lean witness (1, 1, 1, 0) -1 ≠ 0
+  Lean witness (2, 0, 1, 0) 4 ≠ 8
+ok
+test_identity (tests.qualification_ar02.PolynomialIdentities.test_identity) ...   independent proof oneRow 13ac314ad661196da9177c686962488539475d48d19d45f940b4aa62be180ddb ∀ (x y t a : ℝ), (y - t * x) ^ 2 - (y - a * x) ^ 2 = (t - a) * ((t + a) * x ^ 2 - 2 * (x * y))
+  independent proof rationalRow 05524fe58052eeb2d6197e2b2e2b94cb15e6a4050f7c5f913945d67e81bc8937 ∀ (x y t a : ℚ), (y - t * x) ^ 2 - (y - a * x) ^ 2 = (t - a) * ((t + a) * x ^ 2 - 2 * (x * y))
+  ℝ 227 links 386 work units {('a', 'a', 'x', 'x'): -1, ('a', 'x', 'y'): 2, ('t', 't', 'x', 'x'): 1, ('t', 'x', 'y'): -2}
+  ℚ 227 links 386 work units {('a', 'a', 'x', 'x'): -1, ('a', 'x', 'y'): 2, ('t', 't', 'x', 'x'): 1, ('t', 'x', 'y'): -2}
+  ℝ 227 links 386 work units {('a', 'a', 'x', 'x'): -1, ('a', 'x', 'y'): 2, ('t', 't', 'x', 'x'): 1, ('t', 'x', 'y'): -2}
+  ℚ 227 links 386 work units {('a', 'a', 'x', 'x'): -1, ('a', 'x', 'y'): 2, ('t', 't', 'x', 'x'): 1, ('t', 'x', 'y'): -2}
+ok
+test_inspection (tests.qualification_ar02.PolynomialIdentities.test_inspection) ...   oneRow 11 outer equalities, ordered sum (-(a * (a * (x * x)))) + ((a * (x * y)) + ((a * (x * y)) + ((t * (t * (x * x))) + ((-(t * (x * y))) + (-(t * (x * y)))))))
+  rationalRow 11 outer equalities, ordered sum (-(a * (a * (x * x)))) + ((a * (x * y)) + ((a * (x * y)) + ((t * (t * (x * x))) + ((-(t * (x * y))) + (-(t * (x * y)))))))
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 225.125s
+
+OK
+Report SHA-256 8bd2eb09c93f7544772415359d932f6421167913a5de3da7f49000ac92c9b78d
