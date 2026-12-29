@@ -43,10 +43,10 @@ def preview(source, *, accepted=True, library="Init.Data.Function"):
         mir, out = result["mir"], result["emission"]
         require(mir["revision"] == digest(source.encode()) and mir["unit"] == out["module"]
                 and mir["verified"] is False, "Changed input")
-        quoted = ".".join(f"«{part}»" for part in library.split("."))
-        require(out["imports"] == [library] and out["code"].startswith(
-                f"import {quoted}\nset_option autoImplicit false\n"),
-                "Foreign function library")
+        imports = [library] if isinstance(library, str) else list(library)
+        prefix = "".join("import «" + name.replace(".", "».«") + "»\n" for name in imports)
+        require(imports and out["imports"] == imports and out["code"].startswith(
+                prefix + "set_option autoImplicit false\n"), "Foreign function library")
     else:
         require(proc.returncode == 2 and result["state"] == "rejected" and not result["complete"]
                 and result["mir"] is None and result["emission"] is None and result["diagnostics"],

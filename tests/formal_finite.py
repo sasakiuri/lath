@@ -21,11 +21,11 @@ def total(size, body):
     return ["Finset.sum", ["Finset.univ"], ["lambda", ["Fin", size], body]]
 
 
-def endpoints(test, source, reference, expected, env):
+def endpoints(test, source, reference, expected, env, *, library=LIBRARY):
     rows = inspect(reference, expected, (), environment=env)
-    initial = preview(source, library=LIBRARY)
+    initial = preview(source, library=library)
     test.assertEqual(initial["emission"]["names"], list(expected))
-    for result in (initial, recover(initial["emission"], library=LIBRARY)):
+    for result in (initial, recover(initial["emission"], library=library)):
         test.assertEqual(result["mir"]["extensions"]["finiteFamilies"], 1)
         generated = inspect(result["emission"]["code"], expected, (), environment=env)
         for name in expected:
@@ -33,14 +33,14 @@ def endpoints(test, source, reference, expected, env):
     return rows
 
 
-def reject_changed(test, source, env, changes):
+def reject_changed(test, source, env, changes, *, library=LIBRARY):
     for old, new, reason in changes:
         with test.subTest(replacement=new):
             changed = source.replace(old, new, 1)
             test.assertNotEqual(changed, source)
-            emitted = preview(changed, library=LIBRARY)["emission"]
+            emitted = preview(changed, library=library)["emission"]
             # Exact replay lets one invocation check both identical programs.
-            replay = recover(emitted, library=LIBRARY)
+            replay = recover(emitted, library=library)
             test.assertEqual(replay["emission"]["code"], emitted["code"])
             proc = subprocess.run(["lean", "-DwarningAsError=true", "--stdin"],
                                   text=True, input=emitted["code"], env=env,

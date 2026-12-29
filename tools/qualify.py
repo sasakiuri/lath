@@ -1641,6 +1641,25 @@ SUITES["FS02"] = Suite(
 )
 
 
+SQUARE_INPUTS = (*FINITE_INPUTS, "docs/milestones/Squares.lath", "docs/milestones/Squares.lean")
+SQUARE_BINARIES = (
+    *FINITE_BINARIES,
+    ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Algebra/Order/BigOperators/Group/Finset.olean",
+)
+
+
+SUITES["IQ02"] = Suite(
+    "tests.qualification_iq02",
+    (
+        "Squares.test_changed_premises",
+        "Squares.test_checked_characterizations",
+        "Squares.test_invalid_squares",
+        "Squares.test_operator_hovers",
+    ),
+    SQUARE_INPUTS, binaries=SQUARE_BINARIES, executables=("lean", "lake", "git"),
+)
+
+
 SUITES["ST01"] = Suite(
     "tests.qualification_st01",
     (
