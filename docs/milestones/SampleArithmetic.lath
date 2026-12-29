@@ -1,0 +1,54 @@
+lemma sumTwoSquares
+  show (1 : ℝ) ^ 2 + 2 ^ 2 = 5
+proof
+  by algebraic normalization
+end
+
+lemma sumTwoProducts
+  show (1 : ℝ) * 2 + 2 * 1 = 4
+proof
+  by algebraic normalization
+end
+
+lemma twoAtZero
+  show ((2 : ℝ) - 0 * 1) ^ 2 + (1 - 0 * 2) ^ 2 = 5
+proof
+  by algebraic normalization
+end
+
+lemma pairOffset
+  show (5 : ℝ) * 5 = 9 + 4 * 4
+proof
+  by algebraic normalization
+end
+
+lemma sumThreeSquares
+  show (1 : ℝ) ^ 2 + 2 ^ 2 + 1 ^ 2 = 6
+proof
+  by algebraic normalization
+end
+
+lemma sumThreeProducts
+  show (1 : ℝ) * 2 + 2 * 1 + 1 * 2 = 6
+proof
+  by algebraic normalization
+end
+
+lemma lossAtOne
+  show ((2 : ℝ) - 1 * 1) ^ 2 + (1 - 1 * 2) ^ 2 + (2 - 1 * 1) ^ 2 = 3
+proof
+  by algebraic normalization
+end
+
+lemma lossWithoutInputs
+  let t ∈ ℝ
+  show (2 - t * 0) ^ 2 + (1 - t * 0) ^ 2 = 5
+proof
+  by algebraic normalization
+end
+
+lemma fiveMinusFour
+  show (5 : ℝ) - 4 = 1
+proof
+  by algebraic normalization
+end
