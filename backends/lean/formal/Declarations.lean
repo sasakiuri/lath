@@ -94,7 +94,11 @@ private def declaration (out : IO.FS.Handle) (simpSet : Meta.SimpTheorems)
     ("statement", toJson ((← Meta.ppExpr info.type).pretty 100))]
   out.putStrLn desc.compress
 
-def inspect (projects : Array Name) : MetaM Unit := do
+/-- The default accepts only a module's own declarations. When recovering
+    physically repeated theorems, consume exactly the module/name pairs
+    attested by Lath.Origins.verifiedCopies in this environment. -/
+def inspect (projects : Array Name) (verified : Array (Name × Name) := #[]) : MetaM Unit := do
+  let mut accepted := 0
   let env ← getEnv
   let simpSet ← Meta.getSimpTheorems
   let out ← IO.FS.Handle.mk "LathDeclarations.jsonl" .write
@@ -108,10 +112,15 @@ def inspect (projects : Array Name) : MetaM Unit := do
     let mut terms : Terms := {}
     for n in names do
       let some info := env.find? n | throwError "Missing declaration {n}"
-      if env.getModuleIdxFor? n != some idx || info.name != n then
-        throwError "Unexpected origin of {n}"
+      let some first := env.getModuleIdxFor? n | throwError "Unowned declaration {n}"
+      unless info.name == n do throwError "Misidentified declaration {n}"
+      if first != idx then
+        unless verified.contains (m, n) do throwError "Unexpected origin of {n}"
+        let .thmInfo _ := info | throwError "Non-theorem copy of {n}"
+        accepted := accepted + 1
       let (_, next) ← (declaration out simpSet info).run terms
       terms := next
     out.flush
+  unless accepted == verified.size do throwError "Unused declaration copy attestations"
 
 end Lath.Declarations

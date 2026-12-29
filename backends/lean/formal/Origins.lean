@@ -14,7 +14,10 @@ private def sameTheorem (a b : TheoremVal) : Bool :=
   a.name == b.name && a.levelParams == b.levelParams && a.all == b.all &&
     a.type == b.type && a.value == b.value
 
-def inspect (projects : Array Name) : MetaM Unit := do
+/-- Return only copies compared with both the owner and the active theorem.
+    The declaration exporter uses this roster when recovering physical modules. -/
+def verifiedCopies (projects : Array Name) : MetaM (Array (Name × Name)) := do
+  let mut verified := #[]
   let env ← getEnv
   let out ← IO.FS.Handle.mk "LathOrigins.jsonl" .write
   for m in projects do
@@ -37,11 +40,16 @@ def inspect (projects : Array Name) : MetaM Unit := do
         let some (.thmInfo active) := env.find? n | throwError "Missing theorem {n}"
         unless sameTheorem base copy && sameTheorem base active do
           throwError "Inconsistent proof of {n} in {owner} and {m}"
+        verified := verified.push (m, n)
         copies := copies.push (n.toString, owner.toString)
     out.putStrLn (Json.mkObj [
       ("module", toJson m.toString),
       ("owned", toJson (owned.qsort (· < ·))),
       ("copies", toJson (copies.qsort (·.1 < ·.1)))]).compress
   out.flush
+  return verified
+
+def inspect (projects : Array Name) : MetaM Unit := do
+  discard <| verifiedCopies projects
 
 end Lath.Origins

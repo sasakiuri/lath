@@ -4,7 +4,7 @@ from dataclasses import replace
 import json
 import unittest
 
-from tests.formal_origins import effective_modules
+from tests.formal_origins import checked_occurrences, effective_modules, physical_driver
 from tools.formal_projects import ANTHROPIC, OPENAI, digest
 from tools.formal_zeta import TARGETS, TOOLCHAIN, closure, select
 
@@ -70,6 +70,28 @@ class ZetaBoundary(unittest.TestCase):
         for false in [dict(kind="theorem", module="B"), dict(kind="def", module="A")]:
             with self.assertRaisesRegex(ValueError, "Dependency disagrees"):
                 check([a, b], deps={"f.eq_1": false})
+
+    def test_checked_export(self):
+        proof = dict(kind="theorem", parameters=[], type="t", values=["p"],
+                     unsafe=False, partial=False)
+        records = {"A": {"f": proof}, "B": {"f": proof, "g": proof}}
+        origins = dict(copies={"f": dict(owner="A", copies=["B"]),
+                               "g": dict(owner="Mathlib.Example", copies=["B"])})
+        self.assertEqual(set(checked_occurrences(records, origins)), {"f", "g"})
+        for changed in [dict(kind="definition"), dict(parameters=["u"]), dict(type="T"),
+                        dict(values=["q"]), dict(unsafe=True), dict(partial=True)]:
+            foreign = {"A": {"f": dict(proof, **changed)}, "B": records["B"]}
+            with self.subTest(changed=changed), self.assertRaisesRegex(ValueError, "Different copy"):
+                checked_occurrences(foreign, origins)
+        with self.assertRaisesRegex(ValueError, "Missing or unexpected"):
+            checked_occurrences(dict(records, A={}), origins)
+        with self.assertRaisesRegex(ValueError, "Unrecorded"):
+            checked_occurrences(records, dict(copies={}))
+        driver = physical_driver("Solution", ("A", "B", "Solution"))
+        self.assertIn("let copies ← Lath.Origins.verifiedCopies modules\n"
+                      "  Lath.Declarations.inspect modules copies", driver)
+        with self.assertRaisesRegex(ValueError, "Invalid local roster"):
+            physical_driver("Solution", ("A", "A", "Solution"))
 
     def test_screen_imports(self):
         graph = {"Zeta23.Final": ["Init", "Init", "Zeta23.Main", "Mathlib.Analysis.SpecialFunctions.Log.Basic"],

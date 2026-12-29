@@ -15,6 +15,44 @@ def origin_driver(project):
             f"  Lath.Origins.inspect {array}\n")
 
 
+def physical_driver(solution, modules):
+    """Keep every occurrence in the export after checking the physical proofs."""
+    require(solution in modules and len(modules) == len(set(modules)), "Invalid local roster")
+    origins, declarations = (INSPECT.with_name(f"{name}.lean").read_text()
+                             for name in ("Origins", "Declarations"))
+    return (f"import {solution}\n" + origins + "\n" + declarations.removeprefix("import Lean\n")
+            + "\nset_option maxHeartbeats 2000000000 in\nrun_meta do\n"
+            + f"  let modules := {name_array(modules)}\n"
+            + "  let copies ← Lath.Origins.verifiedCopies modules\n"
+            + "  Lath.Declarations.inspect modules copies\n")
+
+
+def checked_occurrences(records, origins):
+    """Cross-check structural hashes of all exported physical copies.
+
+    For an external owner Lean alone sees the original. For a local owner
+    its level parameters, type, value and metadata must agree in the two
+    independently decoded module records as well.
+    """
+    seen = {}
+    for module, group in records.items():
+        for name, row in group.items():
+            if name in origins["copies"]:
+                require(row["kind"] == "theorem" and not row["unsafe"] and not row["partial"]
+                        and row == seen.setdefault(name, row), f"Different copy of {name} in {module}")
+            elif name in seen:
+                raise ValueError(f"Unrecorded copy of {name} in {module}")
+            else:
+                seen[name] = row
+    for name, info in origins["copies"].items():
+        expected = set(info["copies"])
+        if info["owner"] in records:
+            expected.add(info["owner"])
+        require(expected == {m for m, rows in records.items() if name in rows},
+                f"Missing or unexpected copy of {name}")
+    return {name: digest(encode(seen[name])) for name in origins["copies"]}
+
+
 def effective_modules(raw, stream, targets, graph, *, external=("Mathlib", "Lean", "Init", "Batteries")):
     """Require one attested owner and account for every checked physical copy.
 
