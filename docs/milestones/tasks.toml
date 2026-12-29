@@ -1231,12 +1231,12 @@ title = "Characterize zero sums of real squares"
 priority = "P2"
 milestone = "v0.21"
 dependencies = ["IQ01", "FS02"]
-status = "In Progress"
+status = "Done"
 acceptance = "Prove that the sum of squares is nonnegative and equals zero exactly when every entry is zero. Check the empty family and a single nonzero coordinate. Reject strict positivity inferred only from a positive length."
 verify = "python3 tools/qualify.py run IQ02"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 451172eb0acd7262ecf23c66396775042048ca2b. Expose each square bound, recover every coordinate from zero energy and prove positivity from the first nonzero coordinate. Check the empty family, a single nonzero row and a nonempty zero family."
+evidence = "docs/evidence/IQ02.md"
+commit = "574bc7ca262e64e17944d8f5c7da49de58fdbf1f"
+issues = "All four checks passed for 20 declarations, including the first nonzero coordinate and a one-row counterexample to strict positivity. The independent Lean reference and both conversion endpoints agree."
 weight = 4
 
 [[task]]
@@ -1245,12 +1245,12 @@ title = "Derive the change in squared error"
 priority = "P2"
 milestone = "v0.22"
 dependencies = ["AR02", "FS02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Derive Q(t) - Q(a) = (t - a)((t + a)S - 2T) for every finite sample. Under aS = T derive the square gap. Replay both claims in Lean and compare each indexed row with the list formulation, preserving duplicates."
 verify = "python3 tools/qualify.py run LS01"
 evidence = ""
 commit = ""
-issues = "Begin with docs/milestones/LeastSquares.lean and document the list-to-index correspondence. Keep the gap valid at S = 0."
+issues = "Codex on work at /workspace/lath, base 574bc7ca262e64e17944d8f5c7da49de58fdbf1f. Reuse the checked polynomial row in the indexed loss calculation. Derive both identities, compare List.ofFn and List.get in both directions and keep every repeated observation."
 weight = 4
 
 [[task]]
