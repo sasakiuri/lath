@@ -1,0 +1,162 @@
+"""FS01 • Check position, proof, element type and multiplicity in both directions."""
+
+from hashlib import sha256
+import json
+import unittest
+
+from tests.formal_audit import encode, explicit_tree
+from tests.formal_finite import LIBRARY, endpoints, family, numeral, reject_changed, total
+from tests.formal_functions import mathlib_environment, preview
+from tests.formal_reference import ROOT
+from tests.formal_scalars import PREVIEW, command
+from tests.qualification_editor import channel
+from tests.qualification_h02 import packet, span
+from tests.qualification_st01 import after
+
+
+EXAMPLE = ROOT / "docs/milestones/FiniteRows.lath"
+EXPECTED = {
+    "Examples.atPosition": "definition", "Examples.energy": "definition",
+    "Examples.cross": "definition", "Examples.xs": "definition", "Examples.ys": "definition",
+    "Examples.noRows": "theorem", "Examples.oneValue": "theorem",
+    "Examples.firstAndLast": "theorem", "Examples.repeatedEnergy": "theorem",
+    "Examples.repeatedCross": "theorem",
+}
+
+
+def vector(entries):
+    term = ["Matrix.vecEmpty"]
+    for entry in reversed(entries):
+        term = ["Matrix.vecCons", numeral(entry), term]
+    return term
+
+
+def position(k):
+    return ["Fin.mk", numeral(k), ["of_decide_eq_true", ["rfl"]]]
+
+
+class FiniteRows(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.source = EXAMPLE.read_text(encoding="utf-8")
+        cls.env = mathlib_environment()
+
+    def test_positions(self):
+        reference = EXAMPLE.with_suffix(".lean").read_text(encoding="utf-8")
+        rows = endpoints(self, self.source, reference, EXPECTED, self.env)
+        lookup = rows["Examples.atPosition"]
+        self.assertEqual(lookup["levelParams"], ["u"])
+        self.assertEqual(lookup["axioms"], [])
+        # Under A, n, f and k the proof relates k to n. The two explicit
+        # arguments of the constructor are that same k and its witness.
+        self.assertEqual(after(lookup["typeExpr"], 1, "forall"),
+                         ["forall", "Nat", ["forall", ["forall", ["Fin", 0], 2],
+                          ["forall", "Nat", ["forall", ["LT.lt", 0, 2], 4]]]])
+        self.assertEqual(after(lookup["bodyExpr"], 5, "lambda"), [2, ["Fin.mk", 1, 0]])
+
+        def tree(name, key="bodyExpr"):
+            return explicit_tree(rows["Examples." + name][key])
+
+        self.assertEqual(tree("energy"), ["lambda", "Nat", ["lambda", family(0),
+                         total(1, ["HMul.hMul", [1, 0], [1, 0]])]])
+        self.assertEqual(tree("cross"), ["lambda", "Nat", ["lambda", family(0),
+                         ["lambda", family(1), total(2, ["HMul.hMul", [2, 0], [1, 0]])]]])
+        for size, name, lemma, value in [
+            (0, "noRows", "Fin.sum_univ_zero", numeral(0)),
+            (1, "oneValue", "Fin.sum_univ_one", [0, position(0)]),
+        ]:
+            n = numeral(size)
+            self.assertEqual(tree(name, "typeExpr"),
+                             ["forall", family(n), ["Eq", total(n, [1, 0]), value]])
+            self.assertEqual(tree(name), ["lambda", family(n), [lemma, 0]])
+        sample = [(1, 2), (2, 1), (1, 2)]
+        for name, entries in zip(("xs", "ys"), zip(*sample), strict=True):
+            self.assertEqual(tree(name, "typeExpr"), family(numeral(len(sample))))
+            self.assertEqual(tree(name), vector(entries))
+        self.assertEqual(tree("firstAndLast", "typeExpr"),
+                         ["Eq", ["Examples.xs", position(0)], ["Examples.xs", position(2)]])
+        for name, operation, inputs, count in [
+            ("repeatedEnergy", "energy", ["xs"], sum(x*x for x, _ in sample)),
+            ("repeatedCross", "cross", ["xs", "ys"], sum(x*y for x, y in sample)),
+        ]:
+            arguments = ["Examples." + item for item in inputs]
+            self.assertEqual(tree(name, "typeExpr"), ["Eq", ["Examples." + operation,
+                             numeral(len(sample)), *arguments], numeral(count)])
+            self.assertEqual(tree(name), ["Fin.sum_univ_three", ["lambda", ["Fin", numeral(3)],
+                             ["HMul.hMul", [arguments[0], 0], [arguments[-1], 0]]]])
+            print(" ", sample, operation, count)
+
+    def test_bounds_and_scopes(self):
+        for old, new, reason in [
+            ("f[k, hk]", "f[0]", "index.proof"),
+            ("f[k, hk]", "f[k, h]", "scope.unknown"),
+            ("xs[2]", "xs[3]", "index.outOfRange"),
+            ("xs[2]", "xs(3)", "index.proof"),
+            ("(∑ i < 0, x(i)) = 0", "x[0] = 0", "index.outOfRange"),
+            ("∑ i < n", "∑ i < i", "scope.unknown"),
+            ("∑ i < n", "∑ n < n", "scope.duplicate"),
+            ("∑ i < n", "∑ i < n, ∑ i < n", "scope.duplicate"),
+            ("= x[0]", "= x(i)", "scope.unknown"),
+        ]:
+            changed = self.source.replace(old, new, 1)
+            self.assertNotEqual(changed, self.source)
+            [issue] = preview(changed, accepted=False)["diagnostics"]
+            self.assertEqual(issue["code"], reason)
+            print("  rejected", new, reason, issue["span"])
+        out = preview(self.source, library=LIBRARY)["emission"]
+        for old, new in [("Fin.mk 2", "Fin.mk 3"), ("Finset.univ", "Finset.range"),
+                         ("of_decide_eq_true rfl", "of_decide_eq_true _")]:
+            code = out["code"].replace(old, new, 1)
+            self.assertNotEqual(out["code"], code)
+            payload = encode({"module": out["module"], "code": code})
+            result = json.loads(command([PREVIEW, "library-import"], expected=2, payload=payload))
+            self.assertEqual((result["state"], result["emission"]), ("rejected", None))
+            self.assertEqual(result["diagnostics"][0]["code"], "library.unsupported")
+
+    def test_changed_evidence(self):
+        reject_changed(self, self.source, self.env, (
+            ("hk : k < n", "hk : k ≤ n", "k < n : Prop"),
+            ("value f[k, hk]", "value f[k + 1, hk]", "k + 1 < n : Prop"),
+            ("∑ i < n, x(i) * x(i)", "∑ i < n + 1, x(i) * x(i)", "Fin n : Type"),
+            ("type A\n  value f", "type ℕ\n  value f", "ℕ : Type"),
+            ("= xs[2]", "= xs[1]", "xs ⟨0, ⋯⟩ = xs ⟨1, ⋯⟩"),
+            ("energy(3, xs) = 6", "energy(3, xs) = 5", "energy 3 xs = 5"),
+            ("cross(3, xs, ys) = 6", "cross(3, xs, ys) = 4", "cross 3 xs ys = 4"),
+        ))
+
+    def test_editor_bounds(self):
+        uri = "file:///FiniteRows.lath"
+        source = ("-- 𝕀\n" + self.source).replace("\n", "\r\n")
+        with channel(self, "lsp") as (send, get):
+            send(packet("initialize", 1, capabilities={}))
+            self.assertTrue(get()["result"]["capabilities"]["hoverProvider"])
+            send(packet("initialized"), packet("textDocument/didOpen", textDocument=dict(
+                uri=uri, languageId="lath", version=1, text=source)))
+            for phase in ("unchecked", "checking", "rejected"):
+                status = get()
+                self.assertEqual(status["params"]["state"], phase)
+                self.assertFalse(status["params"]["verified"])
+            published = get()["params"]
+            self.assertEqual([d["code"] for d in published["diagnostics"]], ["module.environment"])
+            for number, (item, text) in enumerate([
+                ("Fin(0)", "Fin(0)\nNatural numbers below 0"),
+                ("∑ i < n, x(i) * y(i)", "0 ≤ i < n\nFinset.sum over Fin(n)\nx(i) * y(i)"),
+                ("f[k, hk]", "0 ≤ k < n\nA\nby hk"),
+                ("xs[2]", "0 ≤ 2 < 3\nℕ\nby literal bound"),
+            ], 2):
+                region = span(source, item)
+                send(packet("textDocument/hover", number, textDocument=dict(uri=uri),
+                            position=region["start"]))
+                reply = get()
+                self.assertEqual(reply["id"], number)
+                view = reply["result"]
+                self.assertEqual(view["range"], region)
+                self.assertEqual(view["contents"]["value"], text)
+                self.assertEqual(view["data"]["finite"]["lower"], 0)
+                self.assertEqual(view["data"]["revision"], sha256(source.encode()).hexdigest())
+                self.assertEqual(view["data"]["snapshot"], published["snapshot"])
+                self.assertFalse(view["data"]["verified"])
+                print("  hover", item, region, repr(text))
+            send(packet("shutdown", 6))
+            self.assertIsNone(get()["result"])
+            send(packet("exit"))
