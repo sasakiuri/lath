@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 import tomllib
 
-from tools.spec_catalog import METHODS
+from tools.spec_catalog import METHODS, SIGNED_METHODS
 
 
 DIRECTORY = Path(__file__).resolve().parents[1] / "docs" / "specification"
@@ -84,7 +84,8 @@ def parse(source: str, production: str = "document") -> Node:
             while stop < len(stream) and stream[stop].kind != "NL":
                 stop += 1
             words = stream[start:stop]
-            if " ".join(w.text for w in words) in METHODS:
+            phrase = " ".join(w.text for w in words)
+            if phrase in METHODS or phrase in SIGNED_METHODS:
                 return Node(symbol, words[0].start, words[-1].end, words), stop
         elif symbol == token.kind or symbol == f'"{token.text}"':
             return token, start + 1

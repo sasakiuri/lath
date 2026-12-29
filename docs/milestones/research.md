@@ -151,7 +151,12 @@ must fail the bijection check even if their values coincide.
 
 **IQ01** exposes the sign premise for each order step. A positive factor
 preserves strict order, a negative one reverses it and a zero factor loses
-strictness. **IQ02** uses finite sums to prove that a sum of real squares
+strictness. Inspect the [worked comparisons](SignedOrder.lath) alongside
+their [Lean counterparts](SignedOrder.lean). The
+[order rules](../specification/derivations.md#real-inequality-steps)
+explain the two signs in a product of inequalities.
+
+**IQ02** uses finite sums to prove that a sum of real squares
 vanishes exactly when each coordinate vanishes.
 
 **Demo.** Locate the first nonzero input and use its square to prove

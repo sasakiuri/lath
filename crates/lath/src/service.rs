@@ -10,6 +10,7 @@ mod cli;
 mod compare;
 pub(crate) mod diagnostics;
 mod format;
+mod inequality;
 mod lint;
 mod lsp;
 mod repair;

@@ -299,6 +299,12 @@ pub(super) fn hover(doc: &Document, byte: usize) -> Option<Value> {
     }
     let mut data = json!({"step":view["stepId"],"goal":view["typedGoal"],"premises":view["premises"],
         "version":doc.version,"revision":doc.revision,"snapshot":doc.snapshot,"verified":false});
+    if let Some(order) = view.get("inequality") {
+        for line in order["lines"].as_array()? {
+            lines.push(line.as_str()?.to_owned());
+        }
+        data["inequality"] = order.clone();
+    }
     if let Some(chain) = view.get("calculation") {
         let steps = chain.as_array()?;
         if let Some(first) = steps.first() {

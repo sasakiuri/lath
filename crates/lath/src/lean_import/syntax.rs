@@ -47,6 +47,8 @@ const PROOFS: &str = "le_abs_self abs_le_of_sq_le_sq rfl Eq.refl Eq.symm Eq.tran
     mul_zero zero_mul zero_lt_one zero_le_one lt_add_one lt_add_of_pos_right lt_add_of_pos_left
     le_add_of_nonneg_right le_add_of_nonneg_left add_le_add add_lt_add add_lt_add_of_le_of_lt
     add_lt_add_of_lt_of_le mul_le_mul_of_nonneg_left mul_le_mul_of_nonneg_right
+    mul_le_mul_of_nonpos_left mul_le_mul_of_nonpos_right mul_lt_mul_of_neg_left mul_lt_mul_of_neg_right
+    mul_le_mul mul_lt_mul mul_lt_mul_of_pos_of_nonneg
     mul_lt_mul_of_pos_left mul_lt_mul_of_pos_right add_pos add_nonneg mul_pos mul_nonneg
     sq_nonneg mul_self_nonneg Nat.zero_le Nat.succ_le_succ Nat.cast_lt.mpr Nat.cast_le.mpr
     Nat.cast_lt.mp Nat.cast_le.mp Nat.cast_inj.mpr Nat.cast_inj.mp Nat.lt_succ_self

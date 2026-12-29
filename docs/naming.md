@@ -73,6 +73,12 @@ The tables list all 42 method phrases, without the introductory `by`. Examples u
 
 The [embedding examples](../examples/semantic/maps.lath) show how to write the real images. The cast must cover each entire endpoint. The direction of the inference distinguishes preservation from reflection.
 
+The Rust preview also has three [real inequality methods](specification/derivations.md#real-inequality-steps).
+For `multiplication by a negative quantity` and `multiplication by a nonpositive quantity`,
+compare the two unscaled terms in reverse order and prove the sign of the common
+factor. For `multiplication of inequalities`, supply both comparisons and the
+two signs needed for the intermediate product.
+
 ## Compatibility and reserved words
 
 The [grammar](spec.md#3-grammar-and-semantics) recognizes declaration words (`define`, `theorem`, `lemma`), scope and goal words (`let`, `assume`, `show`), proof delimiters (`proof`, `end`), quantifier actions (`take`, `choose`) and structural words (`calculation`, `cases`, `case`, `induction`, `by`) in their grammatical positions. Use `case zero` for the base of natural induction. The other cases appear below. A `since` block requires its stated premise and a matching `therefore` conclusion. A single `clearly`, `obviously` or `therefore` requests the same checked completion. Prefer showing the inference when it is the key mathematical idea.

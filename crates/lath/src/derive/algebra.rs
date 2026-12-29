@@ -311,6 +311,75 @@ const LAWS: &[Law] = &[
     ),
 ];
 
+// These real order methods are explicit choices. Keep the original
+// automatic search order and the cost of unrelated open goals stable.
+const SIGNED: &[Law] = &[
+    Law(
+        "multiplication by a nonpositive quantity",
+        "mul_le_mul_of_nonpos_left",
+        Relation("≤", Mul(&A, &B), Mul(&A, &C)),
+        &[],
+        &[Relation("≤", C, B), Relation("≤", A, ZERO)],
+    ),
+    Law(
+        "multiplication by a nonpositive quantity",
+        "mul_le_mul_of_nonpos_right",
+        Relation("≤", Mul(&B, &A), Mul(&C, &A)),
+        &[],
+        &[Relation("≤", C, B), Relation("≤", A, ZERO)],
+    ),
+    Law(
+        "multiplication by a negative quantity",
+        "mul_lt_mul_of_neg_left",
+        Relation("<", Mul(&A, &B), Mul(&A, &C)),
+        &[],
+        &[Relation("<", C, B), Relation("<", A, ZERO)],
+    ),
+    Law(
+        "multiplication by a negative quantity",
+        "mul_lt_mul_of_neg_right",
+        Relation("<", Mul(&B, &A), Mul(&C, &A)),
+        &[],
+        &[Relation("<", C, B), Relation("<", A, ZERO)],
+    ),
+    Law(
+        "multiplication of inequalities",
+        "mul_le_mul",
+        Relation("≤", Mul(&A, &C), Mul(&B, &D)),
+        &[],
+        &[
+            Relation("≤", A, B),
+            Relation("≤", C, D),
+            Relation("≤", ZERO, C),
+            Relation("≤", ZERO, B),
+        ],
+    ),
+    Law(
+        "multiplication of inequalities",
+        "mul_lt_mul",
+        Relation("<", Mul(&A, &C), Mul(&B, &D)),
+        &[],
+        &[
+            Relation("<", A, B),
+            Relation("≤", C, D),
+            Relation("<", ZERO, C),
+            Relation("≤", ZERO, B),
+        ],
+    ),
+    Law(
+        "multiplication of inequalities",
+        "mul_lt_mul_of_pos_of_nonneg",
+        Relation("<", Mul(&A, &C), Mul(&B, &D)),
+        &[],
+        &[
+            Relation("≤", A, B),
+            Relation("<", C, D),
+            Relation("<", ZERO, A),
+            Relation("≤", ZERO, D),
+        ],
+    ),
+];
+
 struct Bindings<'a> {
     domain: &'a str,
     terms: [Option<&'a Value>; 4],
@@ -375,7 +444,10 @@ pub(super) fn remove_identity(term: &Value) -> Option<(&'static str, &'static st
 }
 
 pub(super) fn phrase(head: &str) -> Option<&'static str> {
-    LAWS.iter().find(|law| law.1 == head).map(|law| law.0)
+    LAWS.iter()
+        .chain(SIGNED)
+        .find(|law| law.1 == head)
+        .map(|law| law.0)
 }
 
 pub(crate) fn identity(head: &str) -> bool {
@@ -455,6 +527,24 @@ fn embedding(engine: &mut Engine<'_>, phrase: &str, goal: &Value) -> Attempt {
     engine.step(goal, rule, term, vec![input])
 }
 
+// When the factor may vanish, only the weak conclusion survives. Retain
+// an actual weakening step if the local evidence is a strict comparison.
+fn weak_product_input(engine: &mut Engine<'_>, goal: &Value) -> Attempt {
+    if let Some(p) = engine.fact(goal)? {
+        return Ok(Some(p));
+    }
+    let strict = json!(["<", "Prop", goal[2], goal[3]]);
+    if let Some(p) = engine.fact(&strict)? {
+        return engine.step(
+            goal,
+            "le_of_lt",
+            format!("_root_.le_of_lt {}", p.arg()),
+            vec![p],
+        );
+    }
+    engine.premise(goal)
+}
+
 pub(super) fn prove(engine: &mut Engine<'_>, phrase: &str, goal: &Value) -> Attempt {
     let Some([op, prop, left, right]) = goal.as_array().map(Vec::as_slice) else {
         return Ok(None);
@@ -466,7 +556,13 @@ pub(super) fn prove(engine: &mut Engine<'_>, phrase: &str, goal: &Value) -> Atte
         return Ok(None);
     }
 
-    'law: for Law(method, rule, Relation(relation, a, b), args, needs) in LAWS {
+    let extra = if domain == "ℝ" && !phrase.is_empty() {
+        SIGNED
+    } else {
+        &[]
+    };
+    let mut matched = 0;
+    'law: for Law(method, rule, Relation(relation, a, b), args, needs) in LAWS.iter().chain(extra) {
         if (!phrase.is_empty() && phrase != *method) || op != *relation {
             continue;
         }
@@ -486,7 +582,24 @@ pub(super) fn prove(engine: &mut Engine<'_>, phrase: &str, goal: &Value) -> Atte
         let mut inputs = Vec::new();
         for Relation(cmp, x, y) in *needs {
             let premise = json!([cmp, "Prop", bindings.operand(*x)?, bindings.operand(*y)?]);
-            let Some(input) = engine.premise(&premise)? else {
+            let input = if *cmp == "≤" && phrase.starts_with("multiplication ") {
+                weak_product_input(engine, &premise)?
+            } else {
+                engine.premise(&premise)?
+            };
+            let Some(input) = input else {
+                // Prefer a missing sign after both comparisons matched to
+                // an earlier alternative that failed at its first input.
+                if engine.active.len() == 1
+                    && matches!(
+                        phrase,
+                        "multiplication of inequalities" | "strict monotonicity of addition"
+                    )
+                    && inputs.len() > matched
+                {
+                    engine.blocked_on = Some(premise);
+                    matched = inputs.len();
+                }
                 continue 'law;
             };
             term.push(' ');

@@ -54,7 +54,7 @@ const CONTROL: &[&str] = &[
 
 // METHOD is a lexical terminal. Only exact, complete phrases take priority
 // over references. The public fixtures cross-check this list against S01.
-const METHODS: [&str; 42] = [
+const METHODS: [&str; 45] = [
     "reflexivity",
     "symmetry",
     "transitivity",
@@ -86,6 +86,9 @@ const METHODS: [&str; 42] = [
     "strict monotonicity of addition",
     "multiplication by a nonnegative quantity",
     "multiplication by a positive quantity",
+    "multiplication by a nonpositive quantity",
+    "multiplication by a negative quantity",
+    "multiplication of inequalities",
     "positivity of a sum",
     "nonnegativity of a sum",
     "positivity of a product",

@@ -1,0 +1,166 @@
+theorem leftPositive
+  let x, y, c ∈ ℝ
+  assume h : x < y
+  assume hc : 0 < c
+  show c * x < c * y
+proof
+  by multiplication by a positive quantity
+end
+
+theorem rightPositive
+  let x, y, c ∈ ℝ
+  assume h : x < y
+  assume hc : 0 < c
+  show x * c < y * c
+proof
+  by multiplication by a positive quantity
+end
+
+theorem leftNegative
+  let x, y, c ∈ ℝ
+  assume h : x < y
+  assume hc : c < 0
+  show c * y < c * x
+proof
+  by multiplication by a negative quantity
+end
+
+theorem rightNegative
+  let x, y, c ∈ ℝ
+  assume h : x < y
+  assume hc : c < 0
+  show y * c < x * c
+proof
+  by multiplication by a negative quantity
+end
+
+theorem leftNonnegative
+  let x, y, c ∈ ℝ
+  assume h : x ≤ y
+  assume hc : 0 ≤ c
+  show c * x ≤ c * y
+proof
+  by multiplication by a nonnegative quantity
+end
+
+theorem rightNonnegative
+  let x, y, c ∈ ℝ
+  assume h : x ≤ y
+  assume hc : 0 ≤ c
+  show x * c ≤ y * c
+proof
+  by multiplication by a nonnegative quantity
+end
+
+theorem leftNonpositive
+  let x, y, c ∈ ℝ
+  assume h : x ≤ y
+  assume hc : c ≤ 0
+  show c * y ≤ c * x
+proof
+  by multiplication by a nonpositive quantity
+end
+
+theorem rightNonpositive
+  let x, y, c ∈ ℝ
+  assume h : x ≤ y
+  assume hc : c ≤ 0
+  show y * c ≤ x * c
+proof
+  by multiplication by a nonpositive quantity
+end
+
+theorem possiblyZero
+  let x, y, c ∈ ℝ
+  assume h : x < y
+  assume hc : 0 ≤ c
+  show x * c ≤ y * c
+proof
+  by multiplication by a nonnegative quantity
+end
+
+theorem atZero
+  let x, y ∈ ℝ
+  assume h : x < y
+  show x * 0 ≤ y * 0
+proof
+  by multiplication by a nonnegative quantity
+end
+
+theorem sumWeak
+  let a, b, c, d ∈ ℝ
+  assume first : a ≤ b
+  assume second : c ≤ d
+  show a + c ≤ b + d
+proof
+  by monotonicity of addition
+end
+
+theorem sumStrict
+  let a, b, c, d ∈ ℝ
+  assume first : a < b
+  assume second : c < d
+  show a + c < b + d
+proof
+  by strict monotonicity of addition
+end
+
+theorem sumStrictFirst
+  let a, b, c, d ∈ ℝ
+  assume first : a < b
+  assume second : c ≤ d
+  show a + c < b + d
+proof
+  by strict monotonicity of addition
+end
+
+theorem sumStrictSecond
+  let a, b, c, d ∈ ℝ
+  assume first : a ≤ b
+  assume second : c < d
+  show a + c < b + d
+proof
+  by strict monotonicity of addition
+end
+
+theorem productWeak
+  let a, b, c, d ∈ ℝ
+  assume first : a ≤ b
+  assume second : c ≤ d
+  assume hc : 0 ≤ c
+  assume hb : 0 ≤ b
+  show a * c ≤ b * d
+proof
+  by multiplication of inequalities
+end
+
+theorem productStrictFirst
+  let a, b, c, d ∈ ℝ
+  assume first : a < b
+  assume second : c ≤ d
+  assume hc : 0 < c
+  assume hb : 0 ≤ b
+  show a * c < b * d
+proof
+  by multiplication of inequalities
+end
+
+theorem productStrictSecond
+  let a, b, c, d ∈ ℝ
+  assume first : a ≤ b
+  assume second : c < d
+  assume ha : 0 < a
+  assume hd : 0 ≤ d
+  show a * c < b * d
+proof
+  by multiplication of inequalities
+end
+
+theorem differenceFactor
+  let x, y, a, b ∈ ℝ
+  assume h : x < y
+  assume gap : 0 < b - a
+  show (b - a) * x < (b - a) * y
+proof
+  by multiplication by a positive quantity
+end

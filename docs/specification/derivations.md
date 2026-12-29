@@ -132,7 +132,7 @@ the endpoints and the resulting relation.
 
 `explicit::compile` handles four methods directly, namely `reflexivity`,
 `adding one`, `nonnegativity of natural numbers` and
-`monotonicity of the successor`. The derivation service records inferences for all 42 methods,
+`monotonicity of the successor`. The derivation service records inferences for all 42 base methods,
 including these four. A method constrains the final inference. A local
 proof of the target cannot substitute for a different requested reason.
 Write `by h` to select that exact proof.
@@ -186,7 +186,7 @@ from a conjunction.
 
 ## Method catalog
 
-These are the 42 phrases after `by`. The [naming guide](../naming.md#method-catalog)
+These are the 42 base phrases after `by`. The [naming guide](../naming.md#method-catalog)
 gives further examples. Each variable in a rule can stand for a typed
 compound expression. The base arithmetic rules operate within one of `ℕ`
 and `ℝ`. See [integers](integers.md) for the scalar extension.
@@ -222,6 +222,60 @@ Repeated operands must coincide after reduction, including casts.
 | `monotonicity of the successor` | Lift a local `m ≤ n` to `m + 1 ≤ n + 1` in `ℕ`. |
 | `order preservation under the natural embedding`, `order reflection under the natural embedding` | Transport `<` or `≤` from a local natural comparison to the real images or back, respectively. |
 | `equality preservation under the natural embedding`, `injectivity of the natural embedding` | Transport local equality from naturals to real images or back, respectively. |
+
+### Real inequality steps
+
+The Rust preview adds three named methods for real inequalities. They
+apply only when requested. The [worked manuscript](../milestones/SignedOrder.lath)
+and its [Lean reference](../milestones/SignedOrder.lean) include both
+sides of a common factor and all four ways to add weak or strict bounds.
+
+```lath
+theorem leftNegative
+  let x, y, c ∈ ℝ
+  assume h : x < y
+  assume hc : c < 0
+  show c * y < c * x
+proof
+  by multiplication by a negative quantity
+end
+```
+
+* `multiplication by a negative quantity` takes `x < y` and `c < 0` to
+  `c * y < c * x` or `y * c < x * c`.
+* `multiplication by a nonpositive quantity` takes `x ≤ y` and `c ≤ 0`
+  to the corresponding reversed weak comparison. A nonnegative factor
+  preserves the direction of `≤`. Both weak methods allow a local strict
+  comparison as evidence by recording its weakening. Multiplying by
+  zero produces equal values. A proof of `0 ≤ c` leaves `0 < c` open
+  for strict positive multiplication.
+* `multiplication of inequalities` compares `a * c` with `b * d`.
+  Each of the two comparisons and both sign obligations must hold.
+  Each row below shows one supported proof. A strict local premise can
+  discharge a weak obligation through a recorded weakening.
+
+| Comparisons | Signs | Intermediate product |
+| --- | --- | --- |
+| `a ≤ b`, `c ≤ d` | `0 ≤ c`, `0 ≤ b` | `a * c ≤ b * c ≤ b * d` |
+| `a < b`, `c ≤ d` | `0 < c`, `0 ≤ b` | `a * c < b * c ≤ b * d` |
+| `a ≤ b`, `c < d` | `0 < a`, `0 ≤ d` | `a * c < a * d ≤ b * d` |
+
+```sh
+p=docs/milestones/SignedOrder.lath
+target/release/lath-preview inspect "$p" possiblyZero s1 --json
+target/release/lath-preview explain "$p" productStrictSecond s1 --json
+```
+
+The optional `inequality` field of the selected step and hover data
+describes the actual proof trace. Conditions are in proof argument order.
+Each names its trace link and the source IDs, names and statements of
+the local facts it uses. A factor refers to its sign condition by zero-based
+index. The product chain displays the comparison justified by those signs.
+When an attempt leaves a premise open, `missing` gives the typed goal
+and its rendering. The view never certifies a proof. No operand, sign
+or premise is recovered from the wording of the goal alone.
+
+### Chaining and search
 
 The [chain search](../../crates/lath/src/derive/chains.rs) is breadth first.
 It can reverse an equality and turn it into a weak bound. Equality goals

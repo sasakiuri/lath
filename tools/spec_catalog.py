@@ -114,6 +114,13 @@ def method_source(phrase: str, *, reject: bool = False) -> str:
     )
 
 
+# Extend the preview without changing the frozen public method pairs.
+SIGNED_METHODS = (
+    "multiplication by a nonpositive quantity",
+    "multiplication by a negative quantity",
+    "multiplication of inequalities",
+)
+
 # Expected evidence is written directly, without importing the compiler's rules.
 METHODS = {
     "reflexivity": Method("x = x", "rfl", wrong_goal="x < x"),

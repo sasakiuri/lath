@@ -771,9 +771,11 @@ pub(super) fn select(
         } else {
             "unresolved"
         };
+        let trace = &report["derivations"][e["trace"].as_u64().ok_or_else(unavailable)? as usize];
+        if let Some(details) = super::inequality::describe(trace, &names) {
+            result["inequality"] = details;
+        }
         if e["name"] == "algebraic normalization" && e["term"].is_string() {
-            let trace =
-                &report["derivations"][e["trace"].as_u64().ok_or_else(unavailable)? as usize];
             if let Some(lines) = calculation(trace, &names) {
                 result["calculation"] = json!(lines);
             }

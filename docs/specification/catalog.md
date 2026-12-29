@@ -95,8 +95,10 @@ element types.
 
 ## Methods, aliases and checks
 
-The [42 arithmetic and order methods](../naming.md#method-catalog) are
+The [42 base arithmetic and order methods](../naming.md#method-catalog) are
 normative, including each direction, side condition and domain restriction.
+The preview extends this frozen list with three
+[real inequality methods](derivations.md#real-inequality-steps).
 The four methods for the natural embedding compare complete endpoints.
 A named method fixes the final inference. Failure to discharge a premise
 leaves the goal open. The catalog records one public theorem and one
