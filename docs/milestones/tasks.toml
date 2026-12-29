@@ -1091,12 +1091,12 @@ title = "Prove set equalities by membership"
 priority = "P2"
 milestone = "v0.16"
 dependencies = ["ST01", "TY02"]
-status = "In Progress"
+status = "Done"
 acceptance = "Prove that preimage preserves binary intersections by both membership implications. Reject one inclusion as evidence of equality. Show the failure of the corresponding image equality for two disjoint singletons and a constant function."
 verify = "python3 tools/qualify.py run ST02"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 759183082d1a7545385a50c1148fc3a316aa29ae. Prove preimage distributes over intersection by separate membership implications. Check the failed direct image claim and its two distinct witnesses."
+evidence = "docs/evidence/ST02.md"
+commit = "43a0a7c3dbc15da751c47d78a21d82c2e7494764"
+issues = "Both directions of the preimage equality checked. A missing direction and the direct-image converse fail. The two singleton witnesses differ."
 weight = 3
 
 [[task]]
@@ -1105,12 +1105,12 @@ title = "Declare an operation with named laws"
 priority = "P2"
 milestone = "v0.17"
 dependencies = ["TY01"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Represent a carrier, binary operation, associativity and commutativity, then extend the structure with an identity. Preserve the chosen operation and its laws on export. Reject two competing operations without an explicit choice."
 verify = "python3 tools/qualify.py run AL01"
 evidence = ""
 commit = ""
-issues = "Limit the initial structures to commutative semigroups and commutative monoids. Keep user-defined instance search outside this slice."
+issues = "Codex on work at /workspace/lath, base 43a0a7c3dbc15da751c47d78a21d82c2e7494764. Represent a named commutative semigroup and its monoid extension over a generic carrier. Bind laws to their operation and reject an ambiguous choice."
 weight = 5
 
 [[task]]

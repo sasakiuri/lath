@@ -1,0 +1,40 @@
+test_both_directions (tests.qualification_st02.Intersections.test_both_directions) ...   Lath.theorem Examples.pullIntersection type bec0643364e110bd43d097dd89d6022dc624cb1e8596ab43bdb7e2ab2fda23b9 value 99ae89aef56a4d659608c6cc7cccaa33a05d57037b83323a2f5cc988feb6c761 axioms ['Quot.sound', 'propext']
+  Lath.theorem Examples.imageInclusion type 3f963f3be24c8af29371ba9b4cbfb0fc1f61c5da553c7945b82504e1bea964f3 value 3192b1a9395b5a4853ef903e6996e29fe7e12ef3f5e836718d55554de39f9be8 axioms []
+  Lath.definition Examples.collapse type 581be0f710037bbac128c47754991ae2f46677c622dea25b90dfba1d68659f8a value 5df24be5901f49f9d852843da9177334e209b82f64655f0a80c037868ae0f6b9 axioms []
+  Lath.theorem Examples.commonOutput type deca096112704853746cab73ff0e09874bed0820ea6035627a022ca887a33e26 value fba6a219fab4cd315ae96d9b9f0e1c6749dc6a14dffc04e2b4e329588470dc22 axioms []
+  Lath.theorem Examples.noJointWitness type c779556d60a1ed50db8c6661f473bb00afaec63f147a6127c1e3a5d033df3b9d value ed0d1cd122679e328e8c36b00c5c864dafea6db9a4413ed9fa70dcc2534dbab1 axioms []
+  Lath.theorem Examples.unequalImages type 0fd4c1b51100c6588e8a8febe750074dc81b2613adc534927a59ad6fed5ca1a0 value 73a9ddc18d2a01364b22c700f3f03cad7812cee47c8b7f258260268ae052ce10 axioms []
+  Lath.theorem Examples.pullIntersection type bec0643364e110bd43d097dd89d6022dc624cb1e8596ab43bdb7e2ab2fda23b9 value 99ae89aef56a4d659608c6cc7cccaa33a05d57037b83323a2f5cc988feb6c761 axioms ['Quot.sound', 'propext']
+  Lath.theorem Examples.imageInclusion type 3f963f3be24c8af29371ba9b4cbfb0fc1f61c5da553c7945b82504e1bea964f3 value 3192b1a9395b5a4853ef903e6996e29fe7e12ef3f5e836718d55554de39f9be8 axioms []
+  Lath.definition Examples.collapse type 581be0f710037bbac128c47754991ae2f46677c622dea25b90dfba1d68659f8a value 5df24be5901f49f9d852843da9177334e209b82f64655f0a80c037868ae0f6b9 axioms []
+  Lath.theorem Examples.commonOutput type deca096112704853746cab73ff0e09874bed0820ea6035627a022ca887a33e26 value fba6a219fab4cd315ae96d9b9f0e1c6749dc6a14dffc04e2b4e329588470dc22 axioms []
+  Lath.theorem Examples.noJointWitness type c779556d60a1ed50db8c6661f473bb00afaec63f147a6127c1e3a5d033df3b9d value ed0d1cd122679e328e8c36b00c5c864dafea6db9a4413ed9fa70dcc2534dbab1 axioms []
+  Lath.theorem Examples.unequalImages type 0fd4c1b51100c6588e8a8febe750074dc81b2613adc534927a59ad6fed5ca1a0 value 73a9ddc18d2a01364b22c700f3f03cad7812cee47c8b7f258260268ae052ce10 axioms []
+  Lath.theorem Examples.pullIntersection type bec0643364e110bd43d097dd89d6022dc624cb1e8596ab43bdb7e2ab2fda23b9 value 99ae89aef56a4d659608c6cc7cccaa33a05d57037b83323a2f5cc988feb6c761 axioms ['Quot.sound', 'propext']
+  Lath.theorem Examples.imageInclusion type 3f963f3be24c8af29371ba9b4cbfb0fc1f61c5da553c7945b82504e1bea964f3 value 3192b1a9395b5a4853ef903e6996e29fe7e12ef3f5e836718d55554de39f9be8 axioms []
+  Lath.definition Examples.collapse type 581be0f710037bbac128c47754991ae2f46677c622dea25b90dfba1d68659f8a value 5df24be5901f49f9d852843da9177334e209b82f64655f0a80c037868ae0f6b9 axioms []
+  Lath.theorem Examples.commonOutput type deca096112704853746cab73ff0e09874bed0820ea6035627a022ca887a33e26 value fba6a219fab4cd315ae96d9b9f0e1c6749dc6a14dffc04e2b4e329588470dc22 axioms []
+  Lath.theorem Examples.noJointWitness type c779556d60a1ed50db8c6661f473bb00afaec63f147a6127c1e3a5d033df3b9d value ed0d1cd122679e328e8c36b00c5c864dafea6db9a4413ed9fa70dcc2534dbab1 axioms []
+  Lath.theorem Examples.unequalImages type 0fd4c1b51100c6588e8a8febe750074dc81b2613adc534927a59ad6fed5ca1a0 value 73a9ddc18d2a01364b22c700f3f03cad7812cee47c8b7f258260268ae052ce10 axioms []
+  Set.ext and both implications matched, two distinct witnesses ['Exists.intro', ['OfNat.ofNat', ['nat', '1']], ['And.intro', ['Eq.refl', ['OfNat.ofNat', ['nat', '1']]], ['Eq.refl', ['OfNat.ofNat', ['nat', '0']]]]] ['Exists.intro', ['OfNat.ofNat', ['nat', '2']], ['And.intro', ['Eq.refl', ['OfNat.ofNat', ['nat', '2']]], ['Eq.refl', ['OfNat.ofNat', ['nat', '0']]]]]
+ok
+test_distinct_witnesses (tests.qualification_st02.Intersections.test_distinct_witnesses) ...   different witnesses   z ∈ V : Prop but is expected to have type   x ∈ V : Prop
+  different witnesses   z ∈ V : Prop but is expected to have type   x ∈ V : Prop
+ok
+test_editor_directions (tests.qualification_st02.Intersections.test_editor_directions) ...   forward h
+x ∈ (preimage(f, U ∩ V)) → x ∈ (preimage(f, U) ∩ preimage(f, V)) {'end': {'character': 0, 'line': 33}, 'start': {'character': 2, 'line': 31}}
+  backward k
+x ∈ (preimage(f, U) ∩ preimage(f, V)) → x ∈ (preimage(f, U ∩ V)) {'end': {'character': 0, 'line': 35}, 'start': {'character': 2, 'line': 33}}
+ok
+test_one_direction (tests.qualification_st02.Intersections.test_one_direction) ...   rejected backward k as missing syntax.invalid
+  rejected firstOf(k) as firstOf(h) scope.unknown
+  rejected forward h as forward x scope.duplicate
+  rejected by membership x as by membership U scope.duplicate
+  omitted reverse direction ⊢ x ∈ f ⁻¹' U ∩ f ⁻¹' V → x ∈ f ⁻¹' (U ∩ V)
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 27.853s
+
+OK
+Report SHA-256 a1bf0e6bcebd4b2dd4f810e78cfa586e1cc12e49be820799434172211a98936a
