@@ -1133,12 +1133,12 @@ title = "Find pinned Mathlib declarations by type"
 priority = "P2"
 milestone = "v0.18"
 dependencies = ["AL01", "ST01", "N01", "L01"]
-status = "In Progress"
+status = "Done"
 acceptance = "Index the four named public targets in the research plan with fully qualified names, universe arguments, types, instances and source locations. Match by typed conclusion offline in identical order across three processes. Reject a stale library pin."
 verify = "python3 tools/qualify.py run ML01"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 5f0cf5e948d073e200cda4f630c5f84a2f820987. Index the four public declarations with the Lean pin, typed goals and source locations. Check determinism across processes and reject stale inputs."
+evidence = "docs/evidence/ML01.md"
+commit = "43961791334669e49ba83867d805d5993f653b1e"
+issues = "All four public types, declaration locations, universe and instance arguments matched. Three fresh processes agreed. The controls excluded stale pins and left missing premises open."
 weight = 5
 
 [[task]]
@@ -1147,12 +1147,12 @@ title = "Insert and replay a chosen library citation"
 priority = "P2"
 milestone = "v0.18"
 dependencies = ["ML01", "AL02", "L02", "H02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Replay applications of all four indexed declarations. Keep the original generality and selected premise identities through export and reimport. Refuse missing premises and wrong instances. Report congr_arg_heq as unsupported when its dependent result cannot be represented."
 verify = "python3 tools/qualify.py run ML02"
 evidence = ""
 commit = ""
-issues = "Show the theorem, substitutions and remaining obligations before the author accepts a citation."
+issues = "Codex on work at /workspace/lath, base 43961791334669e49ba83867d805d5993f653b1e. Preview and insert selected citations into direct library holes. Replay the four public applications and verify their binder identities and generality through both conversions. Reject missing facts and incorrect instances."
 weight = 4
 
 [[task]]

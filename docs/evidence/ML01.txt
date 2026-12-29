@@ -1,0 +1,27 @@
+test_catalog (tests.qualification_ml01.Lookup.test_catalog) ...   Function.mt ∀ {a b : Prop}, (a → b) → ¬b → ¬a [] .lake/packages/mathlib/Mathlib/Logic/Basic.lean 47ef53e1724eb126d4ef38cdf14481087c52957efcc7cdd65bcc9eec75bfc918 {'end': {'character': 29, 'line': 124}, 'start': {'character': 18, 'line': 124}}
+  Set.mem_of_mem_of_subset ∀ {α : Type u} {x : α} {s t : Set α}, x ∈ s → s ⊆ t → x ∈ t [] .lake/packages/mathlib/Mathlib/Data/Set/Basic.lean 7ea2508e8de505d4afe889045ada2d1c4e3ac89558761a8a199d1d7dc00c1fa3 {'end': {'character': 28, 'line': 191}, 'start': {'character': 8, 'line': 191}}
+  inv_unique ∀ {M : Type u_4} [inst : CommMonoid M] {x y z : M}, x * y = 1 → x * z = 1 → y = z [1] .lake/packages/mathlib/Mathlib/Algebra/Group/Basic.lean ac1ba27b5b42b73553d6d234754032aa2b17bf3ee74018b25d2e746a79965616 {'end': {'character': 18, 'line': 201}, 'start': {'character': 8, 'line': 201}}
+  mul_left_comm ∀ {G : Type u_3} [inst : CommSemigroup G] (a b c : G), a * (b * c) = b * (a * c) [1] .lake/packages/mathlib/Mathlib/Algebra/Group/Basic.lean ac1ba27b5b42b73553d6d234754032aa2b17bf3ee74018b25d2e746a79965616 {'end': {'character': 21, 'line': 113}, 'start': {'character': 8, 'line': 113}}
+ok
+test_fresh_processes (tests.qualification_ml01.Lookup.test_fresh_processes) ...   canonical lookup sha256 df3b94b09e96f491bdb185d077f809d4148f714cf89213041120687890f8ff67
+  canonical lookup sha256 df3b94b09e96f491bdb185d077f809d4148f714cf89213041120687890f8ff67
+  canonical lookup sha256 df3b94b09e96f491bdb185d077f809d4148f714cf89213041120687890f8ff67
+  ?logic Function.mt ab deny [] 4 arguments
+  ?sets Set.mem_of_mem_of_subset hx sub ['u'] 6 arguments
+  ?exchange mul_left_comm a b c ['u'] 5 arguments
+  ?inverse inv_unique hy hz ['u'] 7 arguments
+ok
+test_limits_and_pins (tests.qualification_ml01.Lookup.test_limits_and_pins) ...   rejected library.pin: expected the installed Mathlib revision
+  rejected library.limit: query size or work budget
+  rejected unknown field `index`, expected one of `source`, `mathlib`, `budget` at line 1 column 19
+  rejected library.import: expected a pinned query module
+ok
+test_typed_conclusions (tests.qualification_ml01.Lookup.test_typed_conclusions) ...   unresolved Set.mem_of_mem_of_subset S ⊆ T
+  unresolved inv_unique x * z = 1
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 75.865s
+
+OK
+Report SHA-256 e9fcf8a3fef2c47fd5d71b588c52c784216d8038255e5207f849359a86e5cd64
