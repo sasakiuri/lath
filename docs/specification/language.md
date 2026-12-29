@@ -92,8 +92,10 @@ The [real scalar extension](real-scalars.md) adds qualified claims,
 implicit scalar parameters, four operations and explicit real proof rules.
 The [integer extension](integers.md) adds ℤ, unary minus, subtraction
 over ℕ and ℤ and an explicit cast from ℕ to ℤ. The [rational
-extension](rationals.md) adds ℚ, fractions, an explicit cast from ℤ,
-scalar disequality and cancellation with evidence. Check the extension
+extension](rationals.md) adds ℚ, fractions, explicit casts from ℤ into ℚ
+and from ℚ into ℝ, scalar disequality and cancellation with evidence.
+[Real cancellation](real-scalars.md#cancelling-a-real-denominator)
+requires evidence for the denominator in the goal. Check the extension
 versions and typing restrictions before consuming an extended graph.
 
 Write Γ for the ordered scope and Γ ⊢ e : T for a uniquely resolved term.

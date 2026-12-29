@@ -59,13 +59,17 @@ natural literal 2 for both bases.
 The index of `OfNat.ofNat` is a raw `nat_lit`. Retain it exactly. The
 resolved type of a numeral is independent of the type of that index.
 
-The **only coercion** is the explicit natural embedding `(↑n : ℝ)` or
+The base catalog has one explicit embedding, `(↑n : ℝ)` or
 `(↑(t : ℕ) : ℝ)`, with head `Nat.cast` and instance `Real.instNatCast`.
 Check the entire operand at ℕ and produce ℝ. Preserve its source range,
 operand tree and direction. For `n : ℕ` and `x : ℝ`, accept `(↑n : ℝ) + x`.
 Reject `n + x`, `(n : ℝ)` and `(↑x : ℝ)`. An annotation cannot introduce
 a cast. A cast of a sum and a sum of casts are distinct terms. A proof
 relating them cannot authorize a silent change during conversion.
+
+The [rational extension](rationals.md#embedding-into-the-reals) also
+permits `Rat.cast` with `Real.instRatCast` when the operand specifies ℚ.
+It preserves the source type of the complete argument.
 
 ## Sets, functions and logic
 

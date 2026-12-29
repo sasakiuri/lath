@@ -1408,6 +1408,25 @@ SUITES["M02"] = Suite(
 )
 
 
+DIVISION_INPUTS = tuple(dict.fromkeys((
+    *RATIONAL_INPUTS, *SUITES["H02"].inputs, "tests/qualification_h02.py",
+    "tests/qualification_l01.py", "tests/qualification_m02.py", "docs/milestones/RealDivision.lath",
+    "docs/milestones/RealDivision.lean", "docs/milestones/research.md",
+    "docs/specification/lsp.md",
+)))
+
+SUITES["AR01"] = Suite(
+    "tests.qualification_ar01",
+    (
+        "RealDivision.test_roundtrip",
+        "RealDivision.test_premises",
+        "RealDivision.test_kernel_controls",
+        "RealDivision.test_display",
+    ),
+    DIVISION_INPUTS, binaries=SUITES["H02"].binaries, executables=("lean", "lake"),
+)
+
+
 LOCAL_FACT_INPUTS = (
     *SIMPLIFICATION_INPUTS, "docs/milestones/LocalFacts.lath", "docs/milestones/LocalFacts.lean",
 )

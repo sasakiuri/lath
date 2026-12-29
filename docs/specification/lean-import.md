@@ -41,7 +41,7 @@ Qualified library references come from the fixed proof vocabulary in
 | Block proof | After `by`, indent steps by two spaces. Optional `intro` and `refine ⟨witness, ?_⟩` precede the finish. A refinement placeholder must be discharged by the proof. |
 | Local facts | A sequence of typed `have` statements with an admitted term or a nested calculation. A fact enters scope only after its evidence. |
 | Rational evidence | [Fixed calculations](rationals.md) with complete fraction proof terms or `div_self h` with a local nonzero premise. |
-| Real scalar evidence | The [fixed real rules](real-scalars.md) in a fact or link, including `by rw [h]` with a local reference. |
+| Real scalar evidence | The [fixed real rules](real-scalars.md) in a fact or link, including `by rw [h]` with a local reference. Direct proof terms and `exact` may also use the closed rule patterns, including `div_mul_cancel₀ _ h` and `congrArg Rat.cast h`. |
 | Directed equality | [One selected occurrence](directed-equality.md) in an equality. Accept `by rw (occs := .pos [2]) [h]` or the reverse form with `[← h]`. Require one positive ordinal and one local reference. |
 | Disjunction | `apply Or.elim h` followed by exactly two `· intro name` lines with separately scoped facts and finishes |
 | Finish | `exact`, `rfl`, or `calc` with one or more links indented two spaces farther. A later link may inherit its left endpoint with `_`. |
