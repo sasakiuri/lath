@@ -71,11 +71,24 @@ impl<'a> Tokens<'a> {
 
     fn words(&self, [start, end]: Span) -> Words<'a> {
         let i = self.0.partition_point(|(s, _)| s[0] < start);
-        self.0[i..]
-            .iter()
-            .take_while(|(s, _)| s[1] <= end)
-            .map(|(_, w)| *w)
-            .collect()
+        let j = self.0.partition_point(|(s, _)| s[1] <= end);
+        let mut tokens = self.0.get(i..j).unwrap_or_default();
+        let mut words = Vec::with_capacity(tokens.len());
+        // Preserve the ascription in Lean through the kernel check. Bare
+        // powers can select a different instance. The Lath square itself
+        // always supplies a natural exponent when it is emitted again.
+        while let Some(((_, first), rest)) = tokens.split_first() {
+            words.push(*first);
+            if *first == "^" {
+                if let [(_, "("), (_, "2"), (_, ":"), (_, "ℕ"), (_, ")"), tail @ ..] = rest {
+                    words.push("2");
+                    tokens = tail;
+                    continue;
+                }
+            }
+            tokens = rest;
+        }
+        words
     }
 
     fn declaration(&self, decl: &'a Value) -> Option<Declaration<'a>> {
@@ -350,5 +363,33 @@ impl<'a> Manuscript<'a> {
             );
         }
         Ok(declarations)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_reading_of_a_square_retains_its_typed_lean_exponent() {
+        let source="import Mathlib.Data.Real.Basic\n\ntheorem squareR (r : ℚ) : r ^ (2 : ℕ) = r * r := pow_two r\n";
+        crate::lean_import::inspect(source).unwrap();
+        for changed in ["(3 : ℕ)", "(2 : ℝ)", "(2 + 0 : ℕ)", "(2 : ℕ"] {
+            let bad = source.replace("(2 : ℕ)", changed);
+            assert!(crate::lean_import::inspect(&bad).is_err(), "{bad}");
+        }
+        let command = "r ^ (2 : ℕ)";
+        let mapping = vec![
+            ([0, 1], "r"),
+            ([2, 3], "^"),
+            ([4, 5], "("),
+            ([5, 6], "2"),
+            ([7, 8], ":"),
+            ([9, 12], "ℕ"),
+            ([12, 13], ")"),
+        ];
+        let tokens = Tokens(mapping);
+        assert_eq!(tokens.words([0, command.len()]), ["r", "^", "2"]);
+        assert_eq!(tokens.words([4, command.len()]), ["(", "2", ":", "ℕ", ")"]);
     }
 }

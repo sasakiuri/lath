@@ -351,7 +351,15 @@ impl<'a> Reader<'a> {
                 continue;
             }
             if operand && self.eat("^") {
-                self.expect("2")?;
+                if self.eat("(") {
+                    self.expect("2")?;
+                    self.expect(":")?;
+                    self.consume("ℕ Nat")
+                        .ok_or_else(|| self.error("Expected a natural exponent"))?;
+                    self.expect(")")?;
+                } else {
+                    self.expect("2")?;
+                }
                 continue;
             }
             let checkpoint = self.binders.len();

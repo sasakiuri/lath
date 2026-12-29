@@ -283,6 +283,10 @@ is traversed in `reverse`. Inspect the inputs of a congruence link to see
 the calculation inside an expression. The final chain can therefore be
 shorter than the full derivation.
 
+Lean presentation retains `^ (2 : ℕ)`. In particular, a bare exponent
+over ℚ can select `Monoid.toNatPow` instead of `Rat.instPowNat`. Retain
+the instance even when the two operations give the same value.
+
 The method replaces subtraction by addition of the negative, distributes
 products and signs, and orders the products. Equal products with opposite
 signs cancel. For instance the two expansions both contain `y * y`.
