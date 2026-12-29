@@ -132,7 +132,11 @@ separate step $(T/S)S=T$ requires nonzero evidence for $S$.
 ### v0.20 · Sum over an indexed family
 
 **FS01** introduces finite index types, access with a bound and sums over
-positions. **FS02** supports splitting off the last term, distributing sums,
+positions. [FiniteRows.lath](FiniteRows.lath) and its
+[Lean reference](FiniteRows.lean) check the empty and singleton sums
+and retain both occurrences of the row $(1,2)$. See the
+[finite family notation](../specification/library-proofs.md#sum-over-a-finite-family).
+**FS02** supports splitting off the last term, distributing sums,
 extracting constants and reindexing with a proved bijection.
 
 **Demo.** Prove $\sum_{i=0}^{n-1}(2i+1)=n^2$ by induction, including

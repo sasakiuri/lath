@@ -6,6 +6,7 @@
 mod algebra;
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 mod citation;
+mod finite;
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 mod lookup;
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
@@ -26,6 +27,7 @@ struct Compiler<'s> {
     imports: Vec<String>,
     targets: Vec<String>,
     has_definitions: bool,
+    finite_sums: bool,
     lookup: bool,
     pointwise: Vec<Value>,
     code: String,
@@ -149,7 +151,10 @@ fn expression(g: &mut Graph, scope: &Scope, owner: &str, n: usize) -> Result<Str
                     g.row_mut(&id)["anonymous"] = json!(true);
                     "_".to_owned()
                 } else {
-                    bind(g, &mut nested, &id, c[1], "quantified")?
+                    let name = bind(g, &mut nested, &id, c[1], "quantified")?;
+                    let key = &nested.get(g.text(c[1])).unwrap().0;
+                    finite::family(g, scope, key, c[3]);
+                    name
                 };
                 let body = expression(g, &nested, &id, *c.last().unwrap())?;
                 return Ok(format!("({quantifier} {x} : {typ}, {body})"));
@@ -190,6 +195,8 @@ fn expression(g: &mut Graph, scope: &Scope, owner: &str, n: usize) -> Result<Str
             Ok(format!("({term})"))
         }
         "operand" => match (g.kind(c[0]), g.text(c[0])) {
+            ("finiteSum", _) => finite::sum(g, scope, owner, c[0]),
+            ("finiteAccess", _) => finite::access(g, scope, owner, c[0]),
             ("algebraMember", _) => algebra::member(g, scope, owner, c[0]),
             ("NUM", "1") => algebra::identity(g, scope, owner, c[0]),
             ("NUM", _) | ("domain", _) => Ok(g.words(c[0])),
@@ -199,6 +206,9 @@ fn expression(g: &mut Graph, scope: &Scope, owner: &str, n: usize) -> Result<Str
                         return reject(n, "scope.universe");
                     }
                     return Ok("Prop".to_string());
+                }
+                if g.text(c[0]) == "Fin" && scope.get("Fin").is_none() {
+                    return finite::domain(g, scope, owner, n);
                 }
                 let is_type = g.text(c[0]) == "Type";
                 let head = if is_type {
@@ -220,6 +230,7 @@ fn expression(g: &mut Graph, scope: &Scope, owner: &str, n: usize) -> Result<Str
                         return reject(n, "scope.universe");
                     }
                 }
+                finite::check_argument(g, scope, c[0], args[1])?;
                 let mut values = vec![head, expression(g, scope, owner, args[1])?];
                 for &extra in &args[2..args.len() - 1] {
                     let arg = *g.children(extra).last().unwrap();
@@ -521,7 +532,13 @@ impl Compiler<'_> {
         }
         let mut scope = outer.clone();
         let mut parameters = parameters::Parameters::default();
-        let keyword = if definition { "def" } else { "theorem" };
+        // A sum may range over noncomputable elements. Keep this
+        // mathematical module independent of Lean's runtime specializers.
+        let keyword = match (definition, self.finite_sums) {
+            (false, _) => "theorem",
+            (true, true) => "noncomputable def",
+            (true, false) => "def",
+        };
         let mut line = if self.lookup {
             if definition {
                 return reject(n, "library.query");
@@ -553,6 +570,8 @@ impl Compiler<'_> {
             } else {
                 let var = bind(g, &mut scope, &key, first, &form)?;
                 parameters.bind(g, first, body);
+                let bound = scope.get(g.text(first)).unwrap().0.clone();
+                finite::family(g, &scope, &bound, body);
                 if form == "implicit" {
                     line.push_str(&format!(" {{{var} : {typ}}}"));
                 } else {
@@ -568,6 +587,9 @@ impl Compiler<'_> {
             parameters.check(g, goal, body)?;
             g.row_mut(&id)["result"] = json!(g.origin(goal));
             g.row_mut(&id)["value"] = json!(g.origin(body));
+            if g.all(n, "libraryBinder").is_empty() {
+                finite::family(g, &scope, &id, goal);
+            }
             self.has_definitions = true;
             self.fragment(n, &format!("{line} : {target} := "));
             self.fragment(body, &format!("{value}\n"));
@@ -740,6 +762,7 @@ fn lower(source: &str, lookup: bool) -> std::result::Result<Value, Error> {
         imports: vec![],
         targets: vec![],
         has_definitions: false,
+        finite_sums: tree.syntax.iter().any(|n| n.kind == "finiteSum"),
         lookup,
         pointwise: Vec::new(),
         mapping: vec![],
@@ -771,6 +794,9 @@ fn lower(source: &str, lookup: bool) -> std::result::Result<Value, Error> {
             || (node.kind == "factorTail" && graph.text(node.children[0]) == "∩")
     }) {
         mir["extensions"]["setMembership"] = json!(1);
+    }
+    if graph.nodes.iter().any(|n| n.get("finite").is_some()) {
+        mir["extensions"]["finiteFamilies"] = json!(1);
     }
     if graph.nodes.iter().any(|n| n.get("algebra").is_some()) {
         mir["extensions"]["algebra"] = json!(1);

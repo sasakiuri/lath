@@ -18,7 +18,7 @@ pub(super) struct Parameters {
 
 // The parser retains precedence levels and parentheses in the source view.
 // Follow only transparent wrappers. In particular, a cast is not a grouping.
-fn inner(g: &Graph, mut n: usize) -> usize {
+pub(super) fn inner(g: &Graph, mut n: usize) -> usize {
     loop {
         match g.children(n) {
             [child] => n = *child,

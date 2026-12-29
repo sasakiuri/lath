@@ -403,6 +403,112 @@ fn set_expression_is_outside_the_element_scope() {
     }
 }
 
+const FINITE_ROWS: &str = include_str!("../../../docs/milestones/FiniteRows.lath");
+
+#[test]
+fn sums_retain_their_bound_and_fresh_position_through_readback() {
+    let result = mir::library::compile(FINITE_ROWS).unwrap();
+    assert_eq!(result["verified"], false);
+    let graph = &result["mir"];
+    assert_eq!(graph["extensions"]["finiteFamilies"], 1);
+    let nodes = graph["nodes"].as_array().unwrap();
+    let sums: Vec<_> = nodes.iter().filter(|n| n["form"] == "finiteSum").collect();
+    assert_eq!(sums.len(), 4);
+    for sum in sums {
+        let data = &sum["finite"];
+        assert_eq!(data["lower"], 0);
+        assert_ne!(data["upper"], data["body"]);
+        let index = nodes.iter().find(|b| b["id"] == data["index"]).unwrap();
+        assert_eq!(index["role"], "index");
+        assert_eq!(index["name"], "i");
+    }
+    let entries: Vec<_> = nodes
+        .iter()
+        .filter(|n| n["form"] == "finiteAccess")
+        .collect();
+    assert_eq!(entries.len(), 5);
+    for access in &entries {
+        let data = &access["finite"];
+        let family = nodes.iter().find(|d| d["id"] == data["family"]).unwrap();
+        for field in ["element", "upper"] {
+            assert!(data[field].is_string());
+            assert_eq!(data[field], family["finite"][field]);
+        }
+    }
+    assert!(entries[0]["finite"]["proof"].is_string());
+    assert!(entries[1]["finite"]["proof"].is_null());
+    let out = &result["emission"];
+    let back = recover(json!({"module":out["module"],"code":out["code"]}));
+    let source = back["source"].as_str().unwrap();
+    for notation in ["∑ i < n, x(i) * y(i)", "f[k, hk]", "xs[0] = xs[2]"] {
+        assert!(source.contains(notation));
+    }
+    assert_eq!(back["emission"]["code"], out["code"]);
+    let code = out["code"].as_str().unwrap();
+    for (from, to) in [
+        ("_root_.Finset.univ", "_root_.Finset.range"),
+        ("_root_.Fin.mk 2", "_root_.Fin.mk 3"),
+        ("_root_.of_decide_eq_true rfl", "by decide"),
+        ("noncomputable def", "def"),
+    ] {
+        let changed = code.replacen(from, to, 1);
+        assert_ne!(changed, code);
+        let bad = recover(json!({"module":out["module"], "code":changed}));
+        assert_eq!(bad["state"], "rejected");
+        assert!(bad["emission"].is_null());
+    }
+}
+
+#[test]
+fn nested_sums_and_quantified_families_keep_separate_scopes() {
+    let source = "module Sample
+import Mathlib.Algebra.BigOperators.Fin
+namespace Sample
+use Eq.refl as reflexive
+theorem grid
+  show ∀ x : Fin(2) → ℕ, (∑ i < 2, ∑ j < 2, x(i) * x(j)) = (∑ k < 2, ∑ m < 2, x(k) * x(m))
+proof
+  take x
+  by reflexive(∑ i < 2, ∑ j < 2, x(i) * x(j))
+end
+";
+    let result = mir::library::compile(source).unwrap();
+    assert_eq!(result["state"], "pending", "{}", result["diagnostics"]);
+    let out = &result["emission"];
+    let back = recover(json!({"module":out["module"],"code":out["code"]}));
+    assert_eq!(back["emission"]["code"], out["code"]);
+    reject(&source.replacen("x(i)", "x[2]", 1), "index.outOfRange");
+    reject(&source.replacen("x(i)", "x(2)", 1), "index.proof");
+}
+
+#[test]
+fn finite_indices_reject_capture_missing_bounds_and_modular_numerals() {
+    for (from, to, error) in [
+        ("∑ i < n", "∑ i < i", "scope.unknown"),
+        ("∑ i < n", "∑ x < n", "scope.duplicate"),
+        ("∑ i < n", "∑ n < n", "scope.duplicate"),
+        ("∑ i < n", "∑ i < n, ∑ i < n", "scope.duplicate"),
+        ("= x[0]", "= x(i)", "scope.unknown"),
+        ("f[k, hk]", "f[0]", "index.proof"),
+        ("f[k, hk]", "f[k, h]", "scope.unknown"),
+        ("f[k, hk]", "k[0]", "index.family"),
+        ("Fin(n)", "Fin(n, n)", "index.bound"),
+        ("x[0]", "x[1]", "index.outOfRange"),
+        ("xs[2]", "xs[3]", "index.outOfRange"),
+        ("xs[2]", "xs[33, hx]", "index.outOfRange"),
+        ("xs[2]", "xs[100000000000000000000000]", "index.outOfRange"),
+        ("xs[2]", "xs(3)", "index.proof"),
+        ("xs[2]", "xs((3 : Fin(3)))", "index.proof"),
+        ("xs[2]", "xs((1 + 2))", "index.proof"),
+        ("xs[2]", "xs(2 * 3)", "index.proof"),
+        ("(∑ i < 0, x(i)) = 0", "x[0] = 0", "index.outOfRange"),
+    ] {
+        let bad = FINITE_ROWS.replacen(from, to, 1);
+        assert_ne!(bad, FINITE_ROWS);
+        reject(&bad, error);
+    }
+}
+
 const POINTWISE: &str = include_str!("../../../docs/milestones/Pointwise.lath");
 
 #[test]

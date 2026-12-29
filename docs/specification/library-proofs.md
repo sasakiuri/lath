@@ -171,6 +171,51 @@ The checked example maps every natural number to zero. The witnesses 1
 and 2 put zero in the intersection of the two images. A joint witness
 would give `1 = 2`. Thus no such witness exists.
 
+## Sum over a finite family
+
+Use `Fin(n)` for the natural numbers from zero up to, but excluding,
+`n`. A family `x : Fin(n) → A` has one entry at each position. The
+following two expressions use the family in different ways.
+
+```lath
+value f[k, hk]
+value ∑ i < n, x(i) * y(i)
+```
+
+In the first line, `k` is a natural number and `hk` proves `k < n`.
+The reader and writer retain the proof in `Fin.mk k hk`. A literal
+subscript such as `xs[2]` is also allowed when the family has a literal
+size larger than the index. The writer compares the decimal values and
+supplies a proof by decision that Lean must check. Access with a known
+out-of-range literal fails even with a named proof. An unproved
+symbolic bound fails. Direct family applications reject a numeral or
+arithmetic expression in the index slot because Lean numerals at
+`Fin n` can wrap. Use `x(i)` with an index already of type `Fin(n)`.
+
+The sum binds a fresh position `i` only in the quantity following the
+comma. The bound uses the surrounding scope. Parenthesize the whole
+sum to multiply or add to its result. Lean checks the typed function
+on `Fin n` and sums it over `Finset.univ`. In particular, equal values
+at different positions both contribute. Definitions in such a module
+use `noncomputable def` so their mathematical meaning is independent of
+runtime code generation. A project must supply the library operations.
+For the [paired example](../milestones/FiniteRows.lath), build
+`Mathlib.Algebra.BigOperators.Fin` at the pinned project revision.
+The [Lean reference](../milestones/FiniteRows.lean) uses vector notation
+and checks the empty, singleton and repeated cases.
+
+The MIR extension `finiteFamilies = 1` records the zero lower bound
+and upper expression on each `finiteType`. A directly annotated
+parameter, quantified variable or parameter-free definition with type
+`Fin(n) → A` retains the domain, bound and element origins and the
+literal size when known. The `finiteAccess` node links to that family,
+the index, element type, bound and optional proof. A `finiteSum` records
+the index binder, domain, bound, operator and summand. Hover reports
+the corresponding range and evidence on the current source snapshot.
+The preview does not infer family shapes from arbitrary functions or
+untyped proof steps. All three expressions remain pending until the
+project checks the elaborated types and proofs.
+
 ## Declare an operation and its laws
 
 [Operations.lath](../milestones/Operations.lath) and its

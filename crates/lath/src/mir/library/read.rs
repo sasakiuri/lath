@@ -179,6 +179,22 @@ impl<'a> Line<'a> {
             // Re-emission checks the binder against the selected operation.
             self.rest = lookahead.rest;
             format!("{} * {}", self.expr(d)?, self.expr(d)?)
+        } else if self.eat("_root_.Fin") {
+            format!("Fin({})", self.expr(d)?)
+        } else if self.eat("_root_.Finset.sum") {
+            self.need("_root_.Finset.univ")?;
+            self.need("(")?;
+            self.need("fun")?;
+            let index = self.binder()?;
+            self.need(":")?;
+            self.need("(")?;
+            self.need("_root_.Fin")?;
+            let upper = self.expr(d)?;
+            self.need(")")?;
+            self.need("=>")?;
+            let summand = self.expr(d)?;
+            self.need(")")?;
+            format!("∑ {index} < {upper}, {summand}")
         } else if self.eat("fun") {
             let x = self.binder()?;
             self.need("=>")?;
@@ -217,7 +233,21 @@ impl<'a> Line<'a> {
             if self.eat(")") {
                 return Some(format!("({first})"));
             }
-            if self.eat(":") {
+            let mut subscript = self.clone();
+            if local(&first) && subscript.eat("(") && subscript.eat("_root_.Fin.mk") {
+                self.rest = subscript.rest;
+                let index = self.expr(d)?;
+                let entry = if self.eat("(") {
+                    self.need("_root_.of_decide_eq_true")?;
+                    self.need("rfl")?;
+                    self.need(")")?;
+                    index
+                } else {
+                    format!("{index}, {}", self.binder()?)
+                };
+                self.need(")")?;
+                format!("{first}[{entry}]")
+            } else if self.eat(":") {
                 format!("({first} : {})", self.expr(d)?)
             } else {
                 let mut operators = String::new();
@@ -448,6 +478,17 @@ impl Request {
                 continue;
             } else if let Some((owner, ..)) = projection(token) {
                 busy.insert(owner);
+            } else if matches!(
+                token,
+                "_root_.Fin"
+                    | "_root_.Finset.sum"
+                    | "_root_.Finset.univ"
+                    | "_root_.Fin.mk"
+                    | "_root_.of_decide_eq_true"
+            ) {
+                // These unquoted constants are accepted only in the exact
+                // finite-family forms parsed by expr, then re-emitted.
+                continue;
             } else if let Some(global) = token.strip_prefix("_root_.") {
                 needed.insert(name(global)?);
             } else if token.starts_with('«') {
@@ -481,7 +522,12 @@ impl Request {
                 rest: line,
                 aliases: &self.aliases,
             };
-            let cmd = input.next()?;
+            let cmd = if input.eat("noncomputable") {
+                input.need("def")?;
+                "def"
+            } else {
+                input.next()?
+            };
             match cmd {
                 "import" | "namespace" | "universe" => {
                     let path = name(input.next()?)?;

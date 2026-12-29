@@ -1,0 +1,79 @@
+module Examples.FiniteRows
+import Mathlib.Algebra.BigOperators.Fin
+namespace Examples
+
+universe u
+
+use Matrix.vecCons as cons
+use Matrix.vecEmpty as empty
+use Fin.sum_univ_zero as sumEmpty
+use Fin.sum_univ_one as sumOne
+use Fin.sum_univ_three as sumThree
+use Eq.refl as reflexive
+
+define atPosition
+  implicit A : Type(u)
+  implicit n : ℕ
+  let f : Fin(n) → A
+  let k : ℕ
+  assume hk : k < n
+  type A
+  value f[k, hk]
+end
+
+define energy
+  let n : ℕ
+  let x : Fin(n) → ℕ
+  type ℕ
+  value ∑ i < n, x(i) * x(i)
+end
+
+define cross
+  let n : ℕ
+  let x : Fin(n) → ℕ
+  let y : Fin(n) → ℕ
+  type ℕ
+  value ∑ i < n, x(i) * y(i)
+end
+
+define xs
+  type Fin(3) → ℕ
+  value cons(1, cons(2, cons(1, empty)))
+end
+
+define ys
+  type Fin(3) → ℕ
+  value cons(2, cons(1, cons(2, empty)))
+end
+
+theorem noRows
+  let x : Fin(0) → ℕ
+  show (∑ i < 0, x(i)) = 0
+proof
+  by sumEmpty(x)
+end
+
+theorem oneValue
+  let x : Fin(1) → ℕ
+  show (∑ i < 1, x(i)) = x[0]
+proof
+  by sumOne(x)
+end
+
+theorem firstAndLast
+  show xs[0] = xs[2]
+proof
+  by reflexive(xs[0])
+end
+
+theorem repeatedEnergy
+  show energy(3, xs) = 6
+proof
+  by sumThree(i ↦ xs(i) * xs(i))
+end
+
+theorem repeatedCross
+  show cross(3, xs, ys) = 6
+proof
+  by sumThree(i ↦ xs(i) * ys(i))
+end

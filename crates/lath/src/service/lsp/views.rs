@@ -99,6 +99,9 @@ pub(super) fn tokens(doc: &Document) -> Option<Value> {
 fn library_view(doc: &Document, byte: usize) -> Option<Value> {
     if !doc.source.contains("namespace")
         || !(doc.source.contains('∈')
+            || doc.source.contains('∑')
+            || doc.source.contains('[')
+            || doc.source.contains("Fin")
             || doc.source.contains("membership")
             || doc.source.contains("calc"))
     {
@@ -108,6 +111,7 @@ fn library_view(doc: &Document, byte: usize) -> Option<Value> {
     let mir = &report["mir"];
     if mir["extensions"]["boundedQuantifiers"] != 1
         && mir["extensions"]["setMembership"] != 1
+        && mir["extensions"]["finiteFamilies"] != 1
         && mir["extensions"]["libraryCalculations"] != 1
     {
         return None;
@@ -122,7 +126,12 @@ fn library_view(doc: &Document, byte: usize) -> Option<Value> {
             let [a, b] = if let Some(view) = n.get("inclusion").or_else(|| n.get("equality")) {
                 select::span(&view["span"])?
             } else {
-                n.get("bounded")?;
+                if !matches!(
+                    n["form"].as_str(),
+                    Some("finiteType" | "finiteAccess" | "finiteSum")
+                ) {
+                    n.get("bounded")?;
+                }
                 *spans.get(n["origin"].as_str()?)?
             };
             (a..b).contains(&byte).then_some((n, [a, b]))
@@ -132,6 +141,30 @@ fn library_view(doc: &Document, byte: usize) -> Option<Value> {
         let &[a, b] = spans.get(origin.as_str()?)?;
         doc.source.get(a..b)
     };
+    if let Some(view) = node.get("finite") {
+        let upper = extract(&view["upper"])?;
+        let text = match node["form"].as_str()? {
+            "finiteSum" => {
+                let index = select::node(&report, &view["index"])?["name"].as_str()?;
+                let body = extract(&view["body"])?;
+                format!("0 ≤ {index} < {upper}\nFinset.sum over Fin({upper})\n{body}")
+            }
+            "finiteAccess" => {
+                let index = extract(&view["index"])?;
+                let element = extract(&view["element"])?;
+                let proof = extract(&view["proof"]).unwrap_or("literal bound");
+                format!("0 ≤ {index} < {upper}\n{element}\nby {proof}")
+            }
+            "finiteType" => format!("Fin({upper})\nNatural numbers below {upper}"),
+            _ => return None,
+        };
+        return Some(json!({
+            "contents":{"kind":"plaintext","value":text},
+            "range":doc.range(range)?,
+            "data":{"finite":view,"version":doc.version,"revision":doc.revision,
+                "snapshot":doc.snapshot,"verified":false}
+        }));
+    }
     if let Some(view) = node.get("equality") {
         let left = extract(&view["left"])?;
         let right = extract(&view["right"])?;
@@ -395,6 +428,28 @@ mod tests {
             assert_eq!(view["data"]["verified"], false);
         }
         assert!(library_view(&doc, text.find("commonOutput").unwrap()).is_none());
+    }
+
+    #[test]
+    fn finite_indices_show_the_actual_bound_and_evidence() {
+        let text =
+            include_str!("../../../../../docs/milestones/FiniteRows.lath").replace('\n', "\r\n");
+        let doc = Document::new("file:///FiniteRows.lath", 2, 7, text.clone(), None).unwrap();
+        for (fragment, expected) in [
+            ("f[k, hk]", "0 ≤ k < n\nA\nby hk"),
+            ("xs[2]", "0 ≤ 2 < 3\nℕ\nby literal bound"),
+            (
+                "∑ i < n, x(i) * y(i)",
+                "0 ≤ i < n\nFinset.sum over Fin(n)\nx(i) * y(i)",
+            ),
+            ("Fin(0)", "Fin(0)\nNatural numbers below 0"),
+        ] {
+            let view = hover(&doc, text.find(fragment).unwrap()).unwrap();
+            assert_eq!(view["contents"]["value"], expected);
+            assert_eq!(view["data"]["revision"], doc.revision);
+            assert_eq!(view["data"]["verified"], false);
+        }
+        assert!(library_view(&doc, text.find("by sumThree").unwrap()).is_none());
     }
 
     #[test]
