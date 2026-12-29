@@ -1,0 +1,271 @@
+-- Adapted from Anthropic's zeta23/Solution.lean and the cited results in Zeta23.
+-- Copyright 2026 Anthropic, PBC. Apache-2.0. See the notices in formal-math.md.
+module Solution
+import ChallengeDeps
+import Zeta23.Unconditional
+import Zeta23.FinalMult
+import Zeta23.ThmD.Final
+import Zeta23.ThmD.Mult
+import Zeta23.ThmE.Final
+import Zeta23.ThmE.Mult
+import Zeta23.ThmDE.Final
+import Zeta23.ThmDE.Mult
+namespace _
+
+use Ncount as counted
+use N0star as distinctOnLine
+use N0simple as simpleOnLine
+use Ndist as distinct
+use Complex as Complex
+use NeZero as Nonzero
+use DirichletCharacter as Character
+use DirichletCharacter.IsPrimitive as primitive
+use NcountL as countedL
+use N0starL as distinctOnLineL
+use N0simpleL as simpleOnLineL
+use NdistL as distinctL
+
+use cMT as cMT
+use Zeta23.ThmD.cStar as optimum
+use Zeta23.ThmD.cStar_eq_tan_form as tangentFormula
+use zero_le_one as zeroBelowOne
+use le_rfl as selfBound
+use Inv.inv as inverse
+use congrArg as mapEquality
+use Eq.mp as transport
+
+use Zeta23.zetaEF as explicitFormula
+use "Zeta23.thmA₁" as intervalBound
+use "Zeta23.thmA₀_cumulative" as totalBound
+use "Zeta23.thmB₀_mult" as simpleBound
+use "Zeta23.thmB₀_mult_cumulative" as simpleTotalBound
+use "Zeta23.thmC₀_mult" as distinctBound
+use "Zeta23.thmC₀_mult_cumulative" as distinctTotalBound
+use "Zeta23.ThmD.thmD₀" as lineEstimate
+use "Zeta23.ThmD.thmD₀_simple_mult" as simpleEstimate
+use "Zeta23.ThmD.thmD₀_simple_mult_cumulative" as simpleTotalEstimate
+use "Zeta23.ThmD.thmD₀_dist_mult" as distinctEstimate
+use "Zeta23.ThmD.thmD₀_dist_mult_cumulative" as distinctTotalEstimate
+use "Zeta23.ThmE.thmE_A₀" as characterBound
+use "Zeta23.ThmE.thmE_B₀_mult" as characterSimpleBound
+use "Zeta23.ThmE.thmE_C₀_mult" as characterDistinctBound
+use "Zeta23.ThmDE.thmE_D₀" as characterLineEstimate
+use "Zeta23.ThmDE.thmE_D₀_simple_mult" as characterSimpleEstimate
+use "Zeta23.ThmDE.thmE_D₀_dist_mult" as characterDistinctEstimate
+
+-- The angle in the library is lambda / sqrt(2). At one, the tangent
+-- formula specializes to exactly the displayed constant in the challenge.
+theorem optimumAtOne
+  show optimum(1) = cMT
+proof
+  by tangentFormula(zeroBelowOne, selfBound)
+end
+
+-- Compare (T, 2T] and (0, T] separately, keeping multiplicity on the left.
+theorem two_thirds_on_critical_line
+  show ∀ epsilon : ℝ, epsilon > 0 →
+    ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+      (2 / 3 - epsilon) * (counted(T, 2 * T) : ℝ) ≤ distinctOnLine(T, 2 * T)
+proof
+  by intervalBound(explicitFormula)
+end
+
+theorem two_thirds_on_critical_line_cumulative
+  show ∀ epsilon : ℝ, epsilon > 0 →
+    ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+      (2 / 3 - epsilon) * (counted(0, T) : ℝ) ≤ distinctOnLine(0, T)
+proof
+  by totalBound
+end
+
+theorem two_thirds_simple_on_critical_line
+  show ∀ epsilon : ℝ, epsilon > 0 →
+    ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+      (2 / 3 - epsilon) * (counted(T, 2 * T) : ℝ) ≤ simpleOnLine(T, 2 * T)
+proof
+  by simpleBound
+end
+
+theorem two_thirds_simple_on_critical_line_cumulative
+  show ∀ epsilon : ℝ, epsilon > 0 →
+    ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+      (2 / 3 - epsilon) * (counted(0, T) : ℝ) ≤ simpleOnLine(0, T)
+proof
+  by simpleTotalBound
+end
+
+theorem five_sixths_distinct
+  show ∀ epsilon : ℝ, epsilon > 0 →
+    ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+      (5 / 6 - epsilon) * (counted(T, 2 * T) : ℝ) ≤ distinct(T, 2 * T)
+proof
+  by distinctBound
+end
+
+theorem five_sixths_distinct_cumulative
+  show ∀ epsilon : ℝ, epsilon > 0 →
+    ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+      (5 / 6 - epsilon) * (counted(0, T) : ℝ) ≤ distinct(0, T)
+proof
+  by distinctTotalBound
+end
+
+-- Change the constant in the entire estimate, including the outer quantifiers.
+theorem montgomery_taylor_on_critical_line
+  show ∀ epsilon : ℝ, epsilon > 0 →
+    ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+      (2 - 1 / cMT - epsilon) * (counted(T, 2 * T) : ℝ) ≤ distinctOnLine(T, 2 * T)
+proof
+  by transport(mapEquality(c ↦
+    ∀ epsilon : ℝ, epsilon > 0 →
+      ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+        (2 - 1 / c - epsilon) * (counted(T, 2 * T) : ℝ) ≤ distinctOnLine(T, 2 * T),
+    optimumAtOne),
+    lineEstimate)
+end
+
+theorem montgomery_taylor_simple_on_critical_line_mult
+  show ∀ epsilon : ℝ, epsilon > 0 →
+    ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+      (2 - 1 / cMT - epsilon) * (counted(T, 2 * T) : ℝ) ≤ simpleOnLine(T, 2 * T)
+proof
+  by transport(mapEquality(c ↦
+    ∀ epsilon : ℝ, epsilon > 0 →
+      ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+        (2 - 1 / c - epsilon) * (counted(T, 2 * T) : ℝ) ≤ simpleOnLine(T, 2 * T),
+    optimumAtOne),
+    simpleEstimate)
+end
+
+theorem montgomery_taylor_simple_on_critical_line_mult_cumulative
+  show ∀ epsilon : ℝ, epsilon > 0 →
+    ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+      (2 - 1 / cMT - epsilon) * (counted(0, T) : ℝ) ≤ simpleOnLine(0, T)
+proof
+  by transport(mapEquality(c ↦
+    ∀ epsilon : ℝ, epsilon > 0 →
+      ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+        (2 - 1 / c - epsilon) * (counted(0, T) : ℝ) ≤ simpleOnLine(0, T),
+    optimumAtOne),
+    simpleTotalEstimate)
+end
+
+theorem montgomery_taylor_distinct_mult
+  show ∀ epsilon : ℝ, epsilon > 0 →
+    ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+      (3 / 2 - inverse(cMT) / 2 - epsilon) * (counted(T, 2 * T) : ℝ) ≤ distinct(T, 2 * T)
+proof
+  by transport(mapEquality(c ↦
+    ∀ epsilon : ℝ, epsilon > 0 →
+      ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+        (3 / 2 - inverse(c) / 2 - epsilon) * (counted(T, 2 * T) : ℝ) ≤ distinct(T, 2 * T),
+    optimumAtOne),
+    distinctEstimate)
+end
+
+theorem montgomery_taylor_distinct_mult_cumulative
+  show ∀ epsilon : ℝ, epsilon > 0 →
+    ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+      (3 / 2 - inverse(cMT) / 2 - epsilon) * (counted(0, T) : ℝ) ≤ distinct(0, T)
+proof
+  by transport(mapEquality(c ↦
+    ∀ epsilon : ℝ, epsilon > 0 →
+      ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+        (3 / 2 - inverse(c) / 2 - epsilon) * (counted(0, T) : ℝ) ≤ distinct(0, T),
+    optimumAtOne),
+    distinctTotalEstimate)
+end
+
+-- Each character is primitive and its modulus exceeds one.
+theorem dirichlet_two_thirds_on_critical_line
+  implicit q : ℕ
+  instance Nonzero(q)
+  let chi : Character(Complex, q)
+  assume modulus : 1 < q
+  assume prim : primitive(chi)
+  show ∀ epsilon : ℝ, epsilon > 0 →
+    ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+      (2 / 3 - epsilon) * (countedL(chi, T, 2 * T) : ℝ) ≤ distinctOnLineL(chi, T, 2 * T)
+proof
+  by characterBound(modulus, prim)
+end
+
+theorem dirichlet_two_thirds_simple_on_critical_line
+  implicit q : ℕ
+  instance Nonzero(q)
+  let chi : Character(Complex, q)
+  assume modulus : 1 < q
+  assume prim : primitive(chi)
+  show ∀ epsilon : ℝ, epsilon > 0 →
+    ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+      (2 / 3 - epsilon) * (countedL(chi, T, 2 * T) : ℝ) ≤ simpleOnLineL(chi, T, 2 * T)
+proof
+  by characterSimpleBound(modulus, prim)
+end
+
+theorem dirichlet_five_sixths_distinct
+  implicit q : ℕ
+  instance Nonzero(q)
+  let chi : Character(Complex, q)
+  assume modulus : 1 < q
+  assume prim : primitive(chi)
+  show ∀ epsilon : ℝ, epsilon > 0 →
+    ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+      (5 / 6 - epsilon) * (countedL(chi, T, 2 * T) : ℝ) ≤ distinctL(chi, T, 2 * T)
+proof
+  by characterDistinctBound(modulus, prim)
+end
+
+theorem dirichlet_montgomery_taylor_on_critical_line
+  implicit q : ℕ
+  instance Nonzero(q)
+  let chi : Character(Complex, q)
+  assume modulus : 1 < q
+  assume prim : primitive(chi)
+  show ∀ epsilon : ℝ, epsilon > 0 →
+    ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+      (2 - 1 / cMT - epsilon) * (countedL(chi, T, 2 * T) : ℝ) ≤ distinctOnLineL(chi, T, 2 * T)
+proof
+  by transport(mapEquality(c ↦
+    ∀ epsilon : ℝ, epsilon > 0 →
+      ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+        (2 - 1 / c - epsilon) * (countedL(chi, T, 2 * T) : ℝ) ≤ distinctOnLineL(chi, T, 2 * T),
+    optimumAtOne),
+    characterLineEstimate(modulus, prim))
+end
+
+theorem dirichlet_montgomery_taylor_simple_on_critical_line_mult
+  implicit q : ℕ
+  instance Nonzero(q)
+  let chi : Character(Complex, q)
+  assume modulus : 1 < q
+  assume prim : primitive(chi)
+  show ∀ epsilon : ℝ, epsilon > 0 →
+    ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+      (2 - 1 / cMT - epsilon) * (countedL(chi, T, 2 * T) : ℝ) ≤ simpleOnLineL(chi, T, 2 * T)
+proof
+  by transport(mapEquality(c ↦
+    ∀ epsilon : ℝ, epsilon > 0 →
+      ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+        (2 - 1 / c - epsilon) * (countedL(chi, T, 2 * T) : ℝ) ≤ simpleOnLineL(chi, T, 2 * T),
+    optimumAtOne),
+    characterSimpleEstimate(modulus, prim))
+end
+
+theorem dirichlet_montgomery_taylor_distinct_mult
+  implicit q : ℕ
+  instance Nonzero(q)
+  let chi : Character(Complex, q)
+  assume modulus : 1 < q
+  assume prim : primitive(chi)
+  show ∀ epsilon : ℝ, epsilon > 0 →
+    ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+      (3 / 2 - inverse(cMT) / 2 - epsilon) * (countedL(chi, T, 2 * T) : ℝ) ≤ distinctL(chi, T, 2 * T)
+proof
+  by transport(mapEquality(c ↦
+    ∀ epsilon : ℝ, epsilon > 0 →
+      ∃ threshold : ℝ, ∀ T : ℝ, T ≥ threshold →
+        (3 / 2 - inverse(c) / 2 - epsilon) * (countedL(chi, T, 2 * T) : ℝ) ≤ distinctL(chi, T, 2 * T),
+    optimumAtOne),
+    characterDistinctEstimate(modulus, prim))
+end

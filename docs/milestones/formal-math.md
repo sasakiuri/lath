@@ -277,7 +277,12 @@ the checked operands and the independent challenge.
 
 For RP10 enumerate the [17 declared targets](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/zeta23/comparator.json)
 and repeat the entry-point and full-dependency checks separately.
-Keep project caches and scores apart.
+Keep project caches and scores apart. The [complete entry manuscript](zeta23/Results.lath)
+uses the tangent formula at one and transports the entire quantified
+estimate along the resulting equality. The [statement checks](../../tests/formal_results.py)
+compare casts, interval endpoints, character hypotheses and coefficients
+with the [17 signatures](../evidence/RP09-challenge.jsonl) inspected
+during RP09. The saved signatures alone cannot establish the proofs.
 
 ## Evidence to keep
 
@@ -331,6 +336,10 @@ The [zeta23 manuscript](zeta23/Solution.lath) adapts the interval
 statement in [Solution.lean](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/zeta23/Solution.lean)
 and the application in [Final.lean](https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/zeta23/Zeta23/Final.lean#L296-L298).
 Copyright 2026 Anthropic, PBC, under the [Apache License 2.0](../../LICENSE).
+The [full manuscript](zeta23/Results.lath) adapts the remaining statements
+from the same Solution.lean. It replaces the simplifications at the
+Montgomery–Taylor constant with explicit equality transport. The recorded
+challenge signatures come from the same revision of Challenge.lean.
 See the [upstream notice](zeta23/NOTICE).
 
 The [real scalar extension](../specification/real-scalars.md) is used for
