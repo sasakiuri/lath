@@ -46,10 +46,10 @@ def spelling(base):
     return ("item" if plain[0].isdigit() else "") + plain
 
 
-def fresh(base, taken):
+def fresh(base, taken, bound=()):
     key = spelling(base)
     result, index = key, 1
-    while result in taken or result in RESERVED:
+    while result in taken or result in bound or result in RESERVED:
         index += 1
         result = f"{key}_{index}"
     return result
@@ -167,19 +167,22 @@ class Expressions:
             cost[i] = 1 + sum(cost[j] for j in children)
             depth[i] = 1 + max((depth[j] for j in children), default=0)
             if children and (occurrences[i] > 1 or depth[i] > 9 or cost[i] > 25):
-                # The same spelling may be shared in very different scopes.
-                # A parameter can stand only for an actual bound variable.
-                contexts = self.contexts[i]
-                parameters = {}
-                for k in self.formals[i]:
-                    parameters[k] = fresh(contexts[k], self.taken | set(parameters.values()))
                 base = head[:22]
                 frequency[base] += 1
-                name = fresh(f"{base}_{frequency[base]}", self.taken | set(parameters.values()))
-                self.lines[i] = f"  abbreviate {name}{self.args(i, parameters)} = {self.render(i, parameters)}"
+                name = fresh(f"{base}_{frequency[base]}", self.taken)
                 self.taken.add(name)
                 self.short[i] = name
                 cost[i], depth[i] = 1, 1
+
+        # DAG order and manuscript order can differ. A type abbreviation
+        # may be printed before a lower-index term used only by the proof.
+        # Reserve every abbreviation before choosing any local binder.
+        for i, name in self.short.items():
+            parameters = {}
+            for k in self.formals[i]:
+                parameters[k] = fresh(self.contexts[i][k], self.taken, parameters.values())
+            body = self.expand(i, parameters)
+            self.lines[i] = f"  abbreviate {name}{self.args(i, parameters)} = {body}"
 
     def args(self, i, bindings):
         return ("(" + ", ".join(bindings[k] for k in self.formals[i]) + ")"
@@ -188,6 +191,9 @@ class Expressions:
     def render(self, i, bindings):
         if i in self.short:
             return self.short[i] + self.args(i, bindings)
+        return self.expand(i, bindings)
+
+    def expand(self, i, bindings):
         node = self.terms[i]
         kind = node[0]
         if kind == "bound":
@@ -201,7 +207,8 @@ class Expressions:
         if kind == "constant":
             return self.names[tuple(node[1])] + levels(node[2])
         if kind == "apply":
-            args = []
+            args = [self.render(node[2], bindings)]
+            i = node[1]
             while self.terms[i][0] == "apply" and i not in self.short:
                 args.append(self.render(self.terms[i][2], bindings))
                 i = self.terms[i][1]
@@ -214,7 +221,7 @@ class Expressions:
         require(kind in ("forall", "function", "let"), f"Unsupported expression {kind}")
         require(len(node[1]) <= 1, "Compound binder name")
         original = external(node[1]) if node[1] else "_"
-        label = fresh(original, self.taken | set(bindings.values()))
+        label = fresh(original, self.taken, bindings.values())
         name = label + (" as " + quoted(original) if original != label else "")
         domain = self.render(node[3], bindings)
         nested = {k+1: value for k, value in bindings.items()}

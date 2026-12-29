@@ -78,6 +78,17 @@ class Manuscripts(unittest.TestCase):
                          ["  abbreviate F_1(x) = F(x)", "  type (x : Prop) ↦ F_1(x)"])
         self.assertEqual(list(exp.describe(5, "value")), ["  value (y : Prop) ↦ F_1(y)"])
 
+    def test_abbreviations_reserved_before_binders(self):
+        # The value has lower DAG indices than the type. Its local F_1
+        # would shadow an abbreviation emitted earlier in the manuscript.
+        b = "Lean.BinderInfo.default"
+        terms = [["sort", 0], ["bound", 0], ["function", ["F_1"], b, 0, 1],
+                 ["apply", 2, 2], ["constant", ["F"], []], ["apply", 4, 0], ["apply", 5, 5]]
+        exp = Expressions(terms, (6, 3), {("F",): "F"})
+        self.assertEqual(list(exp.describe(6, "type"))[0], "  abbreviate F_1 = F(Prop)")
+        self.assertEqual(list(exp.describe(3, "value"))[0],
+                         '  abbreviate map_1 = (F_1_2 as "F_1" : Prop) ↦ F_1_2')
+
     def test_recursion_only_via_the_checked_parent(self):
         parent = dict(fixture().declarations[0], type=1, content=["definition", 0, 1])
         child = dict(parent, name=[*parent["name"], "_unsafe_rec"], partial=True,
