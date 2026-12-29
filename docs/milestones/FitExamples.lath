@@ -1,0 +1,300 @@
+module Observed.FitExamples
+import Fit.BestSlope
+import SampleArithmetic
+namespace Observed
+
+use Sample.energy as energy
+use Sample.positiveAt as positiveAt
+use Sample.allZero as allZero
+use Sample.emptyEnergy as emptyEnergy
+use Fit.loss as loss
+use Fit.cross as cross
+use Fit.optimal as optimal
+use Fit.bestSlope as bestSlope
+use Fit.onlySlope as onlySlope
+use Fit.solveNormal as solveNormal
+use Fit.scaledValue as scaledValue
+use Fit.crossZero as crossZero
+use Fit.everySlope as everySlope
+use Fin.sum_univ_zero as emptySum
+use Fin.sum_univ_two as twoTerms
+use Fin.sum_univ_three as threeTerms
+use Matrix.vecCons as cons
+use Matrix.vecEmpty as empty
+use Function.const as constant
+use Eq.trans as chain
+use Eq.symm as reverse
+use Eq.refl as reflexive
+use Eq.mp as transport
+use Iff.mp as forward
+use Iff.mpr as backward
+use And.intro as both
+use congrArg as applyMap
+use "congrArg₂" as applyBoth
+use sq as expandSquare
+use sq_sub_sq as differenceOfSquares
+use MulOneClass.mul_one as oneOnRight
+use lt_of_lt_of_eq as strictThenEqual
+use ne_of_gt as positiveIsNonzero
+use eq_div_iff as equalToRatio
+use div_eq_iff as ratioEquals
+use div_self as selfRatio
+use MulOneClass.one_mul as oneOnLeft
+use sub_eq_zero as zeroDifference
+use one_ne_zero as oneNonzero
+use zero_ne_one as zeroNotOne
+use sumTwoSquares as squaresOfPair
+use sumTwoProducts as productsOfPair
+use twoAtZero as pairAtZero
+use fivePlusFour as sumNine
+use sumThreeSquares as squaresOfTriple
+use sumThreeProducts as productsOfTriple
+use lossAtOne as tripleAtOne
+use lossWithoutInputs as zeroRowSum
+use fiveMinusFour as unitDifference
+
+theorem identified
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  assume hs : 0 < energy(n, x)
+  let a : ℝ
+  assume ha : cross(n, x, y) / energy(n, x) = a
+  show optimal(n, x, y, a) ∧ (∀ t : ℝ, optimal(n, x, y, t) → t = a)
+proof
+  by both(transport(applyMap(v ↦ optimal(n, x, y, v), ha), bestSlope(n, x, y, hs)),
+    t ↦ ht ↦ chain(onlySlope(n, x, y, hs, t, ht), ha))
+end
+
+define xTwo
+  type Fin(2) → ℝ
+  value cons(1, cons(2, empty))
+end
+
+define yTwo
+  type Fin(2) → ℝ
+  value cons(2, cons(1, empty))
+end
+
+theorem energyTwo
+  show energy(2, xTwo) = 5
+proof
+  by chain(twoTerms(i ↦ xTwo(i) ^ 2), squaresOfPair)
+end
+
+theorem crossTwo
+  show cross(2, xTwo, yTwo) = 4
+proof
+  by chain(twoTerms(i ↦ xTwo(i) * yTwo(i)), productsOfPair)
+end
+
+theorem pairLoss
+  let t : ℝ
+  show loss(2, xTwo, yTwo, t) = (2 - t * 1) ^ 2 + (1 - t * 2) ^ 2
+proof
+  calculation
+    loss(2, xTwo, yTwo, t)
+      = (∑ i < 2, (yTwo(i) - t * xTwo(i)) ^ 2)
+        by reflexive(∑ i < 2, (yTwo(i) - t * xTwo(i)) ^ 2)
+      = (2 - t * 1) ^ 2 + (1 - t * 2) ^ 2
+        by twoTerms(i ↦ (yTwo(i) - t * xTwo(i)) ^ 2)
+end
+
+theorem costAtOrigin
+  show loss(2, xTwo, yTwo, 0) = 5
+proof
+  by chain(pairLoss(0), pairAtZero)
+end
+
+theorem positiveTwo
+  show 0 < energy(2, xTwo)
+proof
+  by positiveAt(2, xTwo, 0, oneNonzero)
+end
+
+theorem slopeTwo
+  show cross(2, xTwo, yTwo) / energy(2, xTwo) = 4 / 5
+proof
+  by applyBoth(u ↦ v ↦ u / v, crossTwo, energyTwo)
+end
+
+theorem optimumTwo
+  show optimal(2, xTwo, yTwo, 4 / 5) ∧
+    (∀ t : ℝ, optimal(2, xTwo, yTwo, t) → t = 4 / 5)
+proof
+  by identified(2, xTwo, yTwo, positiveTwo, 4 / 5, slopeTwo)
+end
+
+theorem normalTwo
+  show 4 / 5 * energy(2, xTwo) = cross(2, xTwo, yTwo)
+proof
+  by chain(applyMap(v ↦ v * energy(2, xTwo), reverse(slopeTwo)),
+    solveNormal(2, xTwo, yTwo, positiveTwo))
+end
+
+theorem numerator
+  show loss(2, xTwo, yTwo, 4 / 5) * 5 = 9
+proof
+  calculation
+    loss(2, xTwo, yTwo, 4 / 5) * 5
+      = loss(2, xTwo, yTwo, 4 / 5) * energy(2, xTwo)
+        by applyMap(v ↦ loss(2, xTwo, yTwo, 4 / 5) * v, reverse(energyTwo))
+      = loss(2, xTwo, yTwo, 0) * energy(2, xTwo) - cross(2, xTwo, yTwo) * cross(2, xTwo, yTwo)
+        by scaledValue(2, xTwo, yTwo, 4 / 5, normalTwo)
+      = 5 * 5 - 4 * 4
+        by applyBoth(p ↦ q ↦ p - q,
+          applyBoth(u ↦ v ↦ u * v, costAtOrigin, energyTwo),
+          applyBoth(u ↦ v ↦ u * v, crossTwo, crossTwo))
+      = 5 ^ 2 - 4 ^ 2
+        by applyBoth(p ↦ q ↦ p - q, reverse(expandSquare(5)), reverse(expandSquare(4)))
+      = (5 + 4) * (5 - 4) by differenceOfSquares(5, 4)
+      = 9 * 1 by applyBoth(u ↦ v ↦ u * v, sumNine, unitDifference)
+      = 9 by oneOnRight(9)
+end
+
+theorem minimumTwo
+  show loss(2, xTwo, yTwo, 4 / 5) = 9 / 5
+proof
+  by backward(equalToRatio(positiveIsNonzero(strictThenEqual(positiveTwo, energyTwo))),
+    numerator)
+end
+
+define xThree
+  type Fin(3) → ℝ
+  value cons(1, cons(2, cons(1, empty)))
+end
+
+define yThree
+  type Fin(3) → ℝ
+  value cons(2, cons(1, cons(2, empty)))
+end
+
+theorem energyThree
+  show energy(3, xThree) = 6
+proof
+  by chain(threeTerms(i ↦ xThree(i) ^ 2), squaresOfTriple)
+end
+
+theorem crossThree
+  show cross(3, xThree, yThree) = 6
+proof
+  by chain(threeTerms(i ↦ xThree(i) * yThree(i)), productsOfTriple)
+end
+
+theorem positiveThree
+  show 0 < energy(3, xThree)
+proof
+  by positiveAt(3, xThree, 0, oneNonzero)
+end
+
+theorem slopeThree
+  show cross(3, xThree, yThree) / energy(3, xThree) = 1
+proof
+  by chain(applyMap(v ↦ v / energy(3, xThree), chain(crossThree, reverse(energyThree))),
+    selfRatio(positiveIsNonzero(positiveThree)))
+end
+
+theorem optimumThree
+  show optimal(3, xThree, yThree, 1) ∧
+    (∀ t : ℝ, optimal(3, xThree, yThree, t) → t = 1)
+proof
+  by identified(3, xThree, yThree, positiveThree, 1, slopeThree)
+end
+
+theorem tripleLoss
+  let t : ℝ
+  show loss(3, xThree, yThree, t) = (2 - t * 1) ^ 2 + (1 - t * 2) ^ 2 + (2 - t * 1) ^ 2
+proof
+  by threeTerms(i ↦ (yThree(i) - t * xThree(i)) ^ 2)
+end
+
+theorem minimumThree
+  show loss(3, xThree, yThree, 1) = 3
+proof
+  by chain(tripleLoss(1), tripleAtOne)
+end
+
+theorem distinctSlopes
+  show (4 : ℝ) / 5 ≠ 1
+proof
+  assume h
+  have equal by chain(forward(ratioEquals(positiveIsNonzero(strictThenEqual(positiveTwo, energyTwo))), h),
+    oneOnLeft(5))
+  by oneNonzero(chain(reverse(unitDifference), backward(zeroDifference, reverse(equal))))
+end
+
+theorem removingRow
+  show cross(2, xTwo, yTwo) / energy(2, xTwo) ≠ cross(3, xThree, yThree) / energy(3, xThree)
+proof
+  by h ↦ distinctSlopes(chain(reverse(slopeTwo), chain(h, slopeThree)))
+end
+
+define zeros
+  type Fin(2) → ℝ
+  value constant(Fin(2), 0)
+end
+
+theorem energyZero
+  show energy(2, zeros) = 0
+proof
+  by allZero(2, zeros, _ ↦ reflexive(0))
+end
+
+theorem zeroProduct
+  show cross(2, zeros, yTwo) = 0
+proof
+  by crossZero(2, zeros, yTwo, energyZero)
+end
+
+theorem zeroLoss
+  let t : ℝ
+  show loss(2, zeros, yTwo, t) = 5
+proof
+  by chain(twoTerms(i ↦ (yTwo(i) - t * zeros(i)) ^ 2), zeroRowSum(t))
+end
+
+theorem bothSlopes
+  show loss(2, zeros, yTwo, 0) = 5 ∧ loss(2, zeros, yTwo, 1) = 5
+proof
+  by both(zeroLoss(0), zeroLoss(1))
+end
+
+theorem zeroOptimal
+  let t : ℝ
+  show optimal(2, zeros, yTwo, t)
+proof
+  by everySlope(2, zeros, yTwo, energyZero, t)
+end
+
+theorem noUnconditionalUniqueness
+  show ¬ (∀ n : ℕ, ∀ x : Fin(n) → ℝ, ∀ y : Fin(n) → ℝ, ∀ a : ℝ, ∀ b : ℝ,
+    optimal(n, x, y, a) → optimal(n, x, y, b) → a = b)
+proof
+  by unique ↦ zeroNotOne(unique(2, zeros, yTwo, 0, 1, zeroOptimal(0), zeroOptimal(1)))
+end
+
+theorem emptyCross
+  let x : Fin(0) → ℝ
+  let y : Fin(0) → ℝ
+  show cross(0, x, y) = 0
+proof
+  by emptySum(i ↦ x(i) * y(i))
+end
+
+theorem emptyLoss
+  let x : Fin(0) → ℝ
+  let y : Fin(0) → ℝ
+  let t : ℝ
+  show loss(0, x, y, t) = 0
+proof
+  by emptySum(i ↦ (y(i) - t * x(i)) ^ 2)
+end
+
+theorem emptyOptimal
+  let x : Fin(0) → ℝ
+  let y : Fin(0) → ℝ
+  let t : ℝ
+  show optimal(0, x, y, t)
+proof
+  by everySlope(0, x, y, emptyEnergy(x), t)
+end

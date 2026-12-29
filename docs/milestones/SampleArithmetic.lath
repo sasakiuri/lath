@@ -16,8 +16,8 @@ proof
   by algebraic normalization
 end
 
-lemma pairOffset
-  show (5 : ℝ) * 5 = 9 + 4 * 4
+lemma fivePlusFour
+  show (5 : ℝ) + 4 = 9
 proof
   by algebraic normalization
 end
