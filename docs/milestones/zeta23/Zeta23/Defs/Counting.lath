@@ -1,0 +1,313 @@
+-- Adapted from Anthropic's zeta23/Zeta23/Defs/Counting.lean.
+-- Recovered from checked declarations at 6bb031d7ecd6f25331359cd20e5d4333f389da9b.
+-- Upstream notices follow.
+-- /-
+-- Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+-- Released under Apache 2.0 license as described in the file LICENSE.
+-- SPDX-License-Identifier: Apache-2.0
+-- -/
+-- /-
+-- Zeta23/Defs/Counting.lean — elementary counting facts for an abstract ZeroConfig.
+-- [eq:trivialchain] at the abstract level; Statement.lean transfers it to ζ.
+-- -/
+module Zeta23.Defs.Counting
+import Zeta23.Defs
+explicit arguments
+
+use "And" as And
+use "And.intro" as intro
+use "And.right" as right
+use "ChainCompletePartialOrder.instOfCompleteLattice" as instOfCompleteLattice
+use "ChainCompletePartialOrder.toPartialOrder" as toPartialOrder
+use "CompleteAtomicBooleanAlgebra.toCompleteBooleanAlgebra" as toCompleteBooleanAlgebra
+use "CompleteBooleanAlgebra.toCompleteLattice" as toCompleteLattice
+use "Complex" as Complex
+use "Complex.im" as im
+use "Eq" as Eq
+use "Eq.mpr" as mpr
+use "Finset" as Finset
+use "Finset.card" as card
+use "Finset.card_eq_sum_ones" as card_eq_sum_ones
+use "Finset.instPartialOrder" as instPartialOrder
+use "Finset.instSetLike" as instSetLike
+use "Finset.sum" as sum
+use "Finset.sum_le_sum" as sum_le_sum
+use "Finset.sum_le_sum_of_subset" as sum_le_sum_of_subset
+use "Iff.mp" as mp
+use "Iff.mpr" as Iff_mpr
+use "Inter.inter" as inter
+use "IsOrderedAddMonoid.toAddLeftMono" as toAddLeftMono
+use "LE.le" as le
+use "LT.lt" as lt
+use "Membership.mem" as mem
+use "Nat" as Nat
+use "Nat.instAddCommMonoid" as instAddCommMonoid
+use "Nat.instCanonicallyOrderedAdd" as instCanonicallyOrderedAdd
+use "Nat.instIsOrderedAddMonoid" as instIsOrderedAddMonoid
+use "Nat.instPreorder" as instPreorder
+use "OfNat.ofNat" as ofNat
+use "PartialOrder.toPreorder" as toPreorder
+use "Preorder.toLE" as toLE
+use "Real" as Real
+use "Real.instLE" as instLE
+use "Real.instLT" as instLT
+use "Set" as Set
+use "Set.Finite" as Finite
+use "Set.Finite.mem_toFinset" as mem_toFinset
+use "Set.Finite.subset" as subset
+use "Set.Finite.toFinset" as toFinset
+use "Set.Finite.toFinset_subset_toFinset" as toFinset_subset_toFinset
+use "Set.instCompleteAtomicBooleanAlgebra" as instCompleteAtomicBooleanAlgebra
+use "Set.instInter" as instInter
+use "Set.instLE" as Set_instLE
+use "Set.instMembership" as instMembership
+use "Set.instUsesSetNotationForOrder" as instUsesSetNotationForOrder
+use "Set.inter_subset_inter_left" as inter_subset_inter_left
+use "Set.inter_subset_left" as inter_subset_left
+use "Set.ncard" as ncard
+use "Set.ncard_eq_toFinset_card" as ncard_eq_toFinset_card
+use "Set.ncard_le_ncard" as ncard_le_ncard
+use "Set.ofPred" as ofPred
+use "SetLike.instMembership" as SetLike_instMembership
+use "Zeta23.ZeroConfig" as ZeroConfig
+use "Zeta23.ZeroConfig.N" as N
+use "Zeta23.ZeroConfig.N0" as N0
+use "Zeta23.ZeroConfig.N0s" as N0s
+use "Zeta23.ZeroConfig.N0star" as N0star
+use "Zeta23.ZeroConfig.Nd" as Nd
+use "Zeta23.ZeroConfig.Ns" as Ns
+use "Zeta23.ZeroConfig.carrier" as carrier
+use "Zeta23.ZeroConfig.finite_window" as finite_window
+use "Zeta23.ZeroConfig.mult" as mult
+use "Zeta23.ZeroConfig.onLine" as onLine
+use "Zeta23.ZeroConfig.one_le_mult" as one_le_mult
+use "Zeta23.ZeroConfig.simple" as simple
+use "Zeta23.ZeroConfig.window" as window
+use "congrArg" as congrArg
+use "finsum" as finsum
+use "finsum_mem_eq_finite_toFinset_sum" as finsum_mem_eq_finite_toFinset_sum
+use "id" as id
+use "instLENat" as instLENat
+use "instOfNatNat" as instOfNatNat
+use "subset_rfl" as subset_rfl
+
+-- ∀ (Z : Zeta23.ZeroConfig) (T₁ T₂ : ℝ), (Z.window T₁ T₂).Finite
+theorem window_finite as "Zeta23.ZeroConfig.window_finite"
+  show ∀ (Z : ZeroConfig), ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Finite{0}(Complex, window(Z, T, T_2))
+proof
+  by (Z : ZeroConfig) ↦ (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ finite_window(Z, T, T_2)
+end
+
+-- ∀ (Z : Zeta23.ZeroConfig) (T₁ T₂ : ℝ), Z.window T₁ T₂ ⊆ Z.carrier
+theorem window_subset_carrier as "Zeta23.ZeroConfig.window_subset_carrier"
+  abbreviate carrier_1(Z) = carrier(Z)
+  show ∀ (Z : ZeroConfig), ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), le{0}(Set{0}(Complex), Set_instLE{0}(Complex), window(Z, T, T_2), carrier_1(Z))
+proof
+  abbreviate im_1(rho) = im(rho)
+  abbreviate ofPred_1(T, T_2) = ofPred{0}(Complex, (rho as "ρ" : Complex) ↦ And(lt{0}(Real, instLT, T, im_1(rho)), le{0}(Real, instLE, im_1(rho), T_2)))
+  by (Z : ZeroConfig) ↦ (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ inter_subset_left{0}(Complex, carrier_1(Z), ofPred_1(T, T_2))
+end
+
+-- ∀ (Z : Zeta23.ZeroConfig) (T₁ T₂ : ℝ) {s t : Set ℂ},
+--   s ⊆ t → t ⊆ Z.window T₁ T₂ → ∑ᶠ (ρ : ℂ) (_ : ρ ∈ s), Z.mult ρ ≤ ∑ᶠ (ρ : ℂ) (_ : ρ ∈ t), Z.mult ρ
+theorem finsum_mult_mono as "Zeta23.ZeroConfig.finsum_mult_mono"
+  abbreviate le_1 = le{0}(Nat, instLENat)
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate le_2 = le{0}(Set_1, Set_instLE{0}(Complex))
+  abbreviate le_3(s) = le_2(s)
+  abbreviate le_4(s, t) = le_3(s)(t)
+  abbreviate le_5(Z, T, T_2, t) = le_3(t)(window(Z, T, T_2))
+  abbreviate finsum_1 = finsum{0, 1}(Nat, Complex, instAddCommMonoid)
+  abbreviate finsum_2 = finsum{0, 0}(Nat)
+  abbreviate mem_1 = mem{0, 0}(Complex, Set_1, instMembership{0}(Complex))
+  abbreviate mem_2(s, rho) = mem_1(s, rho)
+  abbreviate mult_1(Z) = mult(Z)
+  abbreviate mult_2(Z, rho) = mult_1(Z)(rho)
+  abbreviate mem_3(t, rho) = mem_1(t, rho)
+  abbreviate le_6(Z, s, t) = le_1(finsum_1((rho as "ρ" : Complex) ↦ finsum_2(mem_2(s, rho), instAddCommMonoid, (h : mem_2(s, rho)) ↦ mult_2(Z, rho))), finsum_1((rho as "ρ" : Complex) ↦ finsum_2(mem_3(t, rho), instAddCommMonoid, (h : mem_3(t, rho)) ↦ mult_2(Z, rho))))
+  show ∀ (Z : ZeroConfig), ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), ∀ (implicit s : Set_1), ∀ (implicit t : Set_1), ∀ (hst : le_4(s, t)), ∀ (ht : le_5(Z, T, T_2, t)), le_6(Z, s, t)
+proof
+  abbreviate Finite_1 = Finite{0}(Complex)
+  abbreviate subset_1 = subset{0}(Complex)
+  abbreviate mem_4(s, rho) = mem_1(s, rho)
+  abbreviate finsum_3(s, rho) = finsum_2(mem_4(s, rho), instAddCommMonoid)
+  abbreviate mult_3(Z) = mult(Z)
+  abbreviate mult_4(Z, rho) = mult_3(Z)(rho)
+  abbreviate mem_5(t, rho) = mem_1(t, rho)
+  abbreviate finsum_4(t, rho) = finsum_2(mem_5(t, rho), instAddCommMonoid)
+  abbreviate finsum_5(Z, t) = finsum_1((rho as "ρ" : Complex) ↦ finsum_4(t, rho)((h : mem_5(t, rho)) ↦ mult_4(Z, rho)))
+  abbreviate le_7(Z, s, t) = le_1(finsum_1((rho as "ρ" : Complex) ↦ finsum_3(s, rho)((h : mem_4(s, rho)) ↦ mult_4(Z, rho))), finsum_5(Z, t))
+  abbreviate sum_1 = sum{0, 0}(Complex, Nat, instAddCommMonoid)
+  abbreviate toFinset_1 = toFinset{0}(Complex)
+  abbreviate toFinset_2(s, hsf) = toFinset_1(s, hsf)
+  abbreviate map_1(Z) = (i : Complex) ↦ mult(Z, i)
+  abbreviate sum_2(Z, s, hsf) = sum_1(toFinset_2(s, hsf), map_1(Z))
+  abbreviate le_8(Z, s, hsf) = le_1(sum_2(Z, s, hsf))
+  abbreviate le_9(Z, s, t, hsf) = le_8(Z, s, hsf)(finsum_5(Z, t))
+  abbreviate Eq_1 = Eq{1}(Prop)
+  abbreviate congrArg_1 = congrArg{1, 1}(Nat, Prop)
+  abbreviate congrArg_2(Z, s, t, hsf) = congrArg_1(finsum_1((i : Complex) ↦ finsum_3(s, i)((h : mem_4(s, i)) ↦ mult_4(Z, i))), sum_2(Z, s, hsf), (a as "_a" : Nat) ↦ le_1(a, finsum_1((rho as "ρ" : Complex) ↦ finsum_3(t, rho)((h : mem_4(t, rho)) ↦ mult(Z, rho)))))
+  abbreviate finsum_mem_eq_finite_t_1(Z) = finsum_mem_eq_finite_toFinset_sum{0, 0}(Complex, Nat, instAddCommMonoid, mult_1(Z))
+  abbreviate toFinset_3(t, htf) = toFinset_1(t, htf)
+  abbreviate sum_3(Z, t, htf) = sum_1(toFinset_3(t, htf), map_1(Z))
+  abbreviate le_10(Z, s, t, htf, hsf) = le_8(Z, s, hsf)(sum_3(Z, t, htf))
+  abbreviate congrArg_3(Z, s, t, htf, hsf) = congrArg_1(finsum_1((i : Complex) ↦ finsum_4(t, i)((h : mem_5(t, i)) ↦ mult_4(Z, i))), sum_3(Z, t, htf), (a as "_a" : Nat) ↦ le_1(sum_1(toFinset_1(s, hsf), (i : Complex) ↦ mult_3(Z)(i)), a))
+  abbreviate Finset_1 = Finset{0}(Complex)
+  abbreviate Iff_mpr_1(s, t, htf, hsf) = Iff_mpr(le{0}(Finset_1, toLE{0}(Finset_1, toPreorder{0}(Finset_1, instPartialOrder{0}(Complex))), toFinset_2(s, hsf), toFinset_3(t, htf)), le_2(s, t))
+  abbreviate sum_le_sum_of_subset_1(Z, s, t, hst, htf, hsf) = sum_le_sum_of_subset{0, 0}(Complex, Nat, instAddCommMonoid, instPreorder, instCanonicallyOrderedAdd, mult_1(Z), toFinset_2(s, hsf), toFinset_3(t, htf), Iff_mpr_1(s, t, htf, hsf)(toFinset_subset_toFinset{0}(Complex, s, t, hsf, htf), hst))
+  abbreviate mpr_1(Z, s, t, hst, htf, hsf) = mpr{0}(le_7(Z, s, t), le_9(Z, s, t, hsf), id{0}(Eq_1(le_7(Z, s, t), le_9(Z, s, t, hsf)), congrArg_2(Z, s, t, hsf)(finsum_mem_eq_finite_t_1(Z)(s, hsf))), mpr{0}(le_9(Z, s, t, hsf), le_10(Z, s, t, htf, hsf), id{0}(Eq_1(le_9(Z, s, t, hsf), le_10(Z, s, t, htf, hsf)), congrArg_3(Z, s, t, htf, hsf)(finsum_mem_eq_finite_t_1(Z)(t, htf))), sum_le_sum_of_subset_1(Z, s, t, hst, htf, hsf)))
+  abbreviate step_1(Z, T, T_2, s, t, hst, ht) = have htf : Finite_1(t) = subset_1(window(Z, T, T_2), window_finite(Z, T, T_2), t, ht) in have hsf : Finite_1(s) = subset_1(t, htf, s, hst) in mpr_1(Z, s, t, hst, htf, hsf)
+  by (Z : ZeroConfig) ↦ (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ (implicit s : Set_1) ↦ (implicit t : Set_1) ↦ (hst : le_4(s, t)) ↦ (ht : le_5(Z, T, T_2, t)) ↦ step_1(Z, T, T_2, s, t, hst, ht)
+end
+
+-- ∀ (Z : Zeta23.ZeroConfig) (T₁ T₂ : ℝ) {s : Set ℂ},
+--   s ⊆ Z.window T₁ T₂ → s.ncard ≤ ∑ᶠ (ρ : ℂ) (_ : ρ ∈ s), Z.mult ρ
+theorem ncard_le_finsum_mult as "Zeta23.ZeroConfig.ncard_le_finsum_mult"
+  abbreviate le_1 = le{0}(Nat, instLENat)
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate finsum_1 = finsum{0, 1}(Nat, Complex, instAddCommMonoid)
+  abbreviate finsum_2 = finsum{0, 0}(Nat)
+  abbreviate mem_1 = mem{0, 0}(Complex)
+  abbreviate mem_2 = mem_1(Set_1, instMembership{0}(Complex))
+  abbreviate le_3(Z, T, T_2, s) = le{0}(Set_1, Set_instLE{0}(Complex), s, window(Z, T, T_2))
+  abbreviate ncard_1 = ncard{0}(Complex)
+  abbreviate mem_6(s, rho) = mem_2(s, rho)
+  abbreviate mult_1(Z) = mult(Z)
+  abbreviate condition_1(Z, T) = ∀ (T_2 as "T₂" : Real), ∀ (implicit s : Set_1), ∀ (hs : le_3(Z, T, T_2, s)), le_1(ncard_1(s), finsum_1((rho as "ρ" : Complex) ↦ finsum_2(mem_6(s, rho), instAddCommMonoid, (h : mem_6(s, rho)) ↦ mult_1(Z)(rho))))
+  show ∀ (Z : ZeroConfig), ∀ (T as "T₁" : Real), condition_1(Z, T)
+proof
+  abbreviate mem_3(s) = mem_2(s)
+  abbreviate mem_4(s, rho) = mem_3(s)(rho)
+  abbreviate mem_5(s, rho) = mem_2(s, rho)
+  abbreviate finsum_3(s, rho) = finsum_2(mem_5(s, rho), instAddCommMonoid)
+  abbreviate sum_1 = sum{0, 0}(Complex, Nat, instAddCommMonoid)
+  abbreviate toFinset_1 = toFinset{0}(Complex)
+  abbreviate Eq_1 = Eq{1}(Prop)
+  abbreviate congrArg_1 = congrArg{1, 1}(Nat, Prop)
+  abbreviate le_2(a) = le_1(a)
+  abbreviate Finset_1 = Finset{0}(Complex)
+  abbreviate ncard_2(s) = ncard_1(s)
+  abbreviate mult_2(Z) = mult(Z)
+  abbreviate mult_3(Z, rho) = mult_2(Z)(rho)
+  abbreviate finsum_4(Z, s) = finsum_1((rho as "ρ" : Complex) ↦ finsum_3(s, rho)((h : mem_5(s, rho)) ↦ mult_3(Z, rho)))
+  abbreviate le_4(Z, s) = le_1(ncard_2(s), finsum_4(Z, s))
+  abbreviate card_1 = card{0}(Complex)
+  abbreviate toFinset_2(s, hfin) = toFinset_1(s, hfin)
+  abbreviate card_2(s, hfin) = card_1(toFinset_2(s, hfin))
+  abbreviate le_5(s, hfin) = le_1(card_2(s, hfin))
+  abbreviate le_6(Z, s, hfin) = le_5(s, hfin)(finsum_4(Z, s))
+  abbreviate congrArg_2(Z, s, hfin) = congrArg_1(ncard_2(s), card_2(s, hfin), (a as "_a" : Nat) ↦ le_2(a)(finsum_1((rho as "ρ" : Complex) ↦ finsum_2(mem_4(s, rho), instAddCommMonoid, (h : mem_4(s, rho)) ↦ mult(Z, rho)))))
+  abbreviate sum_2(s, hfin) = sum_1(toFinset_2(s, hfin))
+  abbreviate sum_3(Z, s, hfin) = sum_2(s, hfin)((i : Complex) ↦ mult_1(Z)(i))
+  abbreviate le_7(Z, s, hfin) = le_5(s, hfin)(sum_3(Z, s, hfin))
+  abbreviate toFinset_3(s, hfin) = toFinset_1(s, hfin)
+  abbreviate mult_4(Z) = mult(Z)
+  abbreviate congrArg_3(Z, s, hfin) = congrArg_1(finsum_1((i : Complex) ↦ finsum_3(s, i)((h : mem_5(s, i)) ↦ mult_3(Z, i))), sum_3(Z, s, hfin), (a as "_a" : Nat) ↦ le_1(card_1(toFinset_3(s, hfin)), a), finsum_mem_eq_finite_toFinset_sum{0, 0}(Complex, Nat, instAddCommMonoid, mult_4(Z), s, hfin))
+  abbreviate ofNat_1 = ofNat{0}(Nat, 1, instOfNatNat(1))
+  abbreviate sum_4(s, hfin) = sum_2(s, hfin)((x : Complex) ↦ ofNat_1)
+  abbreviate le_8(Z, s, hfin) = le_1(sum_4(s, hfin), sum_3(Z, s, hfin))
+  abbreviate id_1(Z, s, hfin) = id{0}(Eq_1(le_7(Z, s, hfin), le_8(Z, s, hfin)), congrArg_1(card_2(s, hfin), sum_4(s, hfin), (a as "_a" : Nat) ↦ le_2(a)(sum_1(toFinset_3(s, hfin), (i : Complex) ↦ mult_2(Z)(i))), card_eq_sum_ones{0}(Complex, toFinset_2(s, hfin))))
+  abbreviate sum_le_sum_1(Z, s, hfin) = sum_le_sum{0, 0}(Complex, Nat, instAddCommMonoid, instPreorder, (i : Complex) ↦ ofNat_1, mult_4(Z), toFinset_2(s, hfin), toAddLeftMono{0}(Nat, instAddCommMonoid, instPreorder, instIsOrderedAddMonoid))
+  abbreviate mem_7 = mem_1(Finset_1, SetLike_instMembership{0, 0}(Finset_1, Complex, instSetLike{0}(Complex)))
+  abbreviate mp_1(s, hfin, rho, hrho) = mp(mem_7(toFinset_1(s, hfin), rho), mem_3(s)(rho), mem_toFinset{0}(Complex, s, rho, hfin), hrho)
+  abbreviate map_1(Z, T, T_2, s, hs, hfin, rho) = (hrho as "hρ" : mem_7(toFinset_3(s, hfin), rho)) ↦ one_le_mult(Z, rho, window_subset_carrier(Z, T, T_2, rho, hs(rho, mp_1(s, hfin, rho, hrho))))
+  abbreviate mpr_1(Z, T, T_2, s, hs, hfin) = mpr{0}(le_6(Z, s, hfin), le_7(Z, s, hfin), id{0}(Eq_1(le_6(Z, s, hfin), le_7(Z, s, hfin)), congrArg_3(Z, s, hfin)), mpr{0}(le_7(Z, s, hfin), le_8(Z, s, hfin), id_1(Z, s, hfin), sum_le_sum_1(Z, s, hfin)((rho as "ρ" : Complex) ↦ map_1(Z, T, T_2, s, hs, hfin, rho))))
+  abbreviate step_1(Z, T, T_2, s, hs) = have hfin : Finite{0}(Complex, s) = subset{0}(Complex, window(Z, T, T_2), window_finite(Z, T, T_2), s, hs) in mpr{0}(le_4(Z, s), le_6(Z, s, hfin), id{0}(Eq_1(le_4(Z, s), le_6(Z, s, hfin)), congrArg_2(Z, s, hfin)(ncard_eq_toFinset_card{0}(Complex, s, hfin))), mpr_1(Z, T, T_2, s, hs, hfin))
+  by (Z : ZeroConfig) ↦ (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ (implicit s : Set_1) ↦ (hs : le_3(Z, T, T_2, s)) ↦ step_1(Z, T, T_2, s, hs)
+end
+
+-- ∀ (Z : Zeta23.ZeroConfig) (T₁ T₂ : ℝ) {s t : Set ℂ}, s ⊆ t → t ⊆ Z.window T₁ T₂ → s.ncard ≤ t.ncard
+theorem ncard_mono as "Zeta23.ZeroConfig.ncard_mono"
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate le_1(s) = le{0}(Set_1, Set_instLE{0}(Complex), s)
+  abbreviate le_2(s, t) = le_1(s)(t)
+  abbreviate le_3(Z, T, T_2, t) = le_1(t)(window(Z, T, T_2))
+  abbreviate ncard_1 = ncard{0}(Complex)
+  abbreviate condition_1(Z, T) = ∀ (T_2 as "T₂" : Real), ∀ (implicit s : Set_1), ∀ (implicit t : Set_1), ∀ (hst : le_2(s, t)), ∀ (ht : le_3(Z, T, T_2, t)), le{0}(Nat, instLENat, ncard_1(s), ncard_1(t))
+  show ∀ (Z : ZeroConfig), ∀ (T as "T₁" : Real), condition_1(Z, T)
+proof
+  abbreviate ncard_le_ncard_1(Z, T, T_2, s, t, hst, ht) = ncard_le_ncard{0}(Complex, s, t, hst, subset{0}(Complex, window(Z, T, T_2), window_finite(Z, T, T_2), t, ht))
+  by (Z : ZeroConfig) ↦ (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ (implicit s : Set_1) ↦ (implicit t : Set_1) ↦ (hst : le_2(s, t)) ↦ (ht : le_3(Z, T, T_2, t)) ↦ ncard_le_ncard_1(Z, T, T_2, s, t, hst, ht)
+end
+
+-- ∀ (Z : Zeta23.ZeroConfig) (T₁ T₂ : ℝ), Z.N0star T₁ T₂ ≤ Z.Nd T₁ T₂
+theorem N0star_le_Nd as "Zeta23.ZeroConfig.N0star_le_Nd"
+  abbreviate condition_1 = ∀ (Z : ZeroConfig), ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), le{0}(Nat, instLENat, N0star(Z, T, T_2), Nd(Z, T, T_2))
+  show condition_1
+proof
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate window_1(Z, T, T_2) = window(Z, T, T_2)
+  abbreviate ncard_mono_1(Z, T, T_2) = ncard_mono(Z, T, T_2, inter{0}(Set_1, instInter{0}(Complex), window_1(Z, T, T_2), onLine), window_1(Z, T, T_2), inter_subset_left{0}(Complex, window_1(Z, T, T_2), onLine))
+  abbreviate subset_rfl_1 = subset_rfl{0}(Set_1, instUsesSetNotationForOrder{0}(Complex), toPreorder{0}(Set_1, toPartialOrder{0}(Set_1, instOfCompleteLattice{0}(Set_1, toCompleteLattice{0}(Set_1, toCompleteBooleanAlgebra{0}(Set_1, instCompleteAtomicBooleanAlgebra{0}(Complex)))))))
+  by (Z : ZeroConfig) ↦ (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ ncard_mono_1(Z, T, T_2)(subset_rfl_1(window_1(Z, T, T_2)))
+end
+
+-- ∀ (Z : Zeta23.ZeroConfig) (T₁ T₂ : ℝ),
+--   Z.N0s T₁ T₂ ≤ Z.N0star T₁ T₂ ∧
+--     Z.N0star T₁ T₂ ≤ Z.N0 T₁ T₂ ∧
+--       Z.N0 T₁ T₂ ≤ Z.N T₁ T₂ ∧
+--         Z.N0s T₁ T₂ ≤ Z.Ns T₁ T₂ ∧ Z.Ns T₁ T₂ ≤ Z.Nd T₁ T₂ ∧ Z.Nd T₁ T₂ ≤ Z.N T₁ T₂
+theorem trivial_chain as "Zeta23.ZeroConfig.trivial_chain"
+  abbreviate le_1 = le{0}(Nat, instLENat)
+  abbreviate N0star_1(Z, T, T_2) = N0star(Z, T, T_2)
+  abbreviate Nd_1(Z, T, T_2) = Nd(Z, T, T_2)
+  abbreviate N_1(Z, T, T_2) = N(Z, T, T_2)
+  abbreviate le_2(Z, T, T_2) = le_1(Nd_1(Z, T, T_2), N_1(Z, T, T_2))
+  abbreviate Ns_1(Z, T, T_2) = Ns(Z, T, T_2)
+  abbreviate le_3(Z, T, T_2) = le_1(Ns_1(Z, T, T_2), Nd_1(Z, T, T_2))
+  abbreviate le_4(Z, T, T_2) = le_1(N0s(Z, T, T_2))
+  abbreviate le_5(Z, T, T_2) = le_4(Z, T, T_2)(Ns_1(Z, T, T_2))
+  abbreviate And_1(Z, T, T_2) = And(le_3(Z, T, T_2), le_2(Z, T, T_2))
+  abbreviate N0_1(Z, T, T_2) = N0(Z, T, T_2)
+  abbreviate le_6(Z, T, T_2) = le_1(N0_1(Z, T, T_2), N_1(Z, T, T_2))
+  abbreviate And_2(Z, T, T_2) = And(le_5(Z, T, T_2), And_1(Z, T, T_2))
+  abbreviate le_7(Z, T, T_2) = le_1(N0star_1(Z, T, T_2), N0_1(Z, T, T_2))
+  abbreviate And_3(Z, T, T_2) = And(le_6(Z, T, T_2), And_2(Z, T, T_2))
+  abbreviate le_8(Z, T, T_2) = le_4(Z, T, T_2)(N0star_1(Z, T, T_2))
+  abbreviate And_4(Z, T, T_2) = And(le_7(Z, T, T_2), And_3(Z, T, T_2))
+  show ∀ (Z : ZeroConfig), ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), And(le_8(Z, T, T_2), And_4(Z, T, T_2))
+proof
+  abbreviate ncard_mono_1(Z, T, T_2) = ncard_mono(Z, T, T_2)
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate inter_1 = inter{0}(Set_1, instInter{0}(Complex))
+  abbreviate window_1(Z, T, T_2) = window(Z, T, T_2)
+  abbreviate inter_2(Z, T, T_2) = inter_1(window_1(Z, T, T_2))
+  abbreviate inter_3(Z, T, T_2) = inter_2(Z, T, T_2)(onLine)
+  abbreviate inter_subset_left_1 = inter_subset_left{0}(Complex)
+  abbreviate inter_subset_left_2(Z, T, T_2) = inter_subset_left_1(window_1(Z, T, T_2))
+  abbreviate inter_subset_left_3(Z, T, T_2) = inter_subset_left_2(Z, T, T_2)(onLine)
+  abbreviate subset_rfl_1 = subset_rfl{0}(Set_1, instUsesSetNotationForOrder{0}(Complex), toPreorder{0}(Set_1, toPartialOrder{0}(Set_1, instOfCompleteLattice{0}(Set_1, toCompleteLattice{0}(Set_1, toCompleteBooleanAlgebra{0}(Set_1, instCompleteAtomicBooleanAlgebra{0}(Complex)))))))
+  abbreviate subset_rfl_2(Z, T, T_2) = subset_rfl_1(window_1(Z, T, T_2))
+  abbreviate simple_1(Z) = simple(Z)
+  abbreviate ncard_mono_2(Z, T, T_2) = ncard_mono_1(Z, T, T_2)(inter_1(inter_3(Z, T, T_2), simple_1(Z)))
+  abbreviate ncard_le_finsum_mult_1(Z, T, T_2) = ncard_le_finsum_mult(Z, T, T_2)
+  abbreviate inter_4(Z, T, T_2) = inter_2(Z, T, T_2)(simple_1(Z))
+  abbreviate inter_subset_left_4(Z, T, T_2) = inter_subset_left_2(Z, T, T_2)(simple_1(Z))
+  abbreviate intro_1(Z, T, T_2) = intro(le_5(Z, T, T_2), And_1(Z, T, T_2), ncard_mono_2(Z, T, T_2)(inter_4(Z, T, T_2), inter_subset_inter_left{0}(Complex, inter_3(Z, T, T_2), window_1(Z, T, T_2), simple_1(Z), inter_subset_left_3(Z, T, T_2)), inter_subset_left_4(Z, T, T_2)), intro(le_3(Z, T, T_2), le_2(Z, T, T_2), ncard_mono_1(Z, T, T_2)(inter_4(Z, T, T_2), window_1(Z, T, T_2), inter_subset_left_4(Z, T, T_2), subset_rfl_2(Z, T, T_2)), ncard_le_finsum_mult_1(Z, T, T_2)(window_1(Z, T, T_2), subset_rfl_2(Z, T, T_2))))
+  abbreviate intro_2(Z, T, T_2) = intro(le_6(Z, T, T_2), And_2(Z, T, T_2), finsum_mult_mono(Z, T, T_2, inter_3(Z, T, T_2), window_1(Z, T, T_2), inter_subset_left_3(Z, T, T_2), subset_rfl_2(Z, T, T_2)), intro_1(Z, T, T_2))
+  abbreviate intro_3(Z, T, T_2) = intro(le_8(Z, T, T_2), And_4(Z, T, T_2), ncard_mono_2(Z, T, T_2)(inter_3(Z, T, T_2), inter_subset_left_1(inter_3(Z, T, T_2), simple_1(Z)), inter_subset_left_3(Z, T, T_2)), intro(le_7(Z, T, T_2), And_3(Z, T, T_2), ncard_le_finsum_mult_1(Z, T, T_2)(inter_3(Z, T, T_2), inter_subset_left_3(Z, T, T_2)), intro_2(Z, T, T_2)))
+  by (Z : ZeroConfig) ↦ (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ intro_3(Z, T, T_2)
+end
+
+-- ∀ (Z : Zeta23.ZeroConfig) (T₁ T₂ : ℝ), Z.Nd T₁ T₂ ≤ Z.N T₁ T₂
+theorem Nd_le_N as "Zeta23.ZeroConfig.Nd_le_N"
+  abbreviate le_1 = le{0}(Nat, instLENat)
+  abbreviate Nd_1(Z, T, T_2) = Nd(Z, T, T_2)
+  abbreviate N_1(Z, T, T_2) = N(Z, T, T_2)
+  abbreviate le_2(Z, T, T_2) = le_1(Nd_1(Z, T, T_2), N_1(Z, T, T_2))
+  show ∀ (Z : ZeroConfig), ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), le_2(Z, T, T_2)
+proof
+  abbreviate N0star_1(Z, T, T_2) = N0star(Z, T, T_2)
+  abbreviate Ns_1(Z, T, T_2) = Ns(Z, T, T_2)
+  abbreviate le_3(Z, T, T_2) = le_1(Ns_1(Z, T, T_2), Nd_1(Z, T, T_2))
+  abbreviate le_4(Z, T, T_2) = le_1(N0s(Z, T, T_2))
+  abbreviate le_5(Z, T, T_2) = le_4(Z, T, T_2)(Ns_1(Z, T, T_2))
+  abbreviate And_1(Z, T, T_2) = And(le_3(Z, T, T_2), le_2(Z, T, T_2))
+  abbreviate N0_1(Z, T, T_2) = N0(Z, T, T_2)
+  abbreviate le_6(Z, T, T_2) = le_1(N0_1(Z, T, T_2), N_1(Z, T, T_2))
+  abbreviate And_2(Z, T, T_2) = And(le_5(Z, T, T_2), And_1(Z, T, T_2))
+  abbreviate le_7(Z, T, T_2) = le_1(N0star_1(Z, T, T_2), N0_1(Z, T, T_2))
+  abbreviate And_3(Z, T, T_2) = And(le_6(Z, T, T_2), And_2(Z, T, T_2))
+  abbreviate right_1(Z, T, T_2) = right(le_6(Z, T, T_2), And_2(Z, T, T_2), right(le_7(Z, T, T_2), And_3(Z, T, T_2), right(le_4(Z, T, T_2)(N0star_1(Z, T, T_2)), And(le_7(Z, T, T_2), And_3(Z, T, T_2)), trivial_chain(Z, T, T_2))))
+  by (Z : ZeroConfig) ↦ (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ right(le_3(Z, T, T_2), le_2(Z, T, T_2), right(le_5(Z, T, T_2), And_1(Z, T, T_2), right_1(Z, T, T_2)))
+end

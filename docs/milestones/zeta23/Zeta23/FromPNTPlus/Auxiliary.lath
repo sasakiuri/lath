@@ -1,0 +1,1109 @@
+-- Adapted from Anthropic's zeta23/Zeta23/FromPNTPlus/Auxiliary.lean.
+-- Recovered from checked declarations at 6bb031d7ecd6f25331359cd20e5d4333f389da9b.
+-- Upstream notices follow.
+-- /-
+-- Ported from https://github.com/AlexKontorovich/PrimeNumberTheoremAnd
+-- at commit 6a380f0c4658c04a420a9eb00b1ed62a1e3fde01 (tag v4.32.2), file
+-- PrimeNumberTheoremAnd/Auxiliary.lean.
+-- Copyright the PrimeNumberTheoremAnd contributors; Apache License 2.0
+-- (http://www.apache.org/licenses/LICENSE-2.0).
+-- Local modifications: none besides this header (upstream has no blueprint annotations
+-- or intra-project imports in this file).
+-- Re-ported from the
+-- v4.29.0 port (commit 10e1218932db7e2432aa5881d750acb819e91f19) when the project
+-- moved to Lean v4.32.2 / Mathlib 905b95818eb32af7874a58b427f50c1711a5e96c.
+-- Modified 2026 by Anthropic PBC.
+-- -/
+-- /-
+-- Copyright (c) 2024 Michael Stoll. All rights reserved.
+-- Released under Apache 2.0 license as described in the file LICENSE.
+-- Authors: Michael Stoll
+-- -/
+module Zeta23.FromPNTPlus.Auxiliary
+import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.Analysis.InnerProductSpace.Basic
+explicit arguments
+
+use "AddCommGroup" as AddCommGroup
+use "AddCommGroup.toAddCommMonoid" as toAddCommMonoid
+use "AddCommGroup.toAddGroup" as toAddGroup
+use "AddCommGroup.toDivisionAddCommMonoid" as toDivisionAddCommMonoid
+use "AddCommMonoidWithOne.toAddMonoidWithOne" as toAddMonoidWithOne
+use "AddGroup.toSubNegMonoid" as toSubNegMonoid
+use "AddGroupWithOne.toAddMonoidWithOne" as AddGroupWithOne_toAddMonoidWithOne
+use "AddMonoid.toAddZeroClass" as toAddZeroClass
+use "AddMonoidWithOne.toOne" as toOne
+use "AddZero.toZero" as toZero
+use "AddZeroClass.toAddZero" as toAddZero
+use "And" as And
+use "And.casesOn" as casesOn
+use "And.intro" as intro
+use "CanLift.prf" as prf
+use "Classical.propDecidable" as propDecidable
+use "CommRing.toNonUnitalCommRing" as toNonUnitalCommRing
+use "Complex" as Complex
+use "Complex.addCommGroup" as addCommGroup
+use "Complex.canLift" as canLift
+use "Complex.im" as im
+use "Complex.imCLM" as imCLM
+use "Complex.imCLM_apply" as imCLM_apply
+use "Complex.instAddCommMonoid" as instAddCommMonoid
+use "Complex.instDenselyNormedField" as instDenselyNormedField
+use "Complex.instNormedAddCommGroup" as instNormedAddCommGroup
+use "Complex.instNormedField" as instNormedField
+use "Complex.instOne" as instOne
+use "Complex.instRCLike" as instRCLike
+use "Complex.instZero" as instZero
+use "Complex.ofReal" as ofReal
+use "Complex.ofReal_re" as ofReal_re
+use "Complex.ofReal_zero" as ofReal_zero
+use "Complex.re" as re
+use "Complex.reCLM" as reCLM
+use "Complex.reCLM_apply" as reCLM_apply
+use "ContinuousLinearMap" as ContinuousLinearMap
+use "ContinuousLinearMap.comp" as comp
+use "ContinuousLinearMap.comp_apply" as comp_apply
+use "ContinuousLinearMap.funLike" as funLike
+use "ContinuousLinearMap.hasFDerivAt" as hasFDerivAt
+use "ContinuousLinearMap.toSpanSingleton" as toSpanSingleton
+use "ContinuousLinearMap.toSpanSingleton_apply_one" as toSpanSingleton_apply_one
+use "ContinuousMul.to_continuousSMul" as to_continuousSMul
+use "ContinuousSMul" as ContinuousSMul
+use "DFunLike.coe" as coe
+use "DenselyNormedField.toNontriviallyNormedField" as toNontriviallyNormedField
+use "Differentiable" as Differentiable
+use "Differentiable.differentiableAt" as differentiableAt
+use "DifferentiableAt" as DifferentiableAt
+use "DifferentiableAt.hasDerivAt" as hasDerivAt
+use "DistribMulAction.toDistribSMul" as toDistribSMul
+use "DistribSMul.toSMulZeroClass" as toSMulZeroClass
+use "DivisionRing.toRing" as toRing
+use "DivisionSemiring.toSemiring" as toSemiring
+use "Eq" as Eq
+use "Eq.casesOn" as Eq_casesOn
+use "Eq.mp" as mp
+use "Eq.mpr" as mpr
+use "Eq.ndrec" as ndrec
+use "Eq.refl" as Eq_reflexivity
+use "Eq.symm" as symmetry
+use "Exists" as Exists
+use "Exists.casesOn" as Exists_casesOn
+use "Exists.intro" as Exists_intro
+use "Field.toDivisionRing" as toDivisionRing
+use "Field.toSemifield" as toSemifield
+use "Function.comp" as Function_comp
+use "HEq" as HEq
+use "HEq.casesOn" as HEq_casesOn
+use "HEq.refl" as HEq_reflexivity
+use "HasDerivAt" as HasDerivAt
+use "HasDerivAt.comp_ofReal" as HasDerivAt_comp_ofReal
+use "HasDerivAt.deriv" as HasDerivAt_deriv
+use "HasDerivAt.differentiableAt" as HasDerivAt_differentiableAt
+use "HasDerivAt.hasFDerivAt" as HasDerivAt_hasFDerivAt
+use "HasDerivAt.ofReal_comp" as HasDerivAt_ofReal_comp
+use "HasFDerivAt.comp" as HasFDerivAt_comp
+use "HasFDerivAt.hasDerivAt" as HasFDerivAt_hasDerivAt
+use "Iff" as Iff
+use "Iff.intro" as Iff_intro
+use "Iff.mp" as Iff_mp
+use "InnerProductSpace.toNormedSpace" as toNormedSpace
+use "IsBoundedSMul.continuousSMul" as continuousSMul
+use "IsTopologicalRing.toIsTopologicalSemiring" as toIsTopologicalSemiring
+use "IsTopologicalSemiring.toContinuousMul" as toContinuousMul
+use "Module" as Module
+use "Module.toDistribMulAction" as toDistribMulAction
+use "NegZeroClass.toZero" as NegZeroClass_toZero
+use "NonAssocSemiring.toAddCommMonoidWithOne" as toAddCommMonoidWithOne
+use "NonUnitalCommRing.toNonUnitalNonAssocCommRing" as toNonUnitalNonAssocCommRing
+use "NonUnitalNonAssocCommRing.toNonUnitalNonAssocRing" as toNonUnitalNonAssocRing
+use "NonUnitalNonAssocRing.toNonUnitalNonAssocSemiring" as toNonUnitalNonAssocSemiring
+use "NonUnitalSeminormedCommRing.toNonUnitalSeminormedRing" as toNonUnitalSeminormedRing
+use "NonUnitalSeminormedRing.toSeminormedAddCommGroup" as toSeminormedAddCommGroup
+use "NontriviallyNormedField" as NontriviallyNormedField
+use "NontriviallyNormedField.toNormedField" as toNormedField
+use "NormedAddCommGroup.toAddCommGroup" as toAddCommGroup
+use "NormedAddCommGroup.toSeminormedAddCommGroup" as NormedAddCommGroup_toSeminormedAddCommGroup
+use "NormedCommRing.toSeminormedCommRing" as toSeminormedCommRing
+use "NormedField.toField" as toField
+use "NormedField.toNormedCommRing" as toNormedCommRing
+use "NormedField.toNormedSpace" as NormedField_toNormedSpace
+use "NormedSpace.complexToReal" as complexToReal
+use "NormedSpace.toIsBoundedSMul" as toIsBoundedSMul
+use "NormedSpace.toModule" as toModule
+use "Not" as Not
+use "OfNat.ofNat" as ofNat
+use "One.toOfNat1" as toOfNat1
+use "PseudoMetricSpace.toUniformSpace" as toUniformSpace
+use "RCLike.innerProductSpace" as innerProductSpace
+use "RCLike.toInnerProductSpaceReal" as toInnerProductSpaceReal
+use "Real" as Real
+use "Real.commRing" as commRing
+use "Real.denselyNormedField" as denselyNormedField
+use "Real.instAddCommGroup" as instAddCommGroup
+use "Real.instAddCommMonoid" as Real_instAddCommMonoid
+use "Real.instMul" as instMul
+use "Real.instOne" as Real_instOne
+use "Real.instRCLike" as Real_instRCLike
+use "Real.instZero" as Real_instZero
+use "Real.normedAddCommGroup" as normedAddCommGroup
+use "Real.normedField" as normedField
+use "Real.pseudoMetricSpace" as pseudoMetricSpace
+use "Real.semiring" as semiring
+use "Ring.toAddGroupWithOne" as toAddGroupWithOne
+use "RingHom.id" as RingHom_id
+use "RingHomCompTriple.ids" as ids
+use "SMulZeroClass.toSMul" as toSMul
+use "Semifield.toDivisionSemiring" as toDivisionSemiring
+use "SeminormedAddCommGroup.toPseudoMetricSpace" as toPseudoMetricSpace
+use "SeminormedCommRing.toNonUnitalSeminormedCommRing" as toNonUnitalSeminormedCommRing
+use "SeminormedCommRing.toSeminormedRing" as toSeminormedRing
+use "SeminormedRing.toPseudoMetricSpace" as SeminormedRing_toPseudoMetricSpace
+use "Semiring.toAddCommMonoid" as Semiring_toAddCommMonoid
+use "Semiring.toModule" as Semiring_toModule
+use "Semiring.toMonoid" as toMonoid
+use "Semiring.toNonAssocSemiring" as toNonAssocSemiring
+use "SubNegMonoid.toAddMonoid" as toAddMonoid
+use "SubNegZeroMonoid.toNegZeroClass" as toNegZeroClass
+use "SubtractionCommMonoid.toSubtractionMonoid" as toSubtractionMonoid
+use "SubtractionMonoid.toSubNegZeroMonoid" as toSubNegZeroMonoid
+use "TopologicalSpace" as TopologicalSpace
+use "UniformSpace.toTopologicalSpace" as toTopologicalSpace
+use "Zero.toOfNat0" as toOfNat0
+use "congrArg" as congrArg
+use "congrFun'" as congrFun_prime
+use "deriv" as deriv
+use "deriv_const" as deriv_const
+use "deriv_zero_of_not_differentiableAt" as deriv_zero_of_not_differentiableAt
+use "dite" as dite
+use "eq_comm" as eq_comm
+use "eq_of_heq" as eq_of_heq
+use "forall_congr'" as forall_congr_prime
+use "hasDerivAt_id" as hasDerivAt_id
+use "heq_of_eq" as heq_of_eq
+use "id" as id
+use "instInnerProductSpaceRealComplex" as instInnerProductSpaceRealComplex
+use "instIsTopologicalRingReal" as instIsTopologicalRingReal
+use "mt" as mt
+use "propext" as propext
+use "rfl" as reflexivity
+
+-- ∀ (x : ℝ), HasDerivAt Complex.ofReal 1 x
+theorem hasDerivAt_ofReal as "Complex.hasDerivAt_ofReal"
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Real, denselyNormedField)
+  abbreviate toSeminormedCommRing_1 = toSeminormedCommRing{0}(Complex, toNormedCommRing{0}(Complex, instNormedField))
+  abbreviate toSeminormedAddCommGro_1 = toSeminormedAddCommGroup{0}(Complex, toNonUnitalSeminormedRing{0}(Complex, toNonUnitalSeminormedCommRing{0}(Complex, toSeminormedCommRing_1)))
+  abbreviate toNormedSpace_1 = toNormedSpace{0, 0}(Real, Complex, Real_instRCLike, toSeminormedAddCommGro_1, instInnerProductSpaceRealComplex)
+  abbreviate toModule_1 = toModule{0, 0}(Real, Complex, normedField, toSeminormedAddCommGro_1, toNormedSpace_1)
+  abbreviate SeminormedRing_toPseud_1 = SeminormedRing_toPseudoMetricSpace{0}(Complex, toSeminormedRing{0}(Complex, toSeminormedCommRing_1))
+  abbreviate toSemiring_1 = toSemiring{0}(Real, toDivisionSemiring{0}(Real, toSemifield{0}(Real, toField{0}(Real, toNormedField{0}(Real, toNontriviallyNormedFi_1)))))
+  abbreviate toAddMonoid_1 = toAddMonoid{0}(Complex, toSubNegMonoid{0}(Complex, toAddGroup{0}(Complex, addCommGroup)))
+  abbreviate toAddZeroClass_1 = toAddZeroClass{0}(Complex, toAddMonoid_1)
+  abbreviate toDistribSMul_1 = toDistribSMul{0, 0}(Real, Complex, toMonoid{0}(Real, toSemiring_1), toAddMonoid_1, toDistribMulAction{0, 0}(Real, Complex, toSemiring_1, toAddCommMonoid{0}(Complex, addCommGroup), toModule_1))
+  abbreviate continuousSMul_1 = continuousSMul{0, 0}(Real, Complex, pseudoMetricSpace, SeminormedRing_toPseud_1, Real_instZero, instZero, toSMul{0, 0}(Real, Complex, toZero{0}(Complex, toAddZero{0}(Complex, toAddZeroClass_1)), toSMulZeroClass{0, 0}(Real, Complex, toAddZeroClass_1, toDistribSMul_1)))
+  abbreviate HasDerivAt_1 = HasDerivAt{0, 0}(Real, toNontriviallyNormedFi_1, Complex, addCommGroup, toModule_1, toTopologicalSpace{0}(Complex, toUniformSpace{0}(Complex, SeminormedRing_toPseud_1)), continuousSMul_1(toIsBoundedSMul{0, 0}(Real, Complex, normedField, toSeminormedAddCommGro_1, toNormedSpace_1)))
+  show ∀ (x : Real), HasDerivAt_1(ofReal, ofNat{0}(Complex, 1, toOfNat1{0}(Complex, instOne)), x)
+proof
+  abbreviate HasDerivAt_ofReal_comp_1(x) = HasDerivAt_ofReal_comp(x, (y : Real) ↦ y, ofNat{0}(Real, 1, toOfNat1{0}(Real, Real_instOne)), hasDerivAt_id{0}(Real, toNontriviallyNormedFi_1, x))
+  by (x : Real) ↦ HasDerivAt_ofReal_comp_1(x)
+end
+
+-- ∀ {e : ℂ → ℂ} {z : ℝ}, DifferentiableAt ℂ e ↑z → DifferentiableAt ℝ (fun x => e ↑x) z
+theorem DifferentiableAt_comp_ofReal as "DifferentiableAt.comp_ofReal"
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Real, denselyNormedField)
+  abbreviate toSeminormedCommRing_1 = toSeminormedCommRing{0}(Complex, toNormedCommRing{0}(Complex, instNormedField))
+  abbreviate toSeminormedAddCommGro_1 = toSeminormedAddCommGroup{0}(Complex, toNonUnitalSeminormedRing{0}(Complex, toNonUnitalSeminormedCommRing{0}(Complex, toSeminormedCommRing_1)))
+  abbreviate toNormedSpace_1 = toNormedSpace{0, 0}(Real, Complex, Real_instRCLike)
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Complex)
+  abbreviate toUniformSpace_1 = toUniformSpace{0}(Complex)
+  abbreviate toTopologicalSpace_2 = toTopologicalSpace_1(toUniformSpace_1(SeminormedRing_toPseudoMetricSpace{0}(Complex, toSeminormedRing{0}(Complex, toSeminormedCommRing_1))))
+  abbreviate DifferentiableAt_1 = DifferentiableAt{0, 0, 0}(Real, toNontriviallyNormedFi_1, Real, instAddCommGroup, Semiring_toModule{0}(Real, toSemiring{0}(Real, toDivisionSemiring{0}(Real, toSemifield{0}(Real, toField{0}(Real, toNormedField{0}(Real, toNontriviallyNormedFi_1)))))))
+  abbreviate DifferentiableAt_2 = DifferentiableAt_1(toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace)), Complex, addCommGroup, toModule{0, 0}(Real, Complex, normedField, toSeminormedAddCommGro_1, toNormedSpace_1(toSeminormedAddCommGro_1, instInnerProductSpaceRealComplex)))
+  abbreviate condition_1 = ∀ (a : Complex), Complex
+  abbreviate toNontriviallyNormedFi_2 = toNontriviallyNormedField{0}(Complex, instDenselyNormedField)
+  abbreviate toNormedField_1 = toNormedField{0}(Complex, toNontriviallyNormedFi_2)
+  abbreviate Semiring_toModule_1 = Semiring_toModule{0}(Complex, toSemiring{0}(Complex, toDivisionSemiring{0}(Complex, toSemifield{0}(Complex, toField{0}(Complex, toNormedField_1)))))
+  abbreviate ofReal_1(z) = ofReal(z)
+  abbreviate DifferentiableAt_3 = DifferentiableAt{0, 0, 0}(Complex, toNontriviallyNormedFi_2, Complex, addCommGroup, Semiring_toModule_1, toTopologicalSpace_2, Complex, addCommGroup, Semiring_toModule_1)
+  abbreviate DifferentiableAt_4(e, z) = DifferentiableAt_3(toTopologicalSpace_2, e, ofReal_1(z))
+  abbreviate term_1(e, x) = e(ofReal_1(x))
+  show ∀ (implicit e : condition_1), ∀ (implicit z : Real), ∀ (hf : DifferentiableAt_4(e, z)), DifferentiableAt_2(toTopologicalSpace_2, (x : Real) ↦ term_1(e, x), z)
+proof
+  abbreviate NormedAddCommGroup_toS_1 = NormedAddCommGroup_toSeminormedAddCommGroup{0}(Complex, instNormedAddCommGroup)
+  abbreviate toNormedSpace_2 = toNormedSpace{0, 0}(Complex, Complex, instRCLike, NormedAddCommGroup_toS_1, innerProductSpace{0}(Complex, instRCLike))
+  abbreviate deriv_1 = deriv{0, 0}(Complex, toNontriviallyNormedFi_2, Complex, toAddCommGroup{0}(Complex, instNormedAddCommGroup), toModule{0, 0}(Complex, Complex, toNormedField_1, NormedAddCommGroup_toS_1, toNormedSpace_2), toTopologicalSpace_1(toUniformSpace_1(toPseudoMetricSpace{0}(Complex, NormedAddCommGroup_toS_1))))
+  abbreviate ofReal_2(z) = ofReal(z)
+  abbreviate deriv_2(e, z) = deriv_1(e, ofReal_2(z))
+  abbreviate HasDerivAt_comp_ofReal_1(e, z, hf) = HasDerivAt_comp_ofReal(e, deriv_2(e, z), z, hasDerivAt{0, 0}(Complex, toNontriviallyNormedFi_2, Complex, instNormedAddCommGroup, toNormedSpace_2, e, ofReal_2(z), hf))
+  abbreviate HasDerivAt_differentia_1(e, z, hf) = HasDerivAt_differentiableAt{0, 0}(Real, toNontriviallyNormedFi_1, Complex, instNormedAddCommGroup, toNormedSpace_1(NormedAddCommGroup_toS_1, instInnerProductSpaceRealComplex), (y : Real) ↦ term_1(e, y), deriv_2(e, z), z, HasDerivAt_comp_ofReal_1(e, z, hf))
+  by (implicit e : condition_1) ↦ (implicit z : Real) ↦ (hf : DifferentiableAt_4(e, z)) ↦ HasDerivAt_differentia_1(e, z, hf)
+end
+
+-- ∀ {z : ℝ} {f : ℝ → ℝ}, DifferentiableAt ℝ f z → DifferentiableAt ℝ (fun y => ↑(f y)) z
+theorem DifferentiableAt_ofReal_comp as "DifferentiableAt.ofReal_comp"
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Real, denselyNormedField)
+  abbreviate toModule_1 = toModule{0, 0}(Real)
+  abbreviate toSeminormedCommRing_1 = toSeminormedCommRing{0}(Complex, toNormedCommRing{0}(Complex, instNormedField))
+  abbreviate toSeminormedAddCommGro_1 = toSeminormedAddCommGroup{0}(Complex, toNonUnitalSeminormedRing{0}(Complex, toNonUnitalSeminormedCommRing{0}(Complex, toSeminormedCommRing_1)))
+  abbreviate toNormedSpace_1 = toNormedSpace{0, 0}(Real)
+  abbreviate toNormedSpace_2 = toNormedSpace_1(Complex, Real_instRCLike)
+  abbreviate toNormedField_1 = toNormedField{0}(Real, toNontriviallyNormedFi_1)
+  abbreviate Semiring_toModule_1 = Semiring_toModule{0}(Real, toSemiring{0}(Real, toDivisionSemiring{0}(Real, toSemifield{0}(Real, toField{0}(Real, toNormedField_1)))))
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Real)
+  abbreviate toUniformSpace_1 = toUniformSpace{0}(Real)
+  abbreviate toTopologicalSpace_2 = toTopologicalSpace_1(toUniformSpace_1(pseudoMetricSpace))
+  abbreviate DifferentiableAt_1 = DifferentiableAt{0, 0, 0}(Real, toNontriviallyNormedFi_1, Real, instAddCommGroup, Semiring_toModule_1, toTopologicalSpace_2)
+  abbreviate DifferentiableAt_2 = DifferentiableAt_1(Complex, addCommGroup, toModule_1(Complex, normedField, toSeminormedAddCommGro_1, toNormedSpace_2(toSeminormedAddCommGro_1, instInnerProductSpaceRealComplex)), toTopologicalSpace{0}(Complex, toUniformSpace{0}(Complex, SeminormedRing_toPseudoMetricSpace{0}(Complex, toSeminormedRing{0}(Complex, toSeminormedCommRing_1)))))
+  abbreviate condition_1 = ∀ (a : Real), Real
+  abbreviate map_1(f) = (y : Real) ↦ ofReal(f(y))
+  abbreviate DifferentiableAt_3(z, f) = DifferentiableAt_1(Real, instAddCommGroup, Semiring_toModule_1, toTopologicalSpace_2, f, z)
+  show ∀ (implicit z : Real), ∀ (implicit f : condition_1), ∀ (hf : DifferentiableAt_3(z, f)), DifferentiableAt_2(map_1(f), z)
+proof
+  abbreviate NormedAddCommGroup_toS_1 = NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup)
+  abbreviate toNormedSpace_3 = toNormedSpace_1(Real, Real_instRCLike, NormedAddCommGroup_toS_1, toInnerProductSpaceReal{0}(Real, Real_instRCLike))
+  abbreviate deriv_1 = deriv{0, 0}(Real, toNontriviallyNormedFi_1, Real, toAddCommGroup{0}(Real, normedAddCommGroup), toModule_1(Real, toNormedField_1, NormedAddCommGroup_toS_1, toNormedSpace_3), toTopologicalSpace_1(toUniformSpace_1(toPseudoMetricSpace{0}(Real, NormedAddCommGroup_toS_1))))
+  abbreviate deriv_2(z, f) = deriv_1(f, z)
+  abbreviate HasDerivAt_differentia_1(z, f) = HasDerivAt_differentiableAt{0, 0}(Real, toNontriviallyNormedFi_1, Complex, instNormedAddCommGroup, toNormedSpace_2(NormedAddCommGroup_toSeminormedAddCommGroup{0}(Complex, instNormedAddCommGroup), instInnerProductSpaceRealComplex), map_1(f), ofReal(deriv_2(z, f)), z)
+  abbreviate HasDerivAt_ofReal_comp_1(z, f, hf) = HasDerivAt_ofReal_comp(z, f, deriv_2(z, f), hasDerivAt{0, 0}(Real, toNontriviallyNormedFi_1, Real, normedAddCommGroup, toNormedSpace_3, f, z, hf))
+  by (implicit z : Real) ↦ (implicit f : condition_1) ↦ (hf : DifferentiableAt_3(z, f)) ↦ HasDerivAt_differentia_1(z, f)(HasDerivAt_ofReal_comp_1(z, f, hf))
+end
+
+-- ∀ {z : ℝ} {f : ℝ → ℝ} {u : ℂ}, HasDerivAt (fun y => ↑(f y)) u z → ∃ u', u = ↑u' ∧ HasDerivAt f u' z
+theorem of_hasDerivAt_ofReal_comp as "HasDerivAt.of_hasDerivAt_ofReal_comp"
+  abbreviate Eq_1 = Eq{1}(Complex)
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Real, denselyNormedField)
+  abbreviate toModule_1 = toModule{0, 0}(Real)
+  abbreviate toModule_2 = toModule_1(Complex)
+  abbreviate toSeminormedCommRing_1 = toSeminormedCommRing{0}(Complex, toNormedCommRing{0}(Complex, instNormedField))
+  abbreviate toSeminormedAddCommGro_1 = toSeminormedAddCommGroup{0}(Complex, toNonUnitalSeminormedRing{0}(Complex, toNonUnitalSeminormedCommRing{0}(Complex, toSeminormedCommRing_1)))
+  abbreviate toModule_3 = toModule_2(normedField, toSeminormedAddCommGro_1)
+  abbreviate toNormedSpace_1 = toNormedSpace{0, 0}(Real)
+  abbreviate toNormedSpace_2 = toNormedSpace_1(Complex, Real_instRCLike)
+  abbreviate toNormedSpace_3 = toNormedSpace_2(toSeminormedAddCommGro_1, instInnerProductSpaceRealComplex)
+  abbreviate toModule_4 = toModule_3(toNormedSpace_3)
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Complex)
+  abbreviate toUniformSpace_1 = toUniformSpace{0}(Complex)
+  abbreviate SeminormedRing_toPseud_1 = SeminormedRing_toPseudoMetricSpace{0}(Complex, toSeminormedRing{0}(Complex, toSeminormedCommRing_1))
+  abbreviate toTopologicalSpace_2 = toTopologicalSpace_1(toUniformSpace_1(SeminormedRing_toPseud_1))
+  abbreviate Semiring_toModule_1 = Semiring_toModule{0}(Real)
+  abbreviate toNormedField_1 = toNormedField{0}(Real, toNontriviallyNormedFi_1)
+  abbreviate toField_1 = toField{0}(Real, toNormedField_1)
+  abbreviate toSemiring_1 = toSemiring{0}(Real, toDivisionSemiring{0}(Real, toSemifield{0}(Real, toField_1)))
+  abbreviate Semiring_toModule_2 = Semiring_toModule_1(toSemiring_1)
+  abbreviate toTopologicalSpace_3 = toTopologicalSpace{0}(Real)
+  abbreviate toUniformSpace_2 = toUniformSpace{0}(Real)
+  abbreviate toTopologicalSpace_4 = toTopologicalSpace_3(toUniformSpace_2(pseudoMetricSpace))
+  abbreviate HasDerivAt_1 = HasDerivAt{0, 0}(Real, toNontriviallyNormedFi_1)
+  abbreviate toAddMonoid_1 = toAddMonoid{0}(Complex, toSubNegMonoid{0}(Complex, toAddGroup{0}(Complex, addCommGroup)))
+  abbreviate toAddZeroClass_1 = toAddZeroClass{0}(Complex, toAddMonoid_1)
+  abbreviate toAddCommMonoid_1 = toAddCommMonoid{0}(Complex)
+  abbreviate toAddCommMonoid_2 = toAddCommMonoid_1(addCommGroup)
+  abbreviate toSMulZeroClass_1 = toSMulZeroClass{0, 0}(Real, Complex, toAddZeroClass_1, toDistribSMul{0, 0}(Real, Complex, toMonoid{0}(Real, toSemiring_1), toAddMonoid_1, toDistribMulAction{0, 0}(Real, Complex, toSemiring_1, toAddCommMonoid_2, toModule_4)))
+  abbreviate continuousSMul_1 = continuousSMul{0, 0}(Real, Complex, pseudoMetricSpace, SeminormedRing_toPseud_1, Real_instZero, instZero, toSMul{0, 0}(Real, Complex, toZero{0}(Complex, toAddZero{0}(Complex, toAddZeroClass_1)), toSMulZeroClass_1))
+  abbreviate continuousSMul_2 = continuousSMul_1(toIsBoundedSMul{0, 0}(Real, Complex, normedField, toSeminormedAddCommGro_1, toNormedSpace_3))
+  abbreviate HasDerivAt_2 = HasDerivAt_1(Complex, addCommGroup, toModule_4, toTopologicalSpace_2, continuousSMul_2)
+  abbreviate ofReal_1(u_prime) = ofReal(u_prime)
+  abbreviate condition_1 = ∀ (a : Real), Real
+  abbreviate HasDerivAt_3 = HasDerivAt_1(Real)
+  abbreviate toTopologicalSpace_7 = toTopologicalSpace_3(toUniformSpace_2(SeminormedRing_toPseudoMetricSpace{0}(Real, toSeminormedRing{0}(Real, toSeminormedCommRing{0}(Real, toNormedCommRing{0}(Real, toNormedField_1))))))
+  abbreviate toNonUnitalNonAssocRin_1 = toNonUnitalNonAssocRing{0}(Real, toNonUnitalNonAssocCommRing{0}(Real, toNonUnitalCommRing{0}(Real, commRing)))
+  abbreviate to_continuousSMul_1 = to_continuousSMul{0}(Real, toTopologicalSpace_7, instMul, toContinuousMul{0}(Real, toTopologicalSpace_7, toNonUnitalNonAssocSemiring{0}(Real, toNonUnitalNonAssocRin_1), toIsTopologicalSemiring{0}(Real, toTopologicalSpace_7, toNonUnitalNonAssocRin_1, instIsTopologicalRingReal)))
+  abbreviate HasDerivAt_4 = HasDerivAt_3(instAddCommGroup, Semiring_toModule_2, toTopologicalSpace_4, to_continuousSMul_1)
+  abbreviate Exists_1 = Exists{1}(Real)
+  abbreviate HasDerivAt_5(z, f, u) = HasDerivAt_2((y : Real) ↦ ofReal(f(y)), u, z)
+  abbreviate And_1(u, u_prime) = And(Eq_1(u, ofReal_1(u_prime)))
+  abbreviate condition_2(z) = ∀ (implicit f : condition_1), ∀ (implicit u : Complex), ∀ (hf : HasDerivAt_5(z, f, u)), Exists_1((u_prime as "u'" : Real) ↦ And_1(u, u_prime)(HasDerivAt_4(f, u_prime, z)))
+  show ∀ (implicit z : Real), condition_2(z)
+proof
+  abbreviate NormedAddCommGroup_toS_1 = NormedAddCommGroup_toSeminormedAddCommGroup{0}(Complex, instNormedAddCommGroup)
+  abbreviate toNormedSpace_4 = toNormedSpace_2(NormedAddCommGroup_toS_1, instInnerProductSpaceRealComplex)
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate ofNat_2 = ofNat_1(1)
+  abbreviate toOfNat1_1 = toOfNat1{0}(Real)
+  abbreviate toTopologicalSpace_5 = toTopologicalSpace_1(toUniformSpace_1(toPseudoMetricSpace{0}(Complex, NormedAddCommGroup_toS_1)))
+  abbreviate ofReal_2(u) = ofReal(u)
+  abbreviate toAddCommGroup_1 = toAddCommGroup{0}(Real, normedAddCommGroup)
+  abbreviate NormedAddCommGroup_toS_2 = NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup)
+  abbreviate toNormedSpace_5 = toNormedSpace_1(Real, Real_instRCLike, NormedAddCommGroup_toS_2, toInnerProductSpaceReal{0}(Real, Real_instRCLike))
+  abbreviate toModule_5 = toModule_1(Real, toNormedField_1, NormedAddCommGroup_toS_2, toNormedSpace_5)
+  abbreviate toTopologicalSpace_6 = toTopologicalSpace_3(toUniformSpace_2(toPseudoMetricSpace{0}(Real, NormedAddCommGroup_toS_2)))
+  abbreviate deriv_1 = deriv{0, 0}(Real, toNontriviallyNormedFi_1, Real, toAddCommGroup_1, toModule_5, toTopologicalSpace_6)
+  abbreviate toModule_6 = toModule_2(toNormedField_1, NormedAddCommGroup_toS_1, toNormedSpace_4)
+  abbreviate map_1(f) = (y : Real) ↦ ofReal(f(y))
+  abbreviate Eq_2(u, y) = Eq_1(ofReal_1(y), u)
+  abbreviate map_2(u) = (y : Real) ↦ Eq_2(u, y)
+  abbreviate Exists_casesOn_1(z, f, u) = Exists_casesOn{1}(Real, map_2(u), (x : Exists_1(map_2(u))) ↦ Exists_1((u_prime as "u'" : Real) ↦ And(Eq_1(u, ofReal_1(u_prime)), HasDerivAt_4(f, u_prime, z))))
+  abbreviate Eq_3 = Eq{1}(Real)
+  abbreviate Eq_4(z) = Eq_3(im(z))
+  abbreviate ofNat_3 = ofNat_1(0)
+  abbreviate toOfNat0_1 = toOfNat0{0}(Real)
+  abbreviate ofNat_4 = ofNat_3(toOfNat0_1(Real_instZero))
+  abbreviate Function_comp_1 = Function_comp{1, 1, 1}(Real, Complex, Real)
+  abbreviate ContinuousLinearMap_1 = ContinuousLinearMap{0, 0, 0, 0}(Real, Real)
+  abbreviate RingHom_id_1 = RingHom_id{0}(Real)
+  abbreviate toNonAssocSemiring_1 = toNonAssocSemiring{0}(Real)
+  abbreviate toNonAssocSemiring_2 = toNonAssocSemiring_1(toSemiring_1)
+  abbreviate RingHom_id_2 = RingHom_id_1(toNonAssocSemiring_2)
+  abbreviate ContinuousLinearMap_2 = ContinuousLinearMap_1(toSemiring_1, toSemiring_1, RingHom_id_2)
+  abbreviate ContinuousLinearMap_3 = ContinuousLinearMap_2(Complex)
+  abbreviate toAddCommMonoid_3 = toAddCommMonoid{0}(Real)
+  abbreviate toAddCommMonoid_4 = toAddCommMonoid_3(instAddCommGroup)
+  abbreviate toModule_7 = toModule_3(complexToReal{0}(Complex, toSeminormedAddCommGro_1, NormedField_toNormedSpace{0}(Complex, instNormedField)))
+  abbreviate Semiring_toModule_3 = Semiring_toModule_1(semiring)
+  abbreviate coe_1 = coe{1, 1, 1}(ContinuousLinearMap_3(toTopologicalSpace_2, toAddCommMonoid_2, Real, toTopologicalSpace_4, toAddCommMonoid_4, toModule_7, Semiring_toModule_3), Complex)
+  abbreviate map_3 = (x : Complex) ↦ Real
+  abbreviate funLike_1 = funLike{0, 0, 0, 0}(Real, Real)
+  abbreviate funLike_2 = funLike_1(toSemiring_1, toSemiring_1, RingHom_id_2)
+  abbreviate funLike_3 = funLike_2(Complex)
+  abbreviate coe_2 = coe_1(map_3, funLike_3(toTopologicalSpace_2, toAddCommMonoid_2, Real, toTopologicalSpace_4, toAddCommMonoid_4, toModule_7, Semiring_toModule_3))
+  abbreviate coe_3 = coe_2(imCLM)
+  abbreviate Function_comp_2 = Function_comp_1(coe_3)
+  abbreviate Function_comp_3(f) = Function_comp_2(map_1(f))
+  abbreviate ContinuousLinearMap_4 = ContinuousLinearMap_2(Real)
+  abbreviate Semiring_toAddCommMono_1 = Semiring_toAddCommMonoid{0}(Real, toSemiring_1)
+  abbreviate ContinuousLinearMap_5 = ContinuousLinearMap_4(toTopologicalSpace_7, Semiring_toAddCommMono_1)
+  abbreviate toAddCommMonoid_5 = toAddCommMonoid_3(toAddCommGroup_1)
+  abbreviate map_4 = (x : Real) ↦ Real
+  abbreviate funLike_4 = funLike_2(Real)
+  abbreviate funLike_5 = funLike_4(toTopologicalSpace_7, Semiring_toAddCommMono_1)
+  abbreviate coe_4 = coe{1, 1, 1}(ContinuousLinearMap_5(Real, toTopologicalSpace_6, toAddCommMonoid_5, Semiring_toModule_2, toModule_5), Real, map_4, funLike_5(Real, toTopologicalSpace_6, toAddCommMonoid_5, Semiring_toModule_2, toModule_5))
+  abbreviate comp_1 = comp{0, 0, 0, 0, 0, 0}(Real, Real, Real, toSemiring_1, toSemiring_1, toSemiring_1, RingHom_id_2, RingHom_id_2, RingHom_id_2)
+  abbreviate toAddCommMonoid_6 = toAddCommMonoid_1(toAddCommGroup{0}(Complex, instNormedAddCommGroup))
+  abbreviate comp_2 = comp_1(Real, toTopologicalSpace_6, toAddCommMonoid_5, Complex, toTopologicalSpace_5, toAddCommMonoid_6, Real, toTopologicalSpace_6, toAddCommMonoid_5)
+  abbreviate ids_1 = ids{0, 0}(Real, Real, toSemiring_1, toSemiring_1, RingHom_id_2)
+  abbreviate comp_3 = comp_2(toModule_5, toModule_6, toModule_5, ids_1)
+  abbreviate comp_4 = comp_3(imCLM)
+  abbreviate toSpanSingleton_1 = toSpanSingleton{0, 0}(Real, toSemiring_1, Complex, toTopologicalSpace_2, toAddCommMonoid_2, toModule_4, toTopologicalSpace_7, continuousSMul_2)
+  abbreviate toSpanSingleton_2(u) = toSpanSingleton_1(u)
+  abbreviate comp_5(u) = comp_4(toSpanSingleton_2(u))
+  abbreviate toOne_1 = toOne{0}(Real)
+  abbreviate ofNat_5 = ofNat_2(toOfNat1_1(toOne_1(AddGroupWithOne_toAddMonoidWithOne{0}(Real, toAddGroupWithOne{0}(Real, toRing{0}(Real, toDivisionRing{0}(Real, toField_1)))))))
+  abbreviate coe_5(u) = coe_4(comp_5(u), ofNat_5)
+  abbreviate HasFDerivAt_hasDerivAt_1 = HasFDerivAt_hasDerivAt{0, 0}(Real, toNontriviallyNormedFi_1, Real, toAddCommGroup_1, toModule_5, toTopologicalSpace_6)
+  abbreviate HasFDerivAt_comp_1 = HasFDerivAt_comp{0, 0, 0, 0}(Real, toNontriviallyNormedFi_1, Real, normedAddCommGroup, toNormedSpace_5, Complex, instNormedAddCommGroup, toNormedSpace_4, Real)
+  abbreviate HasFDerivAt_comp_2 = HasFDerivAt_comp_1(normedAddCommGroup, toNormedSpace_5)
+  abbreviate hasFDerivAt_1 = hasFDerivAt{0, 0, 0}(Real, toNontriviallyNormedFi_1, Complex, addCommGroup, toModule_7, toTopologicalSpace_2, Real, instAddCommGroup, Semiring_toModule_3)
+  abbreviate hasFDerivAt_2 = hasFDerivAt_1(toTopologicalSpace_4)
+  abbreviate HasDerivAt_hasFDerivAt_1 = HasDerivAt_hasFDerivAt{0, 0}(Real, toNontriviallyNormedFi_1, Complex, addCommGroup, toModule_4, toTopologicalSpace_2)
+  abbreviate HasFDerivAt_comp_3(z, f, u, hf) = HasFDerivAt_comp_2(map_1(f), toSpanSingleton_2(u), z, coe_3, imCLM, hasFDerivAt_2(imCLM, ofReal(f(z))), HasDerivAt_hasFDerivAt_1(map_1(f), z, continuousSMul_2, u, hf))
+  abbreviate HasDerivAt_deriv_1(z, f, u, hf) = HasDerivAt_deriv{0, 0}(Real, toNontriviallyNormedFi_1, Real, normedAddCommGroup, toNormedSpace_5, Function_comp_3(f), coe_5(u), z, HasFDerivAt_hasDerivAt_1(Function_comp_3(f), z, to_continuousSMul_1, comp_5(u), HasFDerivAt_comp_3(z, f, u, hf)))
+  abbreviate map_5 = (x : Real) ↦ Complex
+  abbreviate coe_6 = coe{1, 1, 1}(ContinuousLinearMap_5(Complex, toTopologicalSpace_2, toAddCommMonoid_2, Semiring_toModule_2, toModule_4), Real, map_5, funLike_5(Complex, toTopologicalSpace_2, toAddCommMonoid_2, Semiring_toModule_2, toModule_4))
+  abbreviate toSpanSingleton_3(u) = toSpanSingleton_1(u)
+  abbreviate ofNat_6 = ofNat_2(toOfNat1_1(toOne_1(toAddMonoidWithOne{0}(Real, toAddCommMonoidWithOne{0}(Real, toNonAssocSemiring_2)))))
+  abbreviate coe_7(u) = coe_6(toSpanSingleton_3(u), ofNat_6)
+  abbreviate ofNat_7 = ofNat_3(toOfNat0_1(NegZeroClass_toZero{0}(Real, toNegZeroClass{0}(Real, toSubNegZeroMonoid{0}(Real, toSubtractionMonoid{0}(Real, toDivisionAddCommMonoid{0}(Real, toAddCommGroup_1)))))))
+  abbreviate congrArg_1 = congrArg{1, 1}(Complex, Prop)
+  abbreviate toSpanSingleton_apply__1 = toSpanSingleton_apply_one{0, 0}(Real, toSemiring_1, Complex, toTopologicalSpace_2, toAddCommMonoid_2, toModule_4, toTopologicalSpace_7, continuousSMul_2)
+  abbreviate mp_1(u) = mp{0}(Eq_3(im(coe_7(u)), ofNat_7), Eq_3(im(u), ofNat_7), congrArg_1(coe_7(u), u, (a as "_a" : Complex) ↦ Eq_4(a)(ofNat_7), toSpanSingleton_apply__1(u)))
+  abbreviate RingHom_id_3 = RingHom_id_1(toNonAssocSemiring_1(semiring))
+  abbreviate ContinuousLinearMap_6 = ContinuousLinearMap_1(semiring, semiring, RingHom_id_3, Complex, toTopologicalSpace_2, instAddCommMonoid, Real, toTopologicalSpace_4, Real_instAddCommMonoid)
+  abbreviate funLike_6 = funLike_1(semiring, semiring, RingHom_id_3, Complex, toTopologicalSpace_2, instAddCommMonoid, Real, toTopologicalSpace_4, Real_instAddCommMonoid)
+  abbreviate coe_8 = coe{1, 1, 1}(ContinuousLinearMap_6(toModule_7, Semiring_toModule_3), Complex, map_3, funLike_6(toModule_7, Semiring_toModule_3))
+  abbreviate ContinuousLinearMap_7 = ContinuousLinearMap_4(toTopologicalSpace_6, toAddCommMonoid_5)
+  abbreviate funLike_7 = funLike_4(toTopologicalSpace_6, toAddCommMonoid_5)
+  abbreviate coe_9 = coe{1, 1, 1}(ContinuousLinearMap_7(Complex, toTopologicalSpace_5, toAddCommMonoid_6, toModule_5, toModule_6), Real, map_5, funLike_7(Complex, toTopologicalSpace_5, toAddCommMonoid_6, toModule_5, toModule_6))
+  abbreviate coe_10(u) = coe_9(toSpanSingleton_3(u), ofNat_5)
+  abbreviate coe_11(u) = coe_8(imCLM, coe_10(u))
+  abbreviate im_1(u) = im(coe_10(u))
+  abbreviate congrArg_2 = congrArg{1, 1}(Real)
+  abbreviate congrArg_3 = congrArg_2(Prop)
+  abbreviate map_6 = (a as "_a" : Real) ↦ Eq_3(a, ofNat_7)
+  abbreviate coe_12 = coe{1, 1, 1}(ContinuousLinearMap_7(Real, toTopologicalSpace_6, toAddCommMonoid_5, toModule_5, toModule_5), Real, map_4, funLike_7(Real, toTopologicalSpace_6, toAddCommMonoid_5, toModule_5, toModule_5))
+  abbreviate comp_6(u) = comp_4(toSpanSingleton_3(u))
+  abbreviate coe_13(u) = coe_12(comp_6(u), ofNat_5)
+  abbreviate coe_14 = coe{1, 1, 1}(ContinuousLinearMap_3(toTopologicalSpace_5, toAddCommMonoid_6, Real, toTopologicalSpace_6, toAddCommMonoid_5, toModule_6, toModule_5), Complex)
+  abbreviate coe_15 = coe_14(map_3, funLike_3(toTopologicalSpace_5, toAddCommMonoid_6, Real, toTopologicalSpace_6, toAddCommMonoid_5, toModule_6, toModule_5))
+  abbreviate coe_16(u) = coe_15(imCLM, coe_10(u))
+  abbreviate comp_apply_1 = comp_apply{0, 0, 0, 0, 0, 0}(Real, Real, Real, toSemiring_1, toSemiring_1, toSemiring_1, RingHom_id_2, RingHom_id_2, RingHom_id_2)
+  abbreviate comp_apply_2 = comp_apply_1(Real, toTopologicalSpace_6, toAddCommMonoid_5, Complex, toTopologicalSpace_5, toAddCommMonoid_6, Real, toTopologicalSpace_6, toAddCommMonoid_5)
+  abbreviate comp_apply_3 = comp_apply_2(toModule_5, toModule_6, toModule_5, ids_1)
+  abbreviate mp_2(u) = mp{0}(Eq_3(coe_13(u), ofNat_7), Eq_3(coe_16(u), ofNat_7), congrArg_3(coe_13(u), coe_16(u), map_6, comp_apply_3(imCLM, toSpanSingleton_3(u), ofNat_5)))
+  abbreviate Eq_5 = Eq_3(ofNat_7)
+  abbreviate coe_17(u) = coe_4(comp_6(u), ofNat_5)
+  abbreviate Eq_6(u) = Eq_5(coe_17(u))
+  abbreviate Eq_7(u) = Eq_3(coe_17(u), ofNat_7)
+  abbreviate congrArg_4(u) = congrArg{1, 1}(Prop, Prop, Eq_6(u), Eq_7(u), (a as "_a" : Prop) ↦ a, propext(Eq_6(u), Eq_7(u), eq_comm{1}(Real, ofNat_7, coe_17(u))))
+  abbreviate deriv_2(z, f) = deriv_1(Function_comp_2((y : Real) ↦ ofReal(f(y))), z)
+  abbreviate Eq_8(z, f) = Eq_3(deriv_2(z, f))
+  abbreviate congrArg_5(z, f) = congrArg_2(∀ (a : Real), Prop, deriv_2(z, f), ofNat_7, Eq_3, deriv_const{0, 0}(Real, toNontriviallyNormedFi_1, Real, normedAddCommGroup, toNormedSpace_5, z, ofNat_4))
+  abbreviate mp_3(z, f, u, H) = mp{0}(Eq_6(u), Eq_7(u), congrArg_4(u), mp{0}(Eq_8(z, f)(coe_17(u)), Eq_6(u), congrFun_prime{1, 1}(Real, Prop, Eq_8(z, f), Eq_5, congrArg_5(z, f), coe_17(u)), H))
+  abbreviate mp_4(z, f, u, H) = mp{0}(Eq_3(coe_11(u), ofNat_7), Eq_3(im_1(u), ofNat_7), congrArg_3(coe_11(u), im_1(u), map_6, imCLM_apply(coe_10(u))), mp_2(u)(mp_3(z, f, u, H)))
+  abbreviate prf_1(z, f, u, hf) = prf{1, 1}(Complex, Real, ofReal, (z_2 as "z" : Complex) ↦ Eq_4(z_2)(ofNat_4), canLift, u, have H : Eq_3(deriv_1(Function_comp_3(f), z), coe_5(u)) = HasDerivAt_deriv_1(z, f, u, hf) in mp_1(u)(mp_4(z, f, u, H)))
+  abbreviate map_7(f) = (y : Real) ↦ ofReal(f(y))
+  abbreviate ndrec_1(z, f, u) = ndrec{0, 1}(Complex, ofReal_2(u), (implicit u_2 as "u" : Complex) ↦ ∀ (hf : HasDerivAt_2(map_7(f), u_2, z)), Exists_1((u_prime as "u'" : Real) ↦ And_1(u_2, u_prime)(HasDerivAt_4(f, u_prime, z))))
+  abbreviate ofReal_3(u) = ofReal(u)
+  abbreviate HasDerivAt_6(z, f, u) = HasDerivAt_4(f, u, z)
+  abbreviate coe_18 = coe_2(reCLM)
+  abbreviate Function_comp_4(f) = Function_comp_1(coe_18, map_7(f))
+  abbreviate toSpanSingleton_4(u) = toSpanSingleton_1(ofReal_3(u))
+  abbreviate comp_7(u) = comp_3(reCLM, toSpanSingleton_4(u))
+  abbreviate coe_19(u) = coe_4(comp_7(u), ofNat_5)
+  abbreviate HasDerivAt_7(z, f, u) = HasDerivAt_3(toAddCommGroup_1, toModule_5, toTopologicalSpace_6, to_continuousSMul_1, Function_comp_4(f), coe_19(u), z)
+  abbreviate Module_1(term, inst, F) = Module{0, 0}(term, F, toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField{0}(term, inst))))))
+  abbreviate Module_2(term, inst, F) = Module{0, 0}(term, F, toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField{0}(term, inst))))))
+  abbreviate Module_3(term, inst, F) = Module{0, 0}(term, F, toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField{0}(term, inst))))))
+  abbreviate toAddCommMonoid_7(F) = toAddCommMonoid{0}(F)
+  abbreviate condition_3(term, inst, F, inst_2, inst_prime, inst_3, inst_prime_2) = ∀ (e_4 : Eq{1}(AddCommGroup{0}(F), inst_2, inst_prime)), HEq{1}(Module_3(term, inst, F)(toAddCommMonoid_7(F)(inst_2)), inst_3, Module_3(term, inst, F)(toAddCommMonoid_7(F)(inst_prime)), inst_prime_2)
+  abbreviate toAddMonoid_2(F, inst) = toAddMonoid{0}(F, toSubNegMonoid{0}(F, toAddGroup{0}(F, inst)))
+  abbreviate toAddZeroClass_2(F, inst) = toAddZeroClass{0}(F, toAddMonoid_2(F, inst))
+  abbreviate toNormedField_2(term, inst) = toNormedField{0}(term, inst)
+  abbreviate toSemiring_2(term, inst) = toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField_2(term, inst)))))
+  abbreviate toDistribSMul_1(term, inst, F, inst_2, inst_3) = toDistribSMul{0, 0}(term, F, toMonoid{0}(term, toSemiring_2(term, inst)), toAddMonoid_2(F, inst_2), toDistribMulAction{0, 0}(term, F, toSemiring_2(term, inst), toAddCommMonoid{0}(F, inst_2), inst_3))
+  abbreviate ContinuousSMul_1(term, inst, F, inst_2, inst_3) = ContinuousSMul{0, 0}(term, F, toSMul{0, 0}(term, F, toZero{0}(F, toAddZero{0}(F, toAddZeroClass_2(F, inst_2))), toSMulZeroClass{0, 0}(term, F, toAddZeroClass_2(F, inst_2), toDistribSMul_1(term, inst, F, inst_2, inst_3))))
+  abbreviate ContinuousSMul_2(term, inst, F, inst_2, inst_3) = ContinuousSMul_1(term, inst, F, inst_2, inst_3)(toTopologicalSpace{0}(term, toUniformSpace{0}(term, SeminormedRing_toPseudoMetricSpace{0}(term, toSeminormedRing{0}(term, toSeminormedCommRing{0}(term, toNormedCommRing{0}(term, toNormedField_2(term, inst))))))))
+  abbreviate toAddMonoid_3(F, inst_prime) = toAddMonoid{0}(F, toSubNegMonoid{0}(F, toAddGroup{0}(F, inst_prime)))
+  abbreviate toAddZeroClass_3(F, inst_prime) = toAddZeroClass{0}(F, toAddMonoid_3(F, inst_prime))
+  abbreviate toNormedField_3(term, inst) = toNormedField{0}(term, inst)
+  abbreviate toSemiring_3(term, inst) = toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField_3(term, inst)))))
+  abbreviate toDistribSMul_2(term, inst, F, inst_prime, inst_prime_2) = toDistribSMul{0, 0}(term, F, toMonoid{0}(term, toSemiring_3(term, inst)), toAddMonoid_3(F, inst_prime), toDistribMulAction{0, 0}(term, F, toSemiring_3(term, inst), toAddCommMonoid{0}(F, inst_prime), inst_prime_2))
+  abbreviate ContinuousSMul_3(term, inst, F, inst_prime, inst_prime_2) = ContinuousSMul{0, 0}(term, F, toSMul{0, 0}(term, F, toZero{0}(F, toAddZero{0}(F, toAddZeroClass_3(F, inst_prime))), toSMulZeroClass{0, 0}(term, F, toAddZeroClass_3(F, inst_prime), toDistribSMul_2(term, inst, F, inst_prime, inst_prime_2))))
+  abbreviate ContinuousSMul_4(term, inst, F, inst_prime, inst_prime_2) = ContinuousSMul_3(term, inst, F, inst_prime, inst_prime_2)(toTopologicalSpace{0}(term, toUniformSpace{0}(term, SeminormedRing_toPseudoMetricSpace{0}(term, toSeminormedRing{0}(term, toSeminormedCommRing{0}(term, toNormedCommRing{0}(term, toNormedField_3(term, inst))))))))
+  abbreviate Eq_9(F, inst, inst_prime) = Eq{1}(AddCommGroup{0}(F), inst, inst_prime)
+  abbreviate Module_4(term, inst, F) = Module{0, 0}(term, F, toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField{0}(term, inst))))))
+  abbreviate toAddCommMonoid_8(F) = toAddCommMonoid{0}(F)
+  abbreviate HEq_1(term, inst, F, inst_2, inst_prime, inst_3, inst_prime_2) = HEq{1}(Module_4(term, inst, F)(toAddCommMonoid_8(F)(inst_2)), inst_3, Module_4(term, inst, F)(toAddCommMonoid_8(F)(inst_prime)), inst_prime_2)
+  abbreviate ContinuousSMul_5(term, F) = ContinuousSMul{0, 0}(term, F)
+  abbreviate toSMul_1(term, F) = toSMul{0, 0}(term, F)
+  abbreviate toZero_1(F) = toZero{0}(F)
+  abbreviate toAddZero_1(F) = toAddZero{0}(F)
+  abbreviate toAddZeroClass_4(F) = toAddZeroClass{0}(F)
+  abbreviate toAddMonoid_4(F) = toAddMonoid{0}(F)
+  abbreviate toSubNegMonoid_1(F) = toSubNegMonoid{0}(F)
+  abbreviate toAddGroup_1(F) = toAddGroup{0}(F)
+  abbreviate toAddMonoid_5(F, inst) = toAddMonoid_4(F)(toSubNegMonoid_1(F)(toAddGroup_1(F)(inst)))
+  abbreviate toAddZeroClass_5(F, inst) = toAddZeroClass_4(F)(toAddMonoid_5(F, inst))
+  abbreviate toSMulZeroClass_2(term, F) = toSMulZeroClass{0, 0}(term, F)
+  abbreviate toNormedField_4(term, inst) = toNormedField{0}(term, inst)
+  abbreviate toSemiring_4(term, inst) = toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField_4(term, inst)))))
+  abbreviate toDistribSMul_3(term, inst, F) = toDistribSMul{0, 0}(term, F, toMonoid{0}(term, toSemiring_4(term, inst)))
+  abbreviate toDistribMulAction_1(term, inst, F) = toDistribMulAction{0, 0}(term, F, toSemiring_4(term, inst))
+  abbreviate toAddCommMonoid_9(F) = toAddCommMonoid{0}(F)
+  abbreviate toTopologicalSpace_8(term, inst) = toTopologicalSpace{0}(term, toUniformSpace{0}(term, SeminormedRing_toPseudoMetricSpace{0}(term, toSeminormedRing{0}(term, toSeminormedCommRing{0}(term, toNormedCommRing{0}(term, toNormedField_4(term, inst)))))))
+  abbreviate ContinuousSMul_6(term, inst, F, inst_2, inst_3) = ContinuousSMul_5(term, F)(toSMul_1(term, F)(toZero_1(F)(toAddZero_1(F)(toAddZeroClass_5(F, inst_2))), toSMulZeroClass_2(term, F)(toAddZeroClass_5(F, inst_2), toDistribSMul_3(term, inst, F)(toAddMonoid_5(F, inst_2), toDistribMulAction_1(term, inst, F)(toAddCommMonoid_9(F)(inst_2), inst_3)))), toTopologicalSpace_8(term, inst))
+  abbreviate toAddMonoid_6(F, inst_prime) = toAddMonoid_4(F)(toSubNegMonoid_1(F)(toAddGroup_1(F)(inst_prime)))
+  abbreviate toAddZeroClass_6(F, inst_prime) = toAddZeroClass_4(F)(toAddMonoid_6(F, inst_prime))
+  abbreviate ContinuousSMul_7(term, inst, F, inst_prime, inst_prime_2) = ContinuousSMul_5(term, F)(toSMul_1(term, F)(toZero_1(F)(toAddZero_1(F)(toAddZeroClass_6(F, inst_prime))), toSMulZeroClass_2(term, F)(toAddZeroClass_6(F, inst_prime), toDistribSMul_3(term, inst, F)(toAddMonoid_6(F, inst_prime), toDistribMulAction_1(term, inst, F)(toAddCommMonoid_9(F)(inst_prime), inst_prime_2)))), toTopologicalSpace_8(term, inst))
+  abbreviate AddCommGroup_1(F) = AddCommGroup{0}(F)
+  abbreviate AddCommGroup_2(F) = AddCommGroup{0}(F)
+  abbreviate Eq_10(F) = Eq{1}(AddCommGroup_2(F))
+  abbreviate Eq_11(F, inst) = Eq_10(F)(inst)
+  abbreviate AddCommGroup_3(F) = AddCommGroup{0}(F)
+  abbreviate Eq_12(F) = Eq{1}(AddCommGroup_3(F))
+  abbreviate Eq_13(F) = Eq{1}(AddCommGroup{0}(F))
+  abbreviate Eq_14(F, inst) = Eq_13(F)(inst)
+  abbreviate HEq_2 = HEq{1}(Prop)
+  abbreviate HasDerivAt_8(term, inst, F) = HasDerivAt{0, 0}(term, inst, F)
+  abbreviate HEq_3(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x) = HEq_2(HasDerivAt_8(term, inst, F)(inst_2, inst_3, inst_4, inst_5, f, f_prime, x), Prop)
+  abbreviate condition_4(term, inst, F, inst_2, inst_prime, e_prime_4, inst_3, inst_prime_2, inst_4, inst_5, inst_prime_3, f, f_prime, f_prime_2, f_prime_prime, x, a, x_2) = ∀ (h : HEq{0}(Eq_14(F, inst_2)(inst_prime), e_prime_4, Eq_14(F, inst_2)(a), x_2)), HEq_3(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime_2, x)(HasDerivAt_8(term, inst, F)(inst_prime, inst_prime_2, inst_4, inst_prime_3, f_prime, f_prime_prime, x))
+  abbreviate Eq_15(F) = Eq{1}(AddCommGroup_1(F))
+  abbreviate Eq_16(F, inst, inst_prime) = Eq_12(F)(inst, inst_prime)
+  abbreviate toNormedField_5(term, inst) = toNormedField{0}(term, inst)
+  abbreviate toSemiring_5(term, inst) = toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField_5(term, inst)))))
+  abbreviate Module_5(term, inst, F) = Module{0, 0}(term, F, toSemiring_5(term, inst))
+  abbreviate toAddCommMonoid_10(F) = toAddCommMonoid{0}(F)
+  abbreviate toNormedField_6(term, inst) = toNormedField{0}(term, inst)
+  abbreviate toSemiring_6(term, inst) = toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField_6(term, inst)))))
+  abbreviate Module_6(term, inst, F) = Module{0, 0}(term, F, toSemiring_6(term, inst))
+  abbreviate toAddCommMonoid_11(F) = toAddCommMonoid{0}(F)
+  abbreviate toAddCommMonoid_12(F, inst) = toAddCommMonoid_11(F)(inst)
+  abbreviate ContinuousSMul_8(term, F) = ContinuousSMul{0, 0}(term, F)
+  abbreviate toSMul_2(term, F) = toSMul{0, 0}(term, F)
+  abbreviate toZero_2(F) = toZero{0}(F)
+  abbreviate toAddZero_2(F) = toAddZero{0}(F)
+  abbreviate toAddZeroClass_7(F) = toAddZeroClass{0}(F)
+  abbreviate toAddMonoid_7(F) = toAddMonoid{0}(F)
+  abbreviate toSubNegMonoid_2(F) = toSubNegMonoid{0}(F)
+  abbreviate toAddGroup_2(F) = toAddGroup{0}(F)
+  abbreviate toAddMonoid_8(F, inst_prime) = toAddMonoid_7(F)(toSubNegMonoid_2(F)(toAddGroup_2(F)(inst_prime)))
+  abbreviate toAddZeroClass_8(F, inst_prime) = toAddZeroClass_7(F)(toAddMonoid_8(F, inst_prime))
+  abbreviate toSMulZeroClass_3(term, F) = toSMulZeroClass{0, 0}(term, F)
+  abbreviate toNormedField_7(term, inst) = toNormedField{0}(term, inst)
+  abbreviate toSemiring_7(term, inst) = toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField_7(term, inst)))))
+  abbreviate toDistribSMul_4(term, inst, F) = toDistribSMul{0, 0}(term, F, toMonoid{0}(term, toSemiring_7(term, inst)))
+  abbreviate toDistribMulAction_2(term, inst, F) = toDistribMulAction{0, 0}(term, F, toSemiring_7(term, inst))
+  abbreviate toAddCommMonoid_13(F) = toAddCommMonoid{0}(F)
+  abbreviate toTopologicalSpace_9(term, inst) = toTopologicalSpace{0}(term, toUniformSpace{0}(term, SeminormedRing_toPseudoMetricSpace{0}(term, toSeminormedRing{0}(term, toSeminormedCommRing{0}(term, toNormedCommRing{0}(term, toNormedField_7(term, inst)))))))
+  abbreviate ContinuousSMul_9(term, inst, F, inst_prime, inst_prime_2) = ContinuousSMul_8(term, F)(toSMul_2(term, F)(toZero_2(F)(toAddZero_2(F)(toAddZeroClass_8(F, inst_prime))), toSMulZeroClass_3(term, F)(toAddZeroClass_8(F, inst_prime), toDistribSMul_4(term, inst, F)(toAddMonoid_8(F, inst_prime), toDistribMulAction_2(term, inst, F)(toAddCommMonoid_13(F)(inst_prime), inst_prime_2)))), toTopologicalSpace_9(term, inst))
+  abbreviate ContinuousSMul_10(term, F) = ContinuousSMul{0, 0}(term, F)
+  abbreviate toSMul_3(term, F) = toSMul{0, 0}(term, F)
+  abbreviate toZero_3(F) = toZero{0}(F)
+  abbreviate toAddZero_3(F) = toAddZero{0}(F)
+  abbreviate toAddZeroClass_9(F) = toAddZeroClass{0}(F)
+  abbreviate toAddMonoid_9(F) = toAddMonoid{0}(F)
+  abbreviate toSubNegMonoid_3(F) = toSubNegMonoid{0}(F)
+  abbreviate toAddGroup_3(F) = toAddGroup{0}(F)
+  abbreviate toAddMonoid_10(F, inst) = toAddMonoid_9(F)(toSubNegMonoid_3(F)(toAddGroup_3(F)(inst)))
+  abbreviate toAddZeroClass_10(F, inst) = toAddZeroClass_9(F)(toAddMonoid_10(F, inst))
+  abbreviate toSMulZeroClass_4(term, F) = toSMulZeroClass{0, 0}(term, F)
+  abbreviate toNormedField_8(term, inst) = toNormedField{0}(term, inst)
+  abbreviate toSemiring_8(term, inst) = toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField_8(term, inst)))))
+  abbreviate toDistribSMul_5(term, inst, F) = toDistribSMul{0, 0}(term, F, toMonoid{0}(term, toSemiring_8(term, inst)))
+  abbreviate toDistribMulAction_3(term, inst, F) = toDistribMulAction{0, 0}(term, F, toSemiring_8(term, inst))
+  abbreviate toAddCommMonoid_14(F) = toAddCommMonoid{0}(F)
+  abbreviate toAddCommMonoid_15(F, inst) = toAddCommMonoid_14(F)(inst)
+  abbreviate toTopologicalSpace_10(term, inst) = toTopologicalSpace{0}(term, toUniformSpace{0}(term, SeminormedRing_toPseudoMetricSpace{0}(term, toSeminormedRing{0}(term, toSeminormedCommRing{0}(term, toNormedCommRing{0}(term, toNormedField_8(term, inst)))))))
+  abbreviate ContinuousSMul_11(term, inst, F, inst_2, inst_3, inst_4) = ContinuousSMul_10(term, F)(toSMul_3(term, F)(toZero_3(F)(toAddZero_3(F)(toAddZeroClass_10(F, inst_2))), toSMulZeroClass_4(term, F)(toAddZeroClass_10(F, inst_2), toDistribSMul_5(term, inst, F)(toAddMonoid_10(F, inst_2), toDistribMulAction_3(term, inst, F)(toAddCommMonoid_15(F, inst_2), inst_3)))), toTopologicalSpace_10(term, inst), inst_4)
+  abbreviate toAddMonoid_11(F, inst_prime) = toAddMonoid_9(F)(toSubNegMonoid_3(F)(toAddGroup_3(F)(inst_prime)))
+  abbreviate toAddZeroClass_11(F, inst_prime) = toAddZeroClass_9(F)(toAddMonoid_11(F, inst_prime))
+  abbreviate ContinuousSMul_12(term, inst, F, inst_prime, inst_prime_2) = ContinuousSMul_10(term, F)(toSMul_3(term, F)(toZero_3(F)(toAddZero_3(F)(toAddZeroClass_11(F, inst_prime))), toSMulZeroClass_4(term, F)(toAddZeroClass_11(F, inst_prime), toDistribSMul_5(term, inst, F)(toAddMonoid_11(F, inst_prime), toDistribMulAction_3(term, inst, F)(toAddCommMonoid_14(F)(inst_prime), inst_prime_2)))), toTopologicalSpace_10(term, inst))
+  abbreviate AddCommGroup_4(F) = AddCommGroup{0}(F)
+  abbreviate Eq_17(F, inst) = Eq{1}(AddCommGroup_4(F), inst)
+  abbreviate Eq_18(F, inst) = Eq_17(F, inst)(inst)
+  abbreviate Eq_reflexivity_1(F, inst) = Eq_reflexivity{1}(AddCommGroup_4(F), inst)
+  abbreviate HasDerivAt_9(term, inst, F) = HasDerivAt{0, 0}(term, inst, F)
+  abbreviate HEq_4(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x) = HEq_2(HasDerivAt_9(term, inst, F)(inst_2, inst_3, inst_4, inst_5, f, f_prime, x), Prop)
+  abbreviate condition_5(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, f_prime_2, f_prime_prime, x, inst_prime, e_4, inst_prime_2, inst_prime_3) = ∀ (h : HEq{0}(Eq_17(F, inst_2)(inst_prime), e_4, Eq_18(F, inst_2), Eq_reflexivity_1(F, inst_2))), HEq_4(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime_2, x)(HasDerivAt_9(term, inst, F)(inst_prime, inst_prime_2, inst_4, inst_prime_3, f_prime, f_prime_prime, x))
+  abbreviate condition_6(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, f_prime_2, f_prime_prime, x, inst_prime, e_4, inst_prime_2) = ∀ (e_5 : HEq{1}(Module_6(term, inst, F)(toAddCommMonoid_12(F, inst_2)), inst_3, Module_6(term, inst, F)(toAddCommMonoid_11(F)(inst_prime)), inst_prime_2)), ∀ (inst_prime_3 as "inst'" : ContinuousSMul_9(term, inst, F, inst_prime, inst_prime_2)(inst_4)), ∀ (e_7 : HEq{0}(ContinuousSMul_11(term, inst, F, inst_2, inst_3, inst_4), inst_5, ContinuousSMul_12(term, inst, F, inst_prime, inst_prime_2)(inst_4), inst_prime_3)), condition_5(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, f_prime_2, f_prime_prime, x, inst_prime, e_4, inst_prime_2, inst_prime_3)
+  abbreviate Module_7(term, inst, F) = Module{0, 0}(term, F, toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField{0}(term, inst))))))
+  abbreviate Module_8(term, inst, F, inst_2) = Module_7(term, inst, F)(toAddCommMonoid{0}(F, inst_2))
+  abbreviate toAddCommMonoid_16(F, inst) = toAddCommMonoid_10(F)(inst)
+  abbreviate Module_9(term, inst, F, inst_2) = Module_5(term, inst, F)(toAddCommMonoid_16(F, inst_2))
+  abbreviate ContinuousSMul_13(term, F) = ContinuousSMul{0, 0}(term, F)
+  abbreviate toSMul_4(term, F) = toSMul{0, 0}(term, F)
+  abbreviate toZero_4(F) = toZero{0}(F)
+  abbreviate toAddZero_4(F) = toAddZero{0}(F)
+  abbreviate toAddZeroClass_12(F) = toAddZeroClass{0}(F)
+  abbreviate toAddMonoid_12(F) = toAddMonoid{0}(F)
+  abbreviate toSubNegMonoid_4(F) = toSubNegMonoid{0}(F)
+  abbreviate toAddGroup_4(F) = toAddGroup{0}(F)
+  abbreviate toAddMonoid_13(F, inst) = toAddMonoid_12(F)(toSubNegMonoid_4(F)(toAddGroup_4(F)(inst)))
+  abbreviate toAddZeroClass_13(F, inst) = toAddZeroClass_12(F)(toAddMonoid_13(F, inst))
+  abbreviate toSMulZeroClass_5(term, F) = toSMulZeroClass{0, 0}(term, F)
+  abbreviate toDistribSMul_6(term, inst, F) = toDistribSMul{0, 0}(term, F, toMonoid{0}(term, toSemiring_6(term, inst)))
+  abbreviate toDistribMulAction_4(term, inst, F) = toDistribMulAction{0, 0}(term, F, toSemiring_6(term, inst))
+  abbreviate toTopologicalSpace_11(term, inst) = toTopologicalSpace{0}(term, toUniformSpace{0}(term, SeminormedRing_toPseudoMetricSpace{0}(term, toSeminormedRing{0}(term, toSeminormedCommRing{0}(term, toNormedCommRing{0}(term, toNormedField_6(term, inst)))))))
+  abbreviate ContinuousSMul_14(term, inst, F, inst_2, inst_3, inst_prime) = ContinuousSMul_13(term, F)(toSMul_4(term, F)(toZero_4(F)(toAddZero_4(F)(toAddZeroClass_13(F, inst_2))), toSMulZeroClass_5(term, F)(toAddZeroClass_13(F, inst_2), toDistribSMul_6(term, inst, F)(toAddMonoid_13(F, inst_2), toDistribMulAction_4(term, inst, F)(toAddCommMonoid_12(F, inst_2), inst_prime)))), toTopologicalSpace_11(term, inst), inst_3)
+  abbreviate toAddMonoid_14(F, inst) = toAddMonoid_7(F)(toSubNegMonoid_2(F)(toAddGroup_2(F)(inst)))
+  abbreviate toAddZeroClass_14(F, inst) = toAddZeroClass_7(F)(toAddMonoid_14(F, inst))
+  abbreviate toSMul_5(term, F, inst) = toSMul_2(term, F)(toZero_2(F)(toAddZero_2(F)(toAddZeroClass_14(F, inst))))
+  abbreviate toSMulZeroClass_6(term, F, inst) = toSMulZeroClass_3(term, F)(toAddZeroClass_14(F, inst))
+  abbreviate toDistribSMul_7(term, inst, F, inst_2) = toDistribSMul_4(term, inst, F)(toAddMonoid_14(F, inst_2))
+  abbreviate toAddCommMonoid_17(F, inst) = toAddCommMonoid_13(F)(inst)
+  abbreviate toDistribMulAction_5(term, inst, F, inst_2) = toDistribMulAction_2(term, inst, F)(toAddCommMonoid_17(F, inst_2))
+  abbreviate HEq_5(term, inst, F, inst_2, inst_3, inst_4, inst_5) = HEq{0}(ContinuousSMul_8(term, F)(toSMul_5(term, F, inst_2)(toSMulZeroClass_6(term, F, inst_2)(toDistribSMul_7(term, inst, F, inst_2)(toDistribMulAction_5(term, inst, F, inst_2)(inst_3)))), toTopologicalSpace_9(term, inst), inst_4), inst_5)
+  abbreviate HEq_6(term, inst, F, inst_2, inst_3, inst_4, inst_5, inst_prime, inst_prime_2) = HEq_5(term, inst, F, inst_2, inst_3, inst_4, inst_5)(ContinuousSMul_8(term, F)(toSMul_5(term, F, inst_2)(toSMulZeroClass_6(term, F, inst_2)(toDistribSMul_7(term, inst, F, inst_2)(toDistribMulAction_5(term, inst, F, inst_2)(inst_prime)))), toTopologicalSpace_9(term, inst), inst_4), inst_prime_2)
+  abbreviate AddCommGroup_5(F) = AddCommGroup{0}(F)
+  abbreviate Eq_19(F, inst) = Eq{1}(AddCommGroup_5(F), inst, inst)
+  abbreviate HEq_7(F, inst) = HEq{0}(Eq_19(F, inst))
+  abbreviate Eq_reflexivity_2(F, inst) = Eq_reflexivity{1}(AddCommGroup_5(F), inst)
+  abbreviate condition_7(term, F) = ∀ (a : term), F
+  abbreviate condition_8(term, F) = ∀ (a : term), F
+  abbreviate Eq_20(term, F, f) = Eq{1}(condition_8(term, F), f)
+  abbreviate condition_9(term, F) = ∀ (a : term), F
+  abbreviate Eq_21(term, F) = Eq{1}(condition_9(term, F))
+  abbreviate condition_10(term, F) = ∀ (a : term), F
+  abbreviate Eq_22(term, F, f) = Eq{1}(condition_10(term, F), f)
+  abbreviate HasDerivAt_10(term, inst, F, inst_2) = HasDerivAt{0, 0}(term, inst, F, inst_2)
+  abbreviate HEq_8(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x) = HEq_2(HasDerivAt_10(term, inst, F, inst_2)(inst_3, inst_4, inst_5, f, f_prime, x), Prop)
+  abbreviate HasDerivAt_11(term, inst, F, inst_2, inst_3, inst_prime, inst_prime_2) = HasDerivAt_10(term, inst, F, inst_2)(inst_prime, inst_3, inst_prime_2)
+  abbreviate condition_11(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, e_prime_8, f_prime_2, f_prime_prime, x, inst_prime, inst_prime_2, a, x_2) = ∀ (h : Eq_21(term, F)(f_prime, a)), ∀ (h_2 as "h" : HEq{0}(Eq_22(term, F, f)(f_prime), e_prime_8, Eq_22(term, F, f)(a), x_2)), HEq_8(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime_2, x)(HasDerivAt_11(term, inst, F, inst_2, inst_4, inst_prime, inst_prime_2)(f_prime, f_prime_prime, x))
+  abbreviate Eq_23(term, F) = Eq{1}(condition_7(term, F))
+  abbreviate Eq_24(term, F, f) = Eq_21(term, F)(f)
+  abbreviate condition_12(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, f_prime_prime, x, inst_prime, inst_prime_2, f_prime_2, e_8) = ∀ (h : HEq{0}(Eq_22(term, F, f)(f_prime_2), e_8, Eq_22(term, F, f)(f), Eq_reflexivity{1}(condition_10(term, F), f))), HEq_8(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x)(HasDerivAt_11(term, inst, F, inst_2, inst_4, inst_prime, inst_prime_2)(f_prime_2, f_prime_prime, x))
+  abbreviate Eq_25(term, F, f) = Eq_24(term, F, f)(f)
+  abbreviate Eq_26(F, f_prime) = Eq{1}(F, f_prime)
+  abbreviate Eq_27(F) = Eq{1}(F)
+  abbreviate Eq_28(F, f_prime) = Eq{1}(F, f_prime)
+  abbreviate HasDerivAt_12(term, inst, F, inst_2) = HasDerivAt{0, 0}(term, inst, F, inst_2)
+  abbreviate HEq_9(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x) = HEq_2(HasDerivAt_12(term, inst, F, inst_2)(inst_3, inst_4, inst_5, f, f_prime, x), Prop)
+  abbreviate HasDerivAt_13(term, inst, F, inst_2, inst_3, f, inst_prime, inst_prime_2) = HasDerivAt_12(term, inst, F, inst_2)(inst_prime, inst_3, inst_prime_2, f)
+  abbreviate condition_13(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, f_prime_prime, e_prime_9, x, inst_prime, inst_prime_2, a, x_2) = ∀ (h : Eq_27(F)(f_prime_prime, a)), ∀ (h_2 as "h" : HEq{0}(Eq_28(F, f_prime)(f_prime_prime), e_prime_9, Eq_28(F, f_prime)(a), x_2)), HEq_9(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x)(HasDerivAt_13(term, inst, F, inst_2, inst_4, f, inst_prime, inst_prime_2)(f_prime_prime, x))
+  abbreviate Eq_29(F) = Eq{1}(F)
+  abbreviate Eq_30(F, f_prime) = Eq_27(F)(f_prime)
+  abbreviate condition_14(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, inst_prime_2, f_prime_prime) = ∀ (e_9 : Eq_30(F, f_prime)(f_prime_prime)), ∀ (h : HEq{0}(Eq_28(F, f_prime)(f_prime_prime), e_9, Eq_28(F, f_prime)(f_prime), Eq_reflexivity{1}(F, f_prime))), HEq_9(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x)(HasDerivAt_13(term, inst, F, inst_2, inst_4, f, inst_prime, inst_prime_2)(f_prime_prime, x))
+  abbreviate Eq_31(F, f_prime) = Eq_30(F, f_prime)(f_prime)
+  abbreviate toNormedField_9(term, inst) = toNormedField{0}(term, inst)
+  abbreviate toSemiring_9(term, inst) = toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField_9(term, inst)))))
+  abbreviate toAddCommMonoid_18(F, inst) = toAddCommMonoid{0}(F, inst)
+  abbreviate Module_10(term, inst, F, inst_2) = Module{0, 0}(term, F, toSemiring_9(term, inst), toAddCommMonoid_18(F, inst_2))
+  abbreviate Module_11(term, inst, F) = Module{0, 0}(term, F, toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField{0}(term, inst))))))
+  abbreviate Module_12(term, inst, F, inst_2) = Module_11(term, inst, F)(toAddCommMonoid{0}(F, inst_2))
+  abbreviate HEq_10(term, inst, F, inst_2, inst_3) = HEq{1}(Module_12(term, inst, F, inst_2), inst_3)
+  abbreviate Eq_32 = Eq{2}(Type)
+  abbreviate toNormedField_10(term, inst) = toNormedField{0}(term, inst)
+  abbreviate toSemiring_10(term, inst) = toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField_10(term, inst)))))
+  abbreviate toAddCommMonoid_19(F, inst) = toAddCommMonoid{0}(F, inst)
+  abbreviate Module_13(term, inst, F, inst_2) = Module{0, 0}(term, F, toSemiring_10(term, inst), toAddCommMonoid_19(F, inst_2))
+  abbreviate toNormedField_11(term, inst) = toNormedField{0}(term, inst)
+  abbreviate toSemiring_11(term, inst) = toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField_11(term, inst)))))
+  abbreviate toAddCommMonoid_20(F, inst) = toAddCommMonoid{0}(F, inst)
+  abbreviate toNormedField_12(term, inst) = toNormedField{0}(term, inst)
+  abbreviate toSemiring_12(term, inst) = toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField_12(term, inst)))))
+  abbreviate toAddCommMonoid_21(F, inst) = toAddCommMonoid{0}(F, inst)
+  abbreviate Module_14(term, inst, F, inst_2) = Module{0, 0}(term, F, toSemiring_12(term, inst), toAddCommMonoid_21(F, inst_2))
+  abbreviate HEq_11(term, inst, F, inst_2, inst_3) = HEq{1}(Module_14(term, inst, F, inst_2), inst_3)
+  abbreviate HEq_12(term, inst, F, inst_2, inst_3) = HEq_11(term, inst, F, inst_2, inst_3)(Module_14(term, inst, F, inst_2))
+  abbreviate HasDerivAt_14(term, inst, F, inst_2) = HasDerivAt{0, 0}(term, inst, F, inst_2)
+  abbreviate HEq_13(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, inst_prime_2) = HEq_2(HasDerivAt_14(term, inst, F, inst_2)(inst_3, inst_4, inst_5, f, f_prime, x), Prop, HasDerivAt_14(term, inst, F, inst_2)(inst_prime, inst_4, inst_prime_2, f, f_prime, x))
+  abbreviate condition_15(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, e_5, inst_prime_2, beta, a, x_2) = ∀ (h : HEq{1}(Module{0, 0}(term, F, toSemiring_11(term, inst), toAddCommMonoid_20(F, inst_2)), inst_prime, beta, a)), ∀ (h_2 as "h" : HEq{0}(HEq_12(term, inst, F, inst_2, inst_3)(inst_prime), e_5, HEq_11(term, inst, F, inst_2, inst_3)(beta, a), x_2)), HEq_13(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, inst_prime_2)
+  abbreviate HEq_casesOn_1(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, e_5, inst_prime_2) = HEq_casesOn{0, 1}(Module_10(term, inst, F, inst_2), inst_3, (implicit beta as "β" : Type) ↦ (a : beta) ↦ (x_2 as "x" : HEq_10(term, inst, F, inst_2, inst_3)(beta, a)) ↦ ∀ (h : Eq_32(Module_13(term, inst, F, inst_2), beta)), condition_15(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, e_5, inst_prime_2, beta, a, x_2), Module_10(term, inst, F, inst_2), inst_prime)
+  abbreviate Module_15(term, inst, F) = Module{0, 0}(term, F, toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField{0}(term, inst))))))
+  abbreviate Module_16(term, inst, F, inst_2) = Module_15(term, inst, F)(toAddCommMonoid{0}(F, inst_2))
+  abbreviate ContinuousSMul_15(term, F) = ContinuousSMul{0, 0}(term, F)
+  abbreviate toAddMonoid_15(F, inst) = toAddMonoid{0}(F, toSubNegMonoid{0}(F, toAddGroup{0}(F, inst)))
+  abbreviate toAddZeroClass_15(F, inst) = toAddZeroClass{0}(F, toAddMonoid_15(F, inst))
+  abbreviate toSMul_6(term, F, inst) = toSMul{0, 0}(term, F, toZero{0}(F, toAddZero{0}(F, toAddZeroClass_15(F, inst))))
+  abbreviate toSMulZeroClass_7(term, F, inst) = toSMulZeroClass{0, 0}(term, F, toAddZeroClass_15(F, inst))
+  abbreviate toDistribSMul_8(term, inst, F, inst_2) = toDistribSMul{0, 0}(term, F, toMonoid{0}(term, toSemiring_11(term, inst)), toAddMonoid_15(F, inst_2))
+  abbreviate toDistribMulAction_6(term, inst, F, inst_2) = toDistribMulAction{0, 0}(term, F, toSemiring_11(term, inst), toAddCommMonoid_20(F, inst_2))
+  abbreviate toTopologicalSpace_12(term, inst) = toTopologicalSpace{0}(term, toUniformSpace{0}(term, SeminormedRing_toPseudoMetricSpace{0}(term, toSeminormedRing{0}(term, toSeminormedCommRing{0}(term, toNormedCommRing{0}(term, toNormedField_11(term, inst)))))))
+  abbreviate ContinuousSMul_16(term, F) = ContinuousSMul{0, 0}(term, F)
+  abbreviate toAddMonoid_16(F, inst) = toAddMonoid{0}(F, toSubNegMonoid{0}(F, toAddGroup{0}(F, inst)))
+  abbreviate toAddZeroClass_16(F, inst) = toAddZeroClass{0}(F, toAddMonoid_16(F, inst))
+  abbreviate toSMul_7(term, F, inst) = toSMul{0, 0}(term, F, toZero{0}(F, toAddZero{0}(F, toAddZeroClass_16(F, inst))))
+  abbreviate toSMulZeroClass_8(term, F, inst) = toSMulZeroClass{0, 0}(term, F, toAddZeroClass_16(F, inst))
+  abbreviate toDistribSMul_9(term, inst, F, inst_2) = toDistribSMul{0, 0}(term, F, toMonoid{0}(term, toSemiring_12(term, inst)), toAddMonoid_16(F, inst_2))
+  abbreviate toDistribMulAction_7(term, inst, F, inst_2) = toDistribMulAction{0, 0}(term, F, toSemiring_12(term, inst), toAddCommMonoid_21(F, inst_2))
+  abbreviate toTopologicalSpace_13(term, inst) = toTopologicalSpace{0}(term, toUniformSpace{0}(term, SeminormedRing_toPseudoMetricSpace{0}(term, toSeminormedRing{0}(term, toSeminormedCommRing{0}(term, toNormedCommRing{0}(term, toNormedField_12(term, inst)))))))
+  abbreviate HEq_14(term, inst, F, inst_2, inst_3, inst_4, inst_5) = HEq{0}(ContinuousSMul_16(term, F)(toSMul_7(term, F, inst_2)(toSMulZeroClass_8(term, F, inst_2)(toDistribSMul_9(term, inst, F, inst_2)(toDistribMulAction_7(term, inst, F, inst_2)(inst_3)))), toTopologicalSpace_13(term, inst), inst_4), inst_5)
+  abbreviate HEq_15(term, inst, F, inst_2, inst_3, inst_4, inst_5, inst_prime, inst_prime_2) = HEq_14(term, inst, F, inst_2, inst_3, inst_4, inst_5)(ContinuousSMul_16(term, F)(toSMul_7(term, F, inst_2)(toSMulZeroClass_8(term, F, inst_2)(toDistribSMul_9(term, inst, F, inst_2)(toDistribMulAction_7(term, inst, F, inst_2)(inst_prime)))), toTopologicalSpace_13(term, inst), inst_4), inst_prime_2)
+  abbreviate toNormedField_13(term, inst) = toNormedField{0}(term, inst)
+  abbreviate toSemiring_13(term, inst) = toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField_13(term, inst)))))
+  abbreviate toAddCommMonoid_22(F, inst) = toAddCommMonoid{0}(F, inst)
+  abbreviate Module_17(term, inst, F, inst_2) = Module{0, 0}(term, F, toSemiring_13(term, inst), toAddCommMonoid_22(F, inst_2))
+  abbreviate HEq_16(term, inst, F, inst_2, inst_3) = HEq{1}(Module_17(term, inst, F, inst_2), inst_3, Module_17(term, inst, F, inst_2))
+  abbreviate HasDerivAt_15(term, inst, F, inst_2) = HasDerivAt{0, 0}(term, inst, F, inst_2)
+  abbreviate HEq_17(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, inst_prime_2) = HEq_2(HasDerivAt_15(term, inst, F, inst_2)(inst_3, inst_4, inst_5, f, f_prime, x), Prop, HasDerivAt_15(term, inst, F, inst_2)(inst_prime, inst_4, inst_prime_2, f, f_prime, x))
+  abbreviate condition_16(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, e_5) = ∀ (inst_prime_2 as "inst'" : ContinuousSMul_15(term, F)(toSMul_6(term, F, inst_2)(toSMulZeroClass_7(term, F, inst_2)(toDistribSMul_8(term, inst, F, inst_2)(toDistribMulAction_6(term, inst, F, inst_2)(inst_prime)))), toTopologicalSpace_12(term, inst), inst_4)), ∀ (e_7 : HEq_15(term, inst, F, inst_2, inst_3, inst_4, inst_5, inst_prime, inst_prime_2)), ∀ (h : HEq{0}(HEq_16(term, inst, F, inst_2, inst_3)(inst_prime), e_5, HEq_16(term, inst, F, inst_2, inst_3)(inst_3), HEq_reflexivity{1}(Module_17(term, inst, F, inst_2), inst_3))), HEq_17(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, inst_prime_2)
+  abbreviate toAddMonoid_17(F, inst) = toAddMonoid{0}(F, toSubNegMonoid{0}(F, toAddGroup{0}(F, inst)))
+  abbreviate toAddZeroClass_17(F, inst) = toAddZeroClass{0}(F, toAddMonoid_17(F, inst))
+  abbreviate toSMulZeroClass_9(term, inst, F, inst_2, inst_3) = toSMulZeroClass{0, 0}(term, F, toAddZeroClass_17(F, inst_2), toDistribSMul{0, 0}(term, F, toMonoid{0}(term, toSemiring_10(term, inst)), toAddMonoid_17(F, inst_2), toDistribMulAction{0, 0}(term, F, toSemiring_10(term, inst), toAddCommMonoid_19(F, inst_2), inst_3)))
+  abbreviate ContinuousSMul_17(term, inst, F, inst_2, inst_3) = ContinuousSMul{0, 0}(term, F, toSMul{0, 0}(term, F, toZero{0}(F, toAddZero{0}(F, toAddZeroClass_17(F, inst_2))), toSMulZeroClass_9(term, inst, F, inst_2, inst_3)), toTopologicalSpace{0}(term, toUniformSpace{0}(term, SeminormedRing_toPseudoMetricSpace{0}(term, toSeminormedRing{0}(term, toSeminormedCommRing{0}(term, toNormedCommRing{0}(term, toNormedField_10(term, inst))))))))
+  abbreviate ContinuousSMul_18(term, inst, F, inst_2, inst_3, inst_4) = ContinuousSMul_15(term, F)(toSMul_6(term, F, inst_2)(toSMulZeroClass_7(term, F, inst_2)(toDistribSMul_8(term, inst, F, inst_2)(toDistribMulAction_6(term, inst, F, inst_2)(inst_3)))), toTopologicalSpace_12(term, inst), inst_4)
+  abbreviate HEq_18(term, inst, F, inst_2, inst_3) = HEq_12(term, inst, F, inst_2, inst_3)(inst_3)
+  abbreviate toAddMonoid_18(F, inst) = toAddMonoid{0}(F, toSubNegMonoid{0}(F, toAddGroup{0}(F, inst)))
+  abbreviate toAddZeroClass_18(F, inst) = toAddZeroClass{0}(F, toAddMonoid_18(F, inst))
+  abbreviate toSMulZeroClass_10(term, inst, F, inst_2, inst_3) = toSMulZeroClass{0, 0}(term, F, toAddZeroClass_18(F, inst_2), toDistribSMul{0, 0}(term, F, toMonoid{0}(term, toSemiring_13(term, inst)), toAddMonoid_18(F, inst_2), toDistribMulAction{0, 0}(term, F, toSemiring_13(term, inst), toAddCommMonoid_22(F, inst_2), inst_3)))
+  abbreviate ContinuousSMul_19(term, inst, F, inst_2, inst_3) = ContinuousSMul{0, 0}(term, F, toSMul{0, 0}(term, F, toZero{0}(F, toAddZero{0}(F, toAddZeroClass_18(F, inst_2))), toSMulZeroClass_10(term, inst, F, inst_2, inst_3)), toTopologicalSpace{0}(term, toUniformSpace{0}(term, SeminormedRing_toPseudoMetricSpace{0}(term, toSeminormedRing{0}(term, toSeminormedCommRing{0}(term, toNormedCommRing{0}(term, toNormedField_13(term, inst))))))))
+  abbreviate ContinuousSMul_20(term, inst, F, inst_2, inst_3, inst_4) = ContinuousSMul_19(term, inst, F, inst_2, inst_3)(inst_4)
+  abbreviate toAddMonoid_19(F, inst) = toAddMonoid{0}(F, toSubNegMonoid{0}(F, toAddGroup{0}(F, inst)))
+  abbreviate toAddZeroClass_19(F, inst) = toAddZeroClass{0}(F, toAddMonoid_19(F, inst))
+  abbreviate toNormedField_14(term, inst) = toNormedField{0}(term, inst)
+  abbreviate toSemiring_14(term, inst) = toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField_14(term, inst)))))
+  abbreviate toDistribSMul_10(term, inst, F, inst_2, inst_3) = toDistribSMul{0, 0}(term, F, toMonoid{0}(term, toSemiring_14(term, inst)), toAddMonoid_19(F, inst_2), toDistribMulAction{0, 0}(term, F, toSemiring_14(term, inst), toAddCommMonoid{0}(F, inst_2), inst_3))
+  abbreviate ContinuousSMul_21(term, inst, F, inst_2, inst_3) = ContinuousSMul{0, 0}(term, F, toSMul{0, 0}(term, F, toZero{0}(F, toAddZero{0}(F, toAddZeroClass_19(F, inst_2))), toSMulZeroClass{0, 0}(term, F, toAddZeroClass_19(F, inst_2), toDistribSMul_10(term, inst, F, inst_2, inst_3))))
+  abbreviate ContinuousSMul_22(term, inst, F, inst_2, inst_3) = ContinuousSMul_21(term, inst, F, inst_2, inst_3)(toTopologicalSpace{0}(term, toUniformSpace{0}(term, SeminormedRing_toPseudoMetricSpace{0}(term, toSeminormedRing{0}(term, toSeminormedCommRing{0}(term, toNormedCommRing{0}(term, toNormedField_14(term, inst))))))))
+  abbreviate ContinuousSMul_23(term, inst, F, inst_2, inst_3, inst_4) = ContinuousSMul_22(term, inst, F, inst_2, inst_3)(inst_4)
+  abbreviate HEq_19(term, inst, F, inst_2, inst_3, inst_4, inst_5) = HEq{0}(ContinuousSMul_23(term, inst, F, inst_2, inst_3, inst_4), inst_5)
+  abbreviate Eq_33 = Eq{1}(Prop)
+  abbreviate toAddMonoid_20(F, inst) = toAddMonoid{0}(F, toSubNegMonoid{0}(F, toAddGroup{0}(F, inst)))
+  abbreviate toAddZeroClass_20(F, inst) = toAddZeroClass{0}(F, toAddMonoid_20(F, inst))
+  abbreviate toNormedField_15(term, inst) = toNormedField{0}(term, inst)
+  abbreviate toSemiring_15(term, inst) = toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField_15(term, inst)))))
+  abbreviate toDistribSMul_11(term, inst, F, inst_2, inst_3) = toDistribSMul{0, 0}(term, F, toMonoid{0}(term, toSemiring_15(term, inst)), toAddMonoid_20(F, inst_2), toDistribMulAction{0, 0}(term, F, toSemiring_15(term, inst), toAddCommMonoid{0}(F, inst_2), inst_3))
+  abbreviate ContinuousSMul_24(term, inst, F, inst_2, inst_3) = ContinuousSMul{0, 0}(term, F, toSMul{0, 0}(term, F, toZero{0}(F, toAddZero{0}(F, toAddZeroClass_20(F, inst_2))), toSMulZeroClass{0, 0}(term, F, toAddZeroClass_20(F, inst_2), toDistribSMul_11(term, inst, F, inst_2, inst_3))))
+  abbreviate ContinuousSMul_25(term, inst, F, inst_2, inst_3) = ContinuousSMul_24(term, inst, F, inst_2, inst_3)(toTopologicalSpace{0}(term, toUniformSpace{0}(term, SeminormedRing_toPseudoMetricSpace{0}(term, toSeminormedRing{0}(term, toSeminormedCommRing{0}(term, toNormedCommRing{0}(term, toNormedField_15(term, inst))))))))
+  abbreviate ContinuousSMul_26(term, inst, F, inst_2, inst_3, inst_4) = ContinuousSMul_25(term, inst, F, inst_2, inst_3)(inst_4)
+  abbreviate toAddMonoid_21(F, inst) = toAddMonoid{0}(F, toSubNegMonoid{0}(F, toAddGroup{0}(F, inst)))
+  abbreviate toAddZeroClass_21(F, inst) = toAddZeroClass{0}(F, toAddMonoid_21(F, inst))
+  abbreviate toNormedField_16(term, inst) = toNormedField{0}(term, inst)
+  abbreviate toSemiring_16(term, inst) = toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField_16(term, inst)))))
+  abbreviate toDistribSMul_12(term, inst, F, inst_2, inst_3) = toDistribSMul{0, 0}(term, F, toMonoid{0}(term, toSemiring_16(term, inst)), toAddMonoid_21(F, inst_2), toDistribMulAction{0, 0}(term, F, toSemiring_16(term, inst), toAddCommMonoid{0}(F, inst_2), inst_3))
+  abbreviate ContinuousSMul_27(term, inst, F, inst_2, inst_3) = ContinuousSMul{0, 0}(term, F, toSMul{0, 0}(term, F, toZero{0}(F, toAddZero{0}(F, toAddZeroClass_21(F, inst_2))), toSMulZeroClass{0, 0}(term, F, toAddZeroClass_21(F, inst_2), toDistribSMul_12(term, inst, F, inst_2, inst_3))))
+  abbreviate ContinuousSMul_28(term, inst, F, inst_2, inst_3) = ContinuousSMul_27(term, inst, F, inst_2, inst_3)(toTopologicalSpace{0}(term, toUniformSpace{0}(term, SeminormedRing_toPseudoMetricSpace{0}(term, toSeminormedRing{0}(term, toSeminormedCommRing{0}(term, toNormedCommRing{0}(term, toNormedField_16(term, inst))))))))
+  abbreviate ContinuousSMul_29(term, inst, F, inst_2, inst_3, inst_4) = ContinuousSMul_28(term, inst, F, inst_2, inst_3)(inst_4)
+  abbreviate HEq_20(term, inst, F, inst_2, inst_3, inst_4) = HEq{0}(ContinuousSMul_29(term, inst, F, inst_2, inst_3, inst_4))
+  abbreviate toAddMonoid_22(F, inst) = toAddMonoid{0}(F, toSubNegMonoid{0}(F, toAddGroup{0}(F, inst)))
+  abbreviate toAddZeroClass_22(F, inst) = toAddZeroClass{0}(F, toAddMonoid_22(F, inst))
+  abbreviate toNormedField_17(term, inst) = toNormedField{0}(term, inst)
+  abbreviate toSemiring_17(term, inst) = toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField_17(term, inst)))))
+  abbreviate toDistribSMul_13(term, inst, F, inst_2, inst_3) = toDistribSMul{0, 0}(term, F, toMonoid{0}(term, toSemiring_17(term, inst)), toAddMonoid_22(F, inst_2), toDistribMulAction{0, 0}(term, F, toSemiring_17(term, inst), toAddCommMonoid{0}(F, inst_2), inst_3))
+  abbreviate ContinuousSMul_30(term, inst, F, inst_2, inst_3) = ContinuousSMul{0, 0}(term, F, toSMul{0, 0}(term, F, toZero{0}(F, toAddZero{0}(F, toAddZeroClass_22(F, inst_2))), toSMulZeroClass{0, 0}(term, F, toAddZeroClass_22(F, inst_2), toDistribSMul_13(term, inst, F, inst_2, inst_3))))
+  abbreviate ContinuousSMul_31(term, inst, F, inst_2, inst_3) = ContinuousSMul_30(term, inst, F, inst_2, inst_3)(toTopologicalSpace{0}(term, toUniformSpace{0}(term, SeminormedRing_toPseudoMetricSpace{0}(term, toSeminormedRing{0}(term, toSeminormedCommRing{0}(term, toNormedCommRing{0}(term, toNormedField_17(term, inst))))))))
+  abbreviate ContinuousSMul_32(term, inst, F, inst_2, inst_3, inst_4) = ContinuousSMul_31(term, inst, F, inst_2, inst_3)(inst_4)
+  abbreviate HEq_21(term, inst, F, inst_2, inst_3, inst_4, inst_5) = HEq{0}(ContinuousSMul_32(term, inst, F, inst_2, inst_3, inst_4), inst_5)
+  abbreviate HasDerivAt_16(term, inst, F, inst_2, inst_3, inst_4) = HasDerivAt{0, 0}(term, inst, F, inst_2, inst_3, inst_4)
+  abbreviate condition_17(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, e_7, beta, a, x_2) = ∀ (h : HEq{0}(HEq_21(term, inst, F, inst_2, inst_3, inst_4, inst_5)(ContinuousSMul_32(term, inst, F, inst_2, inst_3, inst_4), inst_prime), e_7, HEq_21(term, inst, F, inst_2, inst_3, inst_4, inst_5)(beta, a), x_2)), HEq_2(HasDerivAt_16(term, inst, F, inst_2, inst_3, inst_4)(inst_5, f, f_prime, x), Prop, HasDerivAt_16(term, inst, F, inst_2, inst_3, inst_4)(inst_prime, f, f_prime, x))
+  abbreviate HEq_casesOn_2(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, e_7) = HEq_casesOn{0, 0}(ContinuousSMul_20(term, inst, F, inst_2, inst_3, inst_4), inst_5, (implicit beta as "β" : Prop) ↦ (a : beta) ↦ (x_2 as "x" : HEq_19(term, inst, F, inst_2, inst_3, inst_4, inst_5)(beta, a)) ↦ ∀ (h : Eq_33(ContinuousSMul_26(term, inst, F, inst_2, inst_3, inst_4), beta)), ∀ (h_2 as "h" : HEq_20(term, inst, F, inst_2, inst_3, inst_4)(inst_prime, beta, a)), condition_17(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, e_7, beta, a, x_2))
+  abbreviate toAddMonoid_23(F, inst) = toAddMonoid{0}(F, toSubNegMonoid{0}(F, toAddGroup{0}(F, inst)))
+  abbreviate toAddZeroClass_23(F, inst) = toAddZeroClass{0}(F, toAddMonoid_23(F, inst))
+  abbreviate toNormedField_18(term, inst) = toNormedField{0}(term, inst)
+  abbreviate toSemiring_18(term, inst) = toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField_18(term, inst)))))
+  abbreviate toDistribSMul_14(term, inst, F, inst_2, inst_3) = toDistribSMul{0, 0}(term, F, toMonoid{0}(term, toSemiring_18(term, inst)), toAddMonoid_23(F, inst_2), toDistribMulAction{0, 0}(term, F, toSemiring_18(term, inst), toAddCommMonoid{0}(F, inst_2), inst_3))
+  abbreviate ContinuousSMul_33(term, inst, F, inst_2, inst_3) = ContinuousSMul{0, 0}(term, F, toSMul{0, 0}(term, F, toZero{0}(F, toAddZero{0}(F, toAddZeroClass_23(F, inst_2))), toSMulZeroClass{0, 0}(term, F, toAddZeroClass_23(F, inst_2), toDistribSMul_14(term, inst, F, inst_2, inst_3))))
+  abbreviate ContinuousSMul_34(term, inst, F, inst_2, inst_3) = ContinuousSMul_33(term, inst, F, inst_2, inst_3)(toTopologicalSpace{0}(term, toUniformSpace{0}(term, SeminormedRing_toPseudoMetricSpace{0}(term, toSeminormedRing{0}(term, toSeminormedCommRing{0}(term, toNormedCommRing{0}(term, toNormedField_18(term, inst))))))))
+  abbreviate ContinuousSMul_35(term, inst, F, inst_2, inst_3, inst_4) = ContinuousSMul_34(term, inst, F, inst_2, inst_3)(inst_4)
+  abbreviate HEq_22(term, inst, F, inst_2, inst_3, inst_4, inst_5) = HEq{0}(ContinuousSMul_26(term, inst, F, inst_2, inst_3, inst_4), inst_5, ContinuousSMul_26(term, inst, F, inst_2, inst_3, inst_4))
+  abbreviate HEq_23(term, inst, F, inst_2, inst_3, inst_4, inst_5) = HEq_20(term, inst, F, inst_2, inst_3, inst_4)(inst_5, ContinuousSMul_29(term, inst, F, inst_2, inst_3, inst_4))
+  abbreviate HasDerivAt_17(term, inst, F, inst_2, inst_3, inst_4) = HasDerivAt{0, 0}(term, inst, F, inst_2, inst_3, inst_4)
+  abbreviate condition_18(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, e_7) = ∀ (h : HEq{0}(HEq_23(term, inst, F, inst_2, inst_3, inst_4, inst_5)(inst_prime), e_7, HEq_23(term, inst, F, inst_2, inst_3, inst_4, inst_5)(inst_5), HEq_reflexivity{0}(ContinuousSMul_29(term, inst, F, inst_2, inst_3, inst_4), inst_5))), HEq_2(HasDerivAt_17(term, inst, F, inst_2, inst_3, inst_4)(inst_5, f, f_prime, x), Prop, HasDerivAt_17(term, inst, F, inst_2, inst_3, inst_4)(inst_prime, f, f_prime, x))
+  abbreviate HEq_24(term, inst, F, inst_2, inst_3, inst_4, inst_5) = HEq_22(term, inst, F, inst_2, inst_3, inst_4, inst_5)(inst_5)
+  abbreviate HasDerivAt_18(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime) = HasDerivAt{0, 0}(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime)
+  abbreviate map_8(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x) = (e_7 : HEq_19(term, inst, F, inst_2, inst_3, inst_4, inst_5)(ContinuousSMul_23(term, inst, F, inst_2, inst_3, inst_4), inst_5)) ↦ (h : HEq{0}(HEq_24(term, inst, F, inst_2, inst_3, inst_4, inst_5), e_7, HEq_24(term, inst, F, inst_2, inst_3, inst_4, inst_5), HEq_reflexivity{0}(ContinuousSMul_26(term, inst, F, inst_2, inst_3, inst_4), inst_5))) ↦ HEq_reflexivity{1}(Prop, HasDerivAt_18(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime)(x))
+  abbreviate ndrec_2(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, h) = ndrec{0, 0}(ContinuousSMul_23(term, inst, F, inst_2, inst_3, inst_4), inst_5, (inst_prime_2 as "inst'" : ContinuousSMul_23(term, inst, F, inst_2, inst_3, inst_4)) ↦ ∀ (e_7 : HEq_22(term, inst, F, inst_2, inst_3, inst_4, inst_5)(inst_prime_2)), condition_18(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime_2, e_7), map_8(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x), inst_prime, symmetry{0}(ContinuousSMul_23(term, inst, F, inst_2, inst_3, inst_4), inst_prime, inst_5, eq_of_heq{0}(ContinuousSMul_23(term, inst, F, inst_2, inst_3, inst_4), inst_prime, inst_5, h)))
+  abbreviate HEq_casesOn_3(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, e_7) = HEq_casesOn_2(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, e_7)(ContinuousSMul_20(term, inst, F, inst_2, inst_3, inst_4), inst_prime, e_7, (h : Eq_33(ContinuousSMul_20(term, inst, F, inst_2, inst_3, inst_4), ContinuousSMul_20(term, inst, F, inst_2, inst_3, inst_4))) ↦ (h_2 as "h" : HEq{0}(ContinuousSMul_35(term, inst, F, inst_2, inst_3, inst_4), inst_prime, ContinuousSMul_35(term, inst, F, inst_2, inst_3, inst_4), inst_5)) ↦ ndrec_2(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, h_2)(e_7))
+  abbreviate HEq_casesOn_4(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, e_7) = HEq_casesOn_3(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, e_7)(Eq_reflexivity{1}(Prop, ContinuousSMul_20(term, inst, F, inst_2, inst_3, inst_4)), HEq_reflexivity{0}(ContinuousSMul_20(term, inst, F, inst_2, inst_3, inst_4), inst_prime), HEq_reflexivity{0}(HEq{0}(ContinuousSMul_20(term, inst, F, inst_2, inst_3, inst_4), inst_5, ContinuousSMul_20(term, inst, F, inst_2, inst_3, inst_4), inst_prime), e_7))
+  abbreviate map_9(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, e_5) = (inst_prime as "inst'" : ContinuousSMul_17(term, inst, F, inst_2, inst_3)(inst_4)) ↦ (e_7 : HEq{0}(ContinuousSMul_18(term, inst, F, inst_2, inst_3, inst_4), inst_5, ContinuousSMul_18(term, inst, F, inst_2, inst_3, inst_4), inst_prime)) ↦ (h : HEq{0}(HEq_18(term, inst, F, inst_2, inst_3), e_5, HEq_18(term, inst, F, inst_2, inst_3), HEq_reflexivity{1}(Module_14(term, inst, F, inst_2), inst_3))) ↦ HEq_casesOn_4(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, e_7)
+  abbreviate ndrec_3(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x) = ndrec{0, 1}(Module_12(term, inst, F, inst_2), inst_3, (inst_prime as "inst'" : Module_12(term, inst, F, inst_2)) ↦ ∀ (e_5 : HEq{1}(Module_13(term, inst, F, inst_2), inst_3, Module_13(term, inst, F, inst_2), inst_prime)), condition_16(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, e_5), (e_5 : HEq_10(term, inst, F, inst_2, inst_3)(Module_12(term, inst, F, inst_2), inst_3)) ↦ map_9(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, e_5))
+  abbreviate ndrec_4(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, e_5, inst_prime_2, e_7, h) = ndrec_3(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x)(inst_prime, symmetry{1}(Module_12(term, inst, F, inst_2), inst_prime, inst_3, eq_of_heq{1}(Module_12(term, inst, F, inst_2), inst_prime, inst_3, h)), e_5, inst_prime_2, e_7)
+  abbreviate Eq_reflexivity_3 = Eq_reflexivity{2}(Type)
+  abbreviate HEq_casesOn_5(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, e_5, inst_prime_2, e_7) = HEq_casesOn_1(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, e_5, inst_prime_2)(e_5, (h : Eq_32(Module_10(term, inst, F, inst_2), Module_10(term, inst, F, inst_2))) ↦ (h_2 as "h" : HEq{1}(Module_16(term, inst, F, inst_2), inst_prime, Module_16(term, inst, F, inst_2), inst_3)) ↦ ndrec_4(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, e_5, inst_prime_2, e_7, h_2), Eq_reflexivity_3(Module_10(term, inst, F, inst_2)), HEq_reflexivity{1}(Module_10(term, inst, F, inst_2), inst_prime))
+  abbreviate map_10(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, e_5, inst_prime_2, e_7, e_9) = (h : HEq{0}(Eq_31(F, f_prime), e_9, Eq_31(F, f_prime), Eq_reflexivity{1}(F, f_prime))) ↦ HEq_casesOn_5(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, e_5, inst_prime_2, e_7)(HEq_reflexivity{0}(HEq{1}(Module_10(term, inst, F, inst_2), inst_3, Module_10(term, inst, F, inst_2), inst_prime), e_5))
+  abbreviate ndrec_5(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, f_prime_prime, x, inst_prime, e_5, inst_prime_2, e_7, h) = ndrec{0, 1}(F, f_prime, (f_prime_prime_2 as "f''" : F) ↦ condition_14(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, inst_prime_2, f_prime_prime_2), (e_9 : Eq_26(F, f_prime)(f_prime)) ↦ map_10(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, x, inst_prime, e_5, inst_prime_2, e_7, e_9), f_prime_prime, symmetry{1}(F, f_prime_prime, f_prime, h))
+  abbreviate Eq_casesOn_1(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, f_prime_prime, e_prime_9, x, inst_prime, e_5, inst_prime_2, e_7) = Eq_casesOn{0, 1}(F, f_prime, (a : F) ↦ (x_2 as "x" : Eq_26(F, f_prime)(a)) ↦ condition_13(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, f_prime_prime, e_prime_9, x, inst_prime, inst_prime_2, a, x_2), f_prime_prime, e_prime_9, (h : Eq_29(F)(f_prime_prime, f_prime)) ↦ ndrec_5(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, f_prime_prime, x, inst_prime, e_5, inst_prime_2, e_7, h)(e_prime_9))
+  abbreviate map_11(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, f_prime_prime, e_prime_9, x, inst_prime, e_5, inst_prime_2, e_7, e_8) = (h : HEq{0}(Eq_25(term, F, f), e_8, Eq_25(term, F, f), Eq_reflexivity{1}(condition_9(term, F), f))) ↦ Eq_casesOn_1(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, f_prime_prime, e_prime_9, x, inst_prime, e_5, inst_prime_2, e_7)(Eq_reflexivity{1}(F, f_prime_prime), HEq_reflexivity{0}(Eq_29(F)(f_prime, f_prime_prime), e_prime_9))
+  abbreviate ndrec_6(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, f_prime_2, f_prime_prime, e_prime_9, x, inst_prime, e_5, inst_prime_2, e_7, h) = ndrec{0, 1}(condition_8(term, F), f, (f_prime_3 as "f'" : condition_8(term, F)) ↦ ∀ (e_8 : Eq_24(term, F, f)(f_prime_3)), condition_12(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime_2, f_prime_prime, x, inst_prime, inst_prime_2, f_prime_3, e_8), (e_8 : Eq_20(term, F, f)(f)) ↦ map_11(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime_2, f_prime_prime, e_prime_9, x, inst_prime, e_5, inst_prime_2, e_7, e_8), f_prime, symmetry{1}(condition_8(term, F), f_prime, f, h))
+  abbreviate Eq_casesOn_2(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, e_prime_8, f_prime_2, f_prime_prime, e_prime_9, x, inst_prime, e_5, inst_prime_2, e_7) = Eq_casesOn{0, 1}(condition_7(term, F), f, (a : condition_7(term, F)) ↦ (x_2 as "x" : Eq_20(term, F, f)(a)) ↦ condition_11(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, e_prime_8, f_prime_2, f_prime_prime, x, inst_prime, inst_prime_2, a, x_2), f_prime, e_prime_8, (h : Eq_23(term, F)(f_prime, f)) ↦ ndrec_6(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, f_prime_2, f_prime_prime, e_prime_9, x, inst_prime, e_5, inst_prime_2, e_7, h)(e_prime_8))
+  abbreviate map_12(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, e_prime_8, f_prime_2, f_prime_prime, e_prime_9, x, e_4, inst_prime, e_5, inst_prime_2) = (e_7 : HEq_6(term, inst, F, inst_2, inst_3, inst_4, inst_5, inst_prime, inst_prime_2)) ↦ (h : HEq_7(F, inst_2)(e_4, Eq_19(F, inst_2), Eq_reflexivity_2(F, inst_2))) ↦ Eq_casesOn_2(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, e_prime_8, f_prime_2, f_prime_prime, e_prime_9, x, inst_prime, e_5, inst_prime_2, e_7)(Eq_reflexivity{1}(condition_7(term, F), f_prime), HEq_reflexivity{0}(Eq_23(term, F)(f, f_prime), e_prime_8))
+  abbreviate ndrec_7(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, e_prime_8, f_prime_2, f_prime_prime, e_prime_9, x) = ndrec{0, 1}(AddCommGroup_2(F), inst_2, (inst_prime as "inst'" : AddCommGroup_2(F)) ↦ ∀ (e_4 : Eq_16(F, inst_2, inst_prime)), ∀ (inst_prime_2 as "inst'" : Module_5(term, inst, F)(toAddCommMonoid_10(F)(inst_prime))), condition_6(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, f_prime_2, f_prime_prime, x, inst_prime, e_4, inst_prime_2), (e_4 : Eq_11(F, inst_2)(inst_2)) ↦ (inst_prime as "inst'" : Module_8(term, inst, F, inst_2)) ↦ (e_5 : HEq{1}(Module_9(term, inst, F, inst_2), inst_3, Module_9(term, inst, F, inst_2), inst_prime)) ↦ (inst_prime_2 as "inst'" : ContinuousSMul_14(term, inst, F, inst_2, inst_4, inst_prime)) ↦ map_12(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, e_prime_8, f_prime_2, f_prime_prime, e_prime_9, x, e_4, inst_prime, e_5, inst_prime_2))
+  abbreviate term_1(e_prime_4, e_prime_5) = e_prime_5(e_prime_4)
+  abbreviate ndrec_8(term, inst, F, inst_2, inst_prime, e_prime_4, inst_3, inst_prime_2, e_prime_5, inst_4, inst_5, inst_prime_3, f, f_prime, e_prime_8, f_prime_2, f_prime_prime, e_prime_9, x, h) = ndrec_7(term, inst, F, inst_2, inst_3, inst_4, inst_5, f, f_prime, e_prime_8, f_prime_2, f_prime_prime, e_prime_9, x)(inst_prime, symmetry{1}(AddCommGroup_2(F), inst_prime, inst_2, h), e_prime_4, inst_prime_2, term_1(e_prime_4, e_prime_5), inst_prime_3)
+  abbreviate Eq_casesOn_3(term, inst, F, inst_2, inst_prime, e_prime_4, inst_3, inst_prime_2, e_prime_5, inst_4, inst_5, inst_prime_3, f, f_prime, e_prime_8, f_prime_2, f_prime_prime, e_prime_9, x, e_prime_7) = Eq_casesOn{0, 1}(AddCommGroup_1(F), inst_2, (a : AddCommGroup_1(F)) ↦ (x_2 as "x" : Eq_11(F, inst_2)(a)) ↦ ∀ (h : Eq_12(F)(inst_prime, a)), condition_4(term, inst, F, inst_2, inst_prime, e_prime_4, inst_3, inst_prime_2, inst_4, inst_5, inst_prime_3, f, f_prime, f_prime_2, f_prime_prime, x, a, x_2), inst_prime, e_prime_4, (h : Eq_15(F)(inst_prime, inst_2)) ↦ ndrec_8(term, inst, F, inst_2, inst_prime, e_prime_4, inst_3, inst_prime_2, e_prime_5, inst_4, inst_5, inst_prime_3, f, f_prime, e_prime_8, f_prime_2, f_prime_prime, e_prime_9, x, h)(e_prime_7(e_prime_4, term_1(e_prime_4, e_prime_5))))
+  abbreviate map_13(term, inst, F, inst_2, inst_prime, e_prime_4, inst_3, inst_prime_2, e_prime_5, inst_4, inst_5, inst_prime_3, f, f_prime, e_prime_8, f_prime_2, f_prime_prime, e_prime_9, x) = (e_prime_7 as "e'_7" : ∀ (e_4 : Eq_9(F, inst_2, inst_prime)), ∀ (e_5 : HEq_1(term, inst, F, inst_2, inst_prime, inst_3, inst_prime_2)), HEq{0}(ContinuousSMul_6(term, inst, F, inst_2, inst_3)(inst_4), inst_5, ContinuousSMul_7(term, inst, F, inst_prime, inst_prime_2)(inst_4), inst_prime_3)) ↦ Eq_casesOn_3(term, inst, F, inst_2, inst_prime, e_prime_4, inst_3, inst_prime_2, e_prime_5, inst_4, inst_5, inst_prime_3, f, f_prime, e_prime_8, f_prime_2, f_prime_prime, e_prime_9, x, e_prime_7)(Eq_reflexivity{1}(AddCommGroup_1(F), inst_prime), HEq_reflexivity{0}(Eq_15(F)(inst_2, inst_prime), e_prime_4))
+  abbreviate Eq_34(F, inst) = Eq{1}(AddCommGroup{0}(F), inst)
+  abbreviate toAddMonoid_24(F, inst_prime) = toAddMonoid_7(F)(toSubNegMonoid_2(F)(toAddGroup_2(F)(inst_prime)))
+  abbreviate toAddZeroClass_24(F, inst_prime) = toAddZeroClass_7(F)(toAddMonoid_24(F, inst_prime))
+  abbreviate ContinuousSMul_36(term, inst, F, inst_prime, inst_prime_2) = ContinuousSMul_8(term, F)(toSMul_2(term, F)(toZero_2(F)(toAddZero_2(F)(toAddZeroClass_24(F, inst_prime))), toSMulZeroClass_3(term, F)(toAddZeroClass_24(F, inst_prime), toDistribSMul_4(term, inst, F)(toAddMonoid_24(F, inst_prime), toDistribMulAction_2(term, inst, F)(toAddCommMonoid_13(F)(inst_prime), inst_prime_2)))), toTopologicalSpace_9(term, inst))
+  abbreviate condition_19(term, inst, F, inst_2, inst_prime, inst_3, inst_prime_2, inst_4, inst_5, inst_prime_3, e_4, a, x) = ∀ (h : Eq_13(F)(inst_prime, a)), ∀ (h_2 as "h" : HEq{0}(Eq_34(F, inst_2)(inst_prime), e_4, Eq_34(F, inst_2)(a), x)), HEq_5(term, inst, F, inst_2, inst_3, inst_4, inst_5)(ContinuousSMul_36(term, inst, F, inst_prime, inst_prime_2)(inst_4), inst_prime_3)
+  abbreviate toAddMonoid_25(F, inst_prime) = toAddMonoid_12(F)(toSubNegMonoid_4(F)(toAddGroup_4(F)(inst_prime)))
+  abbreviate toAddZeroClass_25(F, inst_prime) = toAddZeroClass_12(F)(toAddMonoid_25(F, inst_prime))
+  abbreviate ContinuousSMul_37(term, inst, F, inst_prime, inst_prime_2) = ContinuousSMul_13(term, F)(toSMul_4(term, F)(toZero_4(F)(toAddZero_4(F)(toAddZeroClass_25(F, inst_prime))), toSMulZeroClass_5(term, F)(toAddZeroClass_25(F, inst_prime), toDistribSMul_6(term, inst, F)(toAddMonoid_25(F, inst_prime), toDistribMulAction_4(term, inst, F)(toAddCommMonoid_11(F)(inst_prime), inst_prime_2)))), toTopologicalSpace_11(term, inst))
+  abbreviate Module_18(term, inst, F) = Module{0, 0}(term, F, toSemiring_8(term, inst))
+  abbreviate ContinuousSMul_38(term, F) = ContinuousSMul{0, 0}(term, F)
+  abbreviate toSMul_8(term, F) = toSMul{0, 0}(term, F)
+  abbreviate toZero_5(F) = toZero{0}(F)
+  abbreviate toAddZero_5(F) = toAddZero{0}(F)
+  abbreviate toAddZeroClass_26(F) = toAddZeroClass{0}(F)
+  abbreviate toAddMonoid_26(F) = toAddMonoid{0}(F)
+  abbreviate toSubNegMonoid_5(F) = toSubNegMonoid{0}(F)
+  abbreviate toAddGroup_5(F) = toAddGroup{0}(F)
+  abbreviate toAddMonoid_27(F, inst) = toAddMonoid_26(F)(toSubNegMonoid_5(F)(toAddGroup_5(F)(inst)))
+  abbreviate toAddZeroClass_27(F, inst) = toAddZeroClass_26(F)(toAddMonoid_27(F, inst))
+  abbreviate toSMulZeroClass_11(term, F) = toSMulZeroClass{0, 0}(term, F)
+  abbreviate toNormedField_19(term, inst) = toNormedField{0}(term, inst)
+  abbreviate toSemiring_19(term, inst) = toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField_19(term, inst)))))
+  abbreviate toDistribSMul_15(term, inst, F) = toDistribSMul{0, 0}(term, F, toMonoid{0}(term, toSemiring_19(term, inst)))
+  abbreviate toDistribMulAction_8(term, inst, F) = toDistribMulAction{0, 0}(term, F, toSemiring_19(term, inst))
+  abbreviate toAddCommMonoid_23(F) = toAddCommMonoid{0}(F)
+  abbreviate toAddCommMonoid_24(F, inst) = toAddCommMonoid_23(F)(inst)
+  abbreviate toTopologicalSpace_14(term, inst) = toTopologicalSpace{0}(term, toUniformSpace{0}(term, SeminormedRing_toPseudoMetricSpace{0}(term, toSeminormedRing{0}(term, toSeminormedCommRing{0}(term, toNormedCommRing{0}(term, toNormedField_19(term, inst)))))))
+  abbreviate ContinuousSMul_39(term, inst, F, inst_2, inst_3, inst_4) = ContinuousSMul_38(term, F)(toSMul_8(term, F)(toZero_5(F)(toAddZero_5(F)(toAddZeroClass_27(F, inst_2))), toSMulZeroClass_11(term, F)(toAddZeroClass_27(F, inst_2), toDistribSMul_15(term, inst, F)(toAddMonoid_27(F, inst_2), toDistribMulAction_8(term, inst, F)(toAddCommMonoid_24(F, inst_2), inst_3)))), toTopologicalSpace_14(term, inst), inst_4)
+  abbreviate toAddMonoid_28(F, inst_prime) = toAddMonoid_26(F)(toSubNegMonoid_5(F)(toAddGroup_5(F)(inst_prime)))
+  abbreviate toAddZeroClass_28(F, inst_prime) = toAddZeroClass_26(F)(toAddMonoid_28(F, inst_prime))
+  abbreviate ContinuousSMul_40(term, inst, F, inst_prime, inst_prime_2) = ContinuousSMul_38(term, F)(toSMul_8(term, F)(toZero_5(F)(toAddZero_5(F)(toAddZeroClass_28(F, inst_prime))), toSMulZeroClass_11(term, F)(toAddZeroClass_28(F, inst_prime), toDistribSMul_15(term, inst, F)(toAddMonoid_28(F, inst_prime), toDistribMulAction_8(term, inst, F)(toAddCommMonoid_23(F)(inst_prime), inst_prime_2)))), toTopologicalSpace_14(term, inst))
+  abbreviate condition_20(term, inst, F, inst_2, inst_3, inst_4, inst_5, inst_prime, inst_prime_2, inst_prime_3, e_4) = ∀ (e_5 : HEq{1}(Module_18(term, inst, F)(toAddCommMonoid_15(F, inst_2)), inst_3, Module_18(term, inst, F)(toAddCommMonoid_14(F)(inst_prime)), inst_prime_2)), ∀ (h : HEq{0}(Eq_17(F, inst_2)(inst_prime), e_4, Eq_18(F, inst_2), Eq_reflexivity_1(F, inst_2))), HEq{0}(ContinuousSMul_39(term, inst, F, inst_2, inst_3, inst_4), inst_5, ContinuousSMul_40(term, inst, F, inst_prime, inst_prime_2)(inst_4), inst_prime_3)
+  abbreviate ndrec_9(term, inst, F, inst_2, inst_3, inst_4, inst_5) = ndrec{0, 1}(AddCommGroup_3(F), inst_2, (inst_prime as "inst'" : AddCommGroup_3(F)) ↦ ∀ (inst_prime_2 as "inst'" : Module_5(term, inst, F)(toAddCommMonoid_10(F)(inst_prime))), ∀ (inst_prime_3 as "inst'" : ContinuousSMul_37(term, inst, F, inst_prime, inst_prime_2)(inst_4)), ∀ (e_4 : Eq{1}(AddCommGroup{0}(F), inst_2, inst_prime)), condition_20(term, inst, F, inst_2, inst_3, inst_4, inst_5, inst_prime, inst_prime_2, inst_prime_3, e_4))
+  abbreviate toAddMonoid_29(F, inst) = toAddMonoid{0}(F, toSubNegMonoid{0}(F, toAddGroup{0}(F, inst)))
+  abbreviate toAddZeroClass_29(F, inst) = toAddZeroClass{0}(F, toAddMonoid_29(F, inst))
+  abbreviate toSMulZeroClass_12(term, inst, F, inst_2, inst_prime) = toSMulZeroClass{0, 0}(term, F, toAddZeroClass_29(F, inst_2), toDistribSMul{0, 0}(term, F, toMonoid{0}(term, toSemiring_5(term, inst)), toAddMonoid_29(F, inst_2), toDistribMulAction{0, 0}(term, F, toSemiring_5(term, inst), toAddCommMonoid_16(F, inst_2), inst_prime)))
+  abbreviate ContinuousSMul_41(term, inst, F, inst_2, inst_prime) = ContinuousSMul{0, 0}(term, F, toSMul{0, 0}(term, F, toZero{0}(F, toAddZero{0}(F, toAddZeroClass_29(F, inst_2))), toSMulZeroClass_12(term, inst, F, inst_2, inst_prime)), toTopologicalSpace{0}(term, toUniformSpace{0}(term, SeminormedRing_toPseudoMetricSpace{0}(term, toSeminormedRing{0}(term, toSeminormedCommRing{0}(term, toNormedCommRing{0}(term, toNormedField_5(term, inst))))))))
+  abbreviate Module_19(term, inst, F, inst_2) = Module{0, 0}(term, F, toSemiring_7(term, inst), toAddCommMonoid_17(F, inst_2))
+  abbreviate Module_20(term, inst, F) = Module{0, 0}(term, F, toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField{0}(term, inst))))))
+  abbreviate Module_21(term, inst, F, inst_2) = Module_20(term, inst, F)(toAddCommMonoid{0}(F, inst_2))
+  abbreviate toNormedField_20(term, inst) = toNormedField{0}(term, inst)
+  abbreviate toSemiring_20(term, inst) = toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField_20(term, inst)))))
+  abbreviate toAddCommMonoid_25(F, inst) = toAddCommMonoid{0}(F, inst)
+  abbreviate Module_22(term, inst, F, inst_2) = Module{0, 0}(term, F, toSemiring_20(term, inst), toAddCommMonoid_25(F, inst_2))
+  abbreviate toNormedField_21(term, inst) = toNormedField{0}(term, inst)
+  abbreviate toSemiring_21(term, inst) = toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField_21(term, inst)))))
+  abbreviate toAddCommMonoid_26(F, inst) = toAddCommMonoid{0}(F, inst)
+  abbreviate Module_23(term, inst, F, inst_2) = Module{0, 0}(term, F, toSemiring_21(term, inst), toAddCommMonoid_26(F, inst_2))
+  abbreviate Module_24(term, inst, F) = Module{0, 0}(term, F, toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField{0}(term, inst))))))
+  abbreviate Module_25(term, inst, F, inst_2) = Module_24(term, inst, F)(toAddCommMonoid{0}(F, inst_2))
+  abbreviate HEq_25(term, inst, F, inst_2) = HEq{1}(Module_25(term, inst, F, inst_2))
+  abbreviate toNormedField_22(term, inst) = toNormedField{0}(term, inst)
+  abbreviate toSemiring_22(term, inst) = toSemiring{0}(term, toDivisionSemiring{0}(term, toSemifield{0}(term, toField{0}(term, toNormedField_22(term, inst)))))
+  abbreviate toAddCommMonoid_27(F, inst) = toAddCommMonoid{0}(F, inst)
+  abbreviate Module_26(term, inst, F, inst_2) = Module{0, 0}(term, F, toSemiring_22(term, inst), toAddCommMonoid_27(F, inst_2))
+  abbreviate HEq_26(term, inst, F, inst_2, inst_3) = HEq{1}(Module_26(term, inst, F, inst_2), inst_3)
+  abbreviate HEq_27(term, inst, F, inst_2, inst_3) = HEq_26(term, inst, F, inst_2, inst_3)(Module_26(term, inst, F, inst_2))
+  abbreviate ContinuousSMul_42(term, F) = ContinuousSMul{0, 0}(term, F)
+  abbreviate toAddMonoid_30(F, inst) = toAddMonoid{0}(F, toSubNegMonoid{0}(F, toAddGroup{0}(F, inst)))
+  abbreviate toAddZeroClass_30(F, inst) = toAddZeroClass{0}(F, toAddMonoid_30(F, inst))
+  abbreviate toSMul_9(term, F, inst) = toSMul{0, 0}(term, F, toZero{0}(F, toAddZero{0}(F, toAddZeroClass_30(F, inst))))
+  abbreviate toSMulZeroClass_13(term, F, inst) = toSMulZeroClass{0, 0}(term, F, toAddZeroClass_30(F, inst))
+  abbreviate toDistribSMul_16(term, inst, F, inst_2) = toDistribSMul{0, 0}(term, F, toMonoid{0}(term, toSemiring_9(term, inst)), toAddMonoid_30(F, inst_2))
+  abbreviate toDistribMulAction_9(term, inst, F, inst_2) = toDistribMulAction{0, 0}(term, F, toSemiring_9(term, inst), toAddCommMonoid_18(F, inst_2))
+  abbreviate toTopologicalSpace_15(term, inst) = toTopologicalSpace{0}(term, toUniformSpace{0}(term, SeminormedRing_toPseudoMetricSpace{0}(term, toSeminormedRing{0}(term, toSeminormedCommRing{0}(term, toNormedCommRing{0}(term, toNormedField_9(term, inst)))))))
+  abbreviate HEq_28(term, inst, F, inst_2, inst_3, inst_4, inst_5) = HEq{0}(ContinuousSMul_42(term, F)(toSMul_9(term, F, inst_2)(toSMulZeroClass_13(term, F, inst_2)(toDistribSMul_16(term, inst, F, inst_2)(toDistribMulAction_9(term, inst, F, inst_2)(inst_3)))), toTopologicalSpace_15(term, inst), inst_4), inst_5)
+  abbreviate HEq_29(term, inst, F, inst_2, inst_3, inst_4, inst_5, inst_prime, inst_prime_2) = HEq_28(term, inst, F, inst_2, inst_3, inst_4, inst_5)(ContinuousSMul_42(term, F)(toSMul_9(term, F, inst_2)(toSMulZeroClass_13(term, F, inst_2)(toDistribSMul_16(term, inst, F, inst_2)(toDistribMulAction_9(term, inst, F, inst_2)(inst_prime)))), toTopologicalSpace_15(term, inst), inst_4), inst_prime_2)
+  abbreviate condition_21(term, inst, F, inst_2, inst_3, inst_4, inst_5, inst_prime, inst_prime_2, e_5, beta, a, x) = ∀ (h : Eq_32(Module_23(term, inst, F, inst_2), beta)), ∀ (h_2 as "h" : HEq_25(term, inst, F, inst_2)(inst_prime, beta, a)), ∀ (h_3 as "h" : HEq{0}(HEq_27(term, inst, F, inst_2, inst_3)(inst_prime), e_5, HEq_26(term, inst, F, inst_2, inst_3)(beta, a), x)), HEq_29(term, inst, F, inst_2, inst_3, inst_4, inst_5, inst_prime, inst_prime_2)
+  abbreviate HEq_casesOn_6(term, inst, F, inst_2, inst_3, inst_4, inst_5, inst_prime, inst_prime_2, e_5) = HEq_casesOn{0, 1}(Module_21(term, inst, F, inst_2), inst_3, (implicit beta as "β" : Type) ↦ (a : beta) ↦ (x : HEq{1}(Module_22(term, inst, F, inst_2), inst_3, beta, a)) ↦ condition_21(term, inst, F, inst_2, inst_3, inst_4, inst_5, inst_prime, inst_prime_2, e_5, beta, a, x), Module_21(term, inst, F, inst_2))
+  abbreviate Module_27(term, inst, F, inst_2) = Module{0, 0}(term, F, toSemiring_19(term, inst), toAddCommMonoid_24(F, inst_2))
+  abbreviate toAddMonoid_31(F, inst) = toAddMonoid{0}(F, toSubNegMonoid{0}(F, toAddGroup{0}(F, inst)))
+  abbreviate toAddZeroClass_31(F, inst) = toAddZeroClass{0}(F, toAddMonoid_31(F, inst))
+  abbreviate toSMulZeroClass_14(term, inst, F, inst_2, inst_prime) = toSMulZeroClass{0, 0}(term, F, toAddZeroClass_31(F, inst_2), toDistribSMul{0, 0}(term, F, toMonoid{0}(term, toSemiring_21(term, inst)), toAddMonoid_31(F, inst_2), toDistribMulAction{0, 0}(term, F, toSemiring_21(term, inst), toAddCommMonoid_26(F, inst_2), inst_prime)))
+  abbreviate ContinuousSMul_43(term, inst, F, inst_2, inst_prime) = ContinuousSMul{0, 0}(term, F, toSMul{0, 0}(term, F, toZero{0}(F, toAddZero{0}(F, toAddZeroClass_31(F, inst_2))), toSMulZeroClass_14(term, inst, F, inst_2, inst_prime)), toTopologicalSpace{0}(term, toUniformSpace{0}(term, SeminormedRing_toPseudoMetricSpace{0}(term, toSeminormedRing{0}(term, toSeminormedCommRing{0}(term, toNormedCommRing{0}(term, toNormedField_21(term, inst))))))))
+  abbreviate HEq_30(term, inst, F, inst_2, inst_3) = HEq_25(term, inst, F, inst_2)(inst_3, Module_25(term, inst, F, inst_2))
+  abbreviate HEq_31(term, inst, F, inst_2, inst_3, inst_4, inst_5, inst_prime, inst_prime_2) = HEq_28(term, inst, F, inst_2, inst_3, inst_4, inst_5)(ContinuousSMul_42(term, F)(toSMul_9(term, F, inst_2)(toSMulZeroClass_13(term, F, inst_2)(toDistribSMul_16(term, inst, F, inst_2)(toDistribMulAction_9(term, inst, F, inst_2)(inst_prime)))), toTopologicalSpace_15(term, inst), inst_4), inst_prime_2)
+  abbreviate condition_22(term, inst, F, inst_2, inst_3, inst_4, inst_5, inst_prime) = ∀ (inst_prime_2 as "inst'" : ContinuousSMul_43(term, inst, F, inst_2, inst_prime)(inst_4)), ∀ (e_5 : HEq_30(term, inst, F, inst_2, inst_3)(inst_prime)), ∀ (h : HEq{0}(HEq_27(term, inst, F, inst_2, inst_3)(inst_prime), e_5, HEq_27(term, inst, F, inst_2, inst_3)(inst_3), HEq_reflexivity{1}(Module_26(term, inst, F, inst_2), inst_3))), HEq_31(term, inst, F, inst_2, inst_3, inst_4, inst_5, inst_prime, inst_prime_2)
+  abbreviate toAddMonoid_32(F, inst) = toAddMonoid{0}(F, toSubNegMonoid{0}(F, toAddGroup{0}(F, inst)))
+  abbreviate toAddZeroClass_32(F, inst) = toAddZeroClass{0}(F, toAddMonoid_32(F, inst))
+  abbreviate toSMulZeroClass_15(term, inst, F, inst_2, inst_3) = toSMulZeroClass{0, 0}(term, F, toAddZeroClass_32(F, inst_2), toDistribSMul{0, 0}(term, F, toMonoid{0}(term, toSemiring_20(term, inst)), toAddMonoid_32(F, inst_2), toDistribMulAction{0, 0}(term, F, toSemiring_20(term, inst), toAddCommMonoid_25(F, inst_2), inst_3)))
+  abbreviate ContinuousSMul_44(term, inst, F, inst_2, inst_3) = ContinuousSMul{0, 0}(term, F, toSMul{0, 0}(term, F, toZero{0}(F, toAddZero{0}(F, toAddZeroClass_32(F, inst_2))), toSMulZeroClass_15(term, inst, F, inst_2, inst_3)), toTopologicalSpace{0}(term, toUniformSpace{0}(term, SeminormedRing_toPseudoMetricSpace{0}(term, toSeminormedRing{0}(term, toSeminormedCommRing{0}(term, toNormedCommRing{0}(term, toNormedField_20(term, inst))))))))
+  abbreviate HEq_32(term, inst, F, inst_2, inst_3) = HEq_30(term, inst, F, inst_2, inst_3)(inst_3)
+  abbreviate toAddMonoid_33(F, inst) = toAddMonoid{0}(F, toSubNegMonoid{0}(F, toAddGroup{0}(F, inst)))
+  abbreviate toAddZeroClass_33(F, inst) = toAddZeroClass{0}(F, toAddMonoid_33(F, inst))
+  abbreviate toSMulZeroClass_16(term, inst, F, inst_2, inst_3) = toSMulZeroClass{0, 0}(term, F, toAddZeroClass_33(F, inst_2), toDistribSMul{0, 0}(term, F, toMonoid{0}(term, toSemiring_22(term, inst)), toAddMonoid_33(F, inst_2), toDistribMulAction{0, 0}(term, F, toSemiring_22(term, inst), toAddCommMonoid_27(F, inst_2), inst_3)))
+  abbreviate ContinuousSMul_45(term, inst, F, inst_2, inst_3) = ContinuousSMul{0, 0}(term, F, toSMul{0, 0}(term, F, toZero{0}(F, toAddZero{0}(F, toAddZeroClass_33(F, inst_2))), toSMulZeroClass_16(term, inst, F, inst_2, inst_3)), toTopologicalSpace{0}(term, toUniformSpace{0}(term, SeminormedRing_toPseudoMetricSpace{0}(term, toSeminormedRing{0}(term, toSeminormedCommRing{0}(term, toNormedCommRing{0}(term, toNormedField_22(term, inst))))))))
+  abbreviate map_14(term, inst, F, inst_2, inst_3, inst_4, inst_5) = (e_5 : HEq{1}(Module_23(term, inst, F, inst_2), inst_3, Module_23(term, inst, F, inst_2), inst_3)) ↦ (h : HEq{0}(HEq_32(term, inst, F, inst_2, inst_3), e_5, HEq_32(term, inst, F, inst_2, inst_3), HEq_reflexivity{1}(Module_25(term, inst, F, inst_2), inst_3))) ↦ HEq_reflexivity{0}(ContinuousSMul_45(term, inst, F, inst_2, inst_3)(inst_4), inst_5)
+  abbreviate ndrec_10(term, inst, F, inst_2, inst_3, inst_4, inst_5, inst_prime, h) = ndrec{0, 1}(Module_22(term, inst, F, inst_2), inst_3, (inst_prime_2 as "inst'" : Module_22(term, inst, F, inst_2)) ↦ condition_22(term, inst, F, inst_2, inst_3, inst_4, inst_5, inst_prime_2), (inst_prime_2 as "inst'" : ContinuousSMul_44(term, inst, F, inst_2, inst_3)(inst_4)) ↦ map_14(term, inst, F, inst_2, inst_3, inst_4, inst_5), inst_prime, symmetry{1}(Module_22(term, inst, F, inst_2), inst_prime, inst_3, eq_of_heq{1}(Module_22(term, inst, F, inst_2), inst_prime, inst_3, h)))
+  abbreviate HEq_casesOn_7(term, inst, F, inst_2, inst_3, inst_4, inst_5, inst_prime, inst_prime_2, e_5) = HEq_casesOn_6(term, inst, F, inst_2, inst_3, inst_4, inst_5, inst_prime, inst_prime_2, e_5)(inst_prime, e_5, (h : Eq_32(Module_21(term, inst, F, inst_2), Module_21(term, inst, F, inst_2))) ↦ (h_2 as "h" : HEq{1}(Module_27(term, inst, F, inst_2), inst_prime, Module_27(term, inst, F, inst_2), inst_3)) ↦ ndrec_10(term, inst, F, inst_2, inst_3, inst_4, inst_5, inst_prime, h_2)(inst_prime_2, e_5))
+  abbreviate map_15(term, inst, F, inst_2, inst_3, inst_4, inst_5, inst_prime, inst_prime_2, e_4, e_5) = (h : HEq_7(F, inst_2)(e_4, Eq_19(F, inst_2), Eq_reflexivity_2(F, inst_2))) ↦ HEq_casesOn_7(term, inst, F, inst_2, inst_3, inst_4, inst_5, inst_prime, inst_prime_2, e_5)(Eq_reflexivity_3(Module_21(term, inst, F, inst_2)), HEq_reflexivity{1}(Module_21(term, inst, F, inst_2), inst_prime), HEq_reflexivity{0}(HEq{1}(Module_21(term, inst, F, inst_2), inst_3, Module_21(term, inst, F, inst_2), inst_prime), e_5))
+  abbreviate ndrec_11(term, inst, F, inst_2, inst_3, inst_4, inst_5) = ndrec_9(term, inst, F, inst_2, inst_3, inst_4, inst_5)((inst_prime as "inst'" : Module_8(term, inst, F, inst_2)) ↦ (inst_prime_2 as "inst'" : ContinuousSMul_41(term, inst, F, inst_2, inst_prime)(inst_4)) ↦ (e_4 : Eq_34(F, inst_2)(inst_2)) ↦ (e_5 : HEq{1}(Module_19(term, inst, F, inst_2), inst_3, Module_19(term, inst, F, inst_2), inst_prime)) ↦ map_15(term, inst, F, inst_2, inst_3, inst_4, inst_5, inst_prime, inst_prime_2, e_4, e_5))
+  abbreviate ndrec_12(term, inst, F, inst_2, inst_prime, inst_3, inst_prime_2, inst_4, inst_5, inst_prime_3, e_4, e_5, h) = ndrec_11(term, inst, F, inst_2, inst_3, inst_4, inst_5)(inst_prime, symmetry{1}(AddCommGroup_3(F), inst_prime, inst_2, h), inst_prime_2, inst_prime_3, e_4, e_5)
+  abbreviate Eq_casesOn_4(term, inst, F, inst_2, inst_prime, inst_3, inst_prime_2, inst_4, inst_5, inst_prime_3, e_4, e_5) = Eq_casesOn{0, 1}(AddCommGroup_2(F), inst_2, (a : AddCommGroup_2(F)) ↦ (x : Eq_16(F, inst_2, a)) ↦ condition_19(term, inst, F, inst_2, inst_prime, inst_3, inst_prime_2, inst_4, inst_5, inst_prime_3, e_4, a, x), inst_prime, e_4, (h : Eq_10(F)(inst_prime, inst_2)) ↦ ndrec_12(term, inst, F, inst_2, inst_prime, inst_3, inst_prime_2, inst_4, inst_5, inst_prime_3, e_4, e_5, h), Eq_reflexivity{1}(AddCommGroup_2(F), inst_prime))
+  abbreviate map_16(term, inst, F, inst_2, inst_prime, e_prime_4, inst_3, inst_prime_2, e_prime_5, inst_4, inst_5, inst_prime_3, f, f_prime, e_prime_8, f_prime_2, f_prime_prime) = (e_prime_9 as "e'_9" : Eq{1}(F, f_prime_2, f_prime_prime)) ↦ (x : term) ↦ map_13(term, inst, F, inst_2, inst_prime, e_prime_4, inst_3, inst_prime_2, e_prime_5, inst_4, inst_5, inst_prime_3, f, f_prime, e_prime_8, f_prime_2, f_prime_prime, e_prime_9, x)((e_4 : Eq_9(F, inst_2, inst_prime)) ↦ (e_5 : HEq_1(term, inst, F, inst_2, inst_prime, inst_3, inst_prime_2)) ↦ Eq_casesOn_4(term, inst, F, inst_2, inst_prime, inst_3, inst_prime_2, inst_4, inst_5, inst_prime_3, e_4, e_5)(HEq_reflexivity{0}(Eq_11(F, inst_2)(inst_prime), e_4)))
+  abbreviate map_17(term, inst, F, inst_2, inst_prime, e_prime_4, inst_3, inst_prime_2, e_prime_5, inst_4, inst_5) = (inst_prime_3 as "inst'" : ContinuousSMul_4(term, inst, F, inst_prime, inst_prime_2)(inst_4)) ↦ (f : ∀ (a : term), F) ↦ (f_prime as "f'" : ∀ (a : term), F) ↦ (e_prime_8 as "e'_8" : Eq{1}(∀ (a : term), F, f, f_prime)) ↦ (f_prime_2 as "f'" : F) ↦ (f_prime_prime as "f''" : F) ↦ map_16(term, inst, F, inst_2, inst_prime, e_prime_4, inst_3, inst_prime_2, e_prime_5, inst_4, inst_5, inst_prime_3, f, f_prime, e_prime_8, f_prime_2, f_prime_prime)
+  abbreviate map_18(term, inst, F, inst_2, inst_prime, e_prime_4) = (inst_3 as "inst" : Module_1(term, inst, F)(toAddCommMonoid{0}(F, inst_2))) ↦ (inst_prime_2 as "inst'" : Module_2(term, inst, F)(toAddCommMonoid{0}(F, inst_prime))) ↦ (e_prime_5 as "e'_5" : condition_3(term, inst, F, inst_2, inst_prime, inst_3, inst_prime_2)) ↦ (inst_4 as "inst" : TopologicalSpace{0}(F)) ↦ (inst_5 as "inst" : ContinuousSMul_2(term, inst, F, inst_2, inst_3)(inst_4)) ↦ map_17(term, inst, F, inst_2, inst_prime, e_prime_4, inst_3, inst_prime_2, e_prime_5, inst_4, inst_5)
+  abbreviate map_19(term) = (inst : NontriviallyNormedField{0}(term)) ↦ (F : Type) ↦ (inst_2 as "inst" : AddCommGroup{0}(F)) ↦ (inst_prime as "inst'" : AddCommGroup{0}(F)) ↦ (e_prime_4 as "e'_4" : Eq{1}(AddCommGroup{0}(F), inst_2, inst_prime)) ↦ map_18(term, inst, F, inst_2, inst_prime, e_prime_4)
+  abbreviate AddCommGroup_6 = AddCommGroup{0}(Real)
+  abbreviate map_20 = ((term as "𝕜" : Type) ↦ map_19(term))(Real, toNontriviallyNormedFi_1, Real, instAddCommGroup, toAddCommGroup_1, Eq_reflexivity{1}(AddCommGroup_6, instAddCommGroup), Semiring_toModule_2, toModule_5)
+  abbreviate Module_28 = Module{0, 0}(Real, Real, toSemiring_1, toAddCommMonoid_4)
+  abbreviate map_21 = map_20((e_4 : Eq{1}(AddCommGroup_6, instAddCommGroup, toAddCommGroup_1)) ↦ heq_of_eq{1}(Module_28, Semiring_toModule_2, toModule_5, Eq_reflexivity{1}(Module_28, Semiring_toModule_2)), toTopologicalSpace_4, to_continuousSMul_1)
+  abbreviate Eq_35(u) = Eq_3(u)
+  abbreviate Eq_36(u) = Eq_35(u)(coe_19(u))
+  abbreviate coe_20 = coe_15(reCLM)
+  abbreviate coe_21(u) = coe_20(coe_9(toSpanSingleton_4(u), ofNat_5))
+  abbreviate Eq_37(u) = Eq_35(u)(coe_21(u))
+  abbreviate Eq_38(u) = Eq_3(u)
+  abbreviate map_22(u) = (a as "_a" : Real) ↦ Eq_38(u)(a)
+  abbreviate id_1(u) = id{0}(Eq_33(Eq_36(u), Eq_37(u)), congrArg_3(coe_12(comp_7(u), ofNat_5), coe_21(u), map_22(u), comp_apply_3(reCLM, toSpanSingleton_4(u), ofNat_5)))
+  abbreviate Eq_39(u) = Eq_35(u)(coe_20(ofReal_3(u)))
+  abbreviate id_2(u) = id{0}(Eq_33(Eq_37(u), Eq_39(u)), congrArg_1(coe_6(toSpanSingleton_4(u), ofNat_6), ofReal_3(u), (a as "_a" : Complex) ↦ Eq_38(u)(coe_20(a)), toSpanSingleton_apply__1(ofReal_3(u))))
+  abbreviate re_1(u) = re(ofReal_3(u))
+  abbreviate Eq_40(u) = Eq_35(u)(re_1(u))
+  abbreviate mpr_1(u) = mpr{0}(Eq_39(u), Eq_40(u), id{0}(Eq_33(Eq_39(u), Eq_40(u)), congrArg_3(coe_8(reCLM, ofReal_3(u)), re_1(u), map_22(u), reCLM_apply(ofReal_3(u)))))
+  abbreviate Eq_41(u) = Eq_35(u)(u)
+  abbreviate mpr_2(u) = mpr{0}(Eq_40(u), Eq_41(u), id{0}(Eq_33(Eq_40(u), Eq_41(u)), congrArg_3(re_1(u), u, map_22(u), ofReal_re(u))), Eq_reflexivity{1}(Real, u))
+  abbreviate map_23(f, u) = map_21(to_continuousSMul_1, f, Function_comp_4(f), Eq_reflexivity{1}(condition_1, f), u, coe_19(u), mpr{0}(Eq_36(u), Eq_37(u), id_1(u), mpr{0}(Eq_37(u), Eq_39(u), id_2(u), mpr_1(u)(mpr_2(u)))))
+  abbreviate HasFDerivAt_comp_4(z, f, u, hf) = HasFDerivAt_comp_2(map_7(f), toSpanSingleton_4(u), z, coe_18, reCLM, hasFDerivAt_2(reCLM, ofReal(f(z))), HasDerivAt_hasFDerivAt_1(map_7(f), z, continuousSMul_2, ofReal_3(u), hf))
+  abbreviate mpr_3(z, f, u, hf) = mpr{0}(HasDerivAt_6(z, f, u), HasDerivAt_7(z, f, u), eq_of_heq{1}(Prop, HasDerivAt_6(z, f, u), HasDerivAt_7(z, f, u), map_23(f, u)(z)), HasFDerivAt_hasDerivAt_1(Function_comp_4(f), z, to_continuousSMul_1, comp_7(u), HasFDerivAt_comp_4(z, f, u, hf)))
+  abbreviate Exists_intro_1(z, f, u, hf) = Exists_intro{1}(Real, (u_prime as "u'" : Real) ↦ And(Eq_1(ofReal(u), ofReal_1(u_prime)), HasDerivAt_4(f, u_prime, z)), u, intro(Eq_1(ofReal_3(u), ofReal_3(u)), HasDerivAt_6(z, f, u), reflexivity{1}(Complex, ofReal_3(u)), mpr_3(z, f, u, hf)))
+  abbreviate ndrec_13(z, f, u, u_2) = ndrec_1(z, f, u_2)((hf : HasDerivAt_2((y : Real) ↦ ofReal(f(y)), ofReal_2(u_2), z)) ↦ Exists_intro_1(z, f, u_2, hf), u)
+  abbreviate map_24 = (implicit z : Real) ↦ (implicit f : condition_1) ↦ (implicit u : Complex) ↦ (hf : HasDerivAt_5(z, f, u)) ↦ Exists_casesOn_1(z, f, u)(prf_1(z, f, u, hf), (u_2 as "u" : Real) ↦ (h : Eq_2(u, u_2)) ↦ ndrec_13(z, f, u, u_2)(h, hf))
+  by map_24
+end
+
+-- ∀ {e : ℂ → ℂ} {z : ℝ}, DifferentiableAt ℂ e ↑z → deriv (fun x => e ↑x) z = deriv e ↑z
+theorem deriv_comp_ofReal as "deriv.comp_ofReal"
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Real, denselyNormedField)
+  abbreviate toSeminormedCommRing_1 = toSeminormedCommRing{0}(Complex, toNormedCommRing{0}(Complex, instNormedField))
+  abbreviate toSeminormedAddCommGro_1 = toSeminormedAddCommGroup{0}(Complex, toNonUnitalSeminormedRing{0}(Complex, toNonUnitalSeminormedCommRing{0}(Complex, toSeminormedCommRing_1)))
+  abbreviate toNormedSpace_1 = toNormedSpace{0, 0}(Real, Complex, Real_instRCLike)
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Complex)
+  abbreviate toUniformSpace_1 = toUniformSpace{0}(Complex)
+  abbreviate toTopologicalSpace_2 = toTopologicalSpace_1(toUniformSpace_1(SeminormedRing_toPseudoMetricSpace{0}(Complex, toSeminormedRing{0}(Complex, toSeminormedCommRing_1))))
+  abbreviate deriv_1 = deriv{0, 0}(Real, toNontriviallyNormedFi_1, Complex, addCommGroup, toModule{0, 0}(Real, Complex, normedField, toSeminormedAddCommGro_1, toNormedSpace_1(toSeminormedAddCommGro_1, instInnerProductSpaceRealComplex)), toTopologicalSpace_2)
+  abbreviate condition_1 = ∀ (a : Complex), Complex
+  abbreviate toNontriviallyNormedFi_2 = toNontriviallyNormedField{0}(Complex, instDenselyNormedField)
+  abbreviate toNormedField_1 = toNormedField{0}(Complex, toNontriviallyNormedFi_2)
+  abbreviate Semiring_toModule_1 = Semiring_toModule{0}(Complex, toSemiring{0}(Complex, toDivisionSemiring{0}(Complex, toSemifield{0}(Complex, toField{0}(Complex, toNormedField_1)))))
+  abbreviate ofReal_1(z) = ofReal(z)
+  abbreviate DifferentiableAt_1 = DifferentiableAt{0, 0, 0}(Complex, toNontriviallyNormedFi_2, Complex, addCommGroup, Semiring_toModule_1, toTopologicalSpace_2, Complex, addCommGroup, Semiring_toModule_1)
+  abbreviate DifferentiableAt_2(e, z) = DifferentiableAt_1(toTopologicalSpace_2, e, ofReal_1(z))
+  abbreviate term_1(e, x) = e(ofReal_1(x))
+  abbreviate deriv_2 = deriv{0, 0}(Complex, toNontriviallyNormedFi_2, Complex)
+  abbreviate ofReal_2(z) = ofReal(z)
+  abbreviate condition_2(e) = ∀ (implicit z : Real), ∀ (hf : DifferentiableAt_2(e, z)), Eq{1}(Complex, deriv_1((x : Real) ↦ term_1(e, x), z), deriv_2(addCommGroup, Semiring_toModule_1, toTopologicalSpace_2, e, ofReal_2(z)))
+  show ∀ (implicit e : condition_1), condition_2(e)
+proof
+  abbreviate NormedAddCommGroup_toS_1 = NormedAddCommGroup_toSeminormedAddCommGroup{0}(Complex, instNormedAddCommGroup)
+  abbreviate toNormedSpace_2 = toNormedSpace{0, 0}(Complex, Complex, instRCLike, NormedAddCommGroup_toS_1, innerProductSpace{0}(Complex, instRCLike))
+  abbreviate deriv_3 = deriv_2(toAddCommGroup{0}(Complex, instNormedAddCommGroup), toModule{0, 0}(Complex, Complex, toNormedField_1, NormedAddCommGroup_toS_1, toNormedSpace_2), toTopologicalSpace_1(toUniformSpace_1(toPseudoMetricSpace{0}(Complex, NormedAddCommGroup_toS_1))))
+  abbreviate deriv_4(e, z) = deriv_3(e, ofReal_2(z))
+  abbreviate HasDerivAt_comp_ofReal_1(e, z, hf) = HasDerivAt_comp_ofReal(e, deriv_4(e, z), z, hasDerivAt{0, 0}(Complex, toNontriviallyNormedFi_2, Complex, instNormedAddCommGroup, toNormedSpace_2, e, ofReal_2(z), hf))
+  abbreviate HasDerivAt_deriv_1(e, z, hf) = HasDerivAt_deriv{0, 0}(Real, toNontriviallyNormedFi_1, Complex, instNormedAddCommGroup, toNormedSpace_1(NormedAddCommGroup_toS_1, instInnerProductSpaceRealComplex), (y : Real) ↦ term_1(e, y), deriv_4(e, z), z, HasDerivAt_comp_ofReal_1(e, z, hf))
+  by (implicit e : condition_1) ↦ (implicit z : Real) ↦ (hf : DifferentiableAt_2(e, z)) ↦ HasDerivAt_deriv_1(e, z, hf)
+end
+
+-- ∀ (x : ℝ), deriv Complex.ofReal x = 1
+theorem deriv_ofReal as "Complex.deriv_ofReal"
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Real, denselyNormedField)
+  abbreviate toSeminormedCommRing_1 = toSeminormedCommRing{0}(Complex, toNormedCommRing{0}(Complex, instNormedField))
+  abbreviate toSeminormedAddCommGro_1 = toSeminormedAddCommGroup{0}(Complex, toNonUnitalSeminormedRing{0}(Complex, toNonUnitalSeminormedCommRing{0}(Complex, toSeminormedCommRing_1)))
+  abbreviate toNormedSpace_1 = toNormedSpace{0, 0}(Real, Complex, Real_instRCLike)
+  abbreviate deriv_1 = deriv{0, 0}(Real, toNontriviallyNormedFi_1, Complex, addCommGroup, toModule{0, 0}(Real, Complex, normedField, toSeminormedAddCommGro_1, toNormedSpace_1(toSeminormedAddCommGro_1, instInnerProductSpaceRealComplex)), toTopologicalSpace{0}(Complex, toUniformSpace{0}(Complex, SeminormedRing_toPseudoMetricSpace{0}(Complex, toSeminormedRing{0}(Complex, toSeminormedCommRing_1)))))
+  abbreviate ofNat_1 = ofNat{0}(Complex, 1, toOfNat1{0}(Complex, instOne))
+  show ∀ (x : Real), Eq{1}(Complex, deriv_1(ofReal, x), ofNat_1)
+proof
+  abbreviate HasDerivAt_deriv_1(x) = HasDerivAt_deriv{0, 0}(Real, toNontriviallyNormedFi_1, Complex, instNormedAddCommGroup, toNormedSpace_1(NormedAddCommGroup_toSeminormedAddCommGroup{0}(Complex, instNormedAddCommGroup), instInnerProductSpaceRealComplex), ofReal, ofNat_1, x, hasDerivAt_ofReal(x))
+  by (x : Real) ↦ HasDerivAt_deriv_1(x)
+end
+
+-- ∀ (x : ℝ), DifferentiableAt ℝ Complex.ofReal x
+theorem differentiableAt_ofReal as "Complex.differentiableAt_ofReal"
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Real, denselyNormedField)
+  abbreviate toSeminormedCommRing_1 = toSeminormedCommRing{0}(Complex, toNormedCommRing{0}(Complex, instNormedField))
+  abbreviate toSeminormedAddCommGro_1 = toSeminormedAddCommGroup{0}(Complex, toNonUnitalSeminormedRing{0}(Complex, toNonUnitalSeminormedCommRing{0}(Complex, toSeminormedCommRing_1)))
+  abbreviate toNormedSpace_1 = toNormedSpace{0, 0}(Real, Complex, Real_instRCLike)
+  abbreviate DifferentiableAt_1 = DifferentiableAt{0, 0, 0}(Real, toNontriviallyNormedFi_1, Real, instAddCommGroup, Semiring_toModule{0}(Real, toSemiring{0}(Real, toDivisionSemiring{0}(Real, toSemifield{0}(Real, toField{0}(Real, toNormedField{0}(Real, toNontriviallyNormedFi_1)))))))
+  abbreviate DifferentiableAt_2 = DifferentiableAt_1(toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace)), Complex, addCommGroup, toModule{0, 0}(Real, Complex, normedField, toSeminormedAddCommGro_1, toNormedSpace_1(toSeminormedAddCommGro_1, instInnerProductSpaceRealComplex)))
+  abbreviate condition_1 = ∀ (x : Real), DifferentiableAt_2(toTopologicalSpace{0}(Complex, toUniformSpace{0}(Complex, SeminormedRing_toPseudoMetricSpace{0}(Complex, toSeminormedRing{0}(Complex, toSeminormedCommRing_1)))), ofReal, x)
+  show condition_1
+proof
+  abbreviate HasDerivAt_differentia_1 = HasDerivAt_differentiableAt{0, 0}(Real, toNontriviallyNormedFi_1, Complex, instNormedAddCommGroup, toNormedSpace_1(NormedAddCommGroup_toSeminormedAddCommGroup{0}(Complex, instNormedAddCommGroup), instInnerProductSpaceRealComplex), ofReal, ofNat{0}(Complex, 1, toOfNat1{0}(Complex, instOne)))
+  by (x : Real) ↦ HasDerivAt_differentia_1(x, hasDerivAt_ofReal(x))
+end
+
+-- ∀ {e : ℂ → ℂ}, Differentiable ℂ e → Differentiable ℝ fun x => e ↑x
+theorem comp_ofReal as "Differentiable.comp_ofReal"
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Real, denselyNormedField)
+  abbreviate toSeminormedCommRing_1 = toSeminormedCommRing{0}(Complex, toNormedCommRing{0}(Complex, instNormedField))
+  abbreviate toSeminormedAddCommGro_1 = toSeminormedAddCommGroup{0}(Complex, toNonUnitalSeminormedRing{0}(Complex, toNonUnitalSeminormedCommRing{0}(Complex, toSeminormedCommRing_1)))
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Complex, toUniformSpace{0}(Complex, SeminormedRing_toPseudoMetricSpace{0}(Complex, toSeminormedRing{0}(Complex, toSeminormedCommRing_1))))
+  abbreviate condition_1 = ∀ (a : Complex), Complex
+  abbreviate toNontriviallyNormedFi_2 = toNontriviallyNormedField{0}(Complex, instDenselyNormedField)
+  abbreviate Semiring_toModule_1 = Semiring_toModule{0}(Complex, toSemiring{0}(Complex, toDivisionSemiring{0}(Complex, toSemifield{0}(Complex, toField{0}(Complex, toNormedField{0}(Complex, toNontriviallyNormedFi_2))))))
+  abbreviate Differentiable_1 = Differentiable{0, 0, 0}(Complex, toNontriviallyNormedFi_2, Complex, addCommGroup, Semiring_toModule_1, toTopologicalSpace_1, Complex, addCommGroup, Semiring_toModule_1)
+  abbreviate Differentiable_2(e) = Differentiable_1(toTopologicalSpace_1, e)
+  abbreviate Differentiable_3 = Differentiable{0, 0, 0}(Real, toNontriviallyNormedFi_1, Real, instAddCommGroup, Semiring_toModule{0}(Real, toSemiring{0}(Real, toDivisionSemiring{0}(Real, toSemifield{0}(Real, toField{0}(Real, toNormedField{0}(Real, toNontriviallyNormedFi_1)))))))
+  abbreviate Differentiable_4 = Differentiable_3(toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace)), Complex, addCommGroup, toModule{0, 0}(Real, Complex, normedField, toSeminormedAddCommGro_1, toNormedSpace{0, 0}(Real, Complex, Real_instRCLike, toSeminormedAddCommGro_1, instInnerProductSpaceRealComplex)))
+  abbreviate ofReal_1(x) = ofReal(x)
+  show ∀ (implicit e : condition_1), ∀ (h : Differentiable_2(e)), Differentiable_4(toTopologicalSpace_1, (x : Real) ↦ e(ofReal_1(x)))
+proof
+  abbreviate differentiableAt_1 = differentiableAt{0, 0, 0}(Complex, toNontriviallyNormedFi_2, Complex, addCommGroup, Semiring_toModule_1, toTopologicalSpace_1, Complex, addCommGroup, Semiring_toModule_1)
+  by (implicit e : condition_1) ↦ (h : Differentiable_2(e)) ↦ (x : Real) ↦ DifferentiableAt_comp_ofReal(e, x, differentiableAt_1(toTopologicalSpace_1, e, ofReal_1(x), h))
+end
+
+-- ∀ {f : ℝ → ℝ}, Differentiable ℝ f → Differentiable ℝ fun y => ↑(f y)
+theorem ofReal_comp as "Differentiable.ofReal_comp"
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Real, denselyNormedField)
+  abbreviate toSeminormedCommRing_1 = toSeminormedCommRing{0}(Complex, toNormedCommRing{0}(Complex, instNormedField))
+  abbreviate toSeminormedAddCommGro_1 = toSeminormedAddCommGroup{0}(Complex, toNonUnitalSeminormedRing{0}(Complex, toNonUnitalSeminormedCommRing{0}(Complex, toSeminormedCommRing_1)))
+  abbreviate Semiring_toModule_1 = Semiring_toModule{0}(Real, toSemiring{0}(Real, toDivisionSemiring{0}(Real, toSemifield{0}(Real, toField{0}(Real, toNormedField{0}(Real, toNontriviallyNormedFi_1))))))
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace))
+  abbreviate Differentiable_1 = Differentiable{0, 0, 0}(Real, toNontriviallyNormedFi_1, Real, instAddCommGroup, Semiring_toModule_1, toTopologicalSpace_1)
+  abbreviate Differentiable_2 = Differentiable_1(Complex, addCommGroup, toModule{0, 0}(Real, Complex, normedField, toSeminormedAddCommGro_1, toNormedSpace{0, 0}(Real, Complex, Real_instRCLike, toSeminormedAddCommGro_1, instInnerProductSpaceRealComplex)))
+  abbreviate condition_1 = ∀ (a : Real), Real
+  abbreviate Differentiable_3(f) = Differentiable_1(Real, instAddCommGroup, Semiring_toModule_1, toTopologicalSpace_1, f)
+  abbreviate Differentiable_4(f) = Differentiable_2(toTopologicalSpace{0}(Complex, toUniformSpace{0}(Complex, SeminormedRing_toPseudoMetricSpace{0}(Complex, toSeminormedRing{0}(Complex, toSeminormedCommRing_1)))), (y : Real) ↦ ofReal(f(y)))
+  show ∀ (implicit f : condition_1), ∀ (hf : Differentiable_3(f)), Differentiable_4(f)
+proof
+  abbreviate differentiableAt_1 = differentiableAt{0, 0, 0}(Real, toNontriviallyNormedFi_1, Real, instAddCommGroup, Semiring_toModule_1, toTopologicalSpace_1, Real, instAddCommGroup, Semiring_toModule_1)
+  by (implicit f : condition_1) ↦ (hf : Differentiable_3(f)) ↦ (x : Real) ↦ DifferentiableAt_ofReal_comp(x, f, differentiableAt_1(toTopologicalSpace_1, f, x, hf))
+end
+
+-- ∀ {z : ℝ} {f : ℝ → ℝ}, DifferentiableAt ℝ (fun y => ↑(f y)) z ↔ DifferentiableAt ℝ f z
+theorem DifferentiableAt_ofReal_comp_iff as "DifferentiableAt.ofReal_comp_iff"
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Real, denselyNormedField)
+  abbreviate toModule_1 = toModule{0, 0}(Real, Complex)
+  abbreviate toSeminormedCommRing_1 = toSeminormedCommRing{0}(Complex, toNormedCommRing{0}(Complex, instNormedField))
+  abbreviate toSeminormedAddCommGro_1 = toSeminormedAddCommGroup{0}(Complex, toNonUnitalSeminormedRing{0}(Complex, toNonUnitalSeminormedCommRing{0}(Complex, toSeminormedCommRing_1)))
+  abbreviate toNormedSpace_1 = toNormedSpace{0, 0}(Real)
+  abbreviate toNormedSpace_2 = toNormedSpace_1(Complex, Real_instRCLike)
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Complex)
+  abbreviate toUniformSpace_1 = toUniformSpace{0}(Complex)
+  abbreviate toNormedField_1 = toNormedField{0}(Real, toNontriviallyNormedFi_1)
+  abbreviate Semiring_toModule_1 = Semiring_toModule{0}(Real, toSemiring{0}(Real, toDivisionSemiring{0}(Real, toSemifield{0}(Real, toField{0}(Real, toNormedField_1)))))
+  abbreviate toTopologicalSpace_2 = toTopologicalSpace{0}(Real)
+  abbreviate toUniformSpace_2 = toUniformSpace{0}(Real)
+  abbreviate toTopologicalSpace_3 = toTopologicalSpace_2(toUniformSpace_2(pseudoMetricSpace))
+  abbreviate DifferentiableAt_1 = DifferentiableAt{0, 0, 0}(Real, toNontriviallyNormedFi_1, Real, instAddCommGroup, Semiring_toModule_1, toTopologicalSpace_3)
+  abbreviate DifferentiableAt_2 = DifferentiableAt_1(Complex, addCommGroup, toModule_1(normedField, toSeminormedAddCommGro_1, toNormedSpace_2(toSeminormedAddCommGro_1, instInnerProductSpaceRealComplex)), toTopologicalSpace_1(toUniformSpace_1(SeminormedRing_toPseudoMetricSpace{0}(Complex, toSeminormedRing{0}(Complex, toSeminormedCommRing_1)))))
+  abbreviate condition_1 = ∀ (a : Real), Real
+  abbreviate DifferentiableAt_3 = DifferentiableAt_1(Real, instAddCommGroup, Semiring_toModule_1, toTopologicalSpace_3)
+  abbreviate DifferentiableAt_4(z, f) = DifferentiableAt_3(f, z)
+  abbreviate DifferentiableAt_5(z, f) = DifferentiableAt_2((y : Real) ↦ ofReal(f(y)), z)
+  show ∀ (implicit z : Real), ∀ (implicit f : condition_1), Iff(DifferentiableAt_5(z, f), DifferentiableAt_4(z, f))
+proof
+  abbreviate Eq_1 = Eq{1}(Complex)
+  abbreviate NormedAddCommGroup_toS_1 = NormedAddCommGroup_toSeminormedAddCommGroup{0}(Complex, instNormedAddCommGroup)
+  abbreviate toNormedSpace_3 = toNormedSpace_2(NormedAddCommGroup_toS_1, instInnerProductSpaceRealComplex)
+  abbreviate map_1(f) = (y : Real) ↦ ofReal(f(y))
+  abbreviate deriv_1 = deriv{0, 0}(Real, toNontriviallyNormedFi_1, Complex, toAddCommGroup{0}(Complex, instNormedAddCommGroup), toModule_1(toNormedField_1, NormedAddCommGroup_toS_1, toNormedSpace_3), toTopologicalSpace_1(toUniformSpace_1(toPseudoMetricSpace{0}(Complex, NormedAddCommGroup_toS_1))))
+  abbreviate toTopologicalSpace_4 = toTopologicalSpace_2(toUniformSpace_2(SeminormedRing_toPseudoMetricSpace{0}(Real, toSeminormedRing{0}(Real, toSeminormedCommRing{0}(Real, toNormedCommRing{0}(Real, toNormedField_1))))))
+  abbreviate toNonUnitalNonAssocRin_1 = toNonUnitalNonAssocRing{0}(Real, toNonUnitalNonAssocCommRing{0}(Real, toNonUnitalCommRing{0}(Real, commRing)))
+  abbreviate to_continuousSMul_1 = to_continuousSMul{0}(Real, toTopologicalSpace_4, instMul, toContinuousMul{0}(Real, toTopologicalSpace_4, toNonUnitalNonAssocSemiring{0}(Real, toNonUnitalNonAssocRin_1), toIsTopologicalSemiring{0}(Real, toTopologicalSpace_4, toNonUnitalNonAssocRin_1, instIsTopologicalRingReal)))
+  abbreviate HasDerivAt_1 = HasDerivAt{0, 0}(Real, toNontriviallyNormedFi_1, Real, instAddCommGroup, Semiring_toModule_1, toTopologicalSpace_3, to_continuousSMul_1)
+  abbreviate And_1(z, f, u_prime) = And(Eq_1(deriv_1((y : Real) ↦ ofReal(f(y)), z), ofReal(u_prime)), HasDerivAt_1(f, u_prime, z))
+  abbreviate map_2(z, f) = (u_prime as "u'" : Real) ↦ And_1(z, f, u_prime)
+  abbreviate of_hasDerivAt_ofReal_c_1(z, f, H) = of_hasDerivAt_ofReal_comp(z, f, deriv_1(map_1(f), z), hasDerivAt{0, 0}(Real, toNontriviallyNormedFi_1, Complex, instNormedAddCommGroup, toNormedSpace_3, map_1(f), z, H))
+  abbreviate Eq_2(z, f, u) = Eq_1(deriv_1((y : Real) ↦ ofReal(f(y)), z), ofReal(u))
+  abbreviate HasDerivAt_2(z, f, u) = HasDerivAt_1(f, u, z)
+  abbreviate HasDerivAt_differentia_1 = HasDerivAt_differentiableAt{0, 0}(Real, toNontriviallyNormedFi_1, Real, normedAddCommGroup, toNormedSpace_1(Real, Real_instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, Real_instRCLike)))
+  abbreviate casesOn_1(z, f, u, h) = casesOn{0}(Eq_2(z, f, u), HasDerivAt_2(z, f, u), (x : And(Eq_2(z, f, u), HasDerivAt_2(z, f, u))) ↦ DifferentiableAt_3(f, z), h, (left : Eq_2(z, f, u)) ↦ (hu as "hu₂" : HasDerivAt_1(f, u, z)) ↦ HasDerivAt_differentia_1(f, u, z, hu))
+  abbreviate map_3(z, f) = (H : DifferentiableAt_5(z, f)) ↦ Exists_casesOn{1}(Real, map_2(z, f), (x : Exists{1}(Real, map_2(z, f))) ↦ DifferentiableAt_3(f, z), of_hasDerivAt_ofReal_c_1(z, f, H), (u : Real) ↦ (h : And_1(z, f, u)) ↦ casesOn_1(z, f, u, h))
+  by (implicit z : Real) ↦ (implicit f : condition_1) ↦ Iff_intro(DifferentiableAt_5(z, f), DifferentiableAt_4(z, f), map_3(z, f), DifferentiableAt_ofReal_comp(z, f))
+end
+
+-- ∀ {f : ℝ → ℝ}, (Differentiable ℝ fun y => ↑(f y)) ↔ Differentiable ℝ f
+theorem ofReal_comp_iff as "Differentiable.ofReal_comp_iff"
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Real, denselyNormedField)
+  abbreviate toSeminormedCommRing_1 = toSeminormedCommRing{0}(Complex, toNormedCommRing{0}(Complex, instNormedField))
+  abbreviate toSeminormedAddCommGro_1 = toSeminormedAddCommGroup{0}(Complex, toNonUnitalSeminormedRing{0}(Complex, toNonUnitalSeminormedCommRing{0}(Complex, toSeminormedCommRing_1)))
+  abbreviate toModule_1 = toModule{0, 0}(Real, Complex, normedField, toSeminormedAddCommGro_1, toNormedSpace{0, 0}(Real, Complex, Real_instRCLike, toSeminormedAddCommGro_1, instInnerProductSpaceRealComplex))
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Complex, toUniformSpace{0}(Complex, SeminormedRing_toPseudoMetricSpace{0}(Complex, toSeminormedRing{0}(Complex, toSeminormedCommRing_1))))
+  abbreviate Semiring_toModule_1 = Semiring_toModule{0}(Real, toSemiring{0}(Real, toDivisionSemiring{0}(Real, toSemifield{0}(Real, toField{0}(Real, toNormedField{0}(Real, toNontriviallyNormedFi_1))))))
+  abbreviate toTopologicalSpace_2 = toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace))
+  abbreviate Differentiable_1 = Differentiable{0, 0, 0}(Real, toNontriviallyNormedFi_1, Real, instAddCommGroup, Semiring_toModule_1, toTopologicalSpace_2)
+  abbreviate condition_1 = ∀ (a : Real), Real
+  abbreviate map_1(f) = (y : Real) ↦ ofReal(f(y))
+  abbreviate condition_2 = ∀ (implicit f : condition_1), Iff(Differentiable_1(Complex, addCommGroup, toModule_1, toTopologicalSpace_1, map_1(f)), Differentiable_1(Real, instAddCommGroup, Semiring_toModule_1, toTopologicalSpace_2, f))
+  show condition_2
+proof
+  abbreviate DifferentiableAt_1 = DifferentiableAt{0, 0, 0}(Real, toNontriviallyNormedFi_1, Real, instAddCommGroup, Semiring_toModule_1, toTopologicalSpace_2)
+  abbreviate forall_congr_prime_1(f) = forall_congr_prime{1}(Real, DifferentiableAt_1(Complex, addCommGroup, toModule_1, toTopologicalSpace_1, map_1(f)), DifferentiableAt_1(Real, instAddCommGroup, Semiring_toModule_1, toTopologicalSpace_2, f))
+  by (implicit f : condition_1) ↦ forall_congr_prime_1(f)((x : Real) ↦ DifferentiableAt_ofReal_comp_iff(x, f))
+end
+
+-- ∀ {z : ℝ} {f : ℝ → ℝ}, deriv (fun y => ↑(f y)) z = ↑(deriv f z)
+theorem deriv_ofReal_comp as "deriv.ofReal_comp"
+  abbreviate Eq_1 = Eq{1}(Complex)
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Real, denselyNormedField)
+  abbreviate deriv_1 = deriv{0, 0}(Real, toNontriviallyNormedFi_1)
+  abbreviate deriv_2 = deriv_1(Complex)
+  abbreviate toModule_1 = toModule{0, 0}(Real)
+  abbreviate toModule_2 = toModule_1(Complex)
+  abbreviate toSeminormedCommRing_1 = toSeminormedCommRing{0}(Complex, toNormedCommRing{0}(Complex, instNormedField))
+  abbreviate toSeminormedAddCommGro_1 = toSeminormedAddCommGroup{0}(Complex, toNonUnitalSeminormedRing{0}(Complex, toNonUnitalSeminormedCommRing{0}(Complex, toSeminormedCommRing_1)))
+  abbreviate toNormedSpace_1 = toNormedSpace{0, 0}(Real)
+  abbreviate toNormedSpace_2 = toNormedSpace_1(Complex, Real_instRCLike)
+  abbreviate toModule_3 = toModule_2(normedField, toSeminormedAddCommGro_1, toNormedSpace_2(toSeminormedAddCommGro_1, instInnerProductSpaceRealComplex))
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Complex)
+  abbreviate toUniformSpace_1 = toUniformSpace{0}(Complex)
+  abbreviate toTopologicalSpace_2 = toTopologicalSpace_1(toUniformSpace_1(SeminormedRing_toPseudoMetricSpace{0}(Complex, toSeminormedRing{0}(Complex, toSeminormedCommRing_1))))
+  abbreviate deriv_3 = deriv_2(addCommGroup, toModule_3, toTopologicalSpace_2)
+  abbreviate toNormedField_1 = toNormedField{0}(Real, toNontriviallyNormedFi_1)
+  abbreviate Semiring_toModule_1 = Semiring_toModule{0}(Real, toSemiring{0}(Real, toDivisionSemiring{0}(Real, toSemifield{0}(Real, toField{0}(Real, toNormedField_1)))))
+  abbreviate toTopologicalSpace_3 = toTopologicalSpace{0}(Real)
+  abbreviate toUniformSpace_2 = toUniformSpace{0}(Real)
+  abbreviate toTopologicalSpace_4 = toTopologicalSpace_3(toUniformSpace_2(pseudoMetricSpace))
+  abbreviate condition_1 = ∀ (a : Real), Real
+  abbreviate deriv_4 = deriv_1(Real)
+  abbreviate deriv_7 = deriv_4(instAddCommGroup, Semiring_toModule_1, toTopologicalSpace_4)
+  abbreviate Eq_3(z, f) = Eq_1(deriv_3((y : Real) ↦ ofReal(f(y)), z), ofReal(deriv_7(f, z)))
+  show ∀ (implicit z : Real), ∀ (implicit f : condition_1), Eq_3(z, f)
+proof
+  abbreviate NormedAddCommGroup_toS_1 = NormedAddCommGroup_toSeminormedAddCommGroup{0}(Complex, instNormedAddCommGroup)
+  abbreviate toNormedSpace_3 = toNormedSpace_2(NormedAddCommGroup_toS_1, instInnerProductSpaceRealComplex)
+  abbreviate DifferentiableAt_1 = DifferentiableAt{0, 0, 0}(Real, toNontriviallyNormedFi_1, Real, instAddCommGroup, Semiring_toModule_1, toTopologicalSpace_4)
+  abbreviate map_1(f) = (y : Real) ↦ ofReal(f(y))
+  abbreviate DifferentiableAt_2 = DifferentiableAt_1(Real, instAddCommGroup, Semiring_toModule_1, toTopologicalSpace_4)
+  abbreviate toAddCommGroup_1 = toAddCommGroup{0}(Complex, instNormedAddCommGroup)
+  abbreviate DifferentiableAt_3(z, f) = DifferentiableAt_2(f, z)
+  abbreviate DifferentiableAt_4(z, f) = DifferentiableAt_1(Complex, addCommGroup, toModule_3, toTopologicalSpace_2, map_1(f), z)
+  abbreviate toAddCommGroup_2 = toAddCommGroup{0}(Real, normedAddCommGroup)
+  abbreviate NormedAddCommGroup_toS_2 = NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup)
+  abbreviate toNormedSpace_4 = toNormedSpace_1(Real, Real_instRCLike, NormedAddCommGroup_toS_2, toInnerProductSpaceReal{0}(Real, Real_instRCLike))
+  abbreviate deriv_5 = deriv_4(toAddCommGroup_2, toModule_1(Real, toNormedField_1, NormedAddCommGroup_toS_2, toNormedSpace_4), toTopologicalSpace_3(toUniformSpace_2(toPseudoMetricSpace{0}(Real, NormedAddCommGroup_toS_2))))
+  abbreviate deriv_6(z, f) = deriv_5(f, z)
+  abbreviate HasDerivAt_ofReal_comp_1(z, f, hf) = HasDerivAt_ofReal_comp(z, f, deriv_6(z, f), hasDerivAt{0, 0}(Real, toNontriviallyNormedFi_1, Real, normedAddCommGroup, toNormedSpace_4, f, z, hf))
+  abbreviate map_2(f) = (y : Real) ↦ ofReal(f(y))
+  abbreviate ofNat_1 = ofNat{0}(Real, 0)
+  abbreviate toOfNat0_1 = toOfNat0{0}(Real)
+  abbreviate ofNat_2 = ofNat_1(toOfNat0_1(NegZeroClass_toZero{0}(Real, toNegZeroClass{0}(Real, toSubNegZeroMonoid{0}(Real, toSubtractionMonoid{0}(Real, toDivisionAddCommMonoid{0}(Real, toAddCommGroup_2)))))))
+  abbreviate congrArg_1 = congrArg{1, 1}(Complex, Prop)
+  abbreviate Eq_2 = Eq{1}(Prop)
+  abbreviate HasDerivAt_deriv_1(z, f, hf) = HasDerivAt_deriv{0, 0}(Real, toNontriviallyNormedFi_1, Complex, instNormedAddCommGroup, toNormedSpace_3, map_1(f), ofReal(deriv_6(z, f)), z, HasDerivAt_ofReal_comp_1(z, f, hf))
+  abbreviate DifferentiableAt_5(z, f) = DifferentiableAt_2(f, z)
+  abbreviate Eq_4(z, f) = Eq_1(deriv_3(map_2(f), z))
+  abbreviate Eq_5(z, f) = Eq_4(z, f)(ofReal(deriv_7(f, z)))
+  abbreviate ofReal_1 = ofReal(ofNat_2)
+  abbreviate Eq_6(z, f) = Eq_4(z, f)(ofReal_1)
+  abbreviate congrArg_2(z, f) = congrArg{1, 1}(Real, Prop, deriv_5(f, z), ofNat_2, (a as "_a" : Real) ↦ Eq_1(deriv_3((y : Real) ↦ ofReal(f(y)), z), ofReal(a)))
+  abbreviate deriv_zero_of_not_diff_1 = deriv_zero_of_not_differentiableAt{0, 0}(Real, toNontriviallyNormedFi_1)
+  abbreviate mpr_1(z, f, hf) = mpr{0}(Eq_5(z, f), Eq_6(z, f), id{0}(Eq_2(Eq_5(z, f), Eq_6(z, f)), congrArg_2(z, f)(deriv_zero_of_not_diff_1(Real, normedAddCommGroup, toNormedSpace_4, f, z, hf))))
+  abbreviate ofNat_3 = ofNat{0}(Complex, 0)
+  abbreviate toOfNat0_2 = toOfNat0{0}(Complex)
+  abbreviate ofNat_4 = ofNat_3(toOfNat0_2(NegZeroClass_toZero{0}(Complex, toNegZeroClass{0}(Complex, toSubNegZeroMonoid{0}(Complex, toSubtractionMonoid{0}(Complex, toDivisionAddCommMonoid{0}(Complex, toAddCommGroup_1)))))))
+  abbreviate Eq_7 = Eq_1(ofNat_4)
+  abbreviate Eq_8 = Eq_7(ofReal_1)
+  abbreviate congrArg_3(z, f) = congrArg_1(deriv_2(toAddCommGroup_1, toModule_2(toNormedField_1, NormedAddCommGroup_toS_1, toNormedSpace_3), toTopologicalSpace_1(toUniformSpace_1(toPseudoMetricSpace{0}(Complex, NormedAddCommGroup_toS_1))), map_2(f), z))
+  abbreviate id_1(z, f, hf_prime) = id{0}(Eq_2(Eq_6(z, f), Eq_8), congrArg_3(z, f)(ofNat_4, (a as "_a" : Complex) ↦ Eq_1(a, ofReal_1), deriv_zero_of_not_diff_1(Complex, instNormedAddCommGroup, toNormedSpace_3, map_2(f), z, hf_prime)))
+  abbreviate ofNat_5 = ofNat_3(toOfNat0_2(instZero))
+  abbreviate Eq_9 = Eq_7(ofNat_5)
+  abbreviate id_2 = id{0}(Eq_2(Eq_8, Eq_9), congrArg_1(ofReal(ofNat_1(toOfNat0_1(Real_instZero))), ofNat_5, (a as "_a" : Complex) ↦ Eq_7(a), ofReal_zero))
+  abbreviate step_1(z, f, hf) = have hf_prime as "hf'" : Not(DifferentiableAt_4(z, f)) = mt(DifferentiableAt_4(z, f), DifferentiableAt_5(z, f), Iff_mp(DifferentiableAt_4(z, f), DifferentiableAt_5(z, f), DifferentiableAt_ofReal_comp_iff(z, f)), hf) in mpr_1(z, f, hf)(mpr{0}(Eq_6(z, f), Eq_8, id_1(z, f, hf_prime), mpr{0}(Eq_8, Eq_9, id_2, Eq_reflexivity{1}(Complex, ofNat_4))))
+  by (implicit z : Real) ↦ (implicit f : condition_1) ↦ dite{0}(Eq_3(z, f), DifferentiableAt_3(z, f), propDecidable(DifferentiableAt_3(z, f)), (hf : DifferentiableAt_3(z, f)) ↦ HasDerivAt_deriv_1(z, f, hf), (hf : Not(DifferentiableAt_3(z, f))) ↦ step_1(z, f, hf))
+end

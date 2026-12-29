@@ -1,0 +1,1378 @@
+-- Adapted from Anthropic's zeta23/Zeta23/Hypotheses.lean.
+-- Recovered from checked declarations at 6bb031d7ecd6f25331359cd20e5d4333f389da9b.
+-- Upstream notices follow.
+-- /-
+-- Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+-- Released under Apache 2.0 license as described in the file LICENSE.
+-- SPDX-License-Identifier: Apache-2.0
+-- -/
+-- /-
+-- Zeta23/Hypotheses.lean — the hypothesis ("axiom") boundary.
+--
+-- Canonical text: the paper.
+--
+-- PRINCIPLE: the fields of PaperInputs are PUBLISHED, CLASSICAL inputs,
+-- stated in the paper's own form with the paper's equation labels. Everything the paper itself derives
+-- (lem:poisson, prop:block, prop:tail, [eq:PiPfacts], [eq:Bdef], prop:trace, thm:traces, §6, taper facts
+-- [eq:phinorms]–[eq:psiints], …) is a proof obligation and must NOT be added here. There are NO Lean
+-- axiom declarations anywhere in this project: hypotheses are fields of the Prop-valued structure
+-- PaperInputs, which every headline theorem takes as an explicit argument, so #print axioms stays at
+-- {propext, Classical.choice, Quot.sound} and the trust boundary is exactly this file.
+--
+-- Every field below: docstring = paper label + verbatim paper statement + literature source + any
+-- deviation in shape (∃-constant form unless the constant is load-bearing).
+-- -/
+module Zeta23.Hypotheses
+import Zeta23.Defs
+import Mathlib.Analysis.Calculus.ContDiff.Defs
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+explicit arguments
+
+use "And" as And
+use "ArithmeticFunction" as ArithmeticFunction
+use "ArithmeticFunction.instFunLikeNat" as instFunLikeNat
+use "ArithmeticFunction.vonMangoldt" as vonMangoldt
+use "CommCStarAlgebra.toNormedCommRing" as toNormedCommRing
+use "CommSemiring.toSemiring" as toSemiring
+use "Complex" as Complex
+use "Complex.instAddCommMonoid" as instAddCommMonoid
+use "Complex.instCommSemiring" as instCommSemiring
+use "Complex.instDivInvMonoid" as instDivInvMonoid
+use "Complex.instMul" as instMul
+use "Complex.instNorm" as instNorm
+use "Complex.instNormedAddCommGroup" as instNormedAddCommGroup
+use "Complex.instStarRing" as instStarRing
+use "Complex.instZero" as instZero
+use "Complex.ofReal" as ofReal
+use "ContDiff" as ContDiff
+use "DFunLike.coe" as coe
+use "DecidableEq" as DecidableEq
+use "DenselyNormedField.toNontriviallyNormedField" as toNontriviallyNormedField
+use "DivInvMonoid.toDiv" as toDiv
+use "DivisionSemiring.toSemiring" as DivisionSemiring_toSemiring
+use "ENat" as ENat
+use "ENat.instNatCast" as instNatCast
+use "Eq" as Eq
+use "Exists" as Exists
+use "Field.toSemifield" as toSemifield
+use "Finset.Ioc" as Ioc
+use "Finset.sum" as sum
+use "Finset.univ" as univ
+use "Fintype" as Fintype
+use "FloorRing.toFloorSemiring" as toFloorSemiring
+use "Function.Injective" as Injective
+use "HAdd.hAdd" as hAdd
+use "HDiv.hDiv" as hDiv
+use "HMul.hMul" as hMul
+use "HPow.hPow" as hPow
+use "HSub.hSub" as hSub
+use "InnerProductSpace.toNormedSpace" as toNormedSpace
+use "LE.le" as le
+use "LT.lt" as lt
+use "MeasureTheory.Integrable" as Integrable
+use "MeasureTheory.MeasureSpace.toMeasurableSpace" as toMeasurableSpace
+use "MeasureTheory.MeasureSpace.volume" as volume
+use "MeasureTheory.integral" as integral
+use "Membership.mem" as mem
+use "Monoid.toNPow" as toNPow
+use "MonotoneOn" as MonotoneOn
+use "NPow.toPow" as toPow
+use "Nat" as Nat
+use "Nat.AtLeastTwo" as AtLeastTwo
+use "Nat.cast" as cast
+use "Nat.floor" as floor
+use "Nat.instAtLeastTwoHAddOfNat" as instAtLeastTwoHAddOfNat
+use "Nat.instLocallyFiniteOrder" as instLocallyFiniteOrder
+use "Nat.instNeZeroSucc" as instNeZeroSucc
+use "Nat.instPreorder" as instPreorder
+use "Ne" as Ne
+use "Neg.neg" as neg
+use "NonUnitalSeminormedCommRing.toNonUnitalSeminormedRing" as toNonUnitalSeminormedRing
+use "NonUnitalSeminormedRing.toSeminormedAddCommGroup" as toSeminormedAddCommGroup
+use "NontriviallyNormedField.toNormedField" as toNormedField
+use "Norm.norm" as norm
+use "NormedAddCommGroup.toSeminormedAddCommGroup" as NormedAddCommGroup_toSeminormedAddCommGroup
+use "NormedCommRing.toSeminormedCommRing" as toSeminormedCommRing
+use "NormedField.toField" as toField
+use "OfNat.ofNat" as ofNat
+use "One.toOfNat1" as toOfNat1
+use "PseudoMetricSpace.toUniformSpace" as toUniformSpace
+use "RCLike.toInnerProductSpaceReal" as toInnerProductSpaceReal
+use "Real" as Real
+use "Real.denselyNormedField" as denselyNormedField
+use "Real.exp" as exp
+use "Real.instAdd" as instAdd
+use "Real.instAddCommGroup" as instAddCommGroup
+use "Real.instAddCommMonoid" as Real_instAddCommMonoid
+use "Real.instAddGroup" as instAddGroup
+use "Real.instDivInvMonoid" as Real_instDivInvMonoid
+use "Real.instFloorRing" as instFloorRing
+use "Real.instLE" as instLE
+use "Real.instLT" as instLT
+use "Real.instMonoid" as instMonoid
+use "Real.instMul" as Real_instMul
+use "Real.instNatCast" as Real_instNatCast
+use "Real.instNeg" as instNeg
+use "Real.instOne" as instOne
+use "Real.instPreorder" as Real_instPreorder
+use "Real.instRCLike" as instRCLike
+use "Real.instRing" as instRing
+use "Real.instSub" as instSub
+use "Real.instZero" as Real_instZero
+use "Real.lattice" as lattice
+use "Real.linearOrder" as linearOrder
+use "Real.log" as log
+use "Real.measurableSpace" as measurableSpace
+use "Real.measureSpace" as measureSpace
+use "Real.normedAddCommGroup" as normedAddCommGroup
+use "Real.partialOrder" as partialOrder
+use "Real.pi" as pi
+use "Real.pseudoMetricSpace" as pseudoMetricSpace
+use "Real.semiring" as semiring
+use "Real.sqrt" as sqrt
+use "RingHom" as RingHom
+use "RingHom.instFunLike" as instFunLike
+use "Semifield.toDivisionSemiring" as toDivisionSemiring
+use "SeminormedAddCommGroup.toSeminormedAddGroup" as toSeminormedAddGroup
+use "SeminormedAddGroup.toContinuousENorm" as toContinuousENorm
+use "SeminormedCommRing.toNonUnitalSeminormedCommRing" as toNonUnitalSeminormedCommRing
+use "SeminormedCommRing.toSeminormedRing" as toSeminormedRing
+use "SeminormedRing.toPseudoMetricSpace" as toPseudoMetricSpace
+use "Semiring.toModule" as toModule
+use "Semiring.toNonAssocSemiring" as toNonAssocSemiring
+use "Set" as Set
+use "Set.Elem" as Elem
+use "Set.Icc" as Icc
+use "Set.Ici" as Ici
+use "Set.instLE" as Set_instLE
+use "Set.instMembership" as instMembership
+use "Subtype.val" as val
+use "Summable" as Summable
+use "SummationFilter.unconditional" as unconditional
+use "Top.top" as top
+use "UniformSpace.toTopologicalSpace" as toTopologicalSpace
+use "WithTop" as WithTop
+use "WithTop.natCast" as natCast
+use "WithTop.some" as some
+use "Zero.toOfNat0" as toOfNat0
+use "Zeta23.ZeroConfig" as ZeroConfig
+use "Zeta23.ZeroConfig.N" as N
+use "Zeta23.ZeroConfig.W" as W
+use "Zeta23.ZeroConfig.Wsummand" as Wsummand
+use "Zeta23.ZeroConfig.carrier" as carrier
+use "Zeta23.ell1" as ell1
+use "Zeta23.l" as l
+use "Zeta23.mu" as mu
+use "Zeta23.nuX" as nuX
+use "Zeta23.paperFT" as paperFT
+use "abs" as abs
+use "deriv" as deriv
+use "instAddNat" as instAddNat
+use "instCommCStarAlgebraComplex" as instCommCStarAlgebraComplex
+use "instHAdd" as instHAdd
+use "instHDiv" as instHDiv
+use "instHMul" as instHMul
+use "instHPow" as instHPow
+use "instHSub" as instHSub
+use "instInnerProductSpaceRealComplex" as instInnerProductSpaceRealComplex
+use "instOfNatAtLeastTwo" as instOfNatAtLeastTwo
+use "instOfNatNat" as instOfNatNat
+use "instTopENat" as instTopENat
+use "intervalIntegral" as intervalIntegral
+use "ite" as ite
+use "starRingEnd" as starRingEnd
+use "tsupport" as tsupport
+
+-- Prop
+family ChebyshevMertens as "Zeta23.ChebyshevMertens" parameters 0
+  type Prop
+  constructor mk
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, Real_instDivInvMonoid)))
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate abs_1 = abs{0}(Real, lattice, instAddGroup)
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul))
+  abbreviate hPow_1 = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))))
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate ofNat_3 = ofNat_2(2, instOfNatNat(2))
+  abbreviate Exists_1 = Exists{1}(Real)
+  abbreviate ofNat_4 = ofNat_2(1, instOfNatNat(1))
+  abbreviate ofNat_5 = ofNat_2(0, instOfNatNat(0))
+  abbreviate ofNat_6 = ofNat_1(2, instOfNatAtLeastTwo_1(2, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_4, instNeZeroSucc(ofNat_5))))
+  abbreviate le_2(x) = le_1(ofNat_6, x)
+  abbreviate Ioc_1(x) = Ioc{0}(Nat, instPreorder, instLocallyFiniteOrder, ofNat_5, floor{0}(Real, semiring, partialOrder, toFloorSemiring{0}(Real, instRing, linearOrder, instFloorRing), x))
+  abbreviate sum_1(x) = sum{0, 0}(Nat, Real, Real_instAddCommMonoid, Ioc_1(x))
+  abbreviate coe_1(n) = coe{1, 1, 1}(ArithmeticFunction{0}(Real, Real_instZero), Nat, (x : Nat) ↦ Real, instFunLikeNat{0}(Real, Real_instZero), vonMangoldt, n)
+  abbreviate hMul_2(C) = hMul_1(C)
+  abbreviate hMul_3(C, x) = hMul_2(C)(x)
+  abbreviate hDiv_2(n) = hDiv_1(coe_1(n))
+  abbreviate cast_1(n) = cast{0}(Real, Real_instNatCast, n)
+  abbreviate sqrt_1(n) = sqrt(cast_1(n))
+  abbreviate sqrt_2(x) = sqrt(x)
+  abbreviate le_3(x) = le_1(sum_1(x)((n : Nat) ↦ hDiv_2(n)(sqrt_1(n))), hMul_1(ofNat_1(3, instOfNatAtLeastTwo_1(3, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_3, instNeZeroSucc(ofNat_4)))), sqrt_2(x)))
+  abbreviate log_1(n) = log(cast_1(n))
+  abbreviate log_2(x) = log(x)
+  abbreviate condition_1(C) = ∀ (x : Real), ∀ (a : le_2(x)), le_1(sum_1(x)((n : Nat) ↦ hDiv_2(n)(hMul_1(sqrt_1(n), log_1(n)))), hDiv_1(hMul_2(C)(sqrt_2(x)), log_2(x)))
+  abbreviate hPow_2(n) = hPow_1(coe_1(n), ofNat_3)
+  abbreviate hDiv_3(n) = hDiv_1(hPow_2(n), cast_1(n))
+  abbreviate hPow_3(x) = hPow_1(log_2(x))
+  abbreviate hPow_4(x) = hPow_3(x)(ofNat_3)
+  abbreviate condition_2(C) = ∀ (x : Real), ∀ (a : le_2(x)), le_1(abs_1(hSub_1(sum_1(x)((n : Nat) ↦ hDiv_3(n)), hDiv_1(hPow_4(x), ofNat_6))), hMul_2(C)(log_2(x)))
+  abbreviate ofNat_7 = ofNat_1(6, instOfNatAtLeastTwo_1(6, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(5, instOfNatNat(5)), instNeZeroSucc(ofNat_2(4, instOfNatNat(4))))))
+  abbreviate hSub_2(x) = hSub_1(sum_1(x)((n : Nat) ↦ hMul_1(hDiv_3(n), hSub_1(log(x), log_1(n)))), hDiv_1(hPow_3(x)(ofNat_2(3, instOfNatNat(3))), ofNat_7))
+  abbreviate condition_3 = ∀ (cheb2a_2 as "cheb2a" : Exists_1((C : Real) ↦ condition_2(C))), ∀ (cheb2b_2 as "cheb2b" : Exists_1((C : Real) ↦ ∀ (x : Real), ∀ (a : le_2(x)), le_1(abs_1(hSub_2(x)), hMul_2(C)(hPow_4(x))))), ChebyshevMertens
+  abbreviate condition_4 = ∀ (cheb1d_2 as "cheb1d" : Exists_1((C : Real) ↦ ∀ (x : Real), ∀ (a : le_2(x)), le_1(sum_1(x)((n : Nat) ↦ hPow_2(n)), hMul_1(hMul_3(C, x), log_2(x))))), condition_3
+  abbreviate condition_5 = ∀ (cheb1a_2 as "cheb1a" : Exists_1((C : Real) ↦ ∀ (x : Real), ∀ (a : le_2(x)), le_1(sum_1(x)((n : Nat) ↦ coe_1(n)), hMul_3(C, x)))), ∀ (cheb1b_2 as "cheb1b" : Exists_1((x as "x₀" : Real) ↦ ∀ (x_2 as "x" : Real), ∀ (a : le_1(x, x_2)), le_3(x_2))), ∀ (cheb1c_2 as "cheb1c" : Exists_1((C : Real) ↦ condition_1(C))), condition_4
+  type condition_5
+  recursor rec
+end
+
+-- Prop
+family GammaFacts as "Zeta23.GammaFacts" parameters 0
+  type Prop
+  constructor GammaFacts_mk
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate ofNat_2 = ofNat_1(0, toOfNat0{0}(Real, Real_instZero))
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Real, denselyNormedField)
+  abbreviate toNormedSpace_1 = toNormedSpace{0, 0}(Real, Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike))
+  abbreviate neg_1 = neg{0}(Real, instNeg)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, Real_instDivInvMonoid)))
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate volume_1 = volume{0}(Real, measureSpace)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate abs_1 = abs{0}(Real, lattice, instAddGroup)
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul))
+  abbreviate hPow_1 = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))))
+  abbreviate ofNat_3 = ofNat{0}(Nat)
+  abbreviate ofNat_4 = ofNat_3(2, instOfNatNat(2))
+  abbreviate Exists_1 = Exists{1}(Real)
+  abbreviate ofNat_5 = ofNat_1(2, instOfNatAtLeastTwo_1(2, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_3(1, instOfNatNat(1)), instNeZeroSucc(ofNat_3(0, instOfNatNat(0))))))
+  abbreviate le_2(T, T_2) = le_1(T, T_2)
+  abbreviate mu_1(tau) = mu(tau)
+  abbreviate ContDiff_1 = ContDiff{0, 0, 0}(Real, toNontriviallyNormedFi_1, Real, normedAddCommGroup, toNormedSpace_1, Real, normedAddCommGroup, toNormedSpace_1, some{0}(ENat, top{0}(ENat, instTopENat)))
+  abbreviate mu_2 = mu(ofNat_2)
+  abbreviate ofNat_6 = ofNat_1(1, toOfNat1{0}(Real, instOne))
+  abbreviate le_3(tau) = le_1(ofNat_6, abs_1(tau))
+  abbreviate hMul_2 = hMul_1(ofNat_5)
+  abbreviate hMul_3 = hMul_2(pi)
+  abbreviate abs_2(tau) = abs_1(tau)
+  abbreviate hDiv_2(C) = hDiv_1(C)
+  abbreviate le_4(C, tau) = le_1(abs_1(hSub_1(mu(tau), hMul_1(hDiv_1(ofNat_6, hMul_3), log(hDiv_1(abs_2(tau), hMul_3))))), hDiv_2(C)(hPow_1(tau, ofNat_4)))
+  abbreviate deriv_1 = deriv{0, 0}(Real, toNontriviallyNormedFi_1, Real, instAddCommGroup, toModule{0}(Real, DivisionSemiring_toSemiring{0}(Real, toDivisionSemiring{0}(Real, toSemifield{0}(Real, toField{0}(Real, toNormedField{0}(Real, toNontriviallyNormedFi_1)))))))
+  abbreviate le_5(C, tau) = le_1(abs_1(deriv_1(toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace)), mu, tau)), hDiv_2(C)(abs_2(tau)))
+  abbreviate intervalIntegral_1 = intervalIntegral{0}(Real, normedAddCommGroup, toNormedSpace_1)
+  abbreviate hMul_4(T) = hMul_2(T)
+  abbreviate hMul_5(T) = hMul_1(T)
+  abbreviate ell1_1(T) = ell1(T)
+  abbreviate le_6(T) = le_1(abs_1(hSub_1(intervalIntegral_1((tau as "τ" : Real) ↦ mu_1(tau), T, hMul_4(T), volume_1), hDiv_1(hMul_5(T)(ell1_1(T)), hMul_3))))
+  abbreviate Exists_2 = Exists_1((C : Real) ↦ Exists_1((T as "T₀" : Real) ↦ ∀ (T_2 as "T" : Real), ∀ (a : le_2(T, T_2)), le_6(T_2)(hDiv_1(C, T_2))))
+  abbreviate hMul_6 = hMul_1(ofNat_1(4, instOfNatAtLeastTwo_1(4, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_3(3, instOfNatNat(3)), instNeZeroSucc(ofNat_4)))), hPow_1(pi, ofNat_4))
+  abbreviate hDiv_3(T) = hDiv_1(hMul_5(T)(hPow_1(ell1_1(T), ofNat_4)), hMul_6)
+  abbreviate hSub_2(T) = hSub_1(intervalIntegral_1((tau as "τ" : Real) ↦ hPow_1(mu_1(tau), ofNat_4), T, hMul_4(T), volume_1), hDiv_3(T))
+  abbreviate map_1(C) = (T as "T₀" : Real) ↦ ∀ (T_2 as "T" : Real), ∀ (a : le_2(T, T_2)), le_1(abs_1(hSub_2(T_2)), hDiv_1(hMul_1(C, hDiv_3(T_2)), hPow_1(l(T_2), ofNat_4)))
+  abbreviate condition_1 = ∀ (stirling_2 as "stirling" : Exists_1((C : Real) ↦ ∀ (tau as "τ" : Real), ∀ (a : le_3(tau)), le_4(C, tau))), ∀ (deriv_bound_2 as "deriv_bound" : Exists_1((C : Real) ↦ ∀ (tau as "τ" : Real), ∀ (a : le_3(tau)), le_5(C, tau))), ∀ (int_mu_2 as "int_mu" : Exists_2), ∀ (int_mu_sq_2 as "int_mu_sq" : Exists_1((C : Real) ↦ Exists_1(map_1(C)))), GammaFacts
+  abbreviate condition_2 = ∀ (monotoneOn_2 as "monotoneOn" : MonotoneOn{0, 0}(Real, Real, Real_instPreorder, Real_instPreorder, mu, Ici{0}(Real, Real_instPreorder, ofNat_2))), ∀ (mu_zero_le_2 as "mu_zero_le" : ∀ (tau as "τ" : Real), le_1(mu_2, mu_1(tau))), ∀ (neg_one_lt_mu_zero_2 as "neg_one_lt_mu_zero" : lt{0}(Real, instLT, neg_1(ofNat_6), mu_2)), condition_1
+  type ∀ (even_2 as "even" : ∀ (tau as "τ" : Real), Eq{1}(Real, mu(neg_1(tau)), mu_1(tau))), ∀ (smooth_2 as "smooth" : ContDiff_1(mu)), condition_2
+  recursor GammaFacts_rec
+end
+
+-- ℝ → Prop
+define MVHilbert as "Zeta23.MVHilbert" unfolding 31
+  type ∀ (C : Real), Prop
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, Real_instDivInvMonoid)))
+  abbreviate toNonAssocSemiring_1 = toNonAssocSemiring{0}(Complex, toSemiring{0}(Complex, instCommSemiring))
+  abbreviate coe_1 = coe{1, 1, 1}(RingHom{0, 0}(Complex, Complex, toNonAssocSemiring_1, toNonAssocSemiring_1), Complex, (x : Complex) ↦ Complex, instFunLike{0, 0}(Complex, Complex, toNonAssocSemiring_1, toNonAssocSemiring_1))
+  abbreviate term_1(delta, r) = delta(r)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub))
+  abbreviate term_2(freq, s) = freq(s)
+  abbreviate condition_1(iota, freq, delta, r, s) = ∀ (a : Ne{1}(iota, r, s)), le_1(delta(r), abs{0}(Real, lattice, instAddGroup, hSub_1(freq(r), term_2(freq, s))))
+  abbreviate norm_1 = norm{0}(Complex, instNorm)
+  abbreviate sum_1(iota) = sum{0, 0}(iota)
+  abbreviate univ_1(iota, inst) = univ{0}(iota, inst)
+  abbreviate ite_1(iota, inst, r, s) = ite{1}(Complex, Eq{1}(iota, r, s), inst(r, s), ofNat{0}(Complex, 0, toOfNat0{0}(Complex, instZero)))
+  abbreviate term_3(z, s) = z(s)
+  abbreviate hMul_1(x, z, r, s) = hMul{0, 0, 0}(Complex, Complex, Complex, instHMul{0}(Complex, instMul), x(r), coe_1(starRingEnd{0}(Complex, instCommSemiring, instStarRing), term_3(z, s)))
+  abbreviate hDiv_2(freq, x, z, r, s) = hDiv{0, 0, 0}(Complex, Complex, Complex, instHDiv{0}(Complex, toDiv{0}(Complex, instDivInvMonoid)), hMul_1(x, z, r, s), ofReal(hSub_1(term_2(freq, r), freq(s))))
+  abbreviate sum_2(iota, inst, inst_2, freq, x, z) = sum_1(iota)(Complex, instAddCommMonoid, univ_1(iota, inst), (r : iota) ↦ sum{0, 0}(iota, Complex, instAddCommMonoid, univ{0}(iota, inst), (s : iota) ↦ ite_1(iota, inst_2, r, s)(hDiv_2(freq, x, z, r, s))))
+  abbreviate hMul_2 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul))
+  abbreviate sum_3(iota, inst) = sum_1(iota)(Real, Real_instAddCommMonoid, univ_1(iota, inst))
+  abbreviate hPow_1 = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))))
+  abbreviate ofNat_1 = ofNat{0}(Nat, 2, instOfNatNat(2))
+  abbreviate term_4(delta, r) = delta(r)
+  abbreviate hMul_3(C, iota, inst, delta, x) = hMul_2(C, sqrt(sum_3(iota, inst)((r : iota) ↦ hDiv_1(hPow_1(norm_1(term_3(x, r)), ofNat_1), term_4(delta, r)))))
+  abbreviate hMul_4(C, iota, inst, delta, x, z) = hMul_2(hMul_3(C, iota, inst, delta, x), sqrt(sum_3(iota, inst)((r : iota) ↦ hDiv_1(hPow_1(norm_1(term_1(z, r)), ofNat_1), term_4(delta, r)))))
+  abbreviate condition_2(C, iota, inst, inst_2, freq, delta, x, z) = ∀ (a : ∀ (r : iota), lt{0}(Real, instLT, ofNat{0}(Real, 0, toOfNat0{0}(Real, Real_instZero)), term_1(delta, r))), ∀ (a_2 as "a" : ∀ (r : iota), ∀ (s : iota), condition_1(iota, freq, delta, r, s)), le_1(norm_1(sum_2(iota, inst, inst_2, freq, x, z)), hMul_4(C, iota, inst, delta, x, z))
+  abbreviate condition_3(C, iota, inst) = ∀ (instance inst_2 as "inst" : DecidableEq{1}(iota)), ∀ (freq : ∀ (a : iota), Real), ∀ (delta as "δ" : ∀ (a : iota), Real), ∀ (x : ∀ (a : iota), Complex), ∀ (z : ∀ (a : iota), Complex), ∀ (a : Injective{1, 1}(iota, Real, freq)), condition_2(C, iota, inst, inst_2, freq, delta, x, z)
+  value (C : Real) ↦ ∀ (iota as "ι" : Type), ∀ (instance inst : Fintype{0}(iota)), condition_3(C, iota, inst)
+end
+
+-- Zeta23.ZeroConfig → Prop
+family RiemannVonMangoldt as "Zeta23.RiemannVonMangoldt" parameters 1
+  type ∀ (Z : ZeroConfig), Prop
+  constructor RiemannVonMangoldt_mk
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate abs_1 = abs{0}(Real, lattice, instAddGroup)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul))
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate Exists_1 = Exists{1}(Real)
+  abbreviate ofNat_3 = ofNat_2(1, instOfNatNat(1))
+  abbreviate cast_1 = cast{0}(Real, Real_instNatCast)
+  abbreviate ofNat_4 = ofNat_1(1, toOfNat1{0}(Real, instOne))
+  abbreviate hMul_2 = hMul_1(ofNat_1(2, instOfNatAtLeastTwo_1(2, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_3, instNeZeroSucc(ofNat_2(0, instOfNatNat(0)))))))
+  abbreviate hMul_3(T) = hMul_1(hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, Real_instDivInvMonoid)), T, hMul_2(pi)), ell1(T))
+  abbreviate hAdd_1 = hAdd{0, 0, 0}(Real, Real, Real, instHAdd{0}(Real, instAdd))
+  abbreviate hAdd_2(t) = hAdd_1(abs_1(t), ofNat_1(3, instOfNatAtLeastTwo_1(3, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(2, instOfNatNat(2)), instNeZeroSucc(ofNat_3)))))
+  abbreviate And_1(Z, A) = And(le_1(ofNat_4, A), ∀ (t : Real), le_1(cast_1(N(Z, t, hAdd_1(t, ofNat_4))), hMul_1(A, log(hAdd_2(t)))))
+  abbreviate hSub_1(Z, T) = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), cast_1(N(Z, T, hMul_2(T))), hMul_3(T))
+  abbreviate map_1(Z) = (C : Real) ↦ Exists_1((T as "T₀" : Real) ↦ ∀ (T_2 as "T" : Real), ∀ (a : le_1(T, T_2)), le_1(abs_1(hSub_1(Z, T_2)), hMul_1(C, log(T_2))))
+  type ∀ (implicit Z : ZeroConfig), ∀ (main_2 as "main" : Exists_1(map_1(Z))), ∀ (local_count_2 as "local_count" : Exists_1((A as "A₀" : Real) ↦ And_1(Z, A))), RiemannVonMangoldt(Z)
+  recursor RiemannVonMangoldt_rec
+end
+
+-- (1 + 1).AtLeastTwo
+theorem ExplicitFormulaPaper_proof_1 as "Zeta23.ExplicitFormulaPaper._proof_1"
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate ofNat_2 = ofNat_1(1, instOfNatNat(1))
+  show AtLeastTwo(hAdd{0, 0, 0}(Nat, Nat, Nat, instHAdd{0}(Nat, instAddNat), ofNat_2, ofNat_2))
+proof
+  by instAtLeastTwoHAddOfNat(ofNat_2, instNeZeroSucc(ofNat_1(0, instOfNatNat(0))))
+end
+
+-- Zeta23.ZeroConfig → Prop
+define ExplicitFormulaPaper as "Zeta23.ExplicitFormulaPaper" unfolding 49
+  type ∀ (Z : ZeroConfig), Prop
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate condition_1 = ∀ (a : Real), Complex
+  abbreviate toNormedSpace_1 = toNormedSpace{0, 0}(Real)
+  abbreviate ContDiff_1 = ContDiff{0, 0, 0}(Real, toNontriviallyNormedField{0}(Real, denselyNormedField), Real, normedAddCommGroup, toNormedSpace_1(Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike)))
+  abbreviate toNormedSpace_2 = toNormedSpace_1(Complex, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Complex, instNormedAddCommGroup), instInnerProductSpaceRealComplex)
+  abbreviate WithTop_1 = WithTop{0}(ENat)
+  abbreviate ContDiff_2 = ContDiff_1(Complex, instNormedAddCommGroup, toNormedSpace_2, ofNat{0}(WithTop_1, 2, instOfNatAtLeastTwo{0}(WithTop_1, 2, natCast{0}(ENat, instNatCast), ExplicitFormulaPaper_proof_1)))
+  abbreviate ContDiff_3(f) = ContDiff_2(f)
+  abbreviate le_1(f) = le{0}(Set{0}(Real), Set_instLE{0}(Real), tsupport{0, 0}(Real, Complex, instZero, toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace)), f))
+  abbreviate Icc_1 = Icc{0}(Real, Real_instPreorder)
+  abbreviate neg_1 = neg{0}(Real, instNeg)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, Real_instDivInvMonoid)))
+  abbreviate ofNat_2 = ofNat_1(2, instOfNatAtLeastTwo{0}(Real, 2, Real_instNatCast, ExplicitFormulaPaper_proof_1))
+  abbreviate hDiv_2(L) = hDiv_1(L, ofNat_2)
+  abbreviate hDiv_3(L) = hDiv_1(L, ofNat_2)
+  abbreviate Elem_1(Z) = Elem{0}(Complex, carrier(Z))
+  abbreviate toSeminormedCommRing_1 = toSeminormedCommRing{0}(Complex, toNormedCommRing{0}(Complex, instCommCStarAlgebraComplex))
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Complex, toUniformSpace{0}(Complex, toPseudoMetricSpace{0}(Complex, toSeminormedRing{0}(Complex, toSeminormedCommRing_1))))
+  abbreviate Wsummand_1(Z, f, g, rho) = Wsummand(Z, f, g, val{1}(Complex, (x : Complex) ↦ mem{0, 0}(Complex, Set{0}(Complex), instMembership{0}(Complex), carrier(Z), x), rho))
+  abbreviate Integrable_1 = Integrable{0, 0}(Complex, toTopologicalSpace_1, toContinuousENorm{0}(Complex, toSeminormedAddGroup{0}(Complex, toSeminormedAddCommGroup{0}(Complex, toNonUnitalSeminormedRing{0}(Complex, toNonUnitalSeminormedCommRing{0}(Complex, toSeminormedCommRing_1))))))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Complex, Complex, Complex, instHMul{0}(Complex, instMul))
+  abbreviate ofReal_1(tau) = ofReal(tau)
+  abbreviate toNonAssocSemiring_1 = toNonAssocSemiring{0}(Complex, toSemiring{0}(Complex, instCommSemiring))
+  abbreviate coe_1 = coe{1, 1, 1}(RingHom{0, 0}(Complex, Complex, toNonAssocSemiring_1, toNonAssocSemiring_1), Complex, (x : Complex) ↦ Complex, instFunLike{0, 0}(Complex, Complex, toNonAssocSemiring_1, toNonAssocSemiring_1))
+  abbreviate hMul_2(L, f, g, tau) = hMul_1(hMul_1(paperFT(f, ofReal_1(tau)), coe_1(starRingEnd{0}(Complex, instCommSemiring, instStarRing), paperFT(g, ofReal_1(tau)))), ofReal(nuX(exp(L), tau)))
+  abbreviate map_1(L, f, g) = (tau as "τ" : Real) ↦ hMul_2(L, f, g, tau)
+  abbreviate volume_1 = volume{0}(Real, measureSpace)
+  abbreviate Eq_1(Z, L, f, g) = Eq{1}(Complex, W(Z, f, g), integral{0, 0}(Real, Complex, instNormedAddCommGroup, toNormedSpace_2, toMeasurableSpace{0}(Real, measureSpace), volume_1, map_1(L, f, g)))
+  abbreviate And_1(Z, L, f, g) = And(Summable{0, 0}(Complex, Elem_1(Z), instAddCommMonoid, toTopologicalSpace_1, (rho as "ρ" : Elem_1(Z)) ↦ Wsummand_1(Z, f, g, rho), unconditional{0}(Elem_1(Z))), And(Integrable_1(Real, measurableSpace, map_1(L, f, g), volume_1), Eq_1(Z, L, f, g)))
+  abbreviate condition_2(Z, L, f) = ∀ (g : condition_1), ∀ (a : ContDiff_3(f)), ∀ (a_2 as "a" : ContDiff_3(g)), ∀ (a_3 as "a" : le_1(f)(Icc_1(neg_1(hDiv_2(L)), hDiv_2(L)))), ∀ (a_4 as "a" : le_1(g)(Icc_1(neg_1(hDiv_3(L)), hDiv_3(L)))), And_1(Z, L, f, g)
+  value (Z : ZeroConfig) ↦ ∀ (L : Real), ∀ (a : lt{0}(Real, instLT, ofNat_1(0, toOfNat0{0}(Real, Real_instZero)), L)), ∀ (f : condition_1), condition_2(Z, L, f)
+end
+
+-- {motive : Zeta23.ChebyshevMertens → Sort u} →
+--   (t : Zeta23.ChebyshevMertens) →
+--     ((cheb1a :
+--           ∃ C,
+--             ∀ (x : ℝ), 2 ≤ x → ∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n ≤ C * x) →
+--         (cheb1b :
+--             ∃ x₀,
+--               ∀ (x : ℝ),
+--                 x₀ ≤ x → ∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n / √↑n ≤ 3 * √x) →
+--           (cheb1c :
+--               ∃ C,
+--                 ∀ (x : ℝ),
+--                   2 ≤ x →
+--                     ∑ n ∈ Finset.Ioc 0 ⌊x⌋₊,
+--                         ArithmeticFunction.vonMangoldt n / (√↑n * Real.log ↑n) ≤
+--                       C * √x / Real.log x) →
+--             (cheb1d :
+--                 ∃ C,
+--                   ∀ (x : ℝ),
+--                     2 ≤ x →
+--                       ∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n ^ 2 ≤
+--                         C * x * Real.log x) →
+--               (cheb2a :
+--                   ∃ C,
+--                     ∀ (x : ℝ),
+--                       2 ≤ x →
+--                         |∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n ^ 2 / ↑n -
+--                               Real.log x ^ 2 / 2| ≤
+--                           C * Real.log x) →
+--                 (cheb2b :
+--                     ∃ C,
+--                       ∀ (x : ℝ),
+--                         2 ≤ x →
+--                           |∑ n ∈ Finset.Ioc 0 ⌊x⌋₊,
+--                                   ArithmeticFunction.vonMangoldt n ^ 2 / ↑n *
+--                                     (Real.log x - Real.log ↑n) -
+--                                 Real.log x ^ 3 / 6| ≤
+--                             C * Real.log x ^ 2) →
+--                   motive ⋯) →
+--       motive t
+define casesOn as "Zeta23.ChebyshevMertens.casesOn"{u} abbreviation reduction reducible
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, Real_instDivInvMonoid)))
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate abs_1 = abs{0}(Real, lattice, instAddGroup)
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul))
+  abbreviate hPow_1 = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))))
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate ofNat_3 = ofNat_2(2, instOfNatNat(2))
+  abbreviate condition_1 = ∀ (t : ChebyshevMertens), Sort{u}
+  abbreviate Exists_1 = Exists{1}(Real)
+  abbreviate ofNat_4 = ofNat_2(1, instOfNatNat(1))
+  abbreviate ofNat_5 = ofNat_2(0, instOfNatNat(0))
+  abbreviate ofNat_6 = ofNat_1(2, instOfNatAtLeastTwo_1(2, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_4, instNeZeroSucc(ofNat_5))))
+  abbreviate le_2(x) = le_1(ofNat_6, x)
+  abbreviate Ioc_1(x) = Ioc{0}(Nat, instPreorder, instLocallyFiniteOrder, ofNat_5, floor{0}(Real, semiring, partialOrder, toFloorSemiring{0}(Real, instRing, linearOrder, instFloorRing), x))
+  abbreviate sum_1(x) = sum{0, 0}(Nat, Real, Real_instAddCommMonoid, Ioc_1(x))
+  abbreviate coe_1(n) = coe{1, 1, 1}(ArithmeticFunction{0}(Real, Real_instZero), Nat, (x : Nat) ↦ Real, instFunLikeNat{0}(Real, Real_instZero), vonMangoldt, n)
+  abbreviate hMul_2(C) = hMul_1(C)
+  abbreviate hMul_3(C, x) = hMul_2(C)(x)
+  abbreviate Exists_2 = Exists_1((C : Real) ↦ ∀ (x : Real), ∀ (a : le_2(x)), le_1(sum_1(x)((n : Nat) ↦ coe_1(n)), hMul_3(C, x)))
+  abbreviate hDiv_2(n) = hDiv_1(coe_1(n))
+  abbreviate cast_1(n) = cast{0}(Real, Real_instNatCast, n)
+  abbreviate sqrt_1(n) = sqrt(cast_1(n))
+  abbreviate sqrt_2(x) = sqrt(x)
+  abbreviate le_3(x) = le_1(sum_1(x)((n : Nat) ↦ hDiv_2(n)(sqrt_1(n))), hMul_1(ofNat_1(3, instOfNatAtLeastTwo_1(3, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_3, instNeZeroSucc(ofNat_4)))), sqrt_2(x)))
+  abbreviate Exists_3 = Exists_1((x as "x₀" : Real) ↦ ∀ (x_2 as "x" : Real), ∀ (a : le_1(x, x_2)), le_3(x_2))
+  abbreviate log_1(n) = log(cast_1(n))
+  abbreviate log_2(x) = log(x)
+  abbreviate condition_2(C) = ∀ (x : Real), ∀ (a : le_2(x)), le_1(sum_1(x)((n : Nat) ↦ hDiv_2(n)(hMul_1(sqrt_1(n), log_1(n)))), hDiv_1(hMul_2(C)(sqrt_2(x)), log_2(x)))
+  abbreviate Exists_4 = Exists_1((C : Real) ↦ condition_2(C))
+  abbreviate hPow_2(n) = hPow_1(coe_1(n), ofNat_3)
+  abbreviate Exists_5 = Exists_1((C : Real) ↦ ∀ (x : Real), ∀ (a : le_2(x)), le_1(sum_1(x)((n : Nat) ↦ hPow_2(n)), hMul_1(hMul_3(C, x), log_2(x))))
+  abbreviate hDiv_3(n) = hDiv_1(hPow_2(n), cast_1(n))
+  abbreviate hPow_3(x) = hPow_1(log_2(x))
+  abbreviate hPow_4(x) = hPow_3(x)(ofNat_3)
+  abbreviate condition_3(C) = ∀ (x : Real), ∀ (a : le_2(x)), le_1(abs_1(hSub_1(sum_1(x)((n : Nat) ↦ hDiv_3(n)), hDiv_1(hPow_4(x), ofNat_6))), hMul_2(C)(log_2(x)))
+  abbreviate Exists_6 = Exists_1((C : Real) ↦ condition_3(C))
+  abbreviate ofNat_7 = ofNat_1(6, instOfNatAtLeastTwo_1(6, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(5, instOfNatNat(5)), instNeZeroSucc(ofNat_2(4, instOfNatNat(4))))))
+  abbreviate hSub_2(x) = hSub_1(sum_1(x)((n : Nat) ↦ hMul_1(hDiv_3(n), hSub_1(log(x), log_1(n)))), hDiv_1(hPow_3(x)(ofNat_2(3, instOfNatNat(3))), ofNat_7))
+  abbreviate Exists_7 = Exists_1((C : Real) ↦ ∀ (x : Real), ∀ (a : le_2(x)), le_1(abs_1(hSub_2(x)), hMul_2(C)(hPow_4(x))))
+  abbreviate condition_4(motive, cheb1a_2, cheb1b_2, cheb1c_2, cheb1d_2) = ∀ (cheb2a_2 as "cheb2a" : Exists_6), ∀ (cheb2b_2 as "cheb2b" : Exists_7), motive(mk(cheb1a_2, cheb1b_2, cheb1c_2, cheb1d_2, cheb2a_2, cheb2b_2))
+  abbreviate condition_5(motive) = ∀ (cheb1a_2 as "cheb1a" : Exists_2), ∀ (cheb1b_2 as "cheb1b" : Exists_3), ∀ (cheb1c_2 as "cheb1c" : Exists_4), ∀ (cheb1d_2 as "cheb1d" : Exists_5), condition_4(motive, cheb1a_2, cheb1b_2, cheb1c_2, cheb1d_2)
+  type ∀ (implicit motive : condition_1), ∀ (t : ChebyshevMertens), ∀ (mk_2 as "mk" : condition_5(motive)), motive(t)
+  abbreviate map_1(mk_2, cheb1a_2, cheb1b_2, cheb1c_2) = (cheb1d_2 as "cheb1d" : Exists_5) ↦ (cheb2a_2 as "cheb2a" : Exists_6) ↦ (cheb2b_2 as "cheb2b" : Exists_7) ↦ mk_2(cheb1a_2, cheb1b_2, cheb1c_2, cheb1d_2, cheb2a_2, cheb2b_2)
+  value (implicit motive : condition_1) ↦ (t : ChebyshevMertens) ↦ (mk_2 as "mk" : condition_5(motive)) ↦ rec{u}(motive, (cheb1a_2 as "cheb1a" : Exists_2) ↦ (cheb1b_2 as "cheb1b" : Exists_3) ↦ (cheb1c_2 as "cheb1c" : Exists_4) ↦ map_1(mk_2, cheb1a_2, cheb1b_2, cheb1c_2), t)
+end
+
+-- Zeta23.ChebyshevMertens →
+--   ∃ C, ∀ (x : ℝ), 2 ≤ x → ∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n ≤ C * x
+theorem cheb1a as "Zeta23.ChebyshevMertens.cheb1a"
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate ofNat_2 = ofNat_1(0, instOfNatNat(0))
+  abbreviate ofNat_3 = ofNat{0}(Real, 2, instOfNatAtLeastTwo{0}(Real, 2, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(1, instOfNatNat(1)), instNeZeroSucc(ofNat_2))))
+  abbreviate Ioc_1(x) = Ioc{0}(Nat, instPreorder, instLocallyFiniteOrder, ofNat_2, floor{0}(Real, semiring, partialOrder, toFloorSemiring{0}(Real, instRing, linearOrder, instFloorRing), x))
+  abbreviate map_1 = (n : Nat) ↦ coe{1, 1, 1}(ArithmeticFunction{0}(Real, Real_instZero), Nat, (x : Nat) ↦ Real, instFunLikeNat{0}(Real, Real_instZero), vonMangoldt, n)
+  abbreviate le_2(C, x) = le_1(sum{0, 0}(Nat, Real, Real_instAddCommMonoid, Ioc_1(x), map_1), hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul), C, x))
+  show ∀ (self : ChebyshevMertens), Exists{1}(Real, (C : Real) ↦ ∀ (x : Real), ∀ (a : le_1(ofNat_3, x)), le_2(C, x))
+proof
+  by (self : ChebyshevMertens) ↦ project(ChebyshevMertens, 0, self)
+end
+
+-- Zeta23.ChebyshevMertens →
+--   ∃ x₀, ∀ (x : ℝ), x₀ ≤ x → ∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n / √↑n ≤ 3 * √x
+theorem cheb1b as "Zeta23.ChebyshevMertens.cheb1b"
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate Ioc_1(x) = Ioc{0}(Nat, instPreorder, instLocallyFiniteOrder, ofNat_1(0, instOfNatNat(0)), floor{0}(Real, semiring, partialOrder, toFloorSemiring{0}(Real, instRing, linearOrder, instFloorRing), x))
+  abbreviate hDiv_1(n) = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, Real_instDivInvMonoid)), coe{1, 1, 1}(ArithmeticFunction{0}(Real, Real_instZero), Nat, (x : Nat) ↦ Real, instFunLikeNat{0}(Real, Real_instZero), vonMangoldt, n))
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 3, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(2, instOfNatNat(2)), instNeZeroSucc(ofNat_1(1, instOfNatNat(1)))))
+  abbreviate le_2(x) = le_1(sum{0, 0}(Nat, Real, Real_instAddCommMonoid, Ioc_1(x), (n : Nat) ↦ hDiv_1(n)(sqrt(cast{0}(Real, Real_instNatCast, n)))), hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul), ofNat{0}(Real, 3, instOfNatAtLeastTwo_1), sqrt(x)))
+  show ∀ (self : ChebyshevMertens), Exists{1}(Real, (x as "x₀" : Real) ↦ ∀ (x_2 as "x" : Real), ∀ (a : le_1(x, x_2)), le_2(x_2))
+proof
+  by (self : ChebyshevMertens) ↦ project(ChebyshevMertens, 1, self)
+end
+
+-- Zeta23.ChebyshevMertens →
+--   ∃ C,
+--     ∀ (x : ℝ),
+--       2 ≤ x →
+--         ∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n / (√↑n * Real.log ↑n) ≤
+--           C * √x / Real.log x
+theorem cheb1c as "Zeta23.ChebyshevMertens.cheb1c"
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, Real_instDivInvMonoid)))
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul))
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate ofNat_2 = ofNat_1(0, instOfNatNat(0))
+  abbreviate ofNat_3 = ofNat{0}(Real, 2, instOfNatAtLeastTwo{0}(Real, 2, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(1, instOfNatNat(1)), instNeZeroSucc(ofNat_2))))
+  abbreviate Ioc_1(x) = Ioc{0}(Nat, instPreorder, instLocallyFiniteOrder, ofNat_2, floor{0}(Real, semiring, partialOrder, toFloorSemiring{0}(Real, instRing, linearOrder, instFloorRing), x))
+  abbreviate hDiv_2(n) = hDiv_1(coe{1, 1, 1}(ArithmeticFunction{0}(Real, Real_instZero), Nat, (x : Nat) ↦ Real, instFunLikeNat{0}(Real, Real_instZero), vonMangoldt, n))
+  abbreviate cast_1(n) = cast{0}(Real, Real_instNatCast, n)
+  abbreviate le_2(C, x) = le_1(sum{0, 0}(Nat, Real, Real_instAddCommMonoid, Ioc_1(x), (n : Nat) ↦ hDiv_2(n)(hMul_1(sqrt(cast_1(n)), log(cast_1(n))))), hDiv_1(hMul_1(C, sqrt(x)), log(x)))
+  show ∀ (self : ChebyshevMertens), Exists{1}(Real, (C : Real) ↦ ∀ (x : Real), ∀ (a : le_1(ofNat_3, x)), le_2(C, x))
+proof
+  by (self : ChebyshevMertens) ↦ project(ChebyshevMertens, 2, self)
+end
+
+-- Zeta23.ChebyshevMertens →
+--   ∃ C,
+--     ∀ (x : ℝ),
+--       2 ≤ x → ∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n ^ 2 ≤ C * x * Real.log x
+theorem cheb1d as "Zeta23.ChebyshevMertens.cheb1d"
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul))
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate ofNat_2 = ofNat_1(0, instOfNatNat(0))
+  abbreviate ofNat_3 = ofNat{0}(Real, 2, instOfNatAtLeastTwo{0}(Real, 2, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(1, instOfNatNat(1)), instNeZeroSucc(ofNat_2))))
+  abbreviate Ioc_1(x) = Ioc{0}(Nat, instPreorder, instLocallyFiniteOrder, ofNat_2, floor{0}(Real, semiring, partialOrder, toFloorSemiring{0}(Real, instRing, linearOrder, instFloorRing), x))
+  abbreviate hPow_1(n) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), coe{1, 1, 1}(ArithmeticFunction{0}(Real, Real_instZero), Nat, (x : Nat) ↦ Real, instFunLikeNat{0}(Real, Real_instZero), vonMangoldt, n))
+  abbreviate le_2(C, x) = le_1(sum{0, 0}(Nat, Real, Real_instAddCommMonoid, Ioc_1(x), (n : Nat) ↦ hPow_1(n)(ofNat_1(2, instOfNatNat(2)))), hMul_1(hMul_1(C, x), log(x)))
+  show ∀ (self : ChebyshevMertens), Exists{1}(Real, (C : Real) ↦ ∀ (x : Real), ∀ (a : le_1(ofNat_3, x)), le_2(C, x))
+proof
+  by (self : ChebyshevMertens) ↦ project(ChebyshevMertens, 3, self)
+end
+
+-- Zeta23.ChebyshevMertens →
+--   ∃ C,
+--     ∀ (x : ℝ),
+--       2 ≤ x →
+--         |∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n ^ 2 / ↑n - Real.log x ^ 2 / 2| ≤
+--           C * Real.log x
+theorem cheb2a as "Zeta23.ChebyshevMertens.cheb2a"
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, Real_instDivInvMonoid)))
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate hPow_1 = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))))
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate ofNat_2 = ofNat_1(2, instOfNatNat(2))
+  abbreviate ofNat_3 = ofNat_1(0, instOfNatNat(0))
+  abbreviate ofNat_4 = ofNat{0}(Real, 2, instOfNatAtLeastTwo{0}(Real, 2, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(1, instOfNatNat(1)), instNeZeroSucc(ofNat_3))))
+  abbreviate Ioc_1(x) = Ioc{0}(Nat, instPreorder, instLocallyFiniteOrder, ofNat_3, floor{0}(Real, semiring, partialOrder, toFloorSemiring{0}(Real, instRing, linearOrder, instFloorRing), x))
+  abbreviate log_1(x) = log(x)
+  abbreviate hPow_2(n) = hPow_1(coe{1, 1, 1}(ArithmeticFunction{0}(Real, Real_instZero), Nat, (x : Nat) ↦ Real, instFunLikeNat{0}(Real, Real_instZero), vonMangoldt, n))
+  abbreviate hSub_1(x) = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), sum{0, 0}(Nat, Real, Real_instAddCommMonoid, Ioc_1(x), (n : Nat) ↦ hDiv_1(hPow_2(n)(ofNat_2), cast{0}(Real, Real_instNatCast, n))))
+  abbreviate le_2(C, x) = le_1(abs{0}(Real, lattice, instAddGroup, hSub_1(x)(hDiv_1(hPow_1(log_1(x), ofNat_2), ofNat_4))), hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul), C, log_1(x)))
+  show ∀ (self : ChebyshevMertens), Exists{1}(Real, (C : Real) ↦ ∀ (x : Real), ∀ (a : le_1(ofNat_4, x)), le_2(C, x))
+proof
+  by (self : ChebyshevMertens) ↦ project(ChebyshevMertens, 4, self)
+end
+
+-- Zeta23.ChebyshevMertens →
+--   ∃ C,
+--     ∀ (x : ℝ),
+--       2 ≤ x →
+--         |∑ n ∈ Finset.Ioc 0 ⌊x⌋₊,
+--                 ArithmeticFunction.vonMangoldt n ^ 2 / ↑n * (Real.log x - Real.log ↑n) -
+--               Real.log x ^ 3 / 6| ≤
+--           C * Real.log x ^ 2
+theorem cheb2b as "Zeta23.ChebyshevMertens.cheb2b"
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, Real_instDivInvMonoid)))
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul))
+  abbreviate hPow_1 = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))))
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate ofNat_3 = ofNat_2(2, instOfNatNat(2))
+  abbreviate ofNat_4 = ofNat_2(0, instOfNatNat(0))
+  abbreviate le_2(x) = le_1(ofNat_1(2, instOfNatAtLeastTwo_1(2, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(1, instOfNatNat(1)), instNeZeroSucc(ofNat_4)))), x)
+  abbreviate Ioc_1(x) = Ioc{0}(Nat, instPreorder, instLocallyFiniteOrder, ofNat_4, floor{0}(Real, semiring, partialOrder, toFloorSemiring{0}(Real, instRing, linearOrder, instFloorRing), x))
+  abbreviate cast_1(n) = cast{0}(Real, Real_instNatCast, n)
+  abbreviate hPow_2(n) = hPow_1(coe{1, 1, 1}(ArithmeticFunction{0}(Real, Real_instZero), Nat, (x : Nat) ↦ Real, instFunLikeNat{0}(Real, Real_instZero), vonMangoldt, n))
+  abbreviate hPow_3(x) = hPow_1(log(x))
+  abbreviate sum_1(x) = sum{0, 0}(Nat, Real, Real_instAddCommMonoid, Ioc_1(x), (n : Nat) ↦ hMul_1(hDiv_1(hPow_2(n)(ofNat_3), cast_1(n)), hSub_1(log(x), log(cast_1(n)))))
+  abbreviate ofNat_5 = ofNat_1(6, instOfNatAtLeastTwo_1(6, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(5, instOfNatNat(5)), instNeZeroSucc(ofNat_2(4, instOfNatNat(4))))))
+  abbreviate le_3(x) = le_1(abs{0}(Real, lattice, instAddGroup, hSub_1(sum_1(x), hDiv_1(hPow_3(x)(ofNat_2(3, instOfNatNat(3))), ofNat_5))))
+  show ∀ (self : ChebyshevMertens), Exists{1}(Real, (C : Real) ↦ ∀ (x : Real), ∀ (a : le_2(x)), le_3(x)(hMul_1(C, hPow_3(x)(ofNat_3))))
+proof
+  by (self : ChebyshevMertens) ↦ project(ChebyshevMertens, 5, self)
+end
+
+-- {motive : Zeta23.ChebyshevMertens → Sort u} →
+--   (t : Zeta23.ChebyshevMertens) →
+--     ((cheb1a :
+--           ∃ C,
+--             ∀ (x : ℝ), 2 ≤ x → ∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n ≤ C * x) →
+--         (cheb1b :
+--             ∃ x₀,
+--               ∀ (x : ℝ),
+--                 x₀ ≤ x → ∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n / √↑n ≤ 3 * √x) →
+--           (cheb1c :
+--               ∃ C,
+--                 ∀ (x : ℝ),
+--                   2 ≤ x →
+--                     ∑ n ∈ Finset.Ioc 0 ⌊x⌋₊,
+--                         ArithmeticFunction.vonMangoldt n / (√↑n * Real.log ↑n) ≤
+--                       C * √x / Real.log x) →
+--             (cheb1d :
+--                 ∃ C,
+--                   ∀ (x : ℝ),
+--                     2 ≤ x →
+--                       ∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n ^ 2 ≤
+--                         C * x * Real.log x) →
+--               (cheb2a :
+--                   ∃ C,
+--                     ∀ (x : ℝ),
+--                       2 ≤ x →
+--                         |∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n ^ 2 / ↑n -
+--                               Real.log x ^ 2 / 2| ≤
+--                           C * Real.log x) →
+--                 (cheb2b :
+--                     ∃ C,
+--                       ∀ (x : ℝ),
+--                         2 ≤ x →
+--                           |∑ n ∈ Finset.Ioc 0 ⌊x⌋₊,
+--                                   ArithmeticFunction.vonMangoldt n ^ 2 / ↑n *
+--                                     (Real.log x - Real.log ↑n) -
+--                                 Real.log x ^ 3 / 6| ≤
+--                             C * Real.log x ^ 2) →
+--                   motive ⋯) →
+--       motive t
+define recOn as "Zeta23.ChebyshevMertens.recOn"{u} abbreviation reduction reducible protected
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, Real_instDivInvMonoid)))
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate abs_1 = abs{0}(Real, lattice, instAddGroup)
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul))
+  abbreviate hPow_1 = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))))
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate ofNat_3 = ofNat_2(2, instOfNatNat(2))
+  abbreviate condition_1 = ∀ (t : ChebyshevMertens), Sort{u}
+  abbreviate Exists_1 = Exists{1}(Real)
+  abbreviate ofNat_4 = ofNat_2(1, instOfNatNat(1))
+  abbreviate ofNat_5 = ofNat_2(0, instOfNatNat(0))
+  abbreviate ofNat_6 = ofNat_1(2, instOfNatAtLeastTwo_1(2, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_4, instNeZeroSucc(ofNat_5))))
+  abbreviate le_2(x) = le_1(ofNat_6, x)
+  abbreviate Ioc_1(x) = Ioc{0}(Nat, instPreorder, instLocallyFiniteOrder, ofNat_5, floor{0}(Real, semiring, partialOrder, toFloorSemiring{0}(Real, instRing, linearOrder, instFloorRing), x))
+  abbreviate sum_1(x) = sum{0, 0}(Nat, Real, Real_instAddCommMonoid, Ioc_1(x))
+  abbreviate coe_1(n) = coe{1, 1, 1}(ArithmeticFunction{0}(Real, Real_instZero), Nat, (x : Nat) ↦ Real, instFunLikeNat{0}(Real, Real_instZero), vonMangoldt, n)
+  abbreviate hMul_2(C) = hMul_1(C)
+  abbreviate hMul_3(C, x) = hMul_2(C)(x)
+  abbreviate hDiv_2(n) = hDiv_1(coe_1(n))
+  abbreviate cast_1(n) = cast{0}(Real, Real_instNatCast, n)
+  abbreviate sqrt_1(n) = sqrt(cast_1(n))
+  abbreviate sqrt_2(x) = sqrt(x)
+  abbreviate le_3(x) = le_1(sum_1(x)((n : Nat) ↦ hDiv_2(n)(sqrt_1(n))), hMul_1(ofNat_1(3, instOfNatAtLeastTwo_1(3, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_3, instNeZeroSucc(ofNat_4)))), sqrt_2(x)))
+  abbreviate log_1(n) = log(cast_1(n))
+  abbreviate log_2(x) = log(x)
+  abbreviate condition_2(C) = ∀ (x : Real), ∀ (a : le_2(x)), le_1(sum_1(x)((n : Nat) ↦ hDiv_2(n)(hMul_1(sqrt_1(n), log_1(n)))), hDiv_1(hMul_2(C)(sqrt_2(x)), log_2(x)))
+  abbreviate hPow_2(n) = hPow_1(coe_1(n), ofNat_3)
+  abbreviate hDiv_3(n) = hDiv_1(hPow_2(n), cast_1(n))
+  abbreviate hPow_3(x) = hPow_1(log_2(x))
+  abbreviate hPow_4(x) = hPow_3(x)(ofNat_3)
+  abbreviate condition_3(C) = ∀ (x : Real), ∀ (a : le_2(x)), le_1(abs_1(hSub_1(sum_1(x)((n : Nat) ↦ hDiv_3(n)), hDiv_1(hPow_4(x), ofNat_6))), hMul_2(C)(log_2(x)))
+  abbreviate ofNat_7 = ofNat_1(6, instOfNatAtLeastTwo_1(6, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(5, instOfNatNat(5)), instNeZeroSucc(ofNat_2(4, instOfNatNat(4))))))
+  abbreviate hSub_2(x) = hSub_1(sum_1(x)((n : Nat) ↦ hMul_1(hDiv_3(n), hSub_1(log(x), log_1(n)))), hDiv_1(hPow_3(x)(ofNat_2(3, instOfNatNat(3))), ofNat_7))
+  abbreviate condition_4(motive, cheb1a_2, cheb1b_2, cheb1c_2, cheb1d_2, cheb2a_2) = ∀ (cheb2b_2 as "cheb2b" : Exists_1((C : Real) ↦ ∀ (x : Real), ∀ (a : le_2(x)), le_1(abs_1(hSub_2(x)), hMul_2(C)(hPow_4(x))))), motive(mk(cheb1a_2, cheb1b_2, cheb1c_2, cheb1d_2, cheb2a_2, cheb2b_2))
+  abbreviate condition_5(motive, cheb1a_2, cheb1b_2, cheb1c_2) = ∀ (cheb1d_2 as "cheb1d" : Exists_1((C : Real) ↦ ∀ (x : Real), ∀ (a : le_2(x)), le_1(sum_1(x)((n : Nat) ↦ hPow_2(n)), hMul_1(hMul_3(C, x), log_2(x))))), ∀ (cheb2a_2 as "cheb2a" : Exists_1((C : Real) ↦ condition_3(C))), condition_4(motive, cheb1a_2, cheb1b_2, cheb1c_2, cheb1d_2, cheb2a_2)
+  abbreviate condition_6(motive) = ∀ (cheb1a_2 as "cheb1a" : Exists_1((C : Real) ↦ ∀ (x : Real), ∀ (a : le_2(x)), le_1(sum_1(x)((n : Nat) ↦ coe_1(n)), hMul_3(C, x)))), ∀ (cheb1b_2 as "cheb1b" : Exists_1((x as "x₀" : Real) ↦ ∀ (x_2 as "x" : Real), ∀ (a : le_1(x, x_2)), le_3(x_2))), ∀ (cheb1c_2 as "cheb1c" : Exists_1((C : Real) ↦ condition_2(C))), condition_5(motive, cheb1a_2, cheb1b_2, cheb1c_2)
+  type ∀ (implicit motive : condition_1), ∀ (t : ChebyshevMertens), ∀ (mk_2 as "mk" : condition_6(motive)), motive(t)
+  value (implicit motive : condition_1) ↦ (t : ChebyshevMertens) ↦ (mk_2 as "mk" : condition_6(motive)) ↦ rec{u}(motive, mk_2, t)
+end
+
+-- {motive : Zeta23.GammaFacts → Sort u} →
+--   (t : Zeta23.GammaFacts) →
+--     ((even : ∀ (τ : ℝ), Zeta23.mu (-τ) = Zeta23.mu τ) →
+--         (smooth : ContDiff ℝ (↑⊤) Zeta23.mu) →
+--           (monotoneOn : MonotoneOn Zeta23.mu (Set.Ici 0)) →
+--             (mu_zero_le : ∀ (τ : ℝ), Zeta23.mu 0 ≤ Zeta23.mu τ) →
+--               (neg_one_lt_mu_zero : -1 < Zeta23.mu 0) →
+--                 (stirling :
+--                     ∃ C,
+--                       ∀ (τ : ℝ),
+--                         1 ≤ |τ| →
+--                           |Zeta23.mu τ - 1 / (2 * Real.pi) * Real.log (|τ| / (2 * Real.pi))| ≤
+--                             C / τ ^ 2) →
+--                   (deriv_bound : ∃ C, ∀ (τ : ℝ), 1 ≤ |τ| → |deriv Zeta23.mu τ| ≤ C / |τ|) →
+--                     (int_mu :
+--                         ∃ C T₀,
+--                           ∀ (T : ℝ),
+--                             T₀ ≤ T →
+--                               |(∫ (τ : ℝ) in T..2 * T, Zeta23.mu τ) -
+--                                     T * Zeta23.ell1 T / (2 * Real.pi)| ≤
+--                                 C / T) →
+--                       (int_mu_sq :
+--                           ∃ C T₀,
+--                             ∀ (T : ℝ),
+--                               T₀ ≤ T →
+--                                 |(∫ (τ : ℝ) in T..2 * T, Zeta23.mu τ ^ 2) -
+--                                       T * Zeta23.ell1 T ^ 2 / (4 * Real.pi ^ 2)| ≤
+--                                   C * (T * Zeta23.ell1 T ^ 2 / (4 * Real.pi ^ 2)) /
+--                                     Zeta23.l T ^ 2) →
+--                         motive ⋯) →
+--       motive t
+define GammaFacts_casesOn as "Zeta23.GammaFacts.casesOn"{u} abbreviation reduction reducible
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate ofNat_2 = ofNat_1(0, toOfNat0{0}(Real, Real_instZero))
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Real, denselyNormedField)
+  abbreviate toNormedSpace_1 = toNormedSpace{0, 0}(Real, Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike))
+  abbreviate neg_1 = neg{0}(Real, instNeg)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, Real_instDivInvMonoid)))
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate volume_1 = volume{0}(Real, measureSpace)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate abs_1 = abs{0}(Real, lattice, instAddGroup)
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul))
+  abbreviate hPow_1 = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))))
+  abbreviate ofNat_3 = ofNat{0}(Nat)
+  abbreviate ofNat_4 = ofNat_3(2, instOfNatNat(2))
+  abbreviate Exists_1 = Exists{1}(Real)
+  abbreviate ofNat_5 = ofNat_1(2, instOfNatAtLeastTwo_1(2, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_3(1, instOfNatNat(1)), instNeZeroSucc(ofNat_3(0, instOfNatNat(0))))))
+  abbreviate le_2(T, T_2) = le_1(T, T_2)
+  abbreviate condition_1 = ∀ (t : GammaFacts), Sort{u}
+  abbreviate mu_1(tau) = mu(tau)
+  abbreviate condition_2 = ∀ (tau as "τ" : Real), Eq{1}(Real, mu(neg_1(tau)), mu_1(tau))
+  abbreviate ContDiff_1 = ContDiff{0, 0, 0}(Real, toNontriviallyNormedFi_1, Real, normedAddCommGroup, toNormedSpace_1, Real, normedAddCommGroup, toNormedSpace_1, some{0}(ENat, top{0}(ENat, instTopENat)))
+  abbreviate ContDiff_2 = ContDiff_1(mu)
+  abbreviate MonotoneOn_1 = MonotoneOn{0, 0}(Real, Real, Real_instPreorder, Real_instPreorder, mu, Ici{0}(Real, Real_instPreorder, ofNat_2))
+  abbreviate mu_2 = mu(ofNat_2)
+  abbreviate condition_3 = ∀ (tau as "τ" : Real), le_1(mu_2, mu_1(tau))
+  abbreviate ofNat_6 = ofNat_1(1, toOfNat1{0}(Real, instOne))
+  abbreviate lt_1 = lt{0}(Real, instLT, neg_1(ofNat_6), mu_2)
+  abbreviate le_3(tau) = le_1(ofNat_6, abs_1(tau))
+  abbreviate hMul_2 = hMul_1(ofNat_5)
+  abbreviate hMul_3 = hMul_2(pi)
+  abbreviate abs_2(tau) = abs_1(tau)
+  abbreviate hDiv_2(C) = hDiv_1(C)
+  abbreviate le_4(C, tau) = le_1(abs_1(hSub_1(mu(tau), hMul_1(hDiv_1(ofNat_6, hMul_3), log(hDiv_1(abs_2(tau), hMul_3))))), hDiv_2(C)(hPow_1(tau, ofNat_4)))
+  abbreviate Exists_2 = Exists_1((C : Real) ↦ ∀ (tau as "τ" : Real), ∀ (a : le_3(tau)), le_4(C, tau))
+  abbreviate deriv_1 = deriv{0, 0}(Real, toNontriviallyNormedFi_1, Real, instAddCommGroup, toModule{0}(Real, DivisionSemiring_toSemiring{0}(Real, toDivisionSemiring{0}(Real, toSemifield{0}(Real, toField{0}(Real, toNormedField{0}(Real, toNontriviallyNormedFi_1)))))))
+  abbreviate le_5(C, tau) = le_1(abs_1(deriv_1(toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace)), mu, tau)), hDiv_2(C)(abs_2(tau)))
+  abbreviate Exists_3 = Exists_1((C : Real) ↦ ∀ (tau as "τ" : Real), ∀ (a : le_3(tau)), le_5(C, tau))
+  abbreviate intervalIntegral_1 = intervalIntegral{0}(Real, normedAddCommGroup, toNormedSpace_1)
+  abbreviate hMul_4(T) = hMul_2(T)
+  abbreviate hMul_5(T) = hMul_1(T)
+  abbreviate ell1_1(T) = ell1(T)
+  abbreviate le_6(T) = le_1(abs_1(hSub_1(intervalIntegral_1((tau as "τ" : Real) ↦ mu_1(tau), T, hMul_4(T), volume_1), hDiv_1(hMul_5(T)(ell1_1(T)), hMul_3))))
+  abbreviate Exists_4 = Exists_1((C : Real) ↦ Exists_1((T as "T₀" : Real) ↦ ∀ (T_2 as "T" : Real), ∀ (a : le_2(T, T_2)), le_6(T_2)(hDiv_1(C, T_2))))
+  abbreviate hMul_6 = hMul_1(ofNat_1(4, instOfNatAtLeastTwo_1(4, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_3(3, instOfNatNat(3)), instNeZeroSucc(ofNat_4)))), hPow_1(pi, ofNat_4))
+  abbreviate hDiv_3(T) = hDiv_1(hMul_5(T)(hPow_1(ell1_1(T), ofNat_4)), hMul_6)
+  abbreviate hSub_2(T) = hSub_1(intervalIntegral_1((tau as "τ" : Real) ↦ hPow_1(mu_1(tau), ofNat_4), T, hMul_4(T), volume_1), hDiv_3(T))
+  abbreviate map_1(C) = (T as "T₀" : Real) ↦ ∀ (T_2 as "T" : Real), ∀ (a : le_2(T, T_2)), le_1(abs_1(hSub_2(T_2)), hDiv_1(hMul_1(C, hDiv_3(T_2)), hPow_1(l(T_2), ofNat_4)))
+  abbreviate Exists_5 = Exists_1((C : Real) ↦ Exists_1(map_1(C)))
+  abbreviate GammaFacts_mk_1(even_2, smooth_2, monotoneOn_2, mu_zero_le_2, neg_one_lt_mu_zero_2, stirling_2, deriv_bound_2, int_mu_2, int_mu_sq_2) = GammaFacts_mk(even_2, smooth_2, monotoneOn_2, mu_zero_le_2, neg_one_lt_mu_zero_2, stirling_2, deriv_bound_2, int_mu_2, int_mu_sq_2)
+  abbreviate condition_4(motive, even_2) = ∀ (smooth_2 as "smooth" : ContDiff_2), ∀ (monotoneOn_2 as "monotoneOn" : MonotoneOn_1), ∀ (mu_zero_le_2 as "mu_zero_le" : condition_3), ∀ (neg_one_lt_mu_zero_2 as "neg_one_lt_mu_zero" : lt_1), ∀ (stirling_2 as "stirling" : Exists_2), ∀ (deriv_bound_2 as "deriv_bound" : Exists_3), ∀ (int_mu_2 as "int_mu" : Exists_4), ∀ (int_mu_sq_2 as "int_mu_sq" : Exists_5), motive(GammaFacts_mk_1(even_2, smooth_2, monotoneOn_2, mu_zero_le_2, neg_one_lt_mu_zero_2, stirling_2, deriv_bound_2, int_mu_2, int_mu_sq_2))
+  abbreviate condition_5(motive) = ∀ (even_2 as "even" : condition_2), condition_4(motive, even_2)
+  type ∀ (implicit motive : condition_1), ∀ (t : GammaFacts), ∀ (mk_2 as "mk" : condition_5(motive)), motive(t)
+  abbreviate term_1(mk_2, even_2, smooth_2, monotoneOn_2, mu_zero_le_2, neg_one_lt_mu_zero_2, stirling_2, deriv_bound_2, int_mu_2, int_mu_sq_2) = mk_2(even_2, smooth_2, monotoneOn_2, mu_zero_le_2, neg_one_lt_mu_zero_2, stirling_2, deriv_bound_2, int_mu_2, int_mu_sq_2)
+  abbreviate map_2(mk_2) = (even_2 as "even" : condition_2) ↦ (smooth_2 as "smooth" : ContDiff_2) ↦ (monotoneOn_2 as "monotoneOn" : MonotoneOn_1) ↦ (mu_zero_le_2 as "mu_zero_le" : condition_3) ↦ (neg_one_lt_mu_zero_2 as "neg_one_lt_mu_zero" : lt_1) ↦ (stirling_2 as "stirling" : Exists_2) ↦ (deriv_bound_2 as "deriv_bound" : Exists_3) ↦ (int_mu_2 as "int_mu" : Exists_4) ↦ (int_mu_sq_2 as "int_mu_sq" : Exists_5) ↦ term_1(mk_2, even_2, smooth_2, monotoneOn_2, mu_zero_le_2, neg_one_lt_mu_zero_2, stirling_2, deriv_bound_2, int_mu_2, int_mu_sq_2)
+  value (implicit motive : condition_1) ↦ (t : GammaFacts) ↦ (mk_2 as "mk" : condition_5(motive)) ↦ GammaFacts_rec{u}(motive, map_2(mk_2), t)
+end
+
+-- Zeta23.GammaFacts → ∃ C, ∀ (τ : ℝ), 1 ≤ |τ| → |deriv Zeta23.mu τ| ≤ C / |τ|
+theorem deriv_bound as "Zeta23.GammaFacts.deriv_bound"
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Real, denselyNormedField)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate abs_1 = abs{0}(Real, lattice, instAddGroup)
+  abbreviate deriv_1 = deriv{0, 0}(Real, toNontriviallyNormedFi_1, Real, instAddCommGroup, toModule{0}(Real, DivisionSemiring_toSemiring{0}(Real, toDivisionSemiring{0}(Real, toSemifield{0}(Real, toField{0}(Real, toNormedField{0}(Real, toNontriviallyNormedFi_1)))))))
+  abbreviate le_2(C, tau) = le_1(abs_1(deriv_1(toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace)), mu, tau)), hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, Real_instDivInvMonoid)), C, abs_1(tau)))
+  abbreviate Exists_1 = Exists{1}(Real, (C : Real) ↦ ∀ (tau as "τ" : Real), ∀ (a : le_1(ofNat{0}(Real, 1, toOfNat1{0}(Real, instOne)), abs_1(tau))), le_2(C, tau))
+  show ∀ (self : GammaFacts), Exists_1
+proof
+  by (self : GammaFacts) ↦ project(GammaFacts, 6, self)
+end
+
+-- Zeta23.GammaFacts → ∀ (τ : ℝ), Zeta23.mu (-τ) = Zeta23.mu τ
+theorem even as "Zeta23.GammaFacts.even"
+  show ∀ (self : GammaFacts), ∀ (tau as "τ" : Real), Eq{1}(Real, mu(neg{0}(Real, instNeg, tau)), mu(tau))
+proof
+  by (self : GammaFacts) ↦ project(GammaFacts, 0, self)
+end
+
+-- Zeta23.GammaFacts →
+--   ∃ C T₀,
+--     ∀ (T : ℝ),
+--       T₀ ≤ T → |(∫ (τ : ℝ) in T..2 * T, Zeta23.mu τ) - T * Zeta23.ell1 T / (2 * Real.pi)| ≤ C / T
+theorem int_mu as "Zeta23.GammaFacts.int_mu"
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, Real_instDivInvMonoid)))
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul))
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate Exists_1 = Exists{1}(Real)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 2, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(1, instOfNatNat(1)), instNeZeroSucc(ofNat_1(0, instOfNatNat(0)))))
+  abbreviate hMul_2 = hMul_1(ofNat{0}(Real, 2, instOfNatAtLeastTwo_1))
+  abbreviate intervalIntegral_1 = intervalIntegral{0}(Real, normedAddCommGroup, toNormedSpace{0, 0}(Real, Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike)), (tau as "τ" : Real) ↦ mu(tau))
+  abbreviate hSub_1(T) = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), intervalIntegral_1(T, hMul_2(T), volume{0}(Real, measureSpace)))
+  abbreviate le_2(C, T) = le_1(abs{0}(Real, lattice, instAddGroup, hSub_1(T)(hDiv_1(hMul_1(T, ell1(T)), hMul_2(pi)))), hDiv_1(C, T))
+  abbreviate condition_1 = ∀ (self : GammaFacts), Exists_1((C : Real) ↦ Exists_1((T as "T₀" : Real) ↦ ∀ (T_2 as "T" : Real), ∀ (a : le_1(T, T_2)), le_2(C, T_2)))
+  show condition_1
+proof
+  by (self : GammaFacts) ↦ project(GammaFacts, 7, self)
+end
+
+-- Zeta23.GammaFacts →
+--   ∃ C T₀,
+--     ∀ (T : ℝ),
+--       T₀ ≤ T →
+--         |(∫ (τ : ℝ) in T..2 * T, Zeta23.mu τ ^ 2) - T * Zeta23.ell1 T ^ 2 / (4 * Real.pi ^ 2)| ≤
+--           C * (T * Zeta23.ell1 T ^ 2 / (4 * Real.pi ^ 2)) / Zeta23.l T ^ 2
+theorem int_mu_sq as "Zeta23.GammaFacts.int_mu_sq"
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, Real_instDivInvMonoid)))
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul))
+  abbreviate hPow_1 = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))))
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate ofNat_3 = ofNat_2(2, instOfNatNat(2))
+  abbreviate Exists_1 = Exists{1}(Real)
+  abbreviate ofNat_4 = ofNat_1(2, instOfNatAtLeastTwo_1(2, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(1, instOfNatNat(1)), instNeZeroSucc(ofNat_2(0, instOfNatNat(0))))))
+  abbreviate intervalIntegral_1 = intervalIntegral{0}(Real, normedAddCommGroup, toNormedSpace{0, 0}(Real, Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike)), (tau as "τ" : Real) ↦ hPow_1(mu(tau), ofNat_3))
+  abbreviate hSub_1(T) = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), intervalIntegral_1(T, hMul_1(ofNat_4, T), volume{0}(Real, measureSpace)))
+  abbreviate hMul_2 = hMul_1(ofNat_1(4, instOfNatAtLeastTwo_1(4, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(3, instOfNatNat(3)), instNeZeroSucc(ofNat_3)))), hPow_1(pi, ofNat_3))
+  abbreviate hDiv_2(T) = hDiv_1(hMul_1(T, hPow_1(ell1(T), ofNat_3)), hMul_2)
+  abbreviate le_2(C, T) = le_1(abs{0}(Real, lattice, instAddGroup, hSub_1(T)(hDiv_2(T))), hDiv_1(hMul_1(C, hDiv_2(T)), hPow_1(l(T), ofNat_3)))
+  abbreviate condition_1 = ∀ (self : GammaFacts), Exists_1((C : Real) ↦ Exists_1((T as "T₀" : Real) ↦ ∀ (T_2 as "T" : Real), ∀ (a : le_1(T, T_2)), le_2(C, T_2)))
+  show condition_1
+proof
+  by (self : GammaFacts) ↦ project(GammaFacts, 8, self)
+end
+
+-- Zeta23.GammaFacts → MonotoneOn Zeta23.mu (Set.Ici 0)
+theorem monotoneOn as "Zeta23.GammaFacts.monotoneOn"
+  abbreviate MonotoneOn_1 = MonotoneOn{0, 0}(Real, Real, Real_instPreorder, Real_instPreorder, mu, Ici{0}(Real, Real_instPreorder, ofNat{0}(Real, 0, toOfNat0{0}(Real, Real_instZero))))
+  show ∀ (self : GammaFacts), MonotoneOn_1
+proof
+  by (self : GammaFacts) ↦ project(GammaFacts, 2, self)
+end
+
+-- Zeta23.GammaFacts → ∀ (τ : ℝ), Zeta23.mu 0 ≤ Zeta23.mu τ
+theorem mu_zero_le as "Zeta23.GammaFacts.mu_zero_le"
+  abbreviate condition_1 = ∀ (self : GammaFacts), ∀ (tau as "τ" : Real), le{0}(Real, instLE, mu(ofNat{0}(Real, 0, toOfNat0{0}(Real, Real_instZero))), mu(tau))
+  show condition_1
+proof
+  by (self : GammaFacts) ↦ project(GammaFacts, 3, self)
+end
+
+-- Zeta23.GammaFacts → -1 < Zeta23.mu 0
+theorem neg_one_lt_mu_zero as "Zeta23.GammaFacts.neg_one_lt_mu_zero"
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate lt_1 = lt{0}(Real, instLT, neg{0}(Real, instNeg, ofNat_1(1, toOfNat1{0}(Real, instOne))), mu(ofNat_1(0, toOfNat0{0}(Real, Real_instZero))))
+  show ∀ (self : GammaFacts), lt_1
+proof
+  by (self : GammaFacts) ↦ project(GammaFacts, 4, self)
+end
+
+-- {motive : Zeta23.GammaFacts → Sort u} →
+--   (t : Zeta23.GammaFacts) →
+--     ((even : ∀ (τ : ℝ), Zeta23.mu (-τ) = Zeta23.mu τ) →
+--         (smooth : ContDiff ℝ (↑⊤) Zeta23.mu) →
+--           (monotoneOn : MonotoneOn Zeta23.mu (Set.Ici 0)) →
+--             (mu_zero_le : ∀ (τ : ℝ), Zeta23.mu 0 ≤ Zeta23.mu τ) →
+--               (neg_one_lt_mu_zero : -1 < Zeta23.mu 0) →
+--                 (stirling :
+--                     ∃ C,
+--                       ∀ (τ : ℝ),
+--                         1 ≤ |τ| →
+--                           |Zeta23.mu τ - 1 / (2 * Real.pi) * Real.log (|τ| / (2 * Real.pi))| ≤
+--                             C / τ ^ 2) →
+--                   (deriv_bound : ∃ C, ∀ (τ : ℝ), 1 ≤ |τ| → |deriv Zeta23.mu τ| ≤ C / |τ|) →
+--                     (int_mu :
+--                         ∃ C T₀,
+--                           ∀ (T : ℝ),
+--                             T₀ ≤ T →
+--                               |(∫ (τ : ℝ) in T..2 * T, Zeta23.mu τ) -
+--                                     T * Zeta23.ell1 T / (2 * Real.pi)| ≤
+--                                 C / T) →
+--                       (int_mu_sq :
+--                           ∃ C T₀,
+--                             ∀ (T : ℝ),
+--                               T₀ ≤ T →
+--                                 |(∫ (τ : ℝ) in T..2 * T, Zeta23.mu τ ^ 2) -
+--                                       T * Zeta23.ell1 T ^ 2 / (4 * Real.pi ^ 2)| ≤
+--                                   C * (T * Zeta23.ell1 T ^ 2 / (4 * Real.pi ^ 2)) /
+--                                     Zeta23.l T ^ 2) →
+--                         motive ⋯) →
+--       motive t
+define GammaFacts_recOn as "Zeta23.GammaFacts.recOn"{u} abbreviation reduction reducible protected
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate ofNat_2 = ofNat_1(0, toOfNat0{0}(Real, Real_instZero))
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Real, denselyNormedField)
+  abbreviate toNormedSpace_1 = toNormedSpace{0, 0}(Real, Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike))
+  abbreviate neg_1 = neg{0}(Real, instNeg)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, Real_instDivInvMonoid)))
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate volume_1 = volume{0}(Real, measureSpace)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate abs_1 = abs{0}(Real, lattice, instAddGroup)
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul))
+  abbreviate hPow_1 = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))))
+  abbreviate ofNat_3 = ofNat{0}(Nat)
+  abbreviate ofNat_4 = ofNat_3(2, instOfNatNat(2))
+  abbreviate Exists_1 = Exists{1}(Real)
+  abbreviate ofNat_5 = ofNat_1(2, instOfNatAtLeastTwo_1(2, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_3(1, instOfNatNat(1)), instNeZeroSucc(ofNat_3(0, instOfNatNat(0))))))
+  abbreviate le_2(T, T_2) = le_1(T, T_2)
+  abbreviate condition_1 = ∀ (t : GammaFacts), Sort{u}
+  abbreviate mu_1(tau) = mu(tau)
+  abbreviate ContDiff_1 = ContDiff{0, 0, 0}(Real, toNontriviallyNormedFi_1, Real, normedAddCommGroup, toNormedSpace_1, Real, normedAddCommGroup, toNormedSpace_1, some{0}(ENat, top{0}(ENat, instTopENat)))
+  abbreviate mu_2 = mu(ofNat_2)
+  abbreviate ofNat_6 = ofNat_1(1, toOfNat1{0}(Real, instOne))
+  abbreviate le_3(tau) = le_1(ofNat_6, abs_1(tau))
+  abbreviate hMul_2 = hMul_1(ofNat_5)
+  abbreviate hMul_3 = hMul_2(pi)
+  abbreviate abs_2(tau) = abs_1(tau)
+  abbreviate hDiv_2(C) = hDiv_1(C)
+  abbreviate le_4(C, tau) = le_1(abs_1(hSub_1(mu(tau), hMul_1(hDiv_1(ofNat_6, hMul_3), log(hDiv_1(abs_2(tau), hMul_3))))), hDiv_2(C)(hPow_1(tau, ofNat_4)))
+  abbreviate deriv_1 = deriv{0, 0}(Real, toNontriviallyNormedFi_1, Real, instAddCommGroup, toModule{0}(Real, DivisionSemiring_toSemiring{0}(Real, toDivisionSemiring{0}(Real, toSemifield{0}(Real, toField{0}(Real, toNormedField{0}(Real, toNontriviallyNormedFi_1)))))))
+  abbreviate le_5(C, tau) = le_1(abs_1(deriv_1(toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace)), mu, tau)), hDiv_2(C)(abs_2(tau)))
+  abbreviate intervalIntegral_1 = intervalIntegral{0}(Real, normedAddCommGroup, toNormedSpace_1)
+  abbreviate hMul_4(T) = hMul_2(T)
+  abbreviate hMul_5(T) = hMul_1(T)
+  abbreviate ell1_1(T) = ell1(T)
+  abbreviate le_6(T) = le_1(abs_1(hSub_1(intervalIntegral_1((tau as "τ" : Real) ↦ mu_1(tau), T, hMul_4(T), volume_1), hDiv_1(hMul_5(T)(ell1_1(T)), hMul_3))))
+  abbreviate Exists_2 = Exists_1((C : Real) ↦ Exists_1((T as "T₀" : Real) ↦ ∀ (T_2 as "T" : Real), ∀ (a : le_2(T, T_2)), le_6(T_2)(hDiv_1(C, T_2))))
+  abbreviate hMul_6 = hMul_1(ofNat_1(4, instOfNatAtLeastTwo_1(4, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_3(3, instOfNatNat(3)), instNeZeroSucc(ofNat_4)))), hPow_1(pi, ofNat_4))
+  abbreviate hDiv_3(T) = hDiv_1(hMul_5(T)(hPow_1(ell1_1(T), ofNat_4)), hMul_6)
+  abbreviate hSub_2(T) = hSub_1(intervalIntegral_1((tau as "τ" : Real) ↦ hPow_1(mu_1(tau), ofNat_4), T, hMul_4(T), volume_1), hDiv_3(T))
+  abbreviate map_1(C) = (T as "T₀" : Real) ↦ ∀ (T_2 as "T" : Real), ∀ (a : le_2(T, T_2)), le_1(abs_1(hSub_2(T_2)), hDiv_1(hMul_1(C, hDiv_3(T_2)), hPow_1(l(T_2), ofNat_4)))
+  abbreviate GammaFacts_mk_1(even_2, smooth_2, monotoneOn_2, mu_zero_le_2, neg_one_lt_mu_zero_2, stirling_2, deriv_bound_2, int_mu_2, int_mu_sq_2) = GammaFacts_mk(even_2, smooth_2, monotoneOn_2, mu_zero_le_2, neg_one_lt_mu_zero_2, stirling_2, deriv_bound_2, int_mu_2, int_mu_sq_2)
+  abbreviate condition_2(motive, even_2, smooth_2, monotoneOn_2, mu_zero_le_2, neg_one_lt_mu_zero_2) = ∀ (stirling_2 as "stirling" : Exists_1((C : Real) ↦ ∀ (tau as "τ" : Real), ∀ (a : le_3(tau)), le_4(C, tau))), ∀ (deriv_bound_2 as "deriv_bound" : Exists_1((C : Real) ↦ ∀ (tau as "τ" : Real), ∀ (a : le_3(tau)), le_5(C, tau))), ∀ (int_mu_2 as "int_mu" : Exists_2), ∀ (int_mu_sq_2 as "int_mu_sq" : Exists_1((C : Real) ↦ Exists_1(map_1(C)))), motive(GammaFacts_mk_1(even_2, smooth_2, monotoneOn_2, mu_zero_le_2, neg_one_lt_mu_zero_2, stirling_2, deriv_bound_2, int_mu_2, int_mu_sq_2))
+  abbreviate condition_3(motive, even_2, smooth_2) = ∀ (monotoneOn_2 as "monotoneOn" : MonotoneOn{0, 0}(Real, Real, Real_instPreorder, Real_instPreorder, mu, Ici{0}(Real, Real_instPreorder, ofNat_2))), ∀ (mu_zero_le_2 as "mu_zero_le" : ∀ (tau as "τ" : Real), le_1(mu_2, mu_1(tau))), ∀ (neg_one_lt_mu_zero_2 as "neg_one_lt_mu_zero" : lt{0}(Real, instLT, neg_1(ofNat_6), mu_2)), condition_2(motive, even_2, smooth_2, monotoneOn_2, mu_zero_le_2, neg_one_lt_mu_zero_2)
+  abbreviate condition_4(motive) = ∀ (even_2 as "even" : ∀ (tau as "τ" : Real), Eq{1}(Real, mu(neg_1(tau)), mu_1(tau))), ∀ (smooth_2 as "smooth" : ContDiff_1(mu)), condition_3(motive, even_2, smooth_2)
+  type ∀ (implicit motive : condition_1), ∀ (t : GammaFacts), ∀ (mk_2 as "mk" : condition_4(motive)), motive(t)
+  value (implicit motive : condition_1) ↦ (t : GammaFacts) ↦ (mk_2 as "mk" : condition_4(motive)) ↦ GammaFacts_rec{u}(motive, mk_2, t)
+end
+
+-- Zeta23.GammaFacts → ContDiff ℝ (↑⊤) Zeta23.mu
+theorem smooth as "Zeta23.GammaFacts.smooth"
+  abbreviate toNormedSpace_1 = toNormedSpace{0, 0}(Real, Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike))
+  abbreviate ContDiff_1 = ContDiff{0, 0, 0}(Real, toNontriviallyNormedField{0}(Real, denselyNormedField), Real, normedAddCommGroup, toNormedSpace_1, Real, normedAddCommGroup, toNormedSpace_1)
+  show ∀ (self : GammaFacts), ContDiff_1(some{0}(ENat, top{0}(ENat, instTopENat)), mu)
+proof
+  by (self : GammaFacts) ↦ project(GammaFacts, 1, self)
+end
+
+-- Zeta23.GammaFacts →
+--   ∃ C,
+--     ∀ (τ : ℝ),
+--       1 ≤ |τ| → |Zeta23.mu τ - 1 / (2 * Real.pi) * Real.log (|τ| / (2 * Real.pi))| ≤ C / τ ^ 2
+theorem stirling as "Zeta23.GammaFacts.stirling"
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, Real_instDivInvMonoid)))
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate abs_1 = abs{0}(Real, lattice, instAddGroup)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul))
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 2, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(1, instOfNatNat(1)), instNeZeroSucc(ofNat_2(0, instOfNatNat(0)))))
+  abbreviate ofNat_3 = ofNat_1(1, toOfNat1{0}(Real, instOne))
+  abbreviate hMul_2 = hMul_1(ofNat_1(2, instOfNatAtLeastTwo_1), pi)
+  abbreviate hSub_1(tau) = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), mu(tau), hMul_1(hDiv_1(ofNat_3, hMul_2), log(hDiv_1(abs_1(tau), hMul_2))))
+  abbreviate hPow_1(tau) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), tau, ofNat_2(2, instOfNatNat(2)))
+  abbreviate Exists_1 = Exists{1}(Real, (C : Real) ↦ ∀ (tau as "τ" : Real), ∀ (a : le_1(ofNat_3, abs_1(tau))), le_1(abs_1(hSub_1(tau)), hDiv_1(C, hPow_1(tau))))
+  show ∀ (self : GammaFacts), Exists_1
+proof
+  by (self : GammaFacts) ↦ project(GammaFacts, 5, self)
+end
+
+-- {Z : Zeta23.ZeroConfig} →
+--   {motive : Zeta23.RiemannVonMangoldt Z → Sort u} →
+--     (t : Zeta23.RiemannVonMangoldt Z) →
+--       ((main :
+--             ∃ C T₀,
+--               ∀ (T : ℝ),
+--                 T₀ ≤ T → |↑(Z.N T (2 * T)) - T / (2 * Real.pi) * Zeta23.ell1 T| ≤ C * Real.log T) →
+--           (local_count : ∃ A₀, 1 ≤ A₀ ∧ ∀ (t : ℝ), ↑(Z.N t (t + 1)) ≤ A₀ * Real.log (|t| + 3)) →
+--             motive ⋯) →
+--         motive t
+define RiemannVonMangoldt_casesOn as "Zeta23.RiemannVonMangoldt.casesOn"{u} abbreviation reduction reducible
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate abs_1 = abs{0}(Real, lattice, instAddGroup)
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul))
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate Exists_1 = Exists{1}(Real)
+  abbreviate ofNat_3 = ofNat_2(1, instOfNatNat(1))
+  abbreviate le_2(T, T_2) = le_1(T, T_2)
+  abbreviate cast_1 = cast{0}(Real, Real_instNatCast)
+  abbreviate term_1(motive, t) = motive(t)
+  abbreviate ofNat_4 = ofNat_1(1, toOfNat1{0}(Real, instOne))
+  abbreviate hMul_2 = hMul_1(ofNat_1(2, instOfNatAtLeastTwo_1(2, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_3, instNeZeroSucc(ofNat_2(0, instOfNatNat(0)))))))
+  abbreviate hMul_3(T) = hMul_2(T)
+  abbreviate RiemannVonMangoldt_1(Z) = RiemannVonMangoldt(Z)
+  abbreviate condition_1(Z) = ∀ (t : RiemannVonMangoldt(Z)), Sort{u}
+  abbreviate N_1(Z) = N(Z)
+  abbreviate hMul_4(T) = hMul_1(hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, Real_instDivInvMonoid)), T, hMul_2(pi)), ell1(T))
+  abbreviate hMul_5(C, T) = hMul_1(C, log(T))
+  abbreviate condition_2(Z, C, T, T_2) = ∀ (a : le_2(T, T_2)), le_1(abs_1(hSub_1(cast_1(N_1(Z)(T_2, hMul_3(T_2))), hMul_4(T_2))), hMul_5(C, T_2))
+  abbreviate And_1(A) = And(le_1(ofNat_4, A))
+  abbreviate hAdd_1 = hAdd{0, 0, 0}(Real, Real, Real, instHAdd{0}(Real, instAdd))
+  abbreviate hAdd_2(t) = hAdd_1(t, ofNat_4)
+  abbreviate hAdd_3(t) = hAdd_1(abs_1(t), ofNat_1(3, instOfNatAtLeastTwo_1(3, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(2, instOfNatNat(2)), instNeZeroSucc(ofNat_3)))))
+  abbreviate hMul_6(A, t) = hMul_1(A, log(hAdd_3(t)))
+  abbreviate map_1(Z) = (A as "A₀" : Real) ↦ And_1(A)(∀ (t : Real), le_1(cast_1(N(Z, t, hAdd_2(t))), hMul_6(A, t)))
+  abbreviate condition_3(Z, motive) = ∀ (main_2 as "main" : Exists_1((C : Real) ↦ Exists_1((T as "T₀" : Real) ↦ ∀ (T_2 as "T" : Real), condition_2(Z, C, T, T_2)))), ∀ (local_count_2 as "local_count" : Exists_1(map_1(Z))), motive(RiemannVonMangoldt_mk(Z, main_2, local_count_2))
+  type ∀ (implicit Z : ZeroConfig), ∀ (implicit motive : condition_1(Z)), ∀ (t : RiemannVonMangoldt_1(Z)), ∀ (mk_2 as "mk" : condition_3(Z, motive)), term_1(motive, t)
+  abbreviate le_3(Z, C, T) = le_1(abs_1(hSub_1(cast_1(N(Z, T, hMul_3(T))), hMul_4(T))), hMul_5(C, T))
+  abbreviate Exists_2(Z) = Exists_1((A as "A₀" : Real) ↦ And_1(A)(∀ (t : Real), le_1(cast_1(N_1(Z)(t, hAdd_2(t))), hMul_6(A, t))))
+  abbreviate RiemannVonMangoldt_rec_1(Z, motive, t, mk_2) = RiemannVonMangoldt_rec{u}(Z, motive, (main_2 as "main" : Exists_1((C : Real) ↦ Exists_1((T as "T₀" : Real) ↦ ∀ (T_2 as "T" : Real), ∀ (a : le_2(T, T_2)), le_3(Z, C, T_2)))) ↦ (local_count_2 as "local_count" : Exists_2(Z)) ↦ term_1(mk_2, main_2)(local_count_2), t)
+  value (implicit Z : ZeroConfig) ↦ (implicit motive : condition_1(Z)) ↦ (t : RiemannVonMangoldt_1(Z)) ↦ (mk_2 as "mk" : condition_3(Z, motive)) ↦ RiemannVonMangoldt_rec_1(Z, motive, t, mk_2)
+end
+
+-- ∀ {Z : Zeta23.ZeroConfig},
+--   Zeta23.RiemannVonMangoldt Z → ∃ A₀, 1 ≤ A₀ ∧ ∀ (t : ℝ), ↑(Z.N t (t + 1)) ≤ A₀ * Real.log (|t| + 3)
+theorem local_count as "Zeta23.RiemannVonMangoldt.local_count"
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 3, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(2, instOfNatNat(2)), instNeZeroSucc(ofNat_2(1, instOfNatNat(1)))))
+  abbreviate ofNat_3 = ofNat_1(1, toOfNat1{0}(Real, instOne))
+  abbreviate RiemannVonMangoldt_1(Z) = RiemannVonMangoldt(Z)
+  abbreviate hAdd_1 = hAdd{0, 0, 0}(Real, Real, Real, instHAdd{0}(Real, instAdd))
+  abbreviate hMul_1(A, t) = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul), A, log(hAdd_1(abs{0}(Real, lattice, instAddGroup, t), ofNat_1(3, instOfNatAtLeastTwo_1))))
+  abbreviate And_1(Z, A) = And(le_1(ofNat_3, A), ∀ (t : Real), le_1(cast{0}(Real, Real_instNatCast, N(Z, t, hAdd_1(t, ofNat_3))), hMul_1(A, t)))
+  show ∀ (implicit Z : ZeroConfig), ∀ (self : RiemannVonMangoldt_1(Z)), Exists{1}(Real, (A as "A₀" : Real) ↦ And_1(Z, A))
+proof
+  by (Z : ZeroConfig) ↦ (self : RiemannVonMangoldt_1(Z)) ↦ project(RiemannVonMangoldt, 1, self)
+end
+
+-- ∀ {Z : Zeta23.ZeroConfig},
+--   Zeta23.RiemannVonMangoldt Z →
+--     ∃ C T₀,
+--       ∀ (T : ℝ), T₀ ≤ T → |↑(Z.N T (2 * T)) - T / (2 * Real.pi) * Zeta23.ell1 T| ≤ C * Real.log T
+theorem main as "Zeta23.RiemannVonMangoldt.main"
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul))
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate Exists_1 = Exists{1}(Real)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 2, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(1, instOfNatNat(1)), instNeZeroSucc(ofNat_1(0, instOfNatNat(0)))))
+  abbreviate hMul_2 = hMul_1(ofNat{0}(Real, 2, instOfNatAtLeastTwo_1))
+  abbreviate RiemannVonMangoldt_1(Z) = RiemannVonMangoldt(Z)
+  abbreviate hMul_3(T) = hMul_1(hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, Real_instDivInvMonoid)), T, hMul_2(pi)), ell1(T))
+  abbreviate hSub_1(Z, T) = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), cast{0}(Real, Real_instNatCast, N(Z, T, hMul_2(T))))
+  abbreviate condition_1(Z, C, T, T_2) = ∀ (a : le_1(T, T_2)), le_1(abs{0}(Real, lattice, instAddGroup, hSub_1(Z, T_2)(hMul_3(T_2))), hMul_1(C, log(T_2)))
+  show ∀ (implicit Z : ZeroConfig), ∀ (self : RiemannVonMangoldt_1(Z)), Exists_1((C : Real) ↦ Exists_1((T as "T₀" : Real) ↦ ∀ (T_2 as "T" : Real), condition_1(Z, C, T, T_2)))
+proof
+  by (Z : ZeroConfig) ↦ (self : RiemannVonMangoldt_1(Z)) ↦ project(RiemannVonMangoldt, 0, self)
+end
+
+-- {Z : Zeta23.ZeroConfig} →
+--   {motive : Zeta23.RiemannVonMangoldt Z → Sort u} →
+--     (t : Zeta23.RiemannVonMangoldt Z) →
+--       ((main :
+--             ∃ C T₀,
+--               ∀ (T : ℝ),
+--                 T₀ ≤ T → |↑(Z.N T (2 * T)) - T / (2 * Real.pi) * Zeta23.ell1 T| ≤ C * Real.log T) →
+--           (local_count : ∃ A₀, 1 ≤ A₀ ∧ ∀ (t : ℝ), ↑(Z.N t (t + 1)) ≤ A₀ * Real.log (|t| + 3)) →
+--             motive ⋯) →
+--         motive t
+define RiemannVonMangoldt_recOn as "Zeta23.RiemannVonMangoldt.recOn"{u} abbreviation reduction reducible protected
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate abs_1 = abs{0}(Real, lattice, instAddGroup)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul))
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate Exists_1 = Exists{1}(Real)
+  abbreviate ofNat_3 = ofNat_2(1, instOfNatNat(1))
+  abbreviate cast_1 = cast{0}(Real, Real_instNatCast)
+  abbreviate ofNat_4 = ofNat_1(1, toOfNat1{0}(Real, instOne))
+  abbreviate hMul_2 = hMul_1(ofNat_1(2, instOfNatAtLeastTwo_1(2, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_3, instNeZeroSucc(ofNat_2(0, instOfNatNat(0)))))))
+  abbreviate RiemannVonMangoldt_1(Z) = RiemannVonMangoldt(Z)
+  abbreviate condition_1(Z) = ∀ (t : RiemannVonMangoldt(Z)), Sort{u}
+  abbreviate hMul_3(T) = hMul_1(hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, Real_instDivInvMonoid)), T, hMul_2(pi)), ell1(T))
+  abbreviate hSub_1(Z, T) = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), cast_1(N(Z, T, hMul_2(T))), hMul_3(T))
+  abbreviate map_1(Z) = (C : Real) ↦ Exists_1((T as "T₀" : Real) ↦ ∀ (T_2 as "T" : Real), ∀ (a : le_1(T, T_2)), le_1(abs_1(hSub_1(Z, T_2)), hMul_1(C, log(T_2))))
+  abbreviate hAdd_1 = hAdd{0, 0, 0}(Real, Real, Real, instHAdd{0}(Real, instAdd))
+  abbreviate hAdd_2(t) = hAdd_1(abs_1(t), ofNat_1(3, instOfNatAtLeastTwo_1(3, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(2, instOfNatNat(2)), instNeZeroSucc(ofNat_3)))))
+  abbreviate And_1(Z, A) = And(le_1(ofNat_4, A), ∀ (t : Real), le_1(cast_1(N(Z, t, hAdd_1(t, ofNat_4))), hMul_1(A, log(hAdd_2(t)))))
+  abbreviate condition_2(Z, motive) = ∀ (main_2 as "main" : Exists_1(map_1(Z))), ∀ (local_count_2 as "local_count" : Exists_1((A as "A₀" : Real) ↦ And_1(Z, A))), motive(RiemannVonMangoldt_mk(Z, main_2, local_count_2))
+  type ∀ (implicit Z : ZeroConfig), ∀ (implicit motive : condition_1(Z)), ∀ (t : RiemannVonMangoldt_1(Z)), ∀ (mk_2 as "mk" : condition_2(Z, motive)), motive(t)
+  value (implicit Z : ZeroConfig) ↦ (implicit motive : condition_1(Z)) ↦ (t : RiemannVonMangoldt_1(Z)) ↦ (mk_2 as "mk" : condition_2(Z, motive)) ↦ RiemannVonMangoldt_rec{u}(Z, motive, mk_2, t)
+end
+
+-- (∃ C, ∀ (x : ℝ), 2 ≤ x → ∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n ≤ C * x) →
+--   (∃ x₀,
+--       ∀ (x : ℝ),
+--         x₀ ≤ x → ∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n / √↑n ≤ 3 * √x) →
+--     (∃ C,
+--         ∀ (x : ℝ),
+--           2 ≤ x →
+--             ∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n / (√↑n * Real.log ↑n) ≤
+--               C * √x / Real.log x) →
+--       (∃ C,
+--           ∀ (x : ℝ),
+--             2 ≤ x →
+--               ∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n ^ 2 ≤ C * x * Real.log x) →
+--         (∃ C,
+--             ∀ (x : ℝ),
+--               2 ≤ x →
+--                 |∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n ^ 2 / ↑n -
+--                       Real.log x ^ 2 / 2| ≤
+--                   C * Real.log x) →
+--           (∃ C,
+--               ∀ (x : ℝ),
+--                 2 ≤ x →
+--                   |∑ n ∈ Finset.Ioc 0 ⌊x⌋₊,
+--                           ArithmeticFunction.vonMangoldt n ^ 2 / ↑n * (Real.log x - Real.log ↑n) -
+--                         Real.log x ^ 3 / 6| ≤
+--                     C * Real.log x ^ 2) →
+--             Zeta23.ChebyshevMertens
+define mk_flat_ctor as "Zeta23.ChebyshevMertens.mk._flat_ctor" abbreviation
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, Real_instDivInvMonoid)))
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate abs_1 = abs{0}(Real, lattice, instAddGroup)
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul))
+  abbreviate hPow_1 = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))))
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate ofNat_3 = ofNat_2(2, instOfNatNat(2))
+  abbreviate Exists_1 = Exists{1}(Real)
+  abbreviate ofNat_4 = ofNat_2(1, instOfNatNat(1))
+  abbreviate ofNat_5 = ofNat_2(0, instOfNatNat(0))
+  abbreviate ofNat_6 = ofNat_1(2, instOfNatAtLeastTwo_1(2, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_4, instNeZeroSucc(ofNat_5))))
+  abbreviate le_2(x) = le_1(ofNat_6, x)
+  abbreviate Ioc_1(x) = Ioc{0}(Nat, instPreorder, instLocallyFiniteOrder, ofNat_5, floor{0}(Real, semiring, partialOrder, toFloorSemiring{0}(Real, instRing, linearOrder, instFloorRing), x))
+  abbreviate sum_1(x) = sum{0, 0}(Nat, Real, Real_instAddCommMonoid, Ioc_1(x))
+  abbreviate coe_1(n) = coe{1, 1, 1}(ArithmeticFunction{0}(Real, Real_instZero), Nat, (x : Nat) ↦ Real, instFunLikeNat{0}(Real, Real_instZero), vonMangoldt, n)
+  abbreviate hMul_2(C) = hMul_1(C)
+  abbreviate hMul_3(C, x) = hMul_2(C)(x)
+  abbreviate Exists_2 = Exists_1((C : Real) ↦ ∀ (x : Real), ∀ (a : le_2(x)), le_1(sum_1(x)((n : Nat) ↦ coe_1(n)), hMul_3(C, x)))
+  abbreviate hDiv_2(n) = hDiv_1(coe_1(n))
+  abbreviate cast_1(n) = cast{0}(Real, Real_instNatCast, n)
+  abbreviate sqrt_1(n) = sqrt(cast_1(n))
+  abbreviate sqrt_2(x) = sqrt(x)
+  abbreviate le_3(x) = le_1(sum_1(x)((n : Nat) ↦ hDiv_2(n)(sqrt_1(n))), hMul_1(ofNat_1(3, instOfNatAtLeastTwo_1(3, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_3, instNeZeroSucc(ofNat_4)))), sqrt_2(x)))
+  abbreviate Exists_3 = Exists_1((x as "x₀" : Real) ↦ ∀ (x_2 as "x" : Real), ∀ (a : le_1(x, x_2)), le_3(x_2))
+  abbreviate log_1(n) = log(cast_1(n))
+  abbreviate log_2(x) = log(x)
+  abbreviate condition_1(C) = ∀ (x : Real), ∀ (a : le_2(x)), le_1(sum_1(x)((n : Nat) ↦ hDiv_2(n)(hMul_1(sqrt_1(n), log_1(n)))), hDiv_1(hMul_2(C)(sqrt_2(x)), log_2(x)))
+  abbreviate Exists_4 = Exists_1((C : Real) ↦ condition_1(C))
+  abbreviate hPow_2(n) = hPow_1(coe_1(n), ofNat_3)
+  abbreviate Exists_5 = Exists_1((C : Real) ↦ ∀ (x : Real), ∀ (a : le_2(x)), le_1(sum_1(x)((n : Nat) ↦ hPow_2(n)), hMul_1(hMul_3(C, x), log_2(x))))
+  abbreviate hDiv_3(n) = hDiv_1(hPow_2(n), cast_1(n))
+  abbreviate hPow_3(x) = hPow_1(log_2(x))
+  abbreviate hPow_4(x) = hPow_3(x)(ofNat_3)
+  abbreviate condition_2(C) = ∀ (x : Real), ∀ (a : le_2(x)), le_1(abs_1(hSub_1(sum_1(x)((n : Nat) ↦ hDiv_3(n)), hDiv_1(hPow_4(x), ofNat_6))), hMul_2(C)(log_2(x)))
+  abbreviate Exists_6 = Exists_1((C : Real) ↦ condition_2(C))
+  abbreviate ofNat_7 = ofNat_1(6, instOfNatAtLeastTwo_1(6, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(5, instOfNatNat(5)), instNeZeroSucc(ofNat_2(4, instOfNatNat(4))))))
+  abbreviate hSub_2(x) = hSub_1(sum_1(x)((n : Nat) ↦ hMul_1(hDiv_3(n), hSub_1(log(x), log_1(n)))), hDiv_1(hPow_3(x)(ofNat_2(3, instOfNatNat(3))), ofNat_7))
+  abbreviate Exists_7 = Exists_1((C : Real) ↦ ∀ (x : Real), ∀ (a : le_2(x)), le_1(abs_1(hSub_2(x)), hMul_2(C)(hPow_4(x))))
+  type ∀ (cheb1a_2 as "cheb1a" : Exists_2), ∀ (cheb1b_2 as "cheb1b" : Exists_3), ∀ (cheb1c_2 as "cheb1c" : Exists_4), ∀ (cheb1d_2 as "cheb1d" : Exists_5), ∀ (cheb2a_2 as "cheb2a" : Exists_6), ∀ (cheb2b_2 as "cheb2b" : Exists_7), ChebyshevMertens
+  abbreviate map_1(cheb1a_2, cheb1b_2, cheb1c_2) = (cheb1d_2 as "cheb1d" : Exists_5) ↦ (cheb2a_2 as "cheb2a" : Exists_6) ↦ (cheb2b_2 as "cheb2b" : Exists_7) ↦ mk(cheb1a_2, cheb1b_2, cheb1c_2, cheb1d_2, cheb2a_2, cheb2b_2)
+  value (cheb1a_2 as "cheb1a" : Exists_2) ↦ (cheb1b_2 as "cheb1b" : Exists_3) ↦ (cheb1c_2 as "cheb1c" : Exists_4) ↦ map_1(cheb1a_2, cheb1b_2, cheb1c_2)
+end
+
+-- (∀ (τ : ℝ), Zeta23.mu (-τ) = Zeta23.mu τ) →
+--   ContDiff ℝ (↑⊤) Zeta23.mu →
+--     MonotoneOn Zeta23.mu (Set.Ici 0) →
+--       (∀ (τ : ℝ), Zeta23.mu 0 ≤ Zeta23.mu τ) →
+--         -1 < Zeta23.mu 0 →
+--           (∃ C,
+--               ∀ (τ : ℝ),
+--                 1 ≤ |τ| →
+--                   |Zeta23.mu τ - 1 / (2 * Real.pi) * Real.log (|τ| / (2 * Real.pi))| ≤ C / τ ^ 2) →
+--             (∃ C, ∀ (τ : ℝ), 1 ≤ |τ| → |deriv Zeta23.mu τ| ≤ C / |τ|) →
+--               (∃ C T₀,
+--                   ∀ (T : ℝ),
+--                     T₀ ≤ T →
+--                       |(∫ (τ : ℝ) in T..2 * T, Zeta23.mu τ) - T * Zeta23.ell1 T / (2 * Real.pi)| ≤
+--                         C / T) →
+--                 (∃ C T₀,
+--                     ∀ (T : ℝ),
+--                       T₀ ≤ T →
+--                         |(∫ (τ : ℝ) in T..2 * T, Zeta23.mu τ ^ 2) -
+--                               T * Zeta23.ell1 T ^ 2 / (4 * Real.pi ^ 2)| ≤
+--                           C * (T * Zeta23.ell1 T ^ 2 / (4 * Real.pi ^ 2)) / Zeta23.l T ^ 2) →
+--                   Zeta23.GammaFacts
+define mk_flat_ctor_2 as "Zeta23.GammaFacts.mk._flat_ctor" abbreviation
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate ofNat_2 = ofNat_1(0, toOfNat0{0}(Real, Real_instZero))
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Real, denselyNormedField)
+  abbreviate toNormedSpace_1 = toNormedSpace{0, 0}(Real, Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike))
+  abbreviate neg_1 = neg{0}(Real, instNeg)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, Real_instDivInvMonoid)))
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate volume_1 = volume{0}(Real, measureSpace)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate abs_1 = abs{0}(Real, lattice, instAddGroup)
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul))
+  abbreviate hPow_1 = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))))
+  abbreviate ofNat_3 = ofNat{0}(Nat)
+  abbreviate ofNat_4 = ofNat_3(2, instOfNatNat(2))
+  abbreviate Exists_1 = Exists{1}(Real)
+  abbreviate ofNat_5 = ofNat_1(2, instOfNatAtLeastTwo_1(2, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_3(1, instOfNatNat(1)), instNeZeroSucc(ofNat_3(0, instOfNatNat(0))))))
+  abbreviate le_2(T, T_2) = le_1(T, T_2)
+  abbreviate mu_1(tau) = mu(tau)
+  abbreviate condition_1 = ∀ (tau as "τ" : Real), Eq{1}(Real, mu(neg_1(tau)), mu_1(tau))
+  abbreviate ContDiff_1 = ContDiff{0, 0, 0}(Real, toNontriviallyNormedFi_1, Real, normedAddCommGroup, toNormedSpace_1, Real, normedAddCommGroup, toNormedSpace_1, some{0}(ENat, top{0}(ENat, instTopENat)))
+  abbreviate ContDiff_2 = ContDiff_1(mu)
+  abbreviate MonotoneOn_1 = MonotoneOn{0, 0}(Real, Real, Real_instPreorder, Real_instPreorder, mu, Ici{0}(Real, Real_instPreorder, ofNat_2))
+  abbreviate mu_2 = mu(ofNat_2)
+  abbreviate condition_2 = ∀ (tau as "τ" : Real), le_1(mu_2, mu_1(tau))
+  abbreviate ofNat_6 = ofNat_1(1, toOfNat1{0}(Real, instOne))
+  abbreviate lt_1 = lt{0}(Real, instLT, neg_1(ofNat_6), mu_2)
+  abbreviate le_3(tau) = le_1(ofNat_6, abs_1(tau))
+  abbreviate hMul_2 = hMul_1(ofNat_5)
+  abbreviate hMul_3 = hMul_2(pi)
+  abbreviate abs_2(tau) = abs_1(tau)
+  abbreviate hDiv_2(C) = hDiv_1(C)
+  abbreviate le_4(C, tau) = le_1(abs_1(hSub_1(mu(tau), hMul_1(hDiv_1(ofNat_6, hMul_3), log(hDiv_1(abs_2(tau), hMul_3))))), hDiv_2(C)(hPow_1(tau, ofNat_4)))
+  abbreviate Exists_2 = Exists_1((C : Real) ↦ ∀ (tau as "τ" : Real), ∀ (a : le_3(tau)), le_4(C, tau))
+  abbreviate deriv_1 = deriv{0, 0}(Real, toNontriviallyNormedFi_1, Real, instAddCommGroup, toModule{0}(Real, DivisionSemiring_toSemiring{0}(Real, toDivisionSemiring{0}(Real, toSemifield{0}(Real, toField{0}(Real, toNormedField{0}(Real, toNontriviallyNormedFi_1)))))))
+  abbreviate le_5(C, tau) = le_1(abs_1(deriv_1(toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace)), mu, tau)), hDiv_2(C)(abs_2(tau)))
+  abbreviate Exists_3 = Exists_1((C : Real) ↦ ∀ (tau as "τ" : Real), ∀ (a : le_3(tau)), le_5(C, tau))
+  abbreviate intervalIntegral_1 = intervalIntegral{0}(Real, normedAddCommGroup, toNormedSpace_1)
+  abbreviate hMul_4(T) = hMul_2(T)
+  abbreviate hMul_5(T) = hMul_1(T)
+  abbreviate ell1_1(T) = ell1(T)
+  abbreviate le_6(T) = le_1(abs_1(hSub_1(intervalIntegral_1((tau as "τ" : Real) ↦ mu_1(tau), T, hMul_4(T), volume_1), hDiv_1(hMul_5(T)(ell1_1(T)), hMul_3))))
+  abbreviate Exists_4 = Exists_1((C : Real) ↦ Exists_1((T as "T₀" : Real) ↦ ∀ (T_2 as "T" : Real), ∀ (a : le_2(T, T_2)), le_6(T_2)(hDiv_1(C, T_2))))
+  abbreviate hMul_6 = hMul_1(ofNat_1(4, instOfNatAtLeastTwo_1(4, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_3(3, instOfNatNat(3)), instNeZeroSucc(ofNat_4)))), hPow_1(pi, ofNat_4))
+  abbreviate hDiv_3(T) = hDiv_1(hMul_5(T)(hPow_1(ell1_1(T), ofNat_4)), hMul_6)
+  abbreviate hSub_2(T) = hSub_1(intervalIntegral_1((tau as "τ" : Real) ↦ hPow_1(mu_1(tau), ofNat_4), T, hMul_4(T), volume_1), hDiv_3(T))
+  abbreviate map_1(C) = (T as "T₀" : Real) ↦ ∀ (T_2 as "T" : Real), ∀ (a : le_2(T, T_2)), le_1(abs_1(hSub_2(T_2)), hDiv_1(hMul_1(C, hDiv_3(T_2)), hPow_1(l(T_2), ofNat_4)))
+  abbreviate Exists_5 = Exists_1((C : Real) ↦ Exists_1(map_1(C)))
+  abbreviate condition_3 = ∀ (even_2 as "even" : condition_1), ∀ (smooth_2 as "smooth" : ContDiff_2), ∀ (monotoneOn_2 as "monotoneOn" : MonotoneOn_1), ∀ (mu_zero_le_2 as "mu_zero_le" : condition_2), ∀ (neg_one_lt_mu_zero_2 as "neg_one_lt_mu_zero" : lt_1), ∀ (stirling_2 as "stirling" : Exists_2), ∀ (deriv_bound_2 as "deriv_bound" : Exists_3), ∀ (int_mu_2 as "int_mu" : Exists_4), ∀ (int_mu_sq_2 as "int_mu_sq" : Exists_5), GammaFacts
+  type condition_3
+  abbreviate GammaFacts_mk_1(even_2, smooth_2, monotoneOn_2, mu_zero_le_2, neg_one_lt_mu_zero_2, stirling_2, deriv_bound_2, int_mu_2, int_mu_sq_2) = GammaFacts_mk(even_2, smooth_2, monotoneOn_2, mu_zero_le_2, neg_one_lt_mu_zero_2, stirling_2, deriv_bound_2, int_mu_2, int_mu_sq_2)
+  abbreviate map_2 = (even_2 as "even" : condition_1) ↦ (smooth_2 as "smooth" : ContDiff_2) ↦ (monotoneOn_2 as "monotoneOn" : MonotoneOn_1) ↦ (mu_zero_le_2 as "mu_zero_le" : condition_2) ↦ (neg_one_lt_mu_zero_2 as "neg_one_lt_mu_zero" : lt_1) ↦ (stirling_2 as "stirling" : Exists_2) ↦ (deriv_bound_2 as "deriv_bound" : Exists_3) ↦ (int_mu_2 as "int_mu" : Exists_4) ↦ (int_mu_sq_2 as "int_mu_sq" : Exists_5) ↦ GammaFacts_mk_1(even_2, smooth_2, monotoneOn_2, mu_zero_le_2, neg_one_lt_mu_zero_2, stirling_2, deriv_bound_2, int_mu_2, int_mu_sq_2)
+  value map_2
+end
+
+-- ∀ {Z : Zeta23.ZeroConfig},
+--   (∃ C T₀,
+--       ∀ (T : ℝ), T₀ ≤ T → |↑(Z.N T (2 * T)) - T / (2 * Real.pi) * Zeta23.ell1 T| ≤ C * Real.log T) →
+--     (∃ A₀, 1 ≤ A₀ ∧ ∀ (t : ℝ), ↑(Z.N t (t + 1)) ≤ A₀ * Real.log (|t| + 3)) →
+--       Zeta23.RiemannVonMangoldt Z
+define mk_flat_ctor_4 as "Zeta23.RiemannVonMangoldt.mk._flat_ctor" abbreviation
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate abs_1 = abs{0}(Real, lattice, instAddGroup)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul))
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate Exists_1 = Exists{1}(Real)
+  abbreviate ofNat_3 = ofNat_2(1, instOfNatNat(1))
+  abbreviate cast_1 = cast{0}(Real, Real_instNatCast)
+  abbreviate ofNat_4 = ofNat_1(1, toOfNat1{0}(Real, instOne))
+  abbreviate hMul_2 = hMul_1(ofNat_1(2, instOfNatAtLeastTwo_1(2, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_3, instNeZeroSucc(ofNat_2(0, instOfNatNat(0)))))))
+  abbreviate hMul_3(T) = hMul_1(hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, Real_instDivInvMonoid)), T, hMul_2(pi)), ell1(T))
+  abbreviate hAdd_1 = hAdd{0, 0, 0}(Real, Real, Real, instHAdd{0}(Real, instAdd))
+  abbreviate hAdd_2(t) = hAdd_1(abs_1(t), ofNat_1(3, instOfNatAtLeastTwo_1(3, Real_instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(2, instOfNatNat(2)), instNeZeroSucc(ofNat_3)))))
+  abbreviate And_1(Z, A) = And(le_1(ofNat_4, A), ∀ (t : Real), le_1(cast_1(N(Z, t, hAdd_1(t, ofNat_4))), hMul_1(A, log(hAdd_2(t)))))
+  abbreviate Exists_2(Z) = Exists_1((A as "A₀" : Real) ↦ And_1(Z, A))
+  abbreviate hSub_1(Z, T) = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), cast_1(N(Z, T, hMul_2(T))), hMul_3(T))
+  abbreviate map_1(Z) = (C : Real) ↦ Exists_1((T as "T₀" : Real) ↦ ∀ (T_2 as "T" : Real), ∀ (a : le_1(T, T_2)), le_1(abs_1(hSub_1(Z, T_2)), hMul_1(C, log(T_2))))
+  abbreviate Exists_3(Z) = Exists_1(map_1(Z))
+  type ∀ (implicit Z : ZeroConfig), ∀ (main_2 as "main" : Exists_3(Z)), ∀ (local_count_2 as "local_count" : Exists_2(Z)), RiemannVonMangoldt(Z)
+  value (Z : ZeroConfig) ↦ (main_2 as "main" : Exists_3(Z)) ↦ (local_count_2 as "local_count" : Exists_2(Z)) ↦ RiemannVonMangoldt_mk(Z, main_2, local_count_2)
+end
+
+-- Zeta23.ZeroConfig → Prop
+family PaperInputs as "Zeta23.PaperInputs" parameters 1
+  type ∀ (Z : ZeroConfig), Prop
+  constructor PaperInputs_mk
+  abbreviate map_1 = (C : Real) ↦ And(lt{0}(Real, instLT, ofNat{0}(Real, 0, toOfNat0{0}(Real, Real_instZero)), C), MVHilbert(C))
+  type ∀ (implicit Z : ZeroConfig), ∀ (EF_2 as "EF" : ExplicitFormulaPaper(Z)), ∀ (RvM_2 as "RvM" : RiemannVonMangoldt(Z)), ∀ (cheb_2 as "cheb" : ChebyshevMertens), ∀ (MV_2 as "MV" : Exists{1}(Real, map_1)), ∀ (Gamma_2 as "Gamma" : GammaFacts), PaperInputs(Z)
+  recursor PaperInputs_rec
+end
+
+-- ∀ {Z : Zeta23.ZeroConfig}, Zeta23.PaperInputs Z → Zeta23.ExplicitFormulaPaper Z
+theorem EF as "Zeta23.PaperInputs.EF"
+  abbreviate PaperInputs_1(Z) = PaperInputs(Z)
+  show ∀ (implicit Z : ZeroConfig), ∀ (self : PaperInputs_1(Z)), ExplicitFormulaPaper(Z)
+proof
+  by (Z : ZeroConfig) ↦ (self : PaperInputs_1(Z)) ↦ project(PaperInputs, 0, self)
+end
+
+-- ∀ {Z : Zeta23.ZeroConfig}, Zeta23.PaperInputs Z → Zeta23.GammaFacts
+theorem Gamma as "Zeta23.PaperInputs.Gamma"
+  abbreviate PaperInputs_1(Z) = PaperInputs(Z)
+  show ∀ (implicit Z : ZeroConfig), ∀ (self : PaperInputs_1(Z)), GammaFacts
+proof
+  by (Z : ZeroConfig) ↦ (self : PaperInputs_1(Z)) ↦ project(PaperInputs, 4, self)
+end
+
+-- ∀ {Z : Zeta23.ZeroConfig}, Zeta23.PaperInputs Z → ∃ C, 0 < C ∧ Zeta23.MVHilbert C
+theorem MV as "Zeta23.PaperInputs.MV"
+  abbreviate PaperInputs_1(Z) = PaperInputs(Z)
+  abbreviate map_1 = (C : Real) ↦ And(lt{0}(Real, instLT, ofNat{0}(Real, 0, toOfNat0{0}(Real, Real_instZero)), C), MVHilbert(C))
+  show ∀ (implicit Z : ZeroConfig), ∀ (self : PaperInputs_1(Z)), Exists{1}(Real, map_1)
+proof
+  by (Z : ZeroConfig) ↦ (self : PaperInputs_1(Z)) ↦ project(PaperInputs, 3, self)
+end
+
+-- ∀ {Z : Zeta23.ZeroConfig}, Zeta23.PaperInputs Z → Zeta23.RiemannVonMangoldt Z
+theorem RvM as "Zeta23.PaperInputs.RvM"
+  abbreviate PaperInputs_1(Z) = PaperInputs(Z)
+  show ∀ (implicit Z : ZeroConfig), ∀ (self : PaperInputs_1(Z)), RiemannVonMangoldt(Z)
+proof
+  by (Z : ZeroConfig) ↦ (self : PaperInputs_1(Z)) ↦ project(PaperInputs, 1, self)
+end
+
+-- {Z : Zeta23.ZeroConfig} →
+--   {motive : Zeta23.PaperInputs Z → Sort u} →
+--     (t : Zeta23.PaperInputs Z) →
+--       ((EF : Zeta23.ExplicitFormulaPaper Z) →
+--           (RvM : Zeta23.RiemannVonMangoldt Z) →
+--             (cheb : Zeta23.ChebyshevMertens) →
+--               (MV : ∃ C, 0 < C ∧ Zeta23.MVHilbert C) → (Gamma : Zeta23.GammaFacts) → motive ⋯) →
+--         motive t
+define PaperInputs_casesOn as "Zeta23.PaperInputs.casesOn"{u} abbreviation reduction reducible
+  abbreviate map_1 = (C : Real) ↦ And(lt{0}(Real, instLT, ofNat{0}(Real, 0, toOfNat0{0}(Real, Real_instZero)), C), MVHilbert(C))
+  abbreviate Exists_1 = Exists{1}(Real, map_1)
+  abbreviate condition_1(Z) = ∀ (t : PaperInputs(Z)), Sort{u}
+  abbreviate PaperInputs_1(Z) = PaperInputs(Z)
+  abbreviate condition_2(Z, motive, EF_2, RvM_2, cheb_2) = ∀ (MV_2 as "MV" : Exists_1), ∀ (Gamma_2 as "Gamma" : GammaFacts), motive(PaperInputs_mk(Z, EF_2, RvM_2, cheb_2, MV_2, Gamma_2))
+  abbreviate condition_3(Z, motive) = ∀ (EF_2 as "EF" : ExplicitFormulaPaper(Z)), ∀ (RvM_2 as "RvM" : RiemannVonMangoldt(Z)), ∀ (cheb_2 as "cheb" : ChebyshevMertens), condition_2(Z, motive, EF_2, RvM_2, cheb_2)
+  type ∀ (implicit Z : ZeroConfig), ∀ (implicit motive : condition_1(Z)), ∀ (t : PaperInputs_1(Z)), ∀ (mk_2 as "mk" : condition_3(Z, motive)), motive(t)
+  abbreviate map_2(Z, mk_2, EF_2) = (RvM_2 as "RvM" : RiemannVonMangoldt(Z)) ↦ (cheb_2 as "cheb" : ChebyshevMertens) ↦ (MV_2 as "MV" : Exists_1) ↦ (Gamma_2 as "Gamma" : GammaFacts) ↦ mk_2(EF_2, RvM_2, cheb_2, MV_2, Gamma_2)
+  value (implicit Z : ZeroConfig) ↦ (implicit motive : condition_1(Z)) ↦ (t : PaperInputs_1(Z)) ↦ (mk_2 as "mk" : condition_3(Z, motive)) ↦ PaperInputs_rec{u}(Z, motive, (EF_2 as "EF" : ExplicitFormulaPaper(Z)) ↦ map_2(Z, mk_2, EF_2), t)
+end
+
+-- ∀ {Z : Zeta23.ZeroConfig}, Zeta23.PaperInputs Z → Zeta23.ChebyshevMertens
+theorem cheb as "Zeta23.PaperInputs.cheb"
+  abbreviate PaperInputs_1(Z) = PaperInputs(Z)
+  show ∀ (implicit Z : ZeroConfig), ∀ (self : PaperInputs_1(Z)), ChebyshevMertens
+proof
+  by (Z : ZeroConfig) ↦ (self : PaperInputs_1(Z)) ↦ project(PaperInputs, 2, self)
+end
+
+-- {Z : Zeta23.ZeroConfig} →
+--   {motive : Zeta23.PaperInputs Z → Sort u} →
+--     (t : Zeta23.PaperInputs Z) →
+--       ((EF : Zeta23.ExplicitFormulaPaper Z) →
+--           (RvM : Zeta23.RiemannVonMangoldt Z) →
+--             (cheb : Zeta23.ChebyshevMertens) →
+--               (MV : ∃ C, 0 < C ∧ Zeta23.MVHilbert C) → (Gamma : Zeta23.GammaFacts) → motive ⋯) →
+--         motive t
+define PaperInputs_recOn as "Zeta23.PaperInputs.recOn"{u} abbreviation reduction reducible protected
+  abbreviate map_1 = (C : Real) ↦ And(lt{0}(Real, instLT, ofNat{0}(Real, 0, toOfNat0{0}(Real, Real_instZero)), C), MVHilbert(C))
+  abbreviate condition_1(Z) = ∀ (t : PaperInputs(Z)), Sort{u}
+  abbreviate PaperInputs_1(Z) = PaperInputs(Z)
+  abbreviate condition_2(Z, motive, EF_2, RvM_2, cheb_2) = ∀ (MV_2 as "MV" : Exists{1}(Real, map_1)), ∀ (Gamma_2 as "Gamma" : GammaFacts), motive(PaperInputs_mk(Z, EF_2, RvM_2, cheb_2, MV_2, Gamma_2))
+  abbreviate condition_3(Z, motive) = ∀ (EF_2 as "EF" : ExplicitFormulaPaper(Z)), ∀ (RvM_2 as "RvM" : RiemannVonMangoldt(Z)), ∀ (cheb_2 as "cheb" : ChebyshevMertens), condition_2(Z, motive, EF_2, RvM_2, cheb_2)
+  type ∀ (implicit Z : ZeroConfig), ∀ (implicit motive : condition_1(Z)), ∀ (t : PaperInputs_1(Z)), ∀ (mk_2 as "mk" : condition_3(Z, motive)), motive(t)
+  value (implicit Z : ZeroConfig) ↦ (implicit motive : condition_1(Z)) ↦ (t : PaperInputs_1(Z)) ↦ (mk_2 as "mk" : condition_3(Z, motive)) ↦ PaperInputs_rec{u}(Z, motive, mk_2, t)
+end
+
+-- ∀ {Z : Zeta23.ZeroConfig},
+--   Zeta23.ExplicitFormulaPaper Z →
+--     Zeta23.RiemannVonMangoldt Z →
+--       Zeta23.ChebyshevMertens →
+--         (∃ C, 0 < C ∧ Zeta23.MVHilbert C) → Zeta23.GammaFacts → Zeta23.PaperInputs Z
+define mk_flat_ctor_3 as "Zeta23.PaperInputs.mk._flat_ctor" abbreviation
+  abbreviate map_1 = (C : Real) ↦ And(lt{0}(Real, instLT, ofNat{0}(Real, 0, toOfNat0{0}(Real, Real_instZero)), C), MVHilbert(C))
+  abbreviate Exists_1 = Exists{1}(Real, map_1)
+  abbreviate RiemannVonMangoldt_1(Z) = RiemannVonMangoldt(Z)
+  abbreviate ExplicitFormulaPaper_1(Z) = ExplicitFormulaPaper(Z)
+  type ∀ (implicit Z : ZeroConfig), ∀ (EF_2 as "EF" : ExplicitFormulaPaper_1(Z)), ∀ (RvM_2 as "RvM" : RiemannVonMangoldt_1(Z)), ∀ (cheb_2 as "cheb" : ChebyshevMertens), ∀ (MV_2 as "MV" : Exists_1), ∀ (Gamma_2 as "Gamma" : GammaFacts), PaperInputs(Z)
+  abbreviate map_2(Z, EF_2, RvM_2) = (cheb_2 as "cheb" : ChebyshevMertens) ↦ (MV_2 as "MV" : Exists_1) ↦ (Gamma_2 as "Gamma" : GammaFacts) ↦ PaperInputs_mk(Z, EF_2, RvM_2, cheb_2, MV_2, Gamma_2)
+  value (Z : ZeroConfig) ↦ (EF_2 as "EF" : ExplicitFormulaPaper_1(Z)) ↦ (RvM_2 as "RvM" : RiemannVonMangoldt_1(Z)) ↦ map_2(Z, EF_2, RvM_2)
+end

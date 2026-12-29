@@ -1,0 +1,1610 @@
+-- Adapted from Anthropic's zeta23/Zeta23/Statement.lean.
+-- Recovered from checked declarations at 6bb031d7ecd6f25331359cd20e5d4333f389da9b.
+-- Upstream notices follow.
+-- /-
+-- Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+-- Released under Apache 2.0 license as described in the file LICENSE.
+-- SPDX-License-Identifier: Apache-2.0
+-- -/
+-- /-
+-- Zeta23/Statement.lean — the statement layer.
+--
+-- Canonical text: the paper, §1 [Results], [eq:trivialchain], [thm:A], [thm:B], [thm:C].
+--
+-- It (1) defines nontrivial zeros, multiplicity (via analyticOrderAt) and the six counting functions of
+-- §1 directly against Mathlib; (2) packages the "seam" facts needed to view them as an abstract
+-- Zeta23.ZeroConfig (structure ZetaSeam — classical facts about ζ, established from Mathlib elsewhere in
+-- the repository, not paper inputs); (3) states Theorems A, B, C in ε-form (fixed λ ∈ (0,1) with
+-- constant H(λ), F(λ), then the 2/3, 1/2, 3/4 liminf wrappers via λ → 1⁻);
+-- (4) proves the sanity anchors connecting to Mathlib's RiemannHypothesis and [eq:trivialchain].
+-- -/
+module Zeta23.Statement
+import Zeta23.Hypotheses
+import Zeta23.Defs.Counting
+import Mathlib.NumberTheory.LSeries.RiemannZeta
+import Mathlib.Analysis.Analytic.Order
+explicit arguments
+
+use "AddCommGroup.toDivisionAddCommMonoid" as toDivisionAddCommMonoid
+use "AddCommMonoidWithOne.toAddMonoidWithOne" as toAddMonoidWithOne
+use "AddGroup.addLeftReflectLE_of_addLeftMono" as addLeftReflectLE_of_addLeftMono
+use "AddGroup.toSubNegMonoid" as toSubNegMonoid
+use "AddGroup.toSubtractionMonoid" as toSubtractionMonoid
+use "AddGroupWithOne.toAddGroup" as toAddGroup
+use "AddGroupWithOne.toAddMonoidWithOne" as AddGroupWithOne_toAddMonoidWithOne
+use "AddMonoid.toAddSemigroup" as toAddSemigroup
+use "AddMonoid.toAddZeroClass" as toAddZeroClass
+use "AddMonoidWithOne.toNatCast" as toNatCast
+use "AddMonoidWithOne.toOne" as toOne
+use "AddSemigroup.toAdd" as toAdd
+use "AddZero.toAdd" as AddZero_toAdd
+use "AddZeroClass.toAddZero" as toAddZero
+use "And" as And
+use "And.intro" as intro
+use "And.left" as left
+use "And.right" as right
+use "Bool" as Bool
+use "Bool.false" as false
+use "CommCStarAlgebra.toNonUnitalCommCStarAlgebra" as toNonUnitalCommCStarAlgebra
+use "CommRing.toRing" as toRing
+use "CommSemiring.toSemiring" as toSemiring
+use "Complex" as Complex
+use "Complex.im" as im
+use "Complex.instAdd" as instAdd
+use "Complex.instDenselyNormedField" as instDenselyNormedField
+use "Complex.instMul" as instMul
+use "Complex.instNatCast" as instNatCast
+use "Complex.instNeg" as instNeg
+use "Complex.instNonUnitalCommRing" as instNonUnitalCommRing
+use "Complex.instNormedAddCommGroup" as instNormedAddCommGroup
+use "Complex.instOne" as instOne
+use "Complex.instZero" as instZero
+use "Complex.mul_re" as mul_re
+use "Complex.re" as re
+use "DenselyNormedField.toNontriviallyNormedField" as toNontriviallyNormedField
+use "Distrib.toAdd" as Distrib_toAdd
+use "Distrib.toMul" as toMul
+use "DivInvMonoid.toDiv" as toDiv
+use "DivInvMonoid.toInv" as toInv
+use "ENat.toNat" as toNat
+use "Eq" as Eq
+use "Eq.mp" as mp
+use "Eq.mpr" as mpr
+use "Eq.ndrec" as ndrec
+use "Eq.refl" as Eq_reflexivity
+use "Eq.symm" as symmetry
+use "Eq.trans" as trans
+use "Exists" as Exists
+use "Exists.casesOn" as Exists_casesOn
+use "False" as False
+use "False.elim" as elim
+use "FloorRing.toFloorSemiring" as toFloorSemiring
+use "FloorSemiring.instCharZero" as instCharZero
+use "GE.ge" as ge
+use "GT.gt" as gt
+use "HAdd.hAdd" as hAdd
+use "HDiv.hDiv" as hDiv
+use "HMul.hMul" as hMul
+use "HPow.hPow" as hPow
+use "HSub.hSub" as hSub
+use "HasDistribNeg.toInvolutiveNeg" as toInvolutiveNeg
+use "Iff" as Iff
+use "Int" as Int
+use "Int.negOfNat" as negOfNat
+use "Int.ofNat" as ofNat
+use "Int.rawCast" as rawCast
+use "Inter.inter" as inter
+use "Inv.inv" as inv
+use "InvolutiveNeg.toNeg" as toNeg
+use "IsLeftCancelAdd.addLeftStrictMono_of_addLeftMono" as addLeftStrictMono_of_addLeftMono
+use "IsOrderedAddMonoid.toAddLeftMono" as toAddLeftMono
+use "LE.le" as le
+use "LT.lt" as lt
+use "LT.lt.le" as lt_le
+use "Left.neg_pos_iff._simp_1" as neg_pos_iff_simp_1
+use "Mathlib.Meta.NormNum.IsInt.of_raw" as of_raw
+use "Mathlib.Meta.NormNum.IsInt.to_isNat" as to_isNat
+use "Mathlib.Meta.NormNum.IsInt.to_raw_eq" as to_raw_eq
+use "Mathlib.Meta.NormNum.IsNat.of_raw" as IsNat_of_raw
+use "Mathlib.Meta.NormNum.IsNat.to_isInt" as to_isInt
+use "Mathlib.Meta.NormNum.IsNat.to_raw_eq" as IsNat_to_raw_eq
+use "Mathlib.Meta.NormNum.instAtLeastTwo" as instAtLeastTwo
+use "Mathlib.Meta.NormNum.isInt_add" as isInt_add
+use "Mathlib.Meta.NormNum.isInt_mul" as isInt_mul
+use "Mathlib.Meta.NormNum.isInt_neg" as isInt_neg
+use "Mathlib.Meta.NormNum.isNat_lt_true" as isNat_lt_true
+use "Mathlib.Meta.NormNum.isNat_mul" as isNat_mul
+use "Mathlib.Meta.NormNum.isNat_ofNat" as isNat_ofNat
+use "Mathlib.Tactic.Linarith.add_lt_of_neg_of_le" as add_lt_of_neg_of_le
+use "Mathlib.Tactic.Linarith.add_neg" as add_neg
+use "Mathlib.Tactic.Linarith.lt_irrefl" as lt_irrefl
+use "Mathlib.Tactic.Linarith.mul_neg" as mul_neg
+use "Mathlib.Tactic.Linarith.mul_nonpos" as mul_nonpos
+use "Mathlib.Tactic.Linarith.natCast_nonneg" as natCast_nonneg
+use "Mathlib.Tactic.Linarith.sub_neg_of_lt" as sub_neg_of_lt
+use "Mathlib.Tactic.Linarith.sub_nonpos_of_le" as sub_nonpos_of_le
+use "Mathlib.Tactic.Linarith.zero_lt_one" as zero_lt_one
+use "Mathlib.Tactic.Ring.Common.add_congr" as add_congr
+use "Mathlib.Tactic.Ring.Common.add_mul" as add_mul
+use "Mathlib.Tactic.Ring.Common.add_overlap_pf_zero" as add_overlap_pf_zero
+use "Mathlib.Tactic.Ring.Common.add_pf_add_gt" as add_pf_add_gt
+use "Mathlib.Tactic.Ring.Common.add_pf_add_lt" as add_pf_add_lt
+use "Mathlib.Tactic.Ring.Common.add_pf_add_overlap_zero" as add_pf_add_overlap_zero
+use "Mathlib.Tactic.Ring.Common.add_pf_add_zero" as add_pf_add_zero
+use "Mathlib.Tactic.Ring.Common.add_pf_zero_add" as add_pf_zero_add
+use "Mathlib.Tactic.Ring.Common.atom_pf" as atom_pf
+use "Mathlib.Tactic.Ring.Common.mul_add" as mul_add
+use "Mathlib.Tactic.Ring.Common.mul_congr" as mul_congr
+use "Mathlib.Tactic.Ring.Common.mul_pf_right" as mul_pf_right
+use "Mathlib.Tactic.Ring.Common.mul_zero" as Common_mul_zero
+use "Mathlib.Tactic.Ring.Common.neg_add" as neg_add
+use "Mathlib.Tactic.Ring.Common.neg_congr" as neg_congr
+use "Mathlib.Tactic.Ring.Common.neg_mul" as Common_neg_mul
+use "Mathlib.Tactic.Ring.Common.neg_zero" as neg_zero
+use "Mathlib.Tactic.Ring.Common.sub_congr" as sub_congr
+use "Mathlib.Tactic.Ring.Common.sub_pf" as sub_pf
+use "Mathlib.Tactic.Ring.Common.zero_mul" as zero_mul
+use "Mathlib.Tactic.Ring.cast_pos" as cast_pos
+use "Mathlib.Tactic.Ring.cast_zero" as Ring_cast_zero
+use "Mathlib.Tactic.Ring.of_eq" as of_eq
+use "Membership.mem" as mem
+use "Monoid.toNPow" as toNPow
+use "MulZeroClass.mul_zero" as mul_zero
+use "MulZeroClass.toZero" as toZero
+use "NPow.toPow" as toPow
+use "Nat" as Nat
+use "Nat.AtLeastTwo" as AtLeastTwo
+use "Nat.cast" as cast
+use "Nat.cast_one" as cast_one
+use "Nat.cast_zero" as cast_zero
+use "Nat.instAddCommMonoid" as instAddCommMonoid
+use "Nat.instAtLeastTwoHAddOfNat" as instAtLeastTwoHAddOfNat
+use "Nat.instCommSemiring" as instCommSemiring
+use "Nat.instNeZeroSucc" as instNeZeroSucc
+use "Nat.rawCast" as Nat_rawCast
+use "Ne" as Ne
+use "Neg.neg" as neg
+use "NegZeroClass.toNeg" as NegZeroClass_toNeg
+use "NegZeroClass.toZero" as NegZeroClass_toZero
+use "NonAssocSemiring.toAddCommMonoidWithOne" as toAddCommMonoidWithOne
+use "NonUnitalCStarAlgebra.toNormedSpace" as toNormedSpace
+use "NonUnitalCommCStarAlgebra.toNonUnitalCStarAlgebra" as toNonUnitalCStarAlgebra
+use "NonUnitalCommRing.toNonUnitalNonAssocCommRing" as toNonUnitalNonAssocCommRing
+use "NonUnitalNonAssocCommRing.toNonUnitalNonAssocRing" as toNonUnitalNonAssocRing
+use "NonUnitalNonAssocRing.toHasDistribNeg" as toHasDistribNeg
+use "NonUnitalNonAssocRing.toNonUnitalNonAssocSemiring" as toNonUnitalNonAssocSemiring
+use "NonUnitalNonAssocSemiring.toDistrib" as toDistrib
+use "Not" as Not
+use "OfNat.ofNat" as OfNat_ofNat
+use "One.toOfNat1" as toOfNat1
+use "PartialOrder.toPreorder" as toPreorder
+use "Preorder.toLE" as toLE
+use "Preorder.toLT" as toLT
+use "Real" as Real
+use "Real.commRing" as commRing
+use "Real.instAdd" as Real_instAdd
+use "Real.instAddCommGroup" as instAddCommGroup
+use "Real.instAddCommMonoid" as Real_instAddCommMonoid
+use "Real.instAddGroup" as instAddGroup
+use "Real.instAddMonoid" as instAddMonoid
+use "Real.instCommSemiring" as Real_instCommSemiring
+use "Real.instDivInvMonoid" as instDivInvMonoid
+use "Real.instFloorRing" as instFloorRing
+use "Real.instIsOrderedAddMonoid" as instIsOrderedAddMonoid
+use "Real.instIsOrderedRing" as instIsOrderedRing
+use "Real.instIsStrictOrderedRing" as instIsStrictOrderedRing
+use "Real.instLE" as instLE
+use "Real.instLT" as instLT
+use "Real.instMul" as Real_instMul
+use "Real.instNatCast" as Real_instNatCast
+use "Real.instNeg" as Real_instNeg
+use "Real.instOne" as Real_instOne
+use "Real.instPreorder" as instPreorder
+use "Real.instRing" as instRing
+use "Real.instSub" as instSub
+use "Real.instZero" as Real_instZero
+use "Real.linearOrder" as linearOrder
+use "Real.partialOrder" as partialOrder
+use "Real.semiring" as semiring
+use "RiemannHypothesis" as RiemannHypothesis
+use "Ring" as Ring
+use "Ring.toAddCommGroup" as toAddCommGroup
+use "Ring.toAddGroupWithOne" as toAddGroupWithOne
+use "Ring.toSemiring" as Ring_toSemiring
+use "Semiring.toMonoid" as toMonoid
+use "Semiring.toNonAssocSemiring" as toNonAssocSemiring
+use "Set" as Set
+use "Set.Finite" as Finite
+use "Set.ext" as ext
+use "Set.instInter" as instInter
+use "Set.instMembership" as instMembership
+use "Set.mem_inter_iff" as mem_inter_iff
+use "Set.mem_inter_iff._simp_1" as mem_inter_iff_simp_1
+use "Set.mem_setOf_eq" as mem_setOf_eq
+use "Set.ncard" as ncard
+use "Set.ofPred" as ofPred
+use "SubNegMonoid.toAddMonoid" as toAddMonoid
+use "SubNegMonoid.toSub" as toSub
+use "SubNegZeroMonoid.toNegZeroClass" as toNegZeroClass
+use "SubtractionCommMonoid.toSubtractionMonoid" as SubtractionCommMonoid_toSubtractionMonoid
+use "SubtractionMonoid.toSubNegZeroMonoid" as toSubNegZeroMonoid
+use "True" as True
+use "Zero.toOfNat0" as toOfNat0
+use "Zeta23.ZeroConfig" as ZeroConfig
+use "Zeta23.ZeroConfig.N" as N
+use "Zeta23.ZeroConfig.N0" as ZeroConfig_N0
+use "Zeta23.ZeroConfig.N0s" as N0s
+use "Zeta23.ZeroConfig.N0star" as ZeroConfig_N0star
+use "Zeta23.ZeroConfig.Nd" as Nd
+use "Zeta23.ZeroConfig.Ns" as Ns
+use "Zeta23.ZeroConfig.carrier" as carrier
+use "Zeta23.ZeroConfig.mk" as ZeroConfig_mk
+use "Zeta23.ZeroConfig.mult" as mult
+use "Zeta23.ZeroConfig.onLine" as onLine
+use "Zeta23.ZeroConfig.simple" as simple
+use "Zeta23.ZeroConfig.trivial_chain" as ZeroConfig_trivial_chain
+use "Zeta23.ZeroConfig.window" as window
+use "Zeta23.l._proof_1" as l_proof_1
+use "Zeta23.reflect" as reflect
+use "add_zero" as add_zero
+use "analyticOrderAt" as analyticOrderAt
+use "and_iff_left_iff_imp" as and_iff_left_iff_imp
+use "congr" as congr
+use "congrArg" as congrArg
+use "congrFun'" as congrFun_prime
+use "eq_self" as eq_self
+use "finsum" as finsum
+use "finsum_congr_Prop" as finsum_congr_Prop
+use "funext" as functionExtensionality
+use "id" as id
+use "iff_self" as iff_self
+use "inferInstance" as inferInstance
+use "instAddNat" as instAddNat
+use "instCommCStarAlgebraComplex" as instCommCStarAlgebraComplex
+use "instDistribOfSemiring" as instDistribOfSemiring
+use "instHAdd" as instHAdd
+use "instHDiv" as instHDiv
+use "instHMul" as instHMul
+use "instHPow" as instHPow
+use "instHSub" as instHSub
+use "instIsLeftCancelAddOfAddLeftReflectLE" as instIsLeftCancelAddOfAddLeftReflectLE
+use "instLENat" as instLENat
+use "instMulZeroClassOfSemiring" as instMulZeroClassOfSemiring
+use "instNeZeroNatHAdd_1" as instNeZeroNatHAdd_1
+use "instOfNatAtLeastTwo" as instOfNatAtLeastTwo
+use "instOfNatNat" as instOfNatNat
+use "lt_self_iff_false._simp_1" as lt_self_iff_false_simp_1
+use "neg_mul" as neg_mul
+use "neg_neg_of_pos" as neg_neg_of_pos
+use "of_eq_true" as of_eq_true
+use "one_div" as one_div
+use "propext" as propext
+use "rfl" as reflexivity
+use "riemannZeta" as riemannZeta
+use "sub_zero" as sub_zero
+
+-- ℂ → Prop
+define IsNontrivialZero as "Zeta23.IsNontrivialZero" unfolding 52
+  type ∀ (rho as "ρ" : Complex), Prop
+  abbreviate lt_1 = lt{0}(Real, instLT)
+  abbreviate OfNat_ofNat_1 = OfNat_ofNat{0}(Real)
+  abbreviate re_1(rho) = re(rho)
+  abbreviate And_1(rho) = And(lt_1(OfNat_ofNat_1(0, toOfNat0{0}(Real, Real_instZero)), re_1(rho)), lt_1(re_1(rho), OfNat_ofNat_1(1, toOfNat1{0}(Real, Real_instOne))))
+  value (rho as "ρ" : Complex) ↦ And(Eq{1}(Complex, riemannZeta(rho), OfNat_ofNat{0}(Complex, 0, toOfNat0{0}(Complex, instZero))), And_1(rho))
+end
+
+-- ℂ → ℕ
+define zeroMult as "Zeta23.zeroMult" unfolding 52
+  type ∀ (rho as "ρ" : Complex), Nat
+  abbreviate analyticOrderAt_1 = analyticOrderAt{0, 0}(Complex, Complex, toNontriviallyNormedField{0}(Complex, instDenselyNormedField), instNormedAddCommGroup, toNormedSpace{0}(Complex, toNonUnitalCStarAlgebra{0}(Complex, toNonUnitalCommCStarAlgebra{0}(Complex, instCommCStarAlgebraComplex))))
+  value (rho as "ρ" : Complex) ↦ toNat(analyticOrderAt_1(riemannZeta, rho))
+end
+
+-- (1 + 1).AtLeastTwo
+theorem N0_proof_1 as "Zeta23.N0._proof_1"
+  abbreviate OfNat_ofNat_1 = OfNat_ofNat{0}(Nat)
+  abbreviate OfNat_ofNat_2 = OfNat_ofNat_1(1, instOfNatNat(1))
+  show AtLeastTwo(hAdd{0, 0, 0}(Nat, Nat, Nat, instHAdd{0}(Nat, instAddNat), OfNat_ofNat_2, OfNat_ofNat_2))
+proof
+  by instAtLeastTwoHAddOfNat(OfNat_ofNat_2, instNeZeroSucc(OfNat_ofNat_1(0, instOfNatNat(0))))
+end
+
+-- ∀ {α : Type u} (x : α) (a b : Set α), (x ∈ a ∩ b) = (x ∈ a ∧ x ∈ b)
+theorem RH_implies_all_on_line_simp_1_1 as "Zeta23.RH_implies_all_on_line._simp_1_1"{u}
+  abbreviate Set_1(alpha) = Set{u}(alpha)
+  abbreviate Set_2(alpha) = Set{u}(alpha)
+  abbreviate Set_3(alpha) = Set{u}(alpha)
+  abbreviate mem_1(alpha) = mem{u, u}(alpha, Set_3(alpha), instMembership{u}(alpha))
+  abbreviate mem_2(alpha, x, a, b) = mem_1(alpha)(inter{u}(Set_3(alpha), instInter{u}(alpha), a, b), x)
+  abbreviate And_1(alpha, x, a, b) = And(mem_1(alpha)(a, x), mem_1(alpha)(b, x))
+  show ∀ (implicit alpha as "α" : Sort{higher(u)}), ∀ (x : alpha), ∀ (a : Set_1(alpha)), ∀ (b : Set_2(alpha)), Eq{1}(Prop, mem_2(alpha, x, a, b), And_1(alpha, x, a, b))
+proof
+  abbreviate map_1 = (implicit alpha as "α" : Sort{higher(u)}) ↦ (x : alpha) ↦ (a : Set_1(alpha)) ↦ (b : Set_2(alpha)) ↦ propext(mem_2(alpha, x, a, b), And_1(alpha, x, a, b), mem_inter_iff{u}(alpha, x, a, b))
+  by map_1
+end
+
+-- ∀ {a b : Prop}, (a ∧ b ↔ a) = (a → b)
+theorem RH_implies_all_on_line_simp_1_2 as "Zeta23.RH_implies_all_on_line._simp_1_2"
+  abbreviate Iff_1(a, b) = Iff(And(a, b), a)
+  abbreviate condition_1(a, b) = ∀ (a_2 as "a" : a), b
+  show ∀ (implicit a : Prop), ∀ (implicit b : Prop), Eq{1}(Prop, Iff_1(a, b), condition_1(a, b))
+proof
+  by (implicit a : Prop) ↦ (implicit b : Prop) ↦ propext(Iff_1(a, b), condition_1(a, b), and_iff_left_iff_imp(a, b))
+end
+
+-- (2 + 1).AtLeastTwo
+theorem ThmA_statement_proof_1 as "Zeta23.ThmA_statement._proof_1"
+  abbreviate OfNat_ofNat_1 = OfNat_ofNat{0}(Nat)
+  abbreviate OfNat_ofNat_2 = OfNat_ofNat_1(1, instOfNatNat(1))
+  abbreviate OfNat_ofNat_3 = OfNat_ofNat_1(2, instOfNatNat(2))
+  show AtLeastTwo(hAdd{0, 0, 0}(Nat, Nat, Nat, instHAdd{0}(Nat, instAddNat), OfNat_ofNat_3, OfNat_ofNat_2))
+proof
+  by instAtLeastTwoHAddOfNat(OfNat_ofNat_3, instNeZeroSucc(OfNat_ofNat_2))
+end
+
+-- (3 + 1).AtLeastTwo
+theorem ThmC_statement_proof_1 as "Zeta23.ThmC_statement._proof_1"
+  abbreviate OfNat_ofNat_1 = OfNat_ofNat{0}(Nat)
+  abbreviate OfNat_ofNat_2 = OfNat_ofNat_1(3, instOfNatNat(3))
+  show AtLeastTwo(hAdd{0, 0, 0}(Nat, Nat, Nat, instHAdd{0}(Nat, instAddNat), OfNat_ofNat_2, OfNat_ofNat_1(1, instOfNatNat(1))))
+proof
+  by instAtLeastTwoHAddOfNat(OfNat_ofNat_2, instNeZeroSucc(OfNat_ofNat_1(2, instOfNatNat(2))))
+end
+
+-- ∀ (Z : Zeta23.ZeroConfig) (T₁ T₂ : ℝ), Z.N T₁ T₂ = ∑ᶠ (ρ : ℂ) (_ : ρ ∈ Z.window T₁ T₂), Z.mult ρ
+theorem N_eq_1 as "Zeta23.ZeroConfig.N.eq_1"
+  abbreviate N_1(Z, T, T_2) = N(Z, T, T_2)
+  abbreviate mem_1(Z, T, T_2, rho) = mem{0, 0}(Complex, Set{0}(Complex), instMembership{0}(Complex), window(Z, T, T_2), rho)
+  abbreviate Eq_1(Z, T, T_2) = Eq{1}(Nat, N_1(Z, T, T_2), finsum{0, 1}(Nat, Complex, instAddCommMonoid, (rho as "ρ" : Complex) ↦ finsum{0, 0}(Nat, mem_1(Z, T, T_2, rho), instAddCommMonoid, (h : mem_1(Z, T, T_2, rho)) ↦ mult(Z, rho))))
+  show ∀ (Z : ZeroConfig), ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq_1(Z, T, T_2)
+proof
+  by (Z : ZeroConfig) ↦ (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ Eq_reflexivity{1}(Nat, N_1(Z, T, T_2))
+end
+
+-- ∀ (Z : Zeta23.ZeroConfig) (T₁ T₂ : ℝ),
+--   Z.N0 T₁ T₂ = ∑ᶠ (ρ : ℂ) (_ : ρ ∈ Z.window T₁ T₂ ∩ Zeta23.ZeroConfig.onLine), Z.mult ρ
+theorem N0_eq_1 as "Zeta23.ZeroConfig.N0.eq_1"
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate ZeroConfig_N0_1(Z, T, T_2) = ZeroConfig_N0(Z, T, T_2)
+  abbreviate mem_1(Z, T, T_2) = mem{0, 0}(Complex, Set_1, instMembership{0}(Complex), inter{0}(Set_1, instInter{0}(Complex), window(Z, T, T_2), onLine))
+  abbreviate mem_2(Z, T, T_2, rho) = mem_1(Z, T, T_2)(rho)
+  abbreviate Eq_1(Z, T, T_2) = Eq{1}(Nat, ZeroConfig_N0_1(Z, T, T_2), finsum{0, 1}(Nat, Complex, instAddCommMonoid, (rho as "ρ" : Complex) ↦ finsum{0, 0}(Nat, mem_2(Z, T, T_2, rho), instAddCommMonoid, (h : mem_2(Z, T, T_2, rho)) ↦ mult(Z, rho))))
+  show ∀ (Z : ZeroConfig), ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq_1(Z, T, T_2)
+proof
+  by (Z : ZeroConfig) ↦ (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ Eq_reflexivity{1}(Nat, ZeroConfig_N0_1(Z, T, T_2))
+end
+
+-- ∀ (Z : Zeta23.ZeroConfig) (T₁ T₂ : ℝ),
+--   Z.N0s T₁ T₂ = (Z.window T₁ T₂ ∩ Zeta23.ZeroConfig.onLine ∩ Z.simple).ncard
+theorem N0s_eq_1 as "Zeta23.ZeroConfig.N0s.eq_1"
+  abbreviate inter_1 = inter{0}(Set{0}(Complex), instInter{0}(Complex))
+  abbreviate N0s_1(Z, T, T_2) = N0s(Z, T, T_2)
+  abbreviate Eq_1(Z, T, T_2) = Eq{1}(Nat, N0s_1(Z, T, T_2), ncard{0}(Complex, inter_1(inter_1(window(Z, T, T_2), onLine), simple(Z))))
+  show ∀ (Z : ZeroConfig), ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq_1(Z, T, T_2)
+proof
+  by (Z : ZeroConfig) ↦ (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ Eq_reflexivity{1}(Nat, N0s_1(Z, T, T_2))
+end
+
+-- ∀ (Z : Zeta23.ZeroConfig) (T₁ T₂ : ℝ),
+--   Z.N0star T₁ T₂ = (Z.window T₁ T₂ ∩ Zeta23.ZeroConfig.onLine).ncard
+theorem N0star_eq_1_2 as "Zeta23.ZeroConfig.N0star.eq_1"
+  abbreviate ZeroConfig_N0star_1(Z, T, T_2) = ZeroConfig_N0star(Z, T, T_2)
+  abbreviate Eq_1(Z, T, T_2) = Eq{1}(Nat, ZeroConfig_N0star_1(Z, T, T_2), ncard{0}(Complex, inter{0}(Set{0}(Complex), instInter{0}(Complex), window(Z, T, T_2), onLine)))
+  show ∀ (Z : ZeroConfig), ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq_1(Z, T, T_2)
+proof
+  by (Z : ZeroConfig) ↦ (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ Eq_reflexivity{1}(Nat, ZeroConfig_N0star_1(Z, T, T_2))
+end
+
+-- ∀ (Z : Zeta23.ZeroConfig) (T₁ T₂ : ℝ), Z.Nd T₁ T₂ = (Z.window T₁ T₂).ncard
+theorem Nd_eq_1 as "Zeta23.ZeroConfig.Nd.eq_1"
+  abbreviate Nd_1(Z, T, T_2) = Nd(Z, T, T_2)
+  show ∀ (Z : ZeroConfig), ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq{1}(Nat, Nd_1(Z, T, T_2), ncard{0}(Complex, window(Z, T, T_2)))
+proof
+  by (Z : ZeroConfig) ↦ (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ Eq_reflexivity{1}(Nat, Nd_1(Z, T, T_2))
+end
+
+-- ∀ (Z : Zeta23.ZeroConfig) (T₁ T₂ : ℝ), Z.Ns T₁ T₂ = (Z.window T₁ T₂ ∩ Z.simple).ncard
+theorem Ns_eq_1 as "Zeta23.ZeroConfig.Ns.eq_1"
+  abbreviate Ns_1(Z, T, T_2) = Ns(Z, T, T_2)
+  abbreviate Eq_1(Z, T, T_2) = Eq{1}(Nat, Ns_1(Z, T, T_2), ncard{0}(Complex, inter{0}(Set{0}(Complex), instInter{0}(Complex), window(Z, T, T_2), simple(Z))))
+  show ∀ (Z : ZeroConfig), ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq_1(Z, T, T_2)
+proof
+  by (Z : ZeroConfig) ↦ (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ Eq_reflexivity{1}(Nat, Ns_1(Z, T, T_2))
+end
+
+-- Zeta23.ZeroConfig.onLine = {ρ | ρ.re = 1 / 2}
+theorem onLine_eq_1 as "Zeta23.ZeroConfig.onLine.eq_1"
+  abbreviate OfNat_ofNat_1 = OfNat_ofNat{0}(Real)
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), OfNat_ofNat_1(1, toOfNat1{0}(Real, Real_instOne)))
+  abbreviate ofPred_1 = ofPred{0}(Complex, (rho as "ρ" : Complex) ↦ Eq{1}(Real, re(rho), hDiv_1(OfNat_ofNat_1(2, instOfNatAtLeastTwo{0}(Real, 2, Real_instNatCast, l_proof_1)))))
+  show Eq{1}(Set_1, onLine, ofPred_1)
+proof
+  by Eq_reflexivity{1}(Set_1, onLine)
+end
+
+-- ∀ (Z : Zeta23.ZeroConfig) (T₁ T₂ : ℝ), Z.window T₁ T₂ = Z.carrier ∩ {ρ | T₁ < ρ.im ∧ ρ.im ≤ T₂}
+theorem window_eq_1 as "Zeta23.ZeroConfig.window.eq_1"
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate im_1(rho) = im(rho)
+  abbreviate ofPred_1(T, T_2) = ofPred{0}(Complex, (rho as "ρ" : Complex) ↦ And(lt{0}(Real, instLT, T, im_1(rho)), le{0}(Real, instLE, im_1(rho), T_2)))
+  abbreviate window_1(Z, T, T_2) = window(Z, T, T_2)
+  show ∀ (Z : ZeroConfig), ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq{1}(Set_1, window_1(Z, T, T_2), inter{0}(Set_1, instInter{0}(Complex), carrier(Z), ofPred_1(T, T_2)))
+proof
+  by (Z : ZeroConfig) ↦ (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ Eq_reflexivity{1}(Set_1, window_1(Z, T, T_2))
+end
+
+-- Prop
+family ZetaSeam as "Zeta23.ZetaSeam" parameters 0
+  type Prop
+  constructor mk
+  abbreviate ofPred_1 = ofPred{0}(Complex)
+  abbreviate zeroMult_1(rho) = zeroMult(rho)
+  abbreviate IsNontrivialZero_1(rho) = IsNontrivialZero(rho)
+  abbreviate im_1(rho) = im(rho)
+  abbreviate reflect_1(rho) = reflect(rho)
+  abbreviate inter_1(T, T_2) = inter{0}(Set{0}(Complex), instInter{0}(Complex), ofPred_1((rho as "ρ" : Complex) ↦ IsNontrivialZero_1(rho)), ofPred_1((rho as "ρ" : Complex) ↦ And(lt{0}(Real, instLT, T, im_1(rho)), le{0}(Real, instLE, im_1(rho), T_2))))
+  abbreviate condition_1 = ∀ (reflect_zero_2 as "reflect_zero" : ∀ (rho as "ρ" : Complex), ∀ (a : IsNontrivialZero_1(rho)), IsNontrivialZero(reflect_1(rho))), ∀ (mult_reflect_2 as "mult_reflect" : ∀ (rho as "ρ" : Complex), ∀ (a : IsNontrivialZero_1(rho)), Eq{1}(Nat, zeroMult(reflect_1(rho)), zeroMult_1(rho))), ∀ (finite_window_2 as "finite_window" : ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Finite{0}(Complex, inter_1(T, T_2))), ZetaSeam
+  type ∀ (one_le_mult_2 as "one_le_mult" : ∀ (rho as "ρ" : Complex), ∀ (a : IsNontrivialZero_1(rho)), le{0}(Nat, instLENat, OfNat_ofNat{0}(Nat, 1, instOfNatNat(1)), zeroMult_1(rho))), condition_1
+  recursor rec
+end
+
+-- ℝ → ℝ → Set ℂ
+define zerosIn as "Zeta23.zerosIn" unfolding 53
+  type ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Set{0}(Complex)
+  abbreviate im_1(rho) = im(rho)
+  abbreviate And_1(T, T_2, rho) = And(IsNontrivialZero(rho), And(lt{0}(Real, instLT, T, im_1(rho)), le{0}(Real, instLE, im_1(rho), T_2)))
+  value (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ ofPred{0}(Complex, (rho as "ρ" : Complex) ↦ And_1(T, T_2, rho))
+end
+
+-- ∀ {ρ : ℂ}, Zeta23.IsNontrivialZero ρ → (¬∃ n, ρ = -2 * (↑n + 1)) ∧ ρ ≠ 1
+theorem not_trivial as "Zeta23.IsNontrivialZero.not_trivial"
+  abbreviate Eq_1 = Eq{1}(Complex)
+  abbreviate OfNat_ofNat_1 = OfNat_ofNat{0}(Complex)
+  abbreviate OfNat_ofNat_9 = OfNat_ofNat{0}(Nat)
+  abbreviate OfNat_ofNat_10 = OfNat_ofNat_9(1, instOfNatNat(1))
+  abbreviate instNeZeroSucc_1 = instNeZeroSucc(OfNat_ofNat_9(0, instOfNatNat(0)))
+  abbreviate instAtLeastTwoHAddOfNa_1 = instAtLeastTwoHAddOfNat(OfNat_ofNat_10, instNeZeroSucc_1)
+  abbreviate IsNontrivialZero_1(rho) = IsNontrivialZero(rho)
+  abbreviate Exists_1 = Exists{1}(Nat)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Complex, Complex, Complex)
+  abbreviate instHMul_1 = instHMul{0}(Complex)
+  abbreviate hMul_2 = hMul_1(instHMul_1(instMul))
+  abbreviate neg_1 = neg{0}(Complex)
+  abbreviate OfNat_ofNat_12 = OfNat_ofNat_1(2, instOfNatAtLeastTwo{0}(Complex, 2, instNatCast, instAtLeastTwoHAddOfNa_1))
+  abbreviate hMul_3 = hMul_2(neg_1(instNeg, OfNat_ofNat_12))
+  abbreviate hAdd_1 = hAdd{0, 0, 0}(Complex, Complex, Complex, instHAdd{0}(Complex, instAdd))
+  abbreviate cast_1 = cast{0}(Complex, instNatCast)
+  abbreviate OfNat_ofNat_13 = OfNat_ofNat_1(1, toOfNat1{0}(Complex, instOne))
+  abbreviate hMul_4(n) = hMul_3(hAdd_1(cast_1(n), OfNat_ofNat_13))
+  abbreviate Exists_2(rho) = Exists_1((n : Nat) ↦ Eq_1(rho, hMul_4(n)))
+  abbreviate Not_1(rho) = Not(Exists_2(rho))
+  abbreviate Ne_1(rho) = Ne{1}(Complex, rho, OfNat_ofNat_13)
+  show ∀ (implicit rho as "ρ" : Complex), ∀ (h : IsNontrivialZero_1(rho)), And(Not_1(rho), Ne_1(rho))
+proof
+  abbreviate OfNat_ofNat_2 = OfNat_ofNat_1(0, toOfNat0{0}(Complex, instZero))
+  abbreviate lt_1 = lt{0}(Real)
+  abbreviate lt_2 = lt_1(instLT)
+  abbreviate OfNat_ofNat_3 = OfNat_ofNat{0}(Real)
+  abbreviate OfNat_ofNat_4 = OfNat_ofNat_3(0)
+  abbreviate toOfNat0_1 = toOfNat0{0}(Real)
+  abbreviate OfNat_ofNat_5 = OfNat_ofNat_4(toOfNat0_1(Real_instZero))
+  abbreviate lt_3 = lt_2(OfNat_ofNat_5)
+  abbreviate OfNat_ofNat_6 = OfNat_ofNat_3(1)
+  abbreviate toOfNat1_1 = toOfNat1{0}(Real)
+  abbreviate OfNat_ofNat_7 = OfNat_ofNat_6(toOfNat1_1(Real_instOne))
+  abbreviate Eq_2 = Eq{1}(Real)
+  abbreviate OfNat_ofNat_8 = OfNat_ofNat_3(2)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 2)
+  abbreviate OfNat_ofNat_11 = OfNat_ofNat_8(instOfNatAtLeastTwo_1(Real_instNatCast, instAtLeastTwoHAddOfNa_1))
+  abbreviate hMul_5 = hMul{0, 0, 0}(Real, Real, Real)
+  abbreviate instHMul_2 = instHMul{0}(Real)
+  abbreviate hMul_6 = hMul_5(instHMul_2(Real_instMul))
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real)
+  abbreviate instHSub_1 = instHSub{0}(Real)
+  abbreviate hSub_2 = hSub_1(instHSub_1(instSub))
+  abbreviate cast_2 = cast{0}(Real)
+  abbreviate congrArg_1 = congrArg{1, 1}(Real)
+  abbreviate congrArg_2 = congrArg_1(Prop)
+  abbreviate Eq_3(rho, n) = Eq_1(rho, hMul_4(n))
+  abbreviate map_1(rho) = (n : Nat) ↦ Eq_3(rho, n)
+  abbreviate ndrec_1 = ndrec{0, 1}(Complex)
+  abbreviate hMul_7(n) = hMul_3(hAdd_1(cast_1(n), OfNat_ofNat_13))
+  abbreviate map_2 = (implicit rho as "ρ" : Complex) ↦ ∀ (h : IsNontrivialZero_1(rho)), False
+  abbreviate hMul_8(n) = hMul_3(hAdd_1(cast_1(n), OfNat_ofNat_13))
+  abbreviate re_1(n) = re(hMul_8(n))
+  abbreviate lt_4(n) = lt_3(re_1(n))
+  abbreviate lt_5(n) = lt_2(re_1(n), OfNat_ofNat_7)
+  abbreviate toPreorder_1 = toPreorder{0}(Real, partialOrder)
+  abbreviate lt_6 = lt_1(toLT{0}(Real, toPreorder_1))
+  abbreviate hAdd_2 = hAdd{0, 0, 0}(Real, Real, Real)
+  abbreviate instHAdd_1 = instHAdd{0}(Real)
+  abbreviate hAdd_3 = hAdd_2(instHAdd_1(toAdd{0}(Real, toAddSemigroup{0}(Real, instAddMonoid))))
+  abbreviate toMul_1 = toMul{0}(Real)
+  abbreviate instDistribOfSemiring_1 = instDistribOfSemiring{0}(Real)
+  abbreviate instDistribOfSemiring_2 = instDistribOfSemiring_1(semiring)
+  abbreviate toNatCast_1 = toNatCast{0}(Real)
+  abbreviate toAddMonoidWithOne_1 = toAddMonoidWithOne{0}(Real)
+  abbreviate toAddCommMonoidWithOne_1 = toAddCommMonoidWithOne{0}(Real)
+  abbreviate toNonAssocSemiring_1 = toNonAssocSemiring{0}(Real)
+  abbreviate toAddMonoidWithOne_2 = toAddMonoidWithOne_1(toAddCommMonoidWithOne_1(toNonAssocSemiring_1(semiring)))
+  abbreviate toNatCast_2 = toNatCast_1(toAddMonoidWithOne_2)
+  abbreviate instAtLeastTwoHAddOfNa_2 = instAtLeastTwoHAddOfNat(hAdd{0, 0, 0}(Nat, Nat, Nat, instHAdd{0}(Nat, instAddNat), 0, OfNat_ofNat_10), instNeZeroNatHAdd_1(0, OfNat_ofNat_10, instNeZeroSucc_1))
+  abbreviate OfNat_ofNat_14 = OfNat_ofNat_8(instOfNatAtLeastTwo_1(toNatCast_2, instAtLeastTwoHAddOfNa_2))
+  abbreviate hMul_9 = hMul_5(instHMul_2(toMul_1(instDistribOfSemiring_2)), OfNat_ofNat_14)
+  abbreviate neg_2 = neg{0}(Real)
+  abbreviate NegZeroClass_toNeg_1 = NegZeroClass_toNeg{0}(Real)
+  abbreviate toNegZeroClass_1 = toNegZeroClass{0}(Real)
+  abbreviate toSubNegZeroMonoid_1 = toSubNegZeroMonoid{0}(Real)
+  abbreviate SubtractionCommMonoid__1 = SubtractionCommMonoid_toSubtractionMonoid{0}(Real)
+  abbreviate toDivisionAddCommMonoi_1 = toDivisionAddCommMonoid{0}(Real)
+  abbreviate toSubNegZeroMonoid_2 = toSubNegZeroMonoid_1(SubtractionCommMonoid__1(toDivisionAddCommMonoi_1(instAddCommGroup)))
+  abbreviate OfNat_ofNat_15 = OfNat_ofNat_6(toOfNat1_1(toOne{0}(Real, toAddMonoidWithOne_2)))
+  abbreviate neg_3 = neg_2(NegZeroClass_toNeg_1(toNegZeroClass_1(toSubNegZeroMonoid_2)), OfNat_ofNat_15)
+  abbreviate hMul_10 = hMul_9(neg_3)
+  abbreviate toSubNegMonoid_1 = toSubNegMonoid{0}(Real)
+  abbreviate toAddGroupWithOne_1 = toAddGroupWithOne{0}(Real, instRing)
+  abbreviate hSub_3 = hSub_1(instHSub_1(toSub{0}(Real, toSubNegMonoid_1(toAddGroup{0}(Real, toAddGroupWithOne_1)))))
+  abbreviate toZero_1 = toZero{0}(Real)
+  abbreviate instMulZeroClassOfSemi_1 = instMulZeroClassOfSemiring{0}(Real)
+  abbreviate instMulZeroClassOfSemi_2 = instMulZeroClassOfSemi_1(semiring)
+  abbreviate OfNat_ofNat_16 = OfNat_ofNat_4(toOfNat0_1(toZero_1(instMulZeroClassOfSemi_2)))
+  abbreviate cast_3 = cast_2(toNatCast_2)
+  abbreviate cast_4(n) = cast_3(n)
+  abbreviate hSub_4(n) = hSub_3(OfNat_ofNat_16, cast_4(n))
+  abbreviate hMul_11(n) = hMul_9(hSub_4(n))
+  abbreviate hAdd_4(n) = hAdd_3(hMul_10, hMul_11(n))
+  abbreviate cast_5(n) = cast_2(Real_instNatCast, n)
+  abbreviate hAdd_5(n) = hAdd_2(instHAdd_1(Real_instAdd), cast_5(n), OfNat_ofNat_7)
+  abbreviate hMul_12(n) = hMul_6(OfNat_ofNat_11, hAdd_5(n))
+  abbreviate OfNat_ofNat_17 = OfNat_ofNat_4(toOfNat0_1(NegZeroClass_toZero{0}(Real, toNegZeroClass_1(toSubNegZeroMonoid_1(toSubtractionMonoid{0}(Real, instAddGroup))))))
+  abbreviate hSub_5(n) = hSub_3(hMul_12(n), OfNat_ofNat_17)
+  abbreviate hAdd_6(n) = hAdd_3(hAdd_4(n), hSub_5(n))
+  abbreviate toSemiring_1 = toSemiring{0}(Real, Real_instCommSemiring)
+  abbreviate OfNat_ofNat_18 = OfNat_ofNat_4(toOfNat0_1(toZero_1(instMulZeroClassOfSemi_1(toSemiring_1))))
+  abbreviate add_congr_1 = add_congr{0}(Real, Real_instCommSemiring)
+  abbreviate Distrib_toAdd_1 = Distrib_toAdd{0}(Real)
+  abbreviate instDistribOfSemiring_3 = instDistribOfSemiring_1(toSemiring_1)
+  abbreviate hAdd_7 = hAdd_2(instHAdd_1(Distrib_toAdd_1(instDistribOfSemiring_3)))
+  abbreviate inferInstance_1 = inferInstance{1}(Ring{0}(Real), toRing{0}(Real, commRing))
+  abbreviate rawCast_1 = rawCast{0}(Real, inferInstance_1)
+  abbreviate negOfNat_1 = negOfNat(2)
+  abbreviate rawCast_2 = rawCast_1(negOfNat_1)
+  abbreviate hAdd_8 = hAdd_7(rawCast_2)
+  abbreviate hMul_13 = hMul_5(instHMul_2(toMul_1(instDistribOfSemiring_3)))
+  abbreviate hPow_1 = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, toMonoid{0}(Real, toSemiring_1)))))
+  abbreviate Nat_rawCast_1 = Nat_rawCast{0}(Nat, toAddMonoidWithOne{0}(Nat, toAddCommMonoidWithOne{0}(Nat, toNonAssocSemiring{0}(Nat, toSemiring{0}(Nat, instCommSemiring)))), 1)
+  abbreviate hMul_14(n) = hMul_13(hPow_1(cast_4(n), Nat_rawCast_1))
+  abbreviate hMul_15(n) = hMul_14(n)(rawCast_2)
+  abbreviate hAdd_9(n) = hAdd_7(hMul_15(n), OfNat_ofNat_18)
+  abbreviate hAdd_10(n) = hAdd_8(hAdd_9(n))
+  abbreviate toAddMonoidWithOne_3 = toAddMonoidWithOne_1(toAddCommMonoidWithOne_1(toNonAssocSemiring_1(toSemiring_1)))
+  abbreviate Nat_rawCast_2 = Nat_rawCast{0}(Real, toAddMonoidWithOne_3)
+  abbreviate Nat_rawCast_3 = Nat_rawCast_2(2)
+  abbreviate hAdd_11 = hAdd_7(Nat_rawCast_3)
+  abbreviate hMul_16(n) = hMul_14(n)(Nat_rawCast_3)
+  abbreviate hAdd_12(n) = hAdd_7(hMul_16(n), OfNat_ofNat_18)
+  abbreviate hAdd_13(n) = hAdd_11(hAdd_12(n))
+  abbreviate hAdd_14 = hAdd_8(OfNat_ofNat_18)
+  abbreviate mul_congr_1 = mul_congr{0}(Real, Real_instCommSemiring)
+  abbreviate hAdd_15 = hAdd_11(OfNat_ofNat_18)
+  abbreviate mul_congr_2 = mul_congr_1(OfNat_ofNat_14, hAdd_15)
+  abbreviate negOfNat_2 = negOfNat(1)
+  abbreviate rawCast_3 = rawCast_1(negOfNat_2)
+  abbreviate hAdd_16 = hAdd_7(rawCast_3, OfNat_ofNat_18)
+  abbreviate cast_pos_1 = cast_pos{0}(Real, Real_instCommSemiring)
+  abbreviate AddGroupWithOne_toAddM_1 = AddGroupWithOne_toAddMonoidWithOne{0}(Real, toAddGroupWithOne_1)
+  abbreviate isNat_ofNat_1 = isNat_ofNat{0}(Real, AddGroupWithOne_toAddM_1)
+  abbreviate Eq_reflexivity_1 = Eq_reflexivity{1}(Real)
+  abbreviate Eq_reflexivity_2 = Eq_reflexivity_1(OfNat_ofNat_8(instOfNatAtLeastTwo_1(toNatCast_1(AddGroupWithOne_toAddM_1), instAtLeastTwo(0))))
+  abbreviate cast_pos_2 = cast_pos_1(OfNat_ofNat_14, 2, isNat_ofNat_1(OfNat_ofNat_14, 2, Eq_reflexivity_2))
+  abbreviate Nat_rawCast_4 = Nat_rawCast_2(1)
+  abbreviate hAdd_17 = hAdd_7(Nat_rawCast_4)
+  abbreviate hAdd_18 = hAdd_17(OfNat_ofNat_18)
+  abbreviate cast_one_1 = cast_one{0}(Real, AddGroupWithOne_toAddM_1)
+  abbreviate neg_add_1 = neg_add{0}(Real, commRing)
+  abbreviate to_raw_eq_1 = to_raw_eq{0}(Real)
+  abbreviate neg_4 = neg_2(NegZeroClass_toNeg_1(toNegZeroClass_1(toSubNegZeroMonoid_1(SubtractionCommMonoid__1(toDivisionAddCommMonoi_1(toAddCommGroup{0}(Real, inferInstance_1)))))))
+  abbreviate condition_1 = ∀ (term as "_" : Real), Real
+  abbreviate to_isInt_1 = to_isInt{0}(Real, inferInstance_1)
+  abbreviate IsNat_of_raw_1 = IsNat_of_raw{0}(Real, toAddMonoidWithOne_3)
+  abbreviate IsNat_of_raw_2 = IsNat_of_raw_1(1)
+  abbreviate isInt_neg_1 = isInt_neg{0}(Real, inferInstance_1, neg_4, Nat_rawCast_4, ofNat(1), negOfNat_2, Eq_reflexivity{1}(condition_1, neg_4), to_isInt_1(Nat_rawCast_4, 1, IsNat_of_raw_2))
+  abbreviate Eq_reflexivity_3 = Eq_reflexivity{1}(Int)
+  abbreviate to_raw_eq_2 = to_raw_eq_1(neg_4(Nat_rawCast_4), negOfNat_2, inferInstance_1, isInt_neg_1(Eq_reflexivity_3(negOfNat_2)))
+  abbreviate neg_zero_1 = neg_zero{0}(Real, commRing)
+  abbreviate neg_congr_1 = neg_congr{0}(Real, commRing, OfNat_ofNat_15, hAdd_18, hAdd_16, cast_pos_1(OfNat_ofNat_15, 1, isNat_ofNat_1(OfNat_ofNat_15, 1, cast_one_1)), neg_add_1(Nat_rawCast_4, OfNat_ofNat_18, rawCast_3, OfNat_ofNat_18, to_raw_eq_2, neg_zero_1))
+  abbreviate add_mul_1 = add_mul{0}(Real, Real_instCommSemiring, Nat_rawCast_3, OfNat_ofNat_18)
+  abbreviate mul_add_1 = mul_add{0}(Real, Real_instCommSemiring, Nat_rawCast_3)
+  abbreviate hMul_17 = hMul_13(Nat_rawCast_3)
+  abbreviate Ring_toSemiring_1 = Ring_toSemiring{0}(Real)
+  abbreviate hMul_18 = hMul_5(instHMul_2(toMul_1(instDistribOfSemiring_1(Ring_toSemiring_1(inferInstance_1)))))
+  abbreviate ofNat_1 = ofNat(2)
+  abbreviate Eq_reflexivity_4 = Eq_reflexivity{1}(∀ (term as "_" : Real), condition_1)
+  abbreviate isInt_mul_1 = isInt_mul{0}(Real, inferInstance_1, hMul_18, Nat_rawCast_3, rawCast_3, ofNat_1, negOfNat_2, negOfNat_1, Eq_reflexivity_4(hMul_18))
+  abbreviate IsNat_of_raw_3 = IsNat_of_raw_1(2)
+  abbreviate to_isInt_2 = to_isInt_1(Nat_rawCast_3, 2, IsNat_of_raw_3)
+  abbreviate of_raw_1 = of_raw{0}(Real, inferInstance_1)
+  abbreviate to_raw_eq_3 = to_raw_eq_1(hMul_17(rawCast_3), negOfNat_1, inferInstance_1, isInt_mul_1(to_isInt_2, of_raw_1(negOfNat_2), Eq_reflexivity_3(negOfNat_1)))
+  abbreviate Common_mul_zero_1 = Common_mul_zero{0}(Real, Real_instCommSemiring, Nat_rawCast_3)
+  abbreviate add_pf_add_zero_1 = add_pf_add_zero{0}(Real, Real_instCommSemiring)
+  abbreviate add_pf_add_zero_2 = add_pf_add_zero_1(hAdd_14)
+  abbreviate add_mul_2 = add_mul_1(hAdd_16, hAdd_14, OfNat_ofNat_18, hAdd_14, mul_add_1(rawCast_3, OfNat_ofNat_18, rawCast_2, OfNat_ofNat_18, hAdd_14, to_raw_eq_3, Common_mul_zero_1, add_pf_add_zero_2))
+  abbreviate zero_mul_1 = zero_mul{0}(Real, Real_instCommSemiring)
+  abbreviate add_congr_2(n) = add_congr_1(hMul_10, hAdd_14, hMul_11(n), hAdd_9(n), hAdd_10(n), mul_congr_2(neg_3, hAdd_16, hAdd_14, cast_pos_2, neg_congr_1, add_mul_2(zero_mul_1(hAdd_16), add_pf_add_zero_2)))
+  abbreviate hMul_19(n) = hMul_14(n)(rawCast_3)
+  abbreviate hAdd_19(n) = hAdd_7(hMul_19(n), OfNat_ofNat_18)
+  abbreviate sub_congr_1 = sub_congr{0}(Real, commRing)
+  abbreviate hMul_20(n) = hMul_14(n)(Nat_rawCast_4)
+  abbreviate hAdd_20(n) = hAdd_7(hMul_20(n), OfNat_ofNat_18)
+  abbreviate Ring_cast_zero_1 = Ring_cast_zero{0}(Real, Real_instCommSemiring)
+  abbreviate cast_zero_1 = cast_zero{0}(Real, AddGroupWithOne_toAddM_1)
+  abbreviate atom_pf_1(n) = atom_pf{0}(Real, Real_instCommSemiring, hMul_20(n))
+  abbreviate reflexivity_1 = reflexivity{1}(Nat, Nat_rawCast_1)
+  abbreviate Eq_4(n) = Eq_2(hMul_20(n), hMul_20(n))
+  abbreviate hMul_21(n) = hMul_13(hPow_1(cast_3(n), Nat_rawCast_1))
+  abbreviate congrArg_3(n) = congrArg_2(Nat_rawCast_4, Nat_rawCast_4, (a as "_a" : Real) ↦ Eq_2(hMul_21(n)(Nat_rawCast_4), hMul_21(n)(a)), symmetry{1}(Real, Nat_rawCast_4, Nat_rawCast_4, reflexivity{1}(Real, Nat_rawCast_4)))
+  abbreviate mpr_1(n) = mpr{0}(Eq_4(n), Eq_4(n), id{0}(Eq{1}(Prop, Eq_4(n), Eq_4(n)), congrArg_3(n)), Eq_reflexivity_1(hMul_20(n)))
+  abbreviate sub_congr_2(n) = sub_congr_1(OfNat_ofNat_16, OfNat_ofNat_18, cast_4(n), hAdd_20(n), hAdd_19(n), Ring_cast_zero_1(OfNat_ofNat_16, isNat_ofNat_1(OfNat_ofNat_16, 0, cast_zero_1)), atom_pf_1(n)(cast_4(n), Nat_rawCast_1, reflexivity_1, mpr_1(n)))
+  abbreviate sub_pf_1 = sub_pf{0}(Real, commRing)
+  abbreviate neg_add_2(n) = neg_add_1(hMul_20(n), OfNat_ofNat_18, hMul_19(n), OfNat_ofNat_18, Common_neg_mul{0}(Real, commRing, cast_4(n), Nat_rawCast_1, Nat_rawCast_4, rawCast_3, to_raw_eq_2), neg_zero_1)
+  abbreviate add_pf_zero_add_1 = add_pf_zero_add{0}(Real, Real_instCommSemiring)
+  abbreviate mul_congr_3(n) = mul_congr_2(hSub_4(n), hAdd_19(n), hAdd_9(n), cast_pos_2, sub_congr_2(n)(sub_pf_1(OfNat_ofNat_18, hAdd_20(n), hAdd_19(n), hAdd_19(n), neg_add_2(n), add_pf_zero_add_1(hAdd_19(n)))))
+  abbreviate mul_pf_right_1 = mul_pf_right{0}(Real, Real_instCommSemiring, Nat_rawCast_3)
+  abbreviate add_pf_add_zero_3(n) = add_pf_add_zero_1(hAdd_9(n))
+  abbreviate mul_add_2(n) = mul_add_1(hMul_19(n), OfNat_ofNat_18, hMul_15(n), OfNat_ofNat_18, hAdd_9(n), mul_pf_right_1(rawCast_3, rawCast_2, cast_4(n), Nat_rawCast_1, to_raw_eq_3), Common_mul_zero_1, add_pf_add_zero_3(n))
+  abbreviate add_congr_3(n) = add_congr_2(n)(mul_congr_3(n)(add_mul_1(hAdd_19(n), hAdd_9(n), OfNat_ofNat_18, hAdd_9(n), mul_add_2(n), zero_mul_1(hAdd_19(n)), add_pf_add_zero_3(n))))
+  abbreviate add_pf_add_lt_1 = add_pf_add_lt{0}(Real, Real_instCommSemiring, OfNat_ofNat_18)
+  abbreviate hAdd_21(n) = hAdd_17(hAdd_20(n))
+  abbreviate add_congr_4(n) = add_congr_1(cast_5(n), hAdd_20(n), OfNat_ofNat_7, hAdd_18, hAdd_21(n), atom_pf_1(n)(cast_5(n), Nat_rawCast_1, reflexivity_1, mpr_1(n)), cast_pos_1(OfNat_ofNat_7, 1, isNat_ofNat_1(OfNat_ofNat_7, 1, cast_one_1)))
+  abbreviate mul_congr_4(n) = mul_congr_1(OfNat_ofNat_11, hAdd_15, hAdd_5(n), hAdd_21(n), hAdd_13(n), cast_pos_1(OfNat_ofNat_11, 2, isNat_ofNat_1(OfNat_ofNat_11, 2, Eq_reflexivity_2)), add_congr_4(n)(add_pf_add_gt{0}(Real, Real_instCommSemiring, hAdd_20(n), OfNat_ofNat_18, hAdd_20(n), Nat_rawCast_4, add_pf_add_zero_1(hAdd_20(n)))))
+  abbreviate isNat_mul_1 = isNat_mul{0}(Real, toSemiring_1, hMul_13, Nat_rawCast_3, Nat_rawCast_4, 2, 1, 2, Eq_reflexivity_4(hMul_13))
+  abbreviate IsNat_to_raw_eq_1 = IsNat_to_raw_eq{0}(Real, hMul_17(Nat_rawCast_4), 2, toAddMonoidWithOne_3, isNat_mul_1(IsNat_of_raw_3, IsNat_of_raw_2, Eq_reflexivity{1}(Nat, 2)))
+  abbreviate mul_add_3(n) = mul_add_1(hMul_20(n), OfNat_ofNat_18, hMul_16(n), OfNat_ofNat_18, hAdd_12(n), mul_pf_right_1(Nat_rawCast_4, Nat_rawCast_3, cast_4(n), Nat_rawCast_1, IsNat_to_raw_eq_1), Common_mul_zero_1, add_pf_add_zero_1(hAdd_12(n)))
+  abbreviate mul_add_4(n) = mul_add_1(Nat_rawCast_4, hAdd_20(n), Nat_rawCast_3, hAdd_12(n), hAdd_13(n), IsNat_to_raw_eq_1, mul_add_3(n), add_pf_add_lt_1(hAdd_12(n), hAdd_12(n), Nat_rawCast_3, add_pf_zero_add_1(hAdd_12(n))))
+  abbreviate add_pf_add_zero_4(n) = add_pf_add_zero_1(hAdd_13(n))
+  abbreviate sub_congr_3(n) = sub_congr_1(hMul_12(n), hAdd_13(n), OfNat_ofNat_17, OfNat_ofNat_18, hAdd_13(n), mul_congr_4(n)(add_mul_1(hAdd_21(n), hAdd_13(n), OfNat_ofNat_18, hAdd_13(n), mul_add_4(n), zero_mul_1(hAdd_21(n)), add_pf_add_zero_4(n))))
+  abbreviate sub_congr_4(n) = sub_congr_3(n)(Ring_cast_zero_1(OfNat_ofNat_17, isNat_ofNat_1(OfNat_ofNat_17, 0, cast_zero_1)), sub_pf_1(hAdd_13(n), OfNat_ofNat_18, OfNat_ofNat_18, hAdd_13(n), neg_zero_1, add_pf_add_zero_4(n)))
+  abbreviate add_congr_5(n) = add_congr_1(hAdd_4(n), hAdd_10(n), hSub_5(n), hAdd_13(n), OfNat_ofNat_18, add_congr_3(n)(add_pf_add_lt_1(hAdd_9(n), hAdd_9(n), rawCast_2, add_pf_zero_add_1(hAdd_9(n)))), sub_congr_4(n))
+  abbreviate add_pf_add_overlap_zer_1 = add_pf_add_overlap_zero{0}(Real, Real_instCommSemiring)
+  abbreviate ofNat_2 = ofNat(0)
+  abbreviate isInt_add_1 = isInt_add{0}(Real, inferInstance_1, hAdd_7, rawCast_2, Nat_rawCast_3, negOfNat_1, ofNat_1, ofNat_2, Eq_reflexivity_4(hAdd_7))
+  abbreviate to_isNat_1 = to_isNat{0}(Real, inferInstance_1, hAdd_8(Nat_rawCast_3), 0, isInt_add_1(of_raw_1(negOfNat_1), to_isInt_2, Eq_reflexivity_3(ofNat_2)))
+  abbreviate add_pf_add_overlap_zer_2(n) = add_pf_add_overlap_zer_1(hMul_15(n), OfNat_ofNat_18, hMul_16(n), OfNat_ofNat_18, OfNat_ofNat_18, add_overlap_pf_zero{0}(Real, Real_instCommSemiring, rawCast_2, Nat_rawCast_3, cast_4(n), Nat_rawCast_1, to_isNat_1))
+  abbreviate of_eq_1(n) = of_eq{1}(Real, hAdd_6(n), OfNat_ofNat_5, OfNat_ofNat_18, add_congr_5(n)(add_pf_add_overlap_zer_1(rawCast_2, hAdd_9(n), Nat_rawCast_3, hAdd_12(n), OfNat_ofNat_18, to_isNat_1, add_pf_add_overlap_zer_2(n)(add_pf_zero_add_1(OfNat_ofNat_18)))))
+  abbreviate isNat_ofNat_2 = isNat_ofNat_1(OfNat_ofNat_5, 0, cast_zero_1)
+  abbreviate mp_1(n) = mp{0}(lt_6(hAdd_6(n), OfNat_ofNat_16), lt_6(OfNat_ofNat_5, OfNat_ofNat_16), congrArg_2(hAdd_6(n), OfNat_ofNat_5, (a as "_a" : Real) ↦ lt_6(a, OfNat_ofNat_16), of_eq_1(n)(Ring_cast_zero_1(OfNat_ofNat_5, isNat_ofNat_2))))
+  abbreviate Ring_toSemiring_2 = Ring_toSemiring_1(instRing)
+  abbreviate hMul_22 = hMul_5(instHMul_2(toMul_1(instDistribOfSemiring_1(Ring_toSemiring_2))), OfNat_ofNat_11)
+  abbreviate hMul_23 = hMul_22(neg_3)
+  abbreviate hMul_24(n) = hMul_22(hSub_4(n))
+  abbreviate mul_neg_1 = mul_neg{0}(Real, instRing, partialOrder, instIsStrictOrderedRing, neg_3, OfNat_ofNat_11, neg_neg_of_pos{0}(Real, instAddCommGroup, partialOrder, instIsOrderedAddMonoid, OfNat_ofNat_15, zero_lt_one{0}(Real, semiring, partialOrder, instIsStrictOrderedRing)))
+  abbreviate isNat_lt_true_1 = isNat_lt_true{0}(Real, semiring, partialOrder, instIsOrderedRing, instCharZero{0}(Real, Ring_toSemiring_2, partialOrder, toFloorSemiring{0}(Real, instRing, linearOrder, instFloorRing)))
+  abbreviate isNat_lt_true_2 = isNat_lt_true_1(OfNat_ofNat_5, OfNat_ofNat_11, 0, 2, isNat_ofNat_2, isNat_ofNat_1(OfNat_ofNat_11, 2, Eq_reflexivity_2), Eq_reflexivity{1}(Bool, false))
+  abbreviate add_lt_of_neg_of_le_1(n) = add_lt_of_neg_of_le{0}(Real, semiring, partialOrder, instIsStrictOrderedRing, hMul_23, hMul_24(n), OfNat_ofNat_4(toOfNat0_1(toZero_1(instMulZeroClassOfSemi_1(Ring_toSemiring_2)))), mul_neg_1(isNat_lt_true_2))
+  abbreviate mul_nonpos_1(n) = mul_nonpos{0}(Real, instRing, partialOrder, instIsOrderedRing, hSub_4(n), OfNat_ofNat_11, sub_nonpos_of_le{0}(Real, instRing, partialOrder, instIsOrderedRing, OfNat_ofNat_16, cast_4(n), natCast_nonneg{0}(Real, semiring, partialOrder, instIsOrderedRing, n)))
+  abbreviate add_neg_1(n) = add_neg{0}(Real, semiring, partialOrder, instIsStrictOrderedRing, hAdd_2(instHAdd_1(Distrib_toAdd_1(instDistribOfSemiring_2)), hMul_23, hMul_24(n)), hSub_5(n), add_lt_of_neg_of_le_1(n)(mul_nonpos_1(n)(isNat_lt_true_2)))
+  abbreviate hAdd_22(n) = hAdd_1(cast_1(n), OfNat_ofNat_13)
+  abbreviate hMul_25(n) = hMul_3(hAdd_22(n))
+  abbreviate re_2(n) = re(hMul_25(n))
+  abbreviate lt_7(n) = lt_3(re_2(n))
+  abbreviate lt_8(n) = lt_2(hMul_12(n), OfNat_ofNat_17)
+  abbreviate neg_5 = neg_2(Real_instNeg)
+  abbreviate neg_6(n) = neg_5(hMul_12(n))
+  abbreviate trans_1 = trans{1}(Real)
+  abbreviate toNonUnitalNonAssocRin_1 = toNonUnitalNonAssocRing{0}(Complex, toNonUnitalNonAssocCommRing{0}(Complex, instNonUnitalCommRing))
+  abbreviate toMul_2 = toMul{0}(Complex, toDistrib{0}(Complex, toNonUnitalNonAssocSemiring{0}(Complex, toNonUnitalNonAssocRin_1)))
+  abbreviate toHasDistribNeg_1 = toHasDistribNeg{0}(Complex, toNonUnitalNonAssocRin_1)
+  abbreviate hMul_26(n) = hMul_1(instHMul_1(toMul_2), OfNat_ofNat_12, hAdd_22(n))
+  abbreviate neg_7(n) = neg_1(toNeg{0}(Complex, toInvolutiveNeg{0}(Complex, toMul_2, toHasDistribNeg_1)), hMul_26(n))
+  abbreviate trans_2(n) = trans_1(re_2(n), re(neg_7(n)), neg_6(n), congrArg{1, 1}(Complex, Real, hMul_25(n), neg_7(n), re, neg_mul{0}(Complex, toMul_2, toHasDistribNeg_1, OfNat_ofNat_12, hAdd_22(n))))
+  abbreviate congrArg_4 = congrArg_1(Real)
+  abbreviate im_1(n) = im(hAdd_22(n))
+  abbreviate hMul_27(n) = hMul_6(im(OfNat_ofNat_12), im_1(n))
+  abbreviate trans_3(n) = trans_1(re(hMul_2(OfNat_ofNat_12, hAdd_22(n))), hSub_2(hMul_6(re(OfNat_ofNat_12), re(hAdd_22(n))), hMul_27(n)), hMul_12(n), mul_re(OfNat_ofNat_12, hAdd_22(n)))
+  abbreviate hSub_6(n) = hSub_2(hMul_12(n))
+  abbreviate hMul_28 = hMul_6(OfNat_ofNat_5)
+  abbreviate toAddZeroClass_1 = toAddZeroClass{0}(Real)
+  abbreviate trans_4(n) = trans_1(hMul_28(im_1(n)), hMul_28(OfNat_ofNat_5), OfNat_ofNat_16, congrArg_4(im_1(n), OfNat_ofNat_5, hMul_28, add_zero{0}(Real, toAddZeroClass_1(instAddMonoid), OfNat_ofNat_5)))
+  abbreviate trans_5(n) = trans_1(hSub_6(n)(hMul_27(n)), hSub_6(n)(OfNat_ofNat_16), hMul_12(n), congrArg_4(hMul_27(n), OfNat_ofNat_16, hSub_6(n), trans_4(n)(mul_zero{0}(Real, instMulZeroClassOfSemi_2, OfNat_ofNat_5))))
+  abbreviate congrArg_5(n) = congrArg_2(re_2(n), neg_6(n), lt_3, trans_2(n)(congrArg_4(re(hMul_26(n)), hMul_12(n), neg_5, trans_3(n)(trans_5(n)(sub_zero{0}(Real, toSubNegZeroMonoid_2, hMul_12(n)))))))
+  abbreviate AddZero_toAdd_1 = AddZero_toAdd{0}(Real, toAddZero{0}(Real, toAddZeroClass_1(toAddMonoid{0}(Real, toSubNegMonoid_1(instAddGroup)))))
+  abbreviate toAddLeftMono_1 = toAddLeftMono{0}(Real, Real_instAddCommMonoid, instPreorder, instIsOrderedAddMonoid)
+  abbreviate addLeftStrictMono_of_a_1 = addLeftStrictMono_of_addLeftMono{0}(Real, AddZero_toAdd_1, instIsLeftCancelAddOfAddLeftReflectLE{0}(Real, AddZero_toAdd_1, partialOrder, addLeftReflectLE_of_addLeftMono{0}(Real, instAddGroup, toLE{0}(Real, toPreorder_1), toAddLeftMono_1)))
+  abbreviate trans_6(n) = trans{1}(Prop, lt_7(n), lt_3(neg_6(n)), lt_8(n), congrArg_5(n), neg_pos_iff_simp_1{0}(Real, instAddGroup, instLT, addLeftStrictMono_of_a_1(partialOrder, toAddLeftMono_1), hMul_12(n)))
+  abbreviate mp_2(n, this) = mp_1(n)(add_neg_1(n)(sub_neg_of_lt{0}(Real, instRing, partialOrder, instIsOrderedRing, hMul_12(n), OfNat_ofNat_17, mp{0}(lt_7(n), lt_8(n), trans_6(n), this))))
+  abbreviate step_1(n, h) = have this : lt_4(n) = left(lt_4(n), lt_5(n), right(Eq_1(riemannZeta(hMul_8(n)), OfNat_ofNat_2), And(lt_4(n), lt_5(n)), h)) in elim{0}(False, lt_irrefl{0}(Real, instPreorder, OfNat_ofNat_5, mp_2(n, this)))
+  abbreviate symmetry_1 = symmetry{1}(Complex)
+  abbreviate map_3(rho, h) = (n : Nat) ↦ (h_2 as "h" : Eq_3(rho, n)) ↦ ndrec_1(hMul_7(n), map_2, (h_3 as "h" : IsNontrivialZero(hMul_7(n))) ↦ step_1(n, h_3), rho, symmetry_1(rho, hMul_7(n), h_2), h)
+  abbreviate re_3 = re(OfNat_ofNat_13)
+  abbreviate lt_9 = lt_2(re_3, OfNat_ofNat_7)
+  abbreviate lt_10 = lt_3(re_3)
+  abbreviate mp_3(h) = mp{0}(lt_9, False, lt_self_iff_false_simp_1{0}(Real, instPreorder, OfNat_ofNat_7), right(lt_10, lt_9, right(Eq_1(riemannZeta(OfNat_ofNat_13), OfNat_ofNat_2), And(lt_10, lt_9), h)))
+  abbreviate ndrec_2(rho, h, a) = ndrec_1(OfNat_ofNat_13, map_2, (h_2 as "h" : IsNontrivialZero(OfNat_ofNat_13)) ↦ elim{0}(False, mp_3(h_2)), rho, symmetry_1(rho, OfNat_ofNat_13, a), h)
+  abbreviate intro_1(rho, h) = intro(Not_1(rho), Ne_1(rho), (a : Exists_2(rho)) ↦ Exists_casesOn{1}(Nat, map_1(rho), (x : Exists_1(map_1(rho))) ↦ False, a, map_3(rho, h)), (a : Eq_1(rho, OfNat_ofNat_13)) ↦ ndrec_2(rho, h, a))
+  by (implicit rho as "ρ" : Complex) ↦ (h : IsNontrivialZero_1(rho)) ↦ intro_1(rho, h)
+end
+
+-- ∀ x ∈ {ρ | Zeta23.IsNontrivialZero ρ}, 0 ≤ x.re ∧ x.re ≤ 1
+theorem zetaZeros_proof_1 as "Zeta23.zetaZeros._proof_1"
+  abbreviate OfNat_ofNat_1 = OfNat_ofNat{0}(Real)
+  abbreviate OfNat_ofNat_2 = OfNat_ofNat_1(0, toOfNat0{0}(Real, Real_instZero))
+  abbreviate OfNat_ofNat_3 = OfNat_ofNat_1(1, toOfNat1{0}(Real, Real_instOne))
+  abbreviate re_1(x) = re(x)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate mem_1(x) = mem{0, 0}(Complex, Set{0}(Complex), instMembership{0}(Complex), ofPred{0}(Complex, (rho as "ρ" : Complex) ↦ IsNontrivialZero(rho)), x)
+  abbreviate le_2(x) = le_1(OfNat_ofNat_2, re_1(x))
+  abbreviate le_3(x) = le_1(re_1(x), OfNat_ofNat_3)
+  show ∀ (x : Complex), ∀ (h : mem_1(x)), And(le_2(x), le_3(x))
+proof
+  abbreviate lt_1 = lt{0}(Real, instLT)
+  abbreviate lt_2(x) = lt_1(OfNat_ofNat_2, re_1(x))
+  abbreviate lt_3(x) = lt_1(re_1(x), OfNat_ofNat_3)
+  abbreviate lt_le_1 = lt_le{0}(Real, instPreorder)
+  abbreviate right_1(x) = right(Eq{1}(Complex, riemannZeta(x), OfNat_ofNat{0}(Complex, 0, toOfNat0{0}(Complex, instZero))), And(lt_2(x), lt_3(x)))
+  abbreviate right_2(x, h) = right_1(x)(h)
+  abbreviate intro_1(x, h) = intro(le_2(x), le_3(x), lt_le_1(OfNat_ofNat_2, re_1(x), left(lt_2(x), lt_3(x), right_2(x, h))), lt_le_1(re_1(x), OfNat_ofNat_3, right(lt_2(x), lt_3(x), right_2(x, h))))
+  by (x : Complex) ↦ (h : mem_1(x)) ↦ intro_1(x, h)
+end
+
+-- ℝ → ℝ → ℕ
+define N0 as "Zeta23.N0" unfolding 54
+  type ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Nat
+  abbreviate OfNat_ofNat_1 = OfNat_ofNat{0}(Real)
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), OfNat_ofNat_1(1, toOfNat1{0}(Real, Real_instOne)))
+  abbreviate ofPred_1 = ofPred{0}(Complex, (rho as "ρ" : Complex) ↦ Eq{1}(Real, re(rho), hDiv_1(OfNat_ofNat_1(2, instOfNatAtLeastTwo{0}(Real, 2, Real_instNatCast, N0_proof_1)))))
+  abbreviate mem_1(T, T_2, rho) = mem{0, 0}(Complex, Set_1, instMembership{0}(Complex), inter{0}(Set_1, instInter{0}(Complex), zerosIn(T, T_2), ofPred_1), rho)
+  abbreviate map_1 = (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ finsum{0, 1}(Nat, Complex, instAddCommMonoid, (rho as "ρ" : Complex) ↦ finsum{0, 0}(Nat, mem_1(T, T_2, rho), instAddCommMonoid, (h : mem_1(T, T_2, rho)) ↦ zeroMult(rho)))
+  value map_1
+end
+
+-- ℝ → ℝ → ℕ
+define N0simple as "Zeta23.N0simple" unfolding 54
+  type ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Nat
+  abbreviate OfNat_ofNat_1 = OfNat_ofNat{0}(Real)
+  abbreviate inter_1 = inter{0}(Set{0}(Complex), instInter{0}(Complex))
+  abbreviate ofPred_1 = ofPred{0}(Complex)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), OfNat_ofNat_1(1, toOfNat1{0}(Real, Real_instOne)))
+  abbreviate ofPred_2 = ofPred_1((rho as "ρ" : Complex) ↦ Eq{1}(Real, re(rho), hDiv_1(OfNat_ofNat_1(2, instOfNatAtLeastTwo{0}(Real, 2, Real_instNatCast, N0_proof_1)))))
+  abbreviate inter_2(T, T_2) = inter_1(inter_1(zerosIn(T, T_2), ofPred_2), ofPred_1((rho as "ρ" : Complex) ↦ Eq{1}(Nat, zeroMult(rho), OfNat_ofNat{0}(Nat, 1, instOfNatNat(1)))))
+  value (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ ncard{0}(Complex, inter_2(T, T_2))
+end
+
+-- ℝ → ℝ → ℕ
+define N0star as "Zeta23.N0star" unfolding 54
+  type ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Nat
+  abbreviate OfNat_ofNat_1 = OfNat_ofNat{0}(Real)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), OfNat_ofNat_1(1, toOfNat1{0}(Real, Real_instOne)))
+  abbreviate ofPred_1 = ofPred{0}(Complex, (rho as "ρ" : Complex) ↦ Eq{1}(Real, re(rho), hDiv_1(OfNat_ofNat_1(2, instOfNatAtLeastTwo{0}(Real, 2, Real_instNatCast, N0_proof_1)))))
+  value (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ ncard{0}(Complex, inter{0}(Set{0}(Complex), instInter{0}(Complex), zerosIn(T, T_2), ofPred_1))
+end
+
+-- ℝ → ℝ → ℕ
+define Ncount as "Zeta23.Ncount" unfolding 54
+  type ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Nat
+  abbreviate mem_1(T, T_2, rho) = mem{0, 0}(Complex, Set{0}(Complex), instMembership{0}(Complex), zerosIn(T, T_2), rho)
+  abbreviate map_1 = (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ finsum{0, 1}(Nat, Complex, instAddCommMonoid, (rho as "ρ" : Complex) ↦ finsum{0, 0}(Nat, mem_1(T, T_2, rho), instAddCommMonoid, (h : mem_1(T, T_2, rho)) ↦ zeroMult(rho)))
+  value map_1
+end
+
+-- ℝ → ℝ → ℕ
+define Ndist as "Zeta23.Ndist" unfolding 54
+  type ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Nat
+  value (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ ncard{0}(Complex, zerosIn(T, T_2))
+end
+
+-- ℝ → ℝ → ℕ
+define Nsimple as "Zeta23.Nsimple" unfolding 54
+  type ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Nat
+  abbreviate inter_1(T, T_2) = inter{0}(Set{0}(Complex), instInter{0}(Complex), zerosIn(T, T_2), ofPred{0}(Complex, (rho as "ρ" : Complex) ↦ Eq{1}(Nat, zeroMult(rho), OfNat_ofNat{0}(Nat, 1, instOfNatNat(1)))))
+  value (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ ncard{0}(Complex, inter_1(T, T_2))
+end
+
+-- RiemannHypothesis → ∀ {ρ : ℂ}, Zeta23.IsNontrivialZero ρ → ρ.re = 1 / 2
+theorem RH_implies_on_line as "Zeta23.RH_implies_on_line"
+  abbreviate OfNat_ofNat_2 = OfNat_ofNat{0}(Real)
+  abbreviate OfNat_ofNat_3 = OfNat_ofNat_2(1, toOfNat1{0}(Real, Real_instOne))
+  abbreviate OfNat_ofNat_4 = OfNat_ofNat{0}(Nat)
+  abbreviate instAtLeastTwoHAddOfNa_1 = instAtLeastTwoHAddOfNat(OfNat_ofNat_4(1, instOfNatNat(1)), instNeZeroSucc(OfNat_ofNat_4(0, instOfNatNat(0))))
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), OfNat_ofNat_3, OfNat_ofNat_2(2, instOfNatAtLeastTwo{0}(Real, 2, Real_instNatCast, instAtLeastTwoHAddOfNa_1)))
+  abbreviate re_1(rho) = re(rho)
+  abbreviate IsNontrivialZero_1(rho) = IsNontrivialZero(rho)
+  show ∀ (hRH : RiemannHypothesis), ∀ (implicit rho as "ρ" : Complex), ∀ (h : IsNontrivialZero_1(rho)), Eq{1}(Real, re_1(rho), hDiv_1)
+proof
+  abbreviate Eq_1 = Eq{1}(Complex)
+  abbreviate OfNat_ofNat_1 = OfNat_ofNat{0}(Complex)
+  abbreviate lt_1 = lt{0}(Real, instLT)
+  abbreviate left_1(rho) = left(Eq_1(riemannZeta(rho), OfNat_ofNat_1(0, toOfNat0{0}(Complex, instZero))), And(lt_1(OfNat_ofNat_2(0, toOfNat0{0}(Real, Real_instZero)), re_1(rho)), lt_1(re_1(rho), OfNat_ofNat_3)))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Complex, Complex, Complex, instHMul{0}(Complex, instMul), neg{0}(Complex, instNeg, OfNat_ofNat_1(2, instOfNatAtLeastTwo{0}(Complex, 2, instNatCast, instAtLeastTwoHAddOfNa_1))))
+  abbreviate OfNat_ofNat_5 = OfNat_ofNat_1(1, toOfNat1{0}(Complex, instOne))
+  abbreviate Eq_2(rho, n) = Eq_1(rho, hMul_1(hAdd{0, 0, 0}(Complex, Complex, Complex, instHAdd{0}(Complex, instAdd), cast{0}(Complex, instNatCast, n), OfNat_ofNat_5)))
+  abbreviate Not_1(rho) = Not(Exists{1}(Nat, (n : Nat) ↦ Eq_2(rho, n)))
+  abbreviate Ne_1(rho) = Ne{1}(Complex, rho, OfNat_ofNat_5)
+  abbreviate not_trivial_1(rho, h) = not_trivial(rho, h)
+  abbreviate map_1(hRH) = (implicit rho as "ρ" : Complex) ↦ (h : IsNontrivialZero_1(rho)) ↦ hRH(rho, left_1(rho)(h), left(Not_1(rho), Ne_1(rho), not_trivial_1(rho, h)), right(Not_1(rho), Ne_1(rho), not_trivial_1(rho, h)))
+  by (hRH : RiemannHypothesis) ↦ map_1(hRH)
+end
+
+-- {motive : Zeta23.ZetaSeam → Sort u} →
+--   (t : Zeta23.ZetaSeam) →
+--     ((one_le_mult : ∀ (ρ : ℂ), Zeta23.IsNontrivialZero ρ → 1 ≤ Zeta23.zeroMult ρ) →
+--         (reflect_zero :
+--             ∀ (ρ : ℂ), Zeta23.IsNontrivialZero ρ → Zeta23.IsNontrivialZero (Zeta23.reflect ρ)) →
+--           (mult_reflect :
+--               ∀ (ρ : ℂ),
+--                 Zeta23.IsNontrivialZero ρ →
+--                   Zeta23.zeroMult (Zeta23.reflect ρ) = Zeta23.zeroMult ρ) →
+--             (finite_window :
+--                 ∀ (T₁ T₂ : ℝ),
+--                   ({ρ | Zeta23.IsNontrivialZero ρ} ∩ {ρ | T₁ < ρ.im ∧ ρ.im ≤ T₂}).Finite) →
+--               motive ⋯) →
+--       motive t
+define casesOn as "Zeta23.ZetaSeam.casesOn"{u} abbreviation reduction reducible
+  abbreviate ofPred_1 = ofPred{0}(Complex)
+  abbreviate zeroMult_1(rho) = zeroMult(rho)
+  abbreviate IsNontrivialZero_1(rho) = IsNontrivialZero(rho)
+  abbreviate im_1(rho) = im(rho)
+  abbreviate condition_1 = ∀ (t : ZetaSeam), Sort{u}
+  abbreviate condition_2 = ∀ (rho as "ρ" : Complex), ∀ (a : IsNontrivialZero_1(rho)), le{0}(Nat, instLENat, OfNat_ofNat{0}(Nat, 1, instOfNatNat(1)), zeroMult_1(rho))
+  abbreviate reflect_1(rho) = reflect(rho)
+  abbreviate condition_3 = ∀ (rho as "ρ" : Complex), ∀ (a : IsNontrivialZero_1(rho)), IsNontrivialZero(reflect_1(rho))
+  abbreviate condition_4 = ∀ (rho as "ρ" : Complex), ∀ (a : IsNontrivialZero_1(rho)), Eq{1}(Nat, zeroMult(reflect_1(rho)), zeroMult_1(rho))
+  abbreviate inter_1(T, T_2) = inter{0}(Set{0}(Complex), instInter{0}(Complex), ofPred_1((rho as "ρ" : Complex) ↦ IsNontrivialZero_1(rho)), ofPred_1((rho as "ρ" : Complex) ↦ And(lt{0}(Real, instLT, T, im_1(rho)), le{0}(Real, instLE, im_1(rho), T_2))))
+  abbreviate condition_5 = ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Finite{0}(Complex, inter_1(T, T_2))
+  abbreviate condition_6(motive) = ∀ (one_le_mult_2 as "one_le_mult" : condition_2), ∀ (reflect_zero_2 as "reflect_zero" : condition_3), ∀ (mult_reflect_2 as "mult_reflect" : condition_4), ∀ (finite_window_2 as "finite_window" : condition_5), motive(mk(one_le_mult_2, reflect_zero_2, mult_reflect_2, finite_window_2))
+  type ∀ (implicit motive : condition_1), ∀ (t : ZetaSeam), ∀ (mk_2 as "mk" : condition_6(motive)), motive(t)
+  abbreviate rec_1(motive, mk_2) = rec{u}(motive, (one_le_mult_2 as "one_le_mult" : condition_2) ↦ (reflect_zero_2 as "reflect_zero" : condition_3) ↦ (mult_reflect_2 as "mult_reflect" : condition_4) ↦ (finite_window_2 as "finite_window" : condition_5) ↦ mk_2(one_le_mult_2, reflect_zero_2, mult_reflect_2, finite_window_2))
+  value (implicit motive : condition_1) ↦ (t : ZetaSeam) ↦ (mk_2 as "mk" : condition_6(motive)) ↦ rec_1(motive, mk_2)(t)
+end
+
+-- Zeta23.ZetaSeam →
+--   ∀ (T₁ T₂ : ℝ), ({ρ | Zeta23.IsNontrivialZero ρ} ∩ {ρ | T₁ < ρ.im ∧ ρ.im ≤ T₂}).Finite
+theorem finite_window as "Zeta23.ZetaSeam.finite_window"
+  abbreviate ofPred_1 = ofPred{0}(Complex)
+  abbreviate im_1(rho) = im(rho)
+  abbreviate inter_1(T, T_2) = inter{0}(Set{0}(Complex), instInter{0}(Complex), ofPred_1((rho as "ρ" : Complex) ↦ IsNontrivialZero(rho)), ofPred_1((rho as "ρ" : Complex) ↦ And(lt{0}(Real, instLT, T, im_1(rho)), le{0}(Real, instLE, im_1(rho), T_2))))
+  show ∀ (self : ZetaSeam), ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Finite{0}(Complex, inter_1(T, T_2))
+proof
+  by (self : ZetaSeam) ↦ project(ZetaSeam, 3, self)
+end
+
+-- Zeta23.ZetaSeam →
+--   ∀ (ρ : ℂ), Zeta23.IsNontrivialZero ρ → Zeta23.zeroMult (Zeta23.reflect ρ) = Zeta23.zeroMult ρ
+theorem mult_reflect as "Zeta23.ZetaSeam.mult_reflect"
+  show ∀ (self : ZetaSeam), ∀ (rho as "ρ" : Complex), ∀ (a : IsNontrivialZero(rho)), Eq{1}(Nat, zeroMult(reflect(rho)), zeroMult(rho))
+proof
+  by (self : ZetaSeam) ↦ project(ZetaSeam, 2, self)
+end
+
+-- Zeta23.ZetaSeam → ∀ (ρ : ℂ), Zeta23.IsNontrivialZero ρ → 1 ≤ Zeta23.zeroMult ρ
+theorem one_le_mult as "Zeta23.ZetaSeam.one_le_mult"
+  abbreviate condition_1 = ∀ (self : ZetaSeam), ∀ (rho as "ρ" : Complex), ∀ (a : IsNontrivialZero(rho)), le{0}(Nat, instLENat, OfNat_ofNat{0}(Nat, 1, instOfNatNat(1)), zeroMult(rho))
+  show condition_1
+proof
+  by (self : ZetaSeam) ↦ project(ZetaSeam, 0, self)
+end
+
+-- {motive : Zeta23.ZetaSeam → Sort u} →
+--   (t : Zeta23.ZetaSeam) →
+--     ((one_le_mult : ∀ (ρ : ℂ), Zeta23.IsNontrivialZero ρ → 1 ≤ Zeta23.zeroMult ρ) →
+--         (reflect_zero :
+--             ∀ (ρ : ℂ), Zeta23.IsNontrivialZero ρ → Zeta23.IsNontrivialZero (Zeta23.reflect ρ)) →
+--           (mult_reflect :
+--               ∀ (ρ : ℂ),
+--                 Zeta23.IsNontrivialZero ρ →
+--                   Zeta23.zeroMult (Zeta23.reflect ρ) = Zeta23.zeroMult ρ) →
+--             (finite_window :
+--                 ∀ (T₁ T₂ : ℝ),
+--                   ({ρ | Zeta23.IsNontrivialZero ρ} ∩ {ρ | T₁ < ρ.im ∧ ρ.im ≤ T₂}).Finite) →
+--               motive ⋯) →
+--       motive t
+define recOn as "Zeta23.ZetaSeam.recOn"{u} abbreviation reduction reducible protected
+  abbreviate ofPred_1 = ofPred{0}(Complex)
+  abbreviate zeroMult_1(rho) = zeroMult(rho)
+  abbreviate IsNontrivialZero_1(rho) = IsNontrivialZero(rho)
+  abbreviate im_1(rho) = im(rho)
+  abbreviate condition_1 = ∀ (t : ZetaSeam), Sort{u}
+  abbreviate reflect_1(rho) = reflect(rho)
+  abbreviate inter_1(T, T_2) = inter{0}(Set{0}(Complex), instInter{0}(Complex), ofPred_1((rho as "ρ" : Complex) ↦ IsNontrivialZero_1(rho)), ofPred_1((rho as "ρ" : Complex) ↦ And(lt{0}(Real, instLT, T, im_1(rho)), le{0}(Real, instLE, im_1(rho), T_2))))
+  abbreviate condition_2(motive, one_le_mult_2, reflect_zero_2) = ∀ (mult_reflect_2 as "mult_reflect" : ∀ (rho as "ρ" : Complex), ∀ (a : IsNontrivialZero_1(rho)), Eq{1}(Nat, zeroMult(reflect_1(rho)), zeroMult_1(rho))), ∀ (finite_window_2 as "finite_window" : ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Finite{0}(Complex, inter_1(T, T_2))), motive(mk(one_le_mult_2, reflect_zero_2, mult_reflect_2, finite_window_2))
+  abbreviate condition_3(motive) = ∀ (one_le_mult_2 as "one_le_mult" : ∀ (rho as "ρ" : Complex), ∀ (a : IsNontrivialZero_1(rho)), le{0}(Nat, instLENat, OfNat_ofNat{0}(Nat, 1, instOfNatNat(1)), zeroMult_1(rho))), ∀ (reflect_zero_2 as "reflect_zero" : ∀ (rho as "ρ" : Complex), ∀ (a : IsNontrivialZero_1(rho)), IsNontrivialZero(reflect_1(rho))), condition_2(motive, one_le_mult_2, reflect_zero_2)
+  type ∀ (implicit motive : condition_1), ∀ (t : ZetaSeam), ∀ (mk_2 as "mk" : condition_3(motive)), motive(t)
+  value (implicit motive : condition_1) ↦ (t : ZetaSeam) ↦ (mk_2 as "mk" : condition_3(motive)) ↦ rec{u}(motive, mk_2, t)
+end
+
+-- Zeta23.ZetaSeam → ∀ (ρ : ℂ), Zeta23.IsNontrivialZero ρ → Zeta23.IsNontrivialZero (Zeta23.reflect ρ)
+theorem reflect_zero as "Zeta23.ZetaSeam.reflect_zero"
+  show ∀ (self : ZetaSeam), ∀ (rho as "ρ" : Complex), ∀ (a : IsNontrivialZero(rho)), IsNontrivialZero(reflect(rho))
+proof
+  by (self : ZetaSeam) ↦ project(ZetaSeam, 1, self)
+end
+
+-- ∀ (T₁ T₂ : ℝ), Zeta23.zerosIn T₁ T₂ = {ρ | Zeta23.IsNontrivialZero ρ ∧ T₁ < ρ.im ∧ ρ.im ≤ T₂}
+theorem zerosIn_eq_1 as "Zeta23.zerosIn.eq_1"
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate zerosIn_1(T, T_2) = zerosIn(T, T_2)
+  abbreviate im_1(rho) = im(rho)
+  abbreviate And_1(T, T_2, rho) = And(IsNontrivialZero(rho), And(lt{0}(Real, instLT, T, im_1(rho)), le{0}(Real, instLE, im_1(rho), T_2)))
+  show ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq{1}(Set_1, zerosIn_1(T, T_2), ofPred{0}(Complex, (rho as "ρ" : Complex) ↦ And_1(T, T_2, rho)))
+proof
+  by (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ Eq_reflexivity{1}(Set_1, zerosIn_1(T, T_2))
+end
+
+-- (∀ (ρ : ℂ), Zeta23.IsNontrivialZero ρ → 1 ≤ Zeta23.zeroMult ρ) →
+--   (∀ (ρ : ℂ), Zeta23.IsNontrivialZero ρ → Zeta23.IsNontrivialZero (Zeta23.reflect ρ)) →
+--     (∀ (ρ : ℂ),
+--         Zeta23.IsNontrivialZero ρ → Zeta23.zeroMult (Zeta23.reflect ρ) = Zeta23.zeroMult ρ) →
+--       (∀ (T₁ T₂ : ℝ), ({ρ | Zeta23.IsNontrivialZero ρ} ∩ {ρ | T₁ < ρ.im ∧ ρ.im ≤ T₂}).Finite) →
+--         Zeta23.ZetaSeam
+define mk_flat_ctor as "Zeta23.ZetaSeam.mk._flat_ctor" abbreviation
+  abbreviate ofPred_1 = ofPred{0}(Complex)
+  abbreviate zeroMult_1(rho) = zeroMult(rho)
+  abbreviate IsNontrivialZero_1(rho) = IsNontrivialZero(rho)
+  abbreviate im_1(rho) = im(rho)
+  abbreviate condition_1 = ∀ (rho as "ρ" : Complex), ∀ (a : IsNontrivialZero_1(rho)), le{0}(Nat, instLENat, OfNat_ofNat{0}(Nat, 1, instOfNatNat(1)), zeroMult_1(rho))
+  abbreviate reflect_1(rho) = reflect(rho)
+  abbreviate condition_2 = ∀ (rho as "ρ" : Complex), ∀ (a : IsNontrivialZero_1(rho)), IsNontrivialZero(reflect_1(rho))
+  abbreviate condition_3 = ∀ (rho as "ρ" : Complex), ∀ (a : IsNontrivialZero_1(rho)), Eq{1}(Nat, zeroMult(reflect_1(rho)), zeroMult_1(rho))
+  abbreviate inter_1(T, T_2) = inter{0}(Set{0}(Complex), instInter{0}(Complex), ofPred_1((rho as "ρ" : Complex) ↦ IsNontrivialZero_1(rho)), ofPred_1((rho as "ρ" : Complex) ↦ And(lt{0}(Real, instLT, T, im_1(rho)), le{0}(Real, instLE, im_1(rho), T_2))))
+  abbreviate condition_4 = ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Finite{0}(Complex, inter_1(T, T_2))
+  type ∀ (one_le_mult_2 as "one_le_mult" : condition_1), ∀ (reflect_zero_2 as "reflect_zero" : condition_2), ∀ (mult_reflect_2 as "mult_reflect" : condition_3), ∀ (finite_window_2 as "finite_window" : condition_4), ZetaSeam
+  value (one_le_mult_2 as "one_le_mult" : condition_1) ↦ (reflect_zero_2 as "reflect_zero" : condition_2) ↦ (mult_reflect_2 as "mult_reflect" : condition_3) ↦ (finite_window_2 as "finite_window" : condition_4) ↦ mk(one_le_mult_2, reflect_zero_2, mult_reflect_2, finite_window_2)
+end
+
+-- RiemannHypothesis →
+--   ∀ (T₁ T₂ : ℝ), Zeta23.N0 T₁ T₂ = Zeta23.Ncount T₁ T₂ ∧ Zeta23.N0star T₁ T₂ = Zeta23.Ndist T₁ T₂
+theorem RH_implies_all_on_line as "Zeta23.RH_implies_all_on_line"
+  abbreviate Eq_3 = Eq{1}(Nat)
+  abbreviate And_1(T, T_2) = And(Eq_3(N0(T, T_2), Ncount(T, T_2)), Eq_3(N0star(T, T_2), Ndist(T, T_2)))
+  show ∀ (hRH : RiemannHypothesis), ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), And_1(T, T_2)
+proof
+  abbreviate OfNat_ofNat_1 = OfNat_ofNat{0}(Real)
+  abbreviate finsum_1 = finsum{0, 1}(Nat, Complex, instAddCommMonoid)
+  abbreviate finsum_2 = finsum{0, 0}(Nat)
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate mem_1 = mem{0, 0}(Complex, Set_1, instMembership{0}(Complex))
+  abbreviate inter_1 = inter{0}(Set_1, instInter{0}(Complex))
+  abbreviate zerosIn_1(T, T_2) = zerosIn(T, T_2)
+  abbreviate inter_2(T, T_2) = inter_1(zerosIn_1(T, T_2))
+  abbreviate ofPred_1 = ofPred{0}(Complex)
+  abbreviate Eq_1 = Eq{1}(Real)
+  abbreviate Eq_2(rho) = Eq_1(re(rho))
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), OfNat_ofNat_1(1, toOfNat1{0}(Real, Real_instOne)))
+  abbreviate OfNat_ofNat_2 = OfNat_ofNat_1(2)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 2, Real_instNatCast)
+  abbreviate ofPred_2 = ofPred_1((rho as "ρ" : Complex) ↦ Eq_2(rho)(hDiv_1(OfNat_ofNat_2(instOfNatAtLeastTwo_1(N0_proof_1)))))
+  abbreviate zeroMult_1(rho) = zeroMult(rho)
+  abbreviate ncard_1 = ncard{0}(Complex)
+  abbreviate zerosIn_2(T, T_2) = zerosIn(T, T_2)
+  abbreviate OfNat_ofNat_3 = OfNat_ofNat{0}(Nat)
+  abbreviate mem_2(T, T_2, rho) = mem_1(zerosIn_1(T, T_2), rho)
+  abbreviate hDiv_2 = hDiv_1(OfNat_ofNat_2(instOfNatAtLeastTwo_1(instAtLeastTwoHAddOfNat(OfNat_ofNat_3(1, instOfNatNat(1)), instNeZeroSucc(OfNat_ofNat_3(0, instOfNatNat(0)))))))
+  abbreviate Eq_4(rho) = Eq_2(rho)(hDiv_2)
+  abbreviate ofPred_3 = ofPred_1((rho as "ρ" : Complex) ↦ Eq_4(rho))
+  abbreviate inter_3(T, T_2) = inter_1(zerosIn_2(T, T_2), ofPred_3)
+  abbreviate inter_4(T, T_2) = inter_2(T, T_2)(ofPred_3)
+  abbreviate mem_3(T, T_2, rho) = mem_1(inter_4(T, T_2), rho)
+  abbreviate Iff_1(T, T_2, rho) = Iff(mem_3(T, T_2, rho))
+  abbreviate Iff_2(T, T_2, rho) = Iff_1(T, T_2, rho)(mem_2(T, T_2, rho))
+  abbreviate condition_1(T, T_2, rho) = ∀ (a : mem_2(T, T_2, rho)), Eq_1(re(rho), hDiv_2)
+  abbreviate Eq_5 = Eq{1}(Prop)
+  abbreviate trans_1 = trans{1}(Prop)
+  abbreviate And_2(T, T_2, rho) = And(mem_2(T, T_2, rho))
+  abbreviate And_3(T, T_2, rho) = And_2(T, T_2, rho)(Eq_4(rho))
+  abbreviate Iff_3(T, T_2, rho) = Iff(And_3(T, T_2, rho))
+  abbreviate congrArg_1 = congrArg{1, 1}(Prop)
+  abbreviate mem_4(rho) = mem_1(ofPred_3, rho)
+  abbreviate trans_2(T, T_2, rho) = trans_1(mem_3(T, T_2, rho), And_2(T, T_2, rho)(mem_4(rho)), And_3(T, T_2, rho), RH_implies_all_on_line_simp_1_1{0}(Complex, rho, zerosIn_1(T, T_2), ofPred_3), congrArg_1(Prop, mem_4(rho), Eq_4(rho), And_2(T, T_2, rho), mem_setOf_eq{0}(Complex, rho, (y : Complex) ↦ Eq_4(y))))
+  abbreviate trans_3(T, T_2, rho) = trans_1(Iff_2(T, T_2, rho), Iff_3(T, T_2, rho)(mem_2(T, T_2, rho)), condition_1(T, T_2, rho), congrFun_prime{1, 1}(Prop, Prop, Iff_1(T, T_2, rho), Iff_3(T, T_2, rho), congrArg_1(∀ (b : Prop), Prop, mem_3(T, T_2, rho), And_3(T, T_2, rho), Iff, trans_2(T, T_2, rho)), mem_2(T, T_2, rho)))
+  abbreviate im_1(rho) = im(rho)
+  abbreviate left_1(T, T_2, rho) = left(IsNontrivialZero(rho), And(lt{0}(Real, instLT, T, im_1(rho)), le{0}(Real, instLE, im_1(rho), T_2)))
+  abbreviate mpr_1(hRH, T, T_2, rho) = mpr{0}(Iff_2(T, T_2, rho), condition_1(T, T_2, rho), id{0}(Eq_5(Iff_2(T, T_2, rho), condition_1(T, T_2, rho)), trans_3(T, T_2, rho)(RH_implies_all_on_line_simp_1_2(mem_2(T, T_2, rho), Eq_4(rho)))), (hrho as "hρ" : mem_2(T, T_2, rho)) ↦ RH_implies_on_line(hRH, rho, left_1(T, T_2, rho)(hrho)))
+  abbreviate Ncount_1(T, T_2) = Ncount(T, T_2)
+  abbreviate Ndist_1(T, T_2) = Ndist(T, T_2)
+  abbreviate Eq_6(T, T_2) = Eq_3(N0star(T, T_2), Ndist_1(T, T_2))
+  abbreviate zerosIn_3(T, T_2) = zerosIn(T, T_2)
+  abbreviate mem_5(T, T_2, rho) = mem_1(inter_1(zerosIn_3(T, T_2), ofPred_2), rho)
+  abbreviate Eq_7(T, T_2) = Eq_3(finsum_1((rho as "ρ" : Complex) ↦ finsum_2(mem_5(T, T_2, rho), instAddCommMonoid, (h : mem_5(T, T_2, rho)) ↦ zeroMult_1(rho))))
+  abbreviate mem_6(T, T_2, rho) = mem_1(zerosIn_3(T, T_2), rho)
+  abbreviate finsum_3(T, T_2, rho) = finsum_2(mem_6(T, T_2, rho), instAddCommMonoid)
+  abbreviate finsum_4(T, T_2) = finsum_1((rho as "ρ" : Complex) ↦ finsum_3(T, T_2, rho)((h : mem_6(T, T_2, rho)) ↦ zeroMult_1(rho)))
+  abbreviate And_4(T, T_2) = And(Eq_7(T, T_2)(finsum_4(T, T_2)))
+  abbreviate Eq_8(T, T_2) = Eq_3(ncard_1(inter_2(T, T_2)(ofPred_2)))
+  abbreviate ncard_2(T, T_2) = ncard_1(zerosIn_1(T, T_2))
+  abbreviate And_5(T, T_2) = And_4(T, T_2)(Eq_8(T, T_2)(ncard_2(T, T_2)))
+  abbreviate finsum_5(T, T_2) = finsum_1((rho as "ρ" : Complex) ↦ finsum_3(T, T_2, rho)((h : mem_6(T, T_2, rho)) ↦ zeroMult_1(rho)))
+  abbreviate Eq_9(T, T_2) = Eq_3(finsum_5(T, T_2), finsum_4(T, T_2))
+  abbreviate Eq_10(T, T_2) = Eq_3(ncard_2(T, T_2), ncard_2(T, T_2))
+  abbreviate And_6(T, T_2) = And(Eq_9(T, T_2), Eq_10(T, T_2))
+  abbreviate mem_7(a, rho) = mem_1(a, rho)
+  abbreviate mem_8(T, T_2, rho) = mem_1(zerosIn(T, T_2), rho)
+  abbreviate Eq_11(T, T_2, a) = Eq_3(finsum_1((rho as "ρ" : Complex) ↦ finsum_2(mem_7(a, rho), instAddCommMonoid, (h : mem_7(a, rho)) ↦ zeroMult_1(rho))), finsum_1((rho as "ρ" : Complex) ↦ finsum_2(mem_8(T, T_2, rho), instAddCommMonoid, (h : mem_8(T, T_2, rho)) ↦ zeroMult_1(rho))))
+  abbreviate congrArg_2(T, T_2, hset) = congrArg{1, 1}(Set_1, Prop, inter_4(T, T_2), zerosIn_1(T, T_2), (a as "_a" : Set_1) ↦ And(Eq_11(T, T_2, a), Eq_3(ncard_1(a), ncard_1(zerosIn_3(T, T_2)))), hset)
+  abbreviate reflexivity_1 = reflexivity{1}(Nat)
+  abbreviate mpr_2(T, T_2, hset) = mpr{0}(And_5(T, T_2), And_6(T, T_2), id{0}(Eq_5(And_5(T, T_2), And_6(T, T_2)), congrArg_2(T, T_2, hset)), intro(Eq_9(T, T_2), Eq_10(T, T_2), reflexivity_1(finsum_5(T, T_2)), reflexivity_1(ncard_2(T, T_2))))
+  abbreviate id_1(T, T_2, hset) = id{0}(And(Eq_3(N0(T, T_2), Ncount_1(T, T_2)), Eq_6(T, T_2)), id{0}(And(Eq_7(T, T_2)(Ncount_1(T, T_2)), Eq_6(T, T_2)), id{0}(And_4(T, T_2)(Eq_6(T, T_2)), id{0}(And_4(T, T_2)(Eq_8(T, T_2)(Ndist_1(T, T_2))), mpr_2(T, T_2, hset)))))
+  abbreviate map_1 = (hRH : RiemannHypothesis) ↦ (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ have hset : Eq{1}(Set_1, inter_3(T, T_2), zerosIn_2(T, T_2)) = ext{0}(Complex, inter_3(T, T_2), zerosIn_2(T, T_2), (rho as "ρ" : Complex) ↦ mpr_1(hRH, T, T_2, rho)) in id_1(T, T_2, hset)
+  by map_1
+end
+
+-- Prop
+define ThmA_statement as "Zeta23.ThmA_statement" unfolding 55
+  type Prop
+  abbreviate OfNat_ofNat_1 = OfNat_ofNat{0}(Real)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate OfNat_ofNat_2 = OfNat_ofNat_1(2, instOfNatAtLeastTwo_1(2, Real_instNatCast, N0_proof_1))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul))
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), OfNat_ofNat_2, OfNat_ofNat_1(3, instOfNatAtLeastTwo_1(3, Real_instNatCast, ThmA_statement_proof_1)))
+  abbreviate cast_1 = cast{0}(Real, Real_instNatCast)
+  abbreviate hMul_2(T) = hMul_1(OfNat_ofNat_2, T)
+  abbreviate hMul_3(epsilon, T) = hMul_1(hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), hDiv_1, epsilon), cast_1(Ncount(T, hMul_2(T))))
+  abbreviate condition_1(epsilon, T) = ∀ (T_2 as "T" : Real), ∀ (a : ge{0}(Real, instLE, T_2, T)), le{0}(Real, instLE, hMul_3(epsilon, T_2), cast_1(N0star(T_2, hMul_2(T_2))))
+  abbreviate condition_2 = ∀ (epsilon as "ε" : Real), ∀ (a : gt{0}(Real, instLT, epsilon, OfNat_ofNat_1(0, toOfNat0{0}(Real, Real_instZero)))), Exists{1}(Real, (T as "T₀" : Real) ↦ condition_1(epsilon, T))
+  value condition_2
+end
+
+-- Prop
+define ThmB_statement as "Zeta23.ThmB_statement" unfolding 55
+  type Prop
+  abbreviate OfNat_ofNat_1 = OfNat_ofNat{0}(Real)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), OfNat_ofNat_1(1, toOfNat1{0}(Real, Real_instOne)))
+  abbreviate OfNat_ofNat_2 = OfNat_ofNat_1(2, instOfNatAtLeastTwo{0}(Real, 2, Real_instNatCast, N0_proof_1))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul))
+  abbreviate cast_1 = cast{0}(Real, Real_instNatCast)
+  abbreviate hMul_2(T) = hMul_1(OfNat_ofNat_2, T)
+  abbreviate hMul_3(epsilon, T) = hMul_1(hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), hDiv_1(OfNat_ofNat_2), epsilon), cast_1(Ncount(T, hMul_2(T))))
+  abbreviate condition_1(epsilon, T) = ∀ (T_2 as "T" : Real), ∀ (a : ge{0}(Real, instLE, T_2, T)), le{0}(Real, instLE, hMul_3(epsilon, T_2), cast_1(N0simple(T_2, hMul_2(T_2))))
+  abbreviate condition_2 = ∀ (epsilon as "ε" : Real), ∀ (a : gt{0}(Real, instLT, epsilon, OfNat_ofNat_1(0, toOfNat0{0}(Real, Real_instZero)))), Exists{1}(Real, (T as "T₀" : Real) ↦ condition_1(epsilon, T))
+  value condition_2
+end
+
+-- Prop
+define ThmC_statement as "Zeta23.ThmC_statement" unfolding 55
+  type Prop
+  abbreviate OfNat_ofNat_1 = OfNat_ofNat{0}(Real)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul))
+  abbreviate cast_1 = cast{0}(Real, Real_instNatCast)
+  abbreviate hMul_2(T) = hMul_1(OfNat_ofNat_1(2, instOfNatAtLeastTwo_1(2, Real_instNatCast, N0_proof_1)), T)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), OfNat_ofNat_1(3, instOfNatAtLeastTwo_1(3, Real_instNatCast, ThmA_statement_proof_1)))
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), hDiv_1(OfNat_ofNat_1(4, instOfNatAtLeastTwo_1(4, Real_instNatCast, ThmC_statement_proof_1))))
+  abbreviate le_1(epsilon, T) = le{0}(Real, instLE, hMul_1(hSub_1(epsilon), cast_1(Ncount(T, hMul_2(T)))), cast_1(Ndist(T, hMul_2(T))))
+  abbreviate condition_1(epsilon) = ∀ (a : gt{0}(Real, instLT, epsilon, OfNat_ofNat_1(0, toOfNat0{0}(Real, Real_instZero)))), Exists{1}(Real, (T as "T₀" : Real) ↦ ∀ (T_2 as "T" : Real), ∀ (a_2 as "a" : ge{0}(Real, instLE, T_2, T)), le_1(epsilon, T_2))
+  value ∀ (epsilon as "ε" : Real), condition_1(epsilon)
+end
+
+-- Zeta23.ZetaSeam → Zeta23.ZeroConfig
+define zetaZeros as "Zeta23.zetaZeros" unfolding 53
+  type ∀ (hs : ZetaSeam), ZeroConfig
+  abbreviate ZeroConfig_mk_1(hs) = ZeroConfig_mk(ofPred{0}(Complex, (rho as "ρ" : Complex) ↦ IsNontrivialZero(rho)), zeroMult, one_le_mult(hs), zetaZeros_proof_1, reflect_zero(hs), mult_reflect(hs))
+  value (hs : ZetaSeam) ↦ ZeroConfig_mk_1(hs)(finite_window(hs))
+end
+
+-- ∀ (T₁ T₂ : ℝ),
+--   Zeta23.N0 T₁ T₂ =
+--     ∑ᶠ (ρ : ℂ) (_ : ρ ∈ Zeta23.zerosIn T₁ T₂ ∩ {ρ | ρ.re = 1 / 2}), Zeta23.zeroMult ρ
+theorem eq_1 as "Zeta23.N0.eq_1"
+  abbreviate OfNat_ofNat_1 = OfNat_ofNat{0}(Real)
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), OfNat_ofNat_1(1, toOfNat1{0}(Real, Real_instOne)))
+  abbreviate ofPred_1 = ofPred{0}(Complex, (rho as "ρ" : Complex) ↦ Eq{1}(Real, re(rho), hDiv_1(OfNat_ofNat_1(2, instOfNatAtLeastTwo{0}(Real, 2, Real_instNatCast, N0_proof_1)))))
+  abbreviate mem_1(T, T_2, rho) = mem{0, 0}(Complex, Set_1, instMembership{0}(Complex), inter{0}(Set_1, instInter{0}(Complex), zerosIn(T, T_2), ofPred_1), rho)
+  abbreviate N0_1(T, T_2) = N0(T, T_2)
+  abbreviate Eq_1(T, T_2) = Eq{1}(Nat, N0_1(T, T_2), finsum{0, 1}(Nat, Complex, instAddCommMonoid, (rho as "ρ" : Complex) ↦ finsum{0, 0}(Nat, mem_1(T, T_2, rho), instAddCommMonoid, (h : mem_1(T, T_2, rho)) ↦ zeroMult(rho))))
+  show ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq_1(T, T_2)
+proof
+  by (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ Eq_reflexivity{1}(Nat, N0_1(T, T_2))
+end
+
+-- ∀ (T₁ T₂ : ℝ),
+--   Zeta23.N0simple T₁ T₂ =
+--     (Zeta23.zerosIn T₁ T₂ ∩ {ρ | ρ.re = 1 / 2} ∩ {ρ | Zeta23.zeroMult ρ = 1}).ncard
+theorem N0simple_eq_1 as "Zeta23.N0simple.eq_1"
+  abbreviate OfNat_ofNat_1 = OfNat_ofNat{0}(Real)
+  abbreviate inter_1 = inter{0}(Set{0}(Complex), instInter{0}(Complex))
+  abbreviate ofPred_1 = ofPred{0}(Complex)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), OfNat_ofNat_1(1, toOfNat1{0}(Real, Real_instOne)))
+  abbreviate ofPred_2 = ofPred_1((rho as "ρ" : Complex) ↦ Eq{1}(Real, re(rho), hDiv_1(OfNat_ofNat_1(2, instOfNatAtLeastTwo{0}(Real, 2, Real_instNatCast, N0_proof_1)))))
+  abbreviate Eq_1 = Eq{1}(Nat)
+  abbreviate inter_2(T, T_2) = inter_1(inter_1(zerosIn(T, T_2), ofPred_2), ofPred_1((rho as "ρ" : Complex) ↦ Eq_1(zeroMult(rho), OfNat_ofNat{0}(Nat, 1, instOfNatNat(1)))))
+  abbreviate N0simple_1(T, T_2) = N0simple(T, T_2)
+  show ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq_1(N0simple_1(T, T_2), ncard{0}(Complex, inter_2(T, T_2)))
+proof
+  by (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ Eq_reflexivity{1}(Nat, N0simple_1(T, T_2))
+end
+
+-- ∀ (T₁ T₂ : ℝ), Zeta23.N0star T₁ T₂ = (Zeta23.zerosIn T₁ T₂ ∩ {ρ | ρ.re = 1 / 2}).ncard
+theorem N0star_eq_1 as "Zeta23.N0star.eq_1"
+  abbreviate OfNat_ofNat_1 = OfNat_ofNat{0}(Real)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), OfNat_ofNat_1(1, toOfNat1{0}(Real, Real_instOne)))
+  abbreviate ofPred_1 = ofPred{0}(Complex, (rho as "ρ" : Complex) ↦ Eq{1}(Real, re(rho), hDiv_1(OfNat_ofNat_1(2, instOfNatAtLeastTwo{0}(Real, 2, Real_instNatCast, N0_proof_1)))))
+  abbreviate N0star_1(T, T_2) = N0star(T, T_2)
+  abbreviate Eq_1(T, T_2) = Eq{1}(Nat, N0star_1(T, T_2), ncard{0}(Complex, inter{0}(Set{0}(Complex), instInter{0}(Complex), zerosIn(T, T_2), ofPred_1)))
+  show ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq_1(T, T_2)
+proof
+  by (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ Eq_reflexivity{1}(Nat, N0star_1(T, T_2))
+end
+
+-- ∀ (T₁ T₂ : ℝ), Zeta23.Ncount T₁ T₂ = ∑ᶠ (ρ : ℂ) (_ : ρ ∈ Zeta23.zerosIn T₁ T₂), Zeta23.zeroMult ρ
+theorem Ncount_eq_1 as "Zeta23.Ncount.eq_1"
+  abbreviate mem_1(T, T_2, rho) = mem{0, 0}(Complex, Set{0}(Complex), instMembership{0}(Complex), zerosIn(T, T_2), rho)
+  abbreviate Ncount_1(T, T_2) = Ncount(T, T_2)
+  abbreviate Eq_1(T, T_2) = Eq{1}(Nat, Ncount_1(T, T_2), finsum{0, 1}(Nat, Complex, instAddCommMonoid, (rho as "ρ" : Complex) ↦ finsum{0, 0}(Nat, mem_1(T, T_2, rho), instAddCommMonoid, (h : mem_1(T, T_2, rho)) ↦ zeroMult(rho))))
+  show ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq_1(T, T_2)
+proof
+  by (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ Eq_reflexivity{1}(Nat, Ncount_1(T, T_2))
+end
+
+-- ∀ (T₁ T₂ : ℝ), Zeta23.Ndist T₁ T₂ = (Zeta23.zerosIn T₁ T₂).ncard
+theorem Ndist_eq_1 as "Zeta23.Ndist.eq_1"
+  abbreviate Ndist_1(T, T_2) = Ndist(T, T_2)
+  show ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq{1}(Nat, Ndist_1(T, T_2), ncard{0}(Complex, zerosIn(T, T_2)))
+proof
+  by (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ Eq_reflexivity{1}(Nat, Ndist_1(T, T_2))
+end
+
+-- ∀ (T₁ T₂ : ℝ), Zeta23.Nsimple T₁ T₂ = (Zeta23.zerosIn T₁ T₂ ∩ {ρ | Zeta23.zeroMult ρ = 1}).ncard
+theorem Nsimple_eq_1 as "Zeta23.Nsimple.eq_1"
+  abbreviate Eq_1 = Eq{1}(Nat)
+  abbreviate inter_1(T, T_2) = inter{0}(Set{0}(Complex), instInter{0}(Complex), zerosIn(T, T_2), ofPred{0}(Complex, (rho as "ρ" : Complex) ↦ Eq_1(zeroMult(rho), OfNat_ofNat{0}(Nat, 1, instOfNatNat(1)))))
+  abbreviate Nsimple_1(T, T_2) = Nsimple(T, T_2)
+  show ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq_1(Nsimple_1(T, T_2), ncard{0}(Complex, inter_1(T, T_2)))
+proof
+  by (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ Eq_reflexivity{1}(Nat, Nsimple_1(T, T_2))
+end
+
+-- ∀ (hs : Zeta23.ZetaSeam), (Zeta23.zetaZeros hs).carrier = {ρ | Zeta23.IsNontrivialZero ρ}
+theorem zetaZeros_carrier as "Zeta23.zetaZeros_carrier" simplify
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate carrier_1(hs) = carrier(zetaZeros(hs))
+  show ∀ (hs : ZetaSeam), Eq{1}(Set_1, carrier_1(hs), ofPred{0}(Complex, (rho as "ρ" : Complex) ↦ IsNontrivialZero(rho)))
+proof
+  by (hs : ZetaSeam) ↦ reflexivity{1}(Set_1, carrier_1(hs))
+end
+
+-- ∀ (hs : Zeta23.ZetaSeam), (Zeta23.zetaZeros hs).mult = Zeta23.zeroMult
+theorem zetaZeros_mult as "Zeta23.zetaZeros_mult" simplify
+  abbreviate condition_1 = ∀ (a : Complex), Nat
+  abbreviate mult_1(hs) = mult(zetaZeros(hs))
+  show ∀ (hs : ZetaSeam), Eq{1}(condition_1, mult_1(hs), zeroMult)
+proof
+  by (hs : ZetaSeam) ↦ reflexivity{1}(condition_1, mult_1(hs))
+end
+
+-- ∀ (hs : Zeta23.ZetaSeam), (Zeta23.zetaZeros hs).simple = {ρ | Zeta23.zeroMult ρ = 1}
+theorem zetaZeros_simple as "Zeta23.zetaZeros_simple" simplify
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate simple_1(hs) = simple(zetaZeros(hs))
+  abbreviate Eq_1(hs) = Eq{1}(Set_1, simple_1(hs), ofPred{0}(Complex, (rho as "ρ" : Complex) ↦ Eq{1}(Nat, zeroMult(rho), OfNat_ofNat{0}(Nat, 1, instOfNatNat(1)))))
+  show ∀ (hs : ZetaSeam), Eq_1(hs)
+proof
+  by (hs : ZetaSeam) ↦ reflexivity{1}(Set_1, simple_1(hs))
+end
+
+-- ∀ (hs : Zeta23.ZetaSeam) (T₁ T₂ : ℝ), (Zeta23.zetaZeros hs).window T₁ T₂ = Zeta23.zerosIn T₁ T₂
+theorem zetaZeros_window as "Zeta23.zetaZeros_window"
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate zerosIn_1(T, T_2) = zerosIn(T, T_2)
+  abbreviate window_1(hs, T, T_2) = window(zetaZeros(hs), T, T_2)
+  show ∀ (hs : ZetaSeam), ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq{1}(Set_1, window_1(hs, T, T_2), zerosIn_1(T, T_2))
+proof
+  abbreviate lt_1 = lt{0}(Real, instLT)
+  abbreviate ofPred_1 = ofPred{0}(Complex)
+  abbreviate IsNontrivialZero_1(rho) = IsNontrivialZero(rho)
+  abbreviate im_1(rho) = im(rho)
+  abbreviate le_1(rho) = le{0}(Real, instLE, im_1(rho))
+  abbreviate And_1(T, T_2, rho) = And(IsNontrivialZero_1(rho), And(lt_1(T, im_1(rho)), le_1(rho)(T_2)))
+  abbreviate mem_1(hs, T, T_2, rho) = mem{0, 0}(Complex, Set_1, instMembership{0}(Complex), window(zetaZeros(hs), T, T_2), rho)
+  abbreviate Iff_1(hs, T, T_2, rho) = Iff(mem_1(hs, T, T_2, rho))
+  abbreviate Iff_2(hs, T, T_2, rho) = Iff_1(hs, T, T_2, rho)(And_1(T, T_2, rho))
+  abbreviate Iff_3(T, T_2, rho) = Iff(And_1(T, T_2, rho))
+  abbreviate mem_inter_iff_simp_1_1(T, T_2, rho) = mem_inter_iff_simp_1{0}(Complex, rho, ofPred_1((rho_2 as "ρ" : Complex) ↦ IsNontrivialZero_1(rho_2)), ofPred_1((rho_2 as "ρ" : Complex) ↦ And(lt_1(T, im_1(rho_2)), le_1(rho_2)(T_2))))
+  abbreviate congrFun_prime_1(hs, T, T_2, rho) = congrFun_prime{1, 1}(Prop, Prop, Iff_1(hs, T, T_2, rho), Iff_3(T, T_2, rho), congrArg{1, 1}(Prop, ∀ (b : Prop), Prop, mem_1(hs, T, T_2, rho), And_1(T, T_2, rho), Iff, mem_inter_iff_simp_1_1(T, T_2, rho)), And_1(T, T_2, rho))
+  abbreviate ext_1(hs, T, T_2) = ext{0}(Complex, window_1(hs, T, T_2), zerosIn_1(T, T_2), (rho as "ρ" : Complex) ↦ of_eq_true(Iff_2(hs, T, T_2, rho), trans{1}(Prop, Iff_2(hs, T, T_2, rho), Iff_3(T, T_2, rho)(And_1(T, T_2, rho)), True, congrFun_prime_1(hs, T, T_2, rho), iff_self(And_1(T, T_2, rho)))))
+  by (hs : ZetaSeam) ↦ (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ ext_1(hs, T, T_2)
+end
+
+-- ∀ (hs : Zeta23.ZetaSeam), Zeta23.zetaZeros hs = Zeta23.zetaZeros hs
+theorem congr_simp as "Zeta23.zetaZeros.congr_simp"
+  abbreviate zetaZeros_1(hs) = zetaZeros(hs)
+  show ∀ (hs : ZetaSeam), Eq{1}(ZeroConfig, zetaZeros_1(hs), zetaZeros_1(hs))
+proof
+  by (hs : ZetaSeam) ↦ Eq_reflexivity{1}(ZeroConfig, zetaZeros_1(hs))
+end
+
+-- ∀ (hs : Zeta23.ZetaSeam) (T₁ T₂ : ℝ), (Zeta23.zetaZeros hs).N T₁ T₂ = Zeta23.Ncount T₁ T₂
+theorem zetaZeros_N as "Zeta23.zetaZeros_N" simplify
+  abbreviate Eq_1 = Eq{1}(Nat)
+  abbreviate N_1(hs, T, T_2) = N(zetaZeros(hs), T, T_2)
+  abbreviate Eq_2(hs, T, T_2) = Eq_1(N_1(hs, T, T_2))
+  show ∀ (hs : ZetaSeam), ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq_2(hs, T, T_2)(Ncount(T, T_2))
+proof
+  abbreviate finsum_1 = finsum{0, 1}(Nat, Complex, instAddCommMonoid)
+  abbreviate finsum_2 = finsum{0, 0}(Nat)
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate mem_1 = mem{0, 0}(Complex, Set_1, instMembership{0}(Complex))
+  abbreviate zerosIn_1(T, T_2) = zerosIn(T, T_2)
+  abbreviate zeroMult_1(rho) = zeroMult(rho)
+  abbreviate mem_2(T, T_2) = mem_1(zerosIn_1(T, T_2))
+  abbreviate mem_3(T, T_2, rho) = mem_2(T, T_2)(rho)
+  abbreviate map_1(T, T_2, rho) = (h : mem_3(T, T_2, rho)) ↦ zeroMult_1(rho)
+  abbreviate finsum_3(T, T_2, rho) = finsum_2(mem_3(T, T_2, rho), instAddCommMonoid, map_1(T, T_2, rho))
+  abbreviate map_2(T, T_2) = (rho as "ρ" : Complex) ↦ finsum_3(T, T_2, rho)
+  abbreviate finsum_4(T, T_2) = finsum_1(map_2(T, T_2))
+  abbreviate Eq_3(hs, T, T_2) = Eq_2(hs, T, T_2)(finsum_4(T, T_2))
+  abbreviate Eq_4(T, T_2) = Eq_1(finsum_4(T, T_2))
+  abbreviate window_1(hs, T, T_2) = window(zetaZeros(hs), T, T_2)
+  abbreviate mem_4(hs, T, T_2) = mem_1(window_1(hs, T, T_2))
+  abbreviate mem_5(hs, T, T_2, rho) = mem_4(hs, T, T_2)(rho)
+  abbreviate finsum_5(hs, T, T_2, rho) = finsum_2(mem_5(hs, T, T_2, rho), instAddCommMonoid)
+  abbreviate congrArg_1(hs, T, T_2) = congrArg{1, 1}(∀ (rho as "ρ" : Complex), Nat, Nat, (rho as "ρ" : Complex) ↦ finsum_5(hs, T, T_2, rho)((h : mem_5(hs, T, T_2, rho)) ↦ mult(zetaZeros(hs), rho)), map_2(T, T_2), finsum_1)
+  abbreviate map_3(hs, T, T_2, x) = (h : mem_5(hs, T, T_2, x)) ↦ zeroMult_1(x)
+  abbreviate congrFun_prime_1(hs, T, T_2) = congrFun_prime{1, 1}(Complex, Prop, mem_4(hs, T, T_2), mem_2(T, T_2), congrArg{1, 1}(Set_1, ∀ (a : Complex), Prop, window_1(hs, T, T_2), zerosIn_1(T, T_2), mem_1, zetaZeros_window(hs, T, T_2)))
+  abbreviate map_4(hs, T, T_2) = (rho as "ρ" : Complex) ↦ finsum_congr_Prop{0}(Nat, instAddCommMonoid, mem_5(hs, T, T_2, rho), mem_3(T, T_2, rho), map_3(hs, T, T_2, rho), map_1(T, T_2, rho), congrFun_prime_1(hs, T, T_2)(rho), (h : mem_3(T, T_2, rho)) ↦ Eq_reflexivity{1}(Nat, zeroMult_1(rho)))
+  abbreviate congrArg_2(hs, T, T_2) = congrArg{1, 1}(Nat, ∀ (a : Nat), Prop, N_1(hs, T, T_2), finsum_4(T, T_2), Eq_1, congrArg_1(hs, T, T_2)(functionExtensionality{1, 1}(Complex, (x : Complex) ↦ Nat, (x : Complex) ↦ finsum_5(hs, T, T_2, x)(map_3(hs, T, T_2, x)), (x : Complex) ↦ finsum_3(T, T_2, x), map_4(hs, T, T_2))))
+  abbreviate trans_1(hs, T, T_2) = trans{1}(Prop, Eq_3(hs, T, T_2), Eq_4(T, T_2)(finsum_4(T, T_2)), True, congrFun_prime{1, 1}(Nat, Prop, Eq_2(hs, T, T_2), Eq_4(T, T_2), congrArg_2(hs, T, T_2), finsum_4(T, T_2)), eq_self{1}(Nat, finsum_4(T, T_2)))
+  by (hs : ZetaSeam) ↦ (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ of_eq_true(Eq_3(hs, T, T_2), trans_1(hs, T, T_2))
+end
+
+-- ∀ (hs : Zeta23.ZetaSeam) (T₁ T₂ : ℝ), (Zeta23.zetaZeros hs).N0 T₁ T₂ = Zeta23.N0 T₁ T₂
+theorem zetaZeros_N0 as "Zeta23.zetaZeros_N0" simplify
+  abbreviate Eq_3 = Eq{1}(Nat)
+  abbreviate N0_1(T, T_2) = N0(T, T_2)
+  abbreviate ZeroConfig_N0_1(hs, T, T_2) = ZeroConfig_N0(zetaZeros(hs), T, T_2)
+  abbreviate Eq_4(hs, T, T_2) = Eq_3(ZeroConfig_N0_1(hs, T, T_2))
+  abbreviate Eq_5(hs, T, T_2) = Eq_4(hs, T, T_2)(N0_1(T, T_2))
+  show ∀ (hs : ZetaSeam), ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq_5(hs, T, T_2)
+proof
+  abbreviate OfNat_ofNat_1 = OfNat_ofNat{0}(Real)
+  abbreviate finsum_1 = finsum{0, 1}(Nat, Complex, instAddCommMonoid)
+  abbreviate finsum_2 = finsum{0, 0}(Nat)
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate mem_1 = mem{0, 0}(Complex, Set_1, instMembership{0}(Complex))
+  abbreviate inter_1 = inter{0}(Set_1, instInter{0}(Complex))
+  abbreviate zerosIn_1(T, T_2) = zerosIn(T, T_2)
+  abbreviate inter_2(T, T_2) = inter_1(zerosIn_1(T, T_2))
+  abbreviate ofPred_1 = ofPred{0}(Complex)
+  abbreviate Eq_1(rho) = Eq{1}(Real, re(rho))
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), OfNat_ofNat_1(1, toOfNat1{0}(Real, Real_instOne)))
+  abbreviate OfNat_ofNat_2 = OfNat_ofNat_1(2)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 2, Real_instNatCast)
+  abbreviate OfNat_ofNat_3 = OfNat_ofNat_2(instOfNatAtLeastTwo_1(N0_proof_1))
+  abbreviate hDiv_2 = hDiv_1(OfNat_ofNat_3)
+  abbreviate Eq_2(rho) = Eq_1(rho)(hDiv_2)
+  abbreviate map_1 = (rho as "ρ" : Complex) ↦ Eq_2(rho)
+  abbreviate ofPred_2 = ofPred_1(map_1)
+  abbreviate inter_3(T, T_2) = inter_2(T, T_2)(ofPred_2)
+  abbreviate mem_2(T, T_2) = mem_1(inter_3(T, T_2))
+  abbreviate mem_3(T, T_2, rho) = mem_2(T, T_2)(rho)
+  abbreviate zeroMult_1(rho) = zeroMult(rho)
+  abbreviate map_2(T, T_2, rho) = (h : mem_3(T, T_2, rho)) ↦ zeroMult_1(rho)
+  abbreviate finsum_3(T, T_2, rho) = finsum_2(mem_3(T, T_2, rho), instAddCommMonoid, map_2(T, T_2, rho))
+  abbreviate trans_1 = trans{1}(Prop)
+  abbreviate And_1(T, T_2, rho) = And(mem_1(zerosIn_1(T, T_2), rho))
+  abbreviate congrArg_1 = congrArg{1, 1}(Set_1)
+  abbreviate congrArg_2 = congrArg{1, 1}(∀ (rho as "ρ" : Complex), Nat, Nat)
+  abbreviate window_1(hs, T, T_2) = window(zetaZeros(hs), T, T_2)
+  abbreviate functionExtensionality_1 = functionExtensionality{1, 1}(Complex)
+  abbreviate functionExtensionality_2 = functionExtensionality_1((x : Complex) ↦ Nat)
+  abbreviate finsum_congr_Prop_1 = finsum_congr_Prop{0}(Nat, instAddCommMonoid)
+  abbreviate congrFun_prime_1 = congrFun_prime{1, 1}(Complex, Prop)
+  abbreviate congrArg_3 = congrArg_1(∀ (a : Complex), Prop)
+  abbreviate Eq_reflexivity_1(rho) = Eq_reflexivity{1}(Nat, zeroMult_1(rho))
+  abbreviate inv_1 = inv{0}(Real, toInv{0}(Real, instDivInvMonoid))
+  abbreviate OfNat_ofNat_4 = OfNat_ofNat_2(instOfNatAtLeastTwo_1(l_proof_1))
+  abbreviate inv_2 = inv_1(OfNat_ofNat_4)
+  abbreviate Eq_6(rho) = Eq_1(rho)(inv_2)
+  abbreviate And_2(T, T_2, rho) = And_1(T, T_2, rho)(Eq_6(rho))
+  abbreviate map_3(T, T_2, rho) = (h : And_2(T, T_2, rho)) ↦ zeroMult_1(rho)
+  abbreviate finsum_4(T, T_2, rho) = finsum_2(And_2(T, T_2, rho), instAddCommMonoid, map_3(T, T_2, rho))
+  abbreviate map_4(T, T_2) = (rho as "ρ" : Complex) ↦ finsum_4(T, T_2, rho)
+  abbreviate finsum_5(T, T_2) = finsum_1(map_4(T, T_2))
+  abbreviate Eq_7(T, T_2) = Eq_3(finsum_5(T, T_2))
+  abbreviate inv_3 = inv_1(OfNat_ofNat_3)
+  abbreviate Eq_8(rho) = Eq_1(rho)(inv_3)
+  abbreviate And_3(T, T_2, rho) = And_1(T, T_2, rho)(Eq_8(rho))
+  abbreviate map_5(T, T_2, rho) = (h : And_3(T, T_2, rho)) ↦ zeroMult_1(rho)
+  abbreviate finsum_6(T, T_2, rho) = finsum_2(And_3(T, T_2, rho), instAddCommMonoid, map_5(T, T_2, rho))
+  abbreviate map_6(T, T_2) = (rho as "ρ" : Complex) ↦ finsum_6(T, T_2, rho)
+  abbreviate finsum_7(T, T_2) = finsum_1(map_6(T, T_2))
+  abbreviate inter_4(hs, T, T_2) = inter_1(window_1(hs, T, T_2))
+  abbreviate mem_4(hs, T, T_2, rho) = mem_1(inter_4(hs, T, T_2)(onLine), rho)
+  abbreviate congrArg_4(hs, T, T_2) = congrArg_2((rho as "ρ" : Complex) ↦ finsum_2(mem_4(hs, T, T_2, rho), instAddCommMonoid, (h : mem_4(hs, T, T_2, rho)) ↦ mult(zetaZeros(hs), rho)), map_4(T, T_2), finsum_1)
+  abbreviate hDiv_3 = hDiv_1(OfNat_ofNat_4)
+  abbreviate Eq_9(rho) = Eq_1(rho)(hDiv_3)
+  abbreviate map_7 = (rho as "ρ" : Complex) ↦ Eq_9(rho)
+  abbreviate ofPred_3 = ofPred_1(map_7)
+  abbreviate inter_5(hs, T, T_2) = inter_4(hs, T, T_2)(ofPred_3)
+  abbreviate mem_5(hs, T, T_2) = mem_1(inter_5(hs, T, T_2))
+  abbreviate mem_6(hs, T, T_2, x) = mem_5(hs, T, T_2)(x)
+  abbreviate map_8(hs, T, T_2, x) = (h : mem_6(hs, T, T_2, x)) ↦ zeroMult_1(x)
+  abbreviate map_9 = (rho as "ρ" : Complex) ↦ Eq_6(rho)
+  abbreviate ofPred_4 = ofPred_1(map_9)
+  abbreviate inter_6(T, T_2) = inter_2(T, T_2)(ofPred_4)
+  abbreviate mem_7(T, T_2) = mem_1(inter_6(T, T_2))
+  abbreviate congr_1(hs, T, T_2) = congr{1, 1}(Set_1, Set_1, inter_4(hs, T, T_2), inter_2(T, T_2), ofPred_3, ofPred_4, congrArg_1(∀ (a : Set_1), Set_1, window_1(hs, T, T_2), zerosIn_1(T, T_2), inter_1, zetaZeros_window(hs, T, T_2)))
+  abbreviate congrArg_5 = congrArg{1, 1}(∀ (rho as "ρ" : Complex), Prop, Set_1)
+  abbreviate functionExtensionality_3 = functionExtensionality_1((x : Complex) ↦ Prop)
+  abbreviate congrArg_6 = congrArg{1, 1}(Real, Prop)
+  abbreviate one_div_1 = one_div{0}(Real, instDivInvMonoid)
+  abbreviate congrArg_7 = congrArg_5(map_7, map_9, ofPred_1, functionExtensionality_3((x : Complex) ↦ Eq_9(x), (x : Complex) ↦ Eq_6(x), (rho as "ρ" : Complex) ↦ congrArg_6(hDiv_3, inv_2, Eq_1(rho), one_div_1(OfNat_ofNat_4))))
+  abbreviate trans_2(hs, T, T_2, rho) = trans_1(mem_6(hs, T, T_2, rho), mem_7(T, T_2)(rho), And_1(T, T_2, rho)(mem_1(ofPred_4, rho)), congrFun_prime_1(mem_5(hs, T, T_2), mem_7(T, T_2), congrArg_3(inter_5(hs, T, T_2), inter_6(T, T_2), mem_1, congr_1(hs, T, T_2)(congrArg_7)), rho))
+  abbreviate mem_inter_iff_simp_1_1(T, T_2, rho) = mem_inter_iff_simp_1{0}(Complex, rho, zerosIn_1(T, T_2))
+  abbreviate functionExtensionality_4(hs, T, T_2) = functionExtensionality_2((x : Complex) ↦ finsum_2(mem_6(hs, T, T_2, x), instAddCommMonoid, map_8(hs, T, T_2, x)), (x : Complex) ↦ finsum_4(T, T_2, x), (rho as "ρ" : Complex) ↦ finsum_congr_Prop_1(mem_6(hs, T, T_2, rho), And_2(T, T_2, rho), map_8(hs, T, T_2, rho), map_3(T, T_2, rho), trans_2(hs, T, T_2, rho)(mem_inter_iff_simp_1_1(T, T_2, rho)(ofPred_4)), (h : And_2(T, T_2, rho)) ↦ Eq_reflexivity_1(rho)))
+  abbreviate congr_2(hs, T, T_2) = congr{1, 1}(Nat, Prop, Eq_4(hs, T, T_2), Eq_7(T, T_2), N0_1(T, T_2), finsum_7(T, T_2), congrArg{1, 1}(Nat, ∀ (a : Nat), Prop, ZeroConfig_N0_1(hs, T, T_2), finsum_5(T, T_2), Eq_3, congrArg_4(hs, T, T_2)(functionExtensionality_4(hs, T, T_2))))
+  abbreviate map_10 = (rho as "ρ" : Complex) ↦ Eq_8(rho)
+  abbreviate ofPred_5 = ofPred_1(map_10)
+  abbreviate inter_7(T, T_2) = inter_2(T, T_2)(ofPred_5)
+  abbreviate mem_8(T, T_2) = mem_1(inter_7(T, T_2))
+  abbreviate congrArg_8 = congrArg_5(map_1, map_10, ofPred_1, functionExtensionality_3((x : Complex) ↦ Eq_2(x), (x : Complex) ↦ Eq_8(x), (rho as "ρ" : Complex) ↦ congrArg_6(hDiv_2, inv_3, Eq_1(rho), one_div_1(OfNat_ofNat_3))))
+  abbreviate congrFun_prime_2(T, T_2, rho) = congrFun_prime_1(mem_2(T, T_2), mem_8(T, T_2), congrArg_3(inter_3(T, T_2), inter_7(T, T_2), mem_1, congrArg_1(Set_1, ofPred_2, ofPred_5, inter_2(T, T_2), congrArg_8)), rho)
+  abbreviate finsum_congr_Prop_2(T, T_2, rho) = finsum_congr_Prop_1(mem_3(T, T_2, rho), And_3(T, T_2, rho), map_2(T, T_2, rho), map_5(T, T_2, rho), trans_1(mem_3(T, T_2, rho), mem_8(T, T_2)(rho), And_1(T, T_2, rho)(mem_1(ofPred_5, rho)), congrFun_prime_2(T, T_2, rho), mem_inter_iff_simp_1_1(T, T_2, rho)(ofPred_5)))
+  abbreviate congrArg_9(T, T_2) = congrArg_2((rho as "ρ" : Complex) ↦ finsum_3(T, T_2, rho), map_6(T, T_2), finsum_1, functionExtensionality_2((x : Complex) ↦ finsum_3(T, T_2, x), (x : Complex) ↦ finsum_6(T, T_2, x), (rho as "ρ" : Complex) ↦ finsum_congr_Prop_2(T, T_2, rho)((h : And_3(T, T_2, rho)) ↦ Eq_reflexivity_1(rho))))
+  abbreviate map_11(hs) = (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ of_eq_true(Eq_5(hs, T, T_2), trans_1(Eq_5(hs, T, T_2), Eq_7(T, T_2)(finsum_7(T, T_2)), True, congr_2(hs, T, T_2)(congrArg_9(T, T_2)), eq_self{1}(Nat, finsum_5(T, T_2))))
+  by (hs : ZetaSeam) ↦ map_11(hs)
+end
+
+-- ∀ (hs : Zeta23.ZetaSeam) (T₁ T₂ : ℝ), (Zeta23.zetaZeros hs).N0s T₁ T₂ = Zeta23.N0simple T₁ T₂
+theorem zetaZeros_N0s as "Zeta23.zetaZeros_N0s" simplify
+  abbreviate Eq_3 = Eq{1}(Nat)
+  abbreviate N0simple_1(T, T_2) = N0simple(T, T_2)
+  abbreviate zetaZeros_1(hs) = zetaZeros(hs)
+  abbreviate N0s_1(hs, T, T_2) = N0s(zetaZeros_1(hs), T, T_2)
+  abbreviate Eq_7(hs, T, T_2) = Eq_3(N0s_1(hs, T, T_2))
+  abbreviate Eq_8(hs, T, T_2) = Eq_7(hs, T, T_2)(N0simple_1(T, T_2))
+  show ∀ (hs : ZetaSeam), ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq_8(hs, T, T_2)
+proof
+  abbreviate OfNat_ofNat_1 = OfNat_ofNat{0}(Real)
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate inter_1 = inter{0}(Set_1, instInter{0}(Complex))
+  abbreviate ofPred_1 = ofPred{0}(Complex)
+  abbreviate Eq_1(rho) = Eq{1}(Real, re(rho))
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), OfNat_ofNat_1(1, toOfNat1{0}(Real, Real_instOne)))
+  abbreviate OfNat_ofNat_2 = OfNat_ofNat_1(2)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 2, Real_instNatCast)
+  abbreviate OfNat_ofNat_3 = OfNat_ofNat_2(instOfNatAtLeastTwo_1(N0_proof_1))
+  abbreviate hDiv_2 = hDiv_1(OfNat_ofNat_3)
+  abbreviate Eq_2(rho) = Eq_1(rho)(hDiv_2)
+  abbreviate map_1 = (rho as "ρ" : Complex) ↦ Eq_2(rho)
+  abbreviate ofPred_2 = ofPred_1(map_1)
+  abbreviate ncard_1 = ncard{0}(Complex)
+  abbreviate zerosIn_1(T, T_2) = zerosIn(T, T_2)
+  abbreviate inter_2(T, T_2) = inter_1(zerosIn_1(T, T_2))
+  abbreviate inter_3(T, T_2) = inter_2(T, T_2)(ofPred_2)
+  abbreviate inter_4(T, T_2) = inter_1(inter_3(T, T_2))
+  abbreviate ofPred_3 = ofPred_1((rho as "ρ" : Complex) ↦ Eq_3(zeroMult(rho), OfNat_ofNat{0}(Nat, 1, instOfNatNat(1))))
+  abbreviate congrArg_1 = congrArg{1, 1}(Set_1)
+  abbreviate inv_1 = inv{0}(Real, toInv{0}(Real, instDivInvMonoid))
+  abbreviate OfNat_ofNat_4 = OfNat_ofNat_2(instOfNatAtLeastTwo_1(l_proof_1))
+  abbreviate inv_2 = inv_1(OfNat_ofNat_4)
+  abbreviate Eq_4(rho) = Eq_1(rho)(inv_2)
+  abbreviate inv_3 = inv_1(OfNat_ofNat_3)
+  abbreviate Eq_5(rho) = Eq_1(rho)(inv_3)
+  abbreviate hDiv_3 = hDiv_1(OfNat_ofNat_4)
+  abbreviate Eq_6(rho) = Eq_1(rho)(hDiv_3)
+  abbreviate map_2 = (rho as "ρ" : Complex) ↦ Eq_4(rho)
+  abbreviate ofPred_4 = ofPred_1(map_2)
+  abbreviate congrArg_2 = congrArg_1(∀ (a : Set_1), Set_1)
+  abbreviate congrArg_3 = congrArg{1, 1}(∀ (rho as "ρ" : Complex), Prop, Set_1)
+  abbreviate functionExtensionality_1 = functionExtensionality{1, 1}(Complex, (x : Complex) ↦ Prop)
+  abbreviate congrArg_4 = congrArg{1, 1}(Real, Prop)
+  abbreviate one_div_1 = one_div{0}(Real, instDivInvMonoid)
+  abbreviate congrArg_5 = congrArg_3((rho as "ρ" : Complex) ↦ Eq_6(rho), map_2, ofPred_1, functionExtensionality_1((x : Complex) ↦ Eq_6(x), (x : Complex) ↦ Eq_4(x), (rho as "ρ" : Complex) ↦ congrArg_4(hDiv_3, inv_2, Eq_1(rho), one_div_1(OfNat_ofNat_4))))
+  abbreviate map_3 = (rho as "ρ" : Complex) ↦ Eq_5(rho)
+  abbreviate ofPred_5 = ofPred_1(map_3)
+  abbreviate congrArg_6 = congrArg_3(map_1, map_3, ofPred_1, functionExtensionality_1((x : Complex) ↦ Eq_2(x), (x : Complex) ↦ Eq_5(x), (rho as "ρ" : Complex) ↦ congrArg_4(hDiv_2, inv_3, Eq_1(rho), one_div_1(OfNat_ofNat_3))))
+  abbreviate inter_5(T, T_2) = inter_2(T, T_2)(ofPred_4)
+  abbreviate inter_6(T, T_2) = inter_1(inter_5(T, T_2))
+  abbreviate inter_7(T, T_2) = inter_6(T, T_2)(ofPred_3)
+  abbreviate ncard_2(T, T_2) = ncard_1(inter_7(T, T_2))
+  abbreviate Eq_9(T, T_2) = Eq_3(ncard_2(T, T_2))
+  abbreviate inter_8(T, T_2) = inter_2(T, T_2)(ofPred_5)
+  abbreviate inter_9(T, T_2) = inter_1(inter_8(T, T_2))
+  abbreviate inter_10(T, T_2) = inter_9(T, T_2)(ofPred_3)
+  abbreviate ncard_3(T, T_2) = ncard_1(inter_10(T, T_2))
+  abbreviate congrArg_7 = congrArg_1(Nat)
+  abbreviate window_1(hs, T, T_2) = window(zetaZeros_1(hs), T, T_2)
+  abbreviate inter_11(hs, T, T_2) = inter_1(window_1(hs, T, T_2))
+  abbreviate inter_12(hs, T, T_2) = inter_11(hs, T, T_2)(onLine)
+  abbreviate inter_13(hs, T, T_2) = inter_1(inter_12(hs, T, T_2))
+  abbreviate congrFun_prime_1 = congrFun_prime{1, 1}(Set_1, Set_1)
+  abbreviate congr_1(hs, T, T_2) = congr{1, 1}(Set_1, Set_1, inter_11(hs, T, T_2), inter_2(T, T_2), onLine, ofPred_4, congrArg_2(window_1(hs, T, T_2), zerosIn_1(T, T_2), inter_1, zetaZeros_window(hs, T, T_2)))
+  abbreviate congrArg_8(hs, T, T_2) = congrArg_7(inter_13(hs, T, T_2)(simple(zetaZeros_1(hs))), inter_7(T, T_2), ncard_1, congrFun_prime_1(inter_13(hs, T, T_2), inter_6(T, T_2), congrArg_2(inter_12(hs, T, T_2), inter_5(T, T_2), inter_1, congr_1(hs, T, T_2)(congrArg_5)), ofPred_3))
+  abbreviate congr_2(hs, T, T_2) = congr{1, 1}(Nat, Prop, Eq_7(hs, T, T_2), Eq_9(T, T_2), N0simple_1(T, T_2), ncard_3(T, T_2), congrArg{1, 1}(Nat, ∀ (a : Nat), Prop, N0s_1(hs, T, T_2), ncard_2(T, T_2), Eq_3, congrArg_8(hs, T, T_2)))
+  abbreviate congrFun_prime_2(T, T_2) = congrFun_prime_1(inter_4(T, T_2), inter_9(T, T_2), congrArg_2(inter_3(T, T_2), inter_8(T, T_2), inter_1, congrArg_1(Set_1, ofPred_2, ofPred_5, inter_2(T, T_2), congrArg_6)), ofPred_3)
+  abbreviate trans_1(hs, T, T_2) = trans{1}(Prop, Eq_8(hs, T, T_2), Eq_9(T, T_2)(ncard_3(T, T_2)), True, congr_2(hs, T, T_2)(congrArg_7(inter_4(T, T_2)(ofPred_3), inter_10(T, T_2), ncard_1, congrFun_prime_2(T, T_2))), eq_self{1}(Nat, ncard_2(T, T_2)))
+  by (hs : ZetaSeam) ↦ (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ of_eq_true(Eq_8(hs, T, T_2), trans_1(hs, T, T_2))
+end
+
+-- ∀ (hs : Zeta23.ZetaSeam) (T₁ T₂ : ℝ), (Zeta23.zetaZeros hs).N0star T₁ T₂ = Zeta23.N0star T₁ T₂
+theorem zetaZeros_N0star as "Zeta23.zetaZeros_N0star" simplify
+  abbreviate Eq_3 = Eq{1}(Nat)
+  abbreviate N0star_1(T, T_2) = N0star(T, T_2)
+  abbreviate zetaZeros_1(hs) = zetaZeros(hs)
+  abbreviate ZeroConfig_N0star_1(hs, T, T_2) = ZeroConfig_N0star(zetaZeros_1(hs), T, T_2)
+  abbreviate Eq_7(hs, T, T_2) = Eq_3(ZeroConfig_N0star_1(hs, T, T_2))
+  abbreviate Eq_8(hs, T, T_2) = Eq_7(hs, T, T_2)(N0star_1(T, T_2))
+  show ∀ (hs : ZetaSeam), ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq_8(hs, T, T_2)
+proof
+  abbreviate OfNat_ofNat_1 = OfNat_ofNat{0}(Real)
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate inter_1 = inter{0}(Set_1, instInter{0}(Complex))
+  abbreviate ofPred_1 = ofPred{0}(Complex)
+  abbreviate Eq_1(rho) = Eq{1}(Real, re(rho))
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), OfNat_ofNat_1(1, toOfNat1{0}(Real, Real_instOne)))
+  abbreviate OfNat_ofNat_2 = OfNat_ofNat_1(2)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 2, Real_instNatCast)
+  abbreviate OfNat_ofNat_3 = OfNat_ofNat_2(instOfNatAtLeastTwo_1(N0_proof_1))
+  abbreviate hDiv_2 = hDiv_1(OfNat_ofNat_3)
+  abbreviate Eq_2(rho) = Eq_1(rho)(hDiv_2)
+  abbreviate map_1 = (rho as "ρ" : Complex) ↦ Eq_2(rho)
+  abbreviate ofPred_2 = ofPred_1(map_1)
+  abbreviate ncard_1 = ncard{0}(Complex)
+  abbreviate zerosIn_1(T, T_2) = zerosIn(T, T_2)
+  abbreviate inter_2(T, T_2) = inter_1(zerosIn_1(T, T_2))
+  abbreviate congrArg_1 = congrArg{1, 1}(Set_1)
+  abbreviate inv_1 = inv{0}(Real, toInv{0}(Real, instDivInvMonoid))
+  abbreviate OfNat_ofNat_4 = OfNat_ofNat_2(instOfNatAtLeastTwo_1(l_proof_1))
+  abbreviate inv_2 = inv_1(OfNat_ofNat_4)
+  abbreviate Eq_4(rho) = Eq_1(rho)(inv_2)
+  abbreviate inv_3 = inv_1(OfNat_ofNat_3)
+  abbreviate Eq_5(rho) = Eq_1(rho)(inv_3)
+  abbreviate hDiv_3 = hDiv_1(OfNat_ofNat_4)
+  abbreviate Eq_6(rho) = Eq_1(rho)(hDiv_3)
+  abbreviate map_2 = (rho as "ρ" : Complex) ↦ Eq_4(rho)
+  abbreviate ofPred_3 = ofPred_1(map_2)
+  abbreviate congrArg_2 = congrArg{1, 1}(∀ (rho as "ρ" : Complex), Prop, Set_1)
+  abbreviate functionExtensionality_1 = functionExtensionality{1, 1}(Complex, (x : Complex) ↦ Prop)
+  abbreviate congrArg_3 = congrArg{1, 1}(Real, Prop)
+  abbreviate one_div_1 = one_div{0}(Real, instDivInvMonoid)
+  abbreviate congrArg_4 = congrArg_2((rho as "ρ" : Complex) ↦ Eq_6(rho), map_2, ofPred_1, functionExtensionality_1((x : Complex) ↦ Eq_6(x), (x : Complex) ↦ Eq_4(x), (rho as "ρ" : Complex) ↦ congrArg_3(hDiv_3, inv_2, Eq_1(rho), one_div_1(OfNat_ofNat_4))))
+  abbreviate map_3 = (rho as "ρ" : Complex) ↦ Eq_5(rho)
+  abbreviate ofPred_4 = ofPred_1(map_3)
+  abbreviate congrArg_5 = congrArg_2(map_1, map_3, ofPred_1, functionExtensionality_1((x : Complex) ↦ Eq_2(x), (x : Complex) ↦ Eq_5(x), (rho as "ρ" : Complex) ↦ congrArg_3(hDiv_2, inv_3, Eq_1(rho), one_div_1(OfNat_ofNat_3))))
+  abbreviate inter_3(T, T_2) = inter_2(T, T_2)(ofPred_3)
+  abbreviate inter_4(T, T_2) = inter_2(T, T_2)(ofPred_4)
+  abbreviate congrArg_6 = congrArg_1(Nat)
+  abbreviate window_1(hs, T, T_2) = window(zetaZeros_1(hs), T, T_2)
+  abbreviate inter_5(hs, T, T_2) = inter_1(window_1(hs, T, T_2))
+  abbreviate congr_1(hs, T, T_2) = congr{1, 1}(Set_1, Set_1, inter_5(hs, T, T_2), inter_2(T, T_2), onLine, ofPred_3, congrArg_1(∀ (a : Set_1), Set_1, window_1(hs, T, T_2), zerosIn_1(T, T_2), inter_1, zetaZeros_window(hs, T, T_2)))
+  abbreviate ncard_2(T, T_2) = ncard_1(inter_3(T, T_2))
+  abbreviate Eq_9(T, T_2) = Eq_3(ncard_2(T, T_2))
+  abbreviate ncard_3(T, T_2) = ncard_1(inter_4(T, T_2))
+  abbreviate congrArg_7(hs, T, T_2) = congrArg{1, 1}(Nat, ∀ (a : Nat), Prop, ZeroConfig_N0star_1(hs, T, T_2), ncard_2(T, T_2), Eq_3, congrArg_6(inter_5(hs, T, T_2)(onLine), inter_3(T, T_2), ncard_1, congr_1(hs, T, T_2)(congrArg_4)))
+  abbreviate congr_2(hs, T, T_2) = congr{1, 1}(Nat, Prop, Eq_7(hs, T, T_2), Eq_9(T, T_2), N0star_1(T, T_2), ncard_3(T, T_2), congrArg_7(hs, T, T_2), congrArg_6(inter_2(T, T_2)(ofPred_2), inter_4(T, T_2), ncard_1, congrArg_1(Set_1, ofPred_2, ofPred_4, inter_2(T, T_2), congrArg_5)))
+  abbreviate map_4(hs) = (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ of_eq_true(Eq_8(hs, T, T_2), trans{1}(Prop, Eq_8(hs, T, T_2), Eq_9(T, T_2)(ncard_3(T, T_2)), True, congr_2(hs, T, T_2), eq_self{1}(Nat, ncard_2(T, T_2))))
+  by (hs : ZetaSeam) ↦ map_4(hs)
+end
+
+-- ∀ (hs : Zeta23.ZetaSeam) (T₁ T₂ : ℝ), (Zeta23.zetaZeros hs).Nd T₁ T₂ = Zeta23.Ndist T₁ T₂
+theorem zetaZeros_Nd as "Zeta23.zetaZeros_Nd" simplify
+  abbreviate Eq_1 = Eq{1}(Nat)
+  abbreviate zetaZeros_1(hs) = zetaZeros(hs)
+  abbreviate Nd_1(hs, T, T_2) = Nd(zetaZeros_1(hs), T, T_2)
+  abbreviate Eq_2(hs, T, T_2) = Eq_1(Nd_1(hs, T, T_2))
+  show ∀ (hs : ZetaSeam), ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq_2(hs, T, T_2)(Ndist(T, T_2))
+proof
+  abbreviate ncard_1 = ncard{0}(Complex)
+  abbreviate zerosIn_1(T, T_2) = zerosIn(T, T_2)
+  abbreviate ncard_2(T, T_2) = ncard_1(zerosIn_1(T, T_2))
+  abbreviate Eq_3(hs, T, T_2) = Eq_2(hs, T, T_2)(ncard_2(T, T_2))
+  abbreviate Eq_4(T, T_2) = Eq_1(ncard_2(T, T_2))
+  abbreviate congrArg_1(hs, T, T_2) = congrArg{1, 1}(Set{0}(Complex), Nat, window(zetaZeros_1(hs), T, T_2), zerosIn_1(T, T_2), ncard_1, zetaZeros_window(hs, T, T_2))
+  abbreviate congrFun_prime_1(hs, T, T_2) = congrFun_prime{1, 1}(Nat, Prop, Eq_2(hs, T, T_2), Eq_4(T, T_2), congrArg{1, 1}(Nat, ∀ (a : Nat), Prop, Nd_1(hs, T, T_2), ncard_2(T, T_2), Eq_1, congrArg_1(hs, T, T_2)), ncard_2(T, T_2))
+  abbreviate map_1(hs) = (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ of_eq_true(Eq_3(hs, T, T_2), trans{1}(Prop, Eq_3(hs, T, T_2), Eq_4(T, T_2)(ncard_2(T, T_2)), True, congrFun_prime_1(hs, T, T_2), eq_self{1}(Nat, ncard_2(T, T_2))))
+  by (hs : ZetaSeam) ↦ map_1(hs)
+end
+
+-- ∀ (hs : Zeta23.ZetaSeam) (T₁ T₂ : ℝ), (Zeta23.zetaZeros hs).Ns T₁ T₂ = Zeta23.Nsimple T₁ T₂
+theorem zetaZeros_Ns as "Zeta23.zetaZeros_Ns" simplify
+  abbreviate Eq_1 = Eq{1}(Nat)
+  abbreviate zetaZeros_1(hs) = zetaZeros(hs)
+  abbreviate Ns_1(hs, T, T_2) = Ns(zetaZeros_1(hs), T, T_2)
+  abbreviate Eq_2(hs, T, T_2) = Eq_1(Ns_1(hs, T, T_2))
+  show ∀ (hs : ZetaSeam), ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq_2(hs, T, T_2)(Nsimple(T, T_2))
+proof
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate inter_1 = inter{0}(Set_1, instInter{0}(Complex))
+  abbreviate ncard_1 = ncard{0}(Complex)
+  abbreviate zerosIn_1(T, T_2) = zerosIn(T, T_2)
+  abbreviate inter_2(T, T_2) = inter_1(zerosIn_1(T, T_2))
+  abbreviate ofPred_1 = ofPred{0}(Complex, (rho as "ρ" : Complex) ↦ Eq_1(zeroMult(rho), OfNat_ofNat{0}(Nat, 1, instOfNatNat(1))))
+  abbreviate inter_3(T, T_2) = inter_2(T, T_2)(ofPred_1)
+  abbreviate ncard_2(T, T_2) = ncard_1(inter_3(T, T_2))
+  abbreviate congrArg_1 = congrArg{1, 1}(Set_1)
+  abbreviate window_1(hs, T, T_2) = window(zetaZeros_1(hs), T, T_2)
+  abbreviate inter_4(hs, T, T_2) = inter_1(window_1(hs, T, T_2))
+  abbreviate Eq_3(hs, T, T_2) = Eq_2(hs, T, T_2)(ncard_2(T, T_2))
+  abbreviate Eq_4(T, T_2) = Eq_1(ncard_2(T, T_2))
+  abbreviate congrFun_prime_1(hs, T, T_2) = congrFun_prime{1, 1}(Set_1, Set_1, inter_4(hs, T, T_2), inter_2(T, T_2), congrArg_1(∀ (a : Set_1), Set_1, window_1(hs, T, T_2), zerosIn_1(T, T_2), inter_1, zetaZeros_window(hs, T, T_2)))
+  abbreviate congrArg_2(hs, T, T_2) = congrArg{1, 1}(Nat, ∀ (a : Nat), Prop, Ns_1(hs, T, T_2), ncard_2(T, T_2), Eq_1, congrArg_1(Nat, inter_4(hs, T, T_2)(simple(zetaZeros_1(hs))), inter_3(T, T_2), ncard_1, congrFun_prime_1(hs, T, T_2)(ofPred_1)))
+  abbreviate trans_1(hs, T, T_2) = trans{1}(Prop, Eq_3(hs, T, T_2), Eq_4(T, T_2)(ncard_2(T, T_2)), True, congrFun_prime{1, 1}(Nat, Prop, Eq_2(hs, T, T_2), Eq_4(T, T_2), congrArg_2(hs, T, T_2), ncard_2(T, T_2)), eq_self{1}(Nat, ncard_2(T, T_2)))
+  by (hs : ZetaSeam) ↦ (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ of_eq_true(Eq_3(hs, T, T_2), trans_1(hs, T, T_2))
+end
+
+-- Zeta23.ZetaSeam →
+--   ∀ (T₁ T₂ : ℝ),
+--     Zeta23.N0simple T₁ T₂ ≤ Zeta23.N0star T₁ T₂ ∧
+--       Zeta23.N0star T₁ T₂ ≤ Zeta23.N0 T₁ T₂ ∧
+--         Zeta23.N0 T₁ T₂ ≤ Zeta23.Ncount T₁ T₂ ∧
+--           Zeta23.N0simple T₁ T₂ ≤ Zeta23.Nsimple T₁ T₂ ∧
+--             Zeta23.Nsimple T₁ T₂ ≤ Zeta23.Ndist T₁ T₂ ∧ Zeta23.Ndist T₁ T₂ ≤ Zeta23.Ncount T₁ T₂
+theorem trivial_chain as "Zeta23.trivial_chain"
+  abbreviate N0_1(T, T_2) = N0(T, T_2)
+  abbreviate Ncount_1(T, T_2) = Ncount(T, T_2)
+  abbreviate N0star_1(T, T_2) = N0star(T, T_2)
+  abbreviate Ndist_1(T, T_2) = Ndist(T, T_2)
+  abbreviate le_1 = le{0}(Nat, instLENat)
+  abbreviate N0simple_1(T, T_2) = N0simple(T, T_2)
+  abbreviate le_2(T, T_2) = le_1(N0simple_1(T, T_2))
+  abbreviate le_3(T, T_2) = le_2(T, T_2)(N0star_1(T, T_2))
+  abbreviate And_1(T, T_2) = And(le_3(T, T_2))
+  abbreviate le_4(T, T_2) = le_1(N0star_1(T, T_2))
+  abbreviate le_5(T, T_2) = le_4(T, T_2)(N0_1(T, T_2))
+  abbreviate And_2(T, T_2) = And(le_5(T, T_2))
+  abbreviate le_6(T, T_2) = le_1(N0_1(T, T_2))
+  abbreviate le_7(T, T_2) = le_6(T, T_2)(Ncount_1(T, T_2))
+  abbreviate And_3(T, T_2) = And(le_7(T, T_2))
+  abbreviate Nsimple_1(T, T_2) = Nsimple(T, T_2)
+  abbreviate le_8(T, T_2) = le_2(T, T_2)(Nsimple_1(T, T_2))
+  abbreviate And_4(T, T_2) = And(le_8(T, T_2))
+  abbreviate le_9(T, T_2) = le_1(Nsimple_1(T, T_2))
+  abbreviate le_10(T, T_2) = le_9(T, T_2)(Ndist_1(T, T_2))
+  abbreviate And_5(T, T_2) = And(le_10(T, T_2))
+  abbreviate le_11(T, T_2) = le_1(Ndist_1(T, T_2))
+  abbreviate le_12(T, T_2) = le_11(T, T_2)(Ncount_1(T, T_2))
+  abbreviate And_6(T, T_2) = And_5(T, T_2)(le_12(T, T_2))
+  abbreviate And_7(T, T_2) = And_4(T, T_2)(And_6(T, T_2))
+  abbreviate And_8(T, T_2) = And_3(T, T_2)(And_7(T, T_2))
+  abbreviate And_9(T, T_2) = And_2(T, T_2)(And_8(T, T_2))
+  abbreviate And_10(T, T_2) = And_1(T, T_2)(And_9(T, T_2))
+  show ∀ (hs : ZetaSeam), ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), And_10(T, T_2)
+proof
+  abbreviate congrArg_1 = congrArg{1, 1}(Prop, ∀ (b : Prop), Prop)
+  abbreviate zetaZeros_1(hs) = zetaZeros(hs)
+  abbreviate N0s_1(hs, T, T_2) = N0s(zetaZeros_1(hs), T, T_2)
+  abbreviate le_13(hs, T, T_2) = le_1(N0s_1(hs, T, T_2))
+  abbreviate ZeroConfig_N0star_1(hs, T, T_2) = ZeroConfig_N0star(zetaZeros_1(hs), T, T_2)
+  abbreviate le_14(hs, T, T_2) = le_13(hs, T, T_2)(ZeroConfig_N0star_1(hs, T, T_2))
+  abbreviate And_11(hs, T, T_2) = And(le_14(hs, T, T_2))
+  abbreviate le_15(hs, T, T_2) = le_1(ZeroConfig_N0star_1(hs, T, T_2))
+  abbreviate ZeroConfig_N0_1(hs, T, T_2) = ZeroConfig_N0(zetaZeros_1(hs), T, T_2)
+  abbreviate le_16(hs, T, T_2) = le_15(hs, T, T_2)(ZeroConfig_N0_1(hs, T, T_2))
+  abbreviate And_12(hs, T, T_2) = And(le_16(hs, T, T_2))
+  abbreviate le_17(hs, T, T_2) = le_1(ZeroConfig_N0_1(hs, T, T_2))
+  abbreviate N_1(hs, T, T_2) = N(zetaZeros_1(hs), T, T_2)
+  abbreviate le_18(hs, T, T_2) = le_17(hs, T, T_2)(N_1(hs, T, T_2))
+  abbreviate And_13(hs, T, T_2) = And(le_18(hs, T, T_2))
+  abbreviate Ns_1(hs, T, T_2) = Ns(zetaZeros_1(hs), T, T_2)
+  abbreviate le_19(hs, T, T_2) = le_13(hs, T, T_2)(Ns_1(hs, T, T_2))
+  abbreviate And_14(hs, T, T_2) = And(le_19(hs, T, T_2))
+  abbreviate le_20(hs, T, T_2) = le_1(Ns_1(hs, T, T_2))
+  abbreviate Nd_1(hs, T, T_2) = Nd(zetaZeros_1(hs), T, T_2)
+  abbreviate le_21(hs, T, T_2) = le_20(hs, T, T_2)(Nd_1(hs, T, T_2))
+  abbreviate And_15(hs, T, T_2) = And(le_21(hs, T, T_2))
+  abbreviate le_22(hs, T, T_2) = le_1(Nd_1(hs, T, T_2))
+  abbreviate le_23(hs, T, T_2) = le_22(hs, T, T_2)(N_1(hs, T, T_2))
+  abbreviate And_16(hs, T, T_2) = And_15(hs, T, T_2)(le_23(hs, T, T_2))
+  abbreviate And_17(hs, T, T_2) = And_14(hs, T, T_2)(And_16(hs, T, T_2))
+  abbreviate And_18(hs, T, T_2) = And_13(hs, T, T_2)(And_17(hs, T, T_2))
+  abbreviate And_19(hs, T, T_2) = And_12(hs, T, T_2)(And_18(hs, T, T_2))
+  abbreviate congr_1 = congr{1, 1}(Prop, Prop)
+  abbreviate congr_2 = congr{1, 1}(Nat, Prop)
+  abbreviate congr_3(hs, T, T_2) = congr_2(le_13(hs, T, T_2), le_2(T, T_2))
+  abbreviate congrArg_2 = congrArg{1, 1}(Nat, ∀ (a : Nat), Prop)
+  abbreviate congrArg_3(hs, T, T_2) = congrArg_2(N0s_1(hs, T, T_2), N0simple_1(T, T_2), le_1, zetaZeros_N0s(hs, T, T_2))
+  abbreviate zetaZeros_N0star_1(hs, T, T_2) = zetaZeros_N0star(hs, T, T_2)
+  abbreviate congr_4(hs, T, T_2) = congr_1(And_11(hs, T, T_2), And_1(T, T_2), And_19(hs, T, T_2), And_9(T, T_2), congrArg_1(le_14(hs, T, T_2), le_3(T, T_2), And, congr_3(hs, T, T_2)(ZeroConfig_N0star_1(hs, T, T_2), N0star_1(T, T_2), congrArg_3(hs, T, T_2), zetaZeros_N0star_1(hs, T, T_2))))
+  abbreviate zetaZeros_N0_1(hs, T, T_2) = zetaZeros_N0(hs, T, T_2)
+  abbreviate congrArg_4(hs, T, T_2) = congrArg_1(le_16(hs, T, T_2), le_5(T, T_2), And, congr_2(le_15(hs, T, T_2), le_4(T, T_2), ZeroConfig_N0_1(hs, T, T_2), N0_1(T, T_2), congrArg_2(ZeroConfig_N0star_1(hs, T, T_2), N0star_1(T, T_2), le_1, zetaZeros_N0star_1(hs, T, T_2)), zetaZeros_N0_1(hs, T, T_2)))
+  abbreviate zetaZeros_N_1(hs, T, T_2) = zetaZeros_N(hs, T, T_2)
+  abbreviate congrArg_5(hs, T, T_2) = congrArg_1(le_18(hs, T, T_2), le_7(T, T_2), And, congr_2(le_17(hs, T, T_2), le_6(T, T_2), N_1(hs, T, T_2), Ncount_1(T, T_2), congrArg_2(ZeroConfig_N0_1(hs, T, T_2), N0_1(T, T_2), le_1, zetaZeros_N0_1(hs, T, T_2)), zetaZeros_N_1(hs, T, T_2)))
+  abbreviate zetaZeros_Ns_1(hs, T, T_2) = zetaZeros_Ns(hs, T, T_2)
+  abbreviate congr_5(hs, T, T_2) = congr_1(And_14(hs, T, T_2), And_4(T, T_2), And_16(hs, T, T_2), And_6(T, T_2), congrArg_1(le_19(hs, T, T_2), le_8(T, T_2), And, congr_3(hs, T, T_2)(Ns_1(hs, T, T_2), Nsimple_1(T, T_2), congrArg_3(hs, T, T_2), zetaZeros_Ns_1(hs, T, T_2))))
+  abbreviate zetaZeros_Nd_1(hs, T, T_2) = zetaZeros_Nd(hs, T, T_2)
+  abbreviate congrArg_6(hs, T, T_2) = congrArg_1(le_21(hs, T, T_2), le_10(T, T_2), And, congr_2(le_20(hs, T, T_2), le_9(T, T_2), Nd_1(hs, T, T_2), Ndist_1(T, T_2), congrArg_2(Ns_1(hs, T, T_2), Nsimple_1(T, T_2), le_1, zetaZeros_Ns_1(hs, T, T_2)), zetaZeros_Nd_1(hs, T, T_2)))
+  abbreviate congr_6(hs, T, T_2) = congr_1(And_15(hs, T, T_2), And_5(T, T_2), le_23(hs, T, T_2), le_12(T, T_2), congrArg_6(hs, T, T_2), congr_2(le_22(hs, T, T_2), le_11(T, T_2), N_1(hs, T, T_2), Ncount_1(T, T_2), congrArg_2(Nd_1(hs, T, T_2), Ndist_1(T, T_2), le_1, zetaZeros_Nd_1(hs, T, T_2)), zetaZeros_N_1(hs, T, T_2)))
+  abbreviate congr_7(hs, T, T_2) = congr_1(And_12(hs, T, T_2), And_2(T, T_2), And_18(hs, T, T_2), And_8(T, T_2), congrArg_4(hs, T, T_2), congr_1(And_13(hs, T, T_2), And_3(T, T_2), And_17(hs, T, T_2), And_7(T, T_2), congrArg_5(hs, T, T_2), congr_5(hs, T, T_2)(congr_6(hs, T, T_2))))
+  by (hs : ZetaSeam) ↦ (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ mp{0}(And_11(hs, T, T_2)(And_19(hs, T, T_2)), And_10(T, T_2), congr_4(hs, T, T_2)(congr_7(hs, T, T_2)), ZeroConfig_trivial_chain(zetaZeros_1(hs), T, T_2))
+end

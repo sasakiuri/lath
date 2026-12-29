@@ -1,0 +1,96 @@
+-- Adapted from Anthropic's zeta23/Zeta23/RvM/BacklundDefs.lean.
+-- Recovered from checked declarations at 6bb031d7ecd6f25331359cd20e5d4333f389da9b.
+-- Upstream notices follow.
+-- /-
+-- Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+-- Released under Apache 2.0 license as described in the file LICENSE.
+-- SPDX-License-Identifier: Apache-2.0
+-- -/
+-- /-
+-- Zeta23/RvM/BacklundDefs.lean — shared definition for Backlund's bound.
+-- The Jensen count `reZeroSet_card_le` is in Zeta23/RvM/ReZeroCount.lean; the
+-- argument-variation half and the assembly of `backlund_horizontal` are in
+-- Zeta23/RvM/Backlund.lean.
+-- -/
+module Zeta23.RvM.BacklundDefs
+import Zeta23.Prelude.InstancePriorities
+import Mathlib.NumberTheory.LSeries.RiemannZeta
+explicit arguments
+
+use "And" as And
+use "Complex" as Complex
+use "Complex.I" as I
+use "Complex.instAdd" as instAdd
+use "Complex.instMul" as instMul
+use "Complex.ofReal" as ofReal
+use "Complex.re" as re
+use "DivInvMonoid.toDiv" as toDiv
+use "Eq" as Eq
+use "HAdd.hAdd" as hAdd
+use "HDiv.hDiv" as hDiv
+use "HMul.hMul" as hMul
+use "Iff" as Iff
+use "Iff.rfl" as reflexivity
+use "Membership.mem" as mem
+use "Nat" as Nat
+use "Nat.AtLeastTwo" as AtLeastTwo
+use "Nat.instAtLeastTwoHAddOfNat" as instAtLeastTwoHAddOfNat
+use "Nat.instNeZeroSucc" as instNeZeroSucc
+use "OfNat.ofNat" as ofNat
+use "One.toOfNat1" as toOfNat1
+use "Real" as Real
+use "Real.instDivInvMonoid" as instDivInvMonoid
+use "Real.instNatCast" as instNatCast
+use "Real.instOne" as instOne
+use "Real.instPreorder" as instPreorder
+use "Real.instZero" as instZero
+use "Set" as Set
+use "Set.Icc" as Icc
+use "Set.instMembership" as instMembership
+use "Set.ofPred" as ofPred
+use "Zero.toOfNat0" as toOfNat0
+use "instAddNat" as instAddNat
+use "instHAdd" as instHAdd
+use "instHDiv" as instHDiv
+use "instHMul" as instHMul
+use "instOfNatAtLeastTwo" as instOfNatAtLeastTwo
+use "instOfNatNat" as instOfNatNat
+use "riemannZeta" as riemannZeta
+
+-- (1 + 1).AtLeastTwo
+theorem reZeroSet_proof_1 as "Zeta23.RvM.reZeroSet._proof_1"
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate ofNat_2 = ofNat_1(1, instOfNatNat(1))
+  show AtLeastTwo(hAdd{0, 0, 0}(Nat, Nat, Nat, instHAdd{0}(Nat, instAddNat), ofNat_2, ofNat_2))
+proof
+  by instAtLeastTwoHAddOfNat(ofNat_2, instNeZeroSucc(ofNat_1(0, instOfNatNat(0))))
+end
+
+-- ℝ → Set ℝ
+define reZeroSet as "Zeta23.RvM.reZeroSet" unfolding 52
+  abbreviate Set_1 = Set{0}(Real)
+  type ∀ (T : Real), Set_1
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), ofNat_1(1, toOfNat1{0}(Real, instOne)))
+  abbreviate hAdd_1(T, sigma) = hAdd{0, 0, 0}(Complex, Complex, Complex, instHAdd{0}(Complex, instAdd), ofReal(sigma), hMul{0, 0, 0}(Complex, Complex, Complex, instHMul{0}(Complex, instMul), ofReal(T), I))
+  abbreviate ofNat_2 = ofNat_1(2, instOfNatAtLeastTwo{0}(Real, 2, instNatCast, reZeroSet_proof_1))
+  abbreviate And_1(T, sigma) = And(mem{0, 0}(Real, Set_1, instMembership{0}(Real), Icc{0}(Real, instPreorder, hDiv_1(ofNat_2), ofNat_2), sigma), Eq{1}(Real, re(riemannZeta(hAdd_1(T, sigma))), ofNat_1(0, toOfNat0{0}(Real, instZero))))
+  value (T : Real) ↦ ofPred{0}(Real, (sigma as "σ" : Real) ↦ And_1(T, sigma))
+end
+
+-- ∀ {T σ : ℝ},
+--   σ ∈ Zeta23.RvM.reZeroSet T ↔ σ ∈ Set.Icc (1 / 2) 2 ∧ (riemannZeta (↑σ + ↑T * Complex.I)).re = 0
+theorem mem_reZeroSet as "Zeta23.RvM.mem_reZeroSet"
+  abbreviate mem_1 = mem{0, 0}(Real, Set{0}(Real), instMembership{0}(Real))
+  abbreviate mem_2(T, sigma) = mem_1(reZeroSet(T), sigma)
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), ofNat_1(1, toOfNat1{0}(Real, instOne)))
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 2, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(1, instOfNatNat(1)), instNeZeroSucc(ofNat_2(0, instOfNatNat(0)))))
+  abbreviate ofNat_3 = ofNat_1(2, instOfNatAtLeastTwo_1)
+  abbreviate hAdd_1(T, sigma) = hAdd{0, 0, 0}(Complex, Complex, Complex, instHAdd{0}(Complex, instAdd), ofReal(sigma), hMul{0, 0, 0}(Complex, Complex, Complex, instHMul{0}(Complex, instMul), ofReal(T), I))
+  abbreviate And_1(T, sigma) = And(mem_1(Icc{0}(Real, instPreorder, hDiv_1(ofNat_3), ofNat_3), sigma), Eq{1}(Real, re(riemannZeta(hAdd_1(T, sigma))), ofNat_1(0, toOfNat0{0}(Real, instZero))))
+  show ∀ (implicit T : Real), ∀ (implicit sigma as "σ" : Real), Iff(mem_2(T, sigma), And_1(T, sigma))
+proof
+  by (implicit T : Real) ↦ (implicit sigma as "σ" : Real) ↦ reflexivity(mem_2(T, sigma))
+end

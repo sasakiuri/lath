@@ -1,0 +1,72 @@
+-- Adapted from Anthropic's zeta23/Zeta23/Defs/Profile.lean.
+-- Recovered from checked declarations at 6bb031d7ecd6f25331359cd20e5d4333f389da9b.
+-- Upstream notices follow.
+-- /-
+-- Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+-- Released under Apache 2.0 license as described in the file LICENSE.
+-- SPDX-License-Identifier: Apache-2.0
+-- -/
+-- /-
+-- Zeta23/Defs/Profile.lean — a concrete taper profile.
+-- The paper: "Fix once and for all a nondecreasing function ϱ ∈ C³(ℝ) with ϱ = 0 on (−∞,0] and ϱ = 1 on
+-- [1,∞)" [subsec:family]. Mathlib's Real.smoothTransition is such a function (even C^∞), so the
+-- headline theorems need not quantify over ϱ.
+-- -/
+module Zeta23.Defs.Profile
+import Zeta23.Defs
+import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+explicit arguments
+
+use "ENat" as ENat
+use "ENat.instNatCast" as instNatCast
+use "Exists" as Exists
+use "Exists.intro" as intro
+use "GE.ge" as ge
+use "LE.le" as le
+use "Nat.cast" as cast
+use "OfNat.ofNat" as ofNat
+use "One.toOfNat1" as toOfNat1
+use "Real" as Real
+use "Real.instLE" as instLE
+use "Real.instOne" as instOne
+use "Real.instZero" as instZero
+use "Real.smoothTransition" as smoothTransition
+use "Real.smoothTransition.contDiff" as contDiff
+use "Real.smoothTransition.monotone" as monotone
+use "Real.smoothTransition.one_of_one_le" as one_of_one_le
+use "Real.smoothTransition.zero_of_nonpos" as zero_of_nonpos
+use "Zero.toOfNat0" as toOfNat0
+use "Zeta23.TaperProfile" as TaperProfile
+use "Zeta23.TaperProfile.mk" as mk
+
+-- ℝ → ℝ
+define stdProfile as "Zeta23.stdProfile" unfolding 27
+  type ∀ (a : Real), Real
+  value smoothTransition
+end
+
+-- Zeta23.TaperProfile Real.smoothTransition
+theorem taperProfile_smoothTransition as "Zeta23.taperProfile_smoothTransition"
+  show TaperProfile(smoothTransition)
+proof
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate mk_1 = mk(smoothTransition, contDiff(cast{0}(ENat, instNatCast, 3)), monotone, (x : Real) ↦ (hx : le{0}(Real, instLE, x, ofNat_1(0, toOfNat0{0}(Real, instZero)))) ↦ zero_of_nonpos(x, hx))
+  abbreviate mk_2 = mk_1((x : Real) ↦ (hx : ge{0}(Real, instLE, x, ofNat_1(1, toOfNat1{0}(Real, instOne)))) ↦ one_of_one_le(x, hx))
+  by mk_2
+end
+
+-- ∃ ϱ, Zeta23.TaperProfile ϱ
+theorem exists_taperProfile as "Zeta23.exists_taperProfile"
+  abbreviate condition_1 = ∀ (a : Real), Real
+  abbreviate map_1 = (term as "ϱ" : condition_1) ↦ TaperProfile(term)
+  show Exists{1}(condition_1, map_1)
+proof
+  by intro{1}(condition_1, map_1, smoothTransition, taperProfile_smoothTransition)
+end
+
+-- Zeta23.TaperProfile Zeta23.stdProfile
+theorem taperProfile_stdProfile as "Zeta23.taperProfile_stdProfile"
+  show TaperProfile(stdProfile)
+proof
+  by taperProfile_smoothTransition
+end

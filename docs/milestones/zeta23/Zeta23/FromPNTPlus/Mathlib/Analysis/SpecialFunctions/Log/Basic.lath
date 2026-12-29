@@ -1,0 +1,274 @@
+-- Adapted from Anthropic's zeta23/Zeta23/FromPNTPlus/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean.
+-- Recovered from checked declarations at 6bb031d7ecd6f25331359cd20e5d4333f389da9b.
+-- Upstream notices follow.
+-- /-
+-- Ported from https://github.com/AlexKontorovich/PrimeNumberTheoremAnd
+-- at commit 10e1218932db7e2432aa5881d750acb819e91f19, file
+-- PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean.
+-- Copyright the PrimeNumberTheoremAnd contributors; Apache License 2.0
+-- (http://www.apache.org/licenses/LICENSE-2.0).
+-- Local modifications: removed the Architect blueprint
+-- tooling (import Architect, blueprint_comment blocks, @[blueprint ...] attributes),
+-- redirected intra-project imports to Zeta23.FromPNTPlus.*.  Mathematical content unchanged.
+-- Modified 2026 by Anthropic PBC.
+-- -/
+module Zeta23.FromPNTPlus.Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Algebra.Order.Floor.Defs
+import Mathlib.Algebra.Order.Floor.Ring
+import Mathlib.Algebra.Order.Floor.Semiring
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+explicit arguments
+
+use "AddCommGroup.toDivisionAddCommMonoid" as toDivisionAddCommMonoid
+use "AddCommMonoidWithOne.toAddMonoidWithOne" as toAddMonoidWithOne
+use "AddGroup.toSubNegMonoid" as toSubNegMonoid
+use "AddGroupWithOne.toAddGroup" as toAddGroup
+use "AddGroupWithOne.toAddMonoidWithOne" as AddGroupWithOne_toAddMonoidWithOne
+use "AddMonoid.toAddSemigroup" as toAddSemigroup
+use "AddSemigroup.toAdd" as toAdd
+use "Asymptotics.IsLittleO" as IsLittleO
+use "Asymptotics.isLittleO_iff_tendsto'" as isLittleO_iff_tendsto_prime
+use "CommRing.toRing" as toRing
+use "CommSemiring.toSemiring" as toSemiring
+use "Distrib.toAdd" as Distrib_toAdd
+use "Distrib.toMul" as toMul
+use "DivInvMonoid.toDiv" as toDiv
+use "DivisionRing.toDivInvMonoid" as toDivInvMonoid
+use "DivisionRing.toDivisionSemiring" as toDivisionSemiring
+use "DivisionSemiring.toSemiring" as DivisionSemiring_toSemiring
+use "Eq" as Eq
+use "Eq.mp" as mp
+use "Eq.mpr" as mpr
+use "Eq.refl" as Eq_reflexivity
+use "Eq.symm" as symmetry
+use "False" as False
+use "False.elim" as elim
+use "Filter.Tendsto" as Tendsto
+use "Filter.atTop" as atTop
+use "Filter.eventually_gt_atTop" as eventually_gt_atTop
+use "Filter.mp_mem" as mp_mem
+use "Filter.univ_mem'" as univ_mem_prime
+use "HAdd.hAdd" as hAdd
+use "HDiv.hDiv" as hDiv
+use "HMul.hMul" as hMul
+use "HPow.hPow" as hPow
+use "HSub.hSub" as hSub
+use "Iff.mp" as Iff_mp
+use "Int" as Int
+use "Int.negOfNat" as negOfNat
+use "Int.ofNat" as ofNat
+use "Int.rawCast" as rawCast
+use "LT.lt" as lt
+use "LT.lt.le" as le
+use "LT.lt.ne" as ne
+use "Mathlib.Meta.NormNum.IsInt.of_raw" as of_raw
+use "Mathlib.Meta.NormNum.IsInt.to_isNat" as to_isNat
+use "Mathlib.Meta.NormNum.IsInt.to_raw_eq" as to_raw_eq
+use "Mathlib.Meta.NormNum.IsNat.of_raw" as IsNat_of_raw
+use "Mathlib.Meta.NormNum.IsNat.to_isInt" as to_isInt
+use "Mathlib.Meta.NormNum.isInt_add" as isInt_add
+use "Mathlib.Meta.NormNum.isInt_neg" as isInt_neg
+use "Mathlib.Meta.NormNum.isNat_ofNat" as isNat_ofNat
+use "Mathlib.Tactic.Linarith.lt_irrefl" as lt_irrefl
+use "Mathlib.Tactic.Linarith.lt_of_lt_of_eq" as lt_of_lt_of_eq
+use "Mathlib.Tactic.Linarith.sub_neg_of_lt" as sub_neg_of_lt
+use "Mathlib.Tactic.Ring.Common.add_congr" as add_congr
+use "Mathlib.Tactic.Ring.Common.add_overlap_pf_zero" as add_overlap_pf_zero
+use "Mathlib.Tactic.Ring.Common.add_pf_add_overlap_zero" as add_pf_add_overlap_zero
+use "Mathlib.Tactic.Ring.Common.add_pf_add_zero" as add_pf_add_zero
+use "Mathlib.Tactic.Ring.Common.add_pf_zero_add" as add_pf_zero_add
+use "Mathlib.Tactic.Ring.Common.atom_pf" as atom_pf
+use "Mathlib.Tactic.Ring.Common.neg_add" as neg_add
+use "Mathlib.Tactic.Ring.Common.neg_mul" as neg_mul
+use "Mathlib.Tactic.Ring.Common.neg_zero" as neg_zero
+use "Mathlib.Tactic.Ring.Common.sub_congr" as sub_congr
+use "Mathlib.Tactic.Ring.Common.sub_pf" as sub_pf
+use "Mathlib.Tactic.Ring.cast_zero" as Ring_cast_zero
+use "Mathlib.Tactic.Ring.of_eq" as of_eq
+use "Membership.mem" as mem
+use "Monoid.toNPow" as toNPow
+use "MulZeroClass.toZero" as toZero
+use "NPow.toPow" as toPow
+use "Nat" as Nat
+use "Nat.cast_zero" as cast_zero
+use "Nat.instCommSemiring" as instCommSemiring
+use "Nat.rawCast" as Nat_rawCast
+use "Ne.symm" as Ne_symmetry
+use "Neg.neg" as neg
+use "NegZeroClass.toNeg" as toNeg
+use "NonAssocSemiring.toAddCommMonoidWithOne" as toAddCommMonoidWithOne
+use "NormedDivisionRing.toDivisionRing" as toDivisionRing
+use "NormedDivisionRing.toNorm" as toNorm
+use "NormedDivisionRing.toNormedRing" as toNormedRing
+use "NormedField.toNormedDivisionRing" as toNormedDivisionRing
+use "NormedRing.toSeminormedRing" as toSeminormedRing
+use "OfNat.ofNat" as OfNat_ofNat
+use "PartialOrder.toPreorder" as toPreorder
+use "Preorder.toLT" as toLT
+use "PseudoMetricSpace.toUniformSpace" as toUniformSpace
+use "Real" as Real
+use "Real.commRing" as commRing
+use "Real.instAddGroup" as instAddGroup
+use "Real.instAddMonoid" as instAddMonoid
+use "Real.instCommSemiring" as Real_instCommSemiring
+use "Real.instDivInvMonoid" as instDivInvMonoid
+use "Real.instIsOrderedRing" as instIsOrderedRing
+use "Real.instLT" as instLT
+use "Real.instNontrivial" as instNontrivial
+use "Real.instPow" as instPow
+use "Real.instPreorder" as instPreorder
+use "Real.instRing" as instRing
+use "Real.instZero" as instZero
+use "Real.log" as log
+use "Real.normedField" as normedField
+use "Real.partialOrder" as partialOrder
+use "Real.pseudoMetricSpace" as pseudoMetricSpace
+use "Real.rpow_eq_zero" as rpow_eq_zero
+use "Real.semiring" as semiring
+use "Ring" as Ring
+use "Ring.toAddCommGroup" as toAddCommGroup
+use "Ring.toAddGroupWithOne" as toAddGroupWithOne
+use "SeminormedRing.toPseudoMetricSpace" as toPseudoMetricSpace
+use "Semiring.toMonoid" as toMonoid
+use "Semiring.toNonAssocSemiring" as toNonAssocSemiring
+use "Set" as Set
+use "Set.instMembership" as instMembership
+use "Set.ofPred" as ofPred
+use "SubNegMonoid.toSub" as toSub
+use "SubNegZeroMonoid.toNegZeroClass" as toNegZeroClass
+use "SubtractionCommMonoid.toSubtractionMonoid" as toSubtractionMonoid
+use "SubtractionMonoid.toSubNegZeroMonoid" as toSubNegZeroMonoid
+use "UniformSpace.toTopologicalSpace" as toTopologicalSpace
+use "Zero.toOfNat0" as toOfNat0
+use "congrArg" as congrArg
+use "id" as id
+use "inferInstance" as inferInstance
+use "instDistribOfSemiring" as instDistribOfSemiring
+use "instHAdd" as instHAdd
+use "instHDiv" as instHDiv
+use "instHMul" as instHMul
+use "instHPow" as instHPow
+use "instHSub" as instHSub
+use "instMulZeroClassOfSemiring" as instMulZeroClassOfSemiring
+use "instNoMaxOrderOfNontrivial" as instNoMaxOrderOfNontrivial
+use "instNoTopOrderOfNoMaxOrder" as instNoTopOrderOfNoMaxOrder
+use "isLittleO_log_rpow_rpow_atTop" as isLittleO_log_rpow_rpow_atTop
+use "nhds" as nhds
+use "propext" as propext
+use "rfl" as reflexivity
+use "sub_eq_zero_of_eq" as sub_eq_zero_of_eq
+
+-- ∀ (a b : ℝ), 0 < a → Filter.Tendsto (fun x => Real.log x ^ b / x ^ a) Filter.atTop (nhds 0)
+theorem tendsto_pow_log_div_pow_atTop as "Real.tendsto_pow_log_div_pow_atTop"
+  abbreviate lt_1 = lt{0}(Real)
+  abbreviate OfNat_ofNat_1 = OfNat_ofNat{0}(Real, 0)
+  abbreviate toOfNat0_1 = toOfNat0{0}(Real)
+  abbreviate OfNat_ofNat_2 = OfNat_ofNat_1(toOfNat0_1(instZero))
+  abbreviate lt_2(a) = lt_1(instLT, OfNat_ofNat_2, a)
+  abbreviate Tendsto_1 = Tendsto{0, 0}(Real, Real)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real)
+  abbreviate instHDiv_1 = instHDiv{0}(Real)
+  abbreviate toDiv_1 = toDiv{0}(Real)
+  abbreviate hPow_1 = hPow{0, 0, 0}(Real)
+  abbreviate instHPow_1 = instHPow{0, 0}(Real)
+  abbreviate hPow_2 = hPow_1(Real, Real, instHPow_1(Real, instPow))
+  abbreviate hPow_3(b, x) = hPow_2(log(x), b)
+  abbreviate hPow_4(x) = hPow_2(x)
+  abbreviate hPow_5(a, x) = hPow_4(x)(a)
+  abbreviate atTop_1 = atTop{0}(Real, instPreorder)
+  abbreviate nhds_1 = nhds{0}(Real)
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Real)
+  abbreviate toUniformSpace_1 = toUniformSpace{0}(Real)
+  abbreviate Tendsto_2(a, b) = Tendsto_1((x : Real) ↦ hDiv_1(instHDiv_1(toDiv_1(instDivInvMonoid)), hPow_3(b, x), hPow_5(a, x)), atTop_1, nhds_1(toTopologicalSpace_1(toUniformSpace_1(pseudoMetricSpace)), OfNat_ofNat_2))
+  show ∀ (a : Real), ∀ (b : Real), ∀ (ha : lt_2(a)), Tendsto_2(a, b)
+proof
+  abbreviate toNormedDivisionRing_1 = toNormedDivisionRing{0}(Real, normedField)
+  abbreviate toNorm_1 = toNorm{0}(Real, toNormedDivisionRing_1)
+  abbreviate map_1(b) = (x : Real) ↦ hPow_3(b, x)
+  abbreviate map_2(a) = (x : Real) ↦ hPow_5(a, x)
+  abbreviate Iff_mp_1(a, b) = Iff_mp(IsLittleO{0, 0, 0}(Real, Real, Real, toNorm_1, toNorm_1, atTop_1, map_1(b), map_2(a)))
+  abbreviate toDivisionRing_1 = toDivisionRing{0}(Real, toNormedDivisionRing_1)
+  abbreviate Tendsto_3(a, b) = Tendsto_1((x : Real) ↦ hDiv_1(instHDiv_1(toDiv_1(toDivInvMonoid{0}(Real, toDivisionRing_1))), hPow_3(b, x), hPow_5(a, x)))
+  abbreviate toZero_1 = toZero{0}(Real)
+  abbreviate instMulZeroClassOfSemi_1 = instMulZeroClassOfSemiring{0}(Real)
+  abbreviate OfNat_ofNat_3 = OfNat_ofNat_1(toOfNat0_1(toZero_1(instMulZeroClassOfSemi_1(DivisionSemiring_toSemiring{0}(Real, toDivisionSemiring{0}(Real, toDivisionRing_1))))))
+  abbreviate Tendsto_4(a, b) = Tendsto_3(a, b)(atTop_1, nhds_1(toTopologicalSpace_1(toUniformSpace_1(toPseudoMetricSpace{0}(Real, toSeminormedRing{0}(Real, toNormedRing{0}(Real, toNormedDivisionRing_1))))), OfNat_ofNat_3))
+  abbreviate ofPred_1 = ofPred{0}(Real)
+  abbreviate toLT_1 = toLT{0}(Real)
+  abbreviate lt_3(x) = lt_1(toLT_1(instPreorder), OfNat_ofNat_2, x)
+  abbreviate ofPred_2 = ofPred_1((x : Real) ↦ ((x_2 as "x" : Real) ↦ lt_3(x_2))(x))
+  abbreviate Eq_1 = Eq{1}(Real)
+  abbreviate hPow_6(x) = hPow_2(log(x))
+  abbreviate mp_mem_1(a, b) = mp_mem{0}(Real, atTop_1, ofPred_2, ofPred_1((x : Real) ↦ ((x_2 as "x" : Real) ↦ ∀ (a_2 as "a" : Eq_1(hPow_4(x_2)(a), OfNat_ofNat_3)), Eq_1(hPow_6(x_2)(b), OfNat_ofNat_3))(x)))
+  abbreviate mp_mem_2(a, b) = mp_mem_1(a, b)(eventually_gt_atTop{0}(Real, instPreorder, instNoTopOrderOfNoMaxOrder{0}(Real, instPreorder, instNoMaxOrderOfNontrivial{0}(Real, instRing, partialOrder, instIsOrderedRing, instNontrivial)), OfNat_ofNat_2))
+  abbreviate mem_1 = mem{0, 0}(Real, Set{0}(Real), instMembership{0}(Real))
+  abbreviate mem_2(x) = mem_1(ofPred_2, x)
+  abbreviate mem_3(a, b) = mem_1(ofPred_1((x : Real) ↦ ((x_2 as "x" : Real) ↦ ∀ (a_2 as "a" : Eq_1(hPow_4(x_2)(a), OfNat_ofNat_3)), Eq_1(hPow_6(x_2)(b), OfNat_ofNat_3))(x)))
+  abbreviate mem_4(a, b) = mem_1(ofPred_1((x : Real) ↦ ((x_2 as "x" : Real) ↦ ∀ (a_2 as "a" : Eq_1(hPow_4(x_2)(a), OfNat_ofNat_3)), Eq_1(hPow_6(x_2)(b), OfNat_ofNat_3))(x)))
+  abbreviate lt_4 = lt_1(toLT_1(toPreorder{0}(Real, partialOrder)))
+  abbreviate hAdd_1 = hAdd{0, 0, 0}(Real, Real, Real)
+  abbreviate instHAdd_1 = instHAdd{0}(Real)
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real)
+  abbreviate instHSub_1 = instHSub{0}(Real)
+  abbreviate toSub_1 = toSub{0}(Real)
+  abbreviate toSubNegMonoid_1 = toSubNegMonoid{0}(Real)
+  abbreviate toAddGroupWithOne_1 = toAddGroupWithOne{0}(Real, instRing)
+  abbreviate hSub_2(x) = hSub_1(instHSub_1(toSub_1(toSubNegMonoid_1(toAddGroup{0}(Real, toAddGroupWithOne_1)))), OfNat_ofNat_2, x)
+  abbreviate hSub_3(x) = hSub_1(instHSub_1(toSub_1(toSubNegMonoid_1(instAddGroup))), x, OfNat_ofNat_2)
+  abbreviate hAdd_2(x) = hAdd_1(instHAdd_1(toAdd{0}(Real, toAddSemigroup{0}(Real, instAddMonoid))), hSub_2(x), hSub_3(x))
+  abbreviate OfNat_ofNat_4 = OfNat_ofNat_1(toOfNat0_1(toZero_1(instMulZeroClassOfSemi_1(semiring))))
+  abbreviate congrArg_1 = congrArg{1, 1}(Real, Prop)
+  abbreviate toSemiring_1 = toSemiring{0}(Real, Real_instCommSemiring)
+  abbreviate OfNat_ofNat_5 = OfNat_ofNat_1(toOfNat0_1(toZero_1(instMulZeroClassOfSemi_1(toSemiring_1))))
+  abbreviate instDistribOfSemiring_1 = instDistribOfSemiring{0}(Real, toSemiring_1)
+  abbreviate hAdd_3 = hAdd_1(instHAdd_1(Distrib_toAdd{0}(Real, instDistribOfSemiring_1)))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, toMul{0}(Real, instDistribOfSemiring_1)))
+  abbreviate hPow_7 = hPow_1(Nat, Real, instHPow_1(Nat, toPow{0}(Real, toNPow{0}(Real, toMonoid{0}(Real, toSemiring_1)))))
+  abbreviate Nat_rawCast_1 = Nat_rawCast{0}(Nat, toAddMonoidWithOne{0}(Nat, toAddCommMonoidWithOne{0}(Nat, toNonAssocSemiring{0}(Nat, toSemiring{0}(Nat, instCommSemiring)))), 1)
+  abbreviate hMul_2(x) = hMul_1(hPow_7(x, Nat_rawCast_1))
+  abbreviate inferInstance_1 = inferInstance{1}(Ring{0}(Real), toRing{0}(Real, commRing))
+  abbreviate negOfNat_1 = negOfNat(1)
+  abbreviate rawCast_1 = rawCast{0}(Real, inferInstance_1, negOfNat_1)
+  abbreviate hMul_3(x) = hMul_2(x)(rawCast_1)
+  abbreviate hAdd_4(x) = hAdd_3(hMul_3(x), OfNat_ofNat_5)
+  abbreviate toAddMonoidWithOne_1 = toAddMonoidWithOne{0}(Real, toAddCommMonoidWithOne{0}(Real, toNonAssocSemiring{0}(Real, toSemiring_1)))
+  abbreviate Nat_rawCast_2 = Nat_rawCast{0}(Real, toAddMonoidWithOne_1, 1)
+  abbreviate hMul_4(x) = hMul_2(x)(Nat_rawCast_2)
+  abbreviate hAdd_5(x) = hAdd_3(hMul_4(x), OfNat_ofNat_5)
+  abbreviate sub_congr_1 = sub_congr{0}(Real, commRing)
+  abbreviate AddGroupWithOne_toAddM_1 = AddGroupWithOne_toAddMonoidWithOne{0}(Real, toAddGroupWithOne_1)
+  abbreviate Ring_cast_zero_1 = Ring_cast_zero{0}(Real, Real_instCommSemiring, OfNat_ofNat_2, isNat_ofNat{0}(Real, AddGroupWithOne_toAddM_1, OfNat_ofNat_2, 0, cast_zero{0}(Real, AddGroupWithOne_toAddM_1)))
+  abbreviate Eq_2(x) = Eq_1(hMul_4(x), hMul_4(x))
+  abbreviate hMul_5(x) = hMul_1(hPow_7(x, Nat_rawCast_1))
+  abbreviate congrArg_2(x) = congrArg_1(Nat_rawCast_2, Nat_rawCast_2, (a as "_a" : Real) ↦ Eq_1(hMul_5(x)(Nat_rawCast_2), hMul_5(x)(a)), symmetry{1}(Real, Nat_rawCast_2, Nat_rawCast_2, reflexivity{1}(Real, Nat_rawCast_2)))
+  abbreviate atom_pf_1(x) = atom_pf{0}(Real, Real_instCommSemiring, hMul_4(x), x, Nat_rawCast_1, reflexivity{1}(Nat, Nat_rawCast_1), mpr{0}(Eq_2(x), Eq_2(x), id{0}(Eq{1}(Prop, Eq_2(x), Eq_2(x)), congrArg_2(x)), Eq_reflexivity{1}(Real, hMul_4(x))))
+  abbreviate sub_pf_1 = sub_pf{0}(Real, commRing)
+  abbreviate neg_1 = neg{0}(Real, toNeg{0}(Real, toNegZeroClass{0}(Real, toSubNegZeroMonoid{0}(Real, toSubtractionMonoid{0}(Real, toDivisionAddCommMonoid{0}(Real, toAddCommGroup{0}(Real, inferInstance_1)))))))
+  abbreviate ofNat_1 = ofNat(1)
+  abbreviate condition_1 = ∀ (term as "_" : Real), Real
+  abbreviate to_isInt_1 = to_isInt{0}(Real, inferInstance_1, Nat_rawCast_2, 1, IsNat_of_raw{0}(Real, toAddMonoidWithOne_1, 1))
+  abbreviate Eq_reflexivity_1 = Eq_reflexivity{1}(Int)
+  abbreviate isInt_neg_1 = isInt_neg{0}(Real, inferInstance_1, neg_1, Nat_rawCast_2, ofNat_1, negOfNat_1, Eq_reflexivity{1}(condition_1, neg_1), to_isInt_1, Eq_reflexivity_1(negOfNat_1))
+  abbreviate neg_mul_1(x) = neg_mul{0}(Real, commRing, x, Nat_rawCast_1, Nat_rawCast_2, rawCast_1, to_raw_eq{0}(Real, neg_1(Nat_rawCast_2), negOfNat_1, inferInstance_1, isInt_neg_1))
+  abbreviate neg_zero_1 = neg_zero{0}(Real, commRing)
+  abbreviate sub_pf_2(x) = sub_pf_1(OfNat_ofNat_5, hAdd_5(x), hAdd_4(x), hAdd_4(x), neg_add{0}(Real, commRing, hMul_4(x), OfNat_ofNat_5, hMul_3(x), OfNat_ofNat_5, neg_mul_1(x), neg_zero_1))
+  abbreviate add_pf_zero_add_1 = add_pf_zero_add{0}(Real, Real_instCommSemiring)
+  abbreviate add_congr_1(x) = add_congr{0}(Real, Real_instCommSemiring, hSub_2(x), hAdd_4(x), hSub_3(x), hAdd_5(x), OfNat_ofNat_5, sub_congr_1(OfNat_ofNat_2, OfNat_ofNat_5, x, hAdd_5(x), hAdd_4(x), Ring_cast_zero_1, atom_pf_1(x), sub_pf_2(x)(add_pf_zero_add_1(hAdd_4(x)))))
+  abbreviate sub_congr_2(x) = sub_congr_1(x, hAdd_5(x), OfNat_ofNat_2, OfNat_ofNat_5, hAdd_5(x), atom_pf_1(x), Ring_cast_zero_1, sub_pf_1(hAdd_5(x), OfNat_ofNat_5, OfNat_ofNat_5, hAdd_5(x), neg_zero_1, add_pf_add_zero{0}(Real, Real_instCommSemiring, hAdd_5(x))))
+  abbreviate ofNat_2 = ofNat(0)
+  abbreviate isInt_add_1 = isInt_add{0}(Real, inferInstance_1, hAdd_3, rawCast_1, Nat_rawCast_2, negOfNat_1, ofNat_1, ofNat_2, Eq_reflexivity{1}(∀ (term as "_" : Real), condition_1, hAdd_3))
+  abbreviate to_isNat_1 = to_isNat{0}(Real, inferInstance_1, hAdd_3(rawCast_1, Nat_rawCast_2), 0, isInt_add_1(of_raw{0}(Real, inferInstance_1, negOfNat_1), to_isInt_1, Eq_reflexivity_1(ofNat_2)))
+  abbreviate add_pf_add_overlap_zer_1(x) = add_pf_add_overlap_zero{0}(Real, Real_instCommSemiring, hMul_3(x), OfNat_ofNat_5, hMul_4(x), OfNat_ofNat_5, OfNat_ofNat_5, add_overlap_pf_zero{0}(Real, Real_instCommSemiring, rawCast_1, Nat_rawCast_2, x, Nat_rawCast_1, to_isNat_1))
+  abbreviate congrArg_3(x) = congrArg_1(hAdd_2(x), OfNat_ofNat_2, (a as "_a" : Real) ↦ lt_4(a, OfNat_ofNat_4), of_eq{1}(Real, hAdd_2(x), OfNat_ofNat_2, OfNat_ofNat_5, add_congr_1(x)(sub_congr_2(x), add_pf_add_overlap_zer_1(x)(add_pf_zero_add_1(OfNat_ofNat_5))), Ring_cast_zero_1))
+  abbreviate lt_of_lt_of_eq_1(x, hx) = lt_of_lt_of_eq{0}(Real, semiring, partialOrder, hSub_2(x), hSub_3(x), sub_neg_of_lt{0}(Real, instRing, partialOrder, instIsOrderedRing, OfNat_ofNat_2, x, hx))
+  abbreviate Eq_3(a, x) = Eq_1(hPow_2(x, a), OfNat_ofNat_2)
+  abbreviate Eq_4(x) = Eq_1(x, OfNat_ofNat_2)
+  abbreviate rpow_eq_zero_1(a, ha, x, hx) = rpow_eq_zero(x, a, le{0}(Real, instPreorder, OfNat_ofNat_2, x, hx), Ne_symmetry{1}(Real, OfNat_ofNat_2, a, ne{0}(Real, instPreorder, OfNat_ofNat_2, a, ha)))
+  abbreviate mp_1(a, ha, x, hx) = mp{0}(Eq_3(a, x), Eq_4(x), congrArg{1, 1}(Prop, Prop, Eq_3(a, x), Eq_4(x), (a_2 as "_a" : Prop) ↦ a_2, propext(Eq_3(a, x), Eq_4(x), rpow_eq_zero_1(a, ha, x, hx))))
+  abbreviate mp_2(a, ha, x, hx, h) = mp{0}(lt_4(hAdd_2(x), OfNat_ofNat_4), lt_4(OfNat_ofNat_2, OfNat_ofNat_4), congrArg_3(x), lt_of_lt_of_eq_1(x, hx)(sub_eq_zero_of_eq{0}(Real, instAddGroup, x, OfNat_ofNat_2, mp_1(a, ha, x, hx)(h))))
+  abbreviate elim_1(a, b, ha, x, hx, h) = elim{0}(Eq_1(hPow_2(log(x), b), OfNat_ofNat_3), elim{0}(False, lt_irrefl{0}(Real, instPreorder, OfNat_ofNat_2, mp_2(a, ha, x, hx, h))))
+  abbreviate id_1(a, b, ha) = id{0}(∀ (a_2 as "a" : Real), mem_1(ofPred_1((x : Real) ↦ ∀ (a_3 as "a" : mem_2(x)), mem_4(a, b)(x)), a_2), (x : Real) ↦ (hx : lt_3(x)) ↦ (h : Eq_1(hPow_2(x, a), OfNat_ofNat_3)) ↦ elim_1(a, b, ha, x, hx, h))
+  abbreviate isLittleO_iff_tendsto__1(a, b, ha) = isLittleO_iff_tendsto_prime{0, 0}(Real, Real, toNormedDivisionRing_1, atTop_1, map_1(b), map_2(a), mp_mem_2(a, b)(univ_mem_prime{0}(Real, atTop_1, ofPred_1((x : Real) ↦ ∀ (a_2 as "a" : mem_2(x)), mem_3(a, b)(x)), id_1(a, b, ha))))
+  by (a : Real) ↦ (b : Real) ↦ (ha : lt_2(a)) ↦ Iff_mp_1(a, b)(Tendsto_4(a, b), isLittleO_iff_tendsto__1(a, b, ha), isLittleO_log_rpow_rpow_atTop(a, b, ha))
+end

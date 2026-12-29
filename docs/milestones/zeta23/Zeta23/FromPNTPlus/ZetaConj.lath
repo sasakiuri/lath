@@ -1,0 +1,441 @@
+-- Adapted from Anthropic's zeta23/Zeta23/FromPNTPlus/ZetaConj.lean.
+-- Recovered from checked declarations at 6bb031d7ecd6f25331359cd20e5d4333f389da9b.
+-- Upstream notices follow.
+-- /-
+-- Ported from https://github.com/AlexKontorovich/PrimeNumberTheoremAnd
+-- at commit 6a380f0c4658c04a420a9eb00b1ed62a1e3fde01 (tag v4.32.2), file
+-- PrimeNumberTheoremAnd/ZetaConj.lean.
+-- Copyright the PrimeNumberTheoremAnd contributors; Apache License 2.0
+-- (http://www.apache.org/licenses/LICENSE-2.0).
+-- Local modifications: removed the Architect blueprint tooling (import Architect,
+-- blueprint_comment blocks, @[blueprint ...] attributes).
+-- Re-ported from the
+-- v4.29.0 port (commit 10e1218932db7e2432aa5881d750acb819e91f19) when the project
+-- moved to Lean v4.32.2 / Mathlib 905b95818eb32af7874a58b427f50c1711a5e96c.
+-- Modified 2026 by Anthropic PBC.
+-- -/
+module Zeta23.FromPNTPlus.ZetaConj
+import Mathlib.Analysis.Calculus.Deriv.Star
+import Mathlib.Analysis.Normed.Module.Connected
+import Mathlib.NumberTheory.Harmonic.ZetaAsymp
+explicit arguments
+
+use "AddCommGroup.toAddCommMonoid" as toAddCommMonoid
+use "AddCommGroup.toAddGroup" as toAddGroup
+use "AddGroup.toSubNegMonoid" as toSubNegMonoid
+use "AddMonoid.toAddZeroClass" as toAddZeroClass
+use "AddZero.toZero" as toZero
+use "AddZeroClass.toAddZero" as toAddZero
+use "Algebra.toSMul" as toSMul
+use "CStarAlgebra.toCStarRing" as toCStarRing
+use "CStarAlgebra.toNormedAlgebra" as toNormedAlgebra
+use "CStarRing.to_normedStarGroup" as to_normedStarGroup
+use "CommCStarAlgebra.toCStarAlgebra" as toCStarAlgebra
+use "CommCStarAlgebra.toNonUnitalCommCStarAlgebra" as toNonUnitalCommCStarAlgebra
+use "CommCStarAlgebra.toNormedCommRing" as toNormedCommRing
+use "CommSemiring.toSemiring" as toSemiring
+use "Complex" as Complex
+use "Complex.addCommGroup" as addCommGroup
+use "Complex.instCommSemiring" as instCommSemiring
+use "Complex.instDenselyNormedField" as instDenselyNormedField
+use "Complex.instDivInvMonoid" as instDivInvMonoid
+use "Complex.instField" as instField
+use "Complex.instNormedAddCommGroup" as instNormedAddCommGroup
+use "Complex.instRCLike" as instRCLike
+use "Complex.instSemiring" as instSemiring
+use "Complex.instStarRing" as instStarRing
+use "DFunLike.coe" as coe
+use "DenselyNormedField.toNontriviallyNormedField" as toNontriviallyNormedField
+use "DenselyNormedField.toNormedField" as toNormedField
+use "DistribMulAction.toDistribSMul" as toDistribSMul
+use "DistribSMul.toSMulZeroClass" as toSMulZeroClass
+use "DivInvMonoid.toDiv" as toDiv
+use "DivisionRing.toRing" as toRing
+use "DivisionSemiring.toGroupWithZero" as toGroupWithZero
+use "DivisionSemiring.toSemiring" as DivisionSemiring_toSemiring
+use "Eq" as Eq
+use "Eq.mpr" as mpr
+use "Eq.refl" as reflexivity
+use "Eq.symm" as symmetry
+use "Eq.trans" as trans
+use "Field.toDivisionRing" as toDivisionRing
+use "Field.toSemifield" as toSemifield
+use "Function.comp" as comp
+use "GroupWithZero.toDivInvMonoid" as toDivInvMonoid
+use "HDiv.hDiv" as hDiv
+use "HSMul.hSMul" as hSMul
+use "InnerProductSpace.toNormedSpace" as toNormedSpace
+use "LE.le" as le
+use "MeasureTheory.Measure.restrict" as restrict
+use "MeasureTheory.MeasureSpace.volume" as volume
+use "MeasureTheory.integral" as integral
+use "Module.toDistribMulAction" as toDistribMulAction
+use "Neg.neg" as neg
+use "NonUnitalCStarAlgebra.toNonUnitalNormedRing" as toNonUnitalNormedRing
+use "NonUnitalCommCStarAlgebra.toNonUnitalCStarAlgebra" as toNonUnitalCStarAlgebra
+use "NonUnitalNormedCommRing.toNonUnitalNormedRing" as NonUnitalNormedCommRing_toNonUnitalNormedRing
+use "NonUnitalNormedRing.toNormedAddCommGroup" as toNormedAddCommGroup
+use "NontriviallyNormedField.toNormedField" as NontriviallyNormedField_toNormedField
+use "NormedAddCommGroup.toAddCommGroup" as toAddCommGroup
+use "NormedAddCommGroup.toSeminormedAddCommGroup" as toSeminormedAddCommGroup
+use "NormedAlgebra.toAlgebra" as toAlgebra
+use "NormedAlgebra.toNormedSpace" as NormedAlgebra_toNormedSpace
+use "NormedCommRing.toNonUnitalNormedCommRing" as toNonUnitalNormedCommRing
+use "NormedCommRing.toSeminormedCommRing" as toSeminormedCommRing
+use "NormedField.toField" as toField
+use "NormedField.toNormedCommRing" as NormedField_toNormedCommRing
+use "NormedSpace.toModule" as toModule
+use "OfNat.ofNat" as ofNat
+use "One.toOfNat1" as toOfNat1
+use "Pi.instDiv" as instDiv
+use "PseudoMetricSpace.toUniformSpace" as toUniformSpace
+use "RCLike.conj_smul" as conj_smul
+use "RCLike.toDenselyNormedField" as toDenselyNormedField
+use "RCLike.toNormedAlgebra" as RCLike_toNormedAlgebra
+use "RCLike.toStarRing" as toStarRing
+use "Real" as Real
+use "Real.decidableLE" as decidableLE
+use "Real.instLE" as instLE
+use "Real.instMonoid" as instMonoid
+use "Real.instNeg" as instNeg
+use "Real.instOne" as instOne
+use "Real.instRCLike" as Real_instRCLike
+use "Real.linearOrder" as linearOrder
+use "Real.measurableSpace" as measurableSpace
+use "Real.measureSpace" as measureSpace
+use "Real.normedField" as normedField
+use "Real.semiring" as semiring
+use "Ring.toAddCommGroup" as Ring_toAddCommGroup
+use "Ring.toSemiring" as Ring_toSemiring
+use "RingHom" as RingHom
+use "RingHom.id" as RingHom_id
+use "RingHom.instFunLike" as instFunLike
+use "RingHom.instRingHomClass" as instRingHomClass
+use "RingHomClass.toMonoidWithZeroHomClass" as toMonoidWithZeroHomClass
+use "RingHomCompTriple.comp_apply" as comp_apply
+use "RingHomInvPair.instStarRingEnd" as instStarRingEnd
+use "RingHomInvPair.triples₂" as triples
+use "SMulZeroClass.toSMul" as SMulZeroClass_toSMul
+use "Semifield.toCommSemiring" as toCommSemiring
+use "Semifield.toDivisionSemiring" as toDivisionSemiring
+use "SeminormedCommRing.toSeminormedRing" as toSeminormedRing
+use "SeminormedRing.toPseudoMetricSpace" as toPseudoMetricSpace
+use "SeminormedRing.toRing" as SeminormedRing_toRing
+use "Semiring.toModule" as Semiring_toModule
+use "Semiring.toNonAssocSemiring" as toNonAssocSemiring
+use "Set.uIoc" as uIoc
+use "SubNegMonoid.toAddMonoid" as toAddMonoid
+use "Trans.simple" as simple
+use "True" as True
+use "UniformSpace.toTopologicalSpace" as toTopologicalSpace
+use "congr" as congr
+use "congrArg" as congrArg
+use "congrFun" as congrFun
+use "congrFun'" as congrFun_prime
+use "deriv" as deriv
+use "deriv_conj_conj" as deriv_conj_conj
+use "eq_self" as eq_self
+use "funext" as functionExtensionality
+use "id" as id
+use "instCommCStarAlgebraComplex" as instCommCStarAlgebraComplex
+use "instHDiv" as instHDiv
+use "instHSMul" as instHSMul
+use "instInnerProductSpaceRealComplex" as instInnerProductSpaceRealComplex
+use "instTransEq" as instTransEq
+use "integral_conj" as integral_conj
+use "intervalIntegral" as intervalIntegral
+use "intervalIntegral.intervalIntegral_eq_integral_uIoc" as intervalIntegral_eq_integral_uIoc
+use "ite" as ite
+use "logDeriv" as logDeriv
+use "map_div₀" as map_div
+use "of_eq_true" as of_eq_true
+use "riemannZeta" as riemannZeta
+use "riemannZeta_conj" as riemannZeta_conj
+use "starRingEnd" as starRingEnd
+
+-- ∀ (f : ℂ → ℂ) (p : ℂ),
+--   deriv (fun z => (starRingEnd ℂ) (f ((starRingEnd ℂ) z))) ((starRingEnd ℂ) p) =
+--     (starRingEnd ℂ) (deriv f p)
+theorem deriv_conj_conj_prime as "deriv_conj_conj'"
+  abbreviate condition_1 = ∀ (a : Complex), Complex
+  abbreviate Eq_1 = Eq{1}(Complex)
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Complex, instDenselyNormedField)
+  abbreviate deriv_1 = deriv{0, 0}(Complex, toNontriviallyNormedFi_1, Complex)
+  abbreviate NontriviallyNormedFiel_1 = NontriviallyNormedField_toNormedField{0}(Complex, toNontriviallyNormedFi_1)
+  abbreviate toField_1 = toField{0}(Complex, NontriviallyNormedFiel_1)
+  abbreviate toSemifield_1 = toSemifield{0}(Complex, toField_1)
+  abbreviate Semiring_toModule_1 = Semiring_toModule{0}(Complex, DivisionSemiring_toSemiring{0}(Complex, toDivisionSemiring{0}(Complex, toSemifield_1)))
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Complex)
+  abbreviate toUniformSpace_1 = toUniformSpace{0}(Complex)
+  abbreviate toPseudoMetricSpace_1 = toPseudoMetricSpace{0}(Complex)
+  abbreviate toSeminormedRing_1 = toSeminormedRing{0}(Complex)
+  abbreviate toSeminormedCommRing_1 = toSeminormedCommRing{0}(Complex)
+  abbreviate deriv_2 = deriv_1(addCommGroup, Semiring_toModule_1, toTopologicalSpace_1(toUniformSpace_1(toPseudoMetricSpace_1(toSeminormedRing_1(toSeminormedCommRing_1(toNormedCommRing{0}(Complex, instCommCStarAlgebraComplex)))))))
+  abbreviate RingHom_1 = RingHom{0, 0}(Complex, Complex)
+  abbreviate toNonAssocSemiring_1 = toNonAssocSemiring{0}(Complex)
+  abbreviate toSemiring_1 = toSemiring{0}(Complex)
+  abbreviate toNonAssocSemiring_2 = toNonAssocSemiring_1(toSemiring_1(instCommSemiring))
+  abbreviate map_1 = (x : Complex) ↦ Complex
+  abbreviate instFunLike_1 = instFunLike{0, 0}(Complex, Complex)
+  abbreviate starRingEnd_1 = starRingEnd{0}(Complex)
+  abbreviate starRingEnd_2 = starRingEnd_1(instCommSemiring, instStarRing)
+  abbreviate coe_1 = coe{1, 1, 1}(RingHom_1(toNonAssocSemiring_2, toNonAssocSemiring_2), Complex, map_1, instFunLike_1(toNonAssocSemiring_2, toNonAssocSemiring_2), starRingEnd_2)
+  abbreviate coe_2(z) = coe_1(z)
+  abbreviate deriv_3(f, p) = deriv_2((z : Complex) ↦ coe_1(f(coe_2(z))), coe_2(p))
+  abbreviate coe_3(f, p) = coe_1(deriv_2(f, p))
+  show ∀ (f : condition_1), ∀ (p : Complex), Eq_1(deriv_3(f, p), coe_3(f, p))
+proof
+  abbreviate comp_1 = comp{1, 1, 1}(Complex, Complex, Complex)
+  abbreviate comp_2(f) = comp_1(f)
+  abbreviate deriv_4(f, p) = deriv_2(comp_1(coe_1, comp_2(f)(coe_1)), coe_2(p))
+  abbreviate Eq_2(f, p) = Eq_1(deriv_4(f, p))
+  abbreviate Eq_3(f, p) = Eq_2(f, p)(coe_3(f, p))
+  abbreviate toCommSemiring_1 = toCommSemiring{0}(Complex, toSemifield_1)
+  abbreviate toNonAssocSemiring_3 = toNonAssocSemiring_1(toSemiring_1(toCommSemiring_1))
+  abbreviate starRingEnd_3 = starRingEnd_1(toCommSemiring_1, instStarRing)
+  abbreviate coe_4 = coe{1, 1, 1}(RingHom_1(toNonAssocSemiring_3, toNonAssocSemiring_3), Complex, map_1, instFunLike_1(toNonAssocSemiring_3, toNonAssocSemiring_3), starRingEnd_3)
+  abbreviate deriv_5 = deriv_1(Ring_toAddCommGroup{0}(Complex, toRing{0}(Complex, toDivisionRing{0}(Complex, toField_1))), Semiring_toModule_1, toTopologicalSpace_1(toUniformSpace_1(toPseudoMetricSpace_1(toSeminormedRing_1(toSeminormedCommRing_1(NormedField_toNormedCommRing{0}(Complex, NontriviallyNormedFiel_1)))))))
+  abbreviate deriv_6(f) = deriv_5(f)
+  abbreviate deriv_7(f, p) = deriv_6(f)(p)
+  abbreviate coe_5(f, p) = coe_4(deriv_7(f, p))
+  abbreviate Eq_4(f, p) = Eq_1(coe_5(f, p))
+  abbreviate congrArg_1 = congrArg{1, 1}(Complex)
+  abbreviate comp_3 = comp_1(coe_4)
+  abbreviate deriv_8(f) = deriv_5(comp_3(comp_2(f)(coe_4)))
+  abbreviate comp_4(f) = comp_1(deriv_6(f), coe_4)
+  abbreviate comp_5(f) = comp_3(comp_4(f))
+  abbreviate to_normedStarGroup_1 = to_normedStarGroup{0}(Complex, toNonUnitalNormedRing{0}(Complex, toNonUnitalCStarAlgebra{0}(Complex, toNonUnitalCommCStarAlgebra{0}(Complex, instCommCStarAlgebraComplex))), instStarRing, toCStarRing{0}(Complex, toCStarAlgebra{0}(Complex, instCommCStarAlgebraComplex)))
+  abbreviate trans_1(f, p) = trans{1}(Complex, deriv_8(f)(coe_2(p)), comp_5(f)(coe_2(p)), coe_5(f, p), congrFun{1, 1}(Complex, (x : Complex) ↦ Complex, deriv_8(f), comp_5(f), deriv_conj_conj{0}(Complex, toNontriviallyNormedFi_1, instStarRing, to_normedStarGroup_1, f), coe_2(p)))
+  abbreviate congrArg_2 = congrArg_1(Complex)
+  abbreviate comp_apply_1 = comp_apply{0, 0, 0}(Complex, Complex, Complex, instSemiring, instSemiring, instSemiring, starRingEnd_2, starRingEnd_3, RingHom_id{0}(Complex, toNonAssocSemiring_1(instSemiring)))
+  abbreviate comp_apply_2(p) = comp_apply_1(triples{0, 0}(Complex, Complex, instSemiring, instSemiring, starRingEnd_3, starRingEnd_2, instStarRingEnd{0}(Complex, toCommSemiring_1, instStarRing)), p)
+  abbreviate congrArg_3(f, p) = congrArg_1(∀ (a : Complex), Prop, deriv_4(f, p), coe_5(f, p), Eq_1, trans_1(f, p)(congrArg_2(comp_4(f)(coe_2(p)), deriv_7(f, p), coe_4, congrArg_2(coe_4(coe_2(p)), p, deriv_6(f), comp_apply_2(p)))))
+  abbreviate trans_2(f, p) = trans{1}(Prop, Eq_3(f, p), Eq_4(f, p)(coe_3(f, p)), True, congrFun_prime{1, 1}(Complex, Prop, Eq_2(f, p), Eq_4(f, p), congrArg_3(f, p), coe_3(f, p)), eq_self{1}(Complex, coe_5(f, p)))
+  abbreviate simple_1(f, p) = simple{1, 0}(Complex, deriv_3(f, p), deriv_4(f, p), coe_3(f, p), Eq_1, instTransEq{0, 1, 1}(Complex, Complex, Eq_1), reflexivity{1}(Complex, deriv_3(f, p)), of_eq_true(Eq_3(f, p), trans_2(f, p)))
+  by (f : condition_1) ↦ (p : Complex) ↦ simple_1(f, p)
+end
+
+-- ∀ {f : ℝ → ℂ} {a b : ℝ},
+--   ∫ (x : ℝ) in a..b, (starRingEnd ℂ) (f x) = (starRingEnd ℂ) (∫ (x : ℝ) in a..b, f x)
+theorem intervalIntegral_conj as "intervalIntegral_conj"
+  abbreviate Eq_1 = Eq{1}(Complex)
+  abbreviate RingHom_1 = RingHom{0, 0}(Complex, Complex)
+  abbreviate toNonAssocSemiring_1 = toNonAssocSemiring{0}(Complex)
+  abbreviate toSemiring_1 = toSemiring{0}(Complex)
+  abbreviate toNonAssocSemiring_2 = toNonAssocSemiring_1(toSemiring_1(instCommSemiring))
+  abbreviate map_1 = (x : Complex) ↦ Complex
+  abbreviate instFunLike_1 = instFunLike{0, 0}(Complex, Complex)
+  abbreviate starRingEnd_1 = starRingEnd{0}(Complex)
+  abbreviate coe_1 = coe{1, 1, 1}(RingHom_1(toNonAssocSemiring_2, toNonAssocSemiring_2), Complex, map_1, instFunLike_1(toNonAssocSemiring_2, toNonAssocSemiring_2), starRingEnd_1(instCommSemiring, instStarRing))
+  abbreviate condition_1 = ∀ (a : Real), Complex
+  abbreviate intervalIntegral_1 = intervalIntegral{0}(Complex)
+  abbreviate toSeminormedAddCommGro_1 = toSeminormedAddCommGroup{0}(Complex)
+  abbreviate toSeminormedAddCommGro_2 = toSeminormedAddCommGro_1(instNormedAddCommGroup)
+  abbreviate toNormedSpace_1 = toNormedSpace{0, 0}(Real, Complex, Real_instRCLike, toSeminormedAddCommGro_2, instInnerProductSpaceRealComplex)
+  abbreviate intervalIntegral_2 = intervalIntegral_1(instNormedAddCommGroup, toNormedSpace_1)
+  abbreviate term_1(f, x) = f(x)
+  abbreviate map_2(f) = (x : Real) ↦ coe_1(term_1(f, x))
+  abbreviate volume_1 = volume{0}(Real, measureSpace)
+  abbreviate intervalIntegral_3(f, a, b) = intervalIntegral_2(map_2(f), a, b, volume_1)
+  abbreviate map_3(f) = (x : Real) ↦ term_1(f, x)
+  abbreviate coe_2(f, a, b) = coe_1(intervalIntegral_2(map_3(f), a, b, volume_1))
+  abbreviate Eq_2(f, a, b) = Eq_1(intervalIntegral_3(f, a, b), coe_2(f, a, b))
+  show ∀ (implicit f : condition_1), ∀ (implicit a : Real), ∀ (implicit b : Real), Eq_2(f, a, b)
+proof
+  abbreviate congrArg_1 = congrArg{1, 1}(Complex, Prop)
+  abbreviate hSMul_1 = hSMul{0, 0, 0}(Real, Complex, Complex)
+  abbreviate instHSMul_1 = instHSMul{0, 0}(Real, Complex)
+  abbreviate SMulZeroClass_toSMul_1 = SMulZeroClass_toSMul{0, 0}(Real, Complex)
+  abbreviate toZero_1 = toZero{0}(Complex)
+  abbreviate toAddZero_1 = toAddZero{0}(Complex)
+  abbreviate toAddZeroClass_1 = toAddZeroClass{0}(Complex)
+  abbreviate toAddMonoid_1 = toAddMonoid{0}(Complex)
+  abbreviate toSubNegMonoid_1 = toSubNegMonoid{0}(Complex)
+  abbreviate toAddGroup_1 = toAddGroup{0}(Complex)
+  abbreviate toAddCommGroup_1 = toAddCommGroup{0}(Complex)
+  abbreviate toAddCommGroup_2 = toAddCommGroup_1(instNormedAddCommGroup)
+  abbreviate toAddMonoid_2 = toAddMonoid_1(toSubNegMonoid_1(toAddGroup_1(toAddCommGroup_2)))
+  abbreviate toAddZeroClass_2 = toAddZeroClass_1(toAddMonoid_2)
+  abbreviate toSMulZeroClass_1 = toSMulZeroClass{0, 0}(Real, Complex)
+  abbreviate toDistribSMul_1 = toDistribSMul{0, 0}(Real, Complex, instMonoid)
+  abbreviate toDistribMulAction_1 = toDistribMulAction{0, 0}(Real, Complex, semiring)
+  abbreviate toAddCommMonoid_1 = toAddCommMonoid{0}(Complex)
+  abbreviate toModule_1 = toModule{0, 0}(Real, Complex, normedField)
+  abbreviate SMulZeroClass_toSMul_2 = SMulZeroClass_toSMul_1(toZero_1(toAddZero_1(toAddZeroClass_2)), toSMulZeroClass_1(toAddZeroClass_2, toDistribSMul_1(toAddMonoid_2, toDistribMulAction_1(toAddCommMonoid_1(toAddCommGroup_2), toModule_1(toSeminormedAddCommGro_2, toNormedSpace_1)))))
+  abbreviate hSMul_2 = hSMul_1(instHSMul_1(SMulZeroClass_toSMul_2))
+  abbreviate ite_1 = ite{1}(Real)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate ofNat_1 = ofNat{0}(Real, 1, toOfNat1{0}(Real, instOne))
+  abbreviate neg_1 = neg{0}(Real, instNeg, ofNat_1)
+  abbreviate ite_2(a, b) = ite_1(le_1(a, b), decidableLE(a, b), ofNat_1, neg_1)
+  abbreviate hSMul_3(a, b) = hSMul_2(ite_2(a, b))
+  abbreviate integral_1 = integral{0, 0}(Real, Complex)
+  abbreviate restrict_1(a, b) = restrict{0}(Real, measurableSpace, volume_1, uIoc{0}(Real, linearOrder, a, b))
+  abbreviate hSMul_4(f, a, b) = hSMul_3(a, b)(integral_1(instNormedAddCommGroup, toNormedSpace_1, measurableSpace, restrict_1(a, b), map_2(f)))
+  abbreviate Eq_3(f, a, b) = Eq_1(hSMul_4(f, a, b), coe_2(f, a, b))
+  abbreviate Eq_4 = Eq{1}(Prop)
+  abbreviate coe_3(f, a, b) = coe_1(intervalIntegral_2((x : Real) ↦ f(x), a, b, volume_1))
+  abbreviate map_4(f, a, b) = (a_2 as "_a" : Complex) ↦ Eq_1(a_2, coe_3(f, a, b))
+  abbreviate intervalIntegral_eq_in_1 = intervalIntegral_eq_integral_uIoc{0}(Complex)
+  abbreviate id_1(f, a, b) = id{0}(Eq_4(Eq_2(f, a, b), Eq_3(f, a, b)), congrArg_1(intervalIntegral_3(f, a, b), hSMul_4(f, a, b), map_4(f, a, b), intervalIntegral_eq_in_1(instNormedAddCommGroup, toNormedSpace_1, map_2(f), a, b, volume_1)))
+  abbreviate toNormedField_1 = toNormedField{0}(Complex, toDenselyNormedField{0}(Complex, instRCLike))
+  abbreviate toCommSemiring_1 = toCommSemiring{0}(Complex, toSemifield{0}(Complex, toField{0}(Complex, toNormedField_1)))
+  abbreviate toNonAssocSemiring_3 = toNonAssocSemiring_1(toSemiring_1(toCommSemiring_1))
+  abbreviate coe_4 = coe{1, 1, 1}(RingHom_1(toNonAssocSemiring_3, toNonAssocSemiring_3), Complex, map_1, instFunLike_1(toNonAssocSemiring_3, toNonAssocSemiring_3), starRingEnd_1(toCommSemiring_1, toStarRing{0}(Complex, instRCLike)))
+  abbreviate NormedField_toNormedCo_1 = NormedField_toNormedCommRing{0}(Complex, toNormedField_1)
+  abbreviate toNormedAddCommGroup_1 = toNormedAddCommGroup{0}(Complex, NonUnitalNormedCommRing_toNonUnitalNormedRing{0}(Complex, toNonUnitalNormedCommRing{0}(Complex, NormedField_toNormedCo_1)))
+  abbreviate toSeminormedRing_1 = toSeminormedRing{0}(Complex, toSeminormedCommRing{0}(Complex, NormedField_toNormedCo_1))
+  abbreviate RCLike_toNormedAlgebra_1 = RCLike_toNormedAlgebra{0}(Complex, instRCLike)
+  abbreviate NormedAlgebra_toNormed_1 = NormedAlgebra_toNormedSpace{0, 0}(Real, Complex, normedField, toSeminormedRing_1, RCLike_toNormedAlgebra_1)
+  abbreviate integral_2(a, b) = integral_1(toNormedAddCommGroup_1, NormedAlgebra_toNormed_1, measurableSpace, restrict_1(a, b))
+  abbreviate integral_3(f, a, b) = integral_2(a, b)(map_3(f))
+  abbreviate coe_5(f, a, b) = coe_4(integral_3(f, a, b))
+  abbreviate Eq_5(f, a, b) = Eq_1(hSMul_3(a, b)(coe_5(f, a, b)), coe_2(f, a, b))
+  abbreviate Eq_6(a, b, a_2) = Eq_1(hSMul_2(ite_1(le_1(a, b), decidableLE(a, b), ofNat_1, neg_1), a_2))
+  abbreviate congrArg_2(f, a, b) = congrArg_1(integral_2(a, b)((x : Real) ↦ coe_4(term_1(f, x))), coe_5(f, a, b), (a_2 as "_a" : Complex) ↦ Eq_6(a, b, a_2)(coe_3(f, a, b)), integral_conj{0, 0}(Real, measurableSpace, restrict_1(a, b), Complex, instRCLike, f))
+  abbreviate toSMul_1 = toSMul{0, 0}(Real, Complex, toCommSemiring{0}(Real, toSemifield{0}(Real, toField{0}(Real, normedField))), Ring_toSemiring{0}(Complex, SeminormedRing_toRing{0}(Complex, toSeminormedRing_1)))
+  abbreviate hSMul_5(a, b) = hSMul_1(instHSMul_1(toSMul_1(toAlgebra{0, 0}(Real, Complex, normedField, toSeminormedRing_1, RCLike_toNormedAlgebra_1))), ite_2(a, b))
+  abbreviate coe_6(f, a, b) = coe_4(hSMul_5(a, b)(integral_3(f, a, b)))
+  abbreviate Eq_7(f, a, b) = Eq_1(coe_6(f, a, b), coe_2(f, a, b))
+  abbreviate hSMul_6(f, a, b) = hSMul_5(a, b)(coe_5(f, a, b))
+  abbreviate symmetry_1 = symmetry{1}(Complex)
+  abbreviate id_2(f, a, b) = id{0}(Eq_4(Eq_5(f, a, b), Eq_7(f, a, b)), congrArg_1(hSMul_6(f, a, b), coe_6(f, a, b), map_4(f, a, b), symmetry_1(coe_6(f, a, b), hSMul_6(f, a, b), conj_smul{0}(Complex, instRCLike, ite_2(a, b), integral_3(f, a, b)))))
+  abbreviate intervalIntegral_4(f, a, b) = intervalIntegral_1(toNormedAddCommGroup_1, NormedAlgebra_toNormed_1, map_3(f), a, b, volume_1)
+  abbreviate coe_7(f, a, b) = coe_4(intervalIntegral_4(f, a, b))
+  abbreviate Eq_8(f, a, b) = Eq_1(coe_7(f, a, b), coe_2(f, a, b))
+  abbreviate toAddCommGroup_3 = toAddCommGroup_1(toNormedAddCommGroup_1)
+  abbreviate toAddMonoid_3 = toAddMonoid_1(toSubNegMonoid_1(toAddGroup_1(toAddCommGroup_3)))
+  abbreviate toAddZeroClass_3 = toAddZeroClass_1(toAddMonoid_3)
+  abbreviate SMulZeroClass_toSMul_3 = SMulZeroClass_toSMul_1(toZero_1(toAddZero_1(toAddZeroClass_3)), toSMulZeroClass_1(toAddZeroClass_3, toDistribSMul_1(toAddMonoid_3, toDistribMulAction_1(toAddCommMonoid_1(toAddCommGroup_3), toModule_1(toSeminormedAddCommGro_1(toNormedAddCommGroup_1), NormedAlgebra_toNormed_1)))))
+  abbreviate hSMul_7(f, a, b) = hSMul_1(instHSMul_1(SMulZeroClass_toSMul_3), ite_2(a, b), integral_3(f, a, b))
+  abbreviate congrArg_3(f, a, b) = congrArg_1(hSMul_7(f, a, b), intervalIntegral_4(f, a, b), (a_2 as "_a" : Complex) ↦ Eq_1(coe_4(a_2), coe_3(f, a, b)), symmetry_1(intervalIntegral_4(f, a, b), hSMul_7(f, a, b), intervalIntegral_eq_in_1(toNormedAddCommGroup_1, NormedAlgebra_toNormed_1, f, a, b, volume_1)))
+  abbreviate mpr_1(f, a, b) = mpr{0}(Eq_5(f, a, b), Eq_7(f, a, b), id_2(f, a, b), mpr{0}(Eq_7(f, a, b), Eq_8(f, a, b), id{0}(Eq_4(Eq_7(f, a, b), Eq_8(f, a, b)), congrArg_3(f, a, b)), reflexivity{1}(Complex, coe_7(f, a, b))))
+  abbreviate map_5(f, a) = (implicit b : Real) ↦ mpr{0}(Eq_2(f, a, b), Eq_3(f, a, b), id_1(f, a, b), mpr{0}(Eq_3(f, a, b), Eq_5(f, a, b), id{0}(Eq_4(Eq_3(f, a, b), Eq_5(f, a, b)), congrArg_2(f, a, b)), mpr_1(f, a, b)))
+  by (implicit f : condition_1) ↦ (implicit a : Real) ↦ map_5(f, a)
+end
+
+-- ∀ (f : ℂ → ℂ) (p : ℂ),
+--   (starRingEnd ℂ) (deriv f p) =
+--     deriv (fun z => (starRingEnd ℂ) (f ((starRingEnd ℂ) z))) ((starRingEnd ℂ) p)
+theorem deriv_riemannZeta_conj_simp_1_1 as "deriv_riemannZeta_conj._simp_1_1"
+  abbreviate condition_1 = ∀ (a : Complex), Complex
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Complex, instDenselyNormedField)
+  abbreviate deriv_1 = deriv{0, 0}(Complex, toNontriviallyNormedFi_1, Complex, addCommGroup, Semiring_toModule{0}(Complex, DivisionSemiring_toSemiring{0}(Complex, toDivisionSemiring{0}(Complex, toSemifield{0}(Complex, toField{0}(Complex, NontriviallyNormedField_toNormedField{0}(Complex, toNontriviallyNormedFi_1)))))))
+  abbreviate deriv_2 = deriv_1(toTopologicalSpace{0}(Complex, toUniformSpace{0}(Complex, toPseudoMetricSpace{0}(Complex, toSeminormedRing{0}(Complex, toSeminormedCommRing{0}(Complex, toNormedCommRing{0}(Complex, instCommCStarAlgebraComplex)))))))
+  abbreviate toNonAssocSemiring_1 = toNonAssocSemiring{0}(Complex, toSemiring{0}(Complex, instCommSemiring))
+  abbreviate coe_1 = coe{1, 1, 1}(RingHom{0, 0}(Complex, Complex, toNonAssocSemiring_1, toNonAssocSemiring_1), Complex, (x : Complex) ↦ Complex, instFunLike{0, 0}(Complex, Complex, toNonAssocSemiring_1, toNonAssocSemiring_1))
+  abbreviate coe_2 = coe_1(starRingEnd{0}(Complex, instCommSemiring, instStarRing))
+  abbreviate coe_3(z) = coe_2(z)
+  abbreviate deriv_3(f, p) = deriv_2((z : Complex) ↦ coe_2(f(coe_3(z))), coe_3(p))
+  abbreviate coe_4(f, p) = coe_2(deriv_2(f, p))
+  show ∀ (f : condition_1), ∀ (p : Complex), Eq{1}(Complex, coe_4(f, p), deriv_3(f, p))
+proof
+  by (f : condition_1) ↦ (p : Complex) ↦ symmetry{1}(Complex, deriv_3(f, p), coe_4(f, p), deriv_conj_conj_prime(f, p))
+end
+
+-- ∀ (s : ℂ), deriv riemannZeta ((starRingEnd ℂ) s) = (starRingEnd ℂ) (deriv riemannZeta s)
+theorem deriv_riemannZeta_conj as "deriv_riemannZeta_conj"
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Complex, instDenselyNormedField)
+  abbreviate deriv_1 = deriv{0, 0}(Complex, toNontriviallyNormedFi_1, Complex, addCommGroup, Semiring_toModule{0}(Complex, DivisionSemiring_toSemiring{0}(Complex, toDivisionSemiring{0}(Complex, toSemifield{0}(Complex, toField{0}(Complex, NontriviallyNormedField_toNormedField{0}(Complex, toNontriviallyNormedFi_1)))))))
+  abbreviate deriv_2 = deriv_1(toTopologicalSpace{0}(Complex, toUniformSpace{0}(Complex, toPseudoMetricSpace{0}(Complex, toSeminormedRing{0}(Complex, toSeminormedCommRing{0}(Complex, toNormedCommRing{0}(Complex, instCommCStarAlgebraComplex)))))))
+  abbreviate RingHom_1 = RingHom{0, 0}(Complex, Complex)
+  abbreviate toNonAssocSemiring_1 = toNonAssocSemiring{0}(Complex)
+  abbreviate toNonAssocSemiring_2 = toNonAssocSemiring_1(toSemiring{0}(Complex, instCommSemiring))
+  abbreviate map_1 = (x : Complex) ↦ Complex
+  abbreviate instFunLike_1 = instFunLike{0, 0}(Complex, Complex)
+  abbreviate starRingEnd_1 = starRingEnd{0}(Complex, instCommSemiring, instStarRing)
+  abbreviate coe_1 = coe{1, 1, 1}(RingHom_1(toNonAssocSemiring_2, toNonAssocSemiring_2), Complex, map_1, instFunLike_1(toNonAssocSemiring_2, toNonAssocSemiring_2), starRingEnd_1)
+  abbreviate coe_2(s) = coe_1(s)
+  abbreviate deriv_3 = deriv_2(riemannZeta)
+  abbreviate deriv_4(s) = deriv_3(coe_2(s))
+  abbreviate Eq_1(s) = Eq{1}(Complex, deriv_4(s))
+  abbreviate coe_3(s) = coe_1(deriv_3(s))
+  abbreviate Eq_2(s) = Eq_1(s)(coe_3(s))
+  show ∀ (s : Complex), Eq_2(s)
+proof
+  abbreviate congrArg_1 = congrArg{1, 1}(Complex)
+  abbreviate trans_1 = trans{1}(Complex)
+  abbreviate toNonAssocSemiring_3 = toNonAssocSemiring_1(instSemiring)
+  abbreviate RingHom_id_1 = RingHom_id{0}(Complex, toNonAssocSemiring_3)
+  abbreviate riemannZeta_1(z) = riemannZeta(z)
+  abbreviate map_2 = (z : Complex) ↦ riemannZeta_1(z)
+  abbreviate deriv_5 = deriv_2(map_2)
+  abbreviate deriv_6(s) = deriv_5(coe_2(s))
+  abbreviate riemannZeta_2(z) = riemannZeta(coe_2(z))
+  abbreviate coe_4(z) = coe_1(riemannZeta_2(z))
+  abbreviate map_3 = (z : Complex) ↦ coe_4(z)
+  abbreviate deriv_7 = deriv_2(map_3)
+  abbreviate coe_5(x) = coe{1, 1, 1}(RingHom_1(toNonAssocSemiring_3, toNonAssocSemiring_3), Complex, map_1, instFunLike_1(toNonAssocSemiring_3, toNonAssocSemiring_3), RingHom_id_1, riemannZeta_1(x))
+  abbreviate coe_6(z) = coe_1(riemannZeta_1(z))
+  abbreviate comp_apply_1 = comp_apply{0, 0, 0}(Complex, Complex, Complex, instSemiring, instSemiring, instSemiring, starRingEnd_1, starRingEnd_1, RingHom_id_1)
+  abbreviate comp_apply_2(z) = comp_apply_1(triples{0, 0}(Complex, Complex, instSemiring, instSemiring, starRingEnd_1, starRingEnd_1, instStarRingEnd{0}(Complex, instCommSemiring, instStarRing)), riemannZeta_1(z))
+  abbreviate map_4 = (z : Complex) ↦ trans_1(coe_4(z), coe_1(coe_6(z)), coe_5(z), congrArg_1(Complex, riemannZeta_2(z), coe_6(z), coe_1, riemannZeta_conj(z)), comp_apply_2(z))
+  abbreviate congrArg_2 = congrArg{1, 1}(∀ (z : Complex), Complex, ∀ (x : Complex), Complex, map_3, map_2, deriv_2, functionExtensionality{1, 1}(Complex, (x : Complex) ↦ Complex, (x : Complex) ↦ coe_4(x), (x : Complex) ↦ coe_5(x), map_4))
+  abbreviate trans_2(s) = trans_1(coe_3(s), deriv_7(coe_2(s)), deriv_6(s), deriv_riemannZeta_conj_simp_1_1(riemannZeta, s), congrFun_prime{1, 1}(Complex, Complex, deriv_7, deriv_5, congrArg_2, coe_2(s)))
+  abbreviate trans_3(s) = trans{1}(Prop, Eq_2(s), Eq_1(s)(deriv_6(s)), True, congrArg_1(Prop, coe_3(s), deriv_6(s), Eq_1(s), trans_2(s)), eq_self{1}(Complex, deriv_4(s)))
+  by (s : Complex) ↦ of_eq_true(Eq_2(s), trans_3(s))
+end
+
+-- ∀ (s : ℂ),
+--   (deriv riemannZeta / riemannZeta) ((starRingEnd ℂ) s) =
+--     (starRingEnd ℂ) ((deriv riemannZeta / riemannZeta) s)
+theorem logDerivZeta_conj as "logDerivZeta_conj"
+  abbreviate Eq_1 = Eq{1}(Complex)
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Complex, instDenselyNormedField)
+  abbreviate toDivisionSemiring_1 = toDivisionSemiring{0}(Complex)
+  abbreviate toSemifield_1 = toSemifield{0}(Complex)
+  abbreviate deriv_1 = deriv{0, 0}(Complex, toNontriviallyNormedFi_1, Complex, addCommGroup, Semiring_toModule{0}(Complex, DivisionSemiring_toSemiring{0}(Complex, toDivisionSemiring_1(toSemifield_1(toField{0}(Complex, NontriviallyNormedField_toNormedField{0}(Complex, toNontriviallyNormedFi_1)))))))
+  abbreviate deriv_2 = deriv_1(toTopologicalSpace{0}(Complex, toUniformSpace{0}(Complex, toPseudoMetricSpace{0}(Complex, toSeminormedRing{0}(Complex, toSeminormedCommRing{0}(Complex, toNormedCommRing{0}(Complex, instCommCStarAlgebraComplex)))))))
+  abbreviate toNonAssocSemiring_1 = toNonAssocSemiring{0}(Complex)
+  abbreviate toNonAssocSemiring_2 = toNonAssocSemiring_1(toSemiring{0}(Complex, instCommSemiring))
+  abbreviate RingHom_1 = RingHom{0, 0}(Complex, Complex, toNonAssocSemiring_2, toNonAssocSemiring_2)
+  abbreviate instFunLike_1 = instFunLike{0, 0}(Complex, Complex, toNonAssocSemiring_2, toNonAssocSemiring_2)
+  abbreviate starRingEnd_1 = starRingEnd{0}(Complex, instCommSemiring, instStarRing)
+  abbreviate coe_1 = coe{1, 1, 1}(RingHom_1, Complex, (x : Complex) ↦ Complex, instFunLike_1, starRingEnd_1)
+  abbreviate coe_2(s) = coe_1(s)
+  abbreviate deriv_3 = deriv_2(riemannZeta)
+  abbreviate condition_1 = ∀ (x : Complex), Complex
+  abbreviate toDiv_1 = toDiv{0}(Complex)
+  abbreviate toDiv_2 = toDiv_1(instDivInvMonoid)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(condition_1, ∀ (a : Complex), Complex, condition_1, instHDiv{0}(condition_1, instDiv{0, 0}(Complex, (x : Complex) ↦ Complex, (i : Complex) ↦ toDiv_2)), deriv_3)
+  abbreviate hDiv_2 = hDiv_1(riemannZeta)
+  abbreviate hDiv_3(s) = hDiv_2(coe_2(s))
+  abbreviate Eq_2(s) = Eq_1(hDiv_3(s))
+  abbreviate coe_5(s) = coe_1(hDiv_2(s))
+  abbreviate Eq_3(s) = Eq_2(s)(coe_5(s))
+  show ∀ (s : Complex), Eq_3(s)
+proof
+  abbreviate congrArg_1 = congrArg{1, 1}(Complex)
+  abbreviate toNonAssocSemiring_3 = toNonAssocSemiring_1(instSemiring)
+  abbreviate deriv_4(s) = deriv_3(coe_2(s))
+  abbreviate deriv_5(s) = deriv_3(s)
+  abbreviate coe_3(s) = coe_1(deriv_5(s))
+  abbreviate riemannZeta_1(s) = riemannZeta(s)
+  abbreviate coe_4(s) = coe_1(riemannZeta_1(s))
+  abbreviate hDiv_4 = hDiv{0, 0, 0}(Complex, Complex, Complex)
+  abbreviate instHDiv_1 = instHDiv{0}(Complex)
+  abbreviate hDiv_5 = hDiv_4(instHDiv_1(toDiv_2))
+  abbreviate hDiv_6(s) = hDiv_5(coe_3(s))
+  abbreviate hDiv_7(s) = hDiv_6(s)(coe_4(s))
+  abbreviate Eq_4(s) = Eq_1(hDiv_7(s))
+  abbreviate toGroupWithZero_1 = toGroupWithZero{0}(Complex, toDivisionSemiring_1(toSemifield_1(instField)))
+  abbreviate hDiv_8(s) = hDiv_4(instHDiv_1(toDiv_1(toDivInvMonoid{0}(Complex, toGroupWithZero_1))), coe_3(s), coe_4(s))
+  abbreviate congr_1 = congr{1, 1}(Complex)
+  abbreviate congr_2(s) = congr_1(Complex, hDiv_5(deriv_4(s)), hDiv_6(s), riemannZeta(coe_2(s)), coe_4(s), congrArg_1(∀ (a : Complex), Complex, deriv_4(s), coe_3(s), hDiv_5, deriv_riemannZeta_conj(s)))
+  abbreviate congr_3(s) = congr_1(Prop, Eq_2(s), Eq_4(s), coe_5(s), hDiv_8(s), congrArg_1(∀ (a : Complex), Prop, hDiv_3(s), hDiv_7(s), Eq_1, congr_2(s)(riemannZeta_conj(s))))
+  abbreviate map_div_1 = map_div{0, 0, 0}(Complex, Complex, RingHom_1, toGroupWithZero_1, toGroupWithZero_1, instFunLike_1, toMonoidWithZeroHomClass{0, 0, 0}(RingHom_1, Complex, Complex, toNonAssocSemiring_3, toNonAssocSemiring_3, instFunLike_1, instRingHomClass{0, 0}(Complex, Complex, toNonAssocSemiring_2, toNonAssocSemiring_2)))
+  abbreviate trans_1(s) = trans{1}(Prop, Eq_3(s), Eq_4(s)(hDiv_8(s)), True, congr_3(s)(map_div_1(starRingEnd_1, deriv_5(s), riemannZeta_1(s))), eq_self{1}(Complex, hDiv_7(s)))
+  by (s : Complex) ↦ of_eq_true(Eq_3(s), trans_1(s))
+end
+
+-- ∀ (s : ℂ), logDeriv riemannZeta ((starRingEnd ℂ) s) = (starRingEnd ℂ) (logDeriv riemannZeta s)
+theorem logDerivZeta_conj_prime as "logDerivZeta_conj'"
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Complex, instDenselyNormedField)
+  abbreviate toNonAssocSemiring_1 = toNonAssocSemiring{0}(Complex, toSemiring{0}(Complex, instCommSemiring))
+  abbreviate coe_1 = coe{1, 1, 1}(RingHom{0, 0}(Complex, Complex, toNonAssocSemiring_1, toNonAssocSemiring_1), Complex, (x : Complex) ↦ Complex, instFunLike{0, 0}(Complex, Complex, toNonAssocSemiring_1, toNonAssocSemiring_1))
+  abbreviate coe_2 = coe_1(starRingEnd{0}(Complex, instCommSemiring, instStarRing))
+  abbreviate logDeriv_1 = logDeriv{0, 0}(Complex, Complex, toNontriviallyNormedFi_1, toNontriviallyNormedFi_1, toNormedAlgebra{0}(Complex, toCStarAlgebra{0}(Complex, instCommCStarAlgebraComplex)), riemannZeta)
+  show ∀ (s : Complex), Eq{1}(Complex, logDeriv_1(coe_2(s)), coe_2(logDeriv_1(s)))
+proof
+  by (s : Complex) ↦ logDerivZeta_conj(s)
+end
