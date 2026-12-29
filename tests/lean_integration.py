@@ -45,6 +45,55 @@ class LeanTests(unittest.TestCase):
             self.assertEqual(axiom_closures(graph, checked, "Challenge"),
                              {"unusedProof": []})
 
+    def test_copies_in_library_closure(self):
+        from tests.formal_inventory import edges
+        from tests.formal_zeta_library import CLOSURE, INSPECT
+
+        prefix = subprocess.check_output(["lake", "env", "lean", "--print-prefix"],
+                                         cwd=ROOT, text=True).strip()
+        with TemporaryDirectory() as directory:
+            base = Path(directory)
+
+            def run(name, source, error=None):
+                (base / (name + ".lean")).write_text(source)
+                process = subprocess.run([Path(prefix) / "bin/lean", "-o", name + ".olean",
+                                          name + ".lean"], cwd=base,
+                                         env=dict(os.environ, LEAN_PATH=str(base)),
+                                         capture_output=True, text=True, timeout=120)
+                output = process.stdout + process.stderr
+                if error is None:
+                    self.assertEqual(process.returncode, 0, output)
+                else:
+                    self.assertNotEqual(process.returncode, 0, output)
+                    self.assertIn(error, output)
+
+            for name in ["First", "Second"]:
+                run(name, "theorem repeatedProof (n : Nat) : n = n := Eq.refl n\n")
+            run("Solution", "import First\nimport Second\n")
+            # This 4.19 probe checks consumption of the copy roster. The
+            # full, independent producer uses the project-specific Lean pin.
+            source = "import Solution\n" + INSPECT.read_text() + "\n" + CLOSURE.read_text() + """
+namespace Lath.Reference
+run_meta do
+  let env ← getEnv
+  let owner ← moduleOf env env.header.moduleNames `repeatedProof
+  let other := if owner == `First then `Second else `First
+  let copies := #[(other, `repeatedProof)]
+  inspectAll #[`First, `Second] `Challenge #[] copies
+end Lath.Reference
+"""
+            run("CheckCopies", source)
+            with (base / "LathEdges.jsonl").open() as stream:
+                graph, checked = edges(stream)
+            self.assertEqual(set(checked), {"repeatedProof"})
+            owner = graph["repeatedProof"]["module"]
+            self.assertIn(owner, ("First", "Second"))
+            self.assertEqual(checked["repeatedProof"]["module"], owner)
+            run("IgnoreCopy", source.replace("#[] copies\n", "#[] #[]\n"), "Unverified copy")
+            run("ExtraCopy", source.replace("#[] copies\n",
+                                            "#[] (copies.push (`First, `absent))\n"),
+                "Unused copy attestations")
+
     def test_roundtrips(self):
         for example in sorted(EXAMPLES.glob("*.*")):
             with self.subTest(example=example):

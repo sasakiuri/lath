@@ -505,18 +505,26 @@ from Lath.
 ### Recover the zeta23 library
 
 The [one-way reader](../tools/recover_zeta.py) uses the original
-library objects with the 17-result entry solution. Export the ordered
-declaration stream using
-[physical_driver](../tests/formal_origins.py) on the complete selection
-with `Zeta23.FromPNTPlus.Tactic.AdditiveCombination` omitted from the
-observer's module list. Keep the original module in the build and
-include both `ChallengeDeps` and `Solution` in the export. Compress
-`LathDeclarations.jsonl` with gzip. From the Lath checkout run
+library objects with the 17-result entry solution. Use the zeta23
+environment above, the current release preview binary, a fresh results
+directory and an absent destination for the recovered manuscripts.
 
 ```sh
+python3 -m unittest -v tests.formal_zeta_library.Reference.test_targets
+observations="$LATH_FORMAL_RESULTS/RP10-library"
+cmp "$observations/RP10-library.json" docs/evidence/RP10-library.json
 python3 -m tools.recover_zeta "$LATH_FORMAL_MATH_ROOT" \
-  "$observations/LathDeclarations.jsonl.gz" "$new_directory"
+  "$observations/physical/LathDeclarations.jsonl.gz" "$new_directory"
+diff -r "$new_directory/Zeta23" docs/milestones/zeta23/Zeta23
 ```
+
+The [observers](../tests/formal_zeta_library.py) keep the original
+`Zeta23.FromPNTPlus.Tactic.AdditiveCombination` in the build and target
+audit. The physical term and dependency walks start at every declaration
+in the other 189 modules, including `ChallengeDeps` and `Solution`. Both
+walks independently check the copies in the object files. The two lists
+of owners and copies must agree byte for byte. The graph rooted at the
+17 targets must agree with the separate target audit.
 
 The reader checks the 190-module import graph and the typed fingerprint
 of 6,148 physical declarations before writing any source. It preserves

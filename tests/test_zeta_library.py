@@ -1,0 +1,93 @@
+"""Offline mutations of the zeta23 physical inventory and dependency checks."""
+
+import json
+from types import SimpleNamespace
+import unittest
+
+from tests.formal_audit import encode
+from tests.formal_reference import ROOT
+from tests.formal_zeta_library import check_tactic, closures, compare_edges, observation_modules
+from tools.formal_projects import digest
+from tools.formal_zeta import COMPLETE, fingerprint
+from tools.recover_zeta import RECORDS, TACTIC, TACTIC_IMPORTS
+
+
+class Inventory(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.record = json.loads((ROOT / "docs/evidence/RP10-library.json").read_bytes())
+
+    def test_inventory(self):
+        data = self.record
+        self.assertEqual(fingerprint(data["records"]), RECORDS)
+        imports = {name: value["imports"] for name, value in data["modules"].items()}
+        self.assertEqual(fingerprint({**imports, TACTIC: TACTIC_IMPORTS}), COMPLETE)
+        project = SimpleNamespace(modules=[*imports, TACTIC], library=[TACTIC])
+        self.assertEqual(observation_modules(project), tuple(imports))
+        project.modules.remove("Solution")
+        with self.assertRaisesRegex(ValueError, "Missing zeta23 module"):
+            observation_modules(project)
+        unique = set()
+        for module, info in data["modules"].items():
+            rows = data["records"][module]
+            self.assertEqual((len(rows), digest(encode(rows))), (info["count"], info["recordsSHA256"]))
+            unique.update(rows)
+        self.assertEqual(unique, data["axioms"].keys())
+        self.assertEqual(len(unique), 6108)
+        self.assertEqual(sum(len(group) for group in data["records"].values()), 6148)
+
+    def test_elaboration_tools(self):
+        original = self.record["tactic"]
+        candidate = dict(original, declarations=[])
+        helper = original["declarations"][0]
+        row = dict(module="Solution", dependencies=[])
+        check_tactic(original, candidate, {"target": row})
+        for wrong in (original, dict(candidate, imports=[])):
+            with self.assertRaisesRegex(ValueError, "Retained elaboration"):
+                check_tactic(original, wrong, {})
+        with self.assertRaisesRegex(ValueError, "Changed original"):
+            check_tactic(candidate, candidate, {})
+        for name, info in [(helper, row), ("target", dict(row, module=TACTIC)),
+                           ("target", dict(row, dependencies=[helper]))]:
+            with self.assertRaisesRegex(ValueError, "Dependency on omitted"):
+                check_tactic(original, candidate, {name: info})
+
+    def test_physical_edges(self):
+        group = SimpleNamespace(declarations=[dict(display="t")],
+                                dependencies=lambda _: [("A", 1)])
+        record = dict(kind="theorem", unsafe=False, partial=False)
+        info = dict(kind="theorem", dependencies=["A.1"])
+        compare_edges(group, {"t": record}, {"t": info})
+        for change in [dict(unsafe=True), dict(partial=True), dict(kind="definition")]:
+            with self.assertRaisesRegex(ValueError, "Unreviewed declaration"):
+                compare_edges(group, {"t": dict(record, **change)}, {"t": info})
+        with self.assertRaisesRegex(ValueError, "Different operands"):
+            compare_edges(group, {"t": record}, {"t": dict(info, dependencies=[])})
+
+    def test_owners_axioms_and_target_graph(self):
+        active = {"M": dict(declarations=["target", "extra"])}
+        use = dict(module="M", kind="theorem", dependencies=["propext"])
+        axiom = dict(module="Init", kind="axiom", dependencies=[])
+        other = dict(module="M", kind="def", dependencies=[])
+        graph = dict(target=use, propext=axiom, extra=other)
+        reachable = dict(target=use, propext=axiom)
+        used = dict(module="M", axioms=["propext"])
+        collected = dict(target=used, extra=dict(module="M", axioms=[]))
+
+        def check(reports=collected, seen=reachable, dependencies=graph):
+            return closures(active, {"target", "extra"}, dependencies, reports, seen, ["target"])
+
+        self.assertEqual(check(), {"target": ["propext"], "extra": []})
+        with self.assertRaisesRegex(ValueError, "Incomplete axiom"):
+            check(dict(target=used))
+        for change in [dict(axioms=[]), dict(module="N")]:
+            with self.assertRaisesRegex(ValueError, "Wrong axiom"):
+                check(dict(collected, target=dict(used, **change)))
+        with self.assertRaisesRegex(ValueError, "Wrong active owner"):
+            check(dependencies=dict(graph, extra=dict(other, module="Foreign")))
+        for seen in [dict(target=use), graph, dict(reachable, target=other)]:
+            with self.assertRaisesRegex(ValueError, "Target dependencies"):
+                check(seen=seen)
+        for foreign in [dict(other, module="Challenge"), dict(other, kind="axiom")]:
+            with self.assertRaisesRegex(ValueError, "Invalid dependency|Unapproved axiom"):
+                check(dependencies=dict(graph, extra=foreign))

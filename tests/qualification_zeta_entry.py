@@ -47,6 +47,8 @@ def compare(project, imports, path, env, log, output):
 
 
 class Entry(unittest.TestCase):
+    task = TASK
+
     @classmethod
     def setUpClass(cls):
         if not os.environ.get("LATH_FORMAL_MATH_ROOT"):
@@ -62,7 +64,7 @@ class Entry(unittest.TestCase):
         selected, files, cls.imports, generated = prepare(cls.upstream, cls.inputs, graph,
                                                           RESULTS, complete=True)
         cls.project = selected
-        cls.output = output_directory(TASK)
+        cls.output = output_directory(cls.task)
         cls.log = []
         stack = ExitStack()
         cls.addClassCleanup(stack.close)
@@ -76,7 +78,7 @@ class Entry(unittest.TestCase):
         cls.artifacts = objects(cls.path, selected.import_roots)
         cls.lean = lean_env(cls.path, cls.env)
         cls.record = dict(
-            version=1, task=TASK, lath=git(ROOT, "rev-parse", "HEAD").decode().strip(),
+            version=1, task=cls.task, lath=git(ROOT, "rev-parse", "HEAD").decode().strip(),
             upstream=selected.revision, project=selected.directory, lean=selected.toolchain.lean,
             mathlib=selected.toolchain.mathlib, tools=selected.tools, lock=selected.manifest,
             packages=cls.pins, allowedAxioms=AXIOMS, headers=HEADERS, closure=COMPLETE,
