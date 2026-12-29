@@ -1245,12 +1245,12 @@ title = "Derive the change in squared error"
 priority = "P2"
 milestone = "v0.22"
 dependencies = ["AR02", "FS02", "IQ02"]
-status = "In Progress"
+status = "Done"
 acceptance = "Derive Q(t) - Q(a) = (t - a)((t + a)S - 2T) for every finite sample. Under aS = T derive the square gap. Replay both claims in Lean and compare each indexed row with the list formulation, preserving duplicates."
 verify = "python3 tools/qualify.py run LS01"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 574bc7ca262e64e17944d8f5c7da49de58fdbf1f. Reuse the AR02 polynomial row and import the IQ02 energy definition directly, adding its verified dependency. Compare both identities for arbitrary indexed samples with every list position, including repeated observations."
+evidence = "docs/evidence/LS01.md"
+commit = "73564e994c063a29cd65818f0bbe2b64444ac913"
+issues = "Four checks passed on the indexed gap and the comparison with lists. Both directions preserve the observation order. The editor showed all fifteen links and seven changed mathematical claims failed."
 weight = 4
 
 [[task]]
@@ -1259,12 +1259,12 @@ title = "Prove the best slope and treat degenerate data"
 priority = "P2"
 milestone = "v0.22"
 dependencies = ["LS01", "IQ02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "For S > 0 prove that every t distinct from T/S has larger loss. For S = 0 show that every slope has the same loss. Recover slope 4/5 and loss 9/5 on the two-row fixture. Reject unconditional uniqueness."
 verify = "python3 tools/qualify.py run LS02"
 evidence = ""
 commit = ""
-issues = "Keep the positive and zero cases explicit in the paper and in the verification report."
+issues = "Codex on work at /workspace/lath, base 73564e994c063a29cd65818f0bbe2b64444ac913. Separate positive and zero energy. Prove the unique quotient slope and constant loss without dividing in the zero branch. Check all four fixtures exactly and reject unconditional uniqueness."
 weight = 4
 
 [[task]]
