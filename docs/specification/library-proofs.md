@@ -171,6 +171,65 @@ The checked example maps every natural number to zero. The witnesses 1
 and 2 put zero in the intersection of the two images. A joint witness
 would give `1 = 2`. Thus no such witness exists.
 
+## Declare an operation and its laws
+
+[Operations.lath](../milestones/Operations.lath) and its
+[Lean counterpart](../milestones/Operations.lean) work over an
+arbitrary carrier `A : Type(u)`. A named commutative semigroup supplies
+a binary operation and two laws. Declaring a commutative monoid on the
+same carrier supplies those laws, an identity and both unit laws.
+
+```text
+theorem associate
+  implicit A : Type(u)
+  commutative semigroup p on A
+  let a : A
+  let b : A
+  let c : A
+  show a * b * c = a * (b * c)
+proof
+  by p.associativity(a, b, c)
+end
+```
+
+| Notation for a structure `p` | Meaning | Mathlib field |
+| --- | --- | --- |
+| `p.operation(a, b)` | The product of `a` and `b` | `mul` |
+| `p.associativity(a, b, c)` | `(a * b) * c = a * (b * c)` | `mul_assoc` |
+| `p.commutativity(a, b)` | `a * b = b * a` | `mul_comm` |
+| `p.identity` | The monoid identity | `one` |
+| `p.leftIdentity(a)` | `1 * a = a` | `one_mul` |
+| `p.rightIdentity(a)` | `a * 1 = a` | `mul_one` |
+
+Write the structures in one group after their carrier binders.
+One structure selects its own operation. With several structures,
+follow the group with the choice, as in the two-operation example.
+
+```text
+  commutative semigroup p on A
+  commutative semigroup q on A
+  use operation p
+```
+
+Now `a * b` uses `p`, while `q.operation(a, b)` uses `q`. Within
+this group `1` denotes the identity of the selected monoid. The
+semigroup alone cannot supply that identity. Group products with
+parentheses when combining them with other multiplicative operators.
+The compiler preserves left association and the original binder order.
+It rejects ambiguous choices, out-of-scope carriers, missing identities
+and wrong law arities before emission.
+
+The `algebra = 1` extension records the carrier binder, structure,
+selection, operation and law fields. Each `algebraUse` identifies its
+source, structure binder, carrier and projected field. The selected
+structure becomes a named instance binder. Other structures remain
+ordinary parameters. The Lean term explicitly projects every product,
+unit and law from its owner, even if another local instance of the
+same type is available. The reverse reader checks the projection owner
+by re-emission. The project checks types and the actual instance and
+field arguments. This extension handles `CommSemigroup` and
+`CommMonoid` with the declared operations.
+
 ## Recover a manuscript from generated Lean
 
 The preview command `lath-preview library-import` accepts a JSON object

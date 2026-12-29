@@ -3,6 +3,7 @@
 //! This produces inert, unverified candidates. Only an external project with
 //! an approved import list and a separate statement can check the result.
 
+mod algebra;
 mod parameters;
 mod read;
 pub use read::recover;
@@ -156,6 +157,15 @@ fn expression(g: &mut Graph, scope: &Scope, owner: &str, n: usize) -> Result<Str
             Ok(format!("(¬ {q})"))
         }
         "alternatives" | "conditions" | "predicate" | "quantity" | "factors" => {
+            if g.kind(n) == "factors"
+                && c[1..]
+                    .iter()
+                    .any(|&tail| g.text(g.children(tail)[0]) == "*")
+            {
+                if let Some(key) = algebra::selected(g, scope) {
+                    return algebra::product(g, scope, owner, &c, &key);
+                }
+            }
             let mut term = expression(g, scope, owner, c[0])?;
             if c.len() == 1 {
                 return Ok(term);
@@ -170,6 +180,8 @@ fn expression(g: &mut Graph, scope: &Scope, owner: &str, n: usize) -> Result<Str
             Ok(format!("({term})"))
         }
         "operand" => match (g.kind(c[0]), g.text(c[0])) {
+            ("algebraMember", _) => algebra::member(g, scope, owner, c[0]),
+            ("NUM", "1") => algebra::identity(g, scope, owner, c[0]),
             ("NUM", _) | ("domain", _) => Ok(g.words(c[0])),
             ("NAME", _) => {
                 let is_type = g.text(c[0]) == "Type";
@@ -448,6 +460,10 @@ impl Compiler<'_> {
         let keyword = if definition { "def" } else { "theorem" };
         let mut line = format!("{keyword} {}", quote(&exported));
         for b in g.all(n, "libraryBinder") {
+            if let Some(block) = g.one(b, "algebraGroup") {
+                line.push_str(&algebra::group(g, &mut scope, &id, block, &parameters)?);
+                continue;
+            }
             let fields = g.children(b);
             let form = text(g, fields[0]);
             let first = fields[1];
@@ -465,9 +481,7 @@ impl Compiler<'_> {
                 line.push_str(&format!(" (_ : {typ})"));
             } else {
                 let var = bind(g, &mut scope, &key, first, &form)?;
-                if definition {
-                    parameters.bind(g, first, body);
-                }
+                parameters.bind(g, first, body);
                 if form == "implicit" {
                     line.push_str(&format!(" {{{var} : {typ}}}"));
                 } else {
@@ -647,6 +661,9 @@ pub fn compile(source: &str) -> std::result::Result<Value, Error> {
             || (node.kind == "factorTail" && graph.text(node.children[0]) == "∩")
     }) {
         mir["extensions"]["setMembership"] = json!(1);
+    }
+    if graph.nodes.iter().any(|n| n.get("algebra").is_some()) {
+        mir["extensions"]["algebra"] = json!(1);
     }
     if !compiler.pointwise.is_empty() {
         mir["extensions"]["pointwise"] = json!(1);

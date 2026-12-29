@@ -1,0 +1,82 @@
+module Examples.Operations
+import Mathlib.Algebra.Group.Basic
+namespace Examples
+
+universe u
+
+theorem associate
+  implicit A : Type(u)
+  commutative semigroup p on A
+  let a : A
+  let b : A
+  let c : A
+  show a * b * c = a * (b * c)
+proof
+  by p.associativity(a, b, c)
+end
+
+theorem exchange
+  implicit A : Type(u)
+  commutative semigroup p on A
+  let a : A
+  let b : A
+  show a * b = b * a
+proof
+  by p.commutativity(a, b)
+end
+
+theorem identities
+  implicit A : Type(u)
+  commutative monoid p on A
+  let a : A
+  show 1 * a = a ∧ a * 1 = a
+proof
+  first part
+    by p.leftIdentity(a)
+  second part
+    by p.rightIdentity(a)
+end
+
+theorem inherited
+  implicit A : Type(u)
+  commutative monoid p on A
+  let a : A
+  let b : A
+  let c : A
+  show a * b * c = a * (b * c) ∧ a * b = b * a
+proof
+  first part
+    by p.associativity(a, b, c)
+  second part
+    by p.commutativity(a, b)
+end
+
+theorem selectFirst
+  implicit A : Type(u)
+  commutative semigroup p on A
+  commutative semigroup q on A
+  use operation p
+  let a : A
+  let b : A
+  show a * b = b * a ∧ q.operation(a, b) = q.operation(b, a)
+proof
+  first part
+    by p.commutativity(a, b)
+  second part
+    by q.commutativity(a, b)
+end
+
+theorem selectSecond
+  implicit A : Type(u)
+  commutative monoid p on A
+  commutative monoid q on A
+  use operation q
+  let a : A
+  let b : A
+  show 1 * a = a ∧ p.operation(b, p.identity) = b
+proof
+  first part
+    by q.leftIdentity(a)
+  second part
+    by p.rightIdentity(b)
+end

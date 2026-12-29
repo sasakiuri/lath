@@ -5,6 +5,107 @@ use serde_json::json;
 
 const EXAMPLE: &str = include_str!("../../../tests/formal/Alternatives.lath");
 
+const OPERATIONS: &str = include_str!("../../../docs/milestones/Operations.lath");
+
+#[test]
+fn named_structures_preserve_both_orders_and_inherited_laws() {
+    let report = mir::library::compile(OPERATIONS).unwrap();
+    let mir = &report["mir"];
+    assert_eq!(mir["extensions"]["algebra"], 1);
+    let structures: Vec<_> = mir["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|n| n.get("algebra"))
+        .collect();
+    assert_eq!(structures.len(), 8);
+    for (i, structure) in structures.iter().enumerate() {
+        let monoid = matches!(i, 2 | 3 | 6 | 7);
+        assert_eq!(structure["selected"], !matches!(i, 5 | 6));
+        assert_eq!(structure["hasIdentity"], monoid);
+        let laws = structure["laws"].as_array().unwrap();
+        assert_eq!(laws.len(), if monoid { 4 } else { 2 });
+        assert_eq!(laws[0]["name"], "associativity");
+        assert_eq!(laws[1]["name"], "commutativity");
+        if monoid {
+            assert_eq!(structure["extends"], "CommSemigroup");
+            assert_eq!(structure["identity"], "one");
+            assert_eq!(laws[2]["name"], "leftIdentity");
+            assert_eq!(laws[3]["name"], "rightIdentity");
+        }
+    }
+    let out = &report["emission"];
+    let back = recover(json!({"module":out["module"],"code":out["code"]}));
+    assert_eq!(back["emission"]["code"], out["code"]);
+    let text = back["source"].as_str().unwrap();
+    for fragment in [
+        "use operation p",
+        "use operation q",
+        "a * b * c = a * (b * c)",
+        "p.operation(b, p.identity)",
+        "by p.associativity(a, b, c)",
+        "by q.leftIdentity(a)",
+    ] {
+        assert!(text.contains(fragment), "{fragment}");
+    }
+}
+
+#[test]
+fn laws_require_the_right_structure_and_an_unambiguous_operation() {
+    for (old, new, code) in [
+        ("  use operation p\n", "", "algebra.ambiguous"),
+        ("use operation q", "use operation A", "algebra.choice"),
+        ("semigroup p on A", "semigroup p on X", "algebra.carrier"),
+        ("semigroup q on A", "semigroup p on A", "scope.duplicate"),
+        (
+            "p.associativity(a, b, c)",
+            "p.associativity(a, b)",
+            "algebra.arity",
+        ),
+        (
+            "p.commutativity(a, b)",
+            "p.leftIdentity(a)",
+            "algebra.identity",
+        ),
+        (
+            "p.commutativity(a, b)",
+            "a.commutativity(a, b)",
+            "algebra.structure",
+        ),
+        ("a * b * c", "a * b / c", "algebra.grouping"),
+        ("a * b * c", "1 * b * c", "algebra.identity"),
+        (
+            "p.commutativity(a, b)",
+            "z.commutativity(a, b)",
+            "scope.unknown",
+        ),
+    ] {
+        reject(&OPERATIONS.replacen(old, new, 1), code);
+    }
+    let result = mir::library::compile(OPERATIONS).unwrap();
+    let out = &result["emission"];
+    let code = out["code"].as_str().unwrap();
+    for changed in [
+        code.replace(
+            "[«p» : _root_.CommSemigroup «A»]",
+            "(«p» : _root_.CommSemigroup «A»)",
+        ),
+        code.replace(
+            "(«q» : _root_.CommSemigroup «A»)",
+            "[«q» : _root_.CommSemigroup «A»]",
+        ),
+        code.replace("«p».mul_comm", "«p».mul_one"),
+        code.replace("«q».mul «q».one", "«p».mul «q».one"),
+        code.replace("«q».mul «q».one", "«q».mul «p».one"),
+    ] {
+        assert_ne!(changed, code);
+        let input = json!({"module":out["module"],"code":changed});
+        let result = mir::library::recover(&input.to_string()).unwrap();
+        assert_eq!(result["state"], "rejected");
+        assert!(result["emission"].is_null());
+    }
+}
+
 const INTERSECTIONS: &str = include_str!("../../../docs/milestones/Intersections.lath");
 
 #[test]

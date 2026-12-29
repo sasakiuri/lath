@@ -85,7 +85,7 @@ witnesses at the step that fails.
 
 ### v0.17 · Algebra with explicit laws
 
-**AL01** gives an operation a carrier and named laws. Start with a
+**AL01** gives an [operation](Operations.lath) a carrier and named laws. Start with a
 commutative semigroup, then add an identity for a commutative monoid.
 **AL02** lets an author cite the laws in a calculation and inspect
 which structure supplies each step.

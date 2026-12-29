@@ -2,7 +2,7 @@
 //! No files or Lean commands are evaluated. Re-emission is only a syntax
 //! check. An independent project must still check the actual proof.
 
-use super::{compile, failure, qualified, quote, valid_external};
+use super::{algebra, compile, failure, qualified, quote, valid_external};
 use crate::{settings::sha256, Error};
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -34,6 +34,25 @@ fn delimiter(ch: char) -> bool {
     "()[]{}‖⟨⟩,:".contains(ch) || ch.is_whitespace()
 }
 
+// Bare field syntax represents the chosen product or unit. The explicit
+// application marker preserves a named projection, including a second law set.
+fn projection(token: &str) -> Option<(String, &'static str, bool)> {
+    let (owner, field) = token.rsplit_once('.')?;
+    let explicit = owner.starts_with('@');
+    let owner = name(owner.strip_prefix('@').unwrap_or(owner))?;
+    if !local(&owner) {
+        return None;
+    }
+    let (member, _, _, _) = algebra::MEMBERS
+        .iter()
+        .find(|(_, lean, ..)| *lean == field)?;
+    if explicit && !matches!(*member, "operation" | "identity") {
+        return None;
+    }
+    Some((owner, member, explicit))
+}
+
+#[derive(Clone)]
 struct Line<'a> {
     rest: &'a str,
     aliases: &'a BTreeMap<String, String>,
@@ -73,8 +92,64 @@ impl<'a> Line<'a> {
         name(self.next()?).filter(|s| local(s))
     }
 
+    fn structure(&mut self) -> Option<(bool, String, String)> {
+        let active = self.eat("[");
+        if !active {
+            self.need("(")?;
+        }
+        let binding = self.binder()?;
+        self.need(":")?;
+        let structure = match self.next()? {
+            algebra::SEMIGROUP => "semigroup",
+            algebra::MONOID => "monoid",
+            _ => return None,
+        };
+        let carrier = self.binder()?;
+        self.need(if active { "]" } else { ")" })?;
+        Some((
+            active,
+            format!("  commutative {structure} {binding} on {carrier}\n"),
+            binding,
+        ))
+    }
+
+    fn structures(&mut self) -> Option<String> {
+        let mut block = self.clone();
+        let mut chosen = None;
+        let mut count = 0;
+        let mut text = String::new();
+        loop {
+            let mut next = block.clone();
+            let Some((active, line, name)) = next.structure() else {
+                break;
+            };
+            if active {
+                if chosen.is_some() {
+                    return None;
+                }
+                chosen = Some(name);
+            }
+            count += 1;
+            text.push_str(&line);
+            block = next;
+        }
+        let selected = chosen?;
+        if count > 1 {
+            text.push_str(&format!("  use operation {selected}\n"));
+        }
+        self.rest = block.rest;
+        Some(text)
+    }
+
     fn atom(&mut self) -> Option<String> {
         let x = self.next()?;
+        if let Some((owner, member, explicit)) = projection(x) {
+            return match (member, explicit) {
+                ("identity", false) => Some("1".to_owned()),
+                ("operation", false) => None,
+                _ => Some(format!("{owner}.{member}")),
+            };
+        }
         if let Some(path) = x.strip_prefix("_root_.") {
             return self.aliases.get(&name(path)?).cloned();
         }
@@ -98,7 +173,15 @@ impl<'a> Line<'a> {
         if !self.eat("(") {
             return self.atom();
         }
-        let result = if self.eat("fun") {
+        let mut lookahead = self.clone();
+        let result = if matches!(
+            lookahead.next().and_then(projection),
+            Some((_, "operation", false))
+        ) {
+            // Re-emission checks the binder against the selected operation.
+            self.rest = lookahead.rest;
+            format!("{} * {}", self.expr(d)?, self.expr(d)?)
+        } else if self.eat("fun") {
             let x = self.binder()?;
             self.need("=>")?;
             format!("{x} ↦ {}", self.expr(d)?)
@@ -215,6 +298,10 @@ fn declaration(
         format!("{form} {actual}\n")
     };
     while !input.eat(":") {
+        if let Some(block) = input.structures() {
+            result.push_str(&block);
+            continue;
+        }
         if input.eat("[") {
             result.push_str(&format!("  instance {}\n", input.expr(0)?));
             input.need("]")?;
@@ -358,6 +445,10 @@ impl Request {
                     return None;
                 }
                 busy.insert(actual);
+            } else if matches!(token, algebra::SEMIGROUP | algebra::MONOID) {
+                continue;
+            } else if let Some((owner, ..)) = projection(token) {
+                busy.insert(owner);
             } else if let Some(global) = token.strip_prefix("_root_.") {
                 needed.insert(name(global)?);
             } else if token.starts_with('«') {

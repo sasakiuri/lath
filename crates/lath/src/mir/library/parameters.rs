@@ -29,6 +29,10 @@ fn inner(g: &Graph, mut n: usize) -> usize {
 }
 
 impl Parameters {
+    pub(super) fn carrier(&self, name: &str) -> bool {
+        self.types.contains(name)
+    }
+
     fn signature(&self, g: &Graph, n: usize) -> Option<Type> {
         let node = inner(g, n);
         if self.types.contains(g.text(node)) {
