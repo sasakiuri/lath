@@ -1,0 +1,54 @@
+  pinned headers 319 ef43e8abe2da65af97879b466513d77cff051eca051dd0fc7d1799a1f0939061
+  entry 17 targets over 188 upstream library modules plus ChallengeDeps
+  lake build Solution Challenge
+test_altered_bound (tests.qualification_zeta_entry.Entry.test_altered_bound) ... ERROR
+test_import_boundary (tests.qualification_zeta_entry.Entry.test_import_boundary) ...   rejected import Solution
+  rejected import Challenge
+  rejected import Minimal.Main
+  rejected import Zeta23.Final
+ok
+test_missing_target (tests.qualification_zeta_entry.Entry.test_missing_target) ...   rejected each single omission 17
+ok
+test_targets (tests.qualification_zeta_entry.Entry.test_targets) ...   lake env lean LathChallenge.lean
+  lake env lean LathAudit.lean
+  matched 17 targets and 18 proof bodies
+  reachable 72088 local 3471 origins 6121 copies 29
+  lake env comparator comparator.json
+  Running nanoda kernel on solution
+  Nanoda kernel accepts the solution
+  Running Lean default kernel on solution.
+  Lean default kernel accepts the solution
+  Your solution is okay!
+ok
+  report SHA256 506c448394d977364c9fedf4aadc8e272974691c3e0f947006705b071bdb1e68
+
+======================================================================
+ERROR: test_altered_bound (tests.qualification_zeta_entry.Entry.test_altered_bound)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/check-fd238384/tests/qualification_zeta_entry.py", line 103, in test_altered_bound
+    rejection = wrong_step(self.lean, code, "Type mismatch")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/check-fd238384/tests/formal_candidate.py", line 233, in wrong_step
+    require(proc.returncode == 1 and lean_error(text, reason),
+  File "/workspace/scratch/check-fd238384/tools/formal_projects.py", line 37, in require
+    raise ValueError(reason)
+ValueError: Unexpected mutation outcome 1 Wrong.lean:27:263: error: Application type mismatch: The argument
+  optimumAtOne
+has type
+  Zeta23.ThmD.cStar 1 = cMT
+but is expected to have type
+  Zeta23.ThmD.cStar 1 = cMT + 1
+in the application
+  congrArg
+    (fun c =>
+      ∀ epsilon > 0, ∃ threshold, ∀ T ≥ threshold, (2 - 1 / c - epsilon) * ↑(Ncount T (2 * T)) ≤ ↑(N0star T (2 * T)))
+    optimumAtOne
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 5742.452s
+
+FAILED (errors=1)
+usage: qualify.py [-h] {run,check,verify} ...
+qualify.py: error: Failing or interrupted suite

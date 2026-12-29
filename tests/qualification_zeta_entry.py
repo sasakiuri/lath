@@ -22,6 +22,14 @@ from tools.formal_zeta import COMPLETE, HEADERS, TARGETS, headers, project
 
 
 TASK = "RP10-entry"
+# On the 4.33.0-rc2 pin the first changed bound fails while applying
+# congrArg to the optimum identity. A generic type error is insufficient.
+BOUND_MISMATCH = (
+    "Application type mismatch: The argument\n"
+    "  optimumAtOne\nhas type\n  Zeta23.ThmD.cStar 1 = cMT\n"
+    "but is expected to have type\n  Zeta23.ThmD.cStar 1 = cMT + 1\n"
+    "in the application\n  congrArg\n"
+)
 
 
 def settings(root, upstream):
@@ -114,7 +122,7 @@ class Entry(unittest.TestCase):
         changed = original.replace(old, new, 1)
         self.assertNotEqual(changed, original)
         code = RESULTS.emit(changed)["emission"]["code"]
-        rejection = wrong_step(self.lean, code, "Type mismatch")
+        rejection = wrong_step(self.lean, code, BOUND_MISMATCH)
         self.record["controls"]["constant"] = dict(old=old, new=new, source=digest(changed.encode()),
                                                     **rejection)
         print("  rejected altered constant in", TARGETS[6], flush=True)

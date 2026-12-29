@@ -11,11 +11,28 @@ import tempfile
 import unittest
 
 from tests.formal_audit import check_comparator, read_records
+from tests.formal_candidate import lean_error
 from tests.formal_interval import specification
 from tests.formal_reference import ROOT
 from tests.formal_results import BRIDGE, ESTIMATES, RESULTS, operands, proof_shape, statements
+from tests.qualification_zeta_entry import BOUND_MISMATCH
 from tools.formal_projects import ANTHROPIC, digest, require
 from tools.formal_zeta import TARGETS, TOOLCHAIN
+
+
+class BoundControl(unittest.TestCase):
+    def test_changed_coefficient_must_fail_at_the_optimum_identity(self):
+        diagnostic = (
+            "Wrong.lean:27:263: error: Application type mismatch: The argument\n"
+            "  optimumAtOne\nhas type\n  Zeta23.ThmD.cStar 1 = cMT\n"
+            "but is expected to have type\n  Zeta23.ThmD.cStar 1 = cMT + 1\n"
+            "in the application\n  congrArg\n    (fun c => ...)\n    optimumAtOne\n"
+        )
+        self.assertTrue(lean_error(diagnostic, BOUND_MISMATCH))
+        for old, new in [("error:", "warning:"), ("cMT + 1", "cMT + 2"),
+                         ("optimumAtOne", "other"), ("congrArg", "congrFun")]:
+            self.assertFalse(lean_error(diagnostic.replace(old, new), BOUND_MISMATCH))
+        self.assertFalse(lean_error("Wrong.lean:27:263: error: Type mismatch\n", BOUND_MISMATCH))
 
 
 class ComparatorArguments(unittest.TestCase):
