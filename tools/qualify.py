@@ -1418,10 +1418,10 @@ DIVISION_INPUTS = tuple(dict.fromkeys((
 SUITES["AR01"] = Suite(
     "tests.qualification_ar01",
     (
-        "RealDivision.test_roundtrip",
-        "RealDivision.test_premises",
-        "RealDivision.test_kernel_controls",
         "RealDivision.test_display",
+        "RealDivision.test_kernel_controls",
+        "RealDivision.test_premises",
+        "RealDivision.test_roundtrip",
     ),
     DIVISION_INPUTS, binaries=SUITES["H02"].binaries, executables=("lean", "lake"),
 )
