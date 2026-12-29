@@ -1,0 +1,66 @@
+test_display (tests.qualification_iq01.SignedOrder.test_display) ...   leftPositive The positive factor c is on the left. The direction of < is preserved. Comparison  x < y  from h Sign  0 < c  from hc
+  rightPositive The positive factor c is on the right. The direction of < is preserved. Comparison  x < y  from h Sign  0 < c  from hc
+  leftNegative The negative factor c is on the left. The direction of < is reversed. Comparison  x < y  from h Sign  c < 0  from hc
+  rightNegative The negative factor c is on the right. The direction of < is reversed. Comparison  x < y  from h Sign  c < 0  from hc
+  leftNonnegative The nonnegative factor c is on the left. The direction of ≤ is preserved. Comparison  x ≤ y  from h Sign  0 ≤ c  from hc
+  rightNonnegative The nonnegative factor c is on the right. The direction of ≤ is preserved. Comparison  x ≤ y  from h Sign  0 ≤ c  from hc
+  leftNonpositive The nonpositive factor c is on the left. The direction of ≤ is reversed. Comparison  x ≤ y  from h Sign  c ≤ 0  from hc
+  rightNonpositive The nonpositive factor c is on the right. The direction of ≤ is reversed. Comparison  x ≤ y  from h Sign  c ≤ 0  from hc
+  possiblyZero The nonnegative factor c is on the right. The direction of ≤ is preserved. Comparison  x ≤ y  from h (x < y) Sign  0 ≤ c  from hc This rule allows a zero factor, so it proves only ≤.
+  atZero The nonnegative factor 0 is on the right. The direction of ≤ is preserved. Comparison  x ≤ y  from h (x < y) Sign  0 ≤ 0  by reflexivity This rule allows a zero factor, so it proves only ≤.
+  sumWeak Comparison  a ≤ b  from first Comparison  c ≤ d  from second
+  sumStrict Comparison  a < b  from first Comparison  c < d  from second
+  sumStrictFirst Comparison  a < b  from first Comparison  c ≤ d  from second
+  sumStrictSecond Comparison  a ≤ b  from first Comparison  c < d  from second
+  productWeak a * c ≤ b * c ≤ b * d Comparison  a ≤ b  from first Comparison  c ≤ d  from second Sign  0 ≤ c  from hc Sign  0 ≤ b  from hb
+  productStrictFirst a * c < b * c ≤ b * d Comparison  a < b  from first Comparison  c ≤ d  from second Sign  0 < c  from hc Sign  0 ≤ b  from hb
+  productStrictSecond a * c < a * d ≤ b * d Comparison  a ≤ b  from first Comparison  c < d  from second Sign  0 < a  from ha Sign  0 ≤ d  from hd
+  differenceFactor The positive factor b - a is on the left. The direction of < is preserved. Comparison  x < y  from h Sign  0 < (b - a)  from gap
+ok
+test_kernel_controls (tests.qualification_iq01.SignedOrder.test_kernel_controls) ...   Lean rejected (x y c : ℝ) (h : x < y) (hc : 0 ≤ c) : x * c < y * c := mul_lt_mul_of_pos_right h hc
+  Lean rejected (x y c : ℝ) (h : x < y) (hc : c < 0) : c * x < c * y := mul_lt_mul_of_neg_left h hc
+  Lean rejected (x y c : ℝ) (h : x < y) (hc : 0 < x) : x * c < y * c := mul_lt_mul_of_pos_right h hc
+  Lean rejected (x y : ℝ) (h : x < y) : x * 0 < y * 0 := mul_lt_mul_of_pos_right h (le_refl _)
+  Lean rejected (a b c d : ℝ) (h : a < b) (k : c ≤ d) (hc : 0 ≤ c) (hb : 0 ≤ b) : a * c < b * d := mul_lt_mul h k hc hb
+  Lean checked (x y : ℝ) : ¬ (x * 0 < y * 0) := by simp
+ok
+test_missing_signs (tests.qualification_iq01.SignedOrder.test_missing_signs) ...   derived 0 ≤ d from hc and second
+  leftPositive open 0 < c at bytes 116 153
+  leftNegative open c < 0 at bytes 114 151
+  rightNegative open c < 0 at bytes 117 154
+  leftNonpositive open c ≤ 0 at bytes 123 163
+  rightNonnegative open 0 ≤ c at bytes 124 164
+  productStrictFirst open 0 < c at bytes 177 207
+  productStrictSecond open 0 ≤ d at bytes 176 206
+  productWeak open 0 ≤ b at bytes 174 204
+  differenceFactor open 0 < (b - a) at bytes 134 171
+  sumStrictFirst open c < d at bytes 131 162
+  atZero open 0 < 0 at bytes 85 122
+ok
+test_roundtrip (tests.qualification_iq01.SignedOrder.test_roundtrip) ...   leftPositive ∀ (x y c : ℝ), x < y → 0 < c → c * x < c * y e225461a7f726f21be69a837845eac5b4b2c2b42dbb636571cc6103aa3f136aa
+  rightPositive ∀ (x y c : ℝ), x < y → 0 < c → x * c < y * c ab161be28224f628f92e99d073f070401c0e05f45cd0444e74d1cb1e31f1978e
+  leftNegative ∀ (x y c : ℝ), x < y → c < 0 → c * y < c * x 4659233cc1d829dff450620a09b92c70e725c04d6fcebd1ba7f3ccb2bd65f84c
+  rightNegative ∀ (x y c : ℝ), x < y → c < 0 → y * c < x * c 596cf754f41542f2756395ba7a99ab8f224714754825da8cd3211e3eea104e94
+  leftNonnegative ∀ (x y c : ℝ), x ≤ y → 0 ≤ c → c * x ≤ c * y 465570a6cd1903d975ffa8ca2983ecad2df2b7efc4cb04d7cf24e2f82e6eb922
+  rightNonnegative ∀ (x y c : ℝ), x ≤ y → 0 ≤ c → x * c ≤ y * c c3ae97232f1f6d3c366d3cbb1c4e27eb61ea5288af780740258eed03d6a197a0
+  leftNonpositive ∀ (x y c : ℝ), x ≤ y → c ≤ 0 → c * y ≤ c * x cdb6f046b11650c0f26fa805787b113508a127a53ba41816d6e3a87f530ff9d7
+  rightNonpositive ∀ (x y c : ℝ), x ≤ y → c ≤ 0 → y * c ≤ x * c 23ece5de8914722ff0ac0ea692d716492bb1beebb328e8ca7a3157318638bf56
+  possiblyZero ∀ (x y c : ℝ), x < y → 0 ≤ c → x * c ≤ y * c 08f2062233c7559c5e9df0adc6399a700b5f3d7400faa5dc7a9f3f25e95565d3
+  atZero ∀ (x y : ℝ), x < y → x * 0 ≤ y * 0 5e05ff8f3cb475f86e21ae327885e662f134c96db148a42223f1e0f94d814cad
+  sumWeak ∀ (a b c d : ℝ), a ≤ b → c ≤ d → a + c ≤ b + d 1fbd62a48813d3433915a23d341f82edf1ccf8c0a4265de28a8c3ba3cdbf074a
+  sumStrict ∀ (a b c d : ℝ), a < b → c < d → a + c < b + d 066390d27067c5c23064c9c9cbe53df507b2ea07a5a9bd60dff99caf94c4aca6
+  sumStrictFirst ∀ (a b c d : ℝ), a < b → c ≤ d → a + c < b + d 4e29146722751a57ed42542271c289b7936d6903f4967be225100cc5470586ee
+  sumStrictSecond ∀ (a b c d : ℝ), a ≤ b → c < d → a + c < b + d 1f2f27ff9b1e87d53ef88f459413db1a60c1bb90d21979558a1c896aae4ea75d
+  productWeak ∀ (a b c d : ℝ), a ≤ b → c ≤ d → 0 ≤ c → 0 ≤ b → a * c ≤ b * d e044a36ffb07be028dd9d5ad12ea85a0e2f4ff8f8b01cb5c59c021bdcaaede38
+  productStrictFirst ∀ (a b c d : ℝ), a < b → c ≤ d → 0 < c → 0 ≤ b → a * c < b * d e2875e646b15fb62fb119b36b8ff006b31fe2dcf111700ba41f1d7eac51f9dc0
+  productStrictSecond ∀ (a b c d : ℝ), a ≤ b → c < d → 0 < a → 0 ≤ d → a * c < b * d 029335f193ee5074f815be2fd17a60ed92da9c11db4537d08f2e1494a8249b2d
+  differenceFactor ∀ (x y a b : ℝ), x < y → 0 < b - a → (b - a) * x < (b - a) * y 3d13b709063e248fe918c61a7c177c9684ae5d86f8bdf508e264b73caf6e515c
+  SignedOrder.lean 18 exact proofs, no retained source
+  SignedOrder.lath 18 exact proofs, no retained source
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 127.712s
+
+OK
+Report SHA-256 1ef4c8833656492bbf9da86ae0b647641ab0facd31041022b10c3065a701b0cf

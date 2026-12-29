@@ -1217,12 +1217,12 @@ title = "Explain weak and strict inequality steps"
 priority = "P2"
 milestone = "v0.21"
 dependencies = ["AR01", "ML02"]
-status = "In Progress"
+status = "Done"
 acceptance = "Display the factors, signs and exact premises when multiplying or combining inequalities. Preserve strictness for positive factors, reverse order for negative ones and allow only a weak conclusion for an arbitrary nonnegative factor. Reject a strict result at zero."
 verify = "python3 tools/qualify.py run IQ01"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 747c47a8a370df4cca7f7fd2d02c0c242a92e1b3. Show the factor, order direction and sign premise at each weak or strict comparison. Reject strictness at zero and keep unsolved sign obligations local to the step."
+evidence = "docs/evidence/IQ01.md"
+commit = "451172eb0acd7262ecf23c66396775042048ca2b"
+issues = "Both conversions and the editor matched 18 signed order proofs. Strict multiplication by zero fails in the service and in Lean. Products require the signs for their intermediate comparison."
 weight = 4
 
 [[task]]
@@ -1231,12 +1231,12 @@ title = "Characterize zero sums of real squares"
 priority = "P2"
 milestone = "v0.21"
 dependencies = ["IQ01", "FS02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Prove that the sum of squares is nonnegative and equals zero exactly when every entry is zero. Check the empty family and a single nonzero coordinate. Reject strict positivity inferred only from a positive length."
 verify = "python3 tools/qualify.py run IQ02"
 evidence = ""
 commit = ""
-issues = "Expose the step from a zero sum of nonnegative terms to each zero summand."
+issues = "Codex on work at /workspace/lath, base 451172eb0acd7262ecf23c66396775042048ca2b. Expose each square bound, recover every coordinate from zero energy and prove positivity from the first nonzero coordinate. Check the empty family, a single nonzero row and a nonempty zero family."
 weight = 4
 
 [[task]]
