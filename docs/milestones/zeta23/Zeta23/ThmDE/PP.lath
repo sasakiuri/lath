@@ -1,0 +1,508 @@
+-- Adapted from Anthropic's zeta23/Zeta23/ThmDE/PP.lean.
+-- Recovered from checked declarations at 6bb031d7ecd6f25331359cd20e5d4333f389da9b.
+-- Upstream notices follow.
+-- /-
+-- Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+-- Released under Apache 2.0 license as described in the file LICENSE.
+-- SPDX-License-Identifier: Apache-2.0
+-- -/
+-- /-
+-- Zeta23/ThmDE/PP.lean.  The §7.1 partial-summation step for a
+-- Dirichlet character: [thm:E] proof (iii) "Σ_{(n,q)=1} Λ(n)²/n = (log²x)/2 + O_q(log x)"
+-- ([eq:cheb2a] for n coprime to q, Zeta23.ThmE.ChebyshevMertensCoprime.cheb2a) fed into the abstract
+-- Abel-summation lemma Zeta23.ThmD.abel_sum_close:
+--   Σ_{n≤X,(n,q)=1} Λ(n)²/n · g(log n) = ∫_0^L g(y)·y dy + O_q(L²)   (g C¹, |g'| ≤ 2, g ≡ 0 on [L,∞)).
+-- -/
+module Zeta23.ThmDE.PP
+import Zeta23.ThmD.PP
+import Zeta23.ThmE.PPChi
+explicit arguments
+
+use "AddCommMonoid.toAddMonoid" as toAddMonoid
+use "AddGroupWithOne.toAddMonoidWithOne" as toAddMonoidWithOne
+use "AddMonoid.toAddZeroClass" as toAddZeroClass
+use "AddMonoidWithOne.toAddMonoid" as AddMonoidWithOne_toAddMonoid
+use "AddMonoidWithOne.toNatCast" as toNatCast
+use "AddMonoidWithOne.toOne" as toOne
+use "AddZero.toZero" as toZero
+use "AddZeroClass.toAddZero" as toAddZero
+use "And" as And
+use "And.intro" as intro
+use "ArithmeticFunction" as ArithmeticFunction
+use "ArithmeticFunction.instFunLikeNat" as instFunLikeNat
+use "ArithmeticFunction.map_zero" as map_zero
+use "ArithmeticFunction.vonMangoldt" as vonMangoldt
+use "ArithmeticFunction.vonMangoldt_apply_one" as vonMangoldt_apply_one
+use "Bool" as Bool
+use "CharP.cast_eq_zero" as cast_eq_zero
+use "CharP.ofCharZero" as ofCharZero
+use "CommGroupWithZero.toDivisionCommMonoid" as toDivisionCommMonoid
+use "Continuous" as Continuous
+use "DFunLike.coe" as coe
+use "DenselyNormedField.toNontriviallyNormedField" as toNontriviallyNormedField
+use "Differentiable" as Differentiable
+use "DivInvMonoid.toDiv" as toDiv
+use "DivisionCommMonoid.toDivisionMonoid" as toDivisionMonoid
+use "DivisionMonoid.toDivInvOneMonoid" as toDivInvOneMonoid
+use "DivisionSemiring.toGroupWithZero" as toGroupWithZero
+use "DivisionSemiring.toSemiring" as toSemiring
+use "Eq" as Eq
+use "Eq.mp" as mp
+use "Eq.mpr" as mpr
+use "Eq.refl" as Eq_reflexivity
+use "Eq.trans" as trans
+use "Exists" as Exists
+use "Exists.casesOn" as casesOn
+use "Exists.intro" as Exists_intro
+use "False" as False
+use "Field.toSemifield" as toSemifield
+use "Finset" as Finset
+use "Finset.Ioc" as Ioc
+use "Finset.filter" as filter
+use "Finset.instSetLike" as instSetLike
+use "Finset.sum" as sum
+use "Finset.sum_congr" as sum_congr
+use "Finset.sum_filter" as sum_filter
+use "FloorRing.toFloorSemiring" as toFloorSemiring
+use "FloorSemiring.instCharZero" as instCharZero
+use "GroupWithZero.toMonoidWithZero" as toMonoidWithZero
+use "HAdd.hAdd" as hAdd
+use "HDiv.hDiv" as hDiv
+use "HMul.hMul" as hMul
+use "HPow.hPow" as hPow
+use "HSub.hSub" as hSub
+use "InnerProductSpace.toNormedSpace" as toNormedSpace
+use "IsOrderedAddMonoid.toAddLeftMono" as toAddLeftMono
+use "IsOrderedRing.toPosMulMono" as toPosMulMono
+use "LE.le" as le
+use "LT.lt" as lt
+use "Lattice.toSemilatticeInf" as toSemilatticeInf
+use "Mathlib.Meta.NormNum.instAtLeastTwo" as instAtLeastTwo
+use "Mathlib.Meta.NormNum.isNat_ofNat" as isNat_ofNat
+use "Mathlib.Meta.Positivity.pos_of_isNat" as pos_of_isNat
+use "MeasureTheory.MeasureSpace.volume" as volume
+use "Membership.mem" as mem
+use "Monoid.toNPow" as toNPow
+use "MonoidWithZero.toMulZeroOneClass" as toMulZeroOneClass
+use "MulZeroClass.toZero" as MulZeroClass_toZero
+use "MulZeroClass.zero_mul" as zero_mul
+use "MulZeroOneClass.toMulZeroClass" as toMulZeroClass
+use "NPow.toPow" as toPow
+use "Nat" as Nat
+use "Nat.Coprime" as Coprime
+use "Nat.ble" as ble
+use "Nat.cast" as cast
+use "Nat.cast_one" as cast_one
+use "Nat.coprime_one_left_eq_true" as coprime_one_left_eq_true
+use "Nat.coprime_zero_left._simp_1" as coprime_zero_left_simp_1
+use "Nat.floor" as floor
+use "Nat.instAddMonoidWithOne" as instAddMonoidWithOne
+use "Nat.instAtLeastTwoHAddOfNat" as instAtLeastTwoHAddOfNat
+use "Nat.instCharZero" as Nat_instCharZero
+use "Nat.instDecidableCoprime" as instDecidableCoprime
+use "Nat.instLocallyFiniteOrder" as instLocallyFiniteOrder
+use "Nat.instNeZeroSucc" as instNeZeroSucc
+use "Nat.instPreorder" as instPreorder
+use "NontriviallyNormedField.toNormedField" as toNormedField
+use "NormedAddCommGroup.toSeminormedAddCommGroup" as toSeminormedAddCommGroup
+use "NormedField.toField" as toField
+use "Not" as Not
+use "OfNat.ofNat" as ofNat
+use "OfNat.ofNat_ne_zero._simp_1" as ofNat_ne_zero_simp_1
+use "One.toOfNat1" as toOfNat1
+use "PartialOrder.toPreorder" as toPreorder
+use "Preorder.toLE" as toLE
+use "PseudoMetricSpace.toUniformSpace" as toUniformSpace
+use "RCLike.toInnerProductSpaceReal" as toInnerProductSpaceReal
+use "Real" as Real
+use "Real.denselyNormedField" as denselyNormedField
+use "Real.exp" as exp
+use "Real.instAdd" as instAdd
+use "Real.instAddCommGroup" as instAddCommGroup
+use "Real.instAddCommMonoid" as instAddCommMonoid
+use "Real.instAddCommSemigroup" as instAddCommSemigroup
+use "Real.instAddGroup" as instAddGroup
+use "Real.instAddMonoid" as instAddMonoid
+use "Real.instDivInvMonoid" as instDivInvMonoid
+use "Real.instField" as instField
+use "Real.instFloorRing" as instFloorRing
+use "Real.instIsOrderedAddMonoid" as instIsOrderedAddMonoid
+use "Real.instIsOrderedRing" as instIsOrderedRing
+use "Real.instLE" as instLE
+use "Real.instLT" as instLT
+use "Real.instMonoid" as instMonoid
+use "Real.instMonoidWithZero" as instMonoidWithZero
+use "Real.instMul" as instMul
+use "Real.instNatCast" as instNatCast
+use "Real.instNontrivial" as instNontrivial
+use "Real.instPreorder" as Real_instPreorder
+use "Real.instRCLike" as instRCLike
+use "Real.instRing" as instRing
+use "Real.instSub" as instSub
+use "Real.instZero" as instZero
+use "Real.lattice" as lattice
+use "Real.linearOrder" as linearOrder
+use "Real.log" as log
+use "Real.measureSpace" as measureSpace
+use "Real.normedAddCommGroup" as normedAddCommGroup
+use "Real.partialOrder" as partialOrder
+use "Real.pseudoMetricSpace" as pseudoMetricSpace
+use "Real.semiring" as semiring
+use "Right.add_pos_of_nonneg_of_pos" as add_pos_of_nonneg_of_pos
+use "Ring.toAddGroupWithOne" as toAddGroupWithOne
+use "Ring.toSemiring" as Ring_toSemiring
+use "Semifield.toCommGroupWithZero" as toCommGroupWithZero
+use "Semifield.toDivisionSemiring" as toDivisionSemiring
+use "SemilatticeInf.toPartialOrder" as toPartialOrder
+use "Semiring.toModule" as toModule
+use "SetLike.instMembership" as instMembership
+use "True" as True
+use "UniformSpace.toTopologicalSpace" as toTopologicalSpace
+use "Zero.toOfNat0" as toOfNat0
+use "Zeta23.PrimeSide.primeRange" as primeRange
+use "Zeta23.ThmD.abel_sum_close" as abel_sum_close
+use "Zeta23.ThmE.ChebyshevMertensCoprime" as ChebyshevMertensCoprime
+use "Zeta23.ThmE.ChebyshevMertensCoprime.cheb2a" as cheb2a
+use "Zeta23.ThmE.sumA2gCoprime" as sumA2gCoprime
+use "abs" as abs
+use "abs_nonneg" as abs_nonneg
+use "congr" as congr
+use "congrArg" as congrArg
+use "congrFun'" as congrFun_prime
+use "covariant_swap_add_of_covariant_add" as covariant_swap_add_of_covariant_add
+use "deriv" as deriv
+use "dite" as dite
+use "div_one" as div_one
+use "div_zero" as div_zero
+use "eq_self" as eq_self
+use "id" as id
+use "if_neg" as if_neg
+use "if_pos" as if_pos
+use "instDecidableEqNat" as instDecidableEqNat
+use "instHAdd" as instHAdd
+use "instHDiv" as instHDiv
+use "instHMul" as instHMul
+use "instHPow" as instHPow
+use "instHSub" as instHSub
+use "instMulZeroClassOfSemiring" as instMulZeroClassOfSemiring
+use "instOfNatAtLeastTwo" as instOfNatAtLeastTwo
+use "instOfNatNat" as instOfNatNat
+use "intervalIntegral" as intervalIntegral
+use "ite" as ite
+use "ite_cond_eq_true" as ite_cond_eq_true
+use "ite_congr" as ite_congr
+use "ite_self" as ite_self
+use "le_of_lt" as le_of_lt
+use "mul_nonneg" as mul_nonneg
+use "not_false_eq_true" as not_false_eq_true
+use "of_eq_true" as of_eq_true
+use "rfl" as reflexivity
+use "zero_pow" as zero_pow
+
+-- ∀ {q : ℕ},
+--   Zeta23.ThmE.ChebyshevMertensCoprime q →
+--     ∃ C,
+--       0 < C ∧
+--         ∀ (L X : ℝ) (g : ℝ → ℝ),
+--           8 ≤ L →
+--             X = Real.exp L →
+--               Differentiable ℝ g →
+--                 Continuous (deriv g) →
+--                   (∀ (y : ℝ), |deriv g y| ≤ 2) →
+--                     (∀ (y : ℝ), L ≤ y → g y = 0) →
+--                       |Zeta23.ThmE.sumA2gCoprime q X g - ∫ (y : ℝ) in 0..L, g y * y| ≤ C * L ^ 2
+theorem sumA2gCoprime_close as "Zeta23.ThmDE.sumA2gCoprime_close"
+  abbreviate ChebyshevMertensCoprim_1(q) = ChebyshevMertensCoprime(q)
+  abbreviate Exists_1 = Exists{1}(Real)
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate ofNat_2 = ofNat_1(0)
+  abbreviate toOfNat0_1 = toOfNat0{0}(Real)
+  abbreviate ofNat_3 = ofNat_2(toOfNat0_1(instZero))
+  abbreviate lt_1 = lt{0}(Real, instLT, ofNat_3)
+  abbreviate And_1(C) = And(lt_1(C))
+  abbreviate condition_1 = ∀ (a : Real), Real
+  abbreviate le_1 = le{0}(Real)
+  abbreviate le_2 = le_1(instLE)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate ofNat_4 = ofNat{0}(Nat)
+  abbreviate ofNat_5 = ofNat_1(8, instOfNatAtLeastTwo_1(8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_4(7, instOfNatNat(7)), instNeZeroSucc(ofNat_4(6, instOfNatNat(6))))))
+  abbreviate le_3(L) = le_2(ofNat_5, L)
+  abbreviate Eq_1 = Eq{1}(Real)
+  abbreviate Eq_2(L, X) = Eq_1(X, exp(L))
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Real, denselyNormedField)
+  abbreviate toDivisionSemiring_1 = toDivisionSemiring{0}(Real)
+  abbreviate toSemifield_1 = toSemifield{0}(Real)
+  abbreviate toModule_1 = toModule{0}(Real, toSemiring{0}(Real, toDivisionSemiring_1(toSemifield_1(toField{0}(Real, toNormedField{0}(Real, toNontriviallyNormedFi_1))))))
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace))
+  abbreviate Differentiable_1 = Differentiable{0, 0, 0}(Real, toNontriviallyNormedFi_1, Real, instAddCommGroup, toModule_1, toTopologicalSpace_1, Real, instAddCommGroup, toModule_1)
+  abbreviate Differentiable_2(g) = Differentiable_1(toTopologicalSpace_1, g)
+  abbreviate deriv_1 = deriv{0, 0}(Real, toNontriviallyNormedFi_1, Real, instAddCommGroup, toModule_1, toTopologicalSpace_1)
+  abbreviate Continuous_1(g) = Continuous{0, 0}(Real, Real, toTopologicalSpace_1, toTopologicalSpace_1, deriv_1(g))
+  abbreviate abs_1 = abs{0}(Real, lattice, instAddGroup)
+  abbreviate ofNat_6 = ofNat_1(2)
+  abbreviate instOfNatAtLeastTwo_2 = instOfNatAtLeastTwo_1(2)
+  abbreviate ofNat_7 = ofNat_4(1, instOfNatNat(1))
+  abbreviate ofNat_8 = ofNat_4(0, instOfNatNat(0))
+  abbreviate instAtLeastTwoHAddOfNa_1 = instAtLeastTwoHAddOfNat(ofNat_7, instNeZeroSucc(ofNat_8))
+  abbreviate ofNat_9 = ofNat_6(instOfNatAtLeastTwo_2(instNatCast, instAtLeastTwoHAddOfNa_1))
+  abbreviate condition_2(g) = ∀ (y : Real), le_2(abs_1(deriv_1(g, y)), ofNat_9)
+  abbreviate condition_3(L, g) = ∀ (y : Real), ∀ (a : le_2(L, y)), Eq_1(g(y), ofNat_3)
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub))
+  abbreviate intervalIntegral_1 = intervalIntegral{0}(Real, normedAddCommGroup, toNormedSpace{0, 0}(Real, Real, instRCLike, toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike)))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate volume_1 = volume{0}(Real, measureSpace)
+  abbreviate intervalIntegral_2(L, g) = intervalIntegral_1((y : Real) ↦ hMul_1(g(y), y), ofNat_3, L, volume_1)
+  abbreviate hPow_1 = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))))
+  abbreviate ofNat_10 = ofNat_4(2, instOfNatNat(2))
+  abbreviate hPow_2(L) = hPow_1(L, ofNat_10)
+  abbreviate hMul_2(C, L) = hMul_1(C, hPow_2(L))
+  abbreviate condition_4(q, C, L, X, g) = ∀ (a : condition_3(L, g)), le_2(abs_1(hSub_1(sumA2gCoprime(q, X, g), intervalIntegral_2(L, g))), hMul_2(C, L))
+  abbreviate And_2(q, C) = And_1(C)(∀ (L : Real), ∀ (X : Real), ∀ (g : condition_1), ∀ (a : le_3(L)), ∀ (a_2 as "a" : Eq_2(L, X)), ∀ (a_3 as "a" : Differentiable_2(g)), ∀ (a_4 as "a" : Continuous_1(g)), ∀ (a_5 as "a" : condition_2(g)), condition_4(q, C, L, X, g))
+  show ∀ (implicit q : Nat), ∀ (hchebq : ChebyshevMertensCoprim_1(q)), Exists_1((C : Real) ↦ And_2(q, C))
+proof
+  abbreviate le_4(x) = le_2(ofNat_9, x)
+  abbreviate sum_1 = sum{0, 0}(Nat, Real, instAddCommMonoid)
+  abbreviate filter_1 = filter{0}(Nat)
+  abbreviate Coprime_1(n) = Coprime(n)
+  abbreviate Coprime_2(q, n) = Coprime_1(n)(q)
+  abbreviate instDecidableCoprime_1(a) = instDecidableCoprime(a)
+  abbreviate instDecidableCoprime_2(q, a) = instDecidableCoprime_1(a)(q)
+  abbreviate Ioc_1 = Ioc{0}(Nat, instPreorder, instLocallyFiniteOrder, ofNat_8)
+  abbreviate toFloorSemiring_1 = toFloorSemiring{0}(Real, instRing, linearOrder, instFloorRing)
+  abbreviate floor_1 = floor{0}(Real, semiring, partialOrder, toFloorSemiring_1)
+  abbreviate Ioc_2(x) = Ioc_1(floor_1(x))
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)))
+  abbreviate coe_1 = coe{1, 1, 1}(ArithmeticFunction{0}(Real, instZero), Nat, (x : Nat) ↦ Real, instFunLikeNat{0}(Real, instZero), vonMangoldt)
+  abbreviate cast_1 = cast{0}(Real, instNatCast)
+  abbreviate cast_2(n) = cast_1(n)
+  abbreviate hDiv_2(n) = hDiv_1(hPow_1(coe_1(n), ofNat_10), cast_2(n))
+  abbreviate map_1 = (n : Nat) ↦ hDiv_2(n)
+  abbreviate log_1(x) = log(x)
+  abbreviate hDiv_3(x) = hDiv_1(hPow_1(log_1(x), ofNat_10), ofNat_9)
+  abbreviate abs_2(q, x) = abs_1(hSub_1(sum_1(filter_1((n : Nat) ↦ Coprime_2(q, n), (a : Nat) ↦ instDecidableCoprime_2(q, a), Ioc_2(x)), map_1), hDiv_3(x)))
+  abbreviate condition_5(q, C) = ∀ (x : Real), ∀ (a : le_4(x)), le_2(abs_2(q, x), hMul_1(C, log_1(x)))
+  abbreviate map_2(q) = (C : Real) ↦ condition_5(q, C)
+  abbreviate condition_6(q, C, L, X, g) = ∀ (a : condition_3(L, g)), le_2(abs_1(hSub_1(sumA2gCoprime(q, X, g), intervalIntegral_2(L, g))), hMul_2(C, L))
+  abbreviate And_3(q, C) = And_1(C)(∀ (L : Real), ∀ (X : Real), ∀ (g : condition_1), ∀ (a : le_3(L)), ∀ (a_2 as "a" : Eq_2(L, X)), ∀ (a_3 as "a" : Differentiable_2(g)), ∀ (a_4 as "a" : Continuous_1(g)), ∀ (a_5 as "a" : condition_2(g)), condition_6(q, C, L, X, g))
+  abbreviate condition_7 = ∀ (a : Nat), Real
+  abbreviate ite_1 = ite{1}(Real)
+  abbreviate hMul_3(C, t) = hMul_1(C, log_1(t))
+  abbreviate condition_8(C, c, t) = ∀ (a : le_4(t)), le_2(abs_1(hSub_1(sum_1(Ioc_2(t), (k : Nat) ↦ c(k)), hDiv_3(t))), hMul_3(C, t))
+  abbreviate hSub_2(q, t) = hSub_1(sum_1(filter_1((n : Nat) ↦ Coprime_1(n)(q), (a : Nat) ↦ instDecidableCoprime_1(a)(q), Ioc_2(t)), map_1), hDiv_3(t))
+  abbreviate Coprime_3(q, a) = Coprime_1(a)(q)
+  abbreviate instDecidableCoprime_3(q, a) = instDecidableCoprime_1(a)(q)
+  abbreviate map_3(q) = (a : Nat) ↦ instDecidableCoprime_3(q, a)
+  abbreviate Ioc_3(t) = Ioc_1(floor_1(t))
+  abbreviate sum_2(q, t) = sum_1(filter_1((a : Nat) ↦ Coprime_3(q, a), map_3(q), Ioc_3(t)), (a : Nat) ↦ hDiv_2(a))
+  abbreviate log_2(t) = log(t)
+  abbreviate hDiv_4(t) = hDiv_1(hPow_1(log_2(t), ofNat_10), ofNat_9)
+  abbreviate hMul_4(C, t) = hMul_1(C, log_2(t))
+  abbreviate toZero_1 = toZero{0}(Real)
+  abbreviate toAddZero_1 = toAddZero{0}(Real)
+  abbreviate toAddZeroClass_1 = toAddZeroClass{0}(Real)
+  abbreviate ofNat_11 = ofNat_2(toOfNat0_1(toZero_1(toAddZero_1(toAddZeroClass_1(toAddMonoid{0}(Real, instAddCommMonoid))))))
+  abbreviate sum_3(q, t) = sum_1(Ioc_3(t), (a : Nat) ↦ ite_1(Coprime_3(q, a), instDecidableCoprime_3(q, a), hDiv_2(a), ofNat_11))
+  abbreviate congrArg_1 = congrArg{1, 1}(Real)
+  abbreviate congrArg_2 = congrArg_1(Prop)
+  abbreviate hSub_3(a) = hSub_1(a)
+  abbreviate log_3(t) = log(t)
+  abbreviate map_4(C, t) = (a as "_a" : Real) ↦ le_2(abs_1(hSub_3(a)(hDiv_1(hPow_1(log_3(t), ofNat_10), ofNat_9))), hMul_1(C, log_3(t)))
+  abbreviate sum_filter_1 = sum_filter{0, 0}(Nat, Real)
+  abbreviate mp_1(q, C, t) = mp{0}(le_2(abs_1(hSub_1(sum_2(q, t), hDiv_4(t))), hMul_4(C, t)), le_2(abs_1(hSub_1(sum_3(q, t), hDiv_4(t))), hMul_4(C, t)), congrArg_2(sum_2(q, t), sum_3(q, t), map_4(C, t), sum_filter_1(Ioc_3(t), instAddCommMonoid, (n : Nat) ↦ Coprime_3(q, n), map_3(q), map_1)))
+  abbreviate sumA2gCoprime_1(q) = sumA2gCoprime(q)
+  abbreviate condition_9(q, C, L, X, g) = ∀ (a : condition_2(g)), ∀ (a_2 as "a" : condition_3(L, g)), le_2(abs_1(hSub_1(sumA2gCoprime_1(q)(X, g), intervalIntegral_2(L, g))), hMul_2(C, L))
+  abbreviate map_5(q) = (C : Real) ↦ And_1(C)(∀ (L : Real), ∀ (X : Real), ∀ (g : condition_1), ∀ (a : le_3(L)), ∀ (a_2 as "a" : Eq_2(L, X)), ∀ (a_3 as "a" : Differentiable_2(g)), ∀ (a_4 as "a" : Continuous_1(g)), condition_9(q, C, L, X, g))
+  abbreviate hAdd_1 = hAdd{0, 0, 0}(Real, Real, Real, instHAdd{0}(Real, instAdd))
+  abbreviate hMul_5 = hMul_1(ofNat_9)
+  abbreviate abs_3(C) = abs_1(C)
+  abbreviate hMul_6(C) = hMul_5(abs_3(C))
+  abbreviate ofNat_12 = ofNat_1(10)
+  abbreviate instOfNatAtLeastTwo_3 = instOfNatAtLeastTwo_1(10)
+  abbreviate ofNat_13 = ofNat_12(instOfNatAtLeastTwo_3(instNatCast, instAtLeastTwoHAddOfNat(ofNat_4(9, instOfNatNat(9)), instNeZeroSucc(ofNat_4(8, instOfNatNat(8))))))
+  abbreviate hAdd_2(C) = hAdd_1(hMul_6(C), ofNat_13)
+  abbreviate hMul_7(C, L) = hMul_1(hAdd_1(hMul_5(abs_1(C)), ofNat_13), hPow_2(L))
+  abbreviate condition_10(q, C, L, X, g) = ∀ (a : condition_3(L, g)), le_2(abs_1(hSub_1(sumA2gCoprime(q, X, g), intervalIntegral_2(L, g))), hMul_7(C, L))
+  abbreviate intro_1(q, C) = intro(lt_1(hAdd_2(C)), ∀ (L : Real), ∀ (X : Real), ∀ (g : condition_1), ∀ (a : le_3(L)), ∀ (a_2 as "a" : Eq_2(L, X)), ∀ (a_3 as "a" : Differentiable_2(g)), ∀ (a_4 as "a" : Continuous_1(g)), ∀ (a_5 as "a" : condition_2(g)), condition_10(q, C, L, X, g))
+  abbreviate toPreorder_1 = toPreorder{0}(Real)
+  abbreviate toPreorder_2 = toPreorder_1(partialOrder)
+  abbreviate covariant_swap_add_of__1 = covariant_swap_add_of_covariant_add{0}(Real)
+  abbreviate toLE_1 = toLE{0}(Real)
+  abbreviate toAddLeftMono_1 = toAddLeftMono{0}(Real, instAddCommMonoid, Real_instPreorder, instIsOrderedAddMonoid)
+  abbreviate covariant_swap_add_of__2 = covariant_swap_add_of__1((x1 : Real) ↦ (x2 : Real) ↦ le_1(toLE_1(toPreorder_2), x1, x2), instAddCommSemigroup, toAddLeftMono_1)
+  abbreviate instMulZeroClassOfSemi_1 = instMulZeroClassOfSemiring{0}(Real, semiring)
+  abbreviate pos_of_isNat_1 = pos_of_isNat{0}(Real)
+  abbreviate toAddMonoidWithOne_1 = toAddMonoidWithOne{0}(Real, toAddGroupWithOne{0}(Real, instRing))
+  abbreviate isNat_ofNat_1 = isNat_ofNat{0}(Real, toAddMonoidWithOne_1)
+  abbreviate Eq_reflexivity_1 = Eq_reflexivity{1}(Real)
+  abbreviate toNatCast_1 = toNatCast{0}(Real, toAddMonoidWithOne_1)
+  abbreviate pos_of_isNat_2 = pos_of_isNat_1(ofNat_9, 2, semiring, partialOrder, instIsOrderedRing, instNontrivial, isNat_ofNat_1(ofNat_9, 2, Eq_reflexivity_1(ofNat_6(instOfNatAtLeastTwo_2(toNatCast_1, instAtLeastTwo(0))))))
+  abbreviate Eq_reflexivity_2 = Eq_reflexivity{1}(Bool)
+  abbreviate ble_1 = ble(ofNat_7)
+  abbreviate mul_nonneg_1(C) = mul_nonneg{0}(Real, instMulZeroClassOfSemi_1, ofNat_9, abs_3(C), toPreorder_2, toPosMulMono{0}(Real, semiring, partialOrder, instIsOrderedRing), le_of_lt{0}(Real, toPreorder_2, ofNat_3, ofNat_9, pos_of_isNat_2(Eq_reflexivity_2(ble_1(2)))))
+  abbreviate map_6(x1) = (x2 : Real) ↦ le_1(toLE_1(toPreorder_1(toPartialOrder{0}(Real, toSemilatticeInf{0}(Real, lattice)))), x1, x2)
+  abbreviate add_pos_of_nonneg_of_p_1(C) = add_pos_of_nonneg_of_pos{0}(Real, toAddZeroClass_1(instAddMonoid), toPreorder_2, covariant_swap_add_of__2, hMul_6(C), ofNat_13, mul_nonneg_1(C)(abs_nonneg{0}(Real, lattice, instAddGroup, toAddLeftMono_1, covariant_swap_add_of__1((x1 : Real) ↦ map_6(x1), instAddCommSemigroup, toAddLeftMono_1), C)))
+  abbreviate pos_of_isNat_3 = pos_of_isNat_1(ofNat_13, 10, semiring, partialOrder, instIsOrderedRing, instNontrivial, isNat_ofNat_1(ofNat_13, 10, Eq_reflexivity_1(ofNat_12(instOfNatAtLeastTwo_3(toNatCast_1, instAtLeastTwo(8))))))
+  abbreviate log_4(n) = log(cast_2(n))
+  abbreviate le_5(c, L, X, g) = le_2(abs_1(hSub_1(sum_1(primeRange(X), (n : Nat) ↦ hMul_1(c(n), g(log_4(n)))), intervalIntegral_2(L, g))))
+  abbreviate term_1(c) = c(ofNat_8)
+  abbreviate Eq_3(c) = Eq_1(term_1(c))
+  abbreviate Eq_4(c) = Eq_3(c)(ofNat_3)
+  abbreviate trans_1 = trans{1}(Prop)
+  abbreviate MulZeroClass_toZero_1 = MulZeroClass_toZero{0}(Real)
+  abbreviate toMulZeroClass_1 = toMulZeroClass{0}(Real)
+  abbreviate toMulZeroOneClass_1 = toMulZeroOneClass{0}(Real)
+  abbreviate toSemifield_2 = toSemifield_1(instField)
+  abbreviate toGroupWithZero_1 = toGroupWithZero{0}(Real, toDivisionSemiring_1(toSemifield_2))
+  abbreviate ofNat_14 = ofNat_2(toOfNat0_1(MulZeroClass_toZero_1(toMulZeroClass_1(toMulZeroOneClass_1(toMonoidWithZero{0}(Real, toGroupWithZero_1))))))
+  abbreviate Eq_5 = Eq_1(ofNat_14)
+  abbreviate congrFun_prime_1 = congrFun_prime{1, 1}(Real)
+  abbreviate congrFun_prime_2 = congrFun_prime_1(Prop)
+  abbreviate congrArg_3 = congrArg_1(∀ (a : Real), Prop)
+  abbreviate trans_2 = trans{1}(Real)
+  abbreviate Coprime_4(q) = Coprime(ofNat_8, q)
+  abbreviate instDecidableCoprime_4(q) = instDecidableCoprime(ofNat_8, q)
+  abbreviate coe_2 = coe_1(ofNat_8)
+  abbreviate hPow_3 = hPow_1(coe_2)
+  abbreviate hPow_4 = hPow_3(ofNat_10)
+  abbreviate hDiv_5 = hDiv_1(hPow_4)
+  abbreviate cast_3 = cast_1(ofNat_8)
+  abbreviate hDiv_6 = hDiv_5(cast_3)
+  abbreviate ite_2(q) = ite_1(Coprime_4(q), instDecidableCoprime_4(q), hDiv_6, ofNat_3)
+  abbreviate congrFun_prime_3 = congrFun_prime{1, 1}(Nat, Real)
+  abbreviate congrFun_prime_4(q, c, hcdef) = congrFun_prime_3(c, (n : Nat) ↦ ite_1(Coprime_1(n)(q), instDecidableCoprime_1(n)(q), hDiv_2(n), ofNat_3), hcdef)
+  abbreviate Eq_6 = Eq{1}(Nat)
+  abbreviate Eq_7(q) = Eq_6(q, ofNat_7)
+  abbreviate instDecidableEqNat_1(q) = instDecidableEqNat(q, ofNat_7)
+  abbreviate ite_congr_1(q) = ite_congr{1}(Real, Coprime_4(q), Eq_7(q), hDiv_6, ofNat_3, ofNat_14, ofNat_3, instDecidableCoprime_4(q), instDecidableEqNat_1(q))
+  abbreviate ofNat_15 = ofNat_2(toOfNat0_1(MulZeroClass_toZero_1(toMulZeroClass_1(toMulZeroOneClass_1(instMonoidWithZero)))))
+  abbreviate hDiv_7 = hDiv_1(ofNat_15)
+  abbreviate ofNat_16 = ofNat_2(toOfNat0_1(toZero_1(toAddZero_1(toAddZeroClass_1(AddMonoidWithOne_toAddMonoid{0}(Real, toAddMonoidWithOne_1))))))
+  abbreviate congr_1 = congr{1, 1}(Real)
+  abbreviate congr_2 = congr_1(Real)
+  abbreviate congrArg_4 = congrArg_1(condition_1)
+  abbreviate hPow_5 = hPow_1(ofNat_3)
+  abbreviate hPow_6 = hPow_5(ofNat_10)
+  abbreviate congrArg_5 = congrArg_1(condition_7)
+  abbreviate trans_3 = trans_2(hPow_4, hPow_6, ofNat_15, congrFun_prime_3(hPow_3, hPow_5, congrArg_5(coe_2, ofNat_3, hPow_1, map_zero{0}(Real, instZero, vonMangoldt)), ofNat_10))
+  abbreviate Eq_8 = Eq_6(ofNat_10, ofNat_8)
+  abbreviate Not_1 = Not(Eq_8)
+  abbreviate trans_4 = trans_1(Not_1, Not(False), True, congrArg{1, 1}(Prop, Prop, Eq_8, False, Not, ofNat_ne_zero_simp_1{0}(Nat, instAddMonoidWithOne, Nat_instCharZero, 2, instAtLeastTwoHAddOfNa_1)))
+  abbreviate zero_pow_1 = zero_pow{0}(Real, instMonoidWithZero, ofNat_10, of_eq_true(Not_1, trans_4(not_false_eq_true)))
+  abbreviate cast_eq_zero_1 = cast_eq_zero{0}(Real, toAddMonoidWithOne_1, ofNat_8, ofCharZero{0}(Real, toAddMonoidWithOne_1, instCharZero{0}(Real, Ring_toSemiring{0}(Real, instRing), partialOrder, toFloorSemiring_1)))
+  abbreviate trans_5 = trans_2(hDiv_6, hDiv_7(ofNat_16), ofNat_14, congr_2(hDiv_5, hDiv_7, cast_3, ofNat_16, congrArg_4(hPow_4, ofNat_15, hDiv_1, trans_3(zero_pow_1)), cast_eq_zero_1))
+  abbreviate trans_6(q) = trans_2(ite_2(q), ite_1(Eq_7(q), instDecidableEqNat_1(q), ofNat_14, ofNat_3), ofNat_14, ite_congr_1(q)(coprime_zero_left_simp_1(q), (a : Eq_7(q)) ↦ trans_5(div_zero{0}(Real, toGroupWithZero_1, ofNat_15)), (a : Not(Eq_7(q))) ↦ Eq_reflexivity_1(ofNat_3)))
+  abbreviate congrArg_6(q, c, hcdef) = congrArg_3(term_1(c), ofNat_14, Eq_1, trans_2(term_1(c), ite_2(q), ofNat_14, congrFun_prime_4(q, c, hcdef)(ofNat_8), trans_6(q)(ite_self{1}(Real, Eq_7(q), instDecidableEqNat_1(q), ofNat_14))))
+  abbreviate eq_self_1 = eq_self{1}(Real)
+  abbreviate of_eq_true_1(q, c, hcdef) = of_eq_true(Eq_4(c), trans_1(Eq_4(c), Eq_5(ofNat_3), True, congrFun_prime_2(Eq_3(c), Eq_5, congrArg_6(q, c, hcdef), ofNat_3), eq_self_1(ofNat_14)))
+  abbreviate term_2(c) = c(ofNat_7)
+  abbreviate Eq_9(c) = Eq_1(term_2(c))
+  abbreviate Eq_10(c) = Eq_9(c)(ofNat_3)
+  abbreviate Eq_11 = Eq_1(ofNat_15)
+  abbreviate Coprime_5(q) = Coprime(ofNat_7, q)
+  abbreviate instDecidableCoprime_5(q) = instDecidableCoprime(ofNat_7, q)
+  abbreviate coe_3 = coe_1(ofNat_7)
+  abbreviate hPow_7 = hPow_1(coe_3)
+  abbreviate hPow_8 = hPow_7(ofNat_10)
+  abbreviate hDiv_8 = hDiv_1(hPow_8)
+  abbreviate cast_4 = cast_1(ofNat_7)
+  abbreviate hDiv_9 = hDiv_8(cast_4)
+  abbreviate ite_3(q) = ite_1(Coprime_5(q), instDecidableCoprime_5(q), hDiv_9, ofNat_3)
+  abbreviate ofNat_17 = ofNat_1(1, toOfNat1{0}(Real, toOne{0}(Real, toAddMonoidWithOne_1)))
+  abbreviate trans_7 = trans_2(hPow_8, hPow_6, ofNat_15, congrFun_prime_3(hPow_7, hPow_5, congrArg_5(coe_3, ofNat_3, hPow_1, vonMangoldt_apply_one), ofNat_10), zero_pow_1)
+  abbreviate trans_8 = trans_2(hDiv_9, hDiv_7(ofNat_17), ofNat_15, congr_2(hDiv_8, hDiv_7, cast_4, ofNat_17, congrArg_4(hPow_8, ofNat_15, hDiv_1, trans_7), cast_one{0}(Real, toAddMonoidWithOne_1)))
+  abbreviate trans_9(q) = trans_2(ite_3(q), hDiv_9, ofNat_15, ite_cond_eq_true{1}(Real, Coprime_5(q), instDecidableCoprime_5(q), hDiv_9, ofNat_3, coprime_one_left_eq_true(q)), trans_8(div_one{0}(Real, toDivInvOneMonoid{0}(Real, toDivisionMonoid{0}(Real, toDivisionCommMonoid{0}(Real, toCommGroupWithZero{0}(Real, toSemifield_2)))), ofNat_15)))
+  abbreviate congrFun_prime_5(q, c, hcdef) = congrFun_prime_2(Eq_9(c), Eq_11, congrArg_3(term_2(c), ofNat_15, Eq_1, trans_2(term_2(c), ite_3(q), ofNat_15, congrFun_prime_4(q, c, hcdef)(ofNat_7), trans_9(q))))
+  abbreviate abel_sum_close_1(q, C, c, hcdef) = abel_sum_close(c, C, of_eq_true_1(q, c, hcdef), of_eq_true(Eq_10(c), trans_1(Eq_10(c), Eq_11(ofNat_3), True, congrFun_prime_5(q, c, hcdef)(ofNat_3), eq_self_1(ofNat_15))))
+  abbreviate abel_sum_close_2(q, C, c, hcdef, hC_prime, L, X, g, hL, hX, hgd, hg_primec, hg_primele) = abel_sum_close_1(q, C, c, hcdef)(hC_prime, L, X, g, hL, hX, hgd, hg_primec, hg_primele)
+  abbreviate term_3(g, n) = g(log_4(n))
+  abbreviate map_7(c, g) = (n : Nat) ↦ hMul_1(c(n), term_3(g, n))
+  abbreviate sum_4(c, X, g) = sum_1(primeRange(X), map_7(c, g))
+  abbreviate Eq_12(q, c, X, g) = Eq_1(sumA2gCoprime_1(q)(X, g), sum_4(c, X, g))
+  abbreviate Coprime_6(q, n) = Coprime_1(n)(q)
+  abbreviate map_8(q) = (n : Nat) ↦ Coprime_6(q, n)
+  abbreviate instDecidableCoprime_6(q, a) = instDecidableCoprime_1(a)(q)
+  abbreviate map_9(q) = (a : Nat) ↦ instDecidableCoprime_6(q, a)
+  abbreviate Ioc_4(X) = Ioc_1(floor_1(X))
+  abbreviate hMul_8(g, n) = hMul_1(hDiv_2(n), term_3(g, n))
+  abbreviate map_10(g) = (n : Nat) ↦ hMul_8(g, n)
+  abbreviate Eq_13(q, X, g) = Eq_1(sum_1(filter_1(map_8(q), map_9(q), Ioc_4(X)), map_10(g)))
+  abbreviate sum_5(X) = sum_1(Ioc_4(X))
+  abbreviate sum_6(c, X, g) = sum_5(X)(map_7(c, g))
+  abbreviate Eq_14(q, c, X, g) = Eq_13(q, X, g)(sum_6(c, X, g))
+  abbreviate map_11(q, g) = (a : Nat) ↦ ite_1(Coprime_6(q, a), instDecidableCoprime_6(q, a), hMul_8(g, a), ofNat_11)
+  abbreviate sum_7(q, X, g) = sum_5(X)(map_11(q, g))
+  abbreviate Eq_15(q, c, X, g) = Eq_1(sum_7(q, X, g), sum_6(c, X, g))
+  abbreviate Eq_16 = Eq{1}(Prop)
+  abbreviate Ioc_5(X) = Ioc_1(floor_1(X))
+  abbreviate map_12(c, g) = (n : Nat) ↦ hMul_1(c(n), g(log_4(n)))
+  abbreviate congrArg_7(q, c, X, g) = congrArg_2(sum_1(filter_1((a : Nat) ↦ Coprime_6(q, a), map_9(q), Ioc_4(X)), (a : Nat) ↦ hMul_8(g, a)), sum_7(q, X, g), (a as "_a" : Real) ↦ Eq_1(a, sum_1(Ioc_5(X), map_12(c, g))))
+  abbreviate mpr_1(q, c, X, g) = mpr{0}(Eq_14(q, c, X, g), Eq_15(q, c, X, g), id{0}(Eq_16(Eq_14(q, c, X, g), Eq_15(q, c, X, g)), congrArg_7(q, c, X, g)(sum_filter_1(Ioc_4(X), instAddCommMonoid, map_8(q), map_9(q), map_10(g)))))
+  abbreviate Finset_1 = Finset{0}(Nat)
+  abbreviate Coprime_7(q, n) = Coprime(n, q)
+  abbreviate instDecidableCoprime_7(q, n) = instDecidableCoprime(n, q)
+  abbreviate ite_4(q, n) = ite_1(Coprime_7(q, n), instDecidableCoprime_7(q, n))
+  abbreviate cast_5(n) = cast_1(n)
+  abbreviate hDiv_10(n) = hDiv_1(hPow_1(coe_1(n), ofNat_10), cast_5(n))
+  abbreviate term_4(g, n) = g(log(cast_5(n)))
+  abbreviate Eq_17(q, g, n) = Eq_1(ite_4(q, n)(hMul_1(hDiv_10(n), term_4(g, n)), ofNat_11))
+  abbreviate term_5(c, n) = c(n)
+  abbreviate hMul_9(c, n) = hMul_1(term_5(c, n))
+  abbreviate hMul_10(c, g, n) = hMul_9(c, n)(term_4(g, n))
+  abbreviate Eq_18(q, c, g, n) = Eq_17(q, g, n)(hMul_10(c, g, n))
+  abbreviate ite_5(q, n) = ite_4(q, n)(hDiv_10(n), ofNat_3)
+  abbreviate hMul_11(q, n) = hMul_1(ite_5(q, n))
+  abbreviate hMul_12(q, g, n) = hMul_11(q, n)(term_4(g, n))
+  abbreviate Eq_19(q, g, n) = Eq_17(q, g, n)(hMul_12(q, g, n))
+  abbreviate congrFun_prime_6 = congrFun_prime_1(Real)
+  abbreviate congrFun_prime_7(q, c, hcdef, n) = congrFun_prime_3(c, (n_2 as "n" : Nat) ↦ ite_1(Coprime_1(n_2)(q), instDecidableCoprime_1(n_2)(q), hDiv_2(n_2), ofNat_3), hcdef, n)
+  abbreviate id_1(q, c, hcdef, g, n) = id{0}(Eq_16(Eq_18(q, c, g, n), Eq_19(q, g, n)), congrArg_2(hMul_10(c, g, n), hMul_12(q, g, n), Eq_17(q, g, n), congrFun_prime_6(hMul_9(c, n), hMul_11(q, n), congrArg_4(term_5(c, n), ite_5(q, n), hMul_1, congrFun_prime_7(q, c, hcdef, n)), term_4(g, n))))
+  abbreviate Coprime_8(q, n) = Coprime(n, q)
+  abbreviate instDecidableCoprime_8(q, n) = instDecidableCoprime(n, q)
+  abbreviate ite_6(q, n) = ite_1(Coprime_8(q, n), instDecidableCoprime_8(q, n))
+  abbreviate cast_6(n) = cast_1(n)
+  abbreviate hDiv_11(n) = hDiv_1(hPow_1(coe_1(n), ofNat_10), cast_6(n))
+  abbreviate hMul_13(n) = hMul_1(hDiv_11(n))
+  abbreviate term_6(g, n) = g(log(cast_6(n)))
+  abbreviate hMul_14(g, n) = hMul_13(n)(term_6(g, n))
+  abbreviate ite_7(q, g, n) = ite_6(q, n)(hMul_14(g, n), ofNat_11)
+  abbreviate Eq_20(q, g, n) = Eq_1(ite_7(q, g, n))
+  abbreviate ite_8(q, n) = ite_6(q, n)(hDiv_11(n), ofNat_3)
+  abbreviate hMul_15(q, n) = hMul_1(ite_8(q, n))
+  abbreviate hMul_16(q, g, n) = hMul_15(q, n)(term_6(g, n))
+  abbreviate Eq_21(q, g, n) = Eq_20(q, g, n)(hMul_16(q, g, n))
+  abbreviate mpr_2(q, g, n) = mpr{0}(Eq_21(q, g, n))
+  abbreviate Eq_22(g, n) = Eq_1(hMul_14(g, n))
+  abbreviate Eq_23(g, n) = Eq_22(g, n)(hMul_14(g, n))
+  abbreviate Eq_24(q, g, n) = Eq_16(Eq_21(q, g, n))
+  abbreviate congr_3(q, g, n) = congr_1(Prop, Eq_20(q, g, n))
+  abbreviate congrArg_8(q, g, n) = congrArg_3(ite_7(q, g, n))
+  abbreviate if_pos_1(q, n, h) = if_pos{1}(Coprime_8(q, n), instDecidableCoprime_8(q, n), h, Real)
+  abbreviate congrFun_prime_8(q, n) = congrFun_prime_6(hMul_15(q, n))
+  abbreviate congrArg_9(q, n) = congrArg_4(ite_8(q, n))
+  abbreviate congr_4(q, g, n, h) = congr_3(q, g, n)(Eq_22(g, n), hMul_16(q, g, n), hMul_14(g, n), congrArg_8(q, g, n)(hMul_14(g, n), Eq_1, if_pos_1(q, n, h)(hMul_14(g, n), ofNat_11)), congrFun_prime_8(q, n)(hMul_13(n), congrArg_9(q, n)(hDiv_11(n), hMul_1, if_pos_1(q, n, h)(hDiv_11(n), ofNat_3)), term_6(g, n)))
+  abbreviate dite_1(q, g, n) = dite{0}(Eq_19(q, g, n), Coprime_7(q, n), instDecidableCoprime_7(q, n), (h : Coprime_7(q, n)) ↦ mpr_2(q, g, n)(Eq_23(g, n), id{0}(Eq_24(q, g, n)(Eq_23(g, n)), congr_4(q, g, n, h)), of_eq_true(Eq_23(g, n), eq_self_1(hMul_14(g, n)))))
+  abbreviate Eq_25 = Eq_1(ofNat_11)
+  abbreviate hMul_17 = hMul_1(ofNat_3)
+  abbreviate hMul_18(g, n) = hMul_17(term_6(g, n))
+  abbreviate Eq_26(g, n) = Eq_25(hMul_18(g, n))
+  abbreviate if_neg_1(q, n, h) = if_neg{1}(Coprime_8(q, n), instDecidableCoprime_8(q, n), h, Real)
+  abbreviate congr_5(q, g, n, h) = congr_3(q, g, n)(Eq_25, hMul_16(q, g, n), hMul_18(g, n), congrArg_8(q, g, n)(ofNat_11, Eq_1, if_neg_1(q, n, h)(hMul_14(g, n), ofNat_11)), congrFun_prime_8(q, n)(hMul_17, congrArg_9(q, n)(ofNat_3, hMul_1, if_neg_1(q, n, h)(hDiv_11(n), ofNat_3)), term_6(g, n)))
+  abbreviate ofNat_18 = ofNat_2(toOfNat0_1(MulZeroClass_toZero_1(instMulZeroClassOfSemi_1)))
+  abbreviate trans_10(g, n) = trans_1(Eq_26(g, n), Eq_25(ofNat_18), True, congrArg_2(hMul_18(g, n), ofNat_18, Eq_25, zero_mul{0}(Real, instMulZeroClassOfSemi_1, term_6(g, n))), eq_self_1(ofNat_11))
+  abbreviate mpr_3(q, c, hcdef, g, n) = mpr{0}(Eq_18(q, c, g, n), Eq_19(q, g, n), id_1(q, c, hcdef, g, n), dite_1(q, g, n)((h : Not(Coprime_7(q, n))) ↦ mpr_2(q, g, n)(Eq_26(g, n), id{0}(Eq_24(q, g, n)(Eq_26(g, n)), congr_5(q, g, n, h)), of_eq_true(Eq_26(g, n), trans_10(g, n)))))
+  abbreviate sum_congr_1(q, c, hcdef, X, g) = sum_congr{0, 0}(Nat, Real, Ioc_4(X), Ioc_4(X), instAddCommMonoid, map_11(q, g), map_7(c, g), reflexivity{1}(Finset_1, Ioc_4(X)), (n : Nat) ↦ (x : mem{0, 0}(Nat, Finset_1, instMembership{0, 0}(Finset_1, Nat, instSetLike{0}(Nat)), Ioc_5(X), n)) ↦ mpr_3(q, c, hcdef, g, n))
+  abbreviate sumA2gCoprime_2(q, X, g) = sumA2gCoprime(q, X, g)
+  abbreviate intervalIntegral_3(L, g) = intervalIntegral_1((y : Real) ↦ hMul_1(g(y), y), ofNat_3, L, volume_1)
+  abbreviate hMul_19(C, L) = hMul_1(hAdd_1(hMul_5(abs_1(C)), ofNat_13), hPow_1(L, ofNat_10))
+  abbreviate le_6(q, C, L, X, g) = le_2(abs_1(hSub_1(sumA2gCoprime_2(q, X, g), intervalIntegral_3(L, g))), hMul_19(C, L))
+  abbreviate sum_8(c, X, g) = sum_1(primeRange(X), map_12(c, g))
+  abbreviate le_7(C, c, L, X, g) = le_2(abs_1(hSub_1(sum_8(c, X, g), intervalIntegral_3(L, g))), hMul_19(C, L))
+  abbreviate hSub_4(L, g, a) = hSub_3(a)(intervalIntegral_1((y : Real) ↦ hMul_1(g(y), y), ofNat_3, L, volume_1))
+  abbreviate congrArg_10(q, C, c, L, X, g) = congrArg_2(sumA2gCoprime_2(q, X, g), sum_8(c, X, g), (a as "_a" : Real) ↦ le_2(abs_1(hSub_4(L, g, a)), hMul_1(hAdd_1(hMul_5(abs_1(C)), ofNat_13), hPow_1(L, ofNat_10))))
+  abbreviate step_1(q, C, c, hcdef, L, X, g, h) = have e : Eq_12(q, c, X, g) = id{0}(Eq_12(q, c, X, g), id{0}(Eq_13(q, X, g)(sum_4(c, X, g)), mpr_1(q, c, X, g)(sum_congr_1(q, c, hcdef, X, g)))) in mpr{0}(le_6(q, C, L, X, g), le_7(C, c, L, X, g), id{0}(Eq_16(le_6(q, C, L, X, g), le_7(C, c, L, X, g)), congrArg_10(q, C, c, L, X, g)(e)), h)
+  abbreviate map_13(q, C, c, hcdef, hC_prime, L, X) = (g : condition_1) ↦ (hL : le_3(L)) ↦ (hX : Eq_2(L, X)) ↦ (hgd : Differentiable_2(g)) ↦ (hg_primec as "hg'c" : Continuous_1(g)) ↦ (hg_primele as "hg'le" : condition_2(g)) ↦ (hgsupp : condition_3(L, g)) ↦ have h : le_5(c, L, X, g)(hMul_7(C, L)) = abel_sum_close_2(q, C, c, hcdef, hC_prime, L, X, g, hL, hX, hgd, hg_primec, hg_primele)(hgsupp) in step_1(q, C, c, hcdef, L, X, g, h)
+  abbreviate step_2(q, C, hC, c, hcdef) = have hC_prime as "hC₀'" : ∀ (t : Real), condition_8(C, c, t) = (t : Real) ↦ (ht : le_4(t)) ↦ have this : le_2(abs_1(hSub_2(q, t)), hMul_3(C, t)) = hC(t, ht) in mp_1(q, C, t)(this) in Exists_intro{1}(Real, map_5(q), hAdd_2(C), intro_1(q, C)(add_pos_of_nonneg_of_p_1(C)(pos_of_isNat_3(Eq_reflexivity_2(ble_1(10)))), (L : Real) ↦ (X : Real) ↦ map_13(q, C, c, hcdef, hC_prime, L, X)))
+  abbreviate step_3(q, C, hC) = let c : condition_7 = (n : Nat) ↦ ite_1(Coprime_1(n)(q), instDecidableCoprime_1(n)(q), hDiv_2(n), ofNat_3) in have hcdef : Eq{1}(condition_7, c, (n : Nat) ↦ ite_1(Coprime_2(q, n), instDecidableCoprime_2(q, n), hDiv_2(n), ofNat_3)) = reflexivity{1}(condition_7, c) in step_2(q, C, hC, c, hcdef)
+  abbreviate casesOn_1(q, hchebq) = casesOn{1}(Real, map_2(q), (x : Exists_1(map_2(q))) ↦ Exists_1((C : Real) ↦ And_3(q, C)), cheb2a(q, hchebq), (C as "C₀" : Real) ↦ (hC as "hC₀" : condition_5(q, C)) ↦ step_3(q, C, hC))
+  by (implicit q : Nat) ↦ (hchebq : ChebyshevMertensCoprim_1(q)) ↦ casesOn_1(q, hchebq)
+end

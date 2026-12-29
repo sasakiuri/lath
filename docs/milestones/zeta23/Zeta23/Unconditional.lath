@@ -1,0 +1,142 @@
+-- Adapted from Anthropic's zeta23/Zeta23/Unconditional.lean.
+-- Recovered from checked declarations at 6bb031d7ecd6f25331359cd20e5d4333f389da9b.
+-- Upstream notices follow.
+-- /-
+-- Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+-- Released under Apache 2.0 license as described in the file LICENSE.
+-- SPDX-License-Identifier: Apache-2.0
+-- -/
+-- /-
+-- Zeta23/Unconditional.lean — auditor's entry point.
+--
+-- ONE theorem, NO hypotheses: at least two thirds of the nontrivial zeros of the Riemann zeta
+-- function lie on the critical line (asymptotic proportion, dyadic and cumulative ε-forms), together
+-- with Theorems B (half are simple and on the line) and C (three quarters are distinct).
+--
+-- To audit: (1) #print axioms Zeta23.thmA₀ — expect [propext, Classical.choice, Quot.sound];
+-- (2) read the definitions below — everything the statement mentions is defined in
+-- Zeta23/Statement.lean from Mathlib's riemannZeta and analyticOrderAt alone:
+--   * IsNontrivialZero ρ  ↔  riemannZeta ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1
+--   * zeroMult ρ = (analyticOrderAt riemannZeta ρ).toNat   (the multiplicity)
+--   * Ncount T₁ T₂  = Σ_{ρ : IsNontrivialZero, T₁ < ρ.im ≤ T₂} zeroMult ρ   (finite sum, proved)
+--   * N0star T₁ T₂  = #{ρ in that window : ρ.re = 1/2}                       (distinct, on-line)
+--   * N0simple, Ndist, N0, Nsimple — the simple/distinct/multiplicity variants ([eq:trivialchain]).
+-- The proof formalizes the paper "More than two thirds of the zeros of the Riemann zeta function lie
+-- on the critical line", including proofs of all its analytic inputs:
+-- Weil's explicit formula, the Riemann–von Mangoldt counts, the Montgomery–Vaughan weighted Hilbert
+-- inequality, Stirling for Γ'/Γ, and the Chebyshev–Mertens prime bounds.
+-- -/
+module Zeta23.Unconditional
+import Zeta23.Final
+explicit arguments
+
+use "DivInvMonoid.toDiv" as toDiv
+use "Exists" as Exists
+use "GE.ge" as ge
+use "GT.gt" as gt
+use "HDiv.hDiv" as hDiv
+use "HMul.hMul" as hMul
+use "HSub.hSub" as hSub
+use "LE.le" as le
+use "Nat" as Nat
+use "Nat.cast" as cast
+use "Nat.instAtLeastTwoHAddOfNat" as instAtLeastTwoHAddOfNat
+use "Nat.instNeZeroSucc" as instNeZeroSucc
+use "OfNat.ofNat" as ofNat
+use "One.toOfNat1" as toOfNat1
+use "Real" as Real
+use "Real.instDivInvMonoid" as instDivInvMonoid
+use "Real.instLE" as instLE
+use "Real.instLT" as instLT
+use "Real.instMul" as instMul
+use "Real.instNatCast" as instNatCast
+use "Real.instOne" as instOne
+use "Real.instSub" as instSub
+use "Real.instZero" as instZero
+use "Zero.toOfNat0" as toOfNat0
+use "Zeta23.N0simple" as N0simple
+use "Zeta23.N0star" as N0star
+use "Zeta23.Ncount" as Ncount
+use "Zeta23.Ndist" as Ndist
+use "Zeta23.thmA₀" as thmA
+use "Zeta23.thmA₀_cumulative" as thmA_cumulative
+use "Zeta23.thmB₀" as thmB
+use "Zeta23.thmC₀" as thmC
+use "instHDiv" as instHDiv
+use "instHMul" as instHMul
+use "instHSub" as instHSub
+use "instOfNatAtLeastTwo" as instOfNatAtLeastTwo
+use "instOfNatNat" as instOfNatNat
+
+-- ∀ ε > 0, ∃ T₀, ∀ T ≥ T₀, (1 / 2 - ε) * ↑(Zeta23.Ncount T (2 * T)) ≤ ↑(Zeta23.N0simple T (2 * T))
+theorem half_simple_on_critical_line as "Zeta23.half_simple_on_critical_line"
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), ofNat_1(1, toOfNat1{0}(Real, instOne)))
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 2, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(1, instOfNatNat(1)), instNeZeroSucc(ofNat_2(0, instOfNatNat(0)))))
+  abbreviate ofNat_3 = ofNat_1(2, instOfNatAtLeastTwo_1)
+  abbreviate cast_1 = cast{0}(Real, instNatCast)
+  abbreviate hMul_2(T) = hMul_1(ofNat_3, T)
+  abbreviate hMul_3(epsilon, T) = hMul_1(hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), hDiv_1(ofNat_3), epsilon), cast_1(Ncount(T, hMul_2(T))))
+  abbreviate condition_1(epsilon, T) = ∀ (T_2 as "T" : Real), ∀ (a : ge{0}(Real, instLE, T_2, T)), le{0}(Real, instLE, hMul_3(epsilon, T_2), cast_1(N0simple(T_2, hMul_2(T_2))))
+  abbreviate condition_2 = ∀ (epsilon as "ε" : Real), ∀ (a : gt{0}(Real, instLT, epsilon, ofNat_1(0, toOfNat0{0}(Real, instZero)))), Exists{1}(Real, (T as "T₀" : Real) ↦ condition_1(epsilon, T))
+  show condition_2
+proof
+  by thmB
+end
+
+-- ∀ ε > 0, ∃ T₀, ∀ T ≥ T₀, (3 / 4 - ε) * ↑(Zeta23.Ncount T (2 * T)) ≤ ↑(Zeta23.Ndist T (2 * T))
+theorem three_quarters_distinct as "Zeta23.three_quarters_distinct"
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate ofNat_3 = ofNat_2(1, instOfNatNat(1))
+  abbreviate cast_1 = cast{0}(Real, instNatCast)
+  abbreviate hMul_2(T) = hMul_1(ofNat_1(2, instOfNatAtLeastTwo_1(2, instNatCast, instAtLeastTwoHAddOfNat(ofNat_3, instNeZeroSucc(ofNat_2(0, instOfNatNat(0)))))), T)
+  abbreviate ofNat_4 = ofNat_2(2, instOfNatNat(2))
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), ofNat_1(3, instOfNatAtLeastTwo_1(3, instNatCast, instAtLeastTwoHAddOfNat(ofNat_4, instNeZeroSucc(ofNat_3)))))
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), hDiv_1(ofNat_1(4, instOfNatAtLeastTwo_1(4, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(3, instOfNatNat(3)), instNeZeroSucc(ofNat_4))))))
+  abbreviate le_1(epsilon, T) = le{0}(Real, instLE, hMul_1(hSub_1(epsilon), cast_1(Ncount(T, hMul_2(T)))), cast_1(Ndist(T, hMul_2(T))))
+  abbreviate condition_1(epsilon) = ∀ (a : gt{0}(Real, instLT, epsilon, ofNat_1(0, toOfNat0{0}(Real, instZero)))), Exists{1}(Real, (T as "T₀" : Real) ↦ ∀ (T_2 as "T" : Real), ∀ (a_2 as "a" : ge{0}(Real, instLE, T_2, T)), le_1(epsilon, T_2))
+  show ∀ (epsilon as "ε" : Real), condition_1(epsilon)
+proof
+  by thmC
+end
+
+-- ∀ ε > 0, ∃ T₀, ∀ T ≥ T₀, (2 / 3 - ε) * ↑(Zeta23.Ncount T (2 * T)) ≤ ↑(Zeta23.N0star T (2 * T))
+theorem two_thirds_on_critical_line as "Zeta23.two_thirds_on_critical_line"
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate ofNat_3 = ofNat_2(1, instOfNatNat(1))
+  abbreviate ofNat_4 = ofNat_1(2, instOfNatAtLeastTwo_1(2, instNatCast, instAtLeastTwoHAddOfNat(ofNat_3, instNeZeroSucc(ofNat_2(0, instOfNatNat(0))))))
+  abbreviate cast_1 = cast{0}(Real, instNatCast)
+  abbreviate hMul_2(T) = hMul_1(ofNat_4, T)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), ofNat_4, ofNat_1(3, instOfNatAtLeastTwo_1(3, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(2, instOfNatNat(2)), instNeZeroSucc(ofNat_3)))))
+  abbreviate hMul_3(epsilon, T) = hMul_1(hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), hDiv_1, epsilon), cast_1(Ncount(T, hMul_2(T))))
+  abbreviate condition_1(epsilon, T) = ∀ (T_2 as "T" : Real), ∀ (a : ge{0}(Real, instLE, T_2, T)), le{0}(Real, instLE, hMul_3(epsilon, T_2), cast_1(N0star(T_2, hMul_2(T_2))))
+  abbreviate condition_2 = ∀ (epsilon as "ε" : Real), ∀ (a : gt{0}(Real, instLT, epsilon, ofNat_1(0, toOfNat0{0}(Real, instZero)))), Exists{1}(Real, (T as "T₀" : Real) ↦ condition_1(epsilon, T))
+  show condition_2
+proof
+  by thmA
+end
+
+-- ∀ ε > 0, ∃ T₀, ∀ T ≥ T₀, (2 / 3 - ε) * ↑(Zeta23.Ncount 0 T) ≤ ↑(Zeta23.N0star 0 T)
+theorem two_thirds_on_critical_line_cumulative as "Zeta23.two_thirds_on_critical_line_cumulative"
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate ofNat_2 = ofNat_1(0, toOfNat0{0}(Real, instZero))
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate ofNat_3 = ofNat{0}(Nat)
+  abbreviate ofNat_4 = ofNat_3(1, instOfNatNat(1))
+  abbreviate cast_1 = cast{0}(Real, instNatCast)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), ofNat_1(2, instOfNatAtLeastTwo_1(2, instNatCast, instAtLeastTwoHAddOfNat(ofNat_4, instNeZeroSucc(ofNat_3(0, instOfNatNat(0)))))))
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), hDiv_1(ofNat_1(3, instOfNatAtLeastTwo_1(3, instNatCast, instAtLeastTwoHAddOfNat(ofNat_3(2, instOfNatNat(2)), instNeZeroSucc(ofNat_4))))))
+  abbreviate le_1(epsilon, T) = le{0}(Real, instLE, hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), hSub_1(epsilon), cast_1(Ncount(ofNat_2, T))))
+  abbreviate Exists_1(epsilon) = Exists{1}(Real, (T as "T₀" : Real) ↦ ∀ (T_2 as "T" : Real), ∀ (a : ge{0}(Real, instLE, T_2, T)), le_1(epsilon, T_2)(cast_1(N0star(ofNat_2, T_2))))
+  show ∀ (epsilon as "ε" : Real), ∀ (a : gt{0}(Real, instLT, epsilon, ofNat_2)), Exists_1(epsilon)
+proof
+  by thmA_cumulative
+end

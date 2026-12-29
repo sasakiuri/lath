@@ -1,0 +1,36 @@
+-- Adapted from Anthropic's zeta23/Zeta23/PrimeSideB/Final.lean.
+-- Recovered from checked declarations at 6bb031d7ecd6f25331359cd20e5d4333f389da9b.
+-- Upstream notices follow.
+-- /-
+-- Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+-- Released under Apache 2.0 license as described in the file LICENSE.
+-- SPDX-License-Identifier: Apache-2.0
+-- -/
+-- /-
+--   Part of the Zeta23 formalization of the paper
+--   "More than two thirds of the zeros of the Riemann zeta function lie on the critical line".
+-- -/
+module Zeta23.PrimeSideB.Final
+import Zeta23.PrimeSideB.Traces
+import Zeta23.PrimeSideA.Bridge
+explicit arguments
+
+use "Zeta23.PaperInputs" as PaperInputs
+use "Zeta23.Params" as Params
+use "Zeta23.Params.Valid" as Valid
+use "Zeta23.Params.crho" as crho
+use "Zeta23.PrimeSide.localHypsEventually" as localHypsEventually
+use "Zeta23.PrimeSide.thm_traces_of_localHyps" as thm_traces_of_localHyps
+use "Zeta23.ThmTracesHyp" as ThmTracesHyp
+use "Zeta23.ZeroConfig" as ZeroConfig
+
+-- ∀ {P : Zeta23.Params} {Z : Zeta23.ZeroConfig},
+--   P.Valid → Zeta23.PaperInputs Z → Zeta23.ThmTracesHyp P Z
+theorem thm_traces as "Zeta23.PrimeSide.thm_traces"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate PaperInputs_1(Z) = PaperInputs(Z)
+  show ∀ (implicit P : Params), ∀ (implicit Z : ZeroConfig), ∀ (hP : Valid_1(P)), ∀ (inp : PaperInputs_1(Z)), ThmTracesHyp(P, Z)
+proof
+  abbreviate map_1(P) = (implicit Z : ZeroConfig) ↦ (hP : Valid_1(P)) ↦ (inp : PaperInputs_1(Z)) ↦ thm_traces_of_localHyps(P, crho(P), Z, hP, inp, localHypsEventually(P, hP))
+  by (implicit P : Params) ↦ map_1(P)
+end
