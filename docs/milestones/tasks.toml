@@ -1077,12 +1077,12 @@ title = "Quantify over a set and define images and preimages"
 priority = "P2"
 milestone = "v0.16"
 dependencies = ["TY01"]
-status = "In Progress"
+status = "Done"
 acceptance = "Lower bounded universals to implications and bounded existentials to conjunctions. Preserve the witness, membership and domain of image and preimage under import and export. Reject a witness outside its set."
 verify = "python3 tools/qualify.py run ST01"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 00cb38d30e80c4a11a0c7cd4d080d98b48659bae. Implement bounded quantification with explicit membership, image and preimage. Check the editor expansion, recovered witnesses and a typed input outside the set."
+evidence = "docs/evidence/ST01.md"
+commit = "759183082d1a7545385a50c1148fc3a316aa29ae"
+issues = "The image and preimage definitions and five theorems agree with checked Lean terms. The editor shows both expansions and the singleton rejects 2."
 weight = 4
 
 [[task]]
@@ -1091,12 +1091,12 @@ title = "Prove set equalities by membership"
 priority = "P2"
 milestone = "v0.16"
 dependencies = ["ST01", "TY02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Prove that preimage preserves binary intersections by both membership implications. Reject one inclusion as evidence of equality. Show the failure of the corresponding image equality for two disjoint singletons and a constant function."
 verify = "python3 tools/qualify.py run ST02"
 evidence = ""
 commit = ""
-issues = "Expose each direction separately, including the two witnesses that cannot be identified in the image example."
+issues = "Codex on work at /workspace/lath, base 759183082d1a7545385a50c1148fc3a316aa29ae. Prove preimage distributes over intersection by separate membership implications. Check the failed direct image claim and its two distinct witnesses."
 weight = 3
 
 [[task]]

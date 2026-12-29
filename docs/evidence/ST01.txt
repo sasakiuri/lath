@@ -1,0 +1,43 @@
+test_changed_membership (tests.qualification_st01.SetMaps.test_changed_membership) ...   reader refused («x» ∈ «S») →
+  reader refused («x» ∈ «S») ∧
+  reader refused («y» ∈ «S») ∧
+  rejected ∃ x ∈ x scope.unknown [335, 336]
+  rejected ∀ S ∈ S scope.duplicate [985, 986]
+  rejected by x scope.unknown [1273, 1274]
+ok
+test_checked_terms (tests.qualification_st01.SetMaps.test_checked_terms) ...   Lath.definition Examples.image type 51ab5c8174a6fe9f81dfbe25a870a50cdad0a1e802f5b265fdbab39180a8dddd value e0fd2e2e3881198e4d333d7bd1be25e181c5604d7b2496110640234b30473765 axioms []
+  Lath.definition Examples.preimage type 0b8fe8b0fd38d676b3129b14934d1f8bdc0da2e0b501361703fcf32cd0eb0b2f value 6f424d7b829fc5b8f54b53c4a13b1176425fc2b928118e4f35313964139be5cb axioms []
+  Lath.theorem Examples.imageDefinition type 40a0692466b1d9c863f0e866ba3796c1d6f72ebc2a0dd46464a8d8db57afc542 value 6be924818e54aac19166df9505ad1589b4cb1f08842823c156d0c89090db0242 axioms []
+  Lath.theorem Examples.preimageDefinition type 24124d1a68a3aac1faae6537528af949115d3d342f9645b1893452ab622f6d24 value 946390bfba586f2e3521226b0e65dceaa3ca0da0b2e4b3ede9616916d81ab023 axioms []
+  Lath.theorem Examples.sendMember type 94493ab72ad364b4943d3a960bd57f39aa00adca10858021155d1bc575e1884e value 48c26997147f468a52c92128cac92cf44ce009828cfe8293bb75bcd1a72c1fde axioms []
+  Lath.theorem Examples.findWitness type 5fd2d30cfe8927da6d74a094a0efa44a900561e1a5cc17e97c97637dba8ac9cc value f7b2a26f2332842af5b56503a6a8639123fd0501c5ffc71198ca0ff5a5339419 axioms []
+  Lath.theorem Examples.pullMembership type 2c2edfb1381c40955aa6dd43b6fe5a6b509ed1b5c1879488ad4de54b629bc648 value f4b01c1cc1d1e379197d4e74dc818d2503524ec2c0065d5b1fad6b802e798e4f axioms []
+  Lath.definition Examples.image type 51ab5c8174a6fe9f81dfbe25a870a50cdad0a1e802f5b265fdbab39180a8dddd value e0fd2e2e3881198e4d333d7bd1be25e181c5604d7b2496110640234b30473765 axioms []
+  Lath.definition Examples.preimage type 0b8fe8b0fd38d676b3129b14934d1f8bdc0da2e0b501361703fcf32cd0eb0b2f value 6f424d7b829fc5b8f54b53c4a13b1176425fc2b928118e4f35313964139be5cb axioms []
+  Lath.theorem Examples.imageDefinition type 40a0692466b1d9c863f0e866ba3796c1d6f72ebc2a0dd46464a8d8db57afc542 value 6be924818e54aac19166df9505ad1589b4cb1f08842823c156d0c89090db0242 axioms []
+  Lath.theorem Examples.preimageDefinition type 24124d1a68a3aac1faae6537528af949115d3d342f9645b1893452ab622f6d24 value 946390bfba586f2e3521226b0e65dceaa3ca0da0b2e4b3ede9616916d81ab023 axioms []
+  Lath.theorem Examples.sendMember type 94493ab72ad364b4943d3a960bd57f39aa00adca10858021155d1bc575e1884e value 48c26997147f468a52c92128cac92cf44ce009828cfe8293bb75bcd1a72c1fde axioms []
+  Lath.theorem Examples.findWitness type 5fd2d30cfe8927da6d74a094a0efa44a900561e1a5cc17e97c97637dba8ac9cc value f7b2a26f2332842af5b56503a6a8639123fd0501c5ffc71198ca0ff5a5339419 axioms []
+  Lath.theorem Examples.pullMembership type 2c2edfb1381c40955aa6dd43b6fe5a6b509ed1b5c1879488ad4de54b629bc648 value f4b01c1cc1d1e379197d4e74dc818d2503524ec2c0065d5b1fad6b802e798e4f axioms []
+  Lath.definition Examples.image type 51ab5c8174a6fe9f81dfbe25a870a50cdad0a1e802f5b265fdbab39180a8dddd value e0fd2e2e3881198e4d333d7bd1be25e181c5604d7b2496110640234b30473765 axioms []
+  Lath.definition Examples.preimage type 0b8fe8b0fd38d676b3129b14934d1f8bdc0da2e0b501361703fcf32cd0eb0b2f value 6f424d7b829fc5b8f54b53c4a13b1176425fc2b928118e4f35313964139be5cb axioms []
+  Lath.theorem Examples.imageDefinition type 40a0692466b1d9c863f0e866ba3796c1d6f72ebc2a0dd46464a8d8db57afc542 value 6be924818e54aac19166df9505ad1589b4cb1f08842823c156d0c89090db0242 axioms []
+  Lath.theorem Examples.preimageDefinition type 24124d1a68a3aac1faae6537528af949115d3d342f9645b1893452ab622f6d24 value 946390bfba586f2e3521226b0e65dceaa3ca0da0b2e4b3ede9616916d81ab023 axioms []
+  Lath.theorem Examples.sendMember type 94493ab72ad364b4943d3a960bd57f39aa00adca10858021155d1bc575e1884e value 48c26997147f468a52c92128cac92cf44ce009828cfe8293bb75bcd1a72c1fde axioms []
+  Lath.theorem Examples.findWitness type 5fd2d30cfe8927da6d74a094a0efa44a900561e1a5cc17e97c97637dba8ac9cc value f7b2a26f2332842af5b56503a6a8639123fd0501c5ffc71198ca0ff5a5339419 axioms []
+  Lath.theorem Examples.pullMembership type 2c2edfb1381c40955aa6dd43b6fe5a6b509ed1b5c1879488ad4de54b629bc648 value f4b01c1cc1d1e379197d4e74dc818d2503524ec2c0065d5b1fad6b802e798e4f axioms []
+  both definitions coincide with Mathlib, x and its membership survive the round trip
+ok
+test_editor_expansion (tests.qualification_st01.SetMaps.test_editor_expansion) ...   standalone view 1 {'start': {'line': 19, 'character': 12}, 'end': {'line': 19, 'character': 29}} ∃ x, (x ∈ S) ∧ (f(x) = y)
+  standalone view 2 {'start': {'line': 56, 'character': 7}, 'end': {'line': 56, 'character': 34}} ∀ x, (x ∈ U) → (f(x) ∈ image(f, U))
+ok
+test_outside_witness (tests.qualification_st01.SetMaps.test_outside_witness) ...   membership rejected   1 = 1 : Prop but is expected to have type   2 ∈ {1} : Prop
+  membership rejected   1 = 1 : Prop but is expected to have type   2 ∈ {1} : Prop
+  two is outside both the singleton and its image under identity
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 30.772s
+
+OK
+Report SHA-256 567e5a35e57f921fa18da8a9b255461c2dc2ba0a87fe31da32b46f6dc9209378
