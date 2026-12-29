@@ -4,6 +4,10 @@ from copy import deepcopy
 from dataclasses import replace
 from io import StringIO
 import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
 import unittest
 
 from tests.formal_audit import check_comparator, read_records
@@ -12,6 +16,35 @@ from tests.formal_reference import ROOT
 from tests.formal_results import BRIDGE, ESTIMATES, RESULTS, operands, proof_shape, statements
 from tools.formal_projects import ANTHROPIC, digest, require
 from tools.formal_zeta import TARGETS, TOOLCHAIN
+
+
+class ComparatorArguments(unittest.TestCase):
+    def test_only_outer_separator_is_consumed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            wrapper = Path(folder) / "checked wrapper"
+            wrapper.write_text('#!/usr/bin/env bash\nprintf "%s\\\\0" "$@"\n')
+            wrapper.chmod(0o700)
+
+            def invoke(args):
+                return subprocess.run([ROOT / "tests/zeta-landrun.sh", *args],
+                                      env=dict(os.environ, LATH_ZETA_WRAPPER=str(wrapper)),
+                                      capture_output=True)
+
+            options = ["--best-effort", "--ro", "/", "--rw", "/dev", "-ldd", "-add-exec",
+                       "--env", "PATH", "--rox", "/prefix with space", "--rwx", "/root/.lake"]
+            child = ["/tools/lean4export", "Solution", "--", "first", "second"]
+            good = invoke([*options, "--", *child])
+            self.assertEqual(good.returncode, 0, good.stderr)
+            self.assertEqual(good.stdout, b"".join(os.fsencode(arg) + b"\0"
+                                                     for arg in options + child))
+            for bad in [[], options, [*options, *child], ["--"], ["--", "--", "lake"],
+                        ["--ro"], ["--env", "--", "lake"], ["--", ""],
+                        ["-unrestricted-fs", "--", "lake"],
+                        ["--unrestricted-fs", "--", "lake"], ["--new", "--", "lake"]]:
+                with self.subTest(args=bad):
+                    failed = invoke(bad)
+                    self.assertEqual(failed.returncode, 2, failed.stderr)
+                    self.assertEqual(failed.stdout, b"")
 
 
 class ResultsTests(unittest.TestCase):

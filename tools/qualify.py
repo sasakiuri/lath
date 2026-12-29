@@ -1278,7 +1278,7 @@ SUITES["RP10-entry"] = Suite(
     ),
     (*ZETA_INPUTS, "tests/formal_results.py", "tests/test_formal_results.py",
      "docs/milestones/zeta23/Results.lath", "docs/evidence/RP09-challenge.jsonl",
-     "docs/evidence/RP09-candidate.json"),
+     "docs/evidence/RP09-candidate.json", "tests/zeta-landrun.sh"),
     binaries=("target/release/lath-preview",), executables=(*FORMAL_TOOLS, "nanoda_bin"),
 )
 

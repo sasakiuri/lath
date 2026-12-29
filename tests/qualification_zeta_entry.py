@@ -25,7 +25,10 @@ TASK = "RP10-entry"
 
 
 def settings(root, upstream):
-    return dict(environment(root, upstream), LEAN_NUM_THREADS="1")
+    env = environment(root, upstream)
+    require("PALOMAR_LANDRUN_BIN" in env, "Missing pinned zeta23 wrapper")
+    return dict(env, LEAN_NUM_THREADS="1", LATH_ZETA_WRAPPER=env["COMPARATOR_LANDRUN"],
+                COMPARATOR_LANDRUN=str(ROOT / "tests/zeta-landrun.sh"))
 
 
 def compare(project, imports, path, env, log, output):
