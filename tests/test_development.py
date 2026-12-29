@@ -15,6 +15,14 @@ class DevelopmentTests(unittest.TestCase):
     def setUp(self):
         self.tasks, self.summary = roadmap.load()
 
+    def pending_features(self):
+        """Start a scenario without descendants completed by the live ledger."""
+        tasks = deepcopy(self.tasks)
+        for row in tasks.values():
+            if row["milestone"] in roadmap.FEATURES:
+                row["status"] = "Pending"
+        return tasks
+
     def test_disjoint_scopes_cover_all_mandatory_tasks(self):
         release = {k for k, row in self.tasks.items()
                    if row["priority"] == "P0" and row["milestone"] == roadmap.RELEASE}
@@ -29,9 +37,8 @@ class DevelopmentTests(unittest.TestCase):
         self.assertEqual(len(decision.coverage(self.tasks)), 15)
 
     def test_feature_progress_and_display_follow_dependencies(self):
-        tasks = deepcopy(self.tasks)
+        tasks = self.pending_features()
         tasks["H01"]["status"] = "Ready"
-        tasks["H02"]["status"] = "Pending"
         summary = roadmap.summarize(tasks)
         features = summary["features"]
         self.assertEqual(tuple(features), roadmap.FEATURES)
@@ -52,8 +59,7 @@ class DevelopmentTests(unittest.TestCase):
             self.assertEqual(after[field], summary[field])
 
     def test_feature_tasks_stay_independent_of_release(self):
-        tasks = deepcopy(self.tasks)
-        tasks["H02"]["status"] = "Pending"
+        tasks = self.pending_features()
         tasks["H02"]["dependencies"].append("Q04")
         with self.assertRaisesRegex(ValueError, "outside development"):
             roadmap.summarize(tasks)
@@ -80,10 +86,7 @@ class DevelopmentTests(unittest.TestCase):
         self.assertEqual(rows, expected)
 
     def test_reference_reproduction_is_first_and_independent_of_versioned_features(self):
-        tasks = deepcopy(self.tasks)
-        for row in tasks.values():
-            if row["milestone"] in roadmap.REPRODUCTION:
-                row["status"] = "Pending"
+        tasks = self.pending_features()
         summary = roadmap.summarize(tasks)
         self.assertEqual(summary["features"]["FM1"]["actionable"], ["OA01", "OA02", "RP01", "RP02"])
         with patch.object(roadmap, "load", return_value=(tasks, summary)), \
@@ -116,10 +119,7 @@ class DevelopmentTests(unittest.TestCase):
         self.assertIn("UX01", checkpoints["UX02"])
 
     def test_lean_comparison_reports_ready_prerequisites_only_once(self):
-        tasks = deepcopy(self.tasks)
-        for row in tasks.values():
-            if row["milestone"] in roadmap.FEATURES:
-                row["status"] = "Pending"
+        tasks = self.pending_features()
         tasks["H01"]["status"] = "Ready"
         tasks["BC01"]["status"] = "Done"
         summary = roadmap.summarize(tasks)
@@ -147,7 +147,7 @@ class DevelopmentTests(unittest.TestCase):
 
     def test_ledger_exit_is_independent_of_release_approval(self):
         # Exercise the two decisions on an in-memory graph without changing task records on disk.
-        tasks = deepcopy(self.tasks)
+        tasks = self.pending_features()
         for row in tasks.values():
             if row["priority"] == "P0":
                 row["status"] = "Pending" if row["milestone"] == roadmap.RELEASE else "Done"
