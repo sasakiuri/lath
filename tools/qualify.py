@@ -1511,6 +1511,27 @@ SUITES["O09"] = Suite(
 )
 
 
+FUNCTION_INPUTS = tuple(dict.fromkeys((
+    *SCALAR_INPUTS, *FORMAL_PROJECT_INPUTS, "tests/formal_proofs.py",
+    "tests/formal_functions.py", "crates/lath/tests/library_proofs.rs",
+    "docs/specification/library-proofs.md", "docs/milestones/Composition.lath",
+    "docs/milestones/Composition.lean",
+)))
+
+
+SUITES["TY01"] = Suite(
+    "tests.qualification_ty01",
+    (
+        "Functions.test_capture_and_unbound_levels",
+        "Functions.test_composition",
+        "Functions.test_domains_and_origins",
+        "Functions.test_reordering_and_changed_universe",
+        "Functions.test_swapped_domain",
+    ),
+    FUNCTION_INPUTS, binaries=("target/release/lath-preview",), executables=("lean",),
+)
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 

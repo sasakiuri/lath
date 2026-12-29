@@ -1,7 +1,7 @@
 import Lean
 
 /-!
-Lean 4.34.1 inspection for the pinned public development projects only.
+Inspection for the pinned public development projects.
 The driver prepends an approved import and appends a closed list of targets.
 Keep this separate from the local worker and its import policy.
 
@@ -115,9 +115,9 @@ private def directDeps (info : ConstantInfo) : MetaM (String × NameSet) := do
       names := (names.insert rule.ctor) ++ (← exprDeps rule.rhs)
     return ("rec", names)
 
-private def moduleOf (env : Environment) (name : Name) : MetaM Name := do
+private def moduleOf (env : Environment) (modules : Array Name) (name : Name) : MetaM Name := do
   let some idx := env.getModuleIdxFor? name | throwError "Unowned dependency {name}"
-  return env.header.modules[idx.toNat]!.module
+  return modules[idx.toNat]!
 
 private def names (xs : NameSet) : Array String :=
   (xs.toArray.map toString).qsort (· < ·)
@@ -125,13 +125,14 @@ private def names (xs : NameSet) : Array String :=
 private def emit (out : IO.FS.Handle) (tag : String) (record : Json) : MetaM Unit :=
   out.putStrLn s!"Lath.{tag} {record.compress}"
 
-private def signature (out : IO.FS.Handle) (env : Environment) (name : Name) : MetaM Unit := do
+private def signature (out : IO.FS.Handle) (env : Environment) (modules : Array Name)
+    (name : Name) : MetaM Unit := do
   let some (.thmInfo thm) := env.find? name | throwError "Missing theorem {name}"
   let (ty, instances, _) ← coreExpr thm.type
   let statement := (← Meta.ppExpr thm.type).pretty 120
   let axioms ← collectAxioms name
   emit out "target" <| Json.mkObj [
-    ("name", toJson name.toString), ("module", toJson (← moduleOf env name).toString),
+    ("name", toJson name.toString), ("module", toJson (← moduleOf env modules name).toString),
     ("statement", toJson statement), ("typeExpr", ty), ("instances", toJson instances),
     ("levelParams", toJson (thm.levelParams.map toString)),
     ("typeDependencies", toJson (names (← exprDeps thm.type))),
@@ -152,7 +153,9 @@ def inspect (targets projects forbidden : Array Name) (challenge : Bool) : MetaM
       ("name", toJson m.toString),
       ("imports", toJson (data.imports.map fun i => i.module.toString)),
       ("declarations", toJson ((data.constNames.map toString).qsort (· < ·)))]
-  for target in targets do signature out env target
+  -- On later Lean pins this accessor projects the entire module table.
+  let modules := env.header.moduleNames
+  for target in targets do signature out env modules target
   out.flush
   if challenge then return
   let mut pending := targets
@@ -166,12 +169,57 @@ def inspect (targets projects forbidden : Array Name) (challenge : Bool) : MetaM
     if info.isUnsafe || info.isPartial || info.name != name then
       throwError "Unsafe or partial dependency {name}"
     let (kind, deps) ← directDeps info
-    let owner ← moduleOf env name
+    let owner ← moduleOf env modules name
     emit out "dependency" <| Json.mkObj [
       ("name", toJson name.toString), ("kind", toJson kind),
       ("module", toJson owner.toString), ("dependencies", toJson (names deps))]
     for d in deps do
       if !visited.contains d then pending := pending.push d
+  out.flush
+
+private def inspectedTerm (name : Name) (params : List Name) (type body : Expr) : MetaM Json := do
+  let (ty, typeInstances, _) ← coreExpr type
+  let (value, instances, binders) ← coreExpr body true
+  let axioms ← collectAxioms name
+  return Json.mkObj [
+    ("name", toJson name.toString),
+    ("levelParams", toJson (params.map toString)),
+    ("typeExpr", ty), ("typeInstances", toJson typeInstances),
+    ("bodyExpr", value), ("bodyInstances", toJson instances), ("binders", .arr binders),
+    ("typeDependencies", toJson (names (← exprDeps type))),
+    ("proofDependencies", toJson (names (← exprDeps body))),
+    ("axioms", toJson ((axioms.map toString).qsort (· < ·))),
+    ("statement", toJson (← Meta.ppExpr type).pretty),
+    ("proof", toJson (← Meta.ppExpr body).pretty)]
+
+-- Inspect every user declaration of a freshly compiled module. Definition
+-- bodies and proofs use the same scoped Core graph, with distinct tags.
+def inspectValues (module : Name) (targets : Array Name)
+    (compiled : Array Name := #[]) : MetaM Unit := do
+  let env ← getEnv
+  let some idx := env.getModuleIdx? module | throwError "Missing module {module}"
+  let data := env.header.moduleData[idx.toNat]!
+  unless data.constNames.qsort Name.lt == (targets ++ compiled).qsort Name.lt do
+    throwError "Changed declarations in {module}: {data.constNames}"
+  -- Lean 4.19 persists code generator artifacts in ordinary modules.
+  -- Require the exact external roster and keep them out of logical terms.
+  for n in compiled do
+    let some (.defnInfo c) := env.find? n | throwError "Missing compiled definition {n}"
+    unless env.getModuleIdxFor? n == some idx && c.safety == .unsafe do
+      throwError "Unexpected compiler declaration {n}"
+  let out ← IO.FS.Handle.mk "LathValues.jsonl" .write
+  for n in targets do
+    let some c := env.find? n | throwError "Missing declaration {n}"
+    unless env.getModuleIdxFor? n == some idx && !c.isUnsafe && !c.isPartial do
+      throwError "Expected a local safe declaration {n}"
+    let (tag, body) ← match c with
+      | .defnInfo d => pure ("definition", d.value)
+      | .thmInfo t => pure ("theorem", t.value)
+      | _ => throwError "Unexpected declaration kind {n}"
+    if body.hasSorry || c.type.hasSorry then throwError "Incomplete declaration {n}"
+    let used := (← exprDeps c.type) ++ (← exprDeps body)
+    if compiled.any (used.contains ·) then throwError "Compiler dependency in {n}"
+    emit out tag (← inspectedTerm n c.levelParams c.type body)
   out.flush
 
 -- A separate pass on selected proofs. A draft under test may be local to
@@ -183,19 +231,7 @@ def inspectProofs (targets forbidden : Array Name) : MetaM Unit := do
   let out ← IO.FS.Handle.mk "LathProofs.jsonl" .write
   for name in targets do
     let some (.thmInfo thm) := env.find? name | throwError "Missing theorem {name}"
-    let (ty, typeInstances, _) ← coreExpr thm.type
-    let (body, instances, binders) ← coreExpr thm.value true
-    let axioms ← collectAxioms name
-    emit out "proof" <| Json.mkObj [
-      ("name", toJson name.toString),
-      ("levelParams", toJson (thm.levelParams.map toString)),
-      ("typeExpr", ty), ("typeInstances", toJson typeInstances),
-      ("bodyExpr", body), ("bodyInstances", toJson instances), ("binders", .arr binders),
-      ("typeDependencies", toJson (names (← exprDeps thm.type))),
-      ("proofDependencies", toJson (names (← exprDeps thm.value))),
-      ("axioms", toJson ((axioms.map toString).qsort (· < ·))),
-      ("statement", toJson (← Meta.ppExpr thm.type).pretty),
-      ("proof", toJson (← Meta.ppExpr thm.value).pretty)]
+    emit out "proof" (← inspectedTerm name thm.levelParams thm.type thm.value)
   out.flush
 
 end Lath.Reference
