@@ -1,0 +1,693 @@
+-- Adapted from Anthropic's zeta23/Zeta23/Assembly/Inputs.lean.
+-- Recovered from checked declarations at 6bb031d7ecd6f25331359cd20e5d4333f389da9b.
+-- Upstream notices follow.
+-- /-
+-- Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+-- Released under Apache 2.0 license as described in the file LICENSE.
+-- SPDX-License-Identifier: Apache-2.0
+-- -/
+-- /-
+--   Part of the Zeta23 formalization of the paper
+--   "More than two thirds of the zeros of the Riemann zeta function lie on the critical line".
+--   Bracketed labels ([prop:cross], [eq:Msplit], …) and section numbers (§5.4, …) refer to that paper.
+-- -/
+module Zeta23.Assembly.Inputs
+import Zeta23.LinAlg
+import Zeta23.Defs
+explicit arguments
+
+use "AddCommMonoid.toAddMonoid" as toAddMonoid
+use "And" as And
+use "Complex" as Complex
+use "Complex.instAdd" as instAdd
+use "Complex.instCommSemiring" as instCommSemiring
+use "Complex.instNonUnitalCommRing" as instNonUnitalCommRing
+use "Complex.instRCLike" as instRCLike
+use "Complex.instRing" as instRing
+use "Complex.instStarRing" as instStarRing
+use "Complex.partialOrder" as partialOrder
+use "DivInvMonoid.toDiv" as toDiv
+use "Eq" as Eq
+use "Exists" as Exists
+use "Fin" as Fin
+use "Fin.fintype" as fintype
+use "HAdd.hAdd" as hAdd
+use "HDiv.hDiv" as hDiv
+use "HMul.hMul" as hMul
+use "HPow.hPow" as hPow
+use "HSub.hSub" as hSub
+use "InvolutiveStar.toStar" as toStar
+use "LE.le" as le
+use "Matrix" as Matrix
+use "Matrix.IsHermitian" as IsHermitian
+use "Matrix.IsHermitian.eigenvalues" as eigenvalues
+use "Matrix.PosSemidef" as PosSemidef
+use "Matrix.add" as add
+use "Matrix.rank" as rank
+use "Monoid.toNPow" as toNPow
+use "NPow.toPow" as toPow
+use "Nat" as Nat
+use "Nat.AtLeastTwo" as AtLeastTwo
+use "Nat.cast" as cast
+use "Nat.instAtLeastTwoHAddOfNat" as instAtLeastTwoHAddOfNat
+use "Nat.instNeZeroSucc" as instNeZeroSucc
+use "NonUnitalCommRing.toNonUnitalNonAssocCommRing" as toNonUnitalNonAssocCommRing
+use "NonUnitalNonAssocCommRing.toNonUnitalNonAssocRing" as toNonUnitalNonAssocRing
+use "NonUnitalNonAssocRing.toNonUnitalNonAssocSemiring" as toNonUnitalNonAssocSemiring
+use "NonUnitalNonAssocSemiring.toAddCommMonoid" as toAddCommMonoid
+use "OfNat.ofNat" as ofNat
+use "RHLinalg.frobSq" as frobSq
+use "RHLinalg.posIndex" as posIndex
+use "RHLinalg.rtrace" as rtrace
+use "Real" as Real
+use "Real.instAdd" as Real_instAdd
+use "Real.instAddGroup" as instAddGroup
+use "Real.instDivInvMonoid" as instDivInvMonoid
+use "Real.instLE" as instLE
+use "Real.instMonoid" as instMonoid
+use "Real.instMul" as instMul
+use "Real.instNatCast" as instNatCast
+use "Real.instSub" as instSub
+use "Real.instZero" as instZero
+use "Real.lattice" as lattice
+use "Set.ncard" as ncard
+use "StarAddMonoid.toInvolutiveStar" as toInvolutiveStar
+use "StarRing.toStarAddMonoid" as toStarAddMonoid
+use "Zero.toOfNat0" as toOfNat0
+use "Zeta23.D0" as D0
+use "Zeta23.Params" as Params
+use "Zeta23.Params.L" as L
+use "Zeta23.Params.a" as a
+use "Zeta23.Params.d" as d
+use "Zeta23.Params.hat" as Params_hat
+use "Zeta23.Params.tilde" as Params_tilde
+use "Zeta23.ZeroConfig" as ZeroConfig
+use "Zeta23.ZeroConfig.Az" as Az
+use "Zeta23.ZeroConfig.Ez" as Ez
+use "Zeta23.ZeroConfig.N" as N
+use "Zeta23.ZeroConfig.NIprime" as NIprime
+use "Zeta23.ZeroConfig.NonIprime" as NonIprime
+use "Zeta23.ZeroConfig.ZIprime" as ZIprime
+use "Zeta23.ZeroConfig.s1" as s1
+use "Zeta23.ZeroConfig.s2" as s2
+use "abs" as abs
+use "instAddNat" as instAddNat
+use "instDecidableEqFin" as instDecidableEqFin
+use "instHAdd" as instHAdd
+use "instHDiv" as instHDiv
+use "instHMul" as instHMul
+use "instHPow" as instHPow
+use "instHSub" as instHSub
+use "instLENat" as instLENat
+use "instOfNatAtLeastTwo" as instOfNatAtLeastTwo
+use "instOfNatNat" as instOfNatNat
+
+-- Zeta23.ZeroConfig → Zeta23.Params → ℝ → Prop
+family BlockInputs as "Zeta23.Assembly.BlockInputs" parameters 3
+  type ∀ (Z : ZeroConfig), ∀ (P : Params), ∀ (T : Real), Prop
+  constructor mk
+  abbreviate hAdd_1 = hAdd{0, 0, 0}(Nat, Nat, Nat, instHAdd{0}(Nat, instAddNat))
+  abbreviate hAdd_2 = hAdd{0, 0, 0}(Real, Real, Real, instHAdd{0}(Real, Real_instAdd))
+  abbreviate Fin_1(P, T) = Fin(d(P, T))
+  abbreviate d_1(P, T) = d(P, T)
+  abbreviate Fin_2(P, T) = Fin(d_1(P, T))
+  abbreviate Exists_1 = Exists{1}(Nat)
+  abbreviate d_2(P, T) = d(P, T)
+  abbreviate Fin_3(P, T) = Fin(d_2(P, T))
+  abbreviate IsHermitian_1 = IsHermitian{0, 0}(Complex)
+  abbreviate toNonUnitalNonAssocSem_1 = toNonUnitalNonAssocSemiring{0}(Complex, toNonUnitalNonAssocRing{0}(Complex, toNonUnitalNonAssocCommRing{0}(Complex, instNonUnitalCommRing)))
+  abbreviate toStar_1 = toStar{0}(Complex, toInvolutiveStar{0}(Complex, toAddMonoid{0}(Complex, toAddCommMonoid{0}(Complex, toNonUnitalNonAssocSem_1)), toStarAddMonoid{0}(Complex, toNonUnitalNonAssocSem_1, instStarRing)))
+  abbreviate le_1 = le{0}(Nat, instLENat)
+  abbreviate le_2 = le{0}(Real, instLE)
+  abbreviate cast_1 = cast{0}(Real, instNatCast)
+  abbreviate posIndex_1 = posIndex{0, 0}(Complex, instRCLike)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 2, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(1, instOfNatNat(1)), instNeZeroSucc(ofNat_1(0, instOfNatNat(0)))))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 2, instOfNatAtLeastTwo_1))
+  abbreviate fintype_1(P, T) = fintype(d_2(P, T))
+  abbreviate Fin_4(P, T) = Fin(d(P, T))
+  abbreviate Matrix_1(P, T) = Matrix{0, 0, 0}(Fin_4(P, T), Fin_4(P, T), Complex)
+  abbreviate Fin_5(P, T) = Fin(d(P, T))
+  abbreviate Matrix_2(P, T) = Matrix{0, 0, 0}(Fin_5(P, T), Fin_5(P, T), Complex)
+  abbreviate PosSemidef_1(P, T, Pm) = PosSemidef{0, 0}(Fin_2(P, T), Complex, instRing, partialOrder, instStarRing, Pm)
+  abbreviate IsHermitian_2(P, T, Qm) = IsHermitian_1(Fin(d(P, T)), toStar_1, Qm)
+  abbreviate Matrix_3(P, T) = Matrix{0, 0, 0}(Fin_3(P, T), Fin_3(P, T), Complex)
+  abbreviate Eq_1(Z, P, T, Pm, Qm) = Eq{1}(Matrix_3(P, T), Params_hat{0}(P, T, Fin_3(P, T), Az(Z, P, T)), hAdd{0, 0, 0}(Matrix_3(P, T), Matrix_3(P, T), Matrix_3(P, T), instHAdd{0}(Matrix_3(P, T), add{0, 0, 0}(Fin_3(P, T), Fin_3(P, T), Complex, instAdd)), Pm, Qm))
+  abbreviate le_3(Z, P, T, Pm) = le_1(rank{0, 0, 0}(Fin_3(P, T), Fin_3(P, T), Complex, fintype_1(P, T), instCommSemiring, Pm), hAdd_1(s1(Z, T), s2(Z, T)))
+  abbreviate cast_2(Z, T) = cast_1(NonIprime(Z, T))
+  abbreviate And_1(Z, P, T, Qm, p, hQm) = And(le_1(posIndex_1(Fin_3(P, T), fintype_1(P, T), instDecidableEqFin(d_2(P, T)), Qm, hQm), p), le_2(hAdd_2(cast_2(Z, T), hMul_1(cast_1(p))), cast_1(NIprime(Z, T))))
+  abbreviate And_2(Z, P, T, Pm, Qm, p, hQm) = And(le_2(rtrace{0, 0}(Complex, instRCLike, Fin_3(P, T), fintype_1(P, T), Pm), cast_2(Z, T)), And_1(Z, P, T, Qm, p, hQm))
+  abbreviate Exists_2(Z, P, T, Pm, Qm) = Exists_1((p : Nat) ↦ Exists{0}(PosSemidef_1(P, T, Pm), (x : PosSemidef_1(P, T, Pm)) ↦ Exists{0}(IsHermitian_2(P, T, Qm), (hQm : IsHermitian_2(P, T, Qm)) ↦ And(Eq_1(Z, P, T, Pm, Qm), And(le_3(Z, P, T, Pm), And_2(Z, P, T, Pm, Qm, p, hQm))))))
+  abbreviate IsHermitian_3(Z, P, T) = IsHermitian_1(Fin_1(P, T), toStar_1, Params_tilde{0}(P, T, Fin_1(P, T), Az(Z, P, T)))
+  abbreviate fintype_2(P, T) = fintype(d_1(P, T))
+  abbreviate Params_tilde_1(Z, P, T) = Params_tilde{0}(P, T, Fin_2(P, T), Az(Z, P, T))
+  abbreviate s1_1(Z, T) = s1(Z, T)
+  abbreviate s2_1(Z, T) = s2(Z, T)
+  abbreviate And_3(Z, P, T, p, hAt) = And(le_1(posIndex_1(Fin_2(P, T), fintype_2(P, T), instDecidableEqFin(d_1(P, T)), Params_tilde_1(Z, P, T), hAt), hAdd_1(hAdd_1(s1_1(Z, T), s2_1(Z, T)), p)))
+  abbreviate And_4(Z, P, T) = And(le_1(rank{0, 0, 0}(Fin_2(P, T), Fin_2(P, T), Complex, fintype_2(P, T), instCommSemiring, Params_tilde_1(Z, P, T)), ncard{0}(Complex, ZIprime(Z, T))))
+  abbreviate le_4(Z, T, p) = le_2(hAdd_2(hAdd_2(cast_1(s1_1(Z, T)), hMul_1(cast_1(s2_1(Z, T)))), hMul_1(cast_1(p))), cast_1(NIprime(Z, T)))
+  abbreviate condition_1(Z, P, T) = ∀ (hat_2 as "hat" : Exists{1}(Matrix_2(P, T), (Pm : Matrix_2(P, T)) ↦ Exists{1}(Matrix_1(P, T), (Qm : Matrix_1(P, T)) ↦ Exists_2(Z, P, T, Pm, Qm)))), ∀ (tilde_2 as "tilde" : Exists_1((p : Nat) ↦ Exists{0}(IsHermitian_3(Z, P, T), (hAt : IsHermitian_3(Z, P, T)) ↦ And_3(Z, P, T, p, hAt)(And_4(Z, P, T)(le_4(Z, T, p)))))), BlockInputs(Z, P, T)
+  type ∀ (implicit Z : ZeroConfig), ∀ (implicit P : Params), ∀ (implicit T : Real), condition_1(Z, P, T)
+  recursor rec
+end
+
+-- Zeta23.ZeroConfig → Zeta23.Params → ℝ → ℝ → Prop
+family TailInputs as "Zeta23.Assembly.TailInputs" parameters 4
+  type ∀ (Z : ZeroConfig), ∀ (P : Params), ∀ (T : Real), ∀ (theta as "θ₀" : Real), Prop
+  constructor TailInputs_mk
+  abbreviate Fin_1(P, T) = Fin(d(P, T))
+  abbreviate toNonUnitalNonAssocSem_1 = toNonUnitalNonAssocSemiring{0}(Complex, toNonUnitalNonAssocRing{0}(Complex, toNonUnitalNonAssocCommRing{0}(Complex, instNonUnitalCommRing)))
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate d_1(P, T) = d(P, T)
+  abbreviate Fin_2(P, T) = Fin(d_1(P, T))
+  abbreviate IsHermitian_1(P, T) = IsHermitian{0, 0}(Complex, Fin_1(P, T), toStar{0}(Complex, toInvolutiveStar{0}(Complex, toAddMonoid{0}(Complex, toAddCommMonoid{0}(Complex, toNonUnitalNonAssocSem_1)), toStarAddMonoid{0}(Complex, toNonUnitalNonAssocSem_1, instStarRing))))
+  abbreviate fintype_1(P, T) = fintype(d_1(P, T))
+  abbreviate Ez_1(Z, P, T) = Ez(Z, P, T)
+  abbreviate abs_1 = abs{0}(Real, lattice, instAddGroup)
+  abbreviate le_2(theta) = le_1(ofNat{0}(Real, 0, toOfNat0{0}(Real, instZero)), theta)
+  abbreviate hPow_1(B) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), B, ofNat{0}(Nat, 2, instOfNatNat(2)))
+  abbreviate IsHermitian_2(Z, P, T) = IsHermitian_1(P, T)(Params_tilde{0}(P, T, Fin_1(P, T), Ez(Z, P, T)))
+  abbreviate eigenvalues_1(Z, P, T, hEt, i) = eigenvalues{0, 0}(Complex, instRCLike, Fin_2(P, T), fintype_1(P, T), Params_tilde{0}(P, T, Fin_2(P, T), Ez_1(Z, P, T)), instDecidableEqFin(d_1(P, T)), hEt, i)
+  abbreviate Params_hat_1(Z, P, T) = Params_hat{0}(P, T, Fin_2(P, T), Ez_1(Z, P, T))
+  abbreviate And_1(Z, P, T, B) = And(le_1(abs_1(rtrace{0, 0}(Complex, instRCLike, Fin_2(P, T), fintype_1(P, T), Params_hat_1(Z, P, T))), B))
+  abbreviate hDiv_1(P, T, theta) = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), theta, hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), a(P, T), L(P, T)))
+  abbreviate And_2(Z, P, T, theta, B) = And(le_1(frobSq{0, 0}(Complex, instRCLike, Fin_2(P, T), fintype_1(P, T), Params_hat_1(Z, P, T)), hPow_1(B)), le_1(B, hDiv_1(P, T, theta)))
+  abbreviate condition_1(Z, P, T, theta) = ∀ (tilde_2 as "tilde" : Exists{0}(IsHermitian_2(Z, P, T), (hEt : IsHermitian_2(Z, P, T)) ↦ ∀ (i : Fin(d(P, T))), le_1(abs_1(eigenvalues_1(Z, P, T, hEt, i)), theta))), ∀ (hat_2 as "hat" : Exists{1}(Real, (B : Real) ↦ And(le_2(B), And_1(Z, P, T, B)(And_2(Z, P, T, theta, B))))), TailInputs(Z, P, T, theta)
+  type ∀ (implicit Z : ZeroConfig), ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (implicit theta as "θ₀" : Real), ∀ (theta_nonneg_2 as "theta_nonneg" : le_2(theta)), condition_1(Z, P, T, theta)
+  recursor TailInputs_rec
+end
+
+-- (1 + 1).AtLeastTwo
+theorem NII_proof_1 as "Zeta23.Assembly.NII._proof_1"
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate ofNat_2 = ofNat_1(1, instOfNatNat(1))
+  show AtLeastTwo(hAdd{0, 0, 0}(Nat, Nat, Nat, instHAdd{0}(Nat, instAddNat), ofNat_2, ofNat_2))
+proof
+  by instAtLeastTwoHAddOfNat(ofNat_2, instNeZeroSucc(ofNat_1(0, instOfNatNat(0))))
+end
+
+-- Zeta23.ZeroConfig → ℝ → ℕ
+define NII as "Zeta23.Assembly.NII" unfolding 31
+  type ∀ (Z : ZeroConfig), ∀ (T : Real), Nat
+  abbreviate N_1(Z) = N(Z)
+  abbreviate D0_1(T) = D0(T)
+  abbreviate hAdd_1(Z, T) = hAdd{0, 0, 0}(Nat, Nat, Nat, instHAdd{0}(Nat, instAddNat), N_1(Z)(hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), T, D0_1(T)), T))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 2, instOfNatAtLeastTwo{0}(Real, 2, instNatCast, NII_proof_1)))
+  abbreviate hMul_2(T) = hMul_1(T)
+  abbreviate map_1(Z) = (T : Real) ↦ hAdd_1(Z, T)(N_1(Z)(hMul_2(T), hAdd{0, 0, 0}(Real, Real, Real, instHAdd{0}(Real, Real_instAdd), hMul_2(T), D0_1(T))))
+  value (Z : ZeroConfig) ↦ map_1(Z)
+end
+
+-- {Z : Zeta23.ZeroConfig} →
+--   {P : Zeta23.Params} →
+--     {T : ℝ} →
+--       {motive : Zeta23.Assembly.BlockInputs Z P T → Sort u} →
+--         (t : Zeta23.Assembly.BlockInputs Z P T) →
+--           ((hat :
+--                 ∃ Pm Qm p,
+--                   ∃ (_ : Pm.PosSemidef) (hQm : Qm.IsHermitian),
+--                     P.hat T (Z.Az P T) = Pm + Qm ∧
+--                       Pm.rank ≤ Z.s1 T + Z.s2 T ∧
+--                         RHLinalg.rtrace Pm ≤ ↑(Z.NonIprime T) ∧
+--                           RHLinalg.posIndex hQm ≤ p ∧ ↑(Z.NonIprime T) + 2 * ↑p ≤ ↑(Z.NIprime T)) →
+--               (tilde :
+--                   ∃ p,
+--                     ∃ (hAt : (P.tilde T (Z.Az P T)).IsHermitian),
+--                       RHLinalg.posIndex hAt ≤ Z.s1 T + Z.s2 T + p ∧
+--                         (P.tilde T (Z.Az P T)).rank ≤ (Z.ZIprime T).ncard ∧
+--                           ↑(Z.s1 T) + 2 * ↑(Z.s2 T) + 2 * ↑p ≤ ↑(Z.NIprime T)) →
+--                 motive ⋯) →
+--             motive t
+define casesOn as "Zeta23.Assembly.BlockInputs.casesOn"{u} abbreviation reduction reducible
+  abbreviate hAdd_1 = hAdd{0, 0, 0}(Nat, Nat, Nat, instHAdd{0}(Nat, instAddNat))
+  abbreviate hAdd_2 = hAdd{0, 0, 0}(Real, Real, Real, instHAdd{0}(Real, Real_instAdd))
+  abbreviate condition_1(Z, P, T) = ∀ (t : BlockInputs(Z, P, T)), Sort{u}
+  abbreviate BlockInputs_1(Z, P, T) = BlockInputs(Z, P, T)
+  abbreviate Fin_1(P, T) = Fin(d(P, T))
+  abbreviate Matrix_1(P, T) = Matrix{0, 0, 0}(Fin_1(P, T), Fin_1(P, T), Complex)
+  abbreviate Fin_2(P, T) = Fin(d(P, T))
+  abbreviate Matrix_2(P, T) = Matrix{0, 0, 0}(Fin_2(P, T), Fin_2(P, T), Complex)
+  abbreviate Exists_1(P, T) = Exists{1}(Matrix_2(P, T))
+  abbreviate Exists_2 = Exists{1}(Nat)
+  abbreviate d_1(P, T) = d(P, T)
+  abbreviate Fin_3(P, T) = Fin(d_1(P, T))
+  abbreviate PosSemidef_1(P, T, Pm) = PosSemidef{0, 0}(Fin_3(P, T), Complex, instRing, partialOrder, instStarRing, Pm)
+  abbreviate IsHermitian_1 = IsHermitian{0, 0}(Complex)
+  abbreviate d_2(P, T) = d(P, T)
+  abbreviate Fin_4(P, T) = Fin(d_2(P, T))
+  abbreviate toNonUnitalNonAssocSem_1 = toNonUnitalNonAssocSemiring{0}(Complex, toNonUnitalNonAssocRing{0}(Complex, toNonUnitalNonAssocCommRing{0}(Complex, instNonUnitalCommRing)))
+  abbreviate toStar_1 = toStar{0}(Complex, toInvolutiveStar{0}(Complex, toAddMonoid{0}(Complex, toAddCommMonoid{0}(Complex, toNonUnitalNonAssocSem_1)), toStarAddMonoid{0}(Complex, toNonUnitalNonAssocSem_1, instStarRing)))
+  abbreviate IsHermitian_2(P, T, Qm) = IsHermitian_1(Fin_4(P, T), toStar_1, Qm)
+  abbreviate d_3(P, T) = d(P, T)
+  abbreviate Fin_5(P, T) = Fin(d_3(P, T))
+  abbreviate Matrix_3(P, T) = Matrix{0, 0, 0}(Fin_5(P, T), Fin_5(P, T), Complex)
+  abbreviate Eq_1(Z, P, T, Pm, Qm) = Eq{1}(Matrix_3(P, T), Params_hat{0}(P, T, Fin_5(P, T), Az(Z, P, T)), hAdd{0, 0, 0}(Matrix_3(P, T), Matrix_3(P, T), Matrix_3(P, T), instHAdd{0}(Matrix_3(P, T), add{0, 0, 0}(Fin_5(P, T), Fin_5(P, T), Complex, instAdd)), Pm, Qm))
+  abbreviate le_1 = le{0}(Nat, instLENat)
+  abbreviate fintype_1(P, T) = fintype(d_3(P, T))
+  abbreviate le_2(Z, P, T, Pm) = le_1(rank{0, 0, 0}(Fin_5(P, T), Fin_5(P, T), Complex, fintype_1(P, T), instCommSemiring, Pm), hAdd_1(s1(Z, T), s2(Z, T)))
+  abbreviate le_3 = le{0}(Real, instLE)
+  abbreviate rtrace_1 = rtrace{0, 0}(Complex, instRCLike)
+  abbreviate cast_1 = cast{0}(Real, instNatCast)
+  abbreviate cast_2(Z, T) = cast_1(NonIprime(Z, T))
+  abbreviate posIndex_1 = posIndex{0, 0}(Complex, instRCLike)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 2, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(1, instOfNatNat(1)), instNeZeroSucc(ofNat_1(0, instOfNatNat(0)))))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 2, instOfNatAtLeastTwo_1))
+  abbreviate hMul_2(p) = hMul_1(cast_1(p))
+  abbreviate And_1(Z, P, T, Qm, p, hQm) = And(le_1(posIndex_1(Fin_5(P, T), fintype_1(P, T), instDecidableEqFin(d_3(P, T)), Qm, hQm), p), le_3(hAdd_2(cast_2(Z, T), hMul_2(p)), cast_1(NIprime(Z, T))))
+  abbreviate And_2(Z, P, T, Pm, Qm, p, hQm) = And(Eq_1(Z, P, T, Pm, Qm), And(le_2(Z, P, T, Pm), And(le_3(rtrace_1(Fin_5(P, T), fintype_1(P, T), Pm), cast_2(Z, T)), And_1(Z, P, T, Qm, p, hQm))))
+  abbreviate map_1(Z, P, T) = (Pm : Matrix_1(P, T)) ↦ Exists_1(P, T)((Qm : Matrix_2(P, T)) ↦ Exists_2((p : Nat) ↦ Exists{0}(PosSemidef_1(P, T, Pm), (x : PosSemidef_1(P, T, Pm)) ↦ Exists{0}(IsHermitian_2(P, T, Qm), (hQm : IsHermitian_2(P, T, Qm)) ↦ And_2(Z, P, T, Pm, Qm, p, hQm)))))
+  abbreviate Fin_6(P, T) = Fin(d(P, T))
+  abbreviate IsHermitian_3(Z, P, T) = IsHermitian_1(Fin_6(P, T), toStar_1, Params_tilde{0}(P, T, Fin_6(P, T), Az(Z, P, T)))
+  abbreviate fintype_2(P, T) = fintype(d_1(P, T))
+  abbreviate Params_tilde_1(Z, P, T) = Params_tilde{0}(P, T, Fin_3(P, T), Az(Z, P, T))
+  abbreviate s1_1(Z, T) = s1(Z, T)
+  abbreviate s2_1(Z, T) = s2(Z, T)
+  abbreviate And_3(Z, P, T, p, hAt) = And(le_1(posIndex_1(Fin_3(P, T), fintype_2(P, T), instDecidableEqFin(d_1(P, T)), Params_tilde_1(Z, P, T), hAt), hAdd_1(hAdd_1(s1_1(Z, T), s2_1(Z, T)), p)))
+  abbreviate ncard_1 = ncard{0}(Complex)
+  abbreviate And_4(Z, P, T) = And(le_1(rank{0, 0, 0}(Fin_3(P, T), Fin_3(P, T), Complex, fintype_2(P, T), instCommSemiring, Params_tilde_1(Z, P, T)), ncard_1(ZIprime(Z, T))))
+  abbreviate hMul_3(p) = hMul_1(cast_1(p))
+  abbreviate And_5(Z, P, T, p) = And_4(Z, P, T)(le_3(hAdd_2(hAdd_2(cast_1(s1_1(Z, T)), hMul_1(cast_1(s2_1(Z, T)))), hMul_3(p)), cast_1(NIprime(Z, T))))
+  abbreviate condition_2(Z, P, T, motive, hat_2) = ∀ (tilde_2 as "tilde" : Exists_2((p : Nat) ↦ Exists{0}(IsHermitian_3(Z, P, T), (hAt : IsHermitian_3(Z, P, T)) ↦ And_3(Z, P, T, p, hAt)(And_5(Z, P, T, p))))), motive(mk(Z, P, T, hat_2, tilde_2))
+  abbreviate condition_3(Z, P, T, motive) = ∀ (hat_2 as "hat" : Exists{1}(Matrix_1(P, T), map_1(Z, P, T))), condition_2(Z, P, T, motive, hat_2)
+  abbreviate term_1(motive, t) = motive(t)
+  type ∀ (implicit Z : ZeroConfig), ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (implicit motive : condition_1(Z, P, T)), ∀ (t : BlockInputs_1(Z, P, T)), ∀ (mk_2 as "mk" : condition_3(Z, P, T, motive)), term_1(motive, t)
+  abbreviate Matrix_4(P, T) = Matrix{0, 0, 0}(Fin_6(P, T), Fin_6(P, T), Complex)
+  abbreviate PosSemidef_2(P, T, Pm) = PosSemidef{0, 0}(Fin_4(P, T), Complex, instRing, partialOrder, instStarRing, Pm)
+  abbreviate IsHermitian_4(P, T, Qm) = IsHermitian_1(Fin_5(P, T), toStar_1, Qm)
+  abbreviate d_4(P, T) = d(P, T)
+  abbreviate Fin_7(P, T) = Fin(d_4(P, T))
+  abbreviate Matrix_5(P, T) = Matrix{0, 0, 0}(Fin_7(P, T), Fin_7(P, T), Complex)
+  abbreviate Eq_2(Z, P, T, Pm, Qm) = Eq{1}(Matrix_5(P, T), Params_hat{0}(P, T, Fin_7(P, T), Az(Z, P, T)), hAdd{0, 0, 0}(Matrix_5(P, T), Matrix_5(P, T), Matrix_5(P, T), instHAdd{0}(Matrix_5(P, T), add{0, 0, 0}(Fin_7(P, T), Fin_7(P, T), Complex, instAdd)), Pm, Qm))
+  abbreviate fintype_3(P, T) = fintype(d_4(P, T))
+  abbreviate le_4(Z, P, T, Pm) = le_1(rank{0, 0, 0}(Fin_7(P, T), Fin_7(P, T), Complex, fintype_3(P, T), instCommSemiring, Pm), hAdd_1(s1(Z, T), s2(Z, T)))
+  abbreviate cast_3(Z, T) = cast_1(NonIprime(Z, T))
+  abbreviate And_6(Z, P, T, Qm, p, hQm) = And(le_1(posIndex_1(Fin_7(P, T), fintype_3(P, T), instDecidableEqFin(d_4(P, T)), Qm, hQm), p), le_3(hAdd_2(cast_3(Z, T), hMul_2(p)), cast_1(NIprime(Z, T))))
+  abbreviate And_7(Z, P, T, Pm, Qm, p, hQm) = And(Eq_2(Z, P, T, Pm, Qm), And(le_4(Z, P, T, Pm), And(le_3(rtrace_1(Fin_7(P, T), fintype_3(P, T), Pm), cast_3(Z, T)), And_6(Z, P, T, Qm, p, hQm))))
+  abbreviate map_2(Z, P, T) = (Pm : Matrix_2(P, T)) ↦ Exists{1}(Matrix_4(P, T), (Qm : Matrix_4(P, T)) ↦ Exists_2((p : Nat) ↦ Exists{0}(PosSemidef_2(P, T, Pm), (x : PosSemidef_2(P, T, Pm)) ↦ Exists{0}(IsHermitian_4(P, T, Qm), (hQm : IsHermitian_4(P, T, Qm)) ↦ And_7(Z, P, T, Pm, Qm, p, hQm)))))
+  abbreviate IsHermitian_5(Z, P, T) = IsHermitian_1(Fin_3(P, T), toStar_1, Params_tilde_1(Z, P, T))
+  abbreviate fintype_4(P, T) = fintype(d_2(P, T))
+  abbreviate Params_tilde_2(Z, P, T) = Params_tilde{0}(P, T, Fin_4(P, T), Az(Z, P, T))
+  abbreviate s1_2(Z, T) = s1(Z, T)
+  abbreviate s2_2(Z, T) = s2(Z, T)
+  abbreviate And_8(Z, P, T, p, hAt) = And(le_1(posIndex_1(Fin_4(P, T), fintype_4(P, T), instDecidableEqFin(d_2(P, T)), Params_tilde_2(Z, P, T), hAt), hAdd_1(hAdd_1(s1_2(Z, T), s2_2(Z, T)), p)))
+  abbreviate And_9(Z, P, T) = And(le_1(rank{0, 0, 0}(Fin_4(P, T), Fin_4(P, T), Complex, fintype_4(P, T), instCommSemiring, Params_tilde_2(Z, P, T)), ncard_1(ZIprime(Z, T))))
+  abbreviate And_10(Z, P, T, p) = And_9(Z, P, T)(le_3(hAdd_2(hAdd_2(cast_1(s1_2(Z, T)), hMul_1(cast_1(s2_2(Z, T)))), hMul_3(p)), cast_1(NIprime(Z, T))))
+  abbreviate rec_1(Z, P, T, motive, mk_2) = rec{u}(Z, P, T, motive, (hat_2 as "hat" : Exists_1(P, T)(map_2(Z, P, T))) ↦ (tilde_2 as "tilde" : Exists_2((p : Nat) ↦ Exists{0}(IsHermitian_5(Z, P, T), (hAt : IsHermitian_5(Z, P, T)) ↦ And_8(Z, P, T, p, hAt)(And_10(Z, P, T, p))))) ↦ term_1(mk_2, hat_2)(tilde_2))
+  value (implicit Z : ZeroConfig) ↦ (implicit P : Params) ↦ (implicit T : Real) ↦ (implicit motive : condition_1(Z, P, T)) ↦ (t : BlockInputs_1(Z, P, T)) ↦ (mk_2 as "mk" : condition_3(Z, P, T, motive)) ↦ rec_1(Z, P, T, motive, mk_2)(t)
+end
+
+-- ∀ {Z : Zeta23.ZeroConfig} {P : Zeta23.Params} {T : ℝ},
+--   Zeta23.Assembly.BlockInputs Z P T →
+--     ∃ Pm Qm p,
+--       ∃ (_ : Pm.PosSemidef) (hQm : Qm.IsHermitian),
+--         P.hat T (Z.Az P T) = Pm + Qm ∧
+--           Pm.rank ≤ Z.s1 T + Z.s2 T ∧
+--             RHLinalg.rtrace Pm ≤ ↑(Z.NonIprime T) ∧
+--               RHLinalg.posIndex hQm ≤ p ∧ ↑(Z.NonIprime T) + 2 * ↑p ≤ ↑(Z.NIprime T)
+theorem hat as "Zeta23.Assembly.BlockInputs.hat"
+  abbreviate BlockInputs_1(Z, P, T) = BlockInputs(Z, P, T)
+  abbreviate Fin_1(P, T) = Fin(d(P, T))
+  abbreviate Matrix_1(P, T) = Matrix{0, 0, 0}(Fin_1(P, T), Fin_1(P, T), Complex)
+  abbreviate d_1(P, T) = d(P, T)
+  abbreviate Fin_2(P, T) = Fin(d_1(P, T))
+  abbreviate toNonUnitalNonAssocSem_1 = toNonUnitalNonAssocSemiring{0}(Complex, toNonUnitalNonAssocRing{0}(Complex, toNonUnitalNonAssocCommRing{0}(Complex, instNonUnitalCommRing)))
+  abbreviate le_1 = le{0}(Nat, instLENat)
+  abbreviate le_2 = le{0}(Real, instLE)
+  abbreviate cast_1 = cast{0}(Real, instNatCast)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 2, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(1, instOfNatNat(1)), instNeZeroSucc(ofNat_1(0, instOfNatNat(0)))))
+  abbreviate IsHermitian_1(P, T) = IsHermitian{0, 0}(Complex, Fin(d(P, T)), toStar{0}(Complex, toInvolutiveStar{0}(Complex, toAddMonoid{0}(Complex, toAddCommMonoid{0}(Complex, toNonUnitalNonAssocSem_1)), toStarAddMonoid{0}(Complex, toNonUnitalNonAssocSem_1, instStarRing))))
+  abbreviate fintype_1(P, T) = fintype(d_1(P, T))
+  abbreviate Fin_3(P, T) = Fin(d(P, T))
+  abbreviate Matrix_2(P, T) = Matrix{0, 0, 0}(Fin_3(P, T), Fin_3(P, T), Complex)
+  abbreviate PosSemidef_1(P, T, Pm) = PosSemidef{0, 0}(Fin(d(P, T)), Complex, instRing, partialOrder, instStarRing, Pm)
+  abbreviate IsHermitian_2(P, T, Qm) = IsHermitian_1(P, T)(Qm)
+  abbreviate Matrix_3(P, T) = Matrix{0, 0, 0}(Fin_2(P, T), Fin_2(P, T), Complex)
+  abbreviate Eq_1(Z, P, T, Pm, Qm) = Eq{1}(Matrix_3(P, T), Params_hat{0}(P, T, Fin_2(P, T), Az(Z, P, T)), hAdd{0, 0, 0}(Matrix_3(P, T), Matrix_3(P, T), Matrix_3(P, T), instHAdd{0}(Matrix_3(P, T), add{0, 0, 0}(Fin_2(P, T), Fin_2(P, T), Complex, instAdd)), Pm, Qm))
+  abbreviate le_3(Z, P, T, Pm) = le_1(rank{0, 0, 0}(Fin_2(P, T), Fin_2(P, T), Complex, fintype_1(P, T), instCommSemiring, Pm), hAdd{0, 0, 0}(Nat, Nat, Nat, instHAdd{0}(Nat, instAddNat), s1(Z, T), s2(Z, T)))
+  abbreviate cast_2(Z, T) = cast_1(NonIprime(Z, T))
+  abbreviate le_4(P, T, Qm, p, hQm) = le_1(posIndex{0, 0}(Complex, instRCLike, Fin_2(P, T), fintype_1(P, T), instDecidableEqFin(d_1(P, T)), Qm, hQm), p)
+  abbreviate hAdd_1(Z, T, p) = hAdd{0, 0, 0}(Real, Real, Real, instHAdd{0}(Real, Real_instAdd), cast_2(Z, T), hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 2, instOfNatAtLeastTwo_1), cast_1(p)))
+  abbreviate And_1(Z, P, T, Pm, Qm, p, hQm) = And(le_2(rtrace{0, 0}(Complex, instRCLike, Fin_2(P, T), fintype_1(P, T), Pm), cast_2(Z, T)), And(le_4(P, T, Qm, p, hQm), le_2(hAdd_1(Z, T, p), cast_1(NIprime(Z, T)))))
+  abbreviate Exists_1(Z, P, T, Pm, Qm) = Exists{1}(Nat, (p : Nat) ↦ Exists{0}(PosSemidef_1(P, T, Pm), (x : PosSemidef_1(P, T, Pm)) ↦ Exists{0}(IsHermitian_2(P, T, Qm), (hQm : IsHermitian_2(P, T, Qm)) ↦ And(Eq_1(Z, P, T, Pm, Qm), And(le_3(Z, P, T, Pm), And_1(Z, P, T, Pm, Qm, p, hQm))))))
+  show ∀ (implicit Z : ZeroConfig), ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (self : BlockInputs_1(Z, P, T)), Exists{1}(Matrix_2(P, T), (Pm : Matrix_2(P, T)) ↦ Exists{1}(Matrix_1(P, T), (Qm : Matrix_1(P, T)) ↦ Exists_1(Z, P, T, Pm, Qm)))
+proof
+  by (Z : ZeroConfig) ↦ (P : Params) ↦ (T : Real) ↦ (self : BlockInputs_1(Z, P, T)) ↦ project(BlockInputs, 0, self)
+end
+
+-- {Z : Zeta23.ZeroConfig} →
+--   {P : Zeta23.Params} →
+--     {T : ℝ} →
+--       {motive : Zeta23.Assembly.BlockInputs Z P T → Sort u} →
+--         (t : Zeta23.Assembly.BlockInputs Z P T) →
+--           ((hat :
+--                 ∃ Pm Qm p,
+--                   ∃ (_ : Pm.PosSemidef) (hQm : Qm.IsHermitian),
+--                     P.hat T (Z.Az P T) = Pm + Qm ∧
+--                       Pm.rank ≤ Z.s1 T + Z.s2 T ∧
+--                         RHLinalg.rtrace Pm ≤ ↑(Z.NonIprime T) ∧
+--                           RHLinalg.posIndex hQm ≤ p ∧ ↑(Z.NonIprime T) + 2 * ↑p ≤ ↑(Z.NIprime T)) →
+--               (tilde :
+--                   ∃ p,
+--                     ∃ (hAt : (P.tilde T (Z.Az P T)).IsHermitian),
+--                       RHLinalg.posIndex hAt ≤ Z.s1 T + Z.s2 T + p ∧
+--                         (P.tilde T (Z.Az P T)).rank ≤ (Z.ZIprime T).ncard ∧
+--                           ↑(Z.s1 T) + 2 * ↑(Z.s2 T) + 2 * ↑p ≤ ↑(Z.NIprime T)) →
+--                 motive ⋯) →
+--             motive t
+define recOn as "Zeta23.Assembly.BlockInputs.recOn"{u} abbreviation reduction reducible protected
+  abbreviate hAdd_1 = hAdd{0, 0, 0}(Nat, Nat, Nat, instHAdd{0}(Nat, instAddNat))
+  abbreviate hAdd_2 = hAdd{0, 0, 0}(Real, Real, Real, instHAdd{0}(Real, Real_instAdd))
+  abbreviate condition_1(Z, P, T) = ∀ (t : BlockInputs(Z, P, T)), Sort{u}
+  abbreviate BlockInputs_1(Z, P, T) = BlockInputs(Z, P, T)
+  abbreviate Fin_1(P, T) = Fin(d(P, T))
+  abbreviate Matrix_1(P, T) = Matrix{0, 0, 0}(Fin_1(P, T), Fin_1(P, T), Complex)
+  abbreviate Fin_2(P, T) = Fin(d(P, T))
+  abbreviate Matrix_2(P, T) = Matrix{0, 0, 0}(Fin_2(P, T), Fin_2(P, T), Complex)
+  abbreviate Exists_1 = Exists{1}(Nat)
+  abbreviate d_1(P, T) = d(P, T)
+  abbreviate Fin_3(P, T) = Fin(d_1(P, T))
+  abbreviate PosSemidef_1(P, T, Pm) = PosSemidef{0, 0}(Fin_3(P, T), Complex, instRing, partialOrder, instStarRing, Pm)
+  abbreviate IsHermitian_1 = IsHermitian{0, 0}(Complex)
+  abbreviate toNonUnitalNonAssocSem_1 = toNonUnitalNonAssocSemiring{0}(Complex, toNonUnitalNonAssocRing{0}(Complex, toNonUnitalNonAssocCommRing{0}(Complex, instNonUnitalCommRing)))
+  abbreviate toStar_1 = toStar{0}(Complex, toInvolutiveStar{0}(Complex, toAddMonoid{0}(Complex, toAddCommMonoid{0}(Complex, toNonUnitalNonAssocSem_1)), toStarAddMonoid{0}(Complex, toNonUnitalNonAssocSem_1, instStarRing)))
+  abbreviate IsHermitian_2(P, T, Qm) = IsHermitian_1(Fin(d(P, T)), toStar_1, Qm)
+  abbreviate d_2(P, T) = d(P, T)
+  abbreviate Fin_4(P, T) = Fin(d_2(P, T))
+  abbreviate Matrix_3(P, T) = Matrix{0, 0, 0}(Fin_4(P, T), Fin_4(P, T), Complex)
+  abbreviate Eq_1(Z, P, T, Pm, Qm) = Eq{1}(Matrix_3(P, T), Params_hat{0}(P, T, Fin_4(P, T), Az(Z, P, T)), hAdd{0, 0, 0}(Matrix_3(P, T), Matrix_3(P, T), Matrix_3(P, T), instHAdd{0}(Matrix_3(P, T), add{0, 0, 0}(Fin_4(P, T), Fin_4(P, T), Complex, instAdd)), Pm, Qm))
+  abbreviate le_1 = le{0}(Nat, instLENat)
+  abbreviate fintype_1(P, T) = fintype(d_2(P, T))
+  abbreviate le_2(Z, P, T, Pm) = le_1(rank{0, 0, 0}(Fin_4(P, T), Fin_4(P, T), Complex, fintype_1(P, T), instCommSemiring, Pm), hAdd_1(s1(Z, T), s2(Z, T)))
+  abbreviate le_3 = le{0}(Real, instLE)
+  abbreviate cast_1 = cast{0}(Real, instNatCast)
+  abbreviate cast_2(Z, T) = cast_1(NonIprime(Z, T))
+  abbreviate posIndex_1 = posIndex{0, 0}(Complex, instRCLike)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 2, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(1, instOfNatNat(1)), instNeZeroSucc(ofNat_1(0, instOfNatNat(0)))))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 2, instOfNatAtLeastTwo_1))
+  abbreviate And_1(Z, P, T, Qm, p, hQm) = And(le_1(posIndex_1(Fin_4(P, T), fintype_1(P, T), instDecidableEqFin(d_2(P, T)), Qm, hQm), p), le_3(hAdd_2(cast_2(Z, T), hMul_1(cast_1(p))), cast_1(NIprime(Z, T))))
+  abbreviate And_2(Z, P, T, Pm, Qm, p, hQm) = And(le_3(rtrace{0, 0}(Complex, instRCLike, Fin_4(P, T), fintype_1(P, T), Pm), cast_2(Z, T)), And_1(Z, P, T, Qm, p, hQm))
+  abbreviate Exists_2(Z, P, T, Pm, Qm) = Exists_1((p : Nat) ↦ Exists{0}(PosSemidef_1(P, T, Pm), (x : PosSemidef_1(P, T, Pm)) ↦ Exists{0}(IsHermitian_2(P, T, Qm), (hQm : IsHermitian_2(P, T, Qm)) ↦ And(Eq_1(Z, P, T, Pm, Qm), And(le_2(Z, P, T, Pm), And_2(Z, P, T, Pm, Qm, p, hQm))))))
+  abbreviate Fin_5(P, T) = Fin(d(P, T))
+  abbreviate IsHermitian_3(Z, P, T) = IsHermitian_1(Fin_5(P, T), toStar_1, Params_tilde{0}(P, T, Fin_5(P, T), Az(Z, P, T)))
+  abbreviate fintype_2(P, T) = fintype(d_1(P, T))
+  abbreviate Params_tilde_1(Z, P, T) = Params_tilde{0}(P, T, Fin_3(P, T), Az(Z, P, T))
+  abbreviate s1_1(Z, T) = s1(Z, T)
+  abbreviate s2_1(Z, T) = s2(Z, T)
+  abbreviate And_3(Z, P, T, p, hAt) = And(le_1(posIndex_1(Fin_3(P, T), fintype_2(P, T), instDecidableEqFin(d_1(P, T)), Params_tilde_1(Z, P, T), hAt), hAdd_1(hAdd_1(s1_1(Z, T), s2_1(Z, T)), p)))
+  abbreviate And_4(Z, P, T) = And(le_1(rank{0, 0, 0}(Fin_3(P, T), Fin_3(P, T), Complex, fintype_2(P, T), instCommSemiring, Params_tilde_1(Z, P, T)), ncard{0}(Complex, ZIprime(Z, T))))
+  abbreviate le_4(Z, T, p) = le_3(hAdd_2(hAdd_2(cast_1(s1_1(Z, T)), hMul_1(cast_1(s2_1(Z, T)))), hMul_1(cast_1(p))), cast_1(NIprime(Z, T)))
+  abbreviate condition_2(Z, P, T, motive, hat_2) = ∀ (tilde_2 as "tilde" : Exists_1((p : Nat) ↦ Exists{0}(IsHermitian_3(Z, P, T), (hAt : IsHermitian_3(Z, P, T)) ↦ And_3(Z, P, T, p, hAt)(And_4(Z, P, T)(le_4(Z, T, p)))))), motive(mk(Z, P, T, hat_2, tilde_2))
+  abbreviate condition_3(Z, P, T, motive) = ∀ (hat_2 as "hat" : Exists{1}(Matrix_1(P, T), (Pm : Matrix_1(P, T)) ↦ Exists{1}(Matrix_2(P, T), (Qm : Matrix_2(P, T)) ↦ Exists_2(Z, P, T, Pm, Qm)))), condition_2(Z, P, T, motive, hat_2)
+  type ∀ (implicit Z : ZeroConfig), ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (implicit motive : condition_1(Z, P, T)), ∀ (t : BlockInputs_1(Z, P, T)), ∀ (mk_2 as "mk" : condition_3(Z, P, T, motive)), motive(t)
+  abbreviate map_1(Z, P, T) = (implicit motive : condition_1(Z, P, T)) ↦ (t : BlockInputs_1(Z, P, T)) ↦ (mk_2 as "mk" : condition_3(Z, P, T, motive)) ↦ rec{u}(Z, P, T, motive, mk_2, t)
+  value (implicit Z : ZeroConfig) ↦ (implicit P : Params) ↦ (implicit T : Real) ↦ map_1(Z, P, T)
+end
+
+-- ∀ {Z : Zeta23.ZeroConfig} {P : Zeta23.Params} {T : ℝ},
+--   Zeta23.Assembly.BlockInputs Z P T →
+--     ∃ p,
+--       ∃ (hAt : (P.tilde T (Z.Az P T)).IsHermitian),
+--         RHLinalg.posIndex hAt ≤ Z.s1 T + Z.s2 T + p ∧
+--           (P.tilde T (Z.Az P T)).rank ≤ (Z.ZIprime T).ncard ∧
+--             ↑(Z.s1 T) + 2 * ↑(Z.s2 T) + 2 * ↑p ≤ ↑(Z.NIprime T)
+theorem tilde as "Zeta23.Assembly.BlockInputs.tilde"
+  abbreviate hAdd_1 = hAdd{0, 0, 0}(Nat, Nat, Nat, instHAdd{0}(Nat, instAddNat))
+  abbreviate hAdd_2 = hAdd{0, 0, 0}(Real, Real, Real, instHAdd{0}(Real, Real_instAdd))
+  abbreviate BlockInputs_1(Z, P, T) = BlockInputs(Z, P, T)
+  abbreviate Fin_1(P, T) = Fin(d(P, T))
+  abbreviate d_1(P, T) = d(P, T)
+  abbreviate Fin_2(P, T) = Fin(d_1(P, T))
+  abbreviate toNonUnitalNonAssocSem_1 = toNonUnitalNonAssocSemiring{0}(Complex, toNonUnitalNonAssocRing{0}(Complex, toNonUnitalNonAssocCommRing{0}(Complex, instNonUnitalCommRing)))
+  abbreviate le_1 = le{0}(Nat, instLENat)
+  abbreviate cast_1 = cast{0}(Real, instNatCast)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 2, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(1, instOfNatNat(1)), instNeZeroSucc(ofNat_1(0, instOfNatNat(0)))))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 2, instOfNatAtLeastTwo_1))
+  abbreviate IsHermitian_1(P, T) = IsHermitian{0, 0}(Complex, Fin_1(P, T), toStar{0}(Complex, toInvolutiveStar{0}(Complex, toAddMonoid{0}(Complex, toAddCommMonoid{0}(Complex, toNonUnitalNonAssocSem_1)), toStarAddMonoid{0}(Complex, toNonUnitalNonAssocSem_1, instStarRing))))
+  abbreviate IsHermitian_2(Z, P, T) = IsHermitian_1(P, T)(Params_tilde{0}(P, T, Fin_1(P, T), Az(Z, P, T)))
+  abbreviate fintype_1(P, T) = fintype(d_1(P, T))
+  abbreviate Params_tilde_1(Z, P, T) = Params_tilde{0}(P, T, Fin_2(P, T), Az(Z, P, T))
+  abbreviate s1_1(Z, T) = s1(Z, T)
+  abbreviate s2_1(Z, T) = s2(Z, T)
+  abbreviate le_2(Z, P, T, p, hAt) = le_1(posIndex{0, 0}(Complex, instRCLike, Fin_2(P, T), fintype_1(P, T), instDecidableEqFin(d_1(P, T)), Params_tilde_1(Z, P, T), hAt), hAdd_1(hAdd_1(s1_1(Z, T), s2_1(Z, T)), p))
+  abbreviate And_1(Z, P, T) = And(le_1(rank{0, 0, 0}(Fin_2(P, T), Fin_2(P, T), Complex, fintype_1(P, T), instCommSemiring, Params_tilde_1(Z, P, T)), ncard{0}(Complex, ZIprime(Z, T))))
+  abbreviate le_3(Z, T, p) = le{0}(Real, instLE, hAdd_2(hAdd_2(cast_1(s1_1(Z, T)), hMul_1(cast_1(s2_1(Z, T)))), hMul_1(cast_1(p))), cast_1(NIprime(Z, T)))
+  abbreviate condition_1(Z) = ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (self : BlockInputs_1(Z, P, T)), Exists{1}(Nat, (p : Nat) ↦ Exists{0}(IsHermitian_2(Z, P, T), (hAt : IsHermitian_2(Z, P, T)) ↦ And(le_2(Z, P, T, p, hAt), And_1(Z, P, T)(le_3(Z, T, p)))))
+  show ∀ (implicit Z : ZeroConfig), condition_1(Z)
+proof
+  by (Z : ZeroConfig) ↦ (P : Params) ↦ (T : Real) ↦ (self : BlockInputs_1(Z, P, T)) ↦ project(BlockInputs, 1, self)
+end
+
+-- {Z : Zeta23.ZeroConfig} →
+--   {P : Zeta23.Params} →
+--     {T θ₀ : ℝ} →
+--       {motive : Zeta23.Assembly.TailInputs Z P T θ₀ → Sort u} →
+--         (t : Zeta23.Assembly.TailInputs Z P T θ₀) →
+--           ((theta_nonneg : 0 ≤ θ₀) →
+--               (tilde :
+--                   ∃ (hEt : (P.tilde T (Z.Ez P T)).IsHermitian),
+--                     ∀ (i : Fin (P.d T)), |hEt.eigenvalues i| ≤ θ₀) →
+--                 (hat :
+--                     ∃ B,
+--                       0 ≤ B ∧
+--                         |RHLinalg.rtrace (P.hat T (Z.Ez P T))| ≤ B ∧
+--                           RHLinalg.frobSq (P.hat T (Z.Ez P T)) ≤ B ^ 2 ∧ B ≤ θ₀ / (P.a T * P.L T)) →
+--                   motive ⋯) →
+--             motive t
+define TailInputs_casesOn as "Zeta23.Assembly.TailInputs.casesOn"{u} abbreviation reduction reducible
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate Fin_1(P, T) = Fin(d(P, T))
+  abbreviate IsHermitian_1 = IsHermitian{0, 0}(Complex)
+  abbreviate d_1(P, T) = d(P, T)
+  abbreviate Fin_2(P, T) = Fin(d_1(P, T))
+  abbreviate toNonUnitalNonAssocSem_1 = toNonUnitalNonAssocSemiring{0}(Complex, toNonUnitalNonAssocRing{0}(Complex, toNonUnitalNonAssocCommRing{0}(Complex, instNonUnitalCommRing)))
+  abbreviate toStar_1 = toStar{0}(Complex, toInvolutiveStar{0}(Complex, toAddMonoid{0}(Complex, toAddCommMonoid{0}(Complex, toNonUnitalNonAssocSem_1)), toStarAddMonoid{0}(Complex, toNonUnitalNonAssocSem_1, instStarRing)))
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate rtrace_1 = rtrace{0, 0}(Complex, instRCLike)
+  abbreviate Fin_4(P, T) = Fin(d(P, T))
+  abbreviate fintype_2(P, T) = fintype(d_1(P, T))
+  abbreviate condition_1(Z, P, T, theta) = ∀ (t : TailInputs(Z, P, T, theta)), Sort{u}
+  abbreviate TailInputs_1(Z, P, T, theta) = TailInputs(Z, P, T, theta)
+  abbreviate le_2 = le_1(ofNat{0}(Real, 0, toOfNat0{0}(Real, instZero)))
+  abbreviate IsHermitian_2(Z, P, T) = IsHermitian_1(Fin_4(P, T), toStar_1, Params_tilde{0}(P, T, Fin_4(P, T), Ez(Z, P, T)))
+  abbreviate abs_1 = abs{0}(Real, lattice, instAddGroup)
+  abbreviate eigenvalues_1 = eigenvalues{0, 0}(Complex, instRCLike)
+  abbreviate Ez_1(Z, P, T) = Ez(Z, P, T)
+  abbreviate abs_2(Z, P, T, hEt, i) = abs_1(eigenvalues_1(Fin_2(P, T), fintype_2(P, T), Params_tilde{0}(P, T, Fin_2(P, T), Ez_1(Z, P, T)), instDecidableEqFin(d_1(P, T)), hEt, i))
+  abbreviate Exists_1 = Exists{1}(Real)
+  abbreviate And_1(B) = And(le_2(B))
+  abbreviate Params_hat_1(Z, P, T) = Params_hat{0}(P, T, Fin_2(P, T), Ez_1(Z, P, T))
+  abbreviate frobSq_1 = frobSq{0, 0}(Complex, instRCLike)
+  abbreviate hPow_1(B) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), B, ofNat{0}(Nat, 2, instOfNatNat(2)))
+  abbreviate le_3(B) = le_1(B)
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)))
+  abbreviate And_2(Z, P, T, theta, B) = And(le_1(frobSq_1(Fin_2(P, T), fintype_2(P, T), Params_hat_1(Z, P, T)), hPow_1(B)), le_3(B)(hDiv_1(theta, hMul_1(a(P, T), L(P, T)))))
+  abbreviate And_3(Z, P, T, theta, B) = And_1(B)(And(le_1(abs_1(rtrace_1(Fin_2(P, T), fintype_2(P, T), Params_hat_1(Z, P, T))), B), And_2(Z, P, T, theta, B)))
+  abbreviate condition_2(Z, P, T, theta, motive, theta_nonneg_2, tilde_2) = ∀ (hat_2 as "hat" : Exists_1((B : Real) ↦ And_3(Z, P, T, theta, B))), motive(TailInputs_mk(Z, P, T, theta, theta_nonneg_2, tilde_2, hat_2))
+  abbreviate condition_3(Z, P, T, theta, motive) = ∀ (theta_nonneg_2 as "theta_nonneg" : le_2(theta)), ∀ (tilde_2 as "tilde" : Exists{0}(IsHermitian_2(Z, P, T), (hEt : IsHermitian_2(Z, P, T)) ↦ ∀ (i : Fin_1(P, T)), le_1(abs_2(Z, P, T, hEt, i), theta))), condition_2(Z, P, T, theta, motive, theta_nonneg_2, tilde_2)
+  type ∀ (implicit Z : ZeroConfig), ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (implicit theta as "θ₀" : Real), ∀ (implicit motive : condition_1(Z, P, T, theta)), ∀ (t : TailInputs_1(Z, P, T, theta)), ∀ (mk_2 as "mk" : condition_3(Z, P, T, theta, motive)), motive(t)
+  abbreviate d_2(P, T) = d(P, T)
+  abbreviate Fin_3(P, T) = Fin(d_2(P, T))
+  abbreviate fintype_1(P, T) = fintype(d_2(P, T))
+  abbreviate IsHermitian_3(Z, P, T) = IsHermitian_1(Fin_1(P, T), toStar_1, Params_tilde{0}(P, T, Fin_1(P, T), Ez(Z, P, T)))
+  abbreviate Ez_2(Z, P, T) = Ez(Z, P, T)
+  abbreviate abs_3(Z, P, T, hEt, i) = abs_1(eigenvalues_1(Fin_3(P, T), fintype_1(P, T), Params_tilde{0}(P, T, Fin_3(P, T), Ez_2(Z, P, T)), instDecidableEqFin(d_2(P, T)), hEt, i))
+  abbreviate Params_hat_2(Z, P, T) = Params_hat{0}(P, T, Fin_3(P, T), Ez_2(Z, P, T))
+  abbreviate And_4(Z, P, T, theta, B) = And(le_1(frobSq_1(Fin_3(P, T), fintype_1(P, T), Params_hat_2(Z, P, T)), hPow_1(B)), le_3(B)(hDiv_1(theta, hMul_1(a(P, T), L(P, T)))))
+  abbreviate And_5(Z, P, T, theta, B) = And_1(B)(And(le_1(abs_1(rtrace_1(Fin_3(P, T), fintype_1(P, T), Params_hat_2(Z, P, T))), B), And_4(Z, P, T, theta, B)))
+  abbreviate map_1(Z, P, T, theta, mk_2, theta_nonneg_2) = (tilde_2 as "tilde" : Exists{0}(IsHermitian_3(Z, P, T), (hEt : IsHermitian_3(Z, P, T)) ↦ ∀ (i : Fin_2(P, T)), le_1(abs_3(Z, P, T, hEt, i), theta))) ↦ (hat_2 as "hat" : Exists_1((B : Real) ↦ And_5(Z, P, T, theta, B))) ↦ mk_2(theta_nonneg_2, tilde_2, hat_2)
+  abbreviate map_2(Z, P, T, theta, motive) = (t : TailInputs_1(Z, P, T, theta)) ↦ (mk_2 as "mk" : condition_3(Z, P, T, theta, motive)) ↦ TailInputs_rec{u}(Z, P, T, theta, motive, (theta_nonneg_2 as "theta_nonneg" : le_2(theta)) ↦ map_1(Z, P, T, theta, mk_2, theta_nonneg_2), t)
+  value (implicit Z : ZeroConfig) ↦ (implicit P : Params) ↦ (implicit T : Real) ↦ (implicit theta as "θ₀" : Real) ↦ (implicit motive : condition_1(Z, P, T, theta)) ↦ map_2(Z, P, T, theta, motive)
+end
+
+-- ∀ {Z : Zeta23.ZeroConfig} {P : Zeta23.Params} {T θ₀ : ℝ},
+--   Zeta23.Assembly.TailInputs Z P T θ₀ →
+--     ∃ B,
+--       0 ≤ B ∧
+--         |RHLinalg.rtrace (P.hat T (Z.Ez P T))| ≤ B ∧
+--           RHLinalg.frobSq (P.hat T (Z.Ez P T)) ≤ B ^ 2 ∧ B ≤ θ₀ / (P.a T * P.L T)
+theorem TailInputs_hat as "Zeta23.Assembly.TailInputs.hat"
+  abbreviate d_1(P, T) = d(P, T)
+  abbreviate Fin_1(P, T) = Fin(d_1(P, T))
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate fintype_1(P, T) = fintype(d_1(P, T))
+  abbreviate TailInputs_1(Z, P, T, theta) = TailInputs(Z, P, T, theta)
+  abbreviate hPow_1(B) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), B, ofNat{0}(Nat, 2, instOfNatNat(2)))
+  abbreviate Params_hat_1(Z, P, T) = Params_hat{0}(P, T, Fin_1(P, T), Ez(Z, P, T))
+  abbreviate And_1(Z, P, T, B) = And(le_1(abs{0}(Real, lattice, instAddGroup, rtrace{0, 0}(Complex, instRCLike, Fin_1(P, T), fintype_1(P, T), Params_hat_1(Z, P, T))), B))
+  abbreviate hDiv_1(P, T, theta) = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), theta, hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), a(P, T), L(P, T)))
+  abbreviate And_2(Z, P, T, theta, B) = And(le_1(frobSq{0, 0}(Complex, instRCLike, Fin_1(P, T), fintype_1(P, T), Params_hat_1(Z, P, T)), hPow_1(B)), le_1(B, hDiv_1(P, T, theta)))
+  abbreviate Exists_1(Z, P, T, theta) = Exists{1}(Real, (B : Real) ↦ And(le_1(ofNat{0}(Real, 0, toOfNat0{0}(Real, instZero)), B), And_1(Z, P, T, B)(And_2(Z, P, T, theta, B))))
+  show ∀ (implicit Z : ZeroConfig), ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (implicit theta as "θ₀" : Real), ∀ (self : TailInputs_1(Z, P, T, theta)), Exists_1(Z, P, T, theta)
+proof
+  by (Z : ZeroConfig) ↦ (P : Params) ↦ (T : Real) ↦ (theta as "θ₀" : Real) ↦ (self : TailInputs_1(Z, P, T, theta)) ↦ project(TailInputs, 2, self)
+end
+
+-- {Z : Zeta23.ZeroConfig} →
+--   {P : Zeta23.Params} →
+--     {T θ₀ : ℝ} →
+--       {motive : Zeta23.Assembly.TailInputs Z P T θ₀ → Sort u} →
+--         (t : Zeta23.Assembly.TailInputs Z P T θ₀) →
+--           ((theta_nonneg : 0 ≤ θ₀) →
+--               (tilde :
+--                   ∃ (hEt : (P.tilde T (Z.Ez P T)).IsHermitian),
+--                     ∀ (i : Fin (P.d T)), |hEt.eigenvalues i| ≤ θ₀) →
+--                 (hat :
+--                     ∃ B,
+--                       0 ≤ B ∧
+--                         |RHLinalg.rtrace (P.hat T (Z.Ez P T))| ≤ B ∧
+--                           RHLinalg.frobSq (P.hat T (Z.Ez P T)) ≤ B ^ 2 ∧ B ≤ θ₀ / (P.a T * P.L T)) →
+--                   motive ⋯) →
+--             motive t
+define TailInputs_recOn as "Zeta23.Assembly.TailInputs.recOn"{u} abbreviation reduction reducible protected
+  abbreviate d_1(P, T) = d(P, T)
+  abbreviate Fin_1(P, T) = Fin(d_1(P, T))
+  abbreviate toNonUnitalNonAssocSem_1 = toNonUnitalNonAssocSemiring{0}(Complex, toNonUnitalNonAssocRing{0}(Complex, toNonUnitalNonAssocCommRing{0}(Complex, instNonUnitalCommRing)))
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate Fin_2(P, T) = Fin(d(P, T))
+  abbreviate IsHermitian_1(P, T) = IsHermitian{0, 0}(Complex, Fin_2(P, T), toStar{0}(Complex, toInvolutiveStar{0}(Complex, toAddMonoid{0}(Complex, toAddCommMonoid{0}(Complex, toNonUnitalNonAssocSem_1)), toStarAddMonoid{0}(Complex, toNonUnitalNonAssocSem_1, instStarRing))))
+  abbreviate fintype_1(P, T) = fintype(d_1(P, T))
+  abbreviate condition_1(Z, P, T, theta) = ∀ (t : TailInputs(Z, P, T, theta)), Sort{u}
+  abbreviate TailInputs_1(Z, P, T, theta) = TailInputs(Z, P, T, theta)
+  abbreviate le_2 = le_1(ofNat{0}(Real, 0, toOfNat0{0}(Real, instZero)))
+  abbreviate IsHermitian_2(Z, P, T) = IsHermitian_1(P, T)(Params_tilde{0}(P, T, Fin_2(P, T), Ez(Z, P, T)))
+  abbreviate abs_1 = abs{0}(Real, lattice, instAddGroup)
+  abbreviate Ez_1(Z, P, T) = Ez(Z, P, T)
+  abbreviate eigenvalues_1(Z, P, T, hEt, i) = eigenvalues{0, 0}(Complex, instRCLike, Fin_1(P, T), fintype_1(P, T), Params_tilde{0}(P, T, Fin_1(P, T), Ez_1(Z, P, T)), instDecidableEqFin(d_1(P, T)), hEt, i)
+  abbreviate Params_hat_1(Z, P, T) = Params_hat{0}(P, T, Fin_1(P, T), Ez_1(Z, P, T))
+  abbreviate And_1(Z, P, T, B) = And(le_1(abs_1(rtrace{0, 0}(Complex, instRCLike, Fin_1(P, T), fintype_1(P, T), Params_hat_1(Z, P, T))), B))
+  abbreviate hPow_1(B) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), B, ofNat{0}(Nat, 2, instOfNatNat(2)))
+  abbreviate hDiv_1(P, T, theta) = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), theta, hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), a(P, T), L(P, T)))
+  abbreviate And_2(Z, P, T, theta, B) = And(le_1(frobSq{0, 0}(Complex, instRCLike, Fin_1(P, T), fintype_1(P, T), Params_hat_1(Z, P, T)), hPow_1(B)), le_1(B, hDiv_1(P, T, theta)))
+  abbreviate condition_2(Z, P, T, theta, motive, theta_nonneg_2, tilde_2) = ∀ (hat_2 as "hat" : Exists{1}(Real, (B : Real) ↦ And(le_2(B), And_1(Z, P, T, B)(And_2(Z, P, T, theta, B))))), motive(TailInputs_mk(Z, P, T, theta, theta_nonneg_2, tilde_2, hat_2))
+  abbreviate condition_3(Z, P, T, theta, motive) = ∀ (theta_nonneg_2 as "theta_nonneg" : le_2(theta)), ∀ (tilde_2 as "tilde" : Exists{0}(IsHermitian_2(Z, P, T), (hEt : IsHermitian_2(Z, P, T)) ↦ ∀ (i : Fin(d(P, T))), le_1(abs_1(eigenvalues_1(Z, P, T, hEt, i)), theta))), condition_2(Z, P, T, theta, motive, theta_nonneg_2, tilde_2)
+  type ∀ (implicit Z : ZeroConfig), ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (implicit theta as "θ₀" : Real), ∀ (implicit motive : condition_1(Z, P, T, theta)), ∀ (t : TailInputs_1(Z, P, T, theta)), ∀ (mk_2 as "mk" : condition_3(Z, P, T, theta, motive)), motive(t)
+  abbreviate map_1(Z, P, T, theta, motive) = (t : TailInputs_1(Z, P, T, theta)) ↦ (mk_2 as "mk" : condition_3(Z, P, T, theta, motive)) ↦ TailInputs_rec{u}(Z, P, T, theta, motive, mk_2, t)
+  value (implicit Z : ZeroConfig) ↦ (implicit P : Params) ↦ (implicit T : Real) ↦ (implicit theta as "θ₀" : Real) ↦ (implicit motive : condition_1(Z, P, T, theta)) ↦ map_1(Z, P, T, theta, motive)
+end
+
+-- ∀ {Z : Zeta23.ZeroConfig} {P : Zeta23.Params} {T θ₀ : ℝ},
+--   Zeta23.Assembly.TailInputs Z P T θ₀ → 0 ≤ θ₀
+theorem theta_nonneg as "Zeta23.Assembly.TailInputs.theta_nonneg"
+  abbreviate TailInputs_1(Z, P, T, theta) = TailInputs(Z, P, T, theta)
+  abbreviate condition_1(Z) = ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (implicit theta as "θ₀" : Real), ∀ (self : TailInputs_1(Z, P, T, theta)), le{0}(Real, instLE, ofNat{0}(Real, 0, toOfNat0{0}(Real, instZero)), theta)
+  show ∀ (implicit Z : ZeroConfig), condition_1(Z)
+proof
+  by (Z : ZeroConfig) ↦ (P : Params) ↦ (T : Real) ↦ (theta as "θ₀" : Real) ↦ (self : TailInputs_1(Z, P, T, theta)) ↦ project(TailInputs, 0, self)
+end
+
+-- ∀ {Z : Zeta23.ZeroConfig} {P : Zeta23.Params} {T θ₀ : ℝ},
+--   Zeta23.Assembly.TailInputs Z P T θ₀ →
+--     ∃ (hEt : (P.tilde T (Z.Ez P T)).IsHermitian), ∀ (i : Fin (P.d T)), |hEt.eigenvalues i| ≤ θ₀
+theorem TailInputs_tilde as "Zeta23.Assembly.TailInputs.tilde"
+  abbreviate Fin_1(P, T) = Fin(d(P, T))
+  abbreviate toNonUnitalNonAssocSem_1 = toNonUnitalNonAssocSemiring{0}(Complex, toNonUnitalNonAssocRing{0}(Complex, toNonUnitalNonAssocCommRing{0}(Complex, instNonUnitalCommRing)))
+  abbreviate d_1(P, T) = d(P, T)
+  abbreviate Fin_2(P, T) = Fin(d_1(P, T))
+  abbreviate IsHermitian_1(P, T) = IsHermitian{0, 0}(Complex, Fin_1(P, T), toStar{0}(Complex, toInvolutiveStar{0}(Complex, toAddMonoid{0}(Complex, toAddCommMonoid{0}(Complex, toNonUnitalNonAssocSem_1)), toStarAddMonoid{0}(Complex, toNonUnitalNonAssocSem_1, instStarRing))))
+  abbreviate TailInputs_1(Z, P, T, theta) = TailInputs(Z, P, T, theta)
+  abbreviate IsHermitian_2(Z, P, T) = IsHermitian_1(P, T)(Params_tilde{0}(P, T, Fin_1(P, T), Ez(Z, P, T)))
+  abbreviate eigenvalues_1(Z, P, T) = eigenvalues{0, 0}(Complex, instRCLike, Fin_2(P, T), fintype(d_1(P, T)), Params_tilde{0}(P, T, Fin_2(P, T), Ez(Z, P, T)))
+  abbreviate condition_1(Z, P, T, theta, hEt) = ∀ (i : Fin(d(P, T))), le{0}(Real, instLE, abs{0}(Real, lattice, instAddGroup, eigenvalues_1(Z, P, T)(instDecidableEqFin(d_1(P, T)), hEt, i)), theta)
+  show ∀ (implicit Z : ZeroConfig), ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (implicit theta as "θ₀" : Real), ∀ (self : TailInputs_1(Z, P, T, theta)), Exists{0}(IsHermitian_2(Z, P, T), (hEt : IsHermitian_2(Z, P, T)) ↦ condition_1(Z, P, T, theta, hEt))
+proof
+  by (Z : ZeroConfig) ↦ (P : Params) ↦ (T : Real) ↦ (theta as "θ₀" : Real) ↦ (self : TailInputs_1(Z, P, T, theta)) ↦ project(TailInputs, 1, self)
+end
+
+-- ∀ {Z : Zeta23.ZeroConfig} {P : Zeta23.Params} {T : ℝ},
+--   (∃ Pm Qm p,
+--       ∃ (_ : Pm.PosSemidef) (hQm : Qm.IsHermitian),
+--         P.hat T (Z.Az P T) = Pm + Qm ∧
+--           Pm.rank ≤ Z.s1 T + Z.s2 T ∧
+--             RHLinalg.rtrace Pm ≤ ↑(Z.NonIprime T) ∧
+--               RHLinalg.posIndex hQm ≤ p ∧ ↑(Z.NonIprime T) + 2 * ↑p ≤ ↑(Z.NIprime T)) →
+--     (∃ p,
+--         ∃ (hAt : (P.tilde T (Z.Az P T)).IsHermitian),
+--           RHLinalg.posIndex hAt ≤ Z.s1 T + Z.s2 T + p ∧
+--             (P.tilde T (Z.Az P T)).rank ≤ (Z.ZIprime T).ncard ∧
+--               ↑(Z.s1 T) + 2 * ↑(Z.s2 T) + 2 * ↑p ≤ ↑(Z.NIprime T)) →
+--       Zeta23.Assembly.BlockInputs Z P T
+define mk_flat_ctor as "Zeta23.Assembly.BlockInputs.mk._flat_ctor" abbreviation
+  abbreviate hAdd_1 = hAdd{0, 0, 0}(Nat, Nat, Nat, instHAdd{0}(Nat, instAddNat))
+  abbreviate hAdd_2 = hAdd{0, 0, 0}(Real, Real, Real, instHAdd{0}(Real, Real_instAdd))
+  abbreviate Fin_1(P, T) = Fin(d(P, T))
+  abbreviate d_1(P, T) = d(P, T)
+  abbreviate Fin_2(P, T) = Fin(d_1(P, T))
+  abbreviate Exists_1 = Exists{1}(Nat)
+  abbreviate d_2(P, T) = d(P, T)
+  abbreviate Fin_3(P, T) = Fin(d_2(P, T))
+  abbreviate IsHermitian_1 = IsHermitian{0, 0}(Complex)
+  abbreviate toNonUnitalNonAssocSem_1 = toNonUnitalNonAssocSemiring{0}(Complex, toNonUnitalNonAssocRing{0}(Complex, toNonUnitalNonAssocCommRing{0}(Complex, instNonUnitalCommRing)))
+  abbreviate toStar_1 = toStar{0}(Complex, toInvolutiveStar{0}(Complex, toAddMonoid{0}(Complex, toAddCommMonoid{0}(Complex, toNonUnitalNonAssocSem_1)), toStarAddMonoid{0}(Complex, toNonUnitalNonAssocSem_1, instStarRing)))
+  abbreviate le_1 = le{0}(Nat, instLENat)
+  abbreviate le_2 = le{0}(Real, instLE)
+  abbreviate cast_1 = cast{0}(Real, instNatCast)
+  abbreviate posIndex_1 = posIndex{0, 0}(Complex, instRCLike)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 2, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(1, instOfNatNat(1)), instNeZeroSucc(ofNat_1(0, instOfNatNat(0)))))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 2, instOfNatAtLeastTwo_1))
+  abbreviate fintype_1(P, T) = fintype(d_2(P, T))
+  abbreviate Fin_4(P, T) = Fin(d(P, T))
+  abbreviate Matrix_1(P, T) = Matrix{0, 0, 0}(Fin_4(P, T), Fin_4(P, T), Complex)
+  abbreviate Fin_5(P, T) = Fin(d(P, T))
+  abbreviate Matrix_2(P, T) = Matrix{0, 0, 0}(Fin_5(P, T), Fin_5(P, T), Complex)
+  abbreviate PosSemidef_1(P, T, Pm) = PosSemidef{0, 0}(Fin_2(P, T), Complex, instRing, partialOrder, instStarRing, Pm)
+  abbreviate IsHermitian_2(P, T, Qm) = IsHermitian_1(Fin(d(P, T)), toStar_1, Qm)
+  abbreviate Matrix_3(P, T) = Matrix{0, 0, 0}(Fin_3(P, T), Fin_3(P, T), Complex)
+  abbreviate Eq_1(Z, P, T, Pm, Qm) = Eq{1}(Matrix_3(P, T), Params_hat{0}(P, T, Fin_3(P, T), Az(Z, P, T)), hAdd{0, 0, 0}(Matrix_3(P, T), Matrix_3(P, T), Matrix_3(P, T), instHAdd{0}(Matrix_3(P, T), add{0, 0, 0}(Fin_3(P, T), Fin_3(P, T), Complex, instAdd)), Pm, Qm))
+  abbreviate le_3(Z, P, T, Pm) = le_1(rank{0, 0, 0}(Fin_3(P, T), Fin_3(P, T), Complex, fintype_1(P, T), instCommSemiring, Pm), hAdd_1(s1(Z, T), s2(Z, T)))
+  abbreviate cast_2(Z, T) = cast_1(NonIprime(Z, T))
+  abbreviate And_1(Z, P, T, Qm, p, hQm) = And(le_1(posIndex_1(Fin_3(P, T), fintype_1(P, T), instDecidableEqFin(d_2(P, T)), Qm, hQm), p), le_2(hAdd_2(cast_2(Z, T), hMul_1(cast_1(p))), cast_1(NIprime(Z, T))))
+  abbreviate And_2(Z, P, T, Pm, Qm, p, hQm) = And(le_2(rtrace{0, 0}(Complex, instRCLike, Fin_3(P, T), fintype_1(P, T), Pm), cast_2(Z, T)), And_1(Z, P, T, Qm, p, hQm))
+  abbreviate Exists_2(Z, P, T, Pm, Qm) = Exists_1((p : Nat) ↦ Exists{0}(PosSemidef_1(P, T, Pm), (x : PosSemidef_1(P, T, Pm)) ↦ Exists{0}(IsHermitian_2(P, T, Qm), (hQm : IsHermitian_2(P, T, Qm)) ↦ And(Eq_1(Z, P, T, Pm, Qm), And(le_3(Z, P, T, Pm), And_2(Z, P, T, Pm, Qm, p, hQm))))))
+  abbreviate Exists_3(Z, P, T) = Exists{1}(Matrix_2(P, T), (Pm : Matrix_2(P, T)) ↦ Exists{1}(Matrix_1(P, T), (Qm : Matrix_1(P, T)) ↦ Exists_2(Z, P, T, Pm, Qm)))
+  abbreviate IsHermitian_3(Z, P, T) = IsHermitian_1(Fin_1(P, T), toStar_1, Params_tilde{0}(P, T, Fin_1(P, T), Az(Z, P, T)))
+  abbreviate fintype_2(P, T) = fintype(d_1(P, T))
+  abbreviate Params_tilde_1(Z, P, T) = Params_tilde{0}(P, T, Fin_2(P, T), Az(Z, P, T))
+  abbreviate s1_1(Z, T) = s1(Z, T)
+  abbreviate s2_1(Z, T) = s2(Z, T)
+  abbreviate And_3(Z, P, T, p, hAt) = And(le_1(posIndex_1(Fin_2(P, T), fintype_2(P, T), instDecidableEqFin(d_1(P, T)), Params_tilde_1(Z, P, T), hAt), hAdd_1(hAdd_1(s1_1(Z, T), s2_1(Z, T)), p)))
+  abbreviate And_4(Z, P, T) = And(le_1(rank{0, 0, 0}(Fin_2(P, T), Fin_2(P, T), Complex, fintype_2(P, T), instCommSemiring, Params_tilde_1(Z, P, T)), ncard{0}(Complex, ZIprime(Z, T))))
+  abbreviate le_4(Z, T, p) = le_2(hAdd_2(hAdd_2(cast_1(s1_1(Z, T)), hMul_1(cast_1(s2_1(Z, T)))), hMul_1(cast_1(p))), cast_1(NIprime(Z, T)))
+  abbreviate Exists_4(Z, P, T) = Exists_1((p : Nat) ↦ Exists{0}(IsHermitian_3(Z, P, T), (hAt : IsHermitian_3(Z, P, T)) ↦ And_3(Z, P, T, p, hAt)(And_4(Z, P, T)(le_4(Z, T, p)))))
+  type ∀ (implicit Z : ZeroConfig), ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hat_2 as "hat" : Exists_3(Z, P, T)), ∀ (tilde_2 as "tilde" : Exists_4(Z, P, T)), BlockInputs(Z, P, T)
+  abbreviate map_1(Z) = (P : Params) ↦ (T : Real) ↦ (hat_2 as "hat" : Exists_3(Z, P, T)) ↦ (tilde_2 as "tilde" : Exists_4(Z, P, T)) ↦ mk(Z, P, T, hat_2, tilde_2)
+  value (Z : ZeroConfig) ↦ map_1(Z)
+end
+
+-- ∀ {Z : Zeta23.ZeroConfig} {P : Zeta23.Params} {T θ₀ : ℝ},
+--   0 ≤ θ₀ →
+--     (∃ (hEt : (P.tilde T (Z.Ez P T)).IsHermitian), ∀ (i : Fin (P.d T)), |hEt.eigenvalues i| ≤ θ₀) →
+--       (∃ B,
+--           0 ≤ B ∧
+--             |RHLinalg.rtrace (P.hat T (Z.Ez P T))| ≤ B ∧
+--               RHLinalg.frobSq (P.hat T (Z.Ez P T)) ≤ B ^ 2 ∧ B ≤ θ₀ / (P.a T * P.L T)) →
+--         Zeta23.Assembly.TailInputs Z P T θ₀
+define mk_flat_ctor_2 as "Zeta23.Assembly.TailInputs.mk._flat_ctor" abbreviation
+  abbreviate Fin_1(P, T) = Fin(d(P, T))
+  abbreviate toNonUnitalNonAssocSem_1 = toNonUnitalNonAssocSemiring{0}(Complex, toNonUnitalNonAssocRing{0}(Complex, toNonUnitalNonAssocCommRing{0}(Complex, instNonUnitalCommRing)))
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate d_1(P, T) = d(P, T)
+  abbreviate Fin_2(P, T) = Fin(d_1(P, T))
+  abbreviate IsHermitian_1(P, T) = IsHermitian{0, 0}(Complex, Fin_1(P, T), toStar{0}(Complex, toInvolutiveStar{0}(Complex, toAddMonoid{0}(Complex, toAddCommMonoid{0}(Complex, toNonUnitalNonAssocSem_1)), toStarAddMonoid{0}(Complex, toNonUnitalNonAssocSem_1, instStarRing))))
+  abbreviate fintype_1(P, T) = fintype(d_1(P, T))
+  abbreviate Ez_1(Z, P, T) = Ez(Z, P, T)
+  abbreviate abs_1 = abs{0}(Real, lattice, instAddGroup)
+  abbreviate le_2(theta) = le_1(ofNat{0}(Real, 0, toOfNat0{0}(Real, instZero)), theta)
+  abbreviate hPow_1(B) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), B, ofNat{0}(Nat, 2, instOfNatNat(2)))
+  abbreviate IsHermitian_2(Z, P, T) = IsHermitian_1(P, T)(Params_tilde{0}(P, T, Fin_1(P, T), Ez(Z, P, T)))
+  abbreviate eigenvalues_1(Z, P, T, hEt, i) = eigenvalues{0, 0}(Complex, instRCLike, Fin_2(P, T), fintype_1(P, T), Params_tilde{0}(P, T, Fin_2(P, T), Ez_1(Z, P, T)), instDecidableEqFin(d_1(P, T)), hEt, i)
+  abbreviate Exists_1(Z, P, T, theta) = Exists{0}(IsHermitian_2(Z, P, T), (hEt : IsHermitian_2(Z, P, T)) ↦ ∀ (i : Fin(d(P, T))), le_1(abs_1(eigenvalues_1(Z, P, T, hEt, i)), theta))
+  abbreviate Params_hat_1(Z, P, T) = Params_hat{0}(P, T, Fin_2(P, T), Ez_1(Z, P, T))
+  abbreviate And_1(Z, P, T, B) = And(le_1(abs_1(rtrace{0, 0}(Complex, instRCLike, Fin_2(P, T), fintype_1(P, T), Params_hat_1(Z, P, T))), B))
+  abbreviate hDiv_1(P, T, theta) = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), theta, hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), a(P, T), L(P, T)))
+  abbreviate And_2(Z, P, T, theta, B) = And(le_1(frobSq{0, 0}(Complex, instRCLike, Fin_2(P, T), fintype_1(P, T), Params_hat_1(Z, P, T)), hPow_1(B)), le_1(B, hDiv_1(P, T, theta)))
+  abbreviate Exists_2(Z, P, T, theta) = Exists{1}(Real, (B : Real) ↦ And(le_2(B), And_1(Z, P, T, B)(And_2(Z, P, T, theta, B))))
+  abbreviate condition_1(Z, P) = ∀ (implicit T : Real), ∀ (implicit theta as "θ₀" : Real), ∀ (theta_nonneg_2 as "theta_nonneg" : le_2(theta)), ∀ (tilde_2 as "tilde" : Exists_1(Z, P, T, theta)), ∀ (hat_2 as "hat" : Exists_2(Z, P, T, theta)), TailInputs(Z, P, T, theta)
+  type ∀ (implicit Z : ZeroConfig), ∀ (implicit P : Params), condition_1(Z, P)
+  abbreviate map_1(Z, P, T, theta, theta_nonneg_2) = (tilde_2 as "tilde" : Exists_1(Z, P, T, theta)) ↦ (hat_2 as "hat" : Exists_2(Z, P, T, theta)) ↦ TailInputs_mk(Z, P, T, theta, theta_nonneg_2, tilde_2, hat_2)
+  value (Z : ZeroConfig) ↦ (P : Params) ↦ (T : Real) ↦ (theta as "θ₀" : Real) ↦ (theta_nonneg_2 as "theta_nonneg" : le_2(theta)) ↦ map_1(Z, P, T, theta, theta_nonneg_2)
+end

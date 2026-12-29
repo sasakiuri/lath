@@ -1,0 +1,1174 @@
+-- Adapted from Anthropic's zeta23/Zeta23/Taper.lean.
+-- Recovered from checked declarations at 6bb031d7ecd6f25331359cd20e5d4333f389da9b.
+-- Upstream notices follow.
+-- /-
+-- Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+-- Released under Apache 2.0 license as described in the file LICENSE.
+-- SPDX-License-Identifier: Apache-2.0
+-- -/
+-- /-
+-- Zeta23/Taper.lean — the test family [subsec:family] of the paper §2.2 and its
+-- elementary facts: text after [eq:phidef], [eq:phinorms], [eq:abdef], the facts after [eq:PhigA]
+-- (incl. [eq:Phi2FT]), [eq:gbounds], [eq:psidef], [eq:psiints], and [eq:hfbound] specialized to φ.
+-- ([eq:hfbound] for general f is in `Zeta23.Poisson.PaperFT`.)
+--
+-- SUB-FILES: Zeta23/Taper/Basic.lean (defs + [eq:phidef] facts),
+-- Norms.lean ([eq:phinorms], [eq:abdef]), Strip.lean ([eq:hfbound] for φ),
+-- Decay.lean ([eq:gbounds], [eq:psidef], [eq:psiints]),
+-- Fourier.lean ([eq:PhigA]-line facts, Plancherel, [eq:Phi2FT]).  This umbrella file
+-- holds the consumer-facing `Params` layer, part 2 (φ̂/Φ/ψ/g/A_φ facts); part 1 (φ, a, b, C₁,
+-- hfbound — depends only on Basic/Norms/Strip) is Zeta23/Taper/Params.lean, importable on its own.
+--
+-- ORGANIZATION.  Namespace `Zeta23.Taper`: generic parameters `(ϱ : ℝ → ℝ) (L w : ℝ)` — pure
+-- one-variable calculus, no `T`.  Namespace `Zeta23.Params` (last section): the same facts for
+-- `P : Params`, `T : ℝ` of Zeta23/Defs.lean (`L = P.L T`, `w = P.w`, `ϱ = P.ϱ`); the bridges
+-- `P.phi T = Taper.phi P.ϱ (P.L T) P.w` etc. are `rfl`.  Consumers use the `Params` versions.
+--
+-- Side conditions: the paper fixes `1 ≤ w ≤ L/8` [eq:wrange].  Generic lemmas carry the minimal
+-- hypothesis they need (`0 < w`, `2w ≤ L`, …); the `Params` versions uniformly assume
+-- `hP : P.Valid` (gives `1 ≤ w`, `TaperProfile ϱ`) and `hwL : 8 * P.w ≤ P.L T` ([eq:wrange]).
+-- -/
+module Zeta23.Taper
+import Zeta23.Taper.Params
+import Zeta23.Taper.Decay
+import Zeta23.Taper.Fourier
+explicit arguments
+
+use "AddMonoidWithOne.toOne" as toOne
+use "CommSemiring.toSemiring" as toSemiring
+use "Complex" as Complex
+use "Complex.instCommSemiring" as instCommSemiring
+use "Complex.instSemiring" as instSemiring
+use "Complex.instStarRing" as instStarRing
+use "Complex.ofReal" as ofReal
+use "ContDiff" as ContDiff
+use "Continuous" as Continuous
+use "DFunLike.coe" as coe
+use "DenselyNormedField.toNontriviallyNormedField" as toNontriviallyNormedField
+use "DivInvMonoid.toDiv" as toDiv
+use "ENat" as ENat
+use "Eq" as Eq
+use "HAdd.hAdd" as hAdd
+use "HDiv.hDiv" as hDiv
+use "HMul.hMul" as hMul
+use "HPow.hPow" as hPow
+use "HSub.hSub" as hSub
+use "InnerProductSpace.toNormedSpace" as toNormedSpace
+use "LE.le" as le
+use "Max.max" as max_2
+use "MeasureTheory.Integrable" as Integrable
+use "MeasureTheory.Measure.restrict" as restrict
+use "MeasureTheory.MeasureSpace.toMeasurableSpace" as toMeasurableSpace
+use "MeasureTheory.MeasureSpace.volume" as volume
+use "MeasureTheory.integral" as integral
+use "Monoid.toNPow" as toNPow
+use "NPow.toPow" as toPow
+use "Nat" as Nat
+use "Nat.instAtLeastTwoHAddOfNat" as instAtLeastTwoHAddOfNat
+use "Nat.instNeZeroSucc" as instNeZeroSucc
+use "Neg.neg" as neg
+use "NonUnitalSeminormedCommRing.toNonUnitalSeminormedRing" as toNonUnitalSeminormedRing
+use "NonUnitalSeminormedRing.toSeminormedAddCommGroup" as toSeminormedAddCommGroup
+use "NormedAddCommGroup.toSeminormedAddCommGroup" as NormedAddCommGroup_toSeminormedAddCommGroup
+use "NormedCommRing.toSeminormedCommRing" as toSeminormedCommRing
+use "OfNat.ofNat" as ofNat
+use "One.toOfNat1" as toOfNat1
+use "PseudoMetricSpace.toUniformSpace" as toUniformSpace
+use "RCLike.toInnerProductSpaceReal" as toInnerProductSpaceReal
+use "Real" as Real
+use "Real.cos" as cos
+use "Real.denselyNormedField" as denselyNormedField
+use "Real.instAdd" as instAdd
+use "Real.instAddGroup" as instAddGroup
+use "Real.instDivInvMonoid" as instDivInvMonoid
+use "Real.instLE" as instLE
+use "Real.instMax" as instMax
+use "Real.instMonoid" as instMonoid
+use "Real.instMul" as instMul
+use "Real.instNatCast" as instNatCast
+use "Real.instNeg" as instNeg
+use "Real.instPreorder" as instPreorder
+use "Real.instRCLike" as instRCLike
+use "Real.instSub" as instSub
+use "Real.instZero" as instZero
+use "Real.lattice" as lattice
+use "Real.log" as log
+use "Real.measureSpace" as measureSpace
+use "Real.normedAddCommGroup" as normedAddCommGroup
+use "Real.normedCommRing" as normedCommRing
+use "Real.pi" as pi
+use "Real.pseudoMetricSpace" as pseudoMetricSpace
+use "RingHom" as RingHom
+use "RingHom.instFunLike" as instFunLike
+use "SeminormedAddCommGroup.toSeminormedAddGroup" as toSeminormedAddGroup
+use "SeminormedAddGroup.toContinuousENorm" as toContinuousENorm
+use "SeminormedCommRing.toNonUnitalSeminormedCommRing" as toNonUnitalSeminormedCommRing
+use "Semiring.toMonoid" as toMonoid
+use "Semiring.toNonAssocSemiring" as toNonAssocSemiring
+use "Set.Ioi" as Ioi
+use "UniformSpace.toTopologicalSpace" as toTopologicalSpace
+use "WithTop" as WithTop
+use "WithTop.one" as one
+use "Zero.toOfNat0" as toOfNat0
+use "Zeta23.Params" as Params
+use "Zeta23.Params.Aphi" as Aphi
+use "Zeta23.Params.L" as L
+use "Zeta23.Params.Phi" as Phi
+use "Zeta23.Params.PhiR" as PhiR
+use "Zeta23.Params.Valid" as Valid
+use "Zeta23.Params.Valid.one_le_w" as one_le_w
+use "Zeta23.Params.Valid.taper" as taper
+use "Zeta23.Params.a" as a
+use "Zeta23.Params.b" as b
+use "Zeta23.Params.crho" as crho
+use "Zeta23.Params.g" as g
+use "Zeta23.Params.phiHat" as phiHat
+use "Zeta23.Params.phiHatR" as phiHatR
+use "Zeta23.Params.psi'" as psi_prime
+use "Zeta23.Params.two_w_le" as two_w_le
+use "Zeta23.Params.w" as w
+use "Zeta23.Params.w_pos" as w_pos
+use "Zeta23.Params.ϱ" as term
+use "Zeta23.Taper.Aphi_continuous" as Taper_Aphi_continuous
+use "Zeta23.Taper.Aphi_eq_zero" as Taper_Aphi_eq_zero
+use "Zeta23.Taper.Aphi_even" as Taper_Aphi_even
+use "Zeta23.Taper.Aphi_le" as Taper_Aphi_le
+use "Zeta23.Taper.Aphi_nonneg" as Taper_Aphi_nonneg
+use "Zeta23.Taper.Aphi_zero" as Taper_Aphi_zero
+use "Zeta23.Taper.PhiR_contDiff_one" as Taper_PhiR_contDiff_one
+use "Zeta23.Taper.PhiR_continuous" as Taper_PhiR_continuous
+use "Zeta23.Taper.PhiR_even" as Taper_PhiR_even
+use "Zeta23.Taper.PhiR_sq_eq" as Taper_PhiR_sq_eq
+use "Zeta23.Taper.PhiR_zero" as Taper_PhiR_zero
+use "Zeta23.Taper.Phi_ofReal" as Taper_Phi_ofReal
+use "Zeta23.Taper.abs_PhiR_le_L" as Taper_abs_PhiR_le_L
+use "Zeta23.Taper.abs_PhiR_le_psi" as abs_PhiR_le_psi
+use "Zeta23.Taper.abs_PhiR_mul_abs_le" as Taper_abs_PhiR_mul_abs_le
+use "Zeta23.Taper.abs_PhiR_mul_sq_le" as Taper_abs_PhiR_mul_sq_le
+use "Zeta23.Taper.abs_phiHatR_le_L" as Taper_abs_phiHatR_le_L
+use "Zeta23.Taper.abs_phiHatR_le_psi" as abs_phiHatR_le_psi
+use "Zeta23.Taper.abs_phiHatR_mul_abs_le" as Taper_abs_phiHatR_mul_abs_le
+use "Zeta23.Taper.abs_phiHatR_mul_sq_le" as Taper_abs_phiHatR_mul_sq_le
+use "Zeta23.Taper.g_continuous" as Taper_g_continuous
+use "Zeta23.Taper.g_eq_zero" as Taper_g_eq_zero
+use "Zeta23.Taper.g_even" as Taper_g_even
+use "Zeta23.Taper.g_ge" as Taper_g_ge
+use "Zeta23.Taper.g_le_Aphi" as Taper_g_le_Aphi
+use "Zeta23.Taper.g_nonneg" as Taper_g_nonneg
+use "Zeta23.Taper.g_zero" as Taper_g_zero
+use "Zeta23.Taper.integrable_PhiR_sq" as Taper_integrable_PhiR_sq
+use "Zeta23.Taper.integrable_PhiR_sq_mul_abs" as Taper_integrable_PhiR_sq_mul_abs
+use "Zeta23.Taper.integrable_PhiR_sq_mul_sq" as Taper_integrable_PhiR_sq_mul_sq
+use "Zeta23.Taper.integrable_phiHatR_sq" as Taper_integrable_phiHatR_sq
+use "Zeta23.Taper.integrable_phiHatR_sq_mul_abs" as Taper_integrable_phiHatR_sq_mul_abs
+use "Zeta23.Taper.integrable_phiHatR_sq_mul_sq" as Taper_integrable_phiHatR_sq_mul_sq
+use "Zeta23.Taper.integral_PhiR_sq" as Taper_integral_PhiR_sq
+use "Zeta23.Taper.integral_PhiR_sq_mul_abs_le" as Taper_integral_PhiR_sq_mul_abs_le
+use "Zeta23.Taper.integral_PhiR_sq_mul_cos" as Taper_integral_PhiR_sq_mul_cos
+use "Zeta23.Taper.integral_PhiR_sq_mul_sq_le" as Taper_integral_PhiR_sq_mul_sq_le
+use "Zeta23.Taper.integral_phiHatR_sq" as Taper_integral_phiHatR_sq
+use "Zeta23.Taper.integral_phiHatR_sq_mul_abs_le" as Taper_integral_phiHatR_sq_mul_abs_le
+use "Zeta23.Taper.integral_phiHatR_sq_mul_cos" as Taper_integral_phiHatR_sq_mul_cos
+use "Zeta23.Taper.integral_phiHatR_sq_mul_sq_le" as Taper_integral_phiHatR_sq_mul_sq_le
+use "Zeta23.Taper.integral_psi_Ioi_le" as integral_psi_Ioi_le
+use "Zeta23.Taper.integral_psi_sq_le" as integral_psi_sq_le
+use "Zeta23.Taper.integral_psi_sq_mul_abs_le" as integral_psi_sq_mul_abs_le
+use "Zeta23.Taper.phiHatR_continuous" as Taper_phiHatR_continuous
+use "Zeta23.Taper.phiHatR_even" as Taper_phiHatR_even
+use "Zeta23.Taper.phiHatR_sq_eq" as Taper_phiHatR_sq_eq
+use "Zeta23.Taper.phiHatR_zero_le" as Taper_phiHatR_zero_le
+use "Zeta23.Taper.phiHat_conj" as Taper_phiHat_conj
+use "Zeta23.Taper.phiHat_ofReal" as Taper_phiHat_ofReal
+use "Zeta23.Taper.psi_even" as psi_even
+use "Zeta23.Taper.psi_integrable" as psi_integrable
+use "Zeta23.Taper.psi_nonneg" as psi_nonneg
+use "Zeta23.Taper.psi_sq_integrable" as psi_sq_integrable
+use "Zeta23.Taper.psi_sq_mul_abs_integrable" as psi_sq_mul_abs_integrable
+use "Zeta23.paperFT" as paperFT
+use "abs" as abs
+use "instAddMonoidWithOneENat" as instAddMonoidWithOneENat
+use "instHAdd" as instHAdd
+use "instHDiv" as instHDiv
+use "instHMul" as instHMul
+use "instHPow" as instHPow
+use "instHSub" as instHSub
+use "instOfNatAtLeastTwo" as instOfNatAtLeastTwo
+use "instOfNatNat" as instOfNatNat
+use "starRingEnd" as starRingEnd
+
+-- ∀ {P : Zeta23.Params} {T : ℝ}, P.Valid → 8 * P.w ≤ P.L T → Continuous (P.Aphi T)
+theorem Aphi_continuous as "Zeta23.Params.Aphi_continuous"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(7, instOfNatNat(7)), instNeZeroSucc(ofNat_1(6, instOfNatNat(6)))))
+  abbreviate le_1(P) = le{0}(Real, instLE, hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 8, instOfNatAtLeastTwo_1), w(P)))
+  abbreviate le_2(P, T) = le_1(P)(L(P, T))
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace))
+  abbreviate condition_1 = ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_2(P, T)), Continuous{0, 0}(Real, Real, toTopologicalSpace_1, toTopologicalSpace_1, Aphi(P, T))
+  show condition_1
+proof
+  abbreviate Taper_Aphi_continuous_1(P, T, hP) = Taper_Aphi_continuous(term(P), L(P, T), w(P), taper(P, hP), w_pos(P, hP))
+  abbreviate map_1 = (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ Taper_Aphi_continuous_1(P, T, hP)(two_w_le(P, T, hwL, hP))
+  by map_1
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ}, P.Valid → 8 * P.w ≤ P.L T → ∀ {y : ℝ}, P.L T ≤ |y| → P.Aphi T y = 0
+theorem Aphi_eq_zero as "Zeta23.Params.Aphi_eq_zero"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(7, instOfNatNat(7)), instNeZeroSucc(ofNat_2(6, instOfNatNat(6)))))
+  abbreviate le_2(P, T) = le_1(hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat_1(8, instOfNatAtLeastTwo_1), w(P)), L(P, T))
+  abbreviate le_3(P, T, y) = le_1(L(P, T), abs{0}(Real, lattice, instAddGroup, y))
+  abbreviate condition_1(P, T) = ∀ (hwL : le_2(P, T)), ∀ (implicit y : Real), ∀ (hy : le_3(P, T, y)), Eq{1}(Real, Aphi(P, T, y), ofNat_1(0, toOfNat0{0}(Real, instZero)))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), condition_1(P, T)
+proof
+  abbreviate Taper_Aphi_eq_zero_1(P, T, hP) = Taper_Aphi_eq_zero(term(P), L(P, T), w(P), taper(P, hP), w_pos(P, hP))
+  abbreviate map_1(P, T, hP, hwL) = (implicit y : Real) ↦ (hy : le_3(P, T, y)) ↦ Taper_Aphi_eq_zero_1(P, T, hP)(two_w_le(P, T, hwL, hP), y, hy)
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ map_1(P, T, hP, hwL)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ} (y : ℝ), P.Aphi T (-y) = P.Aphi T y
+theorem Aphi_even as "Zeta23.Params.Aphi_even"
+  abbreviate Aphi_1(P, T) = Aphi(P, T)
+  abbreviate condition_1 = ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (y : Real), Eq{1}(Real, Aphi_1(P, T)(neg{0}(Real, instNeg, y)), Aphi_1(P, T)(y))
+  show condition_1
+proof
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (y : Real) ↦ Taper_Aphi_even(term(P), L(P, T), w(P), y)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid → 8 * P.w ≤ P.L T → ∀ (y : ℝ), P.Aphi T y ≤ max (P.L T - |y|) 0
+theorem Aphi_le as "Zeta23.Params.Aphi_le"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(7, instOfNatNat(7)), instNeZeroSucc(ofNat_2(6, instOfNatNat(6)))))
+  abbreviate le_2(P, T) = le_1(hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat_1(8, instOfNatAtLeastTwo_1), w(P)), L(P, T))
+  abbreviate L_1(P, T) = L(P, T)
+  abbreviate max_2_1(P, T, y) = max_2{0}(Real, instMax, hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), L_1(P, T), abs{0}(Real, lattice, instAddGroup, y)))
+  abbreviate condition_1(P, T) = ∀ (hP : Valid_1(P)), ∀ (hwL : le_2(P, T)), ∀ (y : Real), le_1(Aphi(P, T, y), max_2_1(P, T, y)(ofNat_1(0, toOfNat0{0}(Real, instZero))))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), condition_1(P, T)
+proof
+  abbreviate Taper_Aphi_le_1(P, T, hP, hwL) = Taper_Aphi_le(term(P), L_1(P, T), w(P), taper(P, hP), w_pos(P, hP), two_w_le(P, T, hwL, hP))
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ (y : Real) ↦ Taper_Aphi_le_1(P, T, hP, hwL)(y)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ}, P.Valid → 8 * P.w ≤ P.L T → ∀ (y : ℝ), 0 ≤ P.Aphi T y
+theorem Aphi_nonneg as "Zeta23.Params.Aphi_nonneg"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(7, instOfNatNat(7)), instNeZeroSucc(ofNat_2(6, instOfNatNat(6)))))
+  abbreviate le_2(P, T) = le_1(hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat_1(8, instOfNatAtLeastTwo_1), w(P)), L(P, T))
+  abbreviate condition_1(P) = ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_2(P, T)), ∀ (y : Real), le_1(ofNat_1(0, toOfNat0{0}(Real, instZero)), Aphi(P, T, y))
+  show ∀ (implicit P : Params), condition_1(P)
+proof
+  abbreviate Taper_Aphi_nonneg_1(P, T, hP) = Taper_Aphi_nonneg(term(P), L(P, T), w(P), taper(P, hP), w_pos(P, hP))
+  abbreviate map_1(P, T) = (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ (y : Real) ↦ Taper_Aphi_nonneg_1(P, T, hP)(two_w_le(P, T, hwL, hP), y)
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ map_1(P, T)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ}, P.Valid → 8 * P.w ≤ P.L T → P.Aphi T 0 = P.a T * P.L T
+theorem Aphi_zero as "Zeta23.Params.Aphi_zero"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(7, instOfNatNat(7)), instNeZeroSucc(ofNat_2(6, instOfNatNat(6)))))
+  abbreviate le_1(P, T) = le{0}(Real, instLE, hMul_1(ofNat_1(8, instOfNatAtLeastTwo_1), w(P)), L(P, T))
+  abbreviate L_1(P, T) = L(P, T)
+  abbreviate Eq_1(P, T) = Eq{1}(Real, Aphi(P, T, ofNat_1(0, toOfNat0{0}(Real, instZero))), hMul_1(a(P, T), L_1(P, T)))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_1(P, T)), Eq_1(P, T)
+proof
+  abbreviate Taper_Aphi_zero_1(P, T, hP, hwL) = Taper_Aphi_zero(term(P), L_1(P, T), w(P), taper(P, hP), w_pos(P, hP), two_w_le(P, T, hwL, hP))
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_1(P, T)) ↦ Taper_Aphi_zero_1(P, T, hP, hwL)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ}, P.Valid → 8 * P.w ≤ P.L T → ContDiff ℝ 1 (P.PhiR T)
+theorem PhiR_contDiff_one as "Zeta23.Params.PhiR_contDiff_one"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(7, instOfNatNat(7)), instNeZeroSucc(ofNat_1(6, instOfNatNat(6)))))
+  abbreviate le_1(P) = le{0}(Real, instLE, hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 8, instOfNatAtLeastTwo_1), w(P)))
+  abbreviate le_2(P, T) = le_1(P)(L(P, T))
+  abbreviate toNormedSpace_1 = toNormedSpace{0, 0}(Real, Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike))
+  abbreviate ContDiff_1 = ContDiff{0, 0, 0}(Real, toNontriviallyNormedField{0}(Real, denselyNormedField), Real, normedAddCommGroup, toNormedSpace_1, Real, normedAddCommGroup, toNormedSpace_1)
+  abbreviate WithTop_1 = WithTop{0}(ENat)
+  abbreviate ContDiff_2(P, T) = ContDiff_1(ofNat{0}(WithTop_1, 1, toOfNat1{0}(WithTop_1, one{0}(ENat, toOne{0}(ENat, instAddMonoidWithOneENat)))), PhiR(P, T))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_2(P, T)), ContDiff_2(P, T)
+proof
+  abbreviate Taper_PhiR_contDiff_on_1(P, T, hP) = Taper_PhiR_contDiff_one(term(P), L(P, T), w(P), taper(P, hP), w_pos(P, hP))
+  abbreviate map_1 = (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ Taper_PhiR_contDiff_on_1(P, T, hP)(two_w_le(P, T, hwL, hP))
+  by map_1
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ}, P.Valid → 8 * P.w ≤ P.L T → Continuous (P.PhiR T)
+theorem PhiR_continuous as "Zeta23.Params.PhiR_continuous"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(7, instOfNatNat(7)), instNeZeroSucc(ofNat_1(6, instOfNatNat(6)))))
+  abbreviate le_1(P) = le{0}(Real, instLE, hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 8, instOfNatAtLeastTwo_1), w(P)))
+  abbreviate le_2(P, T) = le_1(P)(L(P, T))
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace))
+  abbreviate condition_1 = ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_2(P, T)), Continuous{0, 0}(Real, Real, toTopologicalSpace_1, toTopologicalSpace_1, PhiR(P, T))
+  show condition_1
+proof
+  abbreviate Taper_PhiR_continuous_1(P, T, hP) = Taper_PhiR_continuous(term(P), L(P, T), w(P), taper(P, hP), w_pos(P, hP))
+  abbreviate map_1 = (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ Taper_PhiR_continuous_1(P, T, hP)(two_w_le(P, T, hwL, hP))
+  by map_1
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ} (r : ℝ), P.PhiR T (-r) = P.PhiR T r
+theorem PhiR_even as "Zeta23.Params.PhiR_even"
+  abbreviate PhiR_1(P, T) = PhiR(P, T)
+  abbreviate condition_1 = ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (r : Real), Eq{1}(Real, PhiR_1(P, T)(neg{0}(Real, instNeg, r)), PhiR_1(P, T)(r))
+  show condition_1
+proof
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (r : Real) ↦ Taper_PhiR_even(term(P), L(P, T), w(P), r)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid → 8 * P.w ≤ P.L T → ∀ (r : ℝ), ↑(P.PhiR T r) ^ 2 = Zeta23.paperFT (fun u => ↑(P.g T u)) ↑r
+theorem PhiR_sq_eq as "Zeta23.Params.PhiR_sq_eq"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(7, instOfNatNat(7)), instNeZeroSucc(ofNat_1(6, instOfNatNat(6)))))
+  abbreviate le_1(P) = le{0}(Real, instLE, hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 8, instOfNatAtLeastTwo_1), w(P)))
+  abbreviate le_2(P, T) = le_1(P)(L(P, T))
+  abbreviate hPow_1 = hPow{0, 0, 0}(Complex, Nat, Complex, instHPow{0, 0}(Complex, Nat, toPow{0}(Complex, toNPow{0}(Complex, toMonoid{0}(Complex, instSemiring)))))
+  abbreviate Eq_1(P, T, r) = Eq{1}(Complex, hPow_1(ofReal(PhiR(P, T, r)), ofNat_1(2, instOfNatNat(2))), paperFT((u : Real) ↦ ofReal(g(P, T, u)), ofReal(r)))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_2(P, T)), ∀ (r : Real), Eq_1(P, T, r)
+proof
+  abbreviate Taper_PhiR_sq_eq_1(P, T, hP) = Taper_PhiR_sq_eq(term(P), L(P, T), w(P), taper(P, hP), w_pos(P, hP))
+  abbreviate map_1(P, T) = (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ (r : Real) ↦ Taper_PhiR_sq_eq_1(P, T, hP)(two_w_le(P, T, hwL, hP), r)
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ map_1(P, T)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ}, P.Valid → 8 * P.w ≤ P.L T → P.PhiR T 0 = P.a T * P.L T
+theorem PhiR_zero as "Zeta23.Params.PhiR_zero"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(7, instOfNatNat(7)), instNeZeroSucc(ofNat_2(6, instOfNatNat(6)))))
+  abbreviate le_1(P, T) = le{0}(Real, instLE, hMul_1(ofNat_1(8, instOfNatAtLeastTwo_1), w(P)), L(P, T))
+  abbreviate L_1(P, T) = L(P, T)
+  abbreviate Eq_1(P, T) = Eq{1}(Real, PhiR(P, T, ofNat_1(0, toOfNat0{0}(Real, instZero))), hMul_1(a(P, T), L_1(P, T)))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_1(P, T)), Eq_1(P, T)
+proof
+  abbreviate Taper_PhiR_zero_1(P, T, hP, hwL) = Taper_PhiR_zero(term(P), L_1(P, T), w(P), taper(P, hP), w_pos(P, hP), two_w_le(P, T, hwL, hP))
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_1(P, T)) ↦ Taper_PhiR_zero_1(P, T, hP, hwL)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ} (r : ℝ), P.Phi T ↑r = ↑(P.PhiR T r)
+theorem Phi_ofReal as "Zeta23.Params.Phi_ofReal"
+  abbreviate condition_1(P) = ∀ (implicit T : Real), ∀ (r : Real), Eq{1}(Complex, Phi(P, T, ofReal(r)), ofReal(PhiR(P, T, r)))
+  show ∀ (implicit P : Params), condition_1(P)
+proof
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (r : Real) ↦ Taper_Phi_ofReal(term(P), L(P, T), w(P), r)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ}, P.Valid → 8 * P.w ≤ P.L T → ∀ (r : ℝ), |P.PhiR T r| ≤ P.L T
+theorem abs_PhiR_le_L as "Zeta23.Params.abs_PhiR_le_L"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(7, instOfNatNat(7)), instNeZeroSucc(ofNat_1(6, instOfNatNat(6)))))
+  abbreviate le_2(P) = le_1(hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 8, instOfNatAtLeastTwo_1), w(P)))
+  abbreviate le_3(P, T) = le_2(P)(L(P, T))
+  abbreviate L_1(P, T) = L(P, T)
+  abbreviate condition_1(P, T) = ∀ (hP : Valid_1(P)), ∀ (hwL : le_3(P, T)), ∀ (r : Real), le_1(abs{0}(Real, lattice, instAddGroup, PhiR(P, T, r)), L_1(P, T))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), condition_1(P, T)
+proof
+  abbreviate Taper_abs_PhiR_le_L_1(P, T, hP, hwL) = Taper_abs_PhiR_le_L(term(P), L_1(P, T), w(P), taper(P, hP), w_pos(P, hP), two_w_le(P, T, hwL, hP))
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_3(P, T)) ↦ (r : Real) ↦ Taper_abs_PhiR_le_L_1(P, T, hP, hwL)(r)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ}, P.Valid → 8 * P.w ≤ P.L T → ∀ (r : ℝ), |P.PhiR T r| ≤ P.psi' T r
+theorem abs_PhiR_le_psi_prime as "Zeta23.Params.abs_PhiR_le_psi'"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(7, instOfNatNat(7)), instNeZeroSucc(ofNat_1(6, instOfNatNat(6)))))
+  abbreviate le_2(P) = le_1(hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 8, instOfNatAtLeastTwo_1), w(P)))
+  abbreviate le_3(P, T) = le_2(P)(L(P, T))
+  abbreviate condition_1(P, T) = ∀ (r : Real), le_1(abs{0}(Real, lattice, instAddGroup, PhiR(P, T, r)), psi_prime(P, T, r))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_3(P, T)), condition_1(P, T)
+proof
+  abbreviate abs_PhiR_le_psi_1(P, T, hP) = abs_PhiR_le_psi(term(P), L(P, T), w(P), taper(P, hP), one_le_w(P, hP))
+  abbreviate map_1(P, T) = (hP : Valid_1(P)) ↦ (hwL : le_3(P, T)) ↦ (r : Real) ↦ abs_PhiR_le_psi_1(P, T, hP)(two_w_le(P, T, hwL, hP), r)
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ map_1(P, T)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ}, P.Valid → 8 * P.w ≤ P.L T → ∀ (r : ℝ), |P.PhiR T r| * |r| ≤ 2
+theorem abs_PhiR_mul_abs_le as "Zeta23.Params.abs_PhiR_mul_abs_le"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate ofNat_3 = ofNat_1(8, instOfNatAtLeastTwo_1(8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(7, instOfNatNat(7)), instNeZeroSucc(ofNat_2(6, instOfNatNat(6))))))
+  abbreviate le_2(P, T) = le_1(hMul_1(ofNat_3, w(P)), L(P, T))
+  abbreviate abs_1 = abs{0}(Real, lattice, instAddGroup)
+  abbreviate ofNat_4 = ofNat_1(2, instOfNatAtLeastTwo_1(2, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(1, instOfNatNat(1)), instNeZeroSucc(ofNat_2(0, instOfNatNat(0))))))
+  abbreviate condition_1(P, T) = ∀ (r : Real), le_1(hMul_1(abs_1(PhiR(P, T, r)), abs_1(r)), ofNat_4)
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_2(P, T)), condition_1(P, T)
+proof
+  abbreviate Taper_abs_PhiR_mul_abs_1(P, T, hP) = Taper_abs_PhiR_mul_abs_le(term(P), L(P, T), w(P), taper(P, hP), w_pos(P, hP))
+  abbreviate map_1(P, T) = (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ (r : Real) ↦ Taper_abs_PhiR_mul_abs_1(P, T, hP)(two_w_le(P, T, hwL, hP), r)
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ map_1(P, T)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid → 8 * P.w ≤ P.L T → ∀ (r : ℝ), |P.PhiR T r| * r ^ 2 ≤ P.crho / P.w
+theorem abs_PhiR_mul_sq_le as "Zeta23.Params.abs_PhiR_mul_sq_le"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(7, instOfNatNat(7)), instNeZeroSucc(ofNat_1(6, instOfNatNat(6)))))
+  abbreviate le_2(P, T) = le_1(hMul_1(ofNat{0}(Real, 8, instOfNatAtLeastTwo_1), w(P)), L(P, T))
+  abbreviate w_1(P) = w(P)
+  abbreviate hPow_1(r) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), r, ofNat_1(2, instOfNatNat(2)))
+  abbreviate le_3(P, T, r) = le_1(hMul_1(abs{0}(Real, lattice, instAddGroup, PhiR(P, T, r)), hPow_1(r)), hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), crho(P), w_1(P)))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_2(P, T)), ∀ (r : Real), le_3(P, T, r)
+proof
+  abbreviate Taper_abs_PhiR_mul_sq__1(P, T, hP, hwL) = Taper_abs_PhiR_mul_sq_le(term(P), L(P, T), w_1(P), taper(P, hP), one_le_w(P, hP), two_w_le(P, T, hwL, hP))
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ (r : Real) ↦ Taper_abs_PhiR_mul_sq__1(P, T, hP, hwL)(r)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ}, P.Valid → 8 * P.w ≤ P.L T → ∀ (r : ℝ), |P.phiHatR T r| ≤ P.L T
+theorem abs_phiHatR_le_L as "Zeta23.Params.abs_phiHatR_le_L"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(7, instOfNatNat(7)), instNeZeroSucc(ofNat_1(6, instOfNatNat(6)))))
+  abbreviate le_2(P) = le_1(hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 8, instOfNatAtLeastTwo_1), w(P)))
+  abbreviate le_3(P, T) = le_2(P)(L(P, T))
+  abbreviate L_1(P, T) = L(P, T)
+  abbreviate condition_1(P, T) = ∀ (hP : Valid_1(P)), ∀ (hwL : le_3(P, T)), ∀ (r : Real), le_1(abs{0}(Real, lattice, instAddGroup, phiHatR(P, T, r)), L_1(P, T))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), condition_1(P, T)
+proof
+  abbreviate Taper_abs_phiHatR_le_L_1(P, T, hP, hwL) = Taper_abs_phiHatR_le_L(term(P), L_1(P, T), w(P), taper(P, hP), w_pos(P, hP), two_w_le(P, T, hwL, hP))
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_3(P, T)) ↦ (r : Real) ↦ Taper_abs_phiHatR_le_L_1(P, T, hP, hwL)(r)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ}, P.Valid → 8 * P.w ≤ P.L T → ∀ (r : ℝ), |P.phiHatR T r| ≤ P.psi' T r
+theorem abs_phiHatR_le_psi_prime as "Zeta23.Params.abs_phiHatR_le_psi'"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(7, instOfNatNat(7)), instNeZeroSucc(ofNat_1(6, instOfNatNat(6)))))
+  abbreviate le_2(P) = le_1(hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 8, instOfNatAtLeastTwo_1), w(P)))
+  abbreviate le_3(P, T) = le_2(P)(L(P, T))
+  abbreviate condition_1(P, T) = ∀ (r : Real), le_1(abs{0}(Real, lattice, instAddGroup, phiHatR(P, T, r)), psi_prime(P, T, r))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_3(P, T)), condition_1(P, T)
+proof
+  abbreviate abs_phiHatR_le_psi_1(P, T, hP) = abs_phiHatR_le_psi(term(P), L(P, T), w(P), taper(P, hP), one_le_w(P, hP))
+  abbreviate map_1(P, T) = (hP : Valid_1(P)) ↦ (hwL : le_3(P, T)) ↦ (r : Real) ↦ abs_phiHatR_le_psi_1(P, T, hP)(two_w_le(P, T, hwL, hP), r)
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ map_1(P, T)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ}, P.Valid → 8 * P.w ≤ P.L T → ∀ (r : ℝ), |P.phiHatR T r| * |r| ≤ 2
+theorem abs_phiHatR_mul_abs_le as "Zeta23.Params.abs_phiHatR_mul_abs_le"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate ofNat_3 = ofNat_1(8, instOfNatAtLeastTwo_1(8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(7, instOfNatNat(7)), instNeZeroSucc(ofNat_2(6, instOfNatNat(6))))))
+  abbreviate le_2(P, T) = le_1(hMul_1(ofNat_3, w(P)), L(P, T))
+  abbreviate abs_1 = abs{0}(Real, lattice, instAddGroup)
+  abbreviate ofNat_4 = ofNat_1(2, instOfNatAtLeastTwo_1(2, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(1, instOfNatNat(1)), instNeZeroSucc(ofNat_2(0, instOfNatNat(0))))))
+  abbreviate condition_1(P, T) = ∀ (r : Real), le_1(hMul_1(abs_1(phiHatR(P, T, r)), abs_1(r)), ofNat_4)
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_2(P, T)), condition_1(P, T)
+proof
+  abbreviate Taper_abs_phiHatR_mul__1(P, T, hP) = Taper_abs_phiHatR_mul_abs_le(term(P), L(P, T), w(P), taper(P, hP), w_pos(P, hP))
+  abbreviate map_1(P, T) = (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ (r : Real) ↦ Taper_abs_phiHatR_mul__1(P, T, hP)(two_w_le(P, T, hwL, hP), r)
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ map_1(P, T)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid → 8 * P.w ≤ P.L T → ∀ (r : ℝ), |P.phiHatR T r| * r ^ 2 ≤ P.crho / P.w
+theorem abs_phiHatR_mul_sq_le as "Zeta23.Params.abs_phiHatR_mul_sq_le"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(7, instOfNatNat(7)), instNeZeroSucc(ofNat_1(6, instOfNatNat(6)))))
+  abbreviate le_2(P, T) = le_1(hMul_1(ofNat{0}(Real, 8, instOfNatAtLeastTwo_1), w(P)), L(P, T))
+  abbreviate w_1(P) = w(P)
+  abbreviate hPow_1(r) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), r, ofNat_1(2, instOfNatNat(2)))
+  abbreviate le_3(P, T, r) = le_1(hMul_1(abs{0}(Real, lattice, instAddGroup, phiHatR(P, T, r)), hPow_1(r)), hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), crho(P), w_1(P)))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_2(P, T)), ∀ (r : Real), le_3(P, T, r)
+proof
+  abbreviate Taper_abs_phiHatR_mul__1(P, T, hP, hwL) = Taper_abs_phiHatR_mul_sq_le(term(P), L(P, T), w_1(P), taper(P, hP), one_le_w(P, hP), two_w_le(P, T, hwL, hP))
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ (r : Real) ↦ Taper_abs_phiHatR_mul__1(P, T, hP, hwL)(r)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ}, P.Valid → 8 * P.w ≤ P.L T → Continuous (P.g T)
+theorem g_continuous as "Zeta23.Params.g_continuous"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(7, instOfNatNat(7)), instNeZeroSucc(ofNat_1(6, instOfNatNat(6)))))
+  abbreviate le_1(P) = le{0}(Real, instLE, hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 8, instOfNatAtLeastTwo_1), w(P)))
+  abbreviate le_2(P, T) = le_1(P)(L(P, T))
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace))
+  abbreviate condition_1 = ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_2(P, T)), Continuous{0, 0}(Real, Real, toTopologicalSpace_1, toTopologicalSpace_1, g(P, T))
+  show condition_1
+proof
+  abbreviate Taper_g_continuous_1(P, T, hP) = Taper_g_continuous(term(P), L(P, T), w(P), taper(P, hP), w_pos(P, hP))
+  abbreviate map_1 = (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ Taper_g_continuous_1(P, T, hP)(two_w_le(P, T, hwL, hP))
+  by map_1
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ}, P.Valid → 8 * P.w ≤ P.L T → ∀ {y : ℝ}, P.L T ≤ |y| → P.g T y = 0
+theorem g_eq_zero as "Zeta23.Params.g_eq_zero"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(7, instOfNatNat(7)), instNeZeroSucc(ofNat_2(6, instOfNatNat(6)))))
+  abbreviate le_2(P, T) = le_1(hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat_1(8, instOfNatAtLeastTwo_1), w(P)), L(P, T))
+  abbreviate le_3(P, T, y) = le_1(L(P, T), abs{0}(Real, lattice, instAddGroup, y))
+  abbreviate condition_1(P, T) = ∀ (hwL : le_2(P, T)), ∀ (implicit y : Real), ∀ (hy : le_3(P, T, y)), Eq{1}(Real, g(P, T, y), ofNat_1(0, toOfNat0{0}(Real, instZero)))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), condition_1(P, T)
+proof
+  abbreviate Taper_g_eq_zero_1(P, T, hP) = Taper_g_eq_zero(term(P), L(P, T), w(P), taper(P, hP), w_pos(P, hP))
+  abbreviate map_1(P, T, hP, hwL) = (implicit y : Real) ↦ (hy : le_3(P, T, y)) ↦ Taper_g_eq_zero_1(P, T, hP)(two_w_le(P, T, hwL, hP), y, hy)
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ map_1(P, T, hP, hwL)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ} (y : ℝ), P.g T (-y) = P.g T y
+theorem g_even as "Zeta23.Params.g_even"
+  abbreviate g_1(P, T) = g(P, T)
+  abbreviate condition_1 = ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (y : Real), Eq{1}(Real, g_1(P, T)(neg{0}(Real, instNeg, y)), g_1(P, T)(y))
+  show condition_1
+proof
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (y : Real) ↦ Taper_g_even(term(P), L(P, T), w(P), y)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid → 8 * P.w ≤ P.L T → ∀ (y : ℝ), max (P.L T - 2 * P.w - |y|) 0 ≤ P.g T y
+theorem g_ge as "Zeta23.Params.g_ge"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate ofNat_3 = ofNat_1(8, instOfNatAtLeastTwo_1(8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(7, instOfNatNat(7)), instNeZeroSucc(ofNat_2(6, instOfNatNat(6))))))
+  abbreviate le_2(P, T) = le_1(hMul_1(ofNat_3, w(P)), L(P, T))
+  abbreviate L_1(P, T) = L(P, T)
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub))
+  abbreviate w_1(P) = w(P)
+  abbreviate ofNat_4 = ofNat_1(2, instOfNatAtLeastTwo_1(2, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(1, instOfNatNat(1)), instNeZeroSucc(ofNat_2(0, instOfNatNat(0))))))
+  abbreviate max_2_1(P, T, y) = max_2{0}(Real, instMax, hSub_1(hSub_1(L_1(P, T), hMul_1(ofNat_4, w_1(P))), abs{0}(Real, lattice, instAddGroup, y)))
+  abbreviate condition_1(P, T) = ∀ (hP : Valid_1(P)), ∀ (hwL : le_2(P, T)), ∀ (y : Real), le_1(max_2_1(P, T, y)(ofNat_1(0, toOfNat0{0}(Real, instZero))), g(P, T, y))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), condition_1(P, T)
+proof
+  abbreviate Taper_g_ge_1(P, T, hP, hwL) = Taper_g_ge(term(P), L_1(P, T), w_1(P), taper(P, hP), w_pos(P, hP), two_w_le(P, T, hwL, hP))
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ (y : Real) ↦ Taper_g_ge_1(P, T, hP, hwL)(y)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ}, P.Valid → 8 * P.w ≤ P.L T → ∀ (y : ℝ), P.g T y ≤ P.Aphi T y
+theorem g_le_Aphi as "Zeta23.Params.g_le_Aphi"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(7, instOfNatNat(7)), instNeZeroSucc(ofNat_1(6, instOfNatNat(6)))))
+  abbreviate le_2(P) = le_1(hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 8, instOfNatAtLeastTwo_1), w(P)))
+  abbreviate le_3(P, T) = le_2(P)(L(P, T))
+  abbreviate condition_1(P) = ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_3(P, T)), ∀ (y : Real), le_1(g(P, T, y), Aphi(P, T, y))
+  show ∀ (implicit P : Params), condition_1(P)
+proof
+  abbreviate Taper_g_le_Aphi_1(P, T, hP) = Taper_g_le_Aphi(term(P), L(P, T), w(P), taper(P, hP), w_pos(P, hP))
+  abbreviate map_1(P, T) = (hP : Valid_1(P)) ↦ (hwL : le_3(P, T)) ↦ (y : Real) ↦ Taper_g_le_Aphi_1(P, T, hP)(two_w_le(P, T, hwL, hP), y)
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ map_1(P, T)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ}, P.Valid → 8 * P.w ≤ P.L T → ∀ (y : ℝ), 0 ≤ P.g T y
+theorem g_nonneg as "Zeta23.Params.g_nonneg"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(7, instOfNatNat(7)), instNeZeroSucc(ofNat_2(6, instOfNatNat(6)))))
+  abbreviate le_2(P, T) = le_1(hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat_1(8, instOfNatAtLeastTwo_1), w(P)), L(P, T))
+  abbreviate condition_1(P) = ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_2(P, T)), ∀ (y : Real), le_1(ofNat_1(0, toOfNat0{0}(Real, instZero)), g(P, T, y))
+  show ∀ (implicit P : Params), condition_1(P)
+proof
+  abbreviate Taper_g_nonneg_1(P, T, hP) = Taper_g_nonneg(term(P), L(P, T), w(P), taper(P, hP), w_pos(P, hP))
+  abbreviate map_1(P, T) = (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ (y : Real) ↦ Taper_g_nonneg_1(P, T, hP)(two_w_le(P, T, hwL, hP), y)
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ map_1(P, T)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ}, P.Valid → 8 * P.w ≤ P.L T → P.g T 0 = P.b T * P.L T
+theorem g_zero as "Zeta23.Params.g_zero"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(7, instOfNatNat(7)), instNeZeroSucc(ofNat_2(6, instOfNatNat(6)))))
+  abbreviate le_1(P, T) = le{0}(Real, instLE, hMul_1(ofNat_1(8, instOfNatAtLeastTwo_1), w(P)), L(P, T))
+  abbreviate L_1(P, T) = L(P, T)
+  abbreviate Eq_1(P, T) = Eq{1}(Real, g(P, T, ofNat_1(0, toOfNat0{0}(Real, instZero))), hMul_1(b(P, T), L_1(P, T)))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_1(P, T)), Eq_1(P, T)
+proof
+  abbreviate Taper_g_zero_1(P, T, hP, hwL) = Taper_g_zero(term(P), L_1(P, T), w(P), taper(P, hP), w_pos(P, hP), two_w_le(P, T, hwL, hP))
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_1(P, T)) ↦ Taper_g_zero_1(P, T, hP, hwL)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid →
+--     8 * P.w ≤ P.L T → MeasureTheory.Integrable (fun x => P.PhiR T x ^ 2) MeasureTheory.volume
+theorem integrable_PhiR_sq as "Zeta23.Params.integrable_PhiR_sq"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(7, instOfNatNat(7)), instNeZeroSucc(ofNat_1(6, instOfNatNat(6)))))
+  abbreviate le_1(P) = le{0}(Real, instLE, hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 8, instOfNatAtLeastTwo_1), w(P)))
+  abbreviate le_2(P, T) = le_1(P)(L(P, T))
+  abbreviate Integrable_1 = Integrable{0, 0}(Real, toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace)), toContinuousENorm{0}(Real, toSeminormedAddGroup{0}(Real, toSeminormedAddCommGroup{0}(Real, toNonUnitalSeminormedRing{0}(Real, toNonUnitalSeminormedCommRing{0}(Real, toSeminormedCommRing{0}(Real, normedCommRing)))))))
+  abbreviate hPow_1(P, T, x) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), PhiR(P, T, x))
+  abbreviate Integrable_2(P, T) = Integrable_1(Real, toMeasurableSpace{0}(Real, measureSpace), (x : Real) ↦ hPow_1(P, T, x)(ofNat_1(2, instOfNatNat(2))), volume{0}(Real, measureSpace))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_2(P, T)), Integrable_2(P, T)
+proof
+  abbreviate Taper_integrable_PhiR__1(P, T, hP) = Taper_integrable_PhiR_sq(term(P), L(P, T), w(P), taper(P, hP), w_pos(P, hP))
+  abbreviate map_1 = (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ Taper_integrable_PhiR__1(P, T, hP)(two_w_le(P, T, hwL, hP))
+  by map_1
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid →
+--     8 * P.w ≤ P.L T → MeasureTheory.Integrable (fun x => P.PhiR T x ^ 2 * |x|) MeasureTheory.volume
+theorem integrable_PhiR_sq_mul_abs as "Zeta23.Params.integrable_PhiR_sq_mul_abs"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(7, instOfNatNat(7)), instNeZeroSucc(ofNat_1(6, instOfNatNat(6)))))
+  abbreviate le_1(P, T) = le{0}(Real, instLE, hMul_1(ofNat{0}(Real, 8, instOfNatAtLeastTwo_1), w(P)), L(P, T))
+  abbreviate Integrable_1 = Integrable{0, 0}(Real, toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace)), toContinuousENorm{0}(Real, toSeminormedAddGroup{0}(Real, toSeminormedAddCommGroup{0}(Real, toNonUnitalSeminormedRing{0}(Real, toNonUnitalSeminormedCommRing{0}(Real, toSeminormedCommRing{0}(Real, normedCommRing)))))))
+  abbreviate hPow_1(P, T, x) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), PhiR(P, T, x))
+  abbreviate Integrable_2(P, T) = Integrable_1(Real, toMeasurableSpace{0}(Real, measureSpace), (x : Real) ↦ hMul_1(hPow_1(P, T, x)(ofNat_1(2, instOfNatNat(2))), abs{0}(Real, lattice, instAddGroup, x)))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_1(P, T)), Integrable_2(P, T)(volume{0}(Real, measureSpace))
+proof
+  abbreviate Taper_integrable_PhiR__1(P, T, hP) = Taper_integrable_PhiR_sq_mul_abs(term(P), L(P, T), w(P), taper(P, hP), w_pos(P, hP))
+  abbreviate map_1 = (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_1(P, T)) ↦ Taper_integrable_PhiR__1(P, T, hP)(two_w_le(P, T, hwL, hP))
+  by map_1
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid →
+--     8 * P.w ≤ P.L T →
+--       MeasureTheory.Integrable (fun x => P.PhiR T x ^ 2 * x ^ 2) MeasureTheory.volume
+theorem integrable_PhiR_sq_mul_sq as "Zeta23.Params.integrable_PhiR_sq_mul_sq"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(7, instOfNatNat(7)), instNeZeroSucc(ofNat_1(6, instOfNatNat(6)))))
+  abbreviate le_1(P, T) = le{0}(Real, instLE, hMul_1(ofNat{0}(Real, 8, instOfNatAtLeastTwo_1), w(P)), L(P, T))
+  abbreviate ofNat_2 = ofNat_1(2, instOfNatNat(2))
+  abbreviate hPow_1 = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))))
+  abbreviate Integrable_1 = Integrable{0, 0}(Real, toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace)), toContinuousENorm{0}(Real, toSeminormedAddGroup{0}(Real, toSeminormedAddCommGroup{0}(Real, toNonUnitalSeminormedRing{0}(Real, toNonUnitalSeminormedCommRing{0}(Real, toSeminormedCommRing{0}(Real, normedCommRing)))))))
+  abbreviate Integrable_2(P, T) = Integrable_1(Real, toMeasurableSpace{0}(Real, measureSpace), (x : Real) ↦ hMul_1(hPow_1(PhiR(P, T, x), ofNat_2), hPow_1(x, ofNat_2)))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_1(P, T)), Integrable_2(P, T)(volume{0}(Real, measureSpace))
+proof
+  abbreviate Taper_integrable_PhiR__1(P, T, hP) = Taper_integrable_PhiR_sq_mul_sq(term(P), L(P, T), w(P), taper(P, hP), one_le_w(P, hP))
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_1(P, T)) ↦ Taper_integrable_PhiR__1(P, T, hP)(hwL)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid →
+--     8 * P.w ≤ P.L T → MeasureTheory.Integrable (fun r => P.phiHatR T r ^ 2) MeasureTheory.volume
+theorem integrable_phiHatR_sq as "Zeta23.Params.integrable_phiHatR_sq"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(7, instOfNatNat(7)), instNeZeroSucc(ofNat_1(6, instOfNatNat(6)))))
+  abbreviate le_1(P) = le{0}(Real, instLE, hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 8, instOfNatAtLeastTwo_1), w(P)))
+  abbreviate le_2(P, T) = le_1(P)(L(P, T))
+  abbreviate Integrable_1 = Integrable{0, 0}(Real, toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace)), toContinuousENorm{0}(Real, toSeminormedAddGroup{0}(Real, toSeminormedAddCommGroup{0}(Real, toNonUnitalSeminormedRing{0}(Real, toNonUnitalSeminormedCommRing{0}(Real, toSeminormedCommRing{0}(Real, normedCommRing)))))))
+  abbreviate hPow_1(P, T, r) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), phiHatR(P, T, r))
+  abbreviate Integrable_2(P, T) = Integrable_1(Real, toMeasurableSpace{0}(Real, measureSpace), (r : Real) ↦ hPow_1(P, T, r)(ofNat_1(2, instOfNatNat(2))), volume{0}(Real, measureSpace))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_2(P, T)), Integrable_2(P, T)
+proof
+  abbreviate Taper_integrable_phiHa_1(P, T, hP) = Taper_integrable_phiHatR_sq(term(P), L(P, T), w(P), taper(P, hP), w_pos(P, hP))
+  abbreviate map_1 = (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ Taper_integrable_phiHa_1(P, T, hP)(two_w_le(P, T, hwL, hP))
+  by map_1
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid →
+--     8 * P.w ≤ P.L T →
+--       MeasureTheory.Integrable (fun r => P.phiHatR T r ^ 2 * |r|) MeasureTheory.volume
+theorem integrable_phiHatR_sq_mul_abs as "Zeta23.Params.integrable_phiHatR_sq_mul_abs"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(7, instOfNatNat(7)), instNeZeroSucc(ofNat_1(6, instOfNatNat(6)))))
+  abbreviate le_1(P, T) = le{0}(Real, instLE, hMul_1(ofNat{0}(Real, 8, instOfNatAtLeastTwo_1), w(P)), L(P, T))
+  abbreviate Integrable_1 = Integrable{0, 0}(Real, toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace)), toContinuousENorm{0}(Real, toSeminormedAddGroup{0}(Real, toSeminormedAddCommGroup{0}(Real, toNonUnitalSeminormedRing{0}(Real, toNonUnitalSeminormedCommRing{0}(Real, toSeminormedCommRing{0}(Real, normedCommRing)))))))
+  abbreviate hPow_1(P, T, r) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), phiHatR(P, T, r))
+  abbreviate Integrable_2(P, T) = Integrable_1(Real, toMeasurableSpace{0}(Real, measureSpace), (r : Real) ↦ hMul_1(hPow_1(P, T, r)(ofNat_1(2, instOfNatNat(2))), abs{0}(Real, lattice, instAddGroup, r)))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_1(P, T)), Integrable_2(P, T)(volume{0}(Real, measureSpace))
+proof
+  abbreviate Taper_integrable_phiHa_1(P, T, hP) = Taper_integrable_phiHatR_sq_mul_abs(term(P), L(P, T), w(P), taper(P, hP), w_pos(P, hP))
+  abbreviate map_1 = (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_1(P, T)) ↦ Taper_integrable_phiHa_1(P, T, hP)(two_w_le(P, T, hwL, hP))
+  by map_1
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid →
+--     8 * P.w ≤ P.L T →
+--       MeasureTheory.Integrable (fun r => P.phiHatR T r ^ 2 * r ^ 2) MeasureTheory.volume
+theorem integrable_phiHatR_sq_mul_sq as "Zeta23.Params.integrable_phiHatR_sq_mul_sq"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(7, instOfNatNat(7)), instNeZeroSucc(ofNat_1(6, instOfNatNat(6)))))
+  abbreviate le_1(P, T) = le{0}(Real, instLE, hMul_1(ofNat{0}(Real, 8, instOfNatAtLeastTwo_1), w(P)), L(P, T))
+  abbreviate ofNat_2 = ofNat_1(2, instOfNatNat(2))
+  abbreviate hPow_1 = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))))
+  abbreviate Integrable_1 = Integrable{0, 0}(Real, toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace)), toContinuousENorm{0}(Real, toSeminormedAddGroup{0}(Real, toSeminormedAddCommGroup{0}(Real, toNonUnitalSeminormedRing{0}(Real, toNonUnitalSeminormedCommRing{0}(Real, toSeminormedCommRing{0}(Real, normedCommRing)))))))
+  abbreviate Integrable_2(P, T) = Integrable_1(Real, toMeasurableSpace{0}(Real, measureSpace), (r : Real) ↦ hMul_1(hPow_1(phiHatR(P, T, r), ofNat_2), hPow_1(r, ofNat_2)))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_1(P, T)), Integrable_2(P, T)(volume{0}(Real, measureSpace))
+proof
+  abbreviate Taper_integrable_phiHa_1(P, T, hP) = Taper_integrable_phiHatR_sq_mul_sq(term(P), L(P, T), w(P), taper(P, hP), one_le_w(P, hP))
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_1(P, T)) ↦ Taper_integrable_phiHa_1(P, T, hP)(hwL)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid → 8 * P.w ≤ P.L T → ∫ (r : ℝ), P.PhiR T r ^ 2 = 2 * Real.pi * P.b T * P.L T
+theorem integral_PhiR_sq as "Zeta23.Params.integral_PhiR_sq"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate ofNat_3 = ofNat_1(8, instOfNatAtLeastTwo_1(8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(7, instOfNatNat(7)), instNeZeroSucc(ofNat_2(6, instOfNatNat(6))))))
+  abbreviate le_1(P, T) = le{0}(Real, instLE, hMul_1(ofNat_3, w(P)), L(P, T))
+  abbreviate L_1(P, T) = L(P, T)
+  abbreviate ofNat_4 = ofNat_1(2, instOfNatAtLeastTwo_1(2, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(1, instOfNatNat(1)), instNeZeroSucc(ofNat_2(0, instOfNatNat(0))))))
+  abbreviate hPow_1(P, T, r) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), PhiR(P, T, r))
+  abbreviate integral_1 = integral{0, 0}(Real, Real, normedAddCommGroup, toNormedSpace{0, 0}(Real, Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike)))
+  abbreviate Eq_1(P, T) = Eq{1}(Real, integral_1(toMeasurableSpace{0}(Real, measureSpace), volume{0}(Real, measureSpace), (r : Real) ↦ hPow_1(P, T, r)(ofNat_2(2, instOfNatNat(2)))))
+  abbreviate condition_1(P, T) = ∀ (hP : Valid_1(P)), ∀ (hwL : le_1(P, T)), Eq_1(P, T)(hMul_1(hMul_1(hMul_1(ofNat_4, pi), b(P, T)), L_1(P, T)))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), condition_1(P, T)
+proof
+  abbreviate Taper_integral_PhiR_sq_1(P, T, hP, hwL) = Taper_integral_PhiR_sq(term(P), L_1(P, T), w(P), taper(P, hP), w_pos(P, hP), two_w_le(P, T, hwL, hP))
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_1(P, T)) ↦ Taper_integral_PhiR_sq_1(P, T, hP, hwL)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid →
+--     8 * P.w ≤ P.L T →
+--       ∫ (x : ℝ), P.PhiR T x ^ 2 * |x| ≤ 8 + 8 * Real.log (P.crho * P.L T / (4 * P.w))
+theorem integral_PhiR_sq_mul_abs_le as "Zeta23.Params.integral_PhiR_sq_mul_abs_le"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate ofNat_3 = ofNat_1(8, instOfNatAtLeastTwo_1(8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(7, instOfNatNat(7)), instNeZeroSucc(ofNat_2(6, instOfNatNat(6))))))
+  abbreviate hMul_2 = hMul_1(ofNat_3)
+  abbreviate le_2(P, T) = le_1(hMul_2(w(P)), L(P, T))
+  abbreviate L_1(P, T) = L(P, T)
+  abbreviate w_1(P) = w(P)
+  abbreviate ofNat_4 = ofNat_2(2, instOfNatNat(2))
+  abbreviate hPow_1(P, T, x) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), PhiR(P, T, x))
+  abbreviate integral_1 = integral{0, 0}(Real, Real, normedAddCommGroup, toNormedSpace{0, 0}(Real, Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike)))
+  abbreviate integral_2(P, T) = integral_1(toMeasurableSpace{0}(Real, measureSpace), volume{0}(Real, measureSpace), (x : Real) ↦ hMul_1(hPow_1(P, T, x)(ofNat_4), abs{0}(Real, lattice, instAddGroup, x)))
+  abbreviate hMul_3(P) = hMul_1(ofNat_1(4, instOfNatAtLeastTwo_1(4, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(3, instOfNatNat(3)), instNeZeroSucc(ofNat_4)))), w_1(P))
+  abbreviate hDiv_1(P, T) = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), hMul_1(crho(P), L_1(P, T)), hMul_3(P))
+  abbreviate condition_1(P, T) = ∀ (hwL : le_2(P, T)), le_1(integral_2(P, T), hAdd{0, 0, 0}(Real, Real, Real, instHAdd{0}(Real, instAdd), ofNat_3, hMul_2(log(hDiv_1(P, T)))))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), condition_1(P, T)
+proof
+  abbreviate map_1(P, T) = (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ Taper_integral_PhiR_sq_mul_abs_le(term(P), L_1(P, T), w_1(P), taper(P, hP), one_le_w(P, hP), hwL)
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ map_1(P, T)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid →
+--     8 * P.w ≤ P.L T →
+--       ∀ (y : ℝ), ∫ (x : ℝ), P.PhiR T x ^ 2 * Real.cos (x * y) = 2 * Real.pi * P.g T y
+theorem integral_PhiR_sq_mul_cos as "Zeta23.Params.integral_PhiR_sq_mul_cos"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate ofNat_3 = ofNat_1(8, instOfNatAtLeastTwo_1(8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(7, instOfNatNat(7)), instNeZeroSucc(ofNat_2(6, instOfNatNat(6))))))
+  abbreviate le_1(P, T) = le{0}(Real, instLE, hMul_1(ofNat_3, w(P)), L(P, T))
+  abbreviate ofNat_4 = ofNat_1(2, instOfNatAtLeastTwo_1(2, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(1, instOfNatNat(1)), instNeZeroSucc(ofNat_2(0, instOfNatNat(0))))))
+  abbreviate integral_1 = integral{0, 0}(Real, Real, normedAddCommGroup, toNormedSpace{0, 0}(Real, Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike)))
+  abbreviate hPow_1(P, T, x) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), PhiR(P, T, x))
+  abbreviate integral_2(P, T, y) = integral_1(toMeasurableSpace{0}(Real, measureSpace), volume{0}(Real, measureSpace), (x : Real) ↦ hMul_1(hPow_1(P, T, x)(ofNat_2(2, instOfNatNat(2))), cos(hMul_1(x, y))))
+  abbreviate condition_1(P, T) = ∀ (hP : Valid_1(P)), ∀ (hwL : le_1(P, T)), ∀ (y : Real), Eq{1}(Real, integral_2(P, T, y), hMul_1(hMul_1(ofNat_4, pi), g(P, T, y)))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), condition_1(P, T)
+proof
+  abbreviate Taper_integral_PhiR_sq_1(P, T, hP) = Taper_integral_PhiR_sq_mul_cos(term(P), L(P, T), w(P), taper(P, hP), w_pos(P, hP))
+  abbreviate map_1(P, T) = (hP : Valid_1(P)) ↦ (hwL : le_1(P, T)) ↦ (y : Real) ↦ Taper_integral_PhiR_sq_1(P, T, hP)(two_w_le(P, T, hwL, hP), y)
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ map_1(P, T)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid → 8 * P.w ≤ P.L T → ∫ (x : ℝ), P.PhiR T x ^ 2 * x ^ 2 ≤ 8 + 2 * (P.crho / P.w) ^ 2
+theorem integral_PhiR_sq_mul_sq_le as "Zeta23.Params.integral_PhiR_sq_mul_sq_le"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate ofNat_3 = ofNat_1(8, instOfNatAtLeastTwo_1(8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(7, instOfNatNat(7)), instNeZeroSucc(ofNat_2(6, instOfNatNat(6))))))
+  abbreviate le_2(P, T) = le_1(hMul_1(ofNat_3, w(P)), L(P, T))
+  abbreviate w_1(P) = w(P)
+  abbreviate ofNat_4 = ofNat_2(2, instOfNatNat(2))
+  abbreviate ofNat_5 = ofNat_1(2, instOfNatAtLeastTwo_1(2, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(1, instOfNatNat(1)), instNeZeroSucc(ofNat_2(0, instOfNatNat(0))))))
+  abbreviate hPow_1 = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))))
+  abbreviate integral_1 = integral{0, 0}(Real, Real, normedAddCommGroup, toNormedSpace{0, 0}(Real, Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike)))
+  abbreviate integral_2(P, T) = integral_1(toMeasurableSpace{0}(Real, measureSpace), volume{0}(Real, measureSpace), (x : Real) ↦ hMul_1(hPow_1(PhiR(P, T, x), ofNat_4), hPow_1(x, ofNat_4)))
+  abbreviate hPow_2(P) = hPow_1(hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), crho(P), w_1(P)), ofNat_4)
+  abbreviate condition_1(P, T) = ∀ (hwL : le_2(P, T)), le_1(integral_2(P, T), hAdd{0, 0, 0}(Real, Real, Real, instHAdd{0}(Real, instAdd), ofNat_3, hMul_1(ofNat_5, hPow_2(P))))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), condition_1(P, T)
+proof
+  abbreviate Taper_integral_PhiR_sq_1(P, T, hP, hwL) = Taper_integral_PhiR_sq_mul_sq_le(term(P), L(P, T), w_1(P), taper(P, hP), one_le_w(P, hP), hwL)
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ Taper_integral_PhiR_sq_1(P, T, hP, hwL)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid → 8 * P.w ≤ P.L T → ∫ (r : ℝ), P.phiHatR T r ^ 2 = 2 * Real.pi * P.a T * P.L T
+theorem integral_phiHatR_sq as "Zeta23.Params.integral_phiHatR_sq"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate ofNat_3 = ofNat_1(8, instOfNatAtLeastTwo_1(8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(7, instOfNatNat(7)), instNeZeroSucc(ofNat_2(6, instOfNatNat(6))))))
+  abbreviate le_1(P, T) = le{0}(Real, instLE, hMul_1(ofNat_3, w(P)), L(P, T))
+  abbreviate L_1(P, T) = L(P, T)
+  abbreviate ofNat_4 = ofNat_1(2, instOfNatAtLeastTwo_1(2, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(1, instOfNatNat(1)), instNeZeroSucc(ofNat_2(0, instOfNatNat(0))))))
+  abbreviate hPow_1(P, T, r) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), phiHatR(P, T, r))
+  abbreviate integral_1 = integral{0, 0}(Real, Real, normedAddCommGroup, toNormedSpace{0, 0}(Real, Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike)))
+  abbreviate Eq_1(P, T) = Eq{1}(Real, integral_1(toMeasurableSpace{0}(Real, measureSpace), volume{0}(Real, measureSpace), (r : Real) ↦ hPow_1(P, T, r)(ofNat_2(2, instOfNatNat(2)))))
+  abbreviate condition_1(P, T) = ∀ (hP : Valid_1(P)), ∀ (hwL : le_1(P, T)), Eq_1(P, T)(hMul_1(hMul_1(hMul_1(ofNat_4, pi), a(P, T)), L_1(P, T)))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), condition_1(P, T)
+proof
+  abbreviate Taper_integral_phiHatR_1(P, T, hP, hwL) = Taper_integral_phiHatR_sq(term(P), L_1(P, T), w(P), taper(P, hP), w_pos(P, hP), two_w_le(P, T, hwL, hP))
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_1(P, T)) ↦ Taper_integral_phiHatR_1(P, T, hP, hwL)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid →
+--     8 * P.w ≤ P.L T →
+--       ∫ (r : ℝ), P.phiHatR T r ^ 2 * |r| ≤ 8 + 8 * Real.log (P.crho * P.L T / (4 * P.w))
+theorem integral_phiHatR_sq_mul_abs_le as "Zeta23.Params.integral_phiHatR_sq_mul_abs_le"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate ofNat_3 = ofNat_1(8, instOfNatAtLeastTwo_1(8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(7, instOfNatNat(7)), instNeZeroSucc(ofNat_2(6, instOfNatNat(6))))))
+  abbreviate hMul_2 = hMul_1(ofNat_3)
+  abbreviate le_2(P, T) = le_1(hMul_2(w(P)), L(P, T))
+  abbreviate L_1(P, T) = L(P, T)
+  abbreviate w_1(P) = w(P)
+  abbreviate ofNat_4 = ofNat_2(2, instOfNatNat(2))
+  abbreviate hPow_1(P, T, r) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), phiHatR(P, T, r))
+  abbreviate integral_1 = integral{0, 0}(Real, Real, normedAddCommGroup, toNormedSpace{0, 0}(Real, Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike)))
+  abbreviate hMul_3(P) = hMul_1(ofNat_1(4, instOfNatAtLeastTwo_1(4, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(3, instOfNatNat(3)), instNeZeroSucc(ofNat_4)))), w_1(P))
+  abbreviate hDiv_1(P, T) = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), hMul_1(crho(P), L_1(P, T)), hMul_3(P))
+  abbreviate integral_2(P, T) = integral_1(toMeasurableSpace{0}(Real, measureSpace), volume{0}(Real, measureSpace), (r : Real) ↦ hMul_1(hPow_1(P, T, r)(ofNat_4), abs{0}(Real, lattice, instAddGroup, r)))
+  abbreviate condition_1(P, T) = ∀ (hwL : le_2(P, T)), le_1(integral_2(P, T), hAdd{0, 0, 0}(Real, Real, Real, instHAdd{0}(Real, instAdd), ofNat_3, hMul_2(log(hDiv_1(P, T)))))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), condition_1(P, T)
+proof
+  abbreviate map_1(P, T) = (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ Taper_integral_phiHatR_sq_mul_abs_le(term(P), L_1(P, T), w_1(P), taper(P, hP), one_le_w(P, hP), hwL)
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ map_1(P, T)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid →
+--     8 * P.w ≤ P.L T →
+--       ∀ (y : ℝ), ∫ (r : ℝ), P.phiHatR T r ^ 2 * Real.cos (r * y) = 2 * Real.pi * P.Aphi T y
+theorem integral_phiHatR_sq_mul_cos as "Zeta23.Params.integral_phiHatR_sq_mul_cos"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate ofNat_3 = ofNat_1(8, instOfNatAtLeastTwo_1(8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(7, instOfNatNat(7)), instNeZeroSucc(ofNat_2(6, instOfNatNat(6))))))
+  abbreviate le_1(P, T) = le{0}(Real, instLE, hMul_1(ofNat_3, w(P)), L(P, T))
+  abbreviate ofNat_4 = ofNat_1(2, instOfNatAtLeastTwo_1(2, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(1, instOfNatNat(1)), instNeZeroSucc(ofNat_2(0, instOfNatNat(0))))))
+  abbreviate integral_1 = integral{0, 0}(Real, Real, normedAddCommGroup, toNormedSpace{0, 0}(Real, Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike)))
+  abbreviate hPow_1(P, T, r) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), phiHatR(P, T, r))
+  abbreviate integral_2(P, T, y) = integral_1(toMeasurableSpace{0}(Real, measureSpace), volume{0}(Real, measureSpace), (r : Real) ↦ hMul_1(hPow_1(P, T, r)(ofNat_2(2, instOfNatNat(2))), cos(hMul_1(r, y))))
+  abbreviate condition_1(P, T) = ∀ (hP : Valid_1(P)), ∀ (hwL : le_1(P, T)), ∀ (y : Real), Eq{1}(Real, integral_2(P, T, y), hMul_1(hMul_1(ofNat_4, pi), Aphi(P, T, y)))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), condition_1(P, T)
+proof
+  abbreviate Taper_integral_phiHatR_1(P, T, hP) = Taper_integral_phiHatR_sq_mul_cos(term(P), L(P, T), w(P), taper(P, hP), w_pos(P, hP))
+  abbreviate map_1(P, T) = (hP : Valid_1(P)) ↦ (hwL : le_1(P, T)) ↦ (y : Real) ↦ Taper_integral_phiHatR_1(P, T, hP)(two_w_le(P, T, hwL, hP), y)
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ map_1(P, T)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid → 8 * P.w ≤ P.L T → ∫ (r : ℝ), P.phiHatR T r ^ 2 * r ^ 2 ≤ 8 + 2 * (P.crho / P.w) ^ 2
+theorem integral_phiHatR_sq_mul_sq_le as "Zeta23.Params.integral_phiHatR_sq_mul_sq_le"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate ofNat_3 = ofNat_1(8, instOfNatAtLeastTwo_1(8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(7, instOfNatNat(7)), instNeZeroSucc(ofNat_2(6, instOfNatNat(6))))))
+  abbreviate le_2(P, T) = le_1(hMul_1(ofNat_3, w(P)), L(P, T))
+  abbreviate w_1(P) = w(P)
+  abbreviate ofNat_4 = ofNat_2(2, instOfNatNat(2))
+  abbreviate ofNat_5 = ofNat_1(2, instOfNatAtLeastTwo_1(2, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(1, instOfNatNat(1)), instNeZeroSucc(ofNat_2(0, instOfNatNat(0))))))
+  abbreviate hPow_1 = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))))
+  abbreviate integral_1 = integral{0, 0}(Real, Real, normedAddCommGroup, toNormedSpace{0, 0}(Real, Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike)))
+  abbreviate hPow_2(P) = hPow_1(hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), crho(P), w_1(P)), ofNat_4)
+  abbreviate integral_2(P, T) = integral_1(toMeasurableSpace{0}(Real, measureSpace), volume{0}(Real, measureSpace), (r : Real) ↦ hMul_1(hPow_1(phiHatR(P, T, r), ofNat_4), hPow_1(r, ofNat_4)))
+  abbreviate condition_1(P, T) = ∀ (hwL : le_2(P, T)), le_1(integral_2(P, T), hAdd{0, 0, 0}(Real, Real, Real, instHAdd{0}(Real, instAdd), ofNat_3, hMul_1(ofNat_5, hPow_2(P))))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), condition_1(P, T)
+proof
+  abbreviate Taper_integral_phiHatR_1(P, T, hP, hwL) = Taper_integral_phiHatR_sq_mul_sq_le(term(P), L(P, T), w_1(P), taper(P, hP), one_le_w(P, hP), hwL)
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ Taper_integral_phiHatR_1(P, T, hP, hwL)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid →
+--     8 * P.w ≤ P.L T →
+--       ∫ (r : ℝ) in Set.Ioi 0, P.psi' T r ≤ 4 + 2 * Real.log (P.crho * P.L T / (4 * P.w))
+theorem integral_psi_prime_Ioi_le as "Zeta23.Params.integral_psi'_Ioi_le"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate ofNat_3 = ofNat_1(8, instOfNatAtLeastTwo_1(8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(7, instOfNatNat(7)), instNeZeroSucc(ofNat_2(6, instOfNatNat(6))))))
+  abbreviate le_2(P, T) = le_1(hMul_1(ofNat_3, w(P)), L(P, T))
+  abbreviate L_1(P, T) = L(P, T)
+  abbreviate w_1(P) = w(P)
+  abbreviate ofNat_4 = ofNat_1(2, instOfNatAtLeastTwo_1(2, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(1, instOfNatNat(1)), instNeZeroSucc(ofNat_2(0, instOfNatNat(0))))))
+  abbreviate toMeasurableSpace_1 = toMeasurableSpace{0}(Real, measureSpace)
+  abbreviate integral_1 = integral{0, 0}(Real, Real, normedAddCommGroup, toNormedSpace{0, 0}(Real, Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike)))
+  abbreviate ofNat_5 = ofNat_1(4, instOfNatAtLeastTwo_1(4, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(3, instOfNatNat(3)), instNeZeroSucc(ofNat_2(2, instOfNatNat(2))))))
+  abbreviate hDiv_1(P, T) = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), hMul_1(crho(P), L_1(P, T)), hMul_1(ofNat_5, w_1(P)))
+  abbreviate restrict_1 = restrict{0}(Real, toMeasurableSpace_1, volume{0}(Real, measureSpace), Ioi{0}(Real, instPreorder, ofNat_1(0, toOfNat0{0}(Real, instZero))))
+  abbreviate le_3(P, T) = le_1(integral_1(toMeasurableSpace_1, restrict_1, (r : Real) ↦ psi_prime(P, T, r)), hAdd{0, 0, 0}(Real, Real, Real, instHAdd{0}(Real, instAdd), ofNat_5, hMul_1(ofNat_4, log(hDiv_1(P, T)))))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_2(P, T)), le_3(P, T)
+proof
+  abbreviate map_1(P, T) = (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ integral_psi_Ioi_le(term(P), L_1(P, T), w_1(P), taper(P, hP), one_le_w(P, hP), hwL)
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ map_1(P, T)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ}, P.Valid → 8 * P.w ≤ P.L T → ∫ (r : ℝ), P.psi' T r ^ 2 ≤ 8 * P.L T
+theorem integral_psi_prime_sq_le as "Zeta23.Params.integral_psi'_sq_le"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(7, instOfNatNat(7)), instNeZeroSucc(ofNat_1(6, instOfNatNat(6)))))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 8, instOfNatAtLeastTwo_1))
+  abbreviate le_2(P, T) = le_1(hMul_1(w(P)), L(P, T))
+  abbreviate L_1(P, T) = L(P, T)
+  abbreviate integral_1 = integral{0, 0}(Real, Real, normedAddCommGroup, toNormedSpace{0, 0}(Real, Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike)))
+  abbreviate hPow_1(P, T, r) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), psi_prime(P, T, r))
+  abbreviate le_3(P, T) = le_1(integral_1(toMeasurableSpace{0}(Real, measureSpace), volume{0}(Real, measureSpace), (r : Real) ↦ hPow_1(P, T, r)(ofNat_1(2, instOfNatNat(2)))))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_2(P, T)), le_3(P, T)(hMul_1(L_1(P, T)))
+proof
+  abbreviate map_1(P, T, hP) = (hwL : le_2(P, T)) ↦ integral_psi_sq_le(term(P), L_1(P, T), w(P), taper(P, hP), one_le_w(P, hP), hwL)
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ map_1(P, T, hP)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid →
+--     8 * P.w ≤ P.L T →
+--       ∫ (r : ℝ), P.psi' T r ^ 2 * |r| ≤ 8 + 8 * Real.log (P.crho * P.L T / (4 * P.w))
+theorem integral_psi_prime_sq_mul_abs_le as "Zeta23.Params.integral_psi'_sq_mul_abs_le"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate ofNat_3 = ofNat_1(8, instOfNatAtLeastTwo_1(8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(7, instOfNatNat(7)), instNeZeroSucc(ofNat_2(6, instOfNatNat(6))))))
+  abbreviate hMul_2 = hMul_1(ofNat_3)
+  abbreviate le_2(P, T) = le_1(hMul_2(w(P)), L(P, T))
+  abbreviate L_1(P, T) = L(P, T)
+  abbreviate w_1(P) = w(P)
+  abbreviate ofNat_4 = ofNat_2(2, instOfNatNat(2))
+  abbreviate integral_1 = integral{0, 0}(Real, Real, normedAddCommGroup, toNormedSpace{0, 0}(Real, Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike)))
+  abbreviate hMul_3(P) = hMul_1(ofNat_1(4, instOfNatAtLeastTwo_1(4, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(3, instOfNatNat(3)), instNeZeroSucc(ofNat_4)))), w_1(P))
+  abbreviate hDiv_1(P, T) = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), hMul_1(crho(P), L_1(P, T)), hMul_3(P))
+  abbreviate hPow_1(P, T, r) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), psi_prime(P, T, r))
+  abbreviate integral_2(P, T) = integral_1(toMeasurableSpace{0}(Real, measureSpace), volume{0}(Real, measureSpace), (r : Real) ↦ hMul_1(hPow_1(P, T, r)(ofNat_4), abs{0}(Real, lattice, instAddGroup, r)))
+  abbreviate condition_1(P, T) = ∀ (hwL : le_2(P, T)), le_1(integral_2(P, T), hAdd{0, 0, 0}(Real, Real, Real, instHAdd{0}(Real, instAdd), ofNat_3, hMul_2(log(hDiv_1(P, T)))))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), condition_1(P, T)
+proof
+  abbreviate map_1(P, T) = (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ integral_psi_sq_mul_abs_le(term(P), L_1(P, T), w_1(P), taper(P, hP), one_le_w(P, hP), hwL)
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ map_1(P, T)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ}, P.Valid → 8 * P.w ≤ P.L T → Continuous (P.phiHatR T)
+theorem phiHatR_continuous as "Zeta23.Params.phiHatR_continuous"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(7, instOfNatNat(7)), instNeZeroSucc(ofNat_1(6, instOfNatNat(6)))))
+  abbreviate le_1(P) = le{0}(Real, instLE, hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 8, instOfNatAtLeastTwo_1), w(P)))
+  abbreviate le_2(P, T) = le_1(P)(L(P, T))
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace))
+  abbreviate condition_1 = ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_2(P, T)), Continuous{0, 0}(Real, Real, toTopologicalSpace_1, toTopologicalSpace_1, phiHatR(P, T))
+  show condition_1
+proof
+  abbreviate Taper_phiHatR_continuo_1(P, T, hP) = Taper_phiHatR_continuous(term(P), L(P, T), w(P), taper(P, hP), w_pos(P, hP))
+  abbreviate map_1 = (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ Taper_phiHatR_continuo_1(P, T, hP)(two_w_le(P, T, hwL, hP))
+  by map_1
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ} (r : ℝ), P.phiHatR T (-r) = P.phiHatR T r
+theorem phiHatR_even as "Zeta23.Params.phiHatR_even"
+  abbreviate phiHatR_1(P, T) = phiHatR(P, T)
+  abbreviate condition_1 = ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (r : Real), Eq{1}(Real, phiHatR_1(P, T)(neg{0}(Real, instNeg, r)), phiHatR_1(P, T)(r))
+  show condition_1
+proof
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (r : Real) ↦ Taper_phiHatR_even(term(P), L(P, T), w(P), r)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid →
+--     8 * P.w ≤ P.L T → ∀ (r : ℝ), ↑(P.phiHatR T r) ^ 2 = Zeta23.paperFT (fun u => ↑(P.Aphi T u)) ↑r
+theorem phiHatR_sq_eq as "Zeta23.Params.phiHatR_sq_eq"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(7, instOfNatNat(7)), instNeZeroSucc(ofNat_1(6, instOfNatNat(6)))))
+  abbreviate le_1(P) = le{0}(Real, instLE, hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 8, instOfNatAtLeastTwo_1), w(P)))
+  abbreviate le_2(P, T) = le_1(P)(L(P, T))
+  abbreviate hPow_1 = hPow{0, 0, 0}(Complex, Nat, Complex, instHPow{0, 0}(Complex, Nat, toPow{0}(Complex, toNPow{0}(Complex, toMonoid{0}(Complex, instSemiring)))))
+  abbreviate Eq_1(P, T, r) = Eq{1}(Complex, hPow_1(ofReal(phiHatR(P, T, r)), ofNat_1(2, instOfNatNat(2))), paperFT((u : Real) ↦ ofReal(Aphi(P, T, u)), ofReal(r)))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_2(P, T)), ∀ (r : Real), Eq_1(P, T, r)
+proof
+  abbreviate Taper_phiHatR_sq_eq_1(P, T, hP) = Taper_phiHatR_sq_eq(term(P), L(P, T), w(P), taper(P, hP), w_pos(P, hP))
+  abbreviate map_1(P, T) = (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ (r : Real) ↦ Taper_phiHatR_sq_eq_1(P, T, hP)(two_w_le(P, T, hwL, hP), r)
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ map_1(P, T)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ}, P.Valid → 8 * P.w ≤ P.L T → P.phiHatR T 0 ≤ P.L T
+theorem phiHatR_zero_le as "Zeta23.Params.phiHatR_zero_le"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(7, instOfNatNat(7)), instNeZeroSucc(ofNat_2(6, instOfNatNat(6)))))
+  abbreviate le_2(P, T) = le_1(hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat_1(8, instOfNatAtLeastTwo_1), w(P)), L(P, T))
+  abbreviate L_1(P, T) = L(P, T)
+  abbreviate condition_1(P) = ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_2(P, T)), le_1(phiHatR(P, T, ofNat_1(0, toOfNat0{0}(Real, instZero))), L_1(P, T))
+  show ∀ (implicit P : Params), condition_1(P)
+proof
+  abbreviate Taper_phiHatR_zero_le_1(P, T, hP, hwL) = Taper_phiHatR_zero_le(term(P), L_1(P, T), w(P), taper(P, hP), w_pos(P, hP), two_w_le(P, T, hwL, hP))
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ Taper_phiHatR_zero_le_1(P, T, hP, hwL)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ} (z : ℂ),
+--   P.phiHat T ((starRingEnd ℂ) z) = (starRingEnd ℂ) (P.phiHat T z)
+theorem phiHat_conj as "Zeta23.Params.phiHat_conj"
+  abbreviate phiHat_1(P, T) = phiHat(P, T)
+  abbreviate toNonAssocSemiring_1 = toNonAssocSemiring{0}(Complex, toSemiring{0}(Complex, instCommSemiring))
+  abbreviate coe_1 = coe{1, 1, 1}(RingHom{0, 0}(Complex, Complex, toNonAssocSemiring_1, toNonAssocSemiring_1), Complex, (x : Complex) ↦ Complex, instFunLike{0, 0}(Complex, Complex, toNonAssocSemiring_1, toNonAssocSemiring_1))
+  abbreviate coe_2 = coe_1(starRingEnd{0}(Complex, instCommSemiring, instStarRing))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (z : Complex), Eq{1}(Complex, phiHat_1(P, T)(coe_2(z)), coe_2(phiHat_1(P, T)(z)))
+proof
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (z : Complex) ↦ Taper_phiHat_conj(term(P), L(P, T), w(P), z)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ} (r : ℝ), P.phiHat T ↑r = ↑(P.phiHatR T r)
+theorem phiHat_ofReal as "Zeta23.Params.phiHat_ofReal"
+  abbreviate condition_1(P) = ∀ (implicit T : Real), ∀ (r : Real), Eq{1}(Complex, phiHat(P, T, ofReal(r)), ofReal(phiHatR(P, T, r)))
+  show ∀ (implicit P : Params), condition_1(P)
+proof
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (r : Real) ↦ Taper_phiHat_ofReal(term(P), L(P, T), w(P), r)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ} (r : ℝ), P.psi' T (-r) = P.psi' T r
+theorem psi_prime_even as "Zeta23.Params.psi'_even"
+  abbreviate psi_prime_1(P, T) = psi_prime(P, T)
+  abbreviate condition_1 = ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (r : Real), Eq{1}(Real, psi_prime_1(P, T)(neg{0}(Real, instNeg, r)), psi_prime_1(P, T)(r))
+  show condition_1
+proof
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (r : Real) ↦ psi_even(term(P), L(P, T), w(P), r)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid → 8 * P.w ≤ P.L T → MeasureTheory.Integrable (P.psi' T) MeasureTheory.volume
+theorem psi_prime_integrable as "Zeta23.Params.psi'_integrable"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(7, instOfNatNat(7)), instNeZeroSucc(ofNat_1(6, instOfNatNat(6)))))
+  abbreviate le_1(P) = le{0}(Real, instLE, hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 8, instOfNatAtLeastTwo_1), w(P)))
+  abbreviate le_2(P, T) = le_1(P)(L(P, T))
+  abbreviate Integrable_1 = Integrable{0, 0}(Real, toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace)), toContinuousENorm{0}(Real, toSeminormedAddGroup{0}(Real, toSeminormedAddCommGroup{0}(Real, toNonUnitalSeminormedRing{0}(Real, toNonUnitalSeminormedCommRing{0}(Real, toSeminormedCommRing{0}(Real, normedCommRing)))))))
+  abbreviate condition_1(P) = ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_2(P, T)), Integrable_1(Real, toMeasurableSpace{0}(Real, measureSpace), psi_prime(P, T), volume{0}(Real, measureSpace))
+  show ∀ (implicit P : Params), condition_1(P)
+proof
+  abbreviate psi_integrable_1(P, T, hP) = psi_integrable(term(P), L(P, T), w(P), taper(P, hP), one_le_w(P, hP))
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ psi_integrable_1(P, T, hP)(hwL)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ}, P.Valid → 8 * P.w ≤ P.L T → ∀ (r : ℝ), 0 ≤ P.psi' T r
+theorem psi_prime_nonneg as "Zeta23.Params.psi'_nonneg"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(7, instOfNatNat(7)), instNeZeroSucc(ofNat_2(6, instOfNatNat(6)))))
+  abbreviate le_2(P, T) = le_1(hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat_1(8, instOfNatAtLeastTwo_1), w(P)), L(P, T))
+  abbreviate condition_1(P) = ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_2(P, T)), ∀ (r : Real), le_1(ofNat_1(0, toOfNat0{0}(Real, instZero)), psi_prime(P, T, r))
+  show ∀ (implicit P : Params), condition_1(P)
+proof
+  abbreviate psi_nonneg_1(P, T, hP) = psi_nonneg(term(P), L(P, T), w(P), taper(P, hP), one_le_w(P, hP))
+  abbreviate map_1(P, T) = (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ (r : Real) ↦ psi_nonneg_1(P, T, hP)(two_w_le(P, T, hwL, hP), r)
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ map_1(P, T)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid →
+--     8 * P.w ≤ P.L T → MeasureTheory.Integrable (fun r => P.psi' T r ^ 2) MeasureTheory.volume
+theorem psi_prime_sq_integrable as "Zeta23.Params.psi'_sq_integrable"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(7, instOfNatNat(7)), instNeZeroSucc(ofNat_1(6, instOfNatNat(6)))))
+  abbreviate le_1(P) = le{0}(Real, instLE, hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 8, instOfNatAtLeastTwo_1), w(P)))
+  abbreviate le_2(P, T) = le_1(P)(L(P, T))
+  abbreviate Integrable_1 = Integrable{0, 0}(Real, toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace)), toContinuousENorm{0}(Real, toSeminormedAddGroup{0}(Real, toSeminormedAddCommGroup{0}(Real, toNonUnitalSeminormedRing{0}(Real, toNonUnitalSeminormedCommRing{0}(Real, toSeminormedCommRing{0}(Real, normedCommRing)))))))
+  abbreviate hPow_1(P, T, r) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), psi_prime(P, T, r))
+  abbreviate Integrable_2(P, T) = Integrable_1(Real, toMeasurableSpace{0}(Real, measureSpace), (r : Real) ↦ hPow_1(P, T, r)(ofNat_1(2, instOfNatNat(2))), volume{0}(Real, measureSpace))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_2(P, T)), Integrable_2(P, T)
+proof
+  abbreviate psi_sq_integrable_1(P, T, hP) = psi_sq_integrable(term(P), L(P, T), w(P), taper(P, hP), one_le_w(P, hP))
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_2(P, T)) ↦ psi_sq_integrable_1(P, T, hP)(hwL)
+end
+
+-- ∀ {P : Zeta23.Params} {T : ℝ},
+--   P.Valid →
+--     8 * P.w ≤ P.L T → MeasureTheory.Integrable (fun r => P.psi' T r ^ 2 * |r|) MeasureTheory.volume
+theorem psi_prime_sq_mul_abs_integrable as "Zeta23.Params.psi'_sq_mul_abs_integrable"
+  abbreviate Valid_1(P) = Valid(P)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 8, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(7, instOfNatNat(7)), instNeZeroSucc(ofNat_1(6, instOfNatNat(6)))))
+  abbreviate le_1(P, T) = le{0}(Real, instLE, hMul_1(ofNat{0}(Real, 8, instOfNatAtLeastTwo_1), w(P)), L(P, T))
+  abbreviate Integrable_1 = Integrable{0, 0}(Real, toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace)), toContinuousENorm{0}(Real, toSeminormedAddGroup{0}(Real, toSeminormedAddCommGroup{0}(Real, toNonUnitalSeminormedRing{0}(Real, toNonUnitalSeminormedCommRing{0}(Real, toSeminormedCommRing{0}(Real, normedCommRing)))))))
+  abbreviate hPow_1(P, T, r) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), psi_prime(P, T, r))
+  abbreviate Integrable_2(P, T) = Integrable_1(Real, toMeasurableSpace{0}(Real, measureSpace), (r : Real) ↦ hMul_1(hPow_1(P, T, r)(ofNat_1(2, instOfNatNat(2))), abs{0}(Real, lattice, instAddGroup, r)))
+  show ∀ (implicit P : Params), ∀ (implicit T : Real), ∀ (hP : Valid_1(P)), ∀ (hwL : le_1(P, T)), Integrable_2(P, T)(volume{0}(Real, measureSpace))
+proof
+  abbreviate psi_sq_mul_abs_integra_1(P, T, hP) = psi_sq_mul_abs_integrable(term(P), L(P, T), w(P), taper(P, hP), one_le_w(P, hP))
+  by (implicit P : Params) ↦ (implicit T : Real) ↦ (hP : Valid_1(P)) ↦ (hwL : le_1(P, T)) ↦ psi_sq_mul_abs_integra_1(P, T, hP)(hwL)
+end

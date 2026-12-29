@@ -1,0 +1,40 @@
+-- Adapted from Anthropic's zeta23/Zeta23/ThmE/RvMChiDefs.lean.
+-- Recovered from checked declarations at 6bb031d7ecd6f25331359cd20e5d4333f389da9b.
+-- Upstream notices follow.
+-- /-
+-- Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+-- Released under Apache 2.0 license as described in the file LICENSE.
+-- SPDX-License-Identifier: Apache-2.0
+-- -/
+-- /-
+-- Zeta23/ThmE/RvMChiDefs.lean — shared vocabulary for the H-RvM(χ) contour argument.
+-- The half-contour itself is function-agnostic: reuse Zeta23.RvM.halfContour.
+-- -/
+module Zeta23.ThmE.RvMChiDefs
+import Zeta23.ThmE.Statement
+import Zeta23.RvM.Defs
+explicit arguments
+
+use "CommGroupWithZero.toCommMonoidWithZero" as toCommMonoidWithZero
+use "Complex" as Complex
+use "Complex.im" as im
+use "Complex.instField" as instField
+use "DirichletCharacter" as DirichletCharacter
+use "Field.toSemifield" as toSemifield
+use "MulZeroClass.toZero" as toZero
+use "Nat" as Nat
+use "Nat.instMulZeroClass" as instMulZeroClass
+use "Ne" as Ne
+use "NeZero" as NeZero
+use "Real" as Real
+use "Semifield.toCommGroupWithZero" as toCommGroupWithZero
+use "Zeta23.ThmE.IsNontrivialZeroL" as IsNontrivialZeroL
+
+-- {q : ℕ} → [NeZero q] → DirichletCharacter ℂ q → ℝ → Prop
+define GoodHeightL as "Zeta23.ThmE.GoodHeightL" unfolding 55
+  abbreviate NeZero_1(q) = NeZero{0}(Nat, toZero{0}(Nat, instMulZeroClass), q)
+  abbreviate DirichletCharacter_1(q) = DirichletCharacter{0}(Complex, toCommMonoidWithZero{0}(Complex, toCommGroupWithZero{0}(Complex, toSemifield{0}(Complex, instField))), q)
+  type ∀ (implicit q : Nat), ∀ (instance inst : NeZero_1(q)), ∀ (chi as "χ" : DirichletCharacter_1(q)), ∀ (T : Real), Prop
+  abbreviate map_1(q) = (instance inst : NeZero_1(q)) ↦ (chi as "χ" : DirichletCharacter_1(q)) ↦ (T : Real) ↦ ∀ (rho as "ρ" : Complex), ∀ (a : IsNontrivialZeroL(q, inst, chi, rho)), Ne{1}(Real, im(rho), T)
+  value (implicit q : Nat) ↦ map_1(q)
+end

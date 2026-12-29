@@ -1,0 +1,403 @@
+-- Adapted from Anthropic's zeta23/Zeta23/RvM/NcountWindow.lean.
+-- Recovered from checked declarations at 6bb031d7ecd6f25331359cd20e5d4333f389da9b.
+-- Upstream notices follow.
+-- /-
+-- Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+-- Released under Apache 2.0 license as described in the file LICENSE.
+-- SPDX-License-Identifier: Apache-2.0
+-- -/
+-- /-
+-- Zeta23/RvM/NcountWindow.lean — window arithmetic for `Ncount`.
+--
+-- These lemmas (window splitting, additivity and monotonicity of the zero count) live here, in the
+-- root `Zeta23` namespace, and are used by the Riemann–von Mangoldt files.
+-- -/
+module Zeta23.RvM.NcountWindow
+import Zeta23.Statement.SeamClosed
+explicit arguments
+
+use "And" as And
+use "And.casesOn" as casesOn
+use "And.intro" as intro
+use "BoundedOrder.toOrderBot" as toOrderBot
+use "CompleteAtomicBooleanAlgebra.toCompleteBooleanAlgebra" as toCompleteBooleanAlgebra
+use "CompleteBooleanAlgebra.toCompleteDistribLattice" as toCompleteDistribLattice
+use "CompleteBooleanAlgebra.toCompleteLattice" as toCompleteLattice
+use "CompleteDistribLattice.toFrame" as toFrame
+use "CompleteLattice.toCompleteSemilatticeInf" as toCompleteSemilatticeInf
+use "CompleteSemilatticeInf.toPartialOrder" as toPartialOrder
+use "Complex" as Complex
+use "Complex.im" as im
+use "Disjoint" as Disjoint
+use "DistribLattice.toLattice" as toLattice
+use "Eq" as Eq
+use "Eq.mp" as mp
+use "Eq.mpr" as mpr
+use "Eq.trans" as trans
+use "False" as False
+use "Finset" as Finset
+use "Finset.instSetLike" as instSetLike
+use "Finset.sum" as sum
+use "Finset.sum_le_sum_of_subset" as sum_le_sum_of_subset
+use "HAdd.hAdd" as hAdd
+use "HeytingAlgebra.toOrderBot" as HeytingAlgebra_toOrderBot
+use "Iff" as Iff
+use "Iff.intro" as Iff_intro
+use "Iff.mpr" as Iff_mpr
+use "LE.le" as le
+use "LT.lt" as lt
+use "Lattice.toSemilatticeInf" as toSemilatticeInf
+use "LinearOrder.toPartialOrder" as LinearOrder_toPartialOrder
+use "Membership.mem" as mem
+use "Nat" as Nat
+use "Nat.instAddCommMonoid" as instAddCommMonoid
+use "Nat.instCanonicallyOrderedAdd" as instCanonicallyOrderedAdd
+use "Nat.instPreorder" as instPreorder
+use "Not" as Not
+use "Or" as Or
+use "Or.casesOn" as Or_casesOn
+use "Or.inl" as inl
+use "Or.inr" as inr
+use "Order.Frame.toHeytingAlgebra" as toHeytingAlgebra
+use "PartialOrder.toPreorder" as toPreorder
+use "Preorder.toLE" as toLE
+use "Preorder.toLT" as toLT
+use "Real" as Real
+use "Real.instLE" as instLE
+use "Real.instLT" as instLT
+use "Real.instPreorder" as Real_instPreorder
+use "Real.linearOrder" as linearOrder
+use "SemilatticeInf.toPartialOrder" as SemilatticeInf_toPartialOrder
+use "Set" as Set
+use "Set.Finite.mem_toFinset" as mem_toFinset
+use "Set.Finite.toFinset" as toFinset
+use "Set.disjoint_left" as disjoint_left
+use "Set.ext" as ext
+use "Set.instBoundedOrder" as instBoundedOrder
+use "Set.instCompleteAtomicBooleanAlgebra" as instCompleteAtomicBooleanAlgebra
+use "Set.instDistribLattice" as instDistribLattice
+use "Set.instLE" as Set_instLE
+use "Set.instMembership" as instMembership
+use "Set.instUnion" as instUnion
+use "Set.mem_setOf_eq" as mem_setOf_eq
+use "Set.mem_union" as mem_union
+use "Set.ofPred" as ofPred
+use "SetLike.instMembership" as SetLike_instMembership
+use "Union.union" as union
+use "Zeta23.IsNontrivialZero" as IsNontrivialZero
+use "Zeta23.Ncount" as Ncount
+use "Zeta23.zeroMult" as zeroMult
+use "Zeta23.zerosIn" as zerosIn
+use "Zeta23.zerosIn_finite" as zerosIn_finite
+use "absurd" as absurd
+use "congr" as congr
+use "congrArg" as congrArg
+use "finsum" as finsum
+use "finsum_mem_eq_finite_toFinset_sum" as finsum_mem_eq_finite_toFinset_sum
+use "finsum_mem_union" as finsum_mem_union
+use "id" as id
+use "instAddNat" as instAddNat
+use "instHAdd" as instHAdd
+use "instLENat" as instLENat
+use "le_or_gt" as le_or_gt
+use "le_trans" as le_trans
+use "lt_of_le_of_lt" as lt_of_le_of_lt
+use "not_le" as not_le
+use "propext" as propext
+
+-- ∀ {a b c d : ℝ}, c ≤ a → b ≤ d → Zeta23.Ncount a b ≤ Zeta23.Ncount c d
+theorem Ncount_mono as "Zeta23.Ncount_mono"
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate le_2(a, c) = le_1(c, a)
+  abbreviate le_3(b, d) = le_1(b, d)
+  abbreviate le_4 = le{0}(Nat, instLENat)
+  abbreviate le_5(a, b, c, d) = le_4(Ncount(a, b), Ncount(c, d))
+  show ∀ (implicit a : Real), ∀ (implicit b : Real), ∀ (implicit c : Real), ∀ (implicit d : Real), ∀ (hca : le_2(a, c)), ∀ (hbd : le_3(b, d)), le_5(a, b, c, d)
+proof
+  abbreviate finsum_1 = finsum{0, 1}(Nat, Complex, instAddCommMonoid)
+  abbreviate finsum_2 = finsum{0, 0}(Nat)
+  abbreviate mem_1 = mem{0, 0}(Complex)
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate mem_2 = mem_1(Set_1, instMembership{0}(Complex))
+  abbreviate zeroMult_1(rho) = zeroMult(rho)
+  abbreviate zerosIn_1(a, b) = zerosIn(a, b)
+  abbreviate mem_3(c, d, rho) = mem_2(zerosIn_1(c, d), rho)
+  abbreviate finsum_3(c, d, rho) = finsum_2(mem_3(c, d, rho), instAddCommMonoid)
+  abbreviate finsum_4(c, d) = finsum_1((rho as "ρ" : Complex) ↦ finsum_3(c, d, rho)((h : mem_3(c, d, rho)) ↦ zeroMult_1(rho)))
+  abbreviate zerosIn_2(c, d) = zerosIn(c, d)
+  abbreviate Eq_1 = Eq{1}(Prop)
+  abbreviate zerosIn_3(a, b) = zerosIn(a, b)
+  abbreviate mem_4(a, b) = mem_2(zerosIn_3(a, b))
+  abbreviate mem_5(a, b, rho) = mem_4(a, b)(rho)
+  abbreviate congrArg_1 = congrArg{1, 1}(Prop, Prop)
+  abbreviate map_1 = (a as "_a" : Prop) ↦ a
+  abbreviate IsNontrivialZero_1(rho) = IsNontrivialZero(rho)
+  abbreviate lt_1 = lt{0}(Real, instLT)
+  abbreviate im_1(rho) = im(rho)
+  abbreviate mem_6(c, d, rho) = mem_4(c, d)(rho)
+  abbreviate im_2(rho) = im(rho)
+  abbreviate im_3(rho) = im(rho)
+  abbreviate zerosIn_4(c, d) = zerosIn(c, d)
+  abbreviate mem_7(c, d) = mem_2(zerosIn_4(c, d))
+  abbreviate zerosIn_finite_1(c, d) = zerosIn_finite(c, d)
+  abbreviate zerosIn_5(a, b) = zerosIn(a, b)
+  abbreviate mem_8(a, b) = mem_2(zerosIn_5(a, b))
+  abbreviate casesOn_1(a, b, c, d, rho, a_2) = casesOn{0}(IsNontrivialZero_1(rho), And(lt_1(a, im_1(rho)), le_1(im_1(rho), b)), (x : mem_8(a, b)(rho)) ↦ mem_4(c, d)(rho), a_2)
+  abbreviate lt_2(a) = lt_1(a)
+  abbreviate lt_3(a, rho) = lt_2(a)(im_3(rho))
+  abbreviate le_6(b, rho) = le_1(im_3(rho), b)
+  abbreviate im_4(rho) = im(rho)
+  abbreviate lt_4(c, rho) = lt_2(c)(im_4(rho))
+  abbreviate le_7(d, rho) = le_1(im_4(rho), d)
+  abbreviate intro_1(a, b, c, d, hca, hbd, rho, h1, h2) = intro(lt_4(c, rho), le_7(d, rho), lt_of_le_of_lt{0}(Real, Real_instPreorder, c, a, im_4(rho), hca, h1), le_trans{0}(Real, Real_instPreorder, im_4(rho), b, d, h2, hbd))
+  abbreviate casesOn_2(a, b, c, d, hca, hbd, rho, hrho, right) = casesOn{0}(lt_3(a, rho), le_6(b, rho), (x : And(lt_3(a, rho), le_6(b, rho))) ↦ mem_7(c, d)(rho), right, (h1 : lt_3(a, rho)) ↦ (h2 : le_1(im(rho), b)) ↦ intro(IsNontrivialZero(rho), And(lt_4(c, rho), le_7(d, rho)), hrho, intro_1(a, b, c, d, hca, hbd, rho, h1, h2)))
+  abbreviate map_2(a, b, c, d, hca, hbd) = (strict rho as "ρ" : Complex) ↦ (a_2 as "a" : mem_5(a, b, rho)) ↦ casesOn_1(a, b, c, d, rho, a_2)((hrho as "hρ" : IsNontrivialZero_1(rho)) ↦ (right : And(lt_1(a, im_2(rho)), le_1(im_2(rho), b))) ↦ casesOn_2(a, b, c, d, hca, hbd, rho, hrho, right))
+  abbreviate mem_9(a, b, rho) = mem_8(a, b)(rho)
+  abbreviate finsum_5(a, b, rho) = finsum_2(mem_9(a, b, rho), instAddCommMonoid)
+  abbreviate le_8(a, b, c, d) = le_4(finsum_1((rho as "ρ" : Complex) ↦ finsum_5(a, b, rho)((h : mem_9(a, b, rho)) ↦ zeroMult_1(rho))), finsum_4(c, d))
+  abbreviate sum_1 = sum{0, 0}(Complex, Nat, instAddCommMonoid)
+  abbreviate toFinset_1 = toFinset{0}(Complex)
+  abbreviate zerosIn_finite_2(a, b) = zerosIn_finite(a, b)
+  abbreviate toFinset_2(a, b) = toFinset_1(zerosIn_3(a, b), zerosIn_finite_2(a, b))
+  abbreviate map_3 = (i : Complex) ↦ zeroMult(i)
+  abbreviate sum_2(a, b) = sum_1(toFinset_2(a, b), map_3)
+  abbreviate le_9(a, b) = le_4(sum_2(a, b))
+  abbreviate le_10(a, b, c, d) = le_9(a, b)(finsum_4(c, d))
+  abbreviate congrArg_2 = congrArg{1, 1}(Nat, Prop)
+  abbreviate congrArg_3(a, b, c, d) = congrArg_2(finsum_1((i : Complex) ↦ finsum_5(a, b, i)((h : mem_9(a, b, i)) ↦ zeroMult_1(i))), sum_2(a, b), (a_2 as "_a" : Nat) ↦ le_4(a_2, finsum_1((rho as "ρ" : Complex) ↦ finsum_2(mem_5(c, d, rho), instAddCommMonoid, (h : mem_5(c, d, rho)) ↦ zeroMult_1(rho)))))
+  abbreviate finsum_mem_eq_finite_t_1 = finsum_mem_eq_finite_toFinset_sum{0, 0}(Complex, Nat, instAddCommMonoid, zeroMult)
+  abbreviate toFinset_3(c, d) = toFinset_1(zerosIn_2(c, d), zerosIn_finite_1(c, d))
+  abbreviate sum_3(c, d) = sum_1(toFinset_3(c, d), map_3)
+  abbreviate le_11(a, b, c, d) = le_9(a, b)(sum_3(c, d))
+  abbreviate toFinset_4(a, b) = toFinset_1(zerosIn_5(a, b), zerosIn_finite(a, b))
+  abbreviate congrArg_4(a, b, c, d) = congrArg_2(finsum_1((i : Complex) ↦ finsum_3(c, d, i)((h : mem_3(c, d, i)) ↦ zeroMult_1(i))), sum_3(c, d), (a_2 as "_a" : Nat) ↦ le_4(sum_1(toFinset_4(a, b), map_3), a_2), finsum_mem_eq_finite_t_1(zerosIn_2(c, d), zerosIn_finite_1(c, d)))
+  abbreviate Finset_1 = Finset{0}(Complex)
+  abbreviate mem_10 = mem_1(Finset_1, SetLike_instMembership{0, 0}(Finset_1, Complex, instSetLike{0}(Complex)))
+  abbreviate mem_11(c, d, rho) = mem_10(toFinset_2(c, d), rho)
+  abbreviate mem_toFinset_1 = mem_toFinset{0}(Complex)
+  abbreviate id_1(c, d, rho) = id{0}(Eq_1(mem_11(c, d, rho), mem_6(c, d, rho)), congrArg_1(mem_11(c, d, rho), mem_6(c, d, rho), map_1, propext(mem_11(c, d, rho), mem_6(c, d, rho), mem_toFinset_1(zerosIn_3(c, d), rho, zerosIn_finite_2(c, d)))))
+  abbreviate zerosIn_finite_3(a, b) = zerosIn_finite(a, b)
+  abbreviate mem_12(a, b, rho) = mem_10(toFinset_1(zerosIn_4(a, b), zerosIn_finite_3(a, b)), rho)
+  abbreviate mem_13(a, b, rho) = mem_7(a, b)(rho)
+  abbreviate mp_1(a, b, rho) = mp{0}(mem_12(a, b, rho), mem_13(a, b, rho), congrArg_1(mem_12(a, b, rho), mem_13(a, b, rho), map_1, propext(mem_12(a, b, rho), mem_13(a, b, rho), mem_toFinset_1(zerosIn_4(a, b), rho, zerosIn_finite_3(a, b)))))
+  abbreviate sum_le_sum_of_subset_1(a, b, c, d, hsub) = sum_le_sum_of_subset{0, 0}(Complex, Nat, instAddCommMonoid, instPreorder, instCanonicallyOrderedAdd, zeroMult, toFinset_2(a, b), toFinset_3(c, d), (strict rho as "ρ" : Complex) ↦ (hrho as "hρ" : mem_10(toFinset_4(a, b), rho)) ↦ mpr{0}(mem_11(c, d, rho), mem_6(c, d, rho), id_1(c, d, rho), hsub(rho, mp_1(a, b, rho)(hrho))))
+  abbreviate mpr_1(a, b, c, d, hsub) = mpr{0}(le_8(a, b, c, d), le_10(a, b, c, d), id{0}(Eq_1(le_8(a, b, c, d), le_10(a, b, c, d)), congrArg_3(a, b, c, d)(finsum_mem_eq_finite_t_1(zerosIn_3(a, b), zerosIn_finite_2(a, b)))), mpr{0}(le_10(a, b, c, d), le_11(a, b, c, d), id{0}(Eq_1(le_10(a, b, c, d), le_11(a, b, c, d)), congrArg_4(a, b, c, d)), sum_le_sum_of_subset_1(a, b, c, d, hsub)))
+  abbreviate map_4(a, b, c, d) = (hca : le_2(a, c)) ↦ (hbd : le_3(b, d)) ↦ id{0}(le_5(a, b, c, d), have hsub : le{0}(Set_1, Set_instLE{0}(Complex), zerosIn_1(a, b), zerosIn(c, d)) = map_2(a, b, c, d, hca, hbd) in mpr_1(a, b, c, d, hsub))
+  by (implicit a : Real) ↦ (implicit b : Real) ↦ (implicit c : Real) ↦ (implicit d : Real) ↦ map_4(a, b, c, d)
+end
+
+-- ∀ {α : Type u} (x : α) (a b : Set α), (x ∈ a ∪ b) = (x ∈ a ∨ x ∈ b)
+theorem zerosIn_union_simp_1_1 as "Zeta23.zerosIn_union._simp_1_1"{u}
+  abbreviate Set_1(alpha) = Set{u}(alpha)
+  abbreviate Set_2(alpha) = Set{u}(alpha)
+  abbreviate Set_3(alpha) = Set{u}(alpha)
+  abbreviate mem_1(alpha) = mem{u, u}(alpha, Set_3(alpha), instMembership{u}(alpha))
+  abbreviate mem_2(alpha, x, a, b) = mem_1(alpha)(union{u}(Set_3(alpha), instUnion{u}(alpha), a, b), x)
+  abbreviate Or_1(alpha, x, a, b) = Or(mem_1(alpha)(a, x), mem_1(alpha)(b, x))
+  show ∀ (implicit alpha as "α" : Sort{higher(u)}), ∀ (x : alpha), ∀ (a : Set_1(alpha)), ∀ (b : Set_2(alpha)), Eq{1}(Prop, mem_2(alpha, x, a, b), Or_1(alpha, x, a, b))
+proof
+  abbreviate map_1 = (implicit alpha as "α" : Sort{higher(u)}) ↦ (x : alpha) ↦ (a : Set_1(alpha)) ↦ (b : Set_2(alpha)) ↦ propext(mem_2(alpha, x, a, b), Or_1(alpha, x, a, b), mem_union{u}(alpha, x, a, b))
+  by map_1
+end
+
+-- ∀ {a b c : ℝ}, a ≤ b → b ≤ c → Zeta23.zerosIn a c = Zeta23.zerosIn a b ∪ Zeta23.zerosIn b c
+theorem zerosIn_union as "Zeta23.zerosIn_union"
+  abbreviate le_1 = le{0}(Real)
+  abbreviate le_2 = le_1(instLE)
+  abbreviate le_3(a, b) = le_2(a, b)
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate zerosIn_2(a) = zerosIn(a)
+  abbreviate zerosIn_3(a, b) = zerosIn_2(a)(b)
+  abbreviate union_1 = union{0}(Set_1, instUnion{0}(Complex))
+  abbreviate zerosIn_4(a, c) = zerosIn_2(a)(c)
+  abbreviate union_2(a, b, c) = union_1(zerosIn_3(a, b), zerosIn(b, c))
+  show ∀ (implicit a : Real), ∀ (implicit b : Real), ∀ (implicit c : Real), ∀ (h1 : le_3(a, b)), ∀ (h2 : le_3(b, c)), Eq{1}(Set_1, zerosIn_4(a, c), union_2(a, b, c))
+proof
+  abbreviate mem_1 = mem{0, 0}(Complex, Set_1, instMembership{0}(Complex))
+  abbreviate zerosIn_1(a) = zerosIn(a)
+  abbreviate mem_2(a, c, rho) = mem_1(zerosIn_1(a)(c), rho)
+  abbreviate mem_3(a, b, c, rho) = mem_1(union_1(zerosIn_1(a)(b), zerosIn_3(b, c)), rho)
+  abbreviate IsNontrivialZero_1(rho) = IsNontrivialZero(rho)
+  abbreviate lt_1 = lt{0}(Real)
+  abbreviate lt_2 = lt_1(instLT)
+  abbreviate lt_3(a) = lt_2(a)
+  abbreviate im_1(rho) = im(rho)
+  abbreviate And_1(a, rho) = And(lt_3(a)(im_1(rho)))
+  abbreviate le_4(rho) = le_2(im_1(rho))
+  abbreviate lt_4(a) = lt_2(a)
+  abbreviate im_2(rho) = im(rho)
+  abbreviate And_2(a, rho) = And(lt_4(a)(im_2(rho)))
+  abbreviate le_5(rho) = le_2(im_2(rho))
+  abbreviate And_3(a, b, rho) = And_2(a, rho)(le_5(rho)(b))
+  abbreviate lt_5(a) = lt_2(a)
+  abbreviate im_3(rho) = im(rho)
+  abbreviate lt_6(a, rho) = lt_5(a)(im_3(rho))
+  abbreviate le_6(rho) = le_2(im_3(rho))
+  abbreviate And_4(a, rho) = And(lt_6(a, rho))
+  abbreviate im_4(rho) = im(rho)
+  abbreviate le_7(rho) = le_2(im_4(rho))
+  abbreviate le_8(b, rho) = le_7(rho)(b)
+  abbreviate IsNontrivialZero_2(rho) = IsNontrivialZero(rho)
+  abbreviate lt_7(b) = lt_2(b)
+  abbreviate im_5(rho) = im(rho)
+  abbreviate lt_8(b, rho) = lt_7(b)(im_5(rho))
+  abbreviate le_9(rho) = le_2(im_5(rho))
+  abbreviate le_10(c, rho) = le_9(rho)(c)
+  abbreviate And_5(b, c, rho) = And(lt_8(b, rho), le_10(c, rho))
+  abbreviate toPreorder_1 = toPreorder{0}(Real, LinearOrder_toPartialOrder{0}(Real, linearOrder))
+  abbreviate im_6(rho) = im(rho)
+  abbreviate le_11(rho) = le_2(im_6(rho))
+  abbreviate le_12(c, rho) = le_11(rho)(c)
+  abbreviate Iff_1(a, c, rho) = Iff(mem_2(a, c, rho))
+  abbreviate Iff_2(a, b, c, rho) = Iff_1(a, c, rho)(mem_3(a, b, c, rho))
+  abbreviate And_6(rho) = And(IsNontrivialZero(rho))
+  abbreviate lt_9(a) = lt_2(a)
+  abbreviate im_7(rho) = im(rho)
+  abbreviate And_7(a, rho) = And(lt_9(a)(im_7(rho)))
+  abbreviate le_13(rho) = le_2(im_7(rho))
+  abbreviate le_14(c, rho) = le_13(rho)(c)
+  abbreviate And_8(a, c, rho) = And_6(rho)(And_7(a, rho)(le_14(c, rho)))
+  abbreviate Iff_3(a, c, rho) = Iff(And_8(a, c, rho))
+  abbreviate le_15(b, rho) = le_13(rho)(b)
+  abbreviate And_9(a, b, rho) = And_6(rho)(And_7(a, rho)(le_15(b, rho)))
+  abbreviate Or_1(a, b, rho) = Or(And_9(a, b, rho))
+  abbreviate And_10(b, c, rho) = And_6(rho)(And(lt_2(b, im_7(rho)), le_14(c, rho)))
+  abbreviate Or_2(a, b, c, rho) = Or_1(a, b, rho)(And_10(b, c, rho))
+  abbreviate Iff_4(a, b, c, rho) = Iff_3(a, c, rho)(Or_2(a, b, c, rho))
+  abbreviate congr_1 = congr{1, 1}(Prop, Prop)
+  abbreviate congrArg_1 = congrArg{1, 1}(Prop, ∀ (b : Prop), Prop)
+  abbreviate mem_setOf_eq_1(rho) = mem_setOf_eq{0}(Complex, rho)
+  abbreviate And_11(a, y) = And(lt_3(a)(im_7(y)))
+  abbreviate congr_2(a, b, c, rho) = congr_1(Iff_1(a, c, rho), Iff_3(a, c, rho), mem_3(a, b, c, rho), Or_2(a, b, c, rho), congrArg_1(mem_2(a, c, rho), And_8(a, c, rho), Iff, mem_setOf_eq_1(rho)((y : Complex) ↦ And_6(y)(And_11(a, y)(le_15(c, y))))))
+  abbreviate ofPred_1 = ofPred{0}(Complex)
+  abbreviate And_12(a, b, rho) = And_6(rho)(And_11(a, rho)(le_13(rho)(b)))
+  abbreviate ofPred_2(a, b) = ofPred_1((rho as "ρ" : Complex) ↦ And_12(a, b, rho))
+  abbreviate ofPred_3(b, c) = ofPred_1((rho as "ρ" : Complex) ↦ And_9(b, c, rho))
+  abbreviate mem_4(a, b, rho) = mem_1(ofPred_2(a, b), rho)
+  abbreviate Or_3(a, b, rho) = Or(mem_4(a, b, rho))
+  abbreviate mem_5(b, c, rho) = mem_1(ofPred_3(b, c), rho)
+  abbreviate trans_1(a, b, c, rho) = trans{1}(Prop, mem_1(union_1(ofPred_2(a, b), ofPred_3(b, c)), rho), Or_3(a, b, rho)(mem_5(b, c, rho)), Or_2(a, b, c, rho), zerosIn_union_simp_1_1{0}(Complex, rho, ofPred_2(a, b), ofPred_3(b, c)))
+  abbreviate congr_3(a, b, c, rho) = congr_1(Or_3(a, b, rho), Or_1(a, b, rho), mem_5(b, c, rho), And_10(b, c, rho), congrArg_1(mem_4(a, b, rho), And_9(a, b, rho), Or, mem_setOf_eq_1(rho)((y : Complex) ↦ And_12(a, b, y))), mem_setOf_eq_1(rho)((y : Complex) ↦ And_9(b, c, y)))
+  abbreviate le_16(c, rho) = le_4(rho)(c)
+  abbreviate And_13(a, c, rho) = And_1(a, rho)(le_16(c, rho))
+  abbreviate And_14(rho) = And(IsNontrivialZero_1(rho))
+  abbreviate IsNontrivialZero_3(rho) = IsNontrivialZero(rho)
+  abbreviate And_15(rho) = And(IsNontrivialZero_3(rho))
+  abbreviate And_16(a, b, rho) = And_15(rho)(And_3(a, b, rho))
+  abbreviate le_17(c, rho) = le_5(rho)(c)
+  abbreviate And_17(b, c, rho) = And(lt_3(b)(im_2(rho)), le_17(c, rho))
+  abbreviate And_18(b, c, rho) = And_15(rho)(And_17(b, c, rho))
+  abbreviate And_19(a, c, rho) = And_2(a, rho)(le_17(c, rho))
+  abbreviate le_18(c, rho) = le_6(rho)(c)
+  abbreviate And_20(a, c, rho) = And_4(a, rho)(le_18(c, rho))
+  abbreviate And_21(rho) = And(IsNontrivialZero(rho))
+  abbreviate lt_10(a, rho) = lt_2(a, im_4(rho))
+  abbreviate And_22(a, b, rho) = And(lt_10(a, rho), le_8(b, rho))
+  abbreviate lt_11(b, rho) = lt_5(b)(im_4(rho))
+  abbreviate le_19(c, rho) = le_7(rho)(c)
+  abbreviate And_23(b, c, rho) = And(lt_11(b, rho), le_19(c, rho))
+  abbreviate le_20(b, rho) = le_1(toLE{0}(Real, toPreorder_1), im_6(rho), b)
+  abbreviate lt_12(b, rho) = lt_1(toLT{0}(Real, toPreorder_1), b, im_6(rho))
+  abbreviate And_24(rho) = And(IsNontrivialZero_2(rho))
+  abbreviate lt_13(a, rho) = lt_2(a, im_5(rho))
+  abbreviate And_25(a, rho) = And(lt_13(a, rho))
+  abbreviate le_21(b, rho) = le_9(rho)(b)
+  abbreviate And_26(a, b, rho) = And_25(a, rho)(le_21(b, rho))
+  abbreviate And_27(a, b, rho) = And_24(rho)(And_26(a, b, rho))
+  abbreviate And_28(b, c, rho) = And_24(rho)(And_5(b, c, rho))
+  abbreviate Or_casesOn_1(a, b, c, rho) = Or_casesOn(le_20(b, rho), lt_12(b, rho), (x : Or(le_20(b, rho), lt_12(b, rho))) ↦ Or(And_27(a, b, rho), And_28(b, c, rho)), le_or_gt{0}(Real, linearOrder, im_6(rho), b))
+  abbreviate intro_1(rho) = intro(IsNontrivialZero_2(rho))
+  abbreviate intro_2(a, rho) = intro(lt_13(a, rho))
+  abbreviate Or_casesOn_2(a, b, c, rho, hrho, ha, hb) = Or_casesOn_1(a, b, c, rho)((hle : le_20(b, rho)) ↦ inl(And_27(a, b, rho), And_28(b, c, rho), intro_1(rho)(And_26(a, b, rho), hrho, intro_2(a, rho)(le_21(b, rho), ha, hle))), (hgt : lt_12(b, rho)) ↦ inr(And_27(a, b, rho), And_28(b, c, rho), intro_1(rho)(And_5(b, c, rho), hrho, intro(lt_8(b, rho), le_10(c, rho), hgt, hb))))
+  abbreviate map_1(a, b, c, rho, hrho) = (right : And_19(a, c, rho)) ↦ casesOn{0}(lt_6(a, rho), le_18(c, rho), (x : And_20(a, c, rho)) ↦ Or(And_21(rho)(And_22(a, b, rho)), And_21(rho)(And_23(b, c, rho))), right, (ha : lt_6(a, rho)) ↦ (hb : le_19(c, rho)) ↦ Or_casesOn_2(a, b, c, rho, hrho, ha, hb))
+  abbreviate Iff_intro_1(a, b, c, rho) = Iff_intro(And_8(a, c, rho), Or_2(a, b, c, rho), (a_2 as "a" : And_8(a, c, rho)) ↦ casesOn{0}(IsNontrivialZero_1(rho), And_13(a, c, rho), (x : And_14(rho)(And_13(a, c, rho))) ↦ Or(And_16(a, b, rho), And_18(b, c, rho)), a_2, (hrho as "hρ" : IsNontrivialZero_1(rho)) ↦ map_1(a, b, c, rho, hrho)))
+  abbreviate And_29(a, b, rho) = And_14(rho)(And_1(a, rho)(le_4(rho)(b)))
+  abbreviate And_30(b, c, rho) = And_14(rho)(And(lt_9(b)(im_1(rho)), le_16(c, rho)))
+  abbreviate casesOn_1(rho) = casesOn{0}(IsNontrivialZero_3(rho))
+  abbreviate And_31(a, c, rho) = And(IsNontrivialZero(rho), And_20(a, c, rho))
+  abbreviate And_32(a, c, rho) = And(IsNontrivialZero(rho), And(lt_7(a)(im_6(rho)), le_12(c, rho)))
+  abbreviate intro_3(a, c, rho, hrho) = intro_1(rho)(And_25(a, rho)(le_10(c, rho)), hrho)
+  abbreviate intro_4(a, c, rho) = intro_2(a, rho)(le_10(c, rho))
+  abbreviate intro_5(a, b, c, h2, rho, hrho, ha, hb) = intro_3(a, c, rho, hrho)(intro_4(a, c, rho)(ha, le_trans{0}(Real, Real_instPreorder, im_5(rho), b, c, hb, h2)))
+  abbreviate map_2(a, b, c, h2, rho) = (hrho as "hρ" : IsNontrivialZero_3(rho)) ↦ (right : And_4(a, rho)(le_6(rho)(b))) ↦ casesOn{0}(lt_10(a, rho), le_8(b, rho), (x : And_22(a, b, rho)) ↦ And_32(a, c, rho), right, (ha : lt_10(a, rho)) ↦ (hb : le_11(rho)(b)) ↦ intro_5(a, b, c, h2, rho, hrho, ha, hb))
+  abbreviate Or_casesOn_3(a, b, c, h2, rho, a_2) = Or_casesOn(And_29(a, b, rho), And_30(b, c, rho), (x : Or(And_29(a, b, rho), And_30(b, c, rho))) ↦ And_15(rho)(And_19(a, c, rho)), a_2, (h : And_29(a, b, rho)) ↦ casesOn_1(rho)(And_3(a, b, rho), (x : And_16(a, b, rho)) ↦ And_31(a, c, rho), h, map_2(a, b, c, h2, rho)))
+  abbreviate intro_6(a, b, c, h1, rho, ha, hb) = intro_4(a, c, rho)(lt_of_le_of_lt{0}(Real, Real_instPreorder, a, b, im_5(rho), h1, ha), hb)
+  abbreviate map_3(a, b, c, h1, rho, hrho) = (right : And(lt_4(b)(im_3(rho)), le_18(c, rho))) ↦ casesOn{0}(lt_11(b, rho), le_19(c, rho), (x : And_23(b, c, rho)) ↦ And_32(a, c, rho), right, (ha : lt_11(b, rho)) ↦ (hb : le_12(c, rho)) ↦ intro_3(a, c, rho, hrho)(intro_6(a, b, c, h1, rho, ha, hb)))
+  abbreviate mpr_1(a, b, c, h1, h2, rho) = mpr{0}(Iff_2(a, b, c, rho), Iff_4(a, b, c, rho), id{0}(Eq{1}(Prop, Iff_2(a, b, c, rho), Iff_4(a, b, c, rho)), congr_2(a, b, c, rho)(trans_1(a, b, c, rho)(congr_3(a, b, c, rho)))), Iff_intro_1(a, b, c, rho)((a_2 as "a" : Or_2(a, b, c, rho)) ↦ Or_casesOn_3(a, b, c, h2, rho, a_2)((h : And_30(b, c, rho)) ↦ casesOn_1(rho)(And_17(b, c, rho), (x : And_18(b, c, rho)) ↦ And_31(a, c, rho), h, (hrho as "hρ" : IsNontrivialZero_3(rho)) ↦ map_3(a, b, c, h1, rho, hrho)))))
+  abbreviate map_4 = (implicit a : Real) ↦ (implicit b : Real) ↦ (implicit c : Real) ↦ (h1 : le_3(a, b)) ↦ (h2 : le_3(b, c)) ↦ ext{0}(Complex, zerosIn_4(a, c), union_2(a, b, c), (rho as "ρ" : Complex) ↦ mpr_1(a, b, c, h1, h2, rho))
+  by map_4
+end
+
+-- ∀ {a b c : ℝ}, a ≤ b → b ≤ c → Zeta23.Ncount a c = Zeta23.Ncount a b + Zeta23.Ncount b c
+theorem Ncount_add as "Zeta23.Ncount_add"
+  abbreviate le_1 = le{0}(Real)
+  abbreviate le_2 = le_1(instLE)
+  abbreviate le_3(a, b) = le_2(a, b)
+  abbreviate Eq_1 = Eq{1}(Nat)
+  abbreviate Ncount_1(a) = Ncount(a)
+  abbreviate hAdd_1 = hAdd{0, 0, 0}(Nat, Nat, Nat, instHAdd{0}(Nat, instAddNat))
+  abbreviate Eq_2(a, b, c) = Eq_1(Ncount_1(a)(c), hAdd_1(Ncount_1(a)(b), Ncount(b, c)))
+  show ∀ (implicit a : Real), ∀ (implicit b : Real), ∀ (implicit c : Real), ∀ (h1 : le_3(a, b)), ∀ (h2 : le_3(b, c)), Eq_2(a, b, c)
+proof
+  abbreviate finsum_1 = finsum{0, 1}(Nat, Complex, instAddCommMonoid)
+  abbreviate finsum_2 = finsum{0, 0}(Nat)
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate mem_1 = mem{0, 0}(Complex, Set_1, instMembership{0}(Complex))
+  abbreviate zerosIn_1(a) = zerosIn(a)
+  abbreviate mem_2(a, c, rho) = mem_1(zerosIn_1(a)(c), rho)
+  abbreviate zeroMult_1(rho) = zeroMult(rho)
+  abbreviate zerosIn_2(a, b) = zerosIn_1(a)(b)
+  abbreviate mem_3(a, b) = mem_1(zerosIn_2(a, b))
+  abbreviate mem_4(a, b, rho) = mem_3(a, b)(rho)
+  abbreviate finsum_3(a, b) = finsum_1((rho as "ρ" : Complex) ↦ finsum_2(mem_4(a, b, rho), instAddCommMonoid, (h : mem_4(a, b, rho)) ↦ zeroMult_1(rho)))
+  abbreviate zerosIn_3(b) = zerosIn(b)
+  abbreviate zerosIn_4(b, c) = zerosIn_3(b)(c)
+  abbreviate mem_5(b, c, rho) = mem_1(zerosIn_4(b, c), rho)
+  abbreviate hAdd_2(a, b, c) = hAdd_1(finsum_3(a, b), finsum_1((rho as "ρ" : Complex) ↦ finsum_2(mem_5(b, c, rho), instAddCommMonoid, (h : mem_5(b, c, rho)) ↦ zeroMult_1(rho))))
+  abbreviate Eq_3(a, b, c) = Eq_1(finsum_1((rho as "ρ" : Complex) ↦ finsum_2(mem_2(a, c, rho), instAddCommMonoid, (h : mem_2(a, c, rho)) ↦ zeroMult_1(rho))), hAdd_2(a, b, c))
+  abbreviate union_1 = union{0}(Set_1, instUnion{0}(Complex))
+  abbreviate mem_6(a, b, c, rho) = mem_1(union_1(zerosIn_2(a, b), zerosIn_4(b, c)), rho)
+  abbreviate Eq_4(a, b, c) = Eq_1(finsum_1((rho as "ρ" : Complex) ↦ finsum_2(mem_6(a, b, c, rho), instAddCommMonoid, (h : mem_6(a, b, c, rho)) ↦ zeroMult_1(rho))), hAdd_2(a, b, c))
+  abbreviate Eq_5 = Eq{1}(Prop)
+  abbreviate zerosIn_5(b, c) = zerosIn(b, c)
+  abbreviate mem_7(a, rho) = mem_1(a, rho)
+  abbreviate mem_8(a, b) = mem_1(zerosIn(a, b))
+  abbreviate mem_9(a, b, rho) = mem_8(a, b)(rho)
+  abbreviate Eq_6(a, b, c, a_2) = Eq_1(finsum_1((rho as "ρ" : Complex) ↦ finsum_2(mem_7(a_2, rho), instAddCommMonoid, (h : mem_7(a_2, rho)) ↦ zeroMult_1(rho))), hAdd_1(finsum_1((rho as "ρ" : Complex) ↦ finsum_2(mem_9(a, b, rho), instAddCommMonoid, (h : mem_9(a, b, rho)) ↦ zeroMult_1(rho))), finsum_3(b, c)))
+  abbreviate congrArg_1(a, b, c, h1, h2) = congrArg{1, 1}(Set_1, Prop, zerosIn_3(a)(c), union_1(zerosIn_4(a, b), zerosIn_5(b, c)), (a_2 as "_a" : Set_1) ↦ Eq_6(a, b, c, a_2), zerosIn_union(a, b, c, h1, h2))
+  abbreviate Disjoint_1 = Disjoint{0}(Set_1)
+  abbreviate toCompleteBooleanAlgeb_1 = toCompleteBooleanAlgebra{0}(Set_1, instCompleteAtomicBooleanAlgebra{0}(Complex))
+  abbreviate Disjoint_2 = Disjoint_1(toPartialOrder{0}(Set_1, toCompleteSemilatticeInf{0}(Set_1, toCompleteLattice{0}(Set_1, toCompleteBooleanAlgeb_1))), HeytingAlgebra_toOrderBot{0}(Set_1, toHeytingAlgebra{0}(Set_1, toFrame{0}(Set_1, toCompleteDistribLattice{0}(Set_1, toCompleteBooleanAlgeb_1)))))
+  abbreviate Disjoint_3(a, b, c) = Disjoint_2(zerosIn_4(a, b), zerosIn_5(b, c))
+  abbreviate condition_1(a, b, c) = ∀ (strict a_2 as "a" : Complex), ∀ (a_3 as "a" : mem_4(a, b, a_2)), Not(mem_3(b, c)(a_2))
+  abbreviate SemilatticeInf_toParti_1 = SemilatticeInf_toPartialOrder{0}(Set_1, toSemilatticeInf{0}(Set_1, toLattice{0}(Set_1, instDistribLattice{0}(Complex))))
+  abbreviate Disjoint_4(a, b, c) = Disjoint_1(SemilatticeInf_toParti_1, toOrderBot{0}(Set_1, toLE{0}(Set_1, toPreorder{0}(Set_1, SemilatticeInf_toParti_1)), instBoundedOrder{0}(Complex)), zerosIn_4(a, b), zerosIn_5(b, c))
+  abbreviate congrArg_2(a, b, c) = congrArg{1, 1}(Prop, Prop, Disjoint_4(a, b, c), condition_1(a, b, c), (a_2 as "_a" : Prop) ↦ a_2, propext(Disjoint_4(a, b, c), condition_1(a, b, c), disjoint_left{0}(Complex, zerosIn_4(a, b), zerosIn_5(b, c))))
+  abbreviate IsNontrivialZero_1(rho) = IsNontrivialZero(rho)
+  abbreviate lt_1 = lt{0}(Real)
+  abbreviate lt_2 = lt_1(instLT)
+  abbreviate im_1(rho) = im(rho)
+  abbreviate casesOn_1(a, b, c, rho) = casesOn{0}(IsNontrivialZero_1(rho), And(lt_2(a, im_1(rho)), le_2(im_1(rho), b)), (x : mem_8(a, b)(rho)) ↦ Not(mem_8(b, c)(rho)))
+  abbreviate im_2(rho) = im(rho)
+  abbreviate im_3(rho) = im(rho)
+  abbreviate lt_3(a, rho) = lt_2(a, im_3(rho))
+  abbreviate le_4(b, rho) = le_2(im_3(rho), b)
+  abbreviate IsNontrivialZero_2(rho) = IsNontrivialZero(rho)
+  abbreviate im_4(rho) = im(rho)
+  abbreviate casesOn_2(b, c, rho) = casesOn{0}(IsNontrivialZero_2(rho), And(lt_2(b, im_4(rho)), le_2(im_4(rho), c)), (x : mem_1(zerosIn(b, c), rho)) ↦ False)
+  abbreviate im_5(rho) = im(rho)
+  abbreviate im_6(rho) = im(rho)
+  abbreviate lt_4(b, rho) = lt_2(b, im_6(rho))
+  abbreviate le_5(c, rho) = le_2(im_6(rho), c)
+  abbreviate im_7(rho) = im(rho)
+  abbreviate toPreorder_1 = toPreorder{0}(Real, LinearOrder_toPartialOrder{0}(Real, linearOrder))
+  abbreviate Iff_mpr_1(b, rho) = Iff_mpr(Not(le_1(toLE{0}(Real, toPreorder_1), im_7(rho), b)), lt_1(toLT{0}(Real, toPreorder_1), b, im_7(rho)))
+  abbreviate map_1(b, c, rho, hb, ha) = (right : le_2(im(rho), c)) ↦ absurd{0}(le_2(im_7(rho), b), False, hb, Iff_mpr_1(b, rho)(not_le{0}(Real, linearOrder, im_7(rho), b), ha))
+  abbreviate map_2(b, c, rho, hb) = (right : And(lt_2(b, im_5(rho)), le_2(im_5(rho), c))) ↦ casesOn{0}(lt_4(b, rho), le_5(c, rho), (x : And(lt_4(b, rho), le_5(c, rho))) ↦ False, right, (ha : lt_4(b, rho)) ↦ map_1(b, c, rho, hb, ha))
+  abbreviate map_3(a, b, c, rho) = (left : lt_3(a, rho)) ↦ (hb : le_2(im(rho), b)) ↦ (a_2 as "a" : mem_1(zerosIn(b, c), rho)) ↦ casesOn_2(b, c, rho)(a_2, (left_2 as "left" : IsNontrivialZero_2(rho)) ↦ map_2(b, c, rho, hb))
+  abbreviate casesOn_3(a, b, c, rho, right) = casesOn{0}(lt_3(a, rho), le_4(b, rho), (x : And(lt_3(a, rho), le_4(b, rho))) ↦ Not(mem_1(zerosIn(b, c), rho)), right, map_3(a, b, c, rho))
+  abbreviate map_4(a, b, c) = (strict rho as "ρ" : Complex) ↦ (a_2 as "a" : mem_4(a, b, rho)) ↦ casesOn_1(a, b, c, rho)(a_2, (left : IsNontrivialZero_1(rho)) ↦ (right : And(lt_2(a, im_2(rho)), le_2(im_2(rho), b))) ↦ casesOn_3(a, b, c, rho, right))
+  abbreviate finsum_mem_union_1(a, b, c) = finsum_mem_union{0, 0}(Complex, Nat, instAddCommMonoid, zeroMult, zerosIn_4(a, b), zerosIn_5(b, c), mpr{0}(Disjoint_3(a, b, c), condition_1(a, b, c), id{0}(Eq_5(Disjoint_3(a, b, c), condition_1(a, b, c)), congrArg_2(a, b, c)), map_4(a, b, c)))
+  abbreviate mpr_1(a, b, c, h1, h2) = mpr{0}(Eq_3(a, b, c), Eq_4(a, b, c), id{0}(Eq_5(Eq_3(a, b, c), Eq_4(a, b, c)), congrArg_1(a, b, c, h1, h2)), finsum_mem_union_1(a, b, c)(zerosIn_finite(a, b), zerosIn_finite(b, c)))
+  by (implicit a : Real) ↦ (implicit b : Real) ↦ (implicit c : Real) ↦ (h1 : le_3(a, b)) ↦ (h2 : le_3(b, c)) ↦ id{0}(Eq_2(a, b, c), mpr_1(a, b, c, h1, h2))
+end

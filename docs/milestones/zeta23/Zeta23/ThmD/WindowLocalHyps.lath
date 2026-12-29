@@ -1,0 +1,621 @@
+-- Adapted from Anthropic's zeta23/Zeta23/ThmD/WindowLocalHyps.lean.
+-- Recovered from checked declarations at 6bb031d7ecd6f25331359cd20e5d4333f389da9b.
+-- Upstream notices follow.
+-- /-
+-- Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+-- Released under Apache 2.0 license as described in the file LICENSE.
+-- SPDX-License-Identifier: Apache-2.0
+-- -/
+-- /-
+-- Zeta23/ThmD/WindowLocalHyps.lean — every admissible window satisfies `LocalHypsCore`.  Assembly of Zeta23/ThmD/WindowCore.lean (Fourier/Poisson side) and
+-- Zeta23/ThmD/PsiC.lean (ψ-majorant integrals), field by field; `b ≥ 1/2` is an input (it is a
+-- property of the particular window — for `φ_D` it holds for large `T`, see BridgeD.lean).
+-- -/
+module Zeta23.ThmD.WindowLocalHyps
+import Zeta23.ThmD.WindowCore
+import Zeta23.ThmD.PsiC
+explicit arguments
+
+use "AddCommGroup.toDivisionAddCommMonoid" as toDivisionAddCommMonoid
+use "AddCommMonoidWithOne.toAddMonoidWithOne" as toAddMonoidWithOne
+use "AddGroup.toSubNegMonoid" as toSubNegMonoid
+use "AddGroupWithOne.toAddGroup" as toAddGroup
+use "AddGroupWithOne.toAddMonoidWithOne" as AddGroupWithOne_toAddMonoidWithOne
+use "AddMonoid.toAddSemigroup" as toAddSemigroup
+use "AddMonoidWithOne" as AddMonoidWithOne
+use "AddMonoidWithOne.toNatCast" as toNatCast
+use "AddMonoidWithOne.toOne" as toOne
+use "AddSemigroup.toAdd" as toAdd
+use "Bool" as Bool
+use "Bool.false" as false
+use "CommRing.toRing" as toRing
+use "CommSemiring.toSemiring" as toSemiring
+use "Distrib.toAdd" as Distrib_toAdd
+use "Distrib.toMul" as toMul
+use "DivInvMonoid.toDiv" as toDiv
+use "DivInvOneMonoid.toInvOneClass" as toInvOneClass
+use "DivisionMonoid.toDivInvOneMonoid" as toDivInvOneMonoid
+use "DivisionRing.toDivInvMonoid" as toDivInvMonoid
+use "DivisionRing.toRing" as DivisionRing_toRing
+use "DivisionSemiring.toGroupWithZero" as toGroupWithZero
+use "DivisionSemiring.toSemiring" as DivisionSemiring_toSemiring
+use "Eq" as Eq
+use "Eq.mp" as mp
+use "Eq.mpr" as mpr
+use "Eq.refl" as Eq_reflexivity
+use "Eq.symm" as symmetry
+use "Field.toDivisionRing" as toDivisionRing
+use "Field.toSemifield" as toSemifield
+use "FloorRing.toFloorSemiring" as toFloorSemiring
+use "FloorSemiring.instCharZero" as instCharZero
+use "GroupWithZero.toDivisionMonoid" as toDivisionMonoid
+use "HAdd.hAdd" as hAdd
+use "HDiv.hDiv" as hDiv
+use "HMul.hMul" as hMul
+use "HPow.hPow" as hPow
+use "HSub.hSub" as hSub
+use "InnerProductSpace.toNormedSpace" as toNormedSpace
+use "Int" as Int
+use "Int.negOfNat" as negOfNat
+use "Int.ofNat" as ofNat
+use "Int.rawCast" as rawCast
+use "Inv.inv" as inv
+use "InvOneClass.toInv" as toInv
+use "IsStrictOrderedRing.toPosMulStrictMono" as toPosMulStrictMono
+use "LE.le" as le
+use "LT.lt" as lt
+use "LT.lt.le" as lt_le
+use "LinearOrder.toPartialOrder" as toPartialOrder
+use "Mathlib.Meta.NormNum.IsInt.of_raw" as of_raw
+use "Mathlib.Meta.NormNum.IsInt.to_isNat" as to_isNat
+use "Mathlib.Meta.NormNum.IsInt.to_raw_eq" as to_raw_eq
+use "Mathlib.Meta.NormNum.IsNNRat.to_isNat" as IsNNRat_to_isNat
+use "Mathlib.Meta.NormNum.IsNat.of_raw" as IsNat_of_raw
+use "Mathlib.Meta.NormNum.IsNat.to_isInt" as to_isInt
+use "Mathlib.Meta.NormNum.IsNat.to_isNNRat" as to_isNNRat
+use "Mathlib.Meta.NormNum.IsNat.to_raw_eq" as IsNat_to_raw_eq
+use "Mathlib.Meta.NormNum.instAddMonoidWithOne'" as instAddMonoidWithOne_prime
+use "Mathlib.Meta.NormNum.instAtLeastTwo" as instAtLeastTwo
+use "Mathlib.Meta.NormNum.isInt_add" as isInt_add
+use "Mathlib.Meta.NormNum.isInt_neg" as isInt_neg
+use "Mathlib.Meta.NormNum.isNNRat_div" as isNNRat_div
+use "Mathlib.Meta.NormNum.isNNRat_inv_pos" as isNNRat_inv_pos
+use "Mathlib.Meta.NormNum.isNNRat_mul" as isNNRat_mul
+use "Mathlib.Meta.NormNum.isNat_eq_true" as isNat_eq_true
+use "Mathlib.Meta.NormNum.isNat_lt_true" as isNat_lt_true
+use "Mathlib.Meta.NormNum.isNat_mul" as isNat_mul
+use "Mathlib.Meta.NormNum.isNat_ofNat" as isNat_ofNat
+use "Mathlib.Tactic.CancelDenoms.div_subst" as div_subst
+use "Mathlib.Tactic.CancelDenoms.sub_subst" as sub_subst
+use "Mathlib.Tactic.Linarith.add_lt_of_le_of_neg" as add_lt_of_le_of_neg
+use "Mathlib.Tactic.Linarith.lt_irrefl" as lt_irrefl
+use "Mathlib.Tactic.Linarith.mul_neg" as mul_neg
+use "Mathlib.Tactic.Linarith.sub_neg_of_lt" as sub_neg_of_lt
+use "Mathlib.Tactic.Linarith.sub_nonpos_of_le" as sub_nonpos_of_le
+use "Mathlib.Tactic.Ring.Common.add_congr" as add_congr
+use "Mathlib.Tactic.Ring.Common.add_mul" as add_mul
+use "Mathlib.Tactic.Ring.Common.add_overlap_pf_zero" as add_overlap_pf_zero
+use "Mathlib.Tactic.Ring.Common.add_pf_add_gt" as add_pf_add_gt
+use "Mathlib.Tactic.Ring.Common.add_pf_add_lt" as add_pf_add_lt
+use "Mathlib.Tactic.Ring.Common.add_pf_add_overlap_zero" as add_pf_add_overlap_zero
+use "Mathlib.Tactic.Ring.Common.add_pf_add_zero" as add_pf_add_zero
+use "Mathlib.Tactic.Ring.Common.add_pf_zero_add" as add_pf_zero_add
+use "Mathlib.Tactic.Ring.Common.atom_pf" as atom_pf
+use "Mathlib.Tactic.Ring.Common.mul_add" as mul_add
+use "Mathlib.Tactic.Ring.Common.mul_congr" as mul_congr
+use "Mathlib.Tactic.Ring.Common.mul_pf_right" as mul_pf_right
+use "Mathlib.Tactic.Ring.Common.mul_zero" as mul_zero
+use "Mathlib.Tactic.Ring.Common.neg_add" as neg_add
+use "Mathlib.Tactic.Ring.Common.neg_mul" as neg_mul
+use "Mathlib.Tactic.Ring.Common.neg_zero" as neg_zero
+use "Mathlib.Tactic.Ring.Common.sub_congr" as sub_congr
+use "Mathlib.Tactic.Ring.Common.sub_pf" as sub_pf
+use "Mathlib.Tactic.Ring.Common.zero_mul" as zero_mul
+use "Mathlib.Tactic.Ring.cast_pos" as cast_pos
+use "Mathlib.Tactic.Ring.cast_zero" as Ring_cast_zero
+use "Mathlib.Tactic.Ring.of_eq" as of_eq
+use "MeasureTheory.Integrable" as Integrable
+use "MeasureTheory.Measure.restrict" as restrict
+use "MeasureTheory.MeasureSpace.toMeasurableSpace" as toMeasurableSpace
+use "MeasureTheory.MeasureSpace.volume" as volume
+use "MeasureTheory.integral" as integral
+use "Monoid.toNPow" as toNPow
+use "Mul" as Mul
+use "MulZeroClass.toMul" as MulZeroClass_toMul
+use "MulZeroClass.toZero" as toZero
+use "NPow.toPow" as toPow
+use "Nat" as Nat
+use "Nat.cast_one" as cast_one
+use "Nat.cast_zero" as cast_zero
+use "Nat.instAtLeastTwoHAddOfNat" as instAtLeastTwoHAddOfNat
+use "Nat.instCommSemiring" as instCommSemiring
+use "Nat.instNeZeroSucc" as instNeZeroSucc
+use "Nat.mul" as mul
+use "Nat.rawCast" as Nat_rawCast
+use "Neg.neg" as neg
+use "NegZeroClass.toNeg" as toNeg
+use "NonAssocSemiring.toAddCommMonoidWithOne" as toAddCommMonoidWithOne
+use "NonUnitalSeminormedCommRing.toNonUnitalSeminormedRing" as toNonUnitalSeminormedRing
+use "NonUnitalSeminormedRing.toSeminormedAddCommGroup" as toSeminormedAddCommGroup
+use "NormedAddCommGroup.toSeminormedAddCommGroup" as NormedAddCommGroup_toSeminormedAddCommGroup
+use "NormedCommRing.toSeminormedCommRing" as toSeminormedCommRing
+use "OfNat.ofNat" as OfNat_ofNat
+use "One.toOfNat1" as toOfNat1
+use "PartialOrder.toPreorder" as toPreorder
+use "PosMulReflectLE.toPosMulReflectLT" as toPosMulReflectLT
+use "PosMulStrictMono.toPosMulReflectLE" as toPosMulReflectLE
+use "Preorder.toLT" as toLT
+use "PseudoMetricSpace.toUniformSpace" as toUniformSpace
+use "RCLike.toInnerProductSpaceReal" as toInnerProductSpaceReal
+use "Real" as Real
+use "Real.commRing" as commRing
+use "Real.instAdd" as instAdd
+use "Real.instAddGroup" as instAddGroup
+use "Real.instAddMonoid" as instAddMonoid
+use "Real.instCommSemiring" as Real_instCommSemiring
+use "Real.instDivInvMonoid" as instDivInvMonoid
+use "Real.instField" as instField
+use "Real.instFloorRing" as instFloorRing
+use "Real.instIsOrderedRing" as instIsOrderedRing
+use "Real.instIsStrictOrderedRing" as instIsStrictOrderedRing
+use "Real.instLE" as instLE
+use "Real.instLT" as instLT
+use "Real.instMonoid" as instMonoid
+use "Real.instMul" as instMul
+use "Real.instNatCast" as instNatCast
+use "Real.instOne" as instOne
+use "Real.instPreorder" as instPreorder
+use "Real.instRCLike" as instRCLike
+use "Real.instRing" as instRing
+use "Real.instZero" as instZero
+use "Real.lattice" as lattice
+use "Real.linearOrder" as linearOrder
+use "Real.log" as log
+use "Real.measureSpace" as measureSpace
+use "Real.normedAddCommGroup" as normedAddCommGroup
+use "Real.normedCommRing" as normedCommRing
+use "Real.partialOrder" as partialOrder
+use "Real.pseudoMetricSpace" as pseudoMetricSpace
+use "Real.semiring" as semiring
+use "Ring" as Ring
+use "Ring.toAddCommGroup" as toAddCommGroup
+use "Ring.toAddGroupWithOne" as toAddGroupWithOne
+use "Ring.toSemiring" as Ring_toSemiring
+use "Semifield.toDivisionSemiring" as toDivisionSemiring
+use "SeminormedAddCommGroup.toSeminormedAddGroup" as toSeminormedAddGroup
+use "SeminormedAddGroup.toContinuousENorm" as toContinuousENorm
+use "SeminormedCommRing.toNonUnitalSeminormedCommRing" as toNonUnitalSeminormedCommRing
+use "Semiring.toMonoid" as toMonoid
+use "Semiring.toNonAssocSemiring" as toNonAssocSemiring
+use "Set.Ioi" as Ioi
+use "SubNegMonoid.toSub" as toSub
+use "SubNegZeroMonoid.toNegZeroClass" as toNegZeroClass
+use "SubtractionCommMonoid.toSubtractionMonoid" as toSubtractionMonoid
+use "SubtractionMonoid.toSubNegZeroMonoid" as toSubNegZeroMonoid
+use "UniformSpace.toTopologicalSpace" as toTopologicalSpace
+use "Zero.toOfNat0" as toOfNat0
+use "Zeta23.AdmWindow" as AdmWindow
+use "Zeta23.AdmWindow.Av_le" as Av_le
+use "Zeta23.AdmWindow.VPhiR" as VPhiR
+use "Zeta23.AdmWindow.VPhiR_contDiff_one" as VPhiR_contDiff_one
+use "Zeta23.AdmWindow.VPhiR_continuous" as VPhiR_continuous
+use "Zeta23.AdmWindow.VPhiR_even" as VPhiR_even
+use "Zeta23.AdmWindow.VPhiR_zero" as VPhiR_zero
+use "Zeta23.AdmWindow.abs_VPhiR_le_L" as abs_VPhiR_le_L
+use "Zeta23.AdmWindow.abs_VPhiR_le_psiA" as abs_VPhiR_le_psiA
+use "Zeta23.AdmWindow.abs_VPhiR_mul_abs_le" as abs_VPhiR_mul_abs_le
+use "Zeta23.AdmWindow.abs_VPhiR_mul_sq_le" as abs_VPhiR_mul_sq_le
+use "Zeta23.AdmWindow.abs_vHatR_le_L" as abs_vHatR_le_L
+use "Zeta23.AdmWindow.abs_vHatR_le_psiA" as abs_vHatR_le_psiA
+use "Zeta23.AdmWindow.abs_vHatR_mul_abs_le" as abs_vHatR_mul_abs_le
+use "Zeta23.AdmWindow.abs_vHatR_mul_sq_le" as abs_vHatR_mul_sq_le
+use "Zeta23.AdmWindow.av_le_one" as av_le_one
+use "Zeta23.AdmWindow.bv" as bv
+use "Zeta23.AdmWindow.bv_le_av" as bv_le_av
+use "Zeta23.AdmWindow.c_nonneg" as c_nonneg
+use "Zeta23.AdmWindow.four_le_c" as four_le_c
+use "Zeta23.AdmWindow.gv_le_Av" as gv_le_Av
+use "Zeta23.AdmWindow.gv_nonneg" as gv_nonneg
+use "Zeta23.AdmWindow.hasSum_vHatR_mul" as hasSum_vHatR_mul
+use "Zeta23.AdmWindow.integrable_VPhiR_sq" as integrable_VPhiR_sq
+use "Zeta23.AdmWindow.integrable_VPhiR_sq_mul_abs" as integrable_VPhiR_sq_mul_abs
+use "Zeta23.AdmWindow.integrable_vHatR_sq" as integrable_vHatR_sq
+use "Zeta23.AdmWindow.integrable_vHatR_sq_mul_abs" as integrable_vHatR_sq_mul_abs
+use "Zeta23.AdmWindow.integral_VPhiR_sq" as integral_VPhiR_sq
+use "Zeta23.AdmWindow.integral_VPhiR_sq_mul_cos" as integral_VPhiR_sq_mul_cos
+use "Zeta23.AdmWindow.integral_vHatR_sq" as integral_vHatR_sq
+use "Zeta23.AdmWindow.integral_vHatR_sq_mul_cos" as integral_vHatR_sq_mul_cos
+use "Zeta23.AdmWindow.localFun" as localFun
+use "Zeta23.AdmWindow.one_le_w" as one_le_w
+use "Zeta23.AdmWindow.vHatR" as vHatR
+use "Zeta23.AdmWindow.vHatR_continuous" as vHatR_continuous
+use "Zeta23.AdmWindow.vHatR_even" as vHatR_even
+use "Zeta23.AdmWindow.w8" as w8
+use "Zeta23.AdmWindow.w_pos" as w_pos
+use "Zeta23.PiX_abs_le" as PiX_abs_le
+use "Zeta23.PiX_continuous" as PiX_continuous
+use "Zeta23.PrimeSide.LocalFun.Phi" as Phi
+use "Zeta23.PrimeSide.LocalFun.phiHat" as phiHat
+use "Zeta23.PrimeSide.LocalHypsCore" as LocalHypsCore
+use "Zeta23.PrimeSide.LocalHypsCore.mk" as mk
+use "Zeta23.PrimeSide.Setting" as Setting
+use "Zeta23.PrimeSide.Setting.L" as L
+use "Zeta23.PrimeSide.Setting.T" as T
+use "Zeta23.PrimeSide.Setting.X" as X
+use "Zeta23.PrimeSide.Setting.X_pos" as X_pos
+use "Zeta23.PrimeSide.Setting.l" as l
+use "Zeta23.PrimeSide.Setting.lam" as lam
+use "Zeta23.PrimeSide.Setting.w" as w
+use "Zeta23.PrimeSide.psiA" as psiA
+use "Zeta23.PsiC.integrable_sq_mul_sq_of_bounds" as integrable_sq_mul_sq_of_bounds
+use "Zeta23.PsiC.integral_psi_Ioi_le" as integral_psi_Ioi_le
+use "Zeta23.PsiC.integral_psi_sq_le" as integral_psi_sq_le
+use "Zeta23.PsiC.integral_sq_mul_abs_le_of_le_psi" as integral_sq_mul_abs_le_of_le_psi
+use "Zeta23.PsiC.integral_sq_mul_sq_le_of_bounds" as integral_sq_mul_sq_le_of_bounds
+use "Zeta23.PsiC.psiC" as psiC
+use "Zeta23.PsiC.psiC_eq_psiA" as psiC_eq_psiA
+use "Zeta23.PsiC.psi_integrable" as psi_integrable
+use "Zeta23.PsiC.psi_sq_integrable" as psi_sq_integrable
+use "abs" as abs
+use "congrArg" as congrArg
+use "div_nonneg" as div_nonneg
+use "id" as id
+use "inferInstance" as inferInstance
+use "instDistribOfSemiring" as instDistribOfSemiring
+use "instHAdd" as instHAdd
+use "instHDiv" as instHDiv
+use "instHMul" as instHMul
+use "instHPow" as instHPow
+use "instHSub" as instHSub
+use "instMulZeroClassOfSemiring" as instMulZeroClassOfSemiring
+use "instOfNatAtLeastTwo" as instOfNatAtLeastTwo
+use "instOfNatNat" as instOfNatNat
+use "le_of_not_gt" as le_of_not_gt
+use "rfl" as reflexivity
+
+-- ∀ {v : ℝ → ℝ} {c : ℝ} (p : Zeta23.PrimeSide.Setting),
+--   Zeta23.AdmWindow v p.L p.w c →
+--     0 < p.lam →
+--       p.lam ≤ 1 →
+--         1 ≤ p.l →
+--           1 ≤ p.X →
+--             1 / 2 ≤ Zeta23.AdmWindow.bv v p.L →
+--               Zeta23.PrimeSide.LocalHypsCore c p (Zeta23.AdmWindow.localFun v p.L)
+theorem localHypsCore as "Zeta23.AdmWindow.localHypsCore"
+  abbreviate condition_1 = ∀ (a : Real), Real
+  abbreviate AdmWindow_1(v, c, p) = AdmWindow(v, L(p), w(p), c)
+  abbreviate lt_1 = lt{0}(Real)
+  abbreviate OfNat_ofNat_1 = OfNat_ofNat{0}(Real)
+  abbreviate OfNat_ofNat_2 = OfNat_ofNat_1(0)
+  abbreviate toOfNat0_1 = toOfNat0{0}(Real)
+  abbreviate OfNat_ofNat_3 = OfNat_ofNat_2(toOfNat0_1(instZero))
+  abbreviate lt_2(p) = lt_1(instLT, OfNat_ofNat_3, lam(p))
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate OfNat_ofNat_4 = OfNat_ofNat_1(1)
+  abbreviate toOfNat1_1 = toOfNat1{0}(Real)
+  abbreviate OfNat_ofNat_5 = OfNat_ofNat_4(toOfNat1_1(instOne))
+  abbreviate le_2(p) = le_1(lam(p), OfNat_ofNat_5)
+  abbreviate le_3 = le_1(OfNat_ofNat_5)
+  abbreviate le_4(p) = le_3(l(p))
+  abbreviate le_5(p) = le_3(X(p))
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real)
+  abbreviate instHDiv_1 = instHDiv{0}(Real)
+  abbreviate toDiv_1 = toDiv{0}(Real)
+  abbreviate hDiv_2 = hDiv_1(instHDiv_1(toDiv_1(instDivInvMonoid)))
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate OfNat_ofNat_6 = OfNat_ofNat{0}(Nat)
+  abbreviate OfNat_ofNat_7 = OfNat_ofNat_1(2, instOfNatAtLeastTwo_1(2, instNatCast, instAtLeastTwoHAddOfNat(OfNat_ofNat_6(1, instOfNatNat(1)), instNeZeroSucc(OfNat_ofNat_6(0, instOfNatNat(0))))))
+  abbreviate le_6(v, p) = le_1(hDiv_2(OfNat_ofNat_5, OfNat_ofNat_7), bv(v, L(p)))
+  abbreviate L_1(p) = L(p)
+  abbreviate condition_2(v, c, p) = ∀ (hW : AdmWindow_1(v, c, p)), ∀ (hlam : lt_2(p)), ∀ (hlam1 : le_2(p)), ∀ (hl : le_4(p)), ∀ (hX : le_5(p)), ∀ (hb : le_6(v, p)), LocalHypsCore(c, p, localFun(v, L_1(p)))
+  show ∀ (implicit v : condition_1), ∀ (implicit c : Real), ∀ (p : Setting), condition_2(v, c, p)
+proof
+  abbreviate OfNat_ofNat_8 = OfNat_ofNat_6(2, instOfNatNat(2))
+  abbreviate OfNat_ofNat_9 = OfNat_ofNat_1(4, instOfNatAtLeastTwo_1(4, instNatCast, instAtLeastTwoHAddOfNat(OfNat_ofNat_6(3, instOfNatNat(3)), instNeZeroSucc(OfNat_ofNat_8))))
+  abbreviate w_1(p) = w(p)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real)
+  abbreviate instHMul_1 = instHMul{0}(Real)
+  abbreviate hMul_2 = hMul_1(instHMul_1(instMul))
+  abbreviate OfNat_ofNat_10 = OfNat_ofNat_1(8)
+  abbreviate instOfNatAtLeastTwo_2 = instOfNatAtLeastTwo_1(8)
+  abbreviate OfNat_ofNat_11 = OfNat_ofNat_10(instOfNatAtLeastTwo_2(instNatCast, instAtLeastTwoHAddOfNat(OfNat_ofNat_6(7, instOfNatNat(7)), instNeZeroSucc(OfNat_ofNat_6(6, instOfNatNat(6))))))
+  abbreviate hMul_3 = hMul_2(OfNat_ofNat_11)
+  abbreviate w_2(p) = w(p)
+  abbreviate L_2(p) = L(p)
+  abbreviate w_3(p) = w(p)
+  abbreviate toDivisionSemiring_1 = toDivisionSemiring{0}(Real, toSemifield{0}(Real, instField))
+  abbreviate toGroupWithZero_1 = toGroupWithZero{0}(Real, toDivisionSemiring_1)
+  abbreviate instMulZeroClassOfSemi_1 = instMulZeroClassOfSemiring{0}(Real)
+  abbreviate instMulZeroClassOfSemi_2 = instMulZeroClassOfSemi_1(semiring)
+  abbreviate toZero_1 = toZero{0}(Real)
+  abbreviate toPosMulReflectLT_1 = toPosMulReflectLT{0}(Real, instMulZeroClassOfSemi_2, partialOrder, toPosMulReflectLE{0}(Real, MulZeroClass_toMul{0}(Real, instMulZeroClassOfSemi_2), toZero_1(instMulZeroClassOfSemi_2), linearOrder, toPosMulStrictMono{0}(Real, semiring, partialOrder, instIsStrictOrderedRing)))
+  abbreviate L_3(p) = L(p)
+  abbreviate div_nonneg_1(v, c, p, hW) = div_nonneg{0}(Real, toGroupWithZero_1, partialOrder, toPosMulReflectLT_1, c, w_3(p), c_nonneg(v, L_3(p), w_3(p), c, hW), lt_le{0}(Real, instPreorder, OfNat_ofNat_3, w_3(p), w_pos(v, L_3(p), w_3(p), c, hW)))
+  abbreviate abs_1 = abs{0}(Real, lattice, instAddGroup)
+  abbreviate le_7(v, r) = le_1(abs_1(vHatR(v, r)))
+  abbreviate L_4(p) = L(p)
+  abbreviate w_4(p) = w(p)
+  abbreviate psiC_1(c, p) = psiC(c, L_4(p), w_4(p))
+  abbreviate le_8(v, c, p, r) = le_7(v, r)(psiC_1(c, p)(r))
+  abbreviate psiA_1(c, p) = psiA(c, p)
+  abbreviate le_9(v, c, p, r) = le_7(v, r)(psiA_1(c, p)(r))
+  abbreviate Eq_1 = Eq{1}(Prop)
+  abbreviate condition_3 = ∀ (r : Real), Real
+  abbreviate congrArg_1 = congrArg{1, 1}(condition_3, Prop)
+  abbreviate term_1(r, a) = a(r)
+  abbreviate id_1(v, c, p, r) = id{0}(Eq_1(le_8(v, c, p, r), le_9(v, c, p, r)), congrArg_1(psiC_1(c, p), psiA_1(c, p), (a as "_a" : condition_3) ↦ le_1(abs_1(vHatR(v, r)), term_1(r, a)), psiC_eq_psiA(c, p)))
+  abbreviate reflexivity_1 = reflexivity{1}(Real)
+  abbreviate abs_vHatR_le_psiA_1(v, c, p, hW, r) = abs_vHatR_le_psiA(v, L_4(p), w_4(p), c, hW, p, reflexivity_1(L_4(p)), reflexivity_1(w_4(p)), r)
+  abbreviate le_10(v, r) = le_1(abs_1(VPhiR(v, r)))
+  abbreviate L_5(p) = L(p)
+  abbreviate w_5(p) = w(p)
+  abbreviate psiC_2(c, p) = psiC(c, L_5(p), w_5(p))
+  abbreviate le_11(v, c, p, r) = le_10(v, r)(psiC_2(c, p)(r))
+  abbreviate psiA_2(c, p) = psiA(c, p)
+  abbreviate le_12(v, c, p, r) = le_10(v, r)(psiA_2(c, p)(r))
+  abbreviate psiC_eq_psiA_1(c, p) = psiC_eq_psiA(c, p)
+  abbreviate id_2(v, c, p, r) = id{0}(Eq_1(le_11(v, c, p, r), le_12(v, c, p, r)), congrArg_1(psiC_2(c, p), psiA_2(c, p), (a as "_a" : condition_3) ↦ le_1(abs_1(VPhiR(v, r)), term_1(r, a)), psiC_eq_psiA_1(c, p)))
+  abbreviate reflexivity_2(p) = reflexivity_1(L_5(p))
+  abbreviate reflexivity_3(p) = reflexivity_1(w_5(p))
+  abbreviate abs_VPhiR_le_psiA_1(v, c, p, hW) = abs_VPhiR_le_psiA(v, L_5(p), w_5(p), c, hW, p, reflexivity_2(p), reflexivity_3(p))
+  abbreviate localFun_1(v, p) = localFun(v, L_5(p))
+  abbreviate hDiv_3(p) = hDiv_2(L_5(p), OfNat_ofNat_11)
+  abbreviate toLT_1 = toLT{0}(Real)
+  abbreviate toPreorder_1 = toPreorder{0}(Real)
+  abbreviate lt_3 = lt_1(toLT_1(toPreorder_1(partialOrder)))
+  abbreviate hAdd_1 = hAdd{0, 0, 0}(Real, Real, Real)
+  abbreviate instHAdd_1 = instHAdd{0}(Real)
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real)
+  abbreviate instHSub_1 = instHSub{0}(Real)
+  abbreviate toSub_1 = toSub{0}(Real)
+  abbreviate toSubNegMonoid_1 = toSubNegMonoid{0}(Real)
+  abbreviate toAddGroup_1 = toAddGroup{0}(Real)
+  abbreviate toAddGroupWithOne_1 = toAddGroupWithOne{0}(Real)
+  abbreviate toAddGroupWithOne_2 = toAddGroupWithOne_1(instRing)
+  abbreviate hSub_2 = hSub_1(instHSub_1(toSub_1(toSubNegMonoid_1(toAddGroup_1(toAddGroupWithOne_2)))))
+  abbreviate w_6(p) = w(p)
+  abbreviate hMul_4(p) = hMul_3(w_6(p))
+  abbreviate L_6(p) = L(p)
+  abbreviate hSub_3(p) = hSub_2(hMul_4(p), L_6(p))
+  abbreviate toDivisionRing_1 = toDivisionRing{0}(Real, instField)
+  abbreviate DivisionRing_toRing_1 = DivisionRing_toRing{0}(Real, toDivisionRing_1)
+  abbreviate toAddGroupWithOne_3 = toAddGroupWithOne_1(DivisionRing_toRing_1)
+  abbreviate hSub_4 = hSub_1(instHSub_1(toSub_1(toSubNegMonoid_1(toAddGroup_1(toAddGroupWithOne_3)))))
+  abbreviate toMul_1 = toMul{0}(Real)
+  abbreviate instDistribOfSemiring_1 = instDistribOfSemiring{0}(Real)
+  abbreviate DivisionSemiring_toSem_1 = DivisionSemiring_toSemiring{0}(Real, toDivisionSemiring_1)
+  abbreviate toMul_2 = toMul_1(instDistribOfSemiring_1(DivisionSemiring_toSem_1))
+  abbreviate hMul_5 = hMul_1(instHMul_1(toMul_2))
+  abbreviate AddGroupWithOne_toAddM_1 = AddGroupWithOne_toAddMonoidWithOne{0}(Real)
+  abbreviate inferInstance_1 = inferInstance{1}(AddMonoidWithOne{0}(Real), AddGroupWithOne_toAddM_1(toAddGroupWithOne_3))
+  abbreviate OfNat_ofNat_12 = OfNat_ofNat_4(toOfNat1_1(toOne{0}(Real, inferInstance_1)))
+  abbreviate hMul_6 = hMul_5(OfNat_ofNat_12)
+  abbreviate hMul_7(p) = hMul_6(L_6(p))
+  abbreviate toNatCast_1 = toNatCast{0}(Real)
+  abbreviate instAtLeastTwo_1 = instAtLeastTwo(6)
+  abbreviate OfNat_ofNat_13 = OfNat_ofNat_10(instOfNatAtLeastTwo_2(toNatCast_1(inferInstance_1), instAtLeastTwo_1))
+  abbreviate hMul_8 = hMul_5(OfNat_ofNat_13)
+  abbreviate hMul_9(p) = hMul_8(w_6(p))
+  abbreviate hSub_5(p) = hSub_4(hMul_7(p), hMul_9(p))
+  abbreviate hAdd_2(p) = hAdd_1(instHAdd_1(toAdd{0}(Real, toAddSemigroup{0}(Real, instAddMonoid))), hSub_3(p), hSub_5(p))
+  abbreviate Ring_toSemiring_1 = Ring_toSemiring{0}(Real)
+  abbreviate Ring_toSemiring_2 = Ring_toSemiring_1(instRing)
+  abbreviate OfNat_ofNat_14 = OfNat_ofNat_2(toOfNat0_1(toZero_1(instMulZeroClassOfSemi_1(Ring_toSemiring_2))))
+  abbreviate congrArg_2 = congrArg{1, 1}(Real, Prop)
+  abbreviate map_1 = (a as "_a" : Real) ↦ lt_3(a, OfNat_ofNat_14)
+  abbreviate toSemiring_1 = toSemiring{0}(Real, Real_instCommSemiring)
+  abbreviate OfNat_ofNat_15 = OfNat_ofNat_2(toOfNat0_1(toZero_1(instMulZeroClassOfSemi_1(toSemiring_1))))
+  abbreviate instDistribOfSemiring_2 = instDistribOfSemiring_1(toSemiring_1)
+  abbreviate hAdd_3 = hAdd_1(instHAdd_1(Distrib_toAdd{0}(Real, instDistribOfSemiring_2)))
+  abbreviate hMul_10 = hMul_1(instHMul_1(toMul_1(instDistribOfSemiring_2)))
+  abbreviate hPow_1 = hPow{0, 0, 0}(Real, Nat, Real)
+  abbreviate instHPow_1 = instHPow{0, 0}(Real, Nat)
+  abbreviate toPow_1 = toPow{0}(Real)
+  abbreviate toNPow_1 = toNPow{0}(Real)
+  abbreviate hPow_2 = hPow_1(instHPow_1(toPow_1(toNPow_1(toMonoid{0}(Real, toSemiring_1)))))
+  abbreviate Nat_rawCast_1 = Nat_rawCast{0}(Nat, toAddMonoidWithOne{0}(Nat, toAddCommMonoidWithOne{0}(Nat, toNonAssocSemiring{0}(Nat, toSemiring{0}(Nat, instCommSemiring)))), 1)
+  abbreviate hMul_11(p) = hMul_10(hPow_2(w_6(p), Nat_rawCast_1))
+  abbreviate toAddMonoidWithOne_1 = toAddMonoidWithOne{0}(Real, toAddCommMonoidWithOne{0}(Real, toNonAssocSemiring{0}(Real, toSemiring_1)))
+  abbreviate Nat_rawCast_2 = Nat_rawCast{0}(Real, toAddMonoidWithOne_1)
+  abbreviate Nat_rawCast_3 = Nat_rawCast_2(8)
+  abbreviate hMul_12(p) = hMul_11(p)(Nat_rawCast_3)
+  abbreviate hAdd_4(p) = hAdd_3(hMul_12(p))
+  abbreviate hMul_13(p) = hMul_10(hPow_2(L_6(p), Nat_rawCast_1))
+  abbreviate inferInstance_2 = inferInstance{1}(Ring{0}(Real), toRing{0}(Real, commRing))
+  abbreviate rawCast_1 = rawCast{0}(Real, inferInstance_2)
+  abbreviate negOfNat_1 = negOfNat(1)
+  abbreviate rawCast_2 = rawCast_1(negOfNat_1)
+  abbreviate hMul_14(p) = hMul_13(p)(rawCast_2)
+  abbreviate hAdd_5(p) = hAdd_3(hMul_14(p), OfNat_ofNat_15)
+  abbreviate hAdd_6(p) = hAdd_4(p)(hAdd_5(p))
+  abbreviate negOfNat_2 = negOfNat(8)
+  abbreviate rawCast_3 = rawCast_1(negOfNat_2)
+  abbreviate hMul_15(p) = hMul_11(p)(rawCast_3)
+  abbreviate hAdd_7(p) = hAdd_3(hMul_15(p))
+  abbreviate Nat_rawCast_4 = Nat_rawCast_2(1)
+  abbreviate hMul_16(p) = hMul_13(p)(Nat_rawCast_4)
+  abbreviate hAdd_8(p) = hAdd_3(hMul_16(p), OfNat_ofNat_15)
+  abbreviate hAdd_9(p) = hAdd_7(p)(hAdd_8(p))
+  abbreviate sub_congr_1 = sub_congr{0}(Real, commRing)
+  abbreviate hAdd_10(p) = hAdd_4(p)(OfNat_ofNat_15)
+  abbreviate mul_congr_1 = mul_congr{0}(Real, Real_instCommSemiring)
+  abbreviate hAdd_11 = hAdd_3(Nat_rawCast_3)
+  abbreviate hAdd_12 = hAdd_11(OfNat_ofNat_15)
+  abbreviate hMul_17(p) = hMul_11(p)(Nat_rawCast_4)
+  abbreviate hAdd_13(p) = hAdd_3(hMul_17(p), OfNat_ofNat_15)
+  abbreviate cast_pos_1 = cast_pos{0}(Real, Real_instCommSemiring)
+  abbreviate AddGroupWithOne_toAddM_2 = AddGroupWithOne_toAddM_1(toAddGroupWithOne_2)
+  abbreviate isNat_ofNat_1 = isNat_ofNat{0}(Real, AddGroupWithOne_toAddM_2)
+  abbreviate Eq_reflexivity_1 = Eq_reflexivity{1}(Real)
+  abbreviate Eq_reflexivity_2 = Eq_reflexivity_1(OfNat_ofNat_10(instOfNatAtLeastTwo_2(toNatCast_1(AddGroupWithOne_toAddM_2), instAtLeastTwo_1)))
+  abbreviate isNat_ofNat_2 = isNat_ofNat_1(OfNat_ofNat_11, 8, Eq_reflexivity_2)
+  abbreviate atom_pf_1 = atom_pf{0}(Real, Real_instCommSemiring)
+  abbreviate reflexivity_4 = reflexivity{1}(Nat, Nat_rawCast_1)
+  abbreviate Eq_2 = Eq{1}(Real)
+  abbreviate Eq_3(p) = Eq_2(hMul_17(p), hMul_17(p))
+  abbreviate congrArg_3 = congrArg_2(Nat_rawCast_4, Nat_rawCast_4)
+  abbreviate w_7(p) = w(p)
+  abbreviate hMul_18(p) = hMul_10(hPow_2(w_7(p), Nat_rawCast_1))
+  abbreviate symmetry_1 = symmetry{1}(Real, Nat_rawCast_4, Nat_rawCast_4, reflexivity_1(Nat_rawCast_4))
+  abbreviate mpr_1(p) = mpr{0}(Eq_3(p), Eq_3(p), id{0}(Eq_1(Eq_3(p), Eq_3(p)), congrArg_3((a as "_a" : Real) ↦ Eq_2(hMul_18(p)(Nat_rawCast_4), hMul_18(p)(a)), symmetry_1)))
+  abbreviate atom_pf_2(p) = atom_pf_1(hMul_17(p), w_6(p), Nat_rawCast_1, reflexivity_4, mpr_1(p)(Eq_reflexivity_1(hMul_17(p))))
+  abbreviate add_mul_1 = add_mul{0}(Real, Real_instCommSemiring)
+  abbreviate mul_add_1 = mul_add{0}(Real, Real_instCommSemiring)
+  abbreviate mul_pf_right_1 = mul_pf_right{0}(Real, Real_instCommSemiring)
+  abbreviate IsNat_to_raw_eq_1 = IsNat_to_raw_eq{0}(Real)
+  abbreviate isNat_mul_1 = isNat_mul{0}(Real)
+  abbreviate isNat_mul_2 = isNat_mul_1(toSemiring_1, hMul_10)
+  abbreviate condition_4 = ∀ (term as "_" : Real), Real
+  abbreviate Eq_reflexivity_3 = Eq_reflexivity{1}(∀ (term as "_" : Real), condition_4)
+  abbreviate Eq_reflexivity_4 = Eq_reflexivity_3(hMul_10)
+  abbreviate IsNat_of_raw_1 = IsNat_of_raw{0}(Real, toAddMonoidWithOne_1)
+  abbreviate IsNat_of_raw_2 = IsNat_of_raw_1(8)
+  abbreviate IsNat_of_raw_3 = IsNat_of_raw_1(1)
+  abbreviate Eq_reflexivity_5 = Eq_reflexivity{1}(Nat)
+  abbreviate Eq_reflexivity_6 = Eq_reflexivity_5(8)
+  abbreviate isNat_mul_3 = isNat_mul_2(Nat_rawCast_3, Nat_rawCast_4, 8, 1, 8, Eq_reflexivity_4, IsNat_of_raw_2, IsNat_of_raw_3, Eq_reflexivity_6)
+  abbreviate mul_add_2(p) = mul_add_1(Nat_rawCast_3, hMul_17(p), OfNat_ofNat_15, hMul_12(p), OfNat_ofNat_15, hAdd_10(p), mul_pf_right_1(Nat_rawCast_3, Nat_rawCast_4, Nat_rawCast_3, w_6(p), Nat_rawCast_1, IsNat_to_raw_eq_1(hMul_10(Nat_rawCast_3, Nat_rawCast_4), 8, toAddMonoidWithOne_1, isNat_mul_3)))
+  abbreviate mul_zero_1 = mul_zero{0}(Real, Real_instCommSemiring)
+  abbreviate add_pf_add_zero_1 = add_pf_add_zero{0}(Real, Real_instCommSemiring)
+  abbreviate add_pf_add_zero_2(p) = add_pf_add_zero_1(hAdd_10(p))
+  abbreviate zero_mul_1 = zero_mul{0}(Real, Real_instCommSemiring)
+  abbreviate add_mul_2(p) = add_mul_1(Nat_rawCast_3, OfNat_ofNat_15, hAdd_13(p), hAdd_10(p), OfNat_ofNat_15, hAdd_10(p), mul_add_2(p)(mul_zero_1(Nat_rawCast_3), add_pf_add_zero_2(p)), zero_mul_1(hAdd_13(p)), add_pf_add_zero_2(p))
+  abbreviate sub_congr_2(p) = sub_congr_1(hMul_4(p), hAdd_10(p), L_6(p), hAdd_8(p), hAdd_6(p), mul_congr_1(OfNat_ofNat_11, hAdd_12, w_6(p), hAdd_13(p), hAdd_10(p), cast_pos_1(OfNat_ofNat_11, 8, isNat_ofNat_2), atom_pf_2(p), add_mul_2(p)))
+  abbreviate Eq_4(p) = Eq_2(hMul_16(p), hMul_16(p))
+  abbreviate L_7(p) = L(p)
+  abbreviate hMul_19(p) = hMul_10(hPow_2(L_7(p), Nat_rawCast_1))
+  abbreviate mpr_2(p) = mpr{0}(Eq_4(p), Eq_4(p), id{0}(Eq_1(Eq_4(p), Eq_4(p)), congrArg_3((a as "_a" : Real) ↦ Eq_2(hMul_19(p)(Nat_rawCast_4), hMul_19(p)(a)), symmetry_1)))
+  abbreviate atom_pf_3(p) = atom_pf_1(hMul_16(p), L_6(p), Nat_rawCast_1, reflexivity_4, mpr_2(p)(Eq_reflexivity_1(hMul_16(p))))
+  abbreviate sub_pf_1 = sub_pf{0}(Real, commRing)
+  abbreviate neg_add_1 = neg_add{0}(Real, commRing)
+  abbreviate neg_mul_1 = neg_mul{0}(Real, commRing)
+  abbreviate to_raw_eq_1 = to_raw_eq{0}(Real)
+  abbreviate neg_1 = neg{0}(Real, toNeg{0}(Real, toNegZeroClass{0}(Real, toSubNegZeroMonoid{0}(Real, toSubtractionMonoid{0}(Real, toDivisionAddCommMonoid{0}(Real, toAddCommGroup{0}(Real, inferInstance_2)))))))
+  abbreviate isInt_neg_1 = isInt_neg{0}(Real, inferInstance_2, neg_1)
+  abbreviate ofNat_1 = ofNat(1)
+  abbreviate Eq_reflexivity_7 = Eq_reflexivity{1}(condition_4, neg_1)
+  abbreviate to_isInt_1 = to_isInt{0}(Real, inferInstance_2)
+  abbreviate to_isInt_2 = to_isInt_1(Nat_rawCast_4, 1, IsNat_of_raw_3)
+  abbreviate Eq_reflexivity_8 = Eq_reflexivity{1}(Int)
+  abbreviate neg_mul_2(p) = neg_mul_1(L_6(p), Nat_rawCast_1, Nat_rawCast_4, rawCast_2, to_raw_eq_1(neg_1(Nat_rawCast_4), negOfNat_1, inferInstance_2, isInt_neg_1(Nat_rawCast_4, ofNat_1, negOfNat_1, Eq_reflexivity_7, to_isInt_2, Eq_reflexivity_8(negOfNat_1))))
+  abbreviate neg_zero_1 = neg_zero{0}(Real, commRing)
+  abbreviate add_pf_zero_add_1 = add_pf_zero_add{0}(Real, Real_instCommSemiring)
+  abbreviate sub_pf_2(p) = sub_pf_1(hAdd_10(p), hAdd_8(p), hAdd_5(p), hAdd_6(p), neg_add_1(hMul_16(p), OfNat_ofNat_15, hMul_14(p), OfNat_ofNat_15, neg_mul_2(p), neg_zero_1), add_pf_add_lt{0}(Real, Real_instCommSemiring, OfNat_ofNat_15, hAdd_5(p), hAdd_5(p), hMul_12(p), add_pf_zero_add_1(hAdd_5(p))))
+  abbreviate isNat_ofNat_3 = isNat_ofNat_1(OfNat_ofNat_12, 1, cast_one{0}(Real, AddGroupWithOne_toAddM_2))
+  abbreviate isNat_mul_4 = isNat_mul_2(Nat_rawCast_4, Nat_rawCast_4, 1, 1, 1, Eq_reflexivity_4, IsNat_of_raw_3, IsNat_of_raw_3, Eq_reflexivity_5(1))
+  abbreviate mul_add_3(p) = mul_add_1(Nat_rawCast_4, hMul_16(p), OfNat_ofNat_15, hMul_16(p), OfNat_ofNat_15, hAdd_8(p), mul_pf_right_1(Nat_rawCast_4, Nat_rawCast_4, Nat_rawCast_4, L_6(p), Nat_rawCast_1, IsNat_to_raw_eq_1(hMul_10(Nat_rawCast_4, Nat_rawCast_4), 1, toAddMonoidWithOne_1, isNat_mul_4)))
+  abbreviate add_pf_add_zero_3(p) = add_pf_add_zero_1(hAdd_8(p))
+  abbreviate add_mul_3(p) = add_mul_1(Nat_rawCast_4, OfNat_ofNat_15, hAdd_8(p), hAdd_8(p), OfNat_ofNat_15, hAdd_8(p), mul_add_3(p)(mul_zero_1(Nat_rawCast_4), add_pf_add_zero_3(p)), zero_mul_1(hAdd_8(p)), add_pf_add_zero_3(p))
+  abbreviate mul_congr_2(p) = mul_congr_1(OfNat_ofNat_12, hAdd_3(Nat_rawCast_4, OfNat_ofNat_15), L_6(p), hAdd_8(p), hAdd_8(p), cast_pos_1(OfNat_ofNat_12, 1, isNat_ofNat_3), atom_pf_3(p), add_mul_3(p))
+  abbreviate isNat_ofNat_4 = isNat_ofNat_1(OfNat_ofNat_13, 8, Eq_reflexivity_2)
+  abbreviate sub_congr_3(p) = sub_congr_1(hMul_7(p), hAdd_8(p), hMul_9(p), hAdd_10(p), hAdd_9(p), mul_congr_2(p), mul_congr_1(OfNat_ofNat_13, hAdd_12, w_6(p), hAdd_13(p), hAdd_10(p), cast_pos_1(OfNat_ofNat_13, 8, isNat_ofNat_4), atom_pf_2(p), add_mul_2(p)))
+  abbreviate ofNat_2 = ofNat(8)
+  abbreviate to_isInt_3 = to_isInt_1(Nat_rawCast_3, 8, IsNat_of_raw_2)
+  abbreviate neg_mul_3(p) = neg_mul_1(w_6(p), Nat_rawCast_1, Nat_rawCast_3, rawCast_3, to_raw_eq_1(neg_1(Nat_rawCast_3), negOfNat_2, inferInstance_2, isInt_neg_1(Nat_rawCast_3, ofNat_2, negOfNat_2, Eq_reflexivity_7, to_isInt_3, Eq_reflexivity_8(negOfNat_2))))
+  abbreviate sub_pf_3(p) = sub_pf_1(hAdd_8(p), hAdd_10(p), hAdd_7(p)(OfNat_ofNat_15), hAdd_9(p), neg_add_1(hMul_12(p), OfNat_ofNat_15, hMul_15(p), OfNat_ofNat_15, neg_mul_3(p), neg_zero_1), add_pf_add_gt{0}(Real, Real_instCommSemiring, hAdd_8(p), OfNat_ofNat_15, hAdd_8(p), hMul_15(p), add_pf_add_zero_3(p)))
+  abbreviate add_congr_1(p) = add_congr{0}(Real, Real_instCommSemiring, hSub_3(p), hAdd_6(p), hSub_5(p), hAdd_9(p), OfNat_ofNat_15, sub_congr_2(p)(atom_pf_3(p), sub_pf_2(p)), sub_congr_3(p)(sub_pf_3(p)))
+  abbreviate add_pf_add_overlap_zer_1 = add_pf_add_overlap_zero{0}(Real, Real_instCommSemiring)
+  abbreviate add_overlap_pf_zero_1 = add_overlap_pf_zero{0}(Real, Real_instCommSemiring)
+  abbreviate to_isNat_1 = to_isNat{0}(Real, inferInstance_2)
+  abbreviate isInt_add_1 = isInt_add{0}(Real, inferInstance_2, hAdd_3)
+  abbreviate ofNat_3 = ofNat(0)
+  abbreviate Eq_reflexivity_9 = Eq_reflexivity_3(hAdd_3)
+  abbreviate of_raw_1 = of_raw{0}(Real, inferInstance_2)
+  abbreviate Eq_reflexivity_10 = Eq_reflexivity_8(ofNat_3)
+  abbreviate isInt_add_2 = isInt_add_1(Nat_rawCast_3, rawCast_3, ofNat_2, negOfNat_2, ofNat_3, Eq_reflexivity_9, to_isInt_3, of_raw_1(negOfNat_2), Eq_reflexivity_10)
+  abbreviate add_pf_add_overlap_zer_2(p) = add_pf_add_overlap_zer_1(hMul_12(p), hAdd_5(p), hMul_15(p), hAdd_8(p), OfNat_ofNat_15, add_overlap_pf_zero_1(Nat_rawCast_3, rawCast_3, w_6(p), Nat_rawCast_1, to_isNat_1(hAdd_11(rawCast_3), 0, isInt_add_2)))
+  abbreviate isInt_add_3 = isInt_add_1(rawCast_2, Nat_rawCast_4, negOfNat_1, ofNat_1, ofNat_3, Eq_reflexivity_9, of_raw_1(negOfNat_1), to_isInt_2, Eq_reflexivity_10)
+  abbreviate add_pf_add_overlap_zer_3(p) = add_pf_add_overlap_zer_1(hMul_14(p), OfNat_ofNat_15, hMul_16(p), OfNat_ofNat_15, OfNat_ofNat_15, add_overlap_pf_zero_1(rawCast_2, Nat_rawCast_4, L_6(p), Nat_rawCast_1, to_isNat_1(hAdd_3(rawCast_2, Nat_rawCast_4), 0, isInt_add_3)))
+  abbreviate isNat_ofNat_5 = isNat_ofNat_1(OfNat_ofNat_3, 0, cast_zero{0}(Real, AddGroupWithOne_toAddM_2))
+  abbreviate of_eq_1(p) = of_eq{1}(Real, hAdd_2(p), OfNat_ofNat_3, OfNat_ofNat_15, add_congr_1(p)(add_pf_add_overlap_zer_2(p)(add_pf_add_overlap_zer_3(p)(add_pf_zero_add_1(OfNat_ofNat_15)))), Ring_cast_zero{0}(Real, Real_instCommSemiring, OfNat_ofNat_3, isNat_ofNat_5))
+  abbreviate add_lt_of_le_of_neg_1(p, hwL) = add_lt_of_le_of_neg{0}(Real, semiring, partialOrder, instIsStrictOrderedRing, hSub_5(p), hSub_3(p), OfNat_ofNat_14, sub_nonpos_of_le{0}(Real, instRing, partialOrder, instIsOrderedRing, hMul_4(p), L_6(p), hwL))
+  abbreviate hDiv_4(p) = hDiv_2(L_6(p), OfNat_ofNat_11)
+  abbreviate hMul_20(p) = hMul_1(instHMul_1(toMul_1(instDistribOfSemiring_1(Ring_toSemiring_1(DivisionRing_toRing_1)))), OfNat_ofNat_13, hSub_4(hDiv_4(p), w_6(p)))
+  abbreviate hMul_21 = hMul_1(instHMul_1(inferInstance{1}(Mul{0}(Real), toMul_2)))
+  abbreviate div_subst_1(p) = div_subst{0}(Real, instField, OfNat_ofNat_12, OfNat_ofNat_13, OfNat_ofNat_13, L_6(p), OfNat_ofNat_11, hMul_7(p), reflexivity_1(hMul_21(OfNat_ofNat_12, L_6(p))))
+  abbreviate isNat_eq_true_1 = isNat_eq_true{0}(Real)
+  abbreviate hDiv_5 = hDiv_1(instHDiv_1(toDiv_1(toDivInvMonoid{0}(Real, toDivisionRing_1))), OfNat_ofNat_13, OfNat_ofNat_11)
+  abbreviate IsNNRat_to_isNat_1 = IsNNRat_to_isNat{0}(Real, DivisionSemiring_toSem_1)
+  abbreviate to_isNNRat_1 = to_isNNRat{0}(Real, DivisionSemiring_toSem_1)
+  abbreviate inv_1 = inv{0}(Real, toInv{0}(Real, toInvOneClass{0}(Real, toDivInvOneMonoid{0}(Real, toDivisionMonoid{0}(Real, toGroupWithZero_1)))), OfNat_ofNat_11)
+  abbreviate hMul_22 = hMul_1(instHMul_1(toMul_1(instDistribOfSemiring_1(semiring))))
+  abbreviate isNNRat_mul_1 = isNNRat_mul{0}(Real, DivisionSemiring_toSem_1, hMul_22, OfNat_ofNat_13, inv_1, 8, 1, 1, 1)
+  abbreviate Eq_reflexivity_11 = Eq_reflexivity_3(hMul_22)
+  abbreviate instCharZero_1 = instCharZero{0}(Real)
+  abbreviate toFloorSemiring_1 = toFloorSemiring{0}(Real, instRing, linearOrder, instFloorRing)
+  abbreviate isNNRat_inv_pos_1 = isNNRat_inv_pos{0}(Real, toDivisionSemiring_1, instCharZero_1(semiring, partialOrder, toFloorSemiring_1), OfNat_ofNat_11, 7, 1, to_isNNRat_1(OfNat_ofNat_11, 8, isNat_ofNat_2))
+  abbreviate isNNRat_mul_2 = isNNRat_mul_1(8, 1, 8, Eq_reflexivity_11, to_isNNRat_1(OfNat_ofNat_13, 8, isNat_ofNat_4), isNNRat_inv_pos_1, Eq_reflexivity_5(mul(8, 1)))
+  abbreviate isNNRat_div_1 = isNNRat_div{0}(Real, toDivisionSemiring_1, OfNat_ofNat_13, OfNat_ofNat_11, 1, 1, to_isNNRat_1(hMul_8(inv_1), 1, IsNNRat_to_isNat_1(hMul_22(OfNat_ofNat_13, inv_1), 1, isNNRat_mul_2(Eq_reflexivity_6))))
+  abbreviate div_subst_2(p) = div_subst_1(p)(isNat_eq_true_1(instAddMonoidWithOne_prime{0}(Real, DivisionSemiring_toSem_1), hDiv_5, OfNat_ofNat_12, 1, IsNNRat_to_isNat_1(hDiv_5, 1, isNNRat_div_1), isNat_ofNat_3))
+  abbreviate isNat_mul_5 = isNat_mul_1(semiring, hMul_22, OfNat_ofNat_12, OfNat_ofNat_13, 1, 8, 8, Eq_reflexivity_11, isNat_ofNat_3)
+  abbreviate sub_subst_1(p) = sub_subst{0}(Real, DivisionRing_toRing_1, OfNat_ofNat_13, hDiv_4(p), w_6(p), hMul_7(p), hMul_9(p), div_subst_2(p)(isNat_eq_true_1(AddGroupWithOne_toAddM_2, hMul_6(OfNat_ofNat_13), OfNat_ofNat_13, 8, isNat_mul_5(isNat_ofNat_4, Eq_reflexivity_6), isNat_ofNat_4)))
+  abbreviate mp_1(p) = mp{0}(lt_3(hMul_20(p), OfNat_ofNat_14), lt_3(hSub_5(p), OfNat_ofNat_14), congrArg_2(hMul_20(p), hSub_5(p), map_1, sub_subst_1(p)(reflexivity_1(hMul_21(OfNat_ofNat_13, w_6(p))))))
+  abbreviate mul_neg_1(p, a) = mul_neg{0}(Real, instRing, partialOrder, instIsStrictOrderedRing, hSub_2(hDiv_4(p), w_6(p)), OfNat_ofNat_11, sub_neg_of_lt{0}(Real, instRing, partialOrder, instIsOrderedRing, hDiv_4(p), w_6(p), a))
+  abbreviate isNat_lt_true_1 = isNat_lt_true{0}(Real, semiring, partialOrder, instIsOrderedRing, instCharZero_1(Ring_toSemiring_2, partialOrder, toFloorSemiring_1), OfNat_ofNat_3, OfNat_ofNat_11, 0, 8)
+  abbreviate mp_2(p, hwL, a) = mp{0}(lt_3(hAdd_2(p), OfNat_ofNat_14), lt_3(OfNat_ofNat_3, OfNat_ofNat_14), congrArg_2(hAdd_2(p), OfNat_ofNat_3, map_1, of_eq_1(p)), add_lt_of_le_of_neg_1(p, hwL)(mp_1(p)(mul_neg_1(p, a)(isNat_lt_true_1(isNat_ofNat_5, isNat_ofNat_2, Eq_reflexivity{1}(Bool, false))))))
+  abbreviate le_of_not_gt_1(p, hwL) = le_of_not_gt{0}(Real, linearOrder, w_5(p), hDiv_3(p), (a : lt_1(toLT_1(toPreorder_1(toPartialOrder{0}(Real, linearOrder))), hDiv_3(p), w_5(p))) ↦ lt_irrefl{0}(Real, instPreorder, OfNat_ofNat_3, mp_2(p, hwL, a)))
+  abbreviate mk_1(v, c, p, hlam, hlam1, hl, hc, hw, hwL) = mk(c, p, localFun_1(v, p), hc, hlam, hlam1, hw, le_of_not_gt_1(p, hwL), hl)
+  abbreviate vHatR_continuous_1(v, c, p, hW) = vHatR_continuous(v, L_5(p), w_5(p), c, hW)
+  abbreviate mk_2(v, c, p, hW, hlam, hlam1, hl, hc, hw, hwL) = mk_1(v, c, p, hlam, hlam1, hl, hc, hw, hwL)(vHatR_continuous_1(v, c, p, hW), vHatR_even(v, L_5(p), w_5(p), c, hW), abs_vHatR_le_L(v, L_5(p), w_5(p), c, hW))
+  abbreviate abs_vHatR_mul_abs_le_1(v, c, p, hW) = abs_vHatR_mul_abs_le(v, L_5(p), w_5(p), c, hW)
+  abbreviate abs_vHatR_mul_sq_le_1(v, c, p, hW) = abs_vHatR_mul_sq_le(v, L_5(p), w_5(p), c, hW)
+  abbreviate mk_3(v, c, p, hW, hlam, hlam1, hl, hc, hw, hwL) = mk_2(v, c, p, hW, hlam, hlam1, hl, hc, hw, hwL)(abs_vHatR_mul_abs_le_1(v, c, p, hW), abs_vHatR_mul_sq_le_1(v, c, p, hW), integrable_vHatR_sq(v, L_5(p), w_5(p), c, hW), integrable_vHatR_sq_mul_abs(v, L_5(p), w_5(p), c, hW))
+  abbreviate integral_sq_mul_abs_le_1(c, p, hc, hw, hwL) = integral_sq_mul_abs_le_of_le_psi(c, L_5(p), w_5(p), hc, hw, hwL)
+  abbreviate phiHat_1(v, p) = phiHat(localFun_1(v, p))
+  abbreviate hDiv_6(c, p) = hDiv_2(c, w_5(p))
+  abbreviate mk_4(v, c, p, hW, hlam, hlam1, hl, hc, hw, hwL, hcw, hpsi1) = mk_3(v, c, p, hW, hlam, hlam1, hl, hc, hw, hwL)(integral_sq_mul_abs_le_1(c, p, hc, hw, hwL)(phiHat_1(v, p), hpsi1), integrable_sq_mul_sq_of_bounds(phiHat_1(v, p), hDiv_6(c, p), vHatR_continuous_1(v, c, p, hW), hcw, abs_vHatR_mul_abs_le_1(v, c, p, hW), abs_vHatR_mul_sq_le_1(v, c, p, hW)), integral_sq_mul_sq_le_of_bounds(phiHat_1(v, p), hDiv_6(c, p), hcw, abs_vHatR_mul_abs_le_1(v, c, p, hW), abs_vHatR_mul_sq_le_1(v, c, p, hW)))
+  abbreviate mk_5(v, c, p, hW, hlam, hlam1, hl, hc, hw, hwL, hcw, hpsi1) = mk_4(v, c, p, hW, hlam, hlam1, hl, hc, hw, hwL, hcw, hpsi1)(integral_vHatR_sq(v, L_5(p), w_5(p), c, hW), integral_vHatR_sq_mul_cos(v, L_5(p), w_5(p), c, hW), gv_nonneg(v, L_5(p), w_5(p), c, hW))
+  abbreviate mk_6(v, c, p, hW, hlam, hlam1, hl, hc, hw, hwL, hcw, hpsi1) = mk_5(v, c, p, hW, hlam, hlam1, hl, hc, hw, hwL, hcw, hpsi1)(gv_le_Av(v, L_5(p), w_5(p), c, hW), Av_le(v, L_5(p), w_5(p), c, hW), VPhiR_contDiff_one(v, L_5(p), w_5(p), c, hW))
+  abbreviate abs_VPhiR_mul_abs_le_1(v, c, p, hW) = abs_VPhiR_mul_abs_le(v, L_5(p), w_5(p), c, hW)
+  abbreviate mk_7(v, c, p, hW, hlam, hlam1, hl, hc, hw, hwL, hcw, hpsi1) = mk_6(v, c, p, hW, hlam, hlam1, hl, hc, hw, hwL, hcw, hpsi1)(VPhiR_even(v, L_5(p), w_5(p), c, hW), abs_VPhiR_le_L(v, L_5(p), w_5(p), c, hW), abs_VPhiR_mul_abs_le_1(v, c, p, hW))
+  abbreviate abs_VPhiR_mul_sq_le_1(v, c, p, hW) = abs_VPhiR_mul_sq_le(v, L_5(p), w_5(p), c, hW)
+  abbreviate mk_8(v, c, p, hW, hlam, hlam1, hl, hc, hw, hwL, hcw, hpsi1) = mk_7(v, c, p, hW, hlam, hlam1, hl, hc, hw, hwL, hcw, hpsi1)(abs_VPhiR_mul_sq_le_1(v, c, p, hW), integrable_VPhiR_sq(v, L_5(p), w_5(p), c, hW), integrable_VPhiR_sq_mul_abs(v, L_5(p), w_5(p), c, hW))
+  abbreviate Phi_1(v, p) = Phi(localFun_1(v, p))
+  abbreviate integrable_sq_mul_sq_o_1(v, c, p, hW, hcw) = integrable_sq_mul_sq_of_bounds(Phi_1(v, p), hDiv_6(c, p), VPhiR_continuous(v, L_5(p), w_5(p), c, hW), hcw, abs_VPhiR_mul_abs_le_1(v, c, p, hW), abs_VPhiR_mul_sq_le_1(v, c, p, hW))
+  abbreviate mk_9(v, c, p, hW, hlam, hlam1, hl, hc, hw, hwL, hcw, hpsi1, hpsi2) = mk_8(v, c, p, hW, hlam, hlam1, hl, hc, hw, hwL, hcw, hpsi1)(integral_sq_mul_abs_le_1(c, p, hc, hw, hwL)(Phi_1(v, p), hpsi2), integrable_sq_mul_sq_o_1(v, c, p, hW, hcw), integral_sq_mul_sq_le_of_bounds(Phi_1(v, p), hDiv_6(c, p), hcw, abs_VPhiR_mul_abs_le_1(v, c, p, hW), abs_VPhiR_mul_sq_le_1(v, c, p, hW)), VPhiR_zero(v, L_5(p), w_5(p), c, hW))
+  abbreviate map_2(v, c, p, hW, tau) = (tau_prime as "τ'" : Real) ↦ hasSum_vHatR_mul(v, L_7(p), w_7(p), c, hW, T(p), tau, tau_prime)
+  abbreviate mk_10(v, c, p, hW, hlam, hlam1, hl, hc, hw, hwL, hcw, hpsi1, hpsi2) = mk_9(v, c, p, hW, hlam, hlam1, hl, hc, hw, hwL, hcw, hpsi1, hpsi2)(integral_VPhiR_sq(v, L_5(p), w_5(p), c, hW), integral_VPhiR_sq_mul_cos(v, L_5(p), w_5(p), c, hW), (tau as "τ" : Real) ↦ map_2(v, c, p, hW, tau))
+  abbreviate mk_11(v, c, p, hW, hlam, hlam1, hl, hb, hc, hw, hwL, hcw, hpsi1, hpsi2) = mk_10(v, c, p, hW, hlam, hlam1, hl, hc, hw, hwL, hcw, hpsi1, hpsi2)(hb, bv_le_av(v, L_5(p), w_5(p), c, hW), av_le_one(v, L_5(p), w_5(p), c, hW))
+  abbreviate Integrable_1 = Integrable{0, 0}(Real, toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace)), toContinuousENorm{0}(Real, toSeminormedAddGroup{0}(Real, toSeminormedAddCommGroup{0}(Real, toNonUnitalSeminormedRing{0}(Real, toNonUnitalSeminormedCommRing{0}(Real, toSeminormedCommRing{0}(Real, normedCommRing)))))))
+  abbreviate toMeasurableSpace_1 = toMeasurableSpace{0}(Real, measureSpace)
+  abbreviate Integrable_2 = Integrable_1(Real, toMeasurableSpace_1)
+  abbreviate volume_1 = volume{0}(Real, measureSpace)
+  abbreviate Integrable_3(c, p) = Integrable_2(psiA_2(c, p), volume_1)
+  abbreviate Integrable_4(c, p) = Integrable_2(psiC_2(c, p), volume_1)
+  abbreviate congrArg_4(c, p) = congrArg_1(psiA_2(c, p), psiC_2(c, p))
+  abbreviate symmetry_2(c, p) = symmetry{1}(condition_3, psiC_2(c, p), psiA_2(c, p), psiC_eq_psiA_1(c, p))
+  abbreviate mpr_3(c, p, hc, hw, hwL) = mpr{0}(Integrable_3(c, p), Integrable_4(c, p), id{0}(Eq_1(Integrable_3(c, p), Integrable_4(c, p)), congrArg_4(c, p)((a as "_a" : condition_3) ↦ Integrable_2(a, volume_1), symmetry_2(c, p))), psi_integrable(c, L_5(p), w_5(p), hc, hw, hwL))
+  abbreviate hPow_3 = hPow_1(instHPow_1(toPow_1(toNPow_1(instMonoid))))
+  abbreviate psiA_3(c, p, r) = psiA(c, p, r)
+  abbreviate map_3(c, p) = (r : Real) ↦ hPow_3(psiA_3(c, p, r), OfNat_ofNat_8)
+  abbreviate Integrable_5(c, p) = Integrable_2(map_3(c, p), volume_1)
+  abbreviate psiC_3(c, p, r) = psiC(c, L_6(p), w_6(p), r)
+  abbreviate map_4(c, p) = (r : Real) ↦ hPow_3(psiC_3(c, p, r), OfNat_ofNat_8)
+  abbreviate Integrable_6(c, p) = Integrable_2(map_4(c, p), volume_1)
+  abbreviate term_2(a, r) = a(r)
+  abbreviate map_5(a) = (r : Real) ↦ hPow_3(term_2(a, r), OfNat_ofNat_8)
+  abbreviate mpr_4(c, p, hc, hw, hwL) = mpr{0}(Integrable_5(c, p), Integrable_6(c, p), id{0}(Eq_1(Integrable_5(c, p), Integrable_6(c, p)), congrArg_4(c, p)((a as "_a" : condition_3) ↦ Integrable_2(map_5(a), volume_1), symmetry_2(c, p))), psi_sq_integrable(c, L_5(p), w_5(p), hc, hw, hwL))
+  abbreviate integral_1 = integral{0, 0}(Real, Real, normedAddCommGroup, toNormedSpace{0, 0}(Real, Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike)))
+  abbreviate integral_2 = integral_1(toMeasurableSpace_1)
+  abbreviate integral_3 = integral_2(restrict{0}(Real, toMeasurableSpace_1, volume_1, Ioi{0}(Real, instPreorder, OfNat_ofNat_3)))
+  abbreviate hAdd_14 = hAdd_1(instHAdd_1(instAdd), OfNat_ofNat_9)
+  abbreviate hMul_23 = hMul_2(OfNat_ofNat_7)
+  abbreviate hMul_24 = hMul_2(OfNat_ofNat_9)
+  abbreviate hAdd_15(c, p) = hAdd_14(hMul_23(log(hDiv_2(hMul_2(c, L_5(p)), hMul_24(w_5(p))))))
+  abbreviate le_13(c, p) = le_1(integral_3((r : Real) ↦ psiA_3(c, p, r)), hAdd_15(c, p))
+  abbreviate le_14(c, p) = le_1(integral_3((r : Real) ↦ psiC_3(c, p, r)), hAdd_15(c, p))
+  abbreviate map_6(c, p) = (a as "_a" : condition_3) ↦ le_1(integral_3((r : Real) ↦ term_2(a, r)), hAdd_14(hMul_23(log(hDiv_2(hMul_2(c, L_6(p)), hMul_24(w_6(p)))))))
+  abbreviate mpr_5(c, p, hc, hw, hwL) = mpr{0}(le_13(c, p), le_14(c, p), id{0}(Eq_1(le_13(c, p), le_14(c, p)), congrArg_4(c, p)(map_6(c, p), symmetry_2(c, p))), integral_psi_Ioi_le(c, L_5(p), w_5(p), hc, hw, hwL))
+  abbreviate integral_4 = integral_2(volume_1)
+  abbreviate hMul_25(p) = hMul_3(L_5(p))
+  abbreviate le_15(c, p) = le_1(integral_4(map_3(c, p)), hMul_25(p))
+  abbreviate le_16(c, p) = le_1(integral_4(map_4(c, p)), hMul_25(p))
+  abbreviate mpr_6(c, p) = mpr{0}(le_15(c, p), le_16(c, p), id{0}(Eq_1(le_15(c, p), le_16(c, p)), congrArg_4(c, p)((a as "_a" : condition_3) ↦ le_1(integral_4(map_5(a)), hMul_3(L_6(p))), symmetry_2(c, p))))
+  abbreviate mk_12(v, c, p, hW, hlam, hlam1, hl, hb, hc, hw, hwL, hcw, hpsi1, hpsi2) = mk_11(v, c, p, hW, hlam, hlam1, hl, hb, hc, hw, hwL, hcw, hpsi1, hpsi2)(mpr_3(c, p, hc, hw, hwL), mpr_4(c, p, hc, hw, hwL), mpr_5(c, p, hc, hw, hwL), mpr_6(c, p)(integral_psi_sq_le(c, L_5(p), w_5(p), hc, hw, hwL)), abs_vHatR_le_psiA(v, L_5(p), w_5(p), c, hW, p, reflexivity_2(p), reflexivity_3(p)))
+  abbreviate X_1(p) = X(p)
+  abbreviate step_1(v, c, p, hW, hlam, hlam1, hl, hX, hb, hc, hw, hwL, hcw, hpsi1) = have hpsi2 as "hψ2" : ∀ (r : Real), le_11(v, c, p, r) = (r : Real) ↦ mpr{0}(le_11(v, c, p, r), le_12(v, c, p, r), id_2(v, c, p, r), abs_VPhiR_le_psiA_1(v, c, p, hW)(r)) in mk_12(v, c, p, hW, hlam, hlam1, hl, hb, hc, hw, hwL, hcw, hpsi1, hpsi2)(abs_VPhiR_le_psiA_1(v, c, p, hW), PiX_continuous(X_1(p), X_pos(p)), PiX_abs_le(X_1(p), hX))
+  abbreviate step_2(v, c, p, hW, hlam, hlam1, hl, hX, hb, hc, hw, hwL) = have hcw : le_1(OfNat_ofNat_3, hDiv_2(c, w_3(p))) = div_nonneg_1(v, c, p, hW) in have hpsi1 as "hψ1" : ∀ (r : Real), le_8(v, c, p, r) = (r : Real) ↦ mpr{0}(le_8(v, c, p, r), le_9(v, c, p, r), id_1(v, c, p, r), abs_vHatR_le_psiA_1(v, c, p, hW, r)) in step_1(v, c, p, hW, hlam, hlam1, hl, hX, hb, hc, hw, hwL, hcw, hpsi1)
+  abbreviate step_3(v, c, p, hW, hlam, hlam1, hl, hX, hb, hc) = have hw : le_3(w_1(p)) = one_le_w(v, L(p), w_1(p), c, hW) in have hwL : le_1(hMul_3(w_2(p)), L_2(p)) = w8(v, L_2(p), w_2(p), c, hW) in step_2(v, c, p, hW, hlam, hlam1, hl, hX, hb, hc, hw, hwL)
+  abbreviate map_7(v, c, p, hW, hlam, hlam1) = (hl : le_4(p)) ↦ (hX : le_5(p)) ↦ (hb : le_6(v, p)) ↦ have hc : le_1(OfNat_ofNat_9, c) = four_le_c(v, L_1(p), w(p), c, hW) in step_3(v, c, p, hW, hlam, hlam1, hl, hX, hb, hc)
+  by (implicit v : condition_1) ↦ (implicit c : Real) ↦ (p : Setting) ↦ (hW : AdmWindow_1(v, c, p)) ↦ (hlam : lt_2(p)) ↦ (hlam1 : le_2(p)) ↦ map_7(v, c, p, hW, hlam, hlam1)
+end

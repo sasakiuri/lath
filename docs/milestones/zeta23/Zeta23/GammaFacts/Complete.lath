@@ -1,0 +1,51 @@
+-- Adapted from Anthropic's zeta23/Zeta23/GammaFacts/Complete.lean.
+-- Recovered from checked declarations at 6bb031d7ecd6f25331359cd20e5d4333f389da9b.
+-- Upstream notices follow.
+-- /-
+-- Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+-- Released under Apache 2.0 license as described in the file LICENSE.
+-- SPDX-License-Identifier: Apache-2.0
+-- -/
+-- /-
+-- Zeta23/GammaFacts/Complete.lean — assembly of H-Γ:
+-- All nine fields of Zeta23.GammaFacts ([eq:mufacts] + the Γ-halves of [eq:muints])
+-- are proved: even/smooth (Zeta23/GammaFacts.lean), monotoneOn/mu_zero_le/
+-- neg_one_lt_mu_zero/deriv_bound (Zeta23/GammaFacts/Mu.lean, via the digamma
+-- partial-fraction series), stirling (Zeta23/GammaFacts/StirlingVert.lean, C = 20/2π),
+-- int_mu/int_mu_sq (Zeta23/GammaFacts/IntMu.lean, from stirling + FTC).
+-- -/
+module Zeta23.GammaFacts.Complete
+import Zeta23.Hypotheses
+import Zeta23.GammaFacts
+import Zeta23.GammaFacts.Mu
+import Zeta23.GammaFacts.IntMu
+import Zeta23.GammaFacts.StirlingVert
+explicit arguments
+
+use "Zeta23.GammaFacts" as GammaFacts
+use "Zeta23.GammaFacts.mk" as mk
+use "Zeta23.MuFields.mu_deriv_bound" as mu_deriv_bound
+use "Zeta23.MuFields.mu_monotoneOn" as mu_monotoneOn
+use "Zeta23.MuFields.mu_zero_le" as mu_zero_le
+use "Zeta23.MuFields.neg_one_lt_mu_zero" as neg_one_lt_mu_zero
+use "Zeta23.MuInts.StirlingHyp" as StirlingHyp
+use "Zeta23.MuInts.int_mu_of_stirling" as int_mu_of_stirling
+use "Zeta23.MuInts.int_mu_sq_of_stirling" as int_mu_sq_of_stirling
+use "Zeta23.StirlingVert.mu_stirling" as mu_stirling
+use "Zeta23.mu_even" as mu_even
+use "Zeta23.mu_smooth" as mu_smooth
+
+-- Zeta23.MuInts.StirlingHyp → Zeta23.GammaFacts
+theorem gammaFacts_of_stirling as "Zeta23.gammaFacts_of_stirling"
+  show ∀ (hst : StirlingHyp), GammaFacts
+proof
+  abbreviate mk_1(hst) = mk(mu_even, mu_smooth, mu_monotoneOn, mu_zero_le, neg_one_lt_mu_zero, hst, mu_deriv_bound, int_mu_of_stirling(hst), int_mu_sq_of_stirling(hst))
+  by (hst : StirlingHyp) ↦ mk_1(hst)
+end
+
+-- Zeta23.GammaFacts
+theorem gammaFacts as "Zeta23.gammaFacts"
+  show GammaFacts
+proof
+  by gammaFacts_of_stirling(mu_stirling)
+end
