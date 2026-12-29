@@ -73,7 +73,7 @@ application.
 
 ### v0.16 · Sets, witnesses and inverse images
 
-**ST01** adds set-bounded quantifiers, images and preimages. Expand a
+**ST01** adds set-bounded quantifiers, [images and preimages](SetMaps.lath). Expand a
 bounded existential to see its witness and membership proof. **ST02**
 opens the two implications needed to prove equality by membership.
 

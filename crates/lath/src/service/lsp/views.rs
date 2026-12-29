@@ -94,7 +94,52 @@ pub(super) fn tokens(doc: &Document) -> Option<Value> {
     Some(json!({"resultId":format!("{}:{}",doc.version,doc.snapshot),"data":data}))
 }
 
+// The library compiler records the two sides of a bound before Lean runs.
+// Select the innermost containing expression using this document's offsets.
+fn bounded(doc: &Document, byte: usize) -> Option<Value> {
+    if !doc.source.contains('∈') || !doc.source.contains("namespace") {
+        return None;
+    }
+    let report = crate::mir::library::compile(&doc.source).ok()?;
+    let mir = &report["mir"];
+    if mir["extensions"]["boundedQuantifiers"] != 1 {
+        return None;
+    }
+    let spans: HashMap<_, _> = select::items(&mir["syntax"])
+        .iter()
+        .filter_map(|n| Some((n["id"].as_str()?, select::span(&n["span"])?)))
+        .collect();
+    let (node, range) = select::items(&mir["nodes"])
+        .iter()
+        .filter_map(|n| {
+            let bound = n.get("bounded")?;
+            let &[a, b] = spans.get(n["origin"].as_str()?)?;
+            (a..b).contains(&byte).then_some((bound, [a, b]))
+        })
+        .min_by_key(|(_, [a, b])| b - a)?;
+    let extract = |field: &str| {
+        let &[a, b] = spans.get(node[field].as_str()?)?;
+        doc.source.get(a..b)
+    };
+    let x = select::node(&report, &node["binder"])?["name"].as_str()?;
+    let q = node["quantifier"].as_str()?;
+    let op = node["connective"].as_str()?;
+    let set = extract("set")?;
+    let predicate = extract("predicate")?;
+    let membership = format!("{x} ∈ {set}");
+    let expanded = format!("{q} {x}, ({membership}) {op} ({predicate})");
+    Some(json!({
+        "contents":{"kind":"plaintext","value":expanded},
+        "range":doc.range(range)?,
+        "data":{"bounded":node,"membership":membership,"predicate":predicate,
+            "version":doc.version,"revision":doc.revision,"snapshot":doc.snapshot,"verified":false}
+    }))
+}
+
 pub(super) fn hover(doc: &Document, byte: usize) -> Option<Value> {
+    if let Some(view) = bounded(doc, byte) {
+        return Some(view);
+    }
     let report = completion::inspect(&doc.source, &doc.unit, doc.budget);
     let line = doc.lines.position(&doc.source, byte)?["line"].as_u64()? + 1;
     let mut owner = None;
@@ -238,6 +283,35 @@ pub(super) fn formatting(doc: &Document, reply: &Value) -> Option<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn membership_hover_selects_the_innermost_bound_in_this_revision() {
+        let src = include_str!("../../../../../docs/milestones/SetMaps.lath");
+        let text = format!(
+            "-- 𝔸\n{}",
+            src.replace(
+                "∀ x ∈ S, f(x) ∈ image(f, S)",
+                "∀ x ∈ S, ∃ y ∈ image(f, S), y = f(x)"
+            )
+        )
+        .replace('\n', "\r\n");
+        let doc = Document::new("file:///SetMaps.lath", 8, 11, text.clone(), None).unwrap();
+        for (fragment, expected) in [
+            (
+                "∀ x ∈ S, ∃ y",
+                "∀ x, (x ∈ S) → (∃ y ∈ image(f, S), y = f(x))",
+            ),
+            ("∃ y ∈ image", "∃ y, (y ∈ image(f, S)) ∧ (y = f(x))"),
+            ("y = f(x)", "∃ y, (y ∈ image(f, S)) ∧ (y = f(x))"),
+            ("∃ x ∈ S, f(x)", "∃ x, (x ∈ S) ∧ (f(x) = y)"),
+        ] {
+            let view = hover(&doc, text.find(fragment).unwrap()).unwrap();
+            assert_eq!(view["contents"]["value"], expected);
+            assert_eq!(view["data"]["revision"], doc.revision);
+            assert_eq!(view["data"]["verified"], false);
+        }
+        assert!(bounded(&doc, text.find("take x").unwrap()).is_none());
+    }
 
     #[test]
     fn source_backed_goal_and_highlighting() {

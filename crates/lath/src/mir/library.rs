@@ -116,6 +116,22 @@ fn expression(g: &mut Graph, scope: &Scope, owner: &str, n: usize) -> Result<Str
             }
             if g.kind(c[0]) == "quantifier" {
                 let quantifier = g.words(c[0]);
+                if g.text(c[2]) == "∈" {
+                    // The bound belongs to the outer context. The element is
+                    // available only in membership and the predicate.
+                    let set = expression(g, scope, &id, c[3])?;
+                    let mut nested = scope.clone();
+                    let x = bind(g, &mut nested, &id, c[1], "element")?;
+                    let element = &nested.get(g.text(c[1])).unwrap().0;
+                    let predicate = *c.last().unwrap();
+                    let body = expression(g, &nested, &id, predicate)?;
+                    let op = if quantifier == "∀" { "→" } else { "∧" };
+                    let bound = json!({"quantifier":quantifier, "binder":element, "set":g.origin(c[3]),
+                        "connective":op, "predicate":g.origin(predicate)});
+                    g.row_mut(&id)["form"] = json!("bounded");
+                    g.row_mut(&id)["bounded"] = bound;
+                    return Ok(format!("({quantifier} {x}, (({x} ∈ {set}) {op} {body}))"));
+                }
                 let typ = expression(g, scope, &id, c[3])?;
                 let mut nested = scope.clone();
                 let x = if g.text(c[1]) == "_" {
@@ -551,6 +567,9 @@ pub fn compile(source: &str) -> std::result::Result<Value, Error> {
         "extensions":{"libraryProofs":1},"verified":false,"errors":[]});
     if compiler.has_definitions {
         mir["extensions"]["libraryDefinitions"] = json!(1);
+    }
+    if graph.nodes.iter().any(|n| n.get("bounded").is_some()) {
+        mir["extensions"]["boundedQuantifiers"] = json!(1);
     }
     if !compiler.pointwise.is_empty() {
         mir["extensions"]["pointwise"] = json!(1);

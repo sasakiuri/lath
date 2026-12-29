@@ -92,6 +92,45 @@ The reverse reader recovers this step from `funext` without a role hint.
 As with other steps, the trace is a pending claim until the project checks
 the statement, proof term, dependencies and axioms.
 
+## Quantify over a set
+
+[SetMaps.lath](../milestones/SetMaps.lath) defines the image and
+preimage of a function `f : A → B` and proves that they agree with
+Mathlib's operations. Its [Lean counterpart](../milestones/SetMaps.lean)
+uses the usual image and preimage notation.
+
+| Written bound | Expanded condition | Proof obligation |
+| --- | --- | --- |
+| `∀ x ∈ S, P(x)` | `∀ x, (x ∈ S) → P(x)` | Introduce an element and a proof of membership. |
+| `∃ x ∈ S, P(x)` | `∃ x, (x ∈ S) ∧ P(x)` | Give a witness, its membership and the predicate in that order. |
+
+A typed binder `∀ x : A, P(x)` ranges over every element of `A`.
+For `S : Set A`, the extra condition `x ∈ S` is a proposition. For
+example, both 1 and 2 are natural numbers. Only 1 can witness membership
+in the singleton containing 1.
+
+```text
+  show ∀ x ∈ S, f(x) ∈ image(f, S)
+proof
+  take x
+  assume hx
+  by construction x, hx, reflexive(f(x))
+end
+```
+
+The image consists of those `y : B` for which
+`∃ x ∈ S, f(x) = y`. The preimage of `T : Set B` consists of
+those `x : A` for which `f(x) ∈ T`. The project checks the domain
+and the proof of membership, including for a previously chosen witness.
+
+The `boundedQuantifiers = 1` extension adds a `bounded` object to
+each corresponding expression. It records the quantifier and connective,
+the element binder identity and the syntax origins of the set and predicate.
+The compiler resolves the set in the outer scope. The element is fresh
+and available in the predicate. The reader contracts the generated
+expansion only when the tested element is exactly the quantified binder
+and the connective matches. Explicit typed binders remain explicit.
+
 ## Recover a manuscript from generated Lean
 
 The preview command `lath-preview library-import` accepts a JSON object

@@ -110,10 +110,27 @@ impl<'a> Line<'a> {
             } else {
                 self.binder()?
             };
-            self.need(":")?;
-            let typ = self.expr(d)?;
-            self.need(",")?;
-            format!("{q} {x} : {typ}, {}", self.expr(d)?)
+            if self.eat(",") {
+                // Only contract the exact membership test on this binder.
+                // Never drop an independent premise, or exchange ∧ with →.
+                self.need("(")?;
+                self.need("(")?;
+                if self.binder()? != x {
+                    return None;
+                }
+                self.need("∈")?;
+                let set = self.expr(d)?;
+                self.need(")")?;
+                self.need(if q == "∀" { "→" } else { "∧" })?;
+                let body = self.expr(d)?;
+                self.need(")")?;
+                format!("{q} {x} ∈ {set}, {body}")
+            } else {
+                self.need(":")?;
+                let typ = self.expr(d)?;
+                self.need(",")?;
+                format!("{q} {x} : {typ}, {}", self.expr(d)?)
+            }
         } else {
             let first = self.expr(d)?;
             if self.eat(")") {

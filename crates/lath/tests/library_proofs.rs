@@ -5,6 +5,71 @@ use serde_json::json;
 
 const EXAMPLE: &str = include_str!("../../../tests/formal/Alternatives.lath");
 
+const SET_MAPS: &str = include_str!("../../../docs/milestones/SetMaps.lath");
+
+#[test]
+fn set_bounds_recover_their_binder_membership_and_connective() {
+    let result = mir::library::compile(SET_MAPS).unwrap();
+    let mir = &result["mir"];
+    assert_eq!(mir["extensions"]["boundedQuantifiers"], 1);
+    let bounds = mir["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|n| n.get("bounded"))
+        .collect::<Vec<_>>();
+    assert_eq!(bounds.len(), 5);
+    for bound in bounds {
+        let op = if bound["quantifier"] == "∀" {
+            "→"
+        } else {
+            "∧"
+        };
+        assert_eq!(bound["connective"], op);
+        assert_ne!(bound["set"], bound["predicate"]);
+    }
+    let out = &result["emission"];
+    let back = recover(json!({"module":out["module"],"code":out["code"]}));
+    let source = back["source"].as_str().unwrap();
+    assert!(source.contains("∃ x ∈ S, f(x) = y"));
+    assert!(source.contains("∀ x ∈ S, x ∈ preimage(f, T)"));
+    assert!(source.contains("by construction x, hx, "));
+    // Recovered aliases have different byte lengths. Check the new source
+    // map against its own bytes and preserve the entire generated program.
+    assert_eq!(
+        back["emission"],
+        mir::library::compile(source).unwrap()["emission"]
+    );
+    for field in ["code", "names", "imports", "module"] {
+        assert_eq!(back["emission"][field], out[field]);
+    }
+    let code = out["code"].as_str().unwrap();
+    for (old, bad) in [
+        ("(«x» ∈ «S») ∧", "(«x» ∈ «S») →"),
+        ("(«x» ∈ «S») →", "(«x» ∈ «S») ∧"),
+        ("(«x» ∈ «S») ∧", "(«y» ∈ «S») ∧"),
+    ] {
+        let changed = code.replace(old, bad);
+        assert_ne!(changed, code);
+        let request = json!({"module":out["module"],"code":changed});
+        let rejected = mir::library::recover(&request.to_string()).unwrap();
+        assert_eq!(rejected["state"], "rejected");
+        assert!(rejected["emission"].is_null());
+    }
+}
+
+#[test]
+fn set_expression_is_outside_the_element_scope() {
+    for (old, new, error) in [
+        ("∃ x ∈ S", "∃ x ∈ x", "scope.unknown"),
+        ("∀ x ∈ S", "∀ S ∈ S", "scope.duplicate"),
+        ("∃ x ∈ S", "∃ y ∈ S", "scope.duplicate"),
+        ("by h\nend", "by x\nend", "scope.unknown"),
+    ] {
+        reject(&SET_MAPS.replace(old, new), error);
+    }
+}
+
 const POINTWISE: &str = include_str!("../../../docs/milestones/Pointwise.lath");
 
 #[test]

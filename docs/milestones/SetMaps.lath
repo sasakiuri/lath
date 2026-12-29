@@ -1,0 +1,87 @@
+module Examples.SetMaps
+import Mathlib.Data.Set.Image
+namespace Examples
+
+universe u
+universe v
+
+use Set as Sets
+use Set.image as directImage
+use Set.preimage as inverseImage
+use Eq.refl as reflexive
+
+define image
+  implicit A : Type(u)
+  implicit B : Type(v)
+  let f : A → B
+  let S : Sets(A)
+  type Sets(B)
+  value y ↦ ∃ x ∈ S, f(x) = y
+end
+
+define preimage
+  implicit A : Type(u)
+  implicit B : Type(v)
+  let f : A → B
+  let T : Sets(B)
+  type Sets(A)
+  value x ↦ f(x) ∈ T
+end
+
+theorem imageDefinition
+  implicit A : Type(u)
+  implicit B : Type(v)
+  let f : A → B
+  let S : Sets(A)
+  show image(f, S) = directImage(f, S)
+proof
+  by reflexive(image(f, S))
+end
+
+theorem preimageDefinition
+  implicit A : Type(u)
+  implicit B : Type(v)
+  let f : A → B
+  let T : Sets(B)
+  show preimage(f, T) = inverseImage(f, T)
+proof
+  by reflexive(preimage(f, T))
+end
+
+theorem sendMember
+  implicit A : Type(u)
+  implicit B : Type(v)
+  let f : A → B
+  let S : Sets(A)
+  show ∀ x ∈ S, f(x) ∈ image(f, S)
+proof
+  take x
+  assume hx
+  by construction x, hx, reflexive(f(x))
+end
+
+theorem findWitness
+  implicit A : Type(u)
+  implicit B : Type(v)
+  let f : A → B
+  let S : Sets(A)
+  let y : B
+  assume h : y ∈ image(f, S)
+  show ∃ x ∈ S, f(x) = y
+proof
+  by h
+end
+
+theorem pullMembership
+  implicit A : Type(u)
+  implicit B : Type(v)
+  let f : A → B
+  let S : Sets(A)
+  let T : Sets(B)
+  assume h : ∀ z ∈ S, f(z) ∈ T
+  show ∀ x ∈ S, x ∈ preimage(f, T)
+proof
+  take x
+  assume hx
+  by h(x, hx)
+end

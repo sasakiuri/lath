@@ -40,6 +40,15 @@ formatting can use these operations independently. Qualification exercises
 the wire protocol against a real process. It does not certify a particular
 editor build or plugin.
 
+In a standalone [library proof](library-proofs.md#quantify-over-a-set),
+hover inside a bounded quantifier to expand its membership condition.
+For example, in [SetMaps.lath](../milestones/SetMaps.lath), hovering on
+`∃ x ∈ S, f(x) = y` displays `∃ x, (x ∈ S) ∧ (f(x) = y)`. The response
+selects the innermost enclosing bound in the current snapshot and includes
+the binder and both syntax identities in `data.bounded`. This source
+view always reports `verified: false`. The external project still checks
+the definition, the witness and the proof.
+
 ### Standalone buffer identity and scope
 
 With the default launch command each URI identifies one open, standalone, in-memory Lath document.
