@@ -216,6 +216,41 @@ The preview does not infer family shapes from arbitrary functions or
 untyped proof steps. All three expressions remain pending until the
 project checks the elaborated types and proofs.
 
+## Compare a sum of squares with zero
+
+In [Squares.lath](../milestones/Squares.lath), `x(i) ^ 2` squares one
+coordinate. Write `(∑ i < n, x(i) ^ 2) ^ 2` to square the entire
+sum. Multiplication follows the square, so `a * b ^ 2` means
+`a * (b ^ 2)`. The exponent must be the literal `2`. A repeated
+suffix without parentheses fails. Selecting an abstract semigroup
+operation supplies no power operation. Lean checks the type and
+power instance in the project's imports.
+
+```lath
+show energy(n, x) = 0 ↔ ∀ j : Fin(n), x(j) = 0
+proof
+  by equivalence(zeroEntry(n, x), allZero(n, x))
+end
+```
+
+Here `equivalence` names `Iff.intro`. Its first argument proves the
+forward implication and its second proves the reverse implication.
+Like `→`, `↔` takes the remaining judgment on its right. Parenthesize
+a compound judgment on the left. A function `_ ↦ body` accepts one
+unused argument. It introduces no name into the body. For example,
+`i ↦ _ ↦ squareNonnegative(x(i))` proves nonnegativity at each index
+without using the proof of membership in the finite set.
+
+The optional MIR extensions `librarySquares = 1`,
+`libraryEquivalence = 1` and `anonymousFunctions = 1` retain,
+respectively, the base origin and exponent on a `square` expression,
+the left, right and operator origins in `equivalence`, and
+`anonymous = true` on a function. Hover on `^ 2` identifies its base.
+Hover on `↔` shows both implications. These views describe the
+written statement. The [independent Lean proof](../milestones/Squares.lean)
+checks both directions, including the empty sample and a sample with
+one nonzero coordinate.
+
 ## Prove a claim by natural induction
 
 A project proof can use the same two cases as an ordinary Lath proof.

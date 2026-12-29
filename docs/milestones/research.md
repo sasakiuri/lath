@@ -157,7 +157,11 @@ their [Lean counterparts](SignedOrder.lean). The
 explain the two signs in a product of inequalities.
 
 **IQ02** uses finite sums to prove that a sum of real squares
-vanishes exactly when each coordinate vanishes.
+vanishes exactly when each coordinate vanishes. The
+[manuscript](Squares.lath) bounds each square by the sum, and the
+[Lean reference](Squares.lean) checks the two implications separately.
+See [squares and equivalences](../specification/library-proofs.md#compare-a-sum-of-squares-with-zero)
+for the scope of the square and each direction of the proof.
 
 **Demo.** Locate the first nonzero input and use its square to prove
 $S>0$. Try to replace that premise with $n>0$. The nonempty zero-input

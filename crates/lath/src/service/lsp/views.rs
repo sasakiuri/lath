@@ -100,6 +100,8 @@ fn library_view(doc: &Document, byte: usize) -> Option<Value> {
     if !doc.source.contains("namespace")
         || !(doc.source.contains('∈')
             || doc.source.contains('∑')
+            || doc.source.contains('^')
+            || doc.source.contains('↔')
             || doc.source.contains("induction")
             || doc.source.contains('[')
             || doc.source.contains("Fin")
@@ -113,6 +115,8 @@ fn library_view(doc: &Document, byte: usize) -> Option<Value> {
     if mir["extensions"]["boundedQuantifiers"] != 1
         && mir["extensions"]["setMembership"] != 1
         && mir["extensions"]["finiteFamilies"] != 1
+        && mir["extensions"]["libraryEquivalence"] != 1
+        && mir["extensions"]["librarySquares"] != 1
         && mir["extensions"]["libraryInduction"] != 1
         && mir["extensions"]["libraryCalculations"] != 1
     {
@@ -127,6 +131,8 @@ fn library_view(doc: &Document, byte: usize) -> Option<Value> {
         .filter_map(|n| {
             let [a, b] = if let Some(view) = n.get("inclusion").or_else(|| n.get("equality")) {
                 select::span(&view["span"])?
+            } else if let Some(view) = n.get("equivalence") {
+                *spans.get(view["operator"].as_str()?)?
             } else if let Some(view) = n.get("induction") {
                 ["header", "baseLabel", "stepLabel"]
                     .iter()
@@ -137,7 +143,7 @@ fn library_view(doc: &Document, byte: usize) -> Option<Value> {
             } else {
                 if !matches!(
                     n["form"].as_str(),
-                    Some("finiteType" | "finiteAccess" | "finiteSum")
+                    Some("finiteType" | "finiteAccess" | "finiteSum" | "square")
                 ) {
                     n.get("bounded")?;
                 }
@@ -150,6 +156,25 @@ fn library_view(doc: &Document, byte: usize) -> Option<Value> {
         let &[a, b] = spans.get(origin.as_str()?)?;
         doc.source.get(a..b)
     };
+    if node["form"] == "square" {
+        let base = extract(&node["base"])?;
+        return Some(json!({
+            "contents":{"kind":"plaintext","value":format!("Square of {base}")},
+            "range":doc.range(range)?,
+            "data":{"base":base,"exponent":node["exponent"],"version":doc.version,
+                "revision":doc.revision,"snapshot":doc.snapshot,"verified":false}
+        }));
+    }
+    if let Some(view) = node.get("equivalence") {
+        let left = extract(&view["left"])?;
+        let right = extract(&view["right"])?;
+        let text = format!("Forward   ({left}) → ({right})\nBackward  ({right}) → ({left})");
+        return Some(json!({
+            "contents":{"kind":"plaintext","value":text}, "range":doc.range(range)?,
+            "data":{"equivalence":view,"version":doc.version,"revision":doc.revision,
+                "snapshot":doc.snapshot,"verified":false}
+        }));
+    }
     if let Some(view) = node.get("induction") {
         let input = select::node(&report, &view["input"])?["name"].as_str()?;
         let text = if range == select::span(&view["baseLabel"])? {

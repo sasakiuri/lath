@@ -403,6 +403,88 @@ fn set_expression_is_outside_the_element_scope() {
     }
 }
 
+const SQUARES: &str = include_str!("../../../docs/milestones/Squares.lath");
+
+#[test]
+fn squares_equivalences_and_unused_arguments_have_distinct_origins() {
+    let result = mir::library::compile(SQUARES).unwrap();
+    let graph = &result["mir"];
+    for marker in ["librarySquares", "libraryEquivalence", "anonymousFunctions"] {
+        assert_eq!(graph["extensions"][marker], 1);
+    }
+    let nodes = graph["nodes"].as_array().unwrap();
+    let squares: Vec<_> = nodes.iter().filter(|n| n["form"] == "square").collect();
+    assert_eq!(squares.len(), 6);
+    for square in squares {
+        assert_ne!(square["base"], square["origin"]);
+        assert!(square["base"].is_string());
+        assert_eq!(square["exponent"], 2);
+        assert_eq!(square["status"], "pending");
+    }
+    let pairs: Vec<_> = nodes.iter().filter_map(|n| n.get("equivalence")).collect();
+    assert_eq!(pairs.len(), 2);
+    for pair in pairs {
+        assert_ne!(pair["left"], pair["right"]);
+        assert!(pair["operator"].is_string());
+    }
+    assert_eq!(
+        nodes
+            .iter()
+            .filter(|n| n["form"] == "function" && n["anonymous"] == true)
+            .count(),
+        4
+    );
+    assert_eq!(
+        nodes.iter().filter(|n| n["form"] == "finiteAccess").count(),
+        3
+    );
+    let out = &result["emission"];
+    let code = out["code"].as_str().unwrap();
+    let back = recover(json!({"module":out["module"],"code":code}));
+    assert_eq!(back["emission"]["code"], code);
+    for part in ["x[0] ^ 2", "_ ↦", "↔ ∃", "↔ ∀"] {
+        assert!(back["source"].as_str().unwrap().contains(part), "{part}");
+    }
+    for (from, to) in [("^ 2", "^ 3"), ("↔", "⇔"), ("fun _ =>", "fun ? =>")] {
+        let changed = code.replacen(from, to, 1);
+        assert_ne!(changed, code);
+        let bad = recover(json!({"module":out["module"],"code":changed}));
+        assert_eq!(bad["state"], "rejected");
+        assert!(bad["emission"].is_null());
+    }
+}
+
+#[test]
+fn a_square_binds_one_operand_and_an_anonymous_argument_binds_no_name() {
+    for (before, after, error) in [
+        ("^ 2", "^ 3", "syntax.invalid"),
+        ("^ 2", "^ 2 ^ 2", "sum.grouping"),
+        ("x(j) ^ 2", "x(j) ^ 2 ^ 2", "syntax.invalid"),
+        ("x[0]", "x[1]", "index.outOfRange"),
+        ("_ ↦ reflexive(0)", "_ ↦ reflexive(_)", "syntax.invalid"),
+        ("_ ↦ reflexive(0)", "_ ↦ hidden", "scope.unknown"),
+    ] {
+        reject(&SQUARES.replacen(before, after, 1), error);
+    }
+    reject(
+        &OPERATIONS.replacen("a * b * c", "a * b ^ 2 * c", 1),
+        "algebra.grouping",
+    );
+    for term in [
+        "(∑ i < n, x(i) ^ 2) ^ 2",
+        "∑ i < n, x(i) * x(i) ^ 2",
+        "∑ i < n, (x(i) * x(i)) ^ 2",
+    ] {
+        let example = SQUARES.replacen("∑ i < n, x(i) ^ 2", term, 1);
+        let result = mir::library::compile(&example).unwrap();
+        let out = &result["emission"];
+        assert!(out["code"].is_string(), "{term}");
+        let back = recover(json!({"module":out["module"],"code":out["code"]}));
+        assert_eq!(back["emission"]["code"], out["code"], "{term}");
+        assert!(back["source"].as_str().unwrap().contains(term), "{term}");
+    }
+}
+
 const SUM_LAWS: &str = include_str!("../../../docs/milestones/SumLaws.lath");
 
 #[test]

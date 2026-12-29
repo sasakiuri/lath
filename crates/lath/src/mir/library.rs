@@ -114,16 +114,76 @@ fn reference(g: &mut Graph, scope: &Scope, owner: &str, n: usize) -> Result<Stri
     })
 }
 
+fn factor(
+    g: &mut Graph,
+    scope: &Scope,
+    owner: &str,
+    base: usize,
+    square: Option<usize>,
+) -> Result<String> {
+    let Some(suffix) = square else {
+        return expression(g, scope, owner, base);
+    };
+    // The summand consumes its own square. A second suffix must not
+    // silently change the base from that summand to the entire sum.
+    if g.one(base, "finiteSum").is_some() {
+        return reject(suffix, "sum.grouping");
+    }
+    // A chosen semigroup operation does not supply a power operation.
+    if algebra::selected(g, scope).is_some() {
+        return reject(suffix, "algebra.grouping");
+    }
+    let id = g.record(
+        suffix,
+        "expression",
+        json!({
+            "form":"square", "base":g.origin(base), "exponent":2, "status":"pending"
+        }),
+    );
+    g.edge(owner, "expression", &id);
+    let term = expression(g, scope, &id, base)?;
+    Ok(format!("({term} ^ 2)"))
+}
+
+fn factors(g: &mut Graph, scope: &Scope, owner: &str, parts: &[usize]) -> Result<String> {
+    let square = parts.get(1).copied().filter(|&n| g.kind(n) == "square");
+    let tails = &parts[1 + usize::from(square.is_some())..];
+    if !tails.is_empty() && tails.iter().any(|&n| g.text(g.children(n)[0]) == "*") {
+        if let Some(key) = algebra::selected(g, scope) {
+            if square.is_some() || tails.iter().any(|&n| g.children(n).len() > 2) {
+                return reject(parts[1], "algebra.grouping");
+            }
+            return algebra::product(g, scope, owner, parts, &key);
+        }
+    }
+    let mut term = factor(g, scope, owner, parts[0], square)?;
+    if tails.is_empty() {
+        return Ok(term);
+    }
+    for &tail in tails {
+        let args = g.children(tail);
+        let op = g.words(args[0]);
+        let right = factor(g, scope, owner, args[1], args.get(2).copied())?;
+        term.push_str(&format!(" {op} {right}"));
+    }
+    Ok(format!("({term})"))
+}
+
 fn expression(g: &mut Graph, scope: &Scope, owner: &str, n: usize) -> Result<String> {
     let c = g.children(n).to_vec();
     match g.kind(n) {
         "judgment" => {
             let id = g.record(n, "expression", json!({"status":"pending"}));
             g.edge(owner, "expression", &id);
-            if g.kind(c[0]) == "NAME" && c.len() >= 3 && g.text(c[1]) == "↦" {
+            if c.len() >= 3 && g.text(c[1]) == "↦" {
                 g.row_mut(&id)["form"] = json!("function");
                 let mut nested = scope.clone();
-                let x = bind(g, &mut nested, &id, c[0], "parameter")?;
+                let x = if g.text(c[0]) == "_" {
+                    g.row_mut(&id)["anonymous"] = json!(true);
+                    "_".to_owned()
+                } else {
+                    bind(g, &mut nested, &id, c[0], "parameter")?
+                };
                 let body = expression(g, &nested, &id, *c.last().unwrap())?;
                 return Ok(format!("(fun {x} => {body})"));
             }
@@ -165,22 +225,21 @@ fn expression(g: &mut Graph, scope: &Scope, owner: &str, n: usize) -> Result<Str
             }
             let next = *g.children(c[1]).last().unwrap();
             let right = expression(g, scope, &id, next)?;
-            Ok(format!("({first} → {right})"))
+            if g.kind(c[1]) == "equivalence" {
+                let parts = json!({"left":g.origin(c[0]),"right":g.origin(next),
+                    "operator":g.origin(g.children(c[1])[0])});
+                g.row_mut(&id)["equivalence"] = parts;
+                Ok(format!("({first} ↔ {right})"))
+            } else {
+                Ok(format!("({first} → {right})"))
+            }
         }
         "predicate" if g.text(c[0]) == "¬" => {
             let q = expression(g, scope, owner, c[1])?;
             Ok(format!("(¬ {q})"))
         }
-        "alternatives" | "conditions" | "predicate" | "quantity" | "factors" => {
-            if g.kind(n) == "factors"
-                && c[1..]
-                    .iter()
-                    .any(|&tail| g.text(g.children(tail)[0]) == "*")
-            {
-                if let Some(key) = algebra::selected(g, scope) {
-                    return algebra::product(g, scope, owner, &c, &key);
-                }
-            }
+        "factors" => factors(g, scope, owner, &c),
+        "alternatives" | "conditions" | "predicate" | "quantity" => {
             let mut term = expression(g, scope, owner, c[0])?;
             if c.len() == 1 {
                 return Ok(term);
@@ -842,6 +901,19 @@ fn lower(source: &str, lookup: bool) -> std::result::Result<Value, Error> {
             || (node.kind == "factorTail" && graph.text(node.children[0]) == "∩")
     }) {
         mir["extensions"]["setMembership"] = json!(1);
+    }
+    if graph
+        .nodes
+        .iter()
+        .any(|n| n["form"] == "function" && n["anonymous"] == true)
+    {
+        mir["extensions"]["anonymousFunctions"] = json!(1);
+    }
+    if graph.nodes.iter().any(|n| n["form"] == "square") {
+        mir["extensions"]["librarySquares"] = json!(1);
+    }
+    if graph.nodes.iter().any(|n| n.get("equivalence").is_some()) {
+        mir["extensions"]["libraryEquivalence"] = json!(1);
     }
     if graph.nodes.iter().any(|n| n.get("induction").is_some()) {
         mir["extensions"]["libraryInduction"] = json!(1);

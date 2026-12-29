@@ -1,0 +1,191 @@
+module Sample.Squares
+import Mathlib.Data.Real.Basic
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+namespace Sample
+
+use Finset.sum_nonneg as nonnegativeSum
+use Finset.single_le_sum as boundedBySum
+use Finset.mem_univ as amongAll
+use Finset.sum_eq_zero as sumOfZeros
+use Fin.sum_univ_zero as emptySum
+use Fin.sum_univ_one as oneTerm
+use sq_nonneg as squareNonnegative
+use sq_eq_zero_iff as squareZero
+use sq_pos_of_ne_zero as squarePositive
+use le_antisymm as squeeze
+use le_trans as compare
+use le_of_eq as weakEquality
+use lt_of_lt_of_le as strictThenWeak
+use ne_of_gt as positiveIsNonzero
+use Iff.intro as equivalence
+use Iff.mp as forward
+use Iff.mpr as backward
+use And.left as leftPart
+use WellFounded.has_min as minimum
+use wellFounded_lt as wellOrdered
+use Classical.byContradiction as contradiction
+use not_ne_iff as doubleNegation
+use not_exists as noWitness
+use Matrix.vecCons as cons
+use Matrix.vecEmpty as empty
+use Eq.refl as reflexive
+use one_ne_zero as oneNonzero
+use zero_lt_one as onePositive
+use Function.const as constant
+
+define energy
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  type ℝ
+  value ∑ i < n, x(i) ^ 2
+end
+
+theorem nonnegative
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  show 0 ≤ energy(n, x)
+proof
+  by nonnegativeSum(i ↦ _ ↦ squareNonnegative(x(i)))
+end
+
+theorem squareBound
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let j : Fin(n)
+  show x(j) ^ 2 ≤ energy(n, x)
+proof
+  by boundedBySum(i ↦ _ ↦ squareNonnegative(x(i)), amongAll(j))
+end
+
+theorem zeroSummand
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  assume h : energy(n, x) = 0
+  let j : Fin(n)
+  show x(j) ^ 2 = 0
+proof
+  by squeeze(compare(squareBound(n, x, j), weakEquality(h)), squareNonnegative(x(j)))
+end
+
+theorem zeroEntry
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  assume h : energy(n, x) = 0
+  let j : Fin(n)
+  show x(j) = 0
+proof
+  by forward(squareZero, zeroSummand(n, x, h, j))
+end
+
+theorem allZero
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  assume hx : ∀ j : Fin(n), x(j) = 0
+  show energy(n, x) = 0
+proof
+  by sumOfZeros(i ↦ _ ↦ backward(squareZero, hx(i)))
+end
+
+theorem zeroIff
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  show energy(n, x) = 0 ↔ ∀ j : Fin(n), x(j) = 0
+proof
+  by equivalence(zeroEntry(n, x), allZero(n, x))
+end
+
+theorem positiveAt
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let j : Fin(n)
+  assume hj : x(j) ≠ 0
+  show 0 < energy(n, x)
+proof
+  by strictThenWeak(squarePositive(hj), squareBound(n, x, j))
+end
+
+theorem firstNonzero
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  assume h : ∃ i : Fin(n), x(i) ≠ 0
+  show ∃ j : Fin(n), x(j) ≠ 0 ∧ (∀ i : Fin(n), x(i) ≠ 0 → ¬ i < j)
+proof
+  by minimum(wellOrdered, i ↦ x(i) ≠ 0, h)
+end
+
+theorem positiveOfSome
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  assume h : ∃ i : Fin(n), x(i) ≠ 0
+  show 0 < energy(n, x)
+proof
+  obtain j, found from firstNonzero(n, x, h)
+  by positiveAt(n, x, j, leftPart(found))
+end
+
+theorem someOfPositive
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  assume h : 0 < energy(n, x)
+  show ∃ i : Fin(n), x(i) ≠ 0
+proof
+  by contradiction(none ↦ positiveIsNonzero(h, allZero(n, x, i ↦ forward(doubleNegation, forward(noWitness, none, i)))))
+end
+
+theorem positiveIff
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  show 0 < energy(n, x) ↔ ∃ i : Fin(n), x(i) ≠ 0
+proof
+  by equivalence(someOfPositive(n, x), positiveOfSome(n, x))
+end
+
+theorem emptyEnergy
+  let x : Fin(0) → ℝ
+  show energy(0, x) = 0
+proof
+  by emptySum(i ↦ x(i) ^ 2)
+end
+
+theorem singleton
+  let x : Fin(1) → ℝ
+  show energy(1, x) = x[0] ^ 2
+proof
+  by oneTerm(i ↦ x(i) ^ 2)
+end
+
+define pulse
+  type Fin(3) → ℝ
+  value cons(0, cons(1, cons(0, empty)))
+end
+
+theorem pulseStart
+  show pulse[0] = 0
+proof
+  by reflexive(0)
+end
+
+theorem pulseEnd
+  show pulse[2] = 0
+proof
+  by reflexive(0)
+end
+
+theorem pulsePositive
+  show 0 < energy(3, pulse)
+proof
+  by positiveAt(3, pulse, 1, oneNonzero)
+end
+
+theorem zeroRow
+  show energy(1, constant(Fin(1), 0)) = 0
+proof
+  by allZero(1, constant(Fin(1), 0), _ ↦ reflexive(0))
+end
+
+theorem lengthDoesNotSuffice
+  show ¬ (∀ n : ℕ, 0 < n → ∀ x : Fin(n) → ℝ, 0 < energy(n, x))
+proof
+  by positive ↦ positiveIsNonzero(positive(1, onePositive, constant(Fin(1), 0)), zeroRow)
+end

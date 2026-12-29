@@ -196,7 +196,11 @@ impl<'a> Line<'a> {
             self.need(")")?;
             format!("∑ {index} < {upper}, {summand}")
         } else if self.eat("fun") {
-            let x = self.binder()?;
+            let x = if self.eat("_") {
+                "_".to_owned()
+            } else {
+                self.binder()?
+            };
             self.need("=>")?;
             format!("{x} ↦ {}", self.expr(d)?)
         } else if self.eat("¬") {
@@ -247,13 +251,16 @@ impl<'a> Line<'a> {
                 };
                 self.need(")")?;
                 format!("{first}[{entry}]")
+            } else if self.eat("^") {
+                self.need("2")?;
+                format!("{first} ^ 2")
             } else if self.eat(":") {
                 format!("({first} : {})", self.expr(d)?)
             } else {
                 let mut operators = String::new();
                 while let Some(op) = [
-                    "→", "∨", "∧", "=", "≠", "<", "≤", ">", "≥", "∈", "⊆", "∩", "+", "-", "*", "/",
-                    "•",
+                    "→", "↔", "∨", "∧", "=", "≠", "<", "≤", ">", "≥", "∈", "⊆", "∩", "+", "-", "*",
+                    "/", "•",
                 ]
                 .into_iter()
                 .find(|op| self.eat(op))
