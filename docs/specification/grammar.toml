@@ -13,6 +13,7 @@ pointwise = 1
 boundedQuantifiers = 1
 setMembership = 1
 algebra = 1
+libraryCalculations = 1
 explicitArguments = 1
 explicitFamilies = 2
 explicitImports = 1
@@ -126,7 +127,8 @@ libraryName = 'reference | TEXT'
 publishedName = '"as" TEXT'
 libraryClaim = 'proved NAME publishedName? NL libraryBinder* "show" judgment NL "proof" NL deduction "end" NL | "define" NAME publishedName? NL libraryBinder* "type" judgment NL "value" judgment NL "end" NL'
 algebraGroup = 'algebraStructure+ operationChoice?'
-algebraStructure = '"commutative" "semigroup" NAME "on" NAME NL | "commutative" "monoid" NAME "on" NAME NL'
+algebraStructure = 'algebraKind NAME "on" NAME NL'
+algebraKind = '"commutative" "semigroup" | "commutative" "monoid" | "semigroup" | "monoid"'
 operationChoice = '"use" "operation" NAME NL'
 libraryBinder = 'algebraGroup | "let" NAME ":" judgment NL | "implicit" NAME ":" judgment NL | "instance" judgment NL | "assume" NAME ":" judgment NL | "assume" "_" ":" judgment NL'
 judgment = 'NAME "↦" NL? judgment | quantifier NAME ":" judgment "," NL? judgment | quantifier NAME "∈" quantity "," NL? judgment | quantifier "_" ":" judgment "," NL? judgment | alternatives consequence?'
@@ -150,7 +152,9 @@ typeNote = '":" judgment'
 deduction = 'deductionStep* deductionEnd'
 deductionStep = '"pointwise" NAME NL | "take" NAME NL | "assume" NAME NL | "use" "instance" judgment NL | "let" "instance" judgment NL | "let" NAME "=" judgment NL | "obtain" NAME moreName+ "from" judgment NL | "have" NAME "by" judgment NL'
 membershipProof = '"by" "membership" NAME NL "forward" NAME NL deduction "backward" NAME NL deduction'
-deductionEnd = 'membershipProof | "by" "contradiction" NAME NAME NL | "by" "construction" judgment nextArgument+ NL | "by" judgment NL | separation | components'
+libraryCalculation = 'calculation NL quantity equalityLink+'
+equalityLink = '"=" quantity "by" judgment NL'
+deductionEnd = 'libraryCalculation | membershipProof | "by" "contradiction" NAME NAME NL | "by" "construction" judgment nextArgument+ NL | "by" judgment NL | separation | components'
 separation = '"cases" judgment NL "case" "left" NAME NL deduction "case" "right" NAME NL deduction'
 components = '"first" "part" NL deduction "second" "part" NL deduction'
 
@@ -219,6 +223,7 @@ libraryName = ["\"Example.ℓ2\"","A..B"]
 libraryClaim = ["theorem t\nshow ¬ ISP\nproof\nassume h\nby f(h)\nend","theorem t\nshow P\nproof\nby Lean exact h\nend"]
 publishedName = ["as \"ℓ2_separable\"", "as Geometry.point"]
 algebraGroup = ["commutative monoid m on A\ncommutative semigroup n on A\nuse operation m","use operation m"]
+algebraKind = ["commutative monoid", "commutative"]
 algebraStructure = ["commutative semigroup p on A","commutative monoid on A"]
 operationChoice = ["use operation p","use operation"]
 algebraLaw = ["associativity","mul_assoc"]
@@ -243,6 +248,8 @@ typeNote = [": Set(H)",":"]
 deduction = ["obtain T, e from operator\nby e(T)","obtain T, e from operator"]
 deductionStep = ["obtain M, closed, stable from property(H, infinite, T)","obtain M from property"]
 membershipProof = ["by membership x\nforward h\nby h\nbackward k\nby k","by membership x\nforward h\nby h"]
+libraryCalculation = ["calculation\na * b = b * a by p.commutativity(a, b)","calculation\n= b by h"]
+equalityLink = ["= y by reverse(h)","≤ y by h"]
 deductionEnd = ["by construction T, closed, stable","by contradiction h"]
 separation = ["cases h(M)\ncase left b\nby nb(b)\ncase right t\nby nt(t)","cases h\ncase left b\nby b"]
 components = ["first part\nby f(x)\nsecond part\nby g(x)","first part\nby p"]

@@ -55,6 +55,13 @@ the two views share the element and reverse the left and right sides.
 Each response identifies the selected branch and its own premise binder.
 The branch range covers the direction label and its deduction.
 
+Hover over a [calculation](library-proofs.md#calculate-with-named-laws)
+to see the selected equality with both sides written out. The view
+includes the reason and each law with its structure and carrier.
+`data.link` and `data.number` identify the step. `data.laws` holds
+the source law applications, possibly empty for a premise. As with
+membership, the view is scoped to this snapshot and is unverified.
+
 ### Standalone buffer identity and scope
 
 With the default launch command each URI identifies one open, standalone, in-memory Lath document.

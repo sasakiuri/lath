@@ -312,6 +312,50 @@ impl Compiler<'_> {
         }
     }
 
+    fn calculation(&mut self, n: usize, scope: &Scope, id: &str, indent: usize) -> Result<()> {
+        let fields = self.graph.children(n).to_vec();
+        self.line(fields[0], indent, "calc");
+        let mut left = fields[2];
+        for (i, &link) in fields[3..].iter().enumerate() {
+            let g = &mut self.graph;
+            let right = g.one(link, "quantity").unwrap();
+            let reason = g.one(link, "judgment").unwrap();
+            let key = g.record(
+                link,
+                "equalityLink",
+                json!({"number":i+1,"status":"pending"}),
+            );
+            g.edge(id, "link", &key);
+            // Only the first left operand is written. Subsequent links share
+            // the preceding right operand's identity, including in the view.
+            let lhs = if i == 0 {
+                expression(g, scope, &key, left)?
+            } else {
+                "_".to_owned()
+            };
+            let rhs = expression(g, scope, &key, right)?;
+            let start = g.nodes.len();
+            let proof = expression(g, scope, &key, reason)?;
+            let laws: Vec<_> = g.nodes[start..]
+                .iter()
+                .filter(|n| {
+                    n["kind"] == "algebraUse" && n["form"] != "operation" && n["form"] != "identity"
+                })
+                .map(|n| n["id"].clone())
+                .collect();
+            let range = [
+                g.tree[if i == 0 { left } else { link }].span[0],
+                g.tree[link].span[1],
+            ];
+            let entry = json!({"left":g.origin(left),"right":g.origin(right),
+                "reason":g.origin(reason),"laws":laws,"span":range});
+            g.row_mut(&key)["equality"] = entry;
+            self.line(link, indent + 1, &format!("{lhs} = {rhs} := {proof}"));
+            left = right;
+        }
+        Ok(())
+    }
+
     fn membership(
         &mut self,
         n: usize,
@@ -409,6 +453,7 @@ impl Compiler<'_> {
                 }
                 format!("⟨{}⟩", fields.join(", "))
             }
+            "libraryCalculation" => return self.calculation(head, &scope, &id, indent),
             "membershipProof" => return self.membership(head, scope, owner, &id, indent),
             "separation" | "components" => {
                 let branches = g.all(head, "deduction");
@@ -664,6 +709,9 @@ pub fn compile(source: &str) -> std::result::Result<Value, Error> {
     }
     if graph.nodes.iter().any(|n| n.get("algebra").is_some()) {
         mir["extensions"]["algebra"] = json!(1);
+    }
+    if graph.nodes.iter().any(|n| n.get("equality").is_some()) {
+        mir["extensions"]["libraryCalculations"] = json!(1);
     }
     if !compiler.pointwise.is_empty() {
         mir["extensions"]["pointwise"] = json!(1);

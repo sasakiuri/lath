@@ -87,7 +87,7 @@ witnesses at the step that fails.
 
 **AL01** gives an [operation](Operations.lath) a carrier and named laws. Start with a
 commutative semigroup, then add an identity for a commutative monoid.
-**AL02** lets an author cite the laws in a calculation and inspect
+**AL02** lets an author cite the laws in a [calculation](Calculations.lath) and inspect
 which structure supplies each step.
 
 **Demo.** Derive $a(bc)=b(ac)$ by reassociating, exchanging and

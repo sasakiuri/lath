@@ -21,6 +21,12 @@ At Lath `8e7b9c5`, the [import tests](../tests/test_import.py) exercise a restri
 
 For a future run, record the actual route for every row. **Natural** uses mathematical language. **Structured** exposes typed low-level steps. **Fallback** retains explicit Lean evidence for replay. **Unsupported** requires a diagnostic when no safe representation exists. Only count a conversion after rechecking both endpoints and comparing statements, proof evidence and axiom dependencies. Report natural rendering separately.
 
+[Calculations.lath](milestones/Calculations.lath) gives independent
+derivations of the two algebra statements. The [paired terms](milestones/Calculations.lean)
+and [direct citations](../tests/formal/AlgebraCitations.lean) allow
+separate comparisons of the proof steps and the polymorphic statements.
+These examples alone do not measure the whole-file import route.
+
 ## Whole-file baseline
 
 At `8e7b9c5` the unmodified Python importer parsed **0 of 5** complete files. In table order the first reported errors were at lines 548, 79, 38, 56 and 75. The initial notation scan encountered Lean uses of `·` outside the permitted calculation layout. This early rejection does not evaluate the ten individual declarations. No tactic or module code was executed. Reproduce with the [pinned dependencies](baseline/8e7b9c5.md).

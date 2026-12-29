@@ -94,17 +94,22 @@ pub(super) fn tokens(doc: &Document) -> Option<Value> {
     Some(json!({"resultId":format!("{}:{}",doc.version,doc.snapshot),"data":data}))
 }
 
-// The library compiler records written bounds and membership directions
+// The library compiler records written bounds, directions and calculations
 // before Lean runs. Select the innermost view on this document's offsets.
-fn set_view(doc: &Document, byte: usize) -> Option<Value> {
+fn library_view(doc: &Document, byte: usize) -> Option<Value> {
     if !doc.source.contains("namespace")
-        || !(doc.source.contains('∈') || doc.source.contains("membership"))
+        || !(doc.source.contains('∈')
+            || doc.source.contains("membership")
+            || doc.source.contains("calc"))
     {
         return None;
     }
     let report = crate::mir::library::compile(&doc.source).ok()?;
     let mir = &report["mir"];
-    if mir["extensions"]["boundedQuantifiers"] != 1 && mir["extensions"]["setMembership"] != 1 {
+    if mir["extensions"]["boundedQuantifiers"] != 1
+        && mir["extensions"]["setMembership"] != 1
+        && mir["extensions"]["libraryCalculations"] != 1
+    {
         return None;
     }
     let spans: HashMap<_, _> = select::items(&mir["syntax"])
@@ -114,7 +119,7 @@ fn set_view(doc: &Document, byte: usize) -> Option<Value> {
     let (node, range) = select::items(&mir["nodes"])
         .iter()
         .filter_map(|n| {
-            let [a, b] = if let Some(view) = n.get("inclusion") {
+            let [a, b] = if let Some(view) = n.get("inclusion").or_else(|| n.get("equality")) {
                 select::span(&view["span"])?
             } else {
                 n.get("bounded")?;
@@ -127,6 +132,30 @@ fn set_view(doc: &Document, byte: usize) -> Option<Value> {
         let &[a, b] = spans.get(origin.as_str()?)?;
         doc.source.get(a..b)
     };
+    if let Some(view) = node.get("equality") {
+        let left = extract(&view["left"])?;
+        let right = extract(&view["right"])?;
+        let reason = extract(&view["reason"])?;
+        let mut lines = vec![format!("{left} = {right}"), format!("by {reason}")];
+        for law in view["laws"].as_array()? {
+            let usage = select::node(&report, law)?;
+            let owner = select::node(&report, &usage["structure"])?;
+            let carrier = select::node(&report, &usage["carrier"])?;
+            lines.push(format!(
+                "{}.{} ({} {})",
+                owner["name"].as_str()?,
+                usage["form"].as_str()?,
+                owner["algebra"]["structure"].as_str()?,
+                carrier["name"].as_str()?
+            ));
+        }
+        return Some(json!({
+            "contents":{"kind":"plaintext","value":lines.join("\n")},
+            "range":doc.range(range)?,
+            "data":{"link":node["id"],"number":node["number"],"laws":view["laws"],
+                "version":doc.version,"revision":doc.revision,"snapshot":doc.snapshot,"verified":false}
+        }));
+    }
     if let Some(view) = node.get("inclusion") {
         let x = select::node(&report, &node["element"])?["name"].as_str()?;
         let h = select::node(&report, &node["premise"])?["name"].as_str()?;
@@ -159,7 +188,7 @@ fn set_view(doc: &Document, byte: usize) -> Option<Value> {
 }
 
 pub(super) fn hover(doc: &Document, byte: usize) -> Option<Value> {
-    if let Some(view) = set_view(doc, byte) {
+    if let Some(view) = library_view(doc, byte) {
         return Some(view);
     }
     let report = completion::inspect(&doc.source, &doc.unit, doc.budget);
@@ -307,6 +336,27 @@ mod tests {
     use super::*;
 
     #[test]
+    fn calculation_hover_expands_the_previous_side_and_names_the_law() {
+        let text = include_str!("../../../../../docs/milestones/Calculations.lath");
+        let doc = Document::new("file:///Calculations.lath", 3, 5, text.into(), None).unwrap();
+        let view = hover(&doc, text.find("p.commutativity(a, b)").unwrap()).unwrap();
+        assert_eq!(
+            view["contents"]["value"],
+            "a * b * c = b * a * c\nby applyMap(t ↦ t * c, p.commutativity(a, b))\np.commutativity (CommSemigroup A)"
+        );
+        assert_eq!(view["data"]["number"], 2);
+        assert_eq!(view["data"]["laws"].as_array().unwrap().len(), 1);
+        assert_eq!(view["data"]["verified"], false);
+        let other = hover(&doc, text.find("reverse(hz)").unwrap()).unwrap();
+        assert_eq!(other["data"]["laws"], json!([]));
+        assert_eq!(
+            other["contents"]["value"],
+            "1 * y = x * z * y\nby applyMap(t ↦ t * y, reverse(hz))"
+        );
+        assert!(library_view(&doc, text.find("theorem").unwrap()).is_none());
+    }
+
+    #[test]
     fn membership_hover_reverses_the_two_sides_with_the_direction() {
         let text = include_str!("../../../../../docs/milestones/Intersections.lath");
         let doc = Document::new("file:///Intersections.lath", 1, 1, text.into(), None).unwrap();
@@ -322,7 +372,7 @@ mod tests {
             assert_eq!(view["data"]["to"], to);
             assert_eq!(view["data"]["verified"], false);
         }
-        assert!(set_view(&doc, text.find("commonOutput").unwrap()).is_none());
+        assert!(library_view(&doc, text.find("commonOutput").unwrap()).is_none());
     }
 
     #[test]
@@ -351,7 +401,7 @@ mod tests {
             assert_eq!(view["data"]["revision"], doc.revision);
             assert_eq!(view["data"]["verified"], false);
         }
-        assert!(set_view(&doc, text.find("take x").unwrap()).is_none());
+        assert!(library_view(&doc, text.find("take x").unwrap()).is_none());
     }
 
     #[test]

@@ -5,8 +5,12 @@
 use super::{bind, expression, parameters::Parameters, quote, reject, text, Graph, Result, Scope};
 use serde_json::json;
 
-pub(super) const SEMIGROUP: &str = "_root_.CommSemigroup";
-pub(super) const MONOID: &str = "_root_.CommMonoid";
+pub(super) const STRUCTURES: [(&str, &str); 4] = [
+    ("commutative semigroup", "_root_.CommSemigroup"),
+    ("commutative monoid", "_root_.CommMonoid"),
+    ("semigroup", "_root_.Semigroup"),
+    ("monoid", "_root_.Monoid"),
+];
 
 // The local spelling, the field on the structure, explicit arity, needs a unit.
 pub(super) const MEMBERS: [(&str, &str, usize, bool); 6] = [
@@ -39,37 +43,48 @@ pub(super) fn group(
     let chosen = match choice {
         None if structures.len() > 1 => return reject(group, "algebra.ambiguous"),
         Some(name) => text(g, name),
-        None => text(g, g.children(structures[0])[2]),
+        None => text(g, g.children(structures[0])[1]),
     };
     let mut code = String::new();
     let mut selection = None;
     for n in structures {
         let c = g.children(n).to_vec();
-        let monoid = g.text(c[1]) == "monoid";
-        let class = if monoid { MONOID } else { SEMIGROUP };
-        let carrier = text(g, c[4]);
+        let kind = g.words(c[0]);
+        let (_, class) = STRUCTURES.iter().find(|(k, _)| *k == kind).unwrap();
+        let commutative = kind.starts_with("commutative ");
+        let monoid = kind.ends_with("monoid");
+        let carrier = text(g, c[3]);
         if !parameters.carrier(&carrier) {
-            return reject(c[4], "algebra.carrier");
+            return reject(c[3], "algebra.carrier");
         }
         let carrier_id = scope.get(&carrier).unwrap().0.clone();
-        let active = chosen == g.text(c[2]);
+        let active = chosen == g.text(c[1]);
         let argument = g.record(n, "argument", json!({"form":"algebra","selected":active}));
         g.edge(owner, "argument", &argument);
-        g.reference(&argument, c[4], scope);
-        let name = bind(g, scope, &argument, c[2], "operation")?;
-        let id = &scope.get(g.text(c[2])).unwrap().0;
+        g.reference(&argument, c[3], scope);
+        let name = bind(g, scope, &argument, c[1], "operation")?;
+        let id = &scope.get(g.text(c[1])).unwrap().0;
         let laws: Vec<_> = MEMBERS
             .iter()
-            .filter(|(law, _, arity, unit)| *law != "operation" && *arity > 0 && (monoid || !unit))
+            .filter(|(law, _, arity, unit)| {
+                *law != "operation"
+                    && *arity > 0
+                    && (monoid || !unit)
+                    && (commutative || *law != "commutativity")
+            })
             .map(|(law, field, _, _)| json!({"name":law,"field":field}))
             .collect();
         g.row_mut(id)["algebra"] = json!({
             "structure":class.trim_start_matches("_root_."),
             "carrier":carrier_id, "selected":active, "operation":"mul",
-            "laws":laws, "hasIdentity":monoid
+            "laws":laws, "hasIdentity":monoid, "commutative":commutative
         });
         if monoid {
-            g.row_mut(id)["algebra"]["extends"] = json!("CommSemigroup");
+            g.row_mut(id)["algebra"]["extends"] = json!(if commutative {
+                "CommSemigroup"
+            } else {
+                "Semigroup"
+            });
             g.row_mut(id)["algebra"]["identity"] = json!("one");
         }
         let carrier = quote(&carrier);
@@ -95,6 +110,9 @@ fn project(g: &mut Graph, owner: &str, node: usize, id: &str, member: &str) -> R
         return reject(node, "algebra.structure");
     };
     let (_, field, _, unit) = MEMBERS.iter().find(|(law, ..)| member == *law).unwrap();
+    if member == "commutativity" && data["commutative"] != true {
+        return reject(node, "algebra.commutativity");
+    }
     if *unit && data["hasIdentity"] != true {
         return reject(node, "algebra.identity");
     }

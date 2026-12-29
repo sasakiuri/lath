@@ -1,0 +1,40 @@
+module Examples.Calculations
+import Mathlib.Algebra.Group.Basic
+namespace Examples
+
+universe u
+use Eq.symm as reverse
+use congrArg as applyMap
+
+theorem exchange
+  implicit A : Type(u)
+  commutative semigroup p on A
+  let a : A
+  let b : A
+  let c : A
+  show a * (b * c) = b * (a * c)
+proof
+  calculation
+    a * (b * c) = a * b * c   by reverse(p.associativity(a, b, c))
+                = b * a * c   by applyMap(t ↦ t * c, p.commutativity(a, b))
+                = b * (a * c) by p.associativity(b, a, c)
+end
+
+theorem inverseUnique
+  implicit A : Type(u)
+  commutative monoid p on A
+  implicit x : A
+  implicit y : A
+  implicit z : A
+  assume hy : x * y = 1
+  assume hz : x * z = 1
+  show y = z
+proof
+  calculation
+    y = 1 * y       by reverse(p.leftIdentity(y))
+      = x * z * y   by applyMap(t ↦ t * y, reverse(hz))
+      = z * x * y   by applyMap(t ↦ t * y, p.commutativity(x, z))
+      = z * (x * y) by p.associativity(z, x, y)
+      = z * 1       by applyMap(t ↦ z * t, hy)
+      = z           by p.rightIdentity(z)
+end

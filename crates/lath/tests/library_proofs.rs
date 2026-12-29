@@ -7,6 +7,84 @@ const EXAMPLE: &str = include_str!("../../../tests/formal/Alternatives.lath");
 
 const OPERATIONS: &str = include_str!("../../../docs/milestones/Operations.lath");
 
+const CALCULATIONS: &str = include_str!("../../../docs/milestones/Calculations.lath");
+
+#[test]
+fn equality_links_share_endpoints_and_keep_the_law_applications() {
+    let report = mir::library::compile(CALCULATIONS).unwrap();
+    let mir = &report["mir"];
+    assert_eq!(mir["extensions"]["libraryCalculations"], 1);
+    let rows = mir["nodes"].as_array().unwrap();
+    let links: Vec<_> = rows
+        .iter()
+        .filter(|n| n["kind"] == "equalityLink")
+        .collect();
+    assert_eq!(links.len(), 9);
+    for (i, law) in [
+        "associativity",
+        "commutativity",
+        "associativity",
+        "leftIdentity",
+        "",
+        "commutativity",
+        "associativity",
+        "",
+        "rightIdentity",
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let n = if i < 3 { i + 1 } else { i - 2 };
+        let entry = &links[i]["equality"];
+        assert_eq!(links[i]["number"], n);
+        assert_eq!(links[i]["status"], "pending");
+        if n > 1 {
+            assert_eq!(entry["left"], links[i - 1]["equality"]["right"]);
+        }
+        if law.is_empty() {
+            assert_eq!(entry["laws"], json!([]));
+        } else {
+            let used = &entry["laws"][0];
+            let row = rows.iter().find(|n| n["id"] == *used).unwrap();
+            assert_eq!(row["form"], law);
+        }
+    }
+    let out = &report["emission"];
+    let back = recover(json!({"module":out["module"], "code":out["code"]}));
+    assert_eq!(back["emission"]["code"], out["code"]);
+    assert_eq!(
+        back["source"]
+            .as_str()
+            .unwrap()
+            .matches("calculation\n")
+            .count(),
+        2
+    );
+}
+
+#[test]
+fn exchange_requires_commutativity_even_inside_a_map() {
+    for kind in ["semigroup", "monoid"] {
+        reject(
+            &CALCULATIONS.replace(&format!("commutative {kind}"), kind),
+            "algebra.commutativity",
+        );
+    }
+    let plain = OPERATIONS
+        .split("theorem exchange")
+        .next()
+        .unwrap()
+        .replace("commutative semigroup", "semigroup");
+    let report = mir::library::compile(&plain).unwrap();
+    let out = &report["emission"];
+    let back = recover(json!({"module":out["module"], "code":out["code"]}));
+    assert!(back["source"]
+        .as_str()
+        .unwrap()
+        .contains("  semigroup p on A"));
+    assert_eq!(back["emission"]["code"], out["code"]);
+}
+
 #[test]
 fn named_structures_preserve_both_orders_and_inherited_laws() {
     let report = mir::library::compile(OPERATIONS).unwrap();

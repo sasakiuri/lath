@@ -99,16 +99,13 @@ impl<'a> Line<'a> {
         }
         let binding = self.binder()?;
         self.need(":")?;
-        let structure = match self.next()? {
-            algebra::SEMIGROUP => "semigroup",
-            algebra::MONOID => "monoid",
-            _ => return None,
-        };
+        let class = self.next()?;
+        let (structure, _) = algebra::STRUCTURES.iter().find(|(_, c)| *c == class)?;
         let carrier = self.binder()?;
         self.need(if active { "]" } else { ")" })?;
         Some((
             active,
-            format!("  commutative {structure} {binding} on {carrier}\n"),
+            format!("  {structure} {binding} on {carrier}\n"),
             binding,
         ))
     }
@@ -445,7 +442,7 @@ impl Request {
                     return None;
                 }
                 busy.insert(actual);
-            } else if matches!(token, algebra::SEMIGROUP | algebra::MONOID) {
+            } else if algebra::STRUCTURES.iter().any(|(_, c)| *c == token) {
                 continue;
             } else if let Some((owner, ..)) = projection(token) {
                 busy.insert(owner);
@@ -476,7 +473,8 @@ impl Request {
         let mut source = format!("module {}\n", self.module);
         let mut branches = Vec::new();
         let mut first = true;
-        for line in self.code.lines() {
+        let mut lines = self.code.lines().peekable();
+        while let Some(line) = lines.next() {
             let mut input = Line {
                 rest: line,
                 aliases: &self.aliases,
@@ -510,6 +508,43 @@ impl Request {
                     source.push('\n');
                     source.push_str(&declaration(cmd, &mut input, &mut self.roles, &namespace)?);
                     source.push('\n');
+                }
+                "calc" => {
+                    let pad = &line[..line.len() - line.trim_start().len()];
+                    if pad.len() > 128 {
+                        return None;
+                    }
+                    source.push_str(&format!("{pad}calculation\n"));
+                    let prefix = format!("{pad}  ");
+                    let mut first_link = true;
+                    while let Some(rest) = lines.peek().and_then(|s| s.strip_prefix(&prefix)) {
+                        let mut row = Line {
+                            rest,
+                            aliases: &self.aliases,
+                        };
+                        let left = if first_link {
+                            format!("{} ", row.expr(0)?)
+                        } else {
+                            row.need("_")?;
+                            String::new()
+                        };
+                        row.need("=")?;
+                        let right = row.expr(0)?;
+                        row.need(":=")?;
+                        let reason = row.expr(0)?;
+                        if !row.rest.is_empty() {
+                            return None;
+                        }
+                        source.push_str(&format!("{prefix}{left}= {right} by {reason}\n"));
+                        if source.len() > 1_048_576 {
+                            return None;
+                        }
+                        first_link = false;
+                        lines.next();
+                    }
+                    if first_link {
+                        return None;
+                    }
                 }
                 "end" => {
                     if !namespace.is_empty() {

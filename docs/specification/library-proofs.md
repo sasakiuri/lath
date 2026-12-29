@@ -227,8 +227,38 @@ ordinary parameters. The Lean term explicitly projects every product,
 unit and law from its owner, even if another local instance of the
 same type is available. The reverse reader checks the projection owner
 by re-emission. The project checks types and the actual instance and
-field arguments. This extension handles `CommSemigroup` and
-`CommMonoid` with the declared operations.
+field arguments. The shorter declarations `semigroup p on A` and
+`monoid p on A` omit commutativity. A use of `p.commutativity`
+then fails at the law name, even inside a larger expression.
+
+## Calculate with named laws
+
+In a direct proof, give each equality its own reason. For example,
+[Calculations.lath](../milestones/Calculations.lath) exchanges two
+factors under a third without assuming an identity.
+
+```text
+  calculation
+    a * (b * c) = a * b * c   by reverse(p.associativity(a, b))
+                = b * a * c   by applyMap(t ↦ t * c, p.commutativity(a, b))
+                = b * (a * c) by p.associativity(b, a, c)
+```
+
+Here `reverse` names `Eq.symm` and `applyMap` names `congrArg`.
+Write a left operand only on the first line. Both `calculation` and
+`calc` start the block. Each following line continues from the last
+right operand. The same rule allows an equation from a hypothesis,
+as in the inverse uniqueness proof in the example. Lean checks the
+instantiations, all intermediate equalities and both endpoints.
+
+With `libraryCalculations = 1`, each pending `equalityLink` has a
+one-based number within its block. Its `equality` stores the left,
+right and reason syntax identities, a half-open byte span and the
+`algebraUse` identities of law applications in the reason. Variables,
+multiplication and the unit alone do not count as law applications.
+Adjacent links share the syntax identity of their common endpoint.
+The reverse reader accepts the generated Lean `calc` fragment only
+when it reproduces the same code.
 
 ## Recover a manuscript from generated Lean
 
