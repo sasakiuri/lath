@@ -1613,6 +1613,20 @@ SUITES["FS01"] = Suite(
 )
 
 
+SUITES["FS02"] = Suite(
+    "tests.qualification_fs02",
+    (
+        "SumLaws.test_branch_hovers",
+        "SumLaws.test_changed_cases",
+        "SumLaws.test_checked_identities",
+        "SumLaws.test_repeated_position",
+    ),
+    (*FINITE_INPUTS, "docs/milestones/SumLaws.lath", "docs/milestones/SumLaws.lean",
+     "tests/formal/RepeatedIndex.lean"),
+    binaries=FINITE_BINARIES, executables=("lean", "lake", "git"),
+)
+
+
 SUITES["ST01"] = Suite(
     "tests.qualification_st01",
     (
