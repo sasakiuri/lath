@@ -1604,6 +1604,25 @@ SUITES["AL01"] = Suite(
 )
 
 
+SUITES["AL02"] = Suite(
+    "tests.qualification_al02",
+    (
+        "Calculations.test_calculations",
+        "Calculations.test_display",
+        "Calculations.test_missing_law",
+        "Calculations.test_real_specialization",
+    ),
+    tuple(dict.fromkeys((
+        *ALGEBRA_INPUTS, *SUITES["H02"].inputs, "tests/qualification_h02.py",
+        "docs/milestones/Calculations.lath", "docs/milestones/Calculations.lean",
+        "tests/formal/AlgebraCitations.lean", "tests/formal/RealSpecialization.lean",
+        "docs/mathlib-sample.md",
+    ))),
+    binaries=tuple(dict.fromkeys((*ALGEBRA_BINARIES, *SUITES["H02"].binaries))),
+    executables=("lean", "lake", "git"),
+)
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
