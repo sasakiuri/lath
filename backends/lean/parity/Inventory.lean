@@ -5,6 +5,7 @@ import Mathlib.Data.Set.Basic
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Algebra.Group.Basic
 import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Tactic
 
 /- Public comparison fixture. Inspect imports only. Neither this script nor
    Lean's pretty printer supplies terms to the Lath proof checker. -/
