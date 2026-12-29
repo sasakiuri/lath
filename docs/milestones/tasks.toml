@@ -709,12 +709,12 @@ title = "Rebuild the first eight Daugavet modules through ExactModuli"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["OA04"]
-status = "In Progress"
+status = "Done"
 acceptance = "Replace Model through ExactModuli, including clipping, bounds, slices, diameter and equivalent norms. Match every definition, private helper and proof against the reference. Recheck all three downstream targets. Reject an altered bound and a dropped infinite dimension hypothesis."
 verify = "python3 tools/qualify.py run OA05"
 evidence = "docs/evidence/OA05.md"
 commit = "c174b5566a4887fef5ba60250f0015585cbae466"
-issues = "Codex on work at /workspace/lath, base 7f2b5c2c8fcc170b266e447bd1cd06fef3c63535. Current replay stops at Foreign typed inventory after the observer changed. Compare all raw readings of the pinned original objects, bind both script digests and revalidate the archived qualification. Earlier evidence retained at its recorded revision."
+issues = "Rebuilt the eight bound modules and Main. Compared all 493 declarations, checked the two alternative proofs and accepted all three named targets. Nineteen construction modules still use upstream sources. Both original inventory streams also match the current observer in docs/evidence/FM3-observers.json."
 weight = 5
 
 [[task]]
@@ -737,12 +737,12 @@ title = "Rebuild the Daugavet product and concentration arguments"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["OA05"]
-status = "Blocked"
+status = "Done"
 acceptance = "Replace the ten modules from SliceCharacterization through Recovery. Preserve the full local dependency graph, integrability assumptions, finite sums and quantifiers. Replay the consumers and reject a changed tail estimate and stale import."
 verify = "python3 tools/qualify.py run OA06"
 evidence = "docs/evidence/OA06.md"
 commit = "ff200495a3a13b694d1d79d286c7115859882491"
-issues = "Codex on work at /workspace/lath, base 7f2b5c2c8fcc170b266e447bd1cd06fef3c63535. Revalidate OA05 after the current observer rejected the frozen inventory. Historical evidence retained at the tested revision."
+issues = "All 493 local declarations and three targets checked. The ten new modules account for 161 declarations. Nine construction modules remain for OA07."
 weight = 5
 
 [[task]]
@@ -751,12 +751,12 @@ title = "Develop the finite-dimensional construction in Lath"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["RP04"]
-status = "In Progress"
+status = "Done"
 acceptance = "Rebuild Blocks, Slots, Lemma1, Lemma2Setup, Lemma2Reach, Lemma2Split and Lemma2 in dependency order. Audit every local definition and proof, including the square bound, and replay their downstream uses. Reject a changed norm bound and a wrong index."
 verify = "python3 tools/qualify.py run RP06"
 evidence = "docs/evidence/RP06.md"
 commit = "1dfc89abc843e7d0f713891a14d64592014b8e16"
-issues = "Codex on work at /workspace/lath, base 7f2b5c2c8fcc170b266e447bd1cd06fef3c63535. Current replay stops at Foreign typed inventory after the observer changed. Compare all raw readings of the pinned original objects, bind both script digests and revalidate the archived qualification. Earlier evidence retained at its recorded revision."
+issues = "All 274 declarations in seven modules rebuilt with Main and Solution. All 600 local records reviewed. The comparator accepted 3/3. Tower, Construction and Limit remain upstream pending RP07. Both original inventory streams also match the current observer in docs/evidence/FM3-observers.json."
 weight = 5
 
 [[task]]
@@ -765,12 +765,12 @@ title = "Construct the Kadets-Werner space from Lath proofs"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["OA06"]
-status = "Blocked"
+status = "Done"
 acceptance = "Replace the remaining ten modules from FiniteCoordinates through Main. Recover the closed subspace, its properties and the final example. Recheck downstream uses with no original OAI proof object. Reject a missing probability instance or an altered slice witness."
 verify = "python3 tools/qualify.py run OA07"
 evidence = "docs/evidence/OA07.md"
 commit = "4f4ce0b384be5dab683270c0d00b4c37a0ef543a"
-issues = "Codex on work at /workspace/lath, base 7f2b5c2c8fcc170b266e447bd1cd06fef3c63535. Revalidate OA05 after the current observer rejected the frozen inventory. Historical evidence retained at the tested revision."
+issues = "All 493 local declarations and three targets passed, with no retained solution. Both instance and slice controls failed as required. Independent reproduction belongs to OA08."
 weight = 5
 
 [[task]]
@@ -779,12 +779,12 @@ title = "Construct the tower and prove its limit properties"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["RP06"]
-status = "Blocked"
+status = "Done"
 acceptance = "Replace Tower, Construction and Limit with native declarations and proofs. Recheck the recursion, embeddings, convergence and invariant-subspace argument against the pinned statements. Reject an omitted limit estimate and an unavailable tower field."
 verify = "python3 tools/qualify.py run RP07"
 evidence = "docs/evidence/RP07.md"
 commit = "153b1ff67205f960f61af251ade14cf138f157a3"
-issues = "Codex on work at /workspace/lath, base 7f2b5c2c8fcc170b266e447bd1cd06fef3c63535. Revalidate RP06 after the current observer rejected the frozen inventory. Historical evidence retained at the tested revision."
+issues = "Rebuilt Tower, Construction and Limit and reconciled all 600 local declarations. Both kernels accepted all three targets. Removing a limit bound or the rank lemma failed. Independent clean builds remain for RP08."
 weight = 5
 
 [[task]]
@@ -793,12 +793,12 @@ title = "Rebuild the complete OpenAI DaugavetModuli proof from Lath"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["OA07"]
-status = "Blocked"
+status = "Done"
 acceptance = "Regenerate all 28 solution modules in two clean roots. Require the unchanged comparison on exactly three targets, complete declaration and axiom inventories and no hidden source, fallback, original proof artifact or challenge dependency. Reject a stale module and a removed helper."
 verify = "python3 tools/qualify.py run OA08"
 evidence = "docs/evidence/OA08.md"
 commit = "1f893fe6898837b49841c58755c166eb34d3a8c0"
-issues = "Codex on work at /workspace/lath, base 7f2b5c2c8fcc170b266e447bd1cd06fef3c63535. Revalidate OA05 after the current observer rejected the frozen inventory. Historical evidence retained at the tested revision."
+issues = "Two fresh roots generated all 28 modules. The upstream comparator accepted 3/3 twice. All 493 declarations and the three-axiom boundary reconciled. The first control failure and corrected replay are retained."
 weight = 5
 
 [[task]]
@@ -807,12 +807,12 @@ title = "Rebuild the entire ISP proof without original proof modules"
 priority = "P2"
 milestone = "FM3"
 dependencies = ["RP05", "RP07"]
-status = "Blocked"
+status = "Done"
 acceptance = "In two clean roots regenerate Solution and all 11 Minimal modules from Lath. Reconcile all local declarations and transitive dependencies. Require all three challenge results with the original pins and checks, zero proof escapes and no original proof source or artifacts. Reject a stale object and a hidden original dependency."
 verify = "python3 tools/qualify.py run RP08"
 evidence = "docs/evidence/RP08.md"
 commit = "bb15096b8174717f59928632b0fb0dcddeddfcea"
-issues = "Codex on work at /workspace/lath, base 7f2b5c2c8fcc170b266e447bd1cd06fef3c63535. Revalidate RP06 after the current observer rejected the frozen inventory. Historical evidence retained at the tested revision."
+issues = "Both clean roots regenerated all 12 proof modules. All 600 local declarations reconciled and the same three challenge results passed both kernels with identical raw objects. Only the Statement interface was retained."
 weight = 5
 
 [[task]]
@@ -821,12 +821,12 @@ title = "Reproduce OpenAI's seven-eighths zeta statement"
 priority = "P2"
 milestone = "FM4"
 dependencies = ["OA08"]
-status = "Blocked"
+status = "In Progress"
 acceptance = "Replace OAI.NumberTheory.DirichletL.Nonvanishing with Lath on the OpenAI pin. Check the strict real-part threshold and the Riemann zeta conclusion against QuasiRiemannHypothesis.json. Reject a non-strict bound or an extra pole exclusion on the zeta theorem."
 verify = "python3 tools/qualify.py run OA09"
 evidence = ""
 commit = "81ff469cbb5854097d4fe31b9acf26ebdfac6a00"
-issues = "Codex on work at /workspace/lath, base 7f2b5c2c8fcc170b266e447bd1cd06fef3c63535. Revalidate OA05 after the current observer rejected the frozen inventory. Keep the isolated 81ff469c build for review once OA08 is restored."
+issues = "Codex on work at /workspace/lath, base 843caf7d340583cec2a8483f478a8b0f9d6f515d. The 81ff469c build finished 2,925 modules and passed all three negative controls. The origin observer rejected two realizations of CenteredMomentEnergyProfiles.lower.eq_def. Reproduce the mismatch and check the proof of every alternate copy before retrying."
 weight = 4
 
 [[task]]
@@ -835,12 +835,12 @@ title = "Transfer the workflow to the first zeta23 statement"
 priority = "P2"
 milestone = "FM4"
 dependencies = ["RP08"]
-status = "Blocked"
+status = "Done"
 acceptance = "On the separate zeta23 pin, reproduce two_thirds_on_critical_line in Lath with screened upstream lemma dependencies. Preserve the strict epsilon condition, threshold, interval and count coercion. Reject changing the interval to the cumulative one or reusing an ISP object."
 verify = "python3 tools/qualify.py run RP09"
 evidence = "docs/evidence/RP09.md"
 commit = "c7ca7315a15998e364315f1d3a329df1b8a57842"
-issues = "Codex on work at /workspace/lath, base 7f2b5c2c8fcc170b266e447bd1cd06fef3c63535. Revalidate RP06 after the current observer rejected the frozen inventory. Historical evidence retained at the tested revision."
+issues = "The interval target and typed proof matched. All 120 fresh builds and shared theorem occurrences were audited. The cumulative theorem was rejected as a substitute."
 weight = 4
 
 [[task]]
@@ -863,12 +863,12 @@ title = "Reproduce the seventeen zeta23 results and their proof dependencies"
 priority = "P2"
 milestone = "FM4"
 dependencies = ["RP09"]
-status = "Blocked"
+status = "In Progress"
 acceptance = "Enumerate the exact 17 targets from the pinned comparator. Require 17 matched top-level proofs and separately a clean rebuild of their entire project-local proof closure from Lath. Require unchanged checks, audited dependencies and no fallback. Reject a missing target, altered constant and original proof import."
 verify = "python3 tools/qualify.py run RP10"
 evidence = ""
 commit = ""
-issues = "Codex on work at /workspace/lath, base 7f2b5c2c8fcc170b266e447bd1cd06fef3c63535. Revalidate RP06 after the current observer rejected the frozen inventory. Preserve the independent entry pilot and candidate for review after RP09."
+issues = "Codex on work at /workspace/lath, base 843caf7d340583cec2a8483f478a8b0f9d6f515d. Both comparison kernels accepted the 17 entry proofs in the pilot. Run the clean entry qualification at fd238384 and rebuild the project-local proof dependencies separately. The physical scan reached an off-path tactic declaration in AdditiveCombination."
 weight = 5
 
 # Feature milestones. See features.md for the demonstration in each group.
