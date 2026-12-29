@@ -1427,6 +1427,22 @@ SUITES["AR01"] = Suite(
 )
 
 
+SUITES["AR02"] = Suite(
+    "tests.qualification_ar02",
+    (
+        "PolynomialIdentities.test_bounds",
+        "PolynomialIdentities.test_counterexamples",
+        "PolynomialIdentities.test_identity",
+        "PolynomialIdentities.test_inspection",
+    ),
+    tuple(dict.fromkeys((
+        *DIVISION_INPUTS, "docs/milestones/Polynomials.lath", "docs/milestones/Polynomials.lean",
+        "docs/milestones/LeastSquares.lean", "tests/formal_polynomials.py",
+    ))),
+    binaries=SUITES["H02"].binaries, executables=("lean", "lake"),
+)
+
+
 LOCAL_FACT_INPUTS = (
     *SIMPLIFICATION_INPUTS, "docs/milestones/LocalFacts.lath", "docs/milestones/LocalFacts.lean",
 )
