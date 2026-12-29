@@ -1,0 +1,234 @@
+module Fit.BestSlope
+import Fit.LossChange
+namespace Fit
+
+use Sample.energy as energy
+use Sample.nonnegative as nonnegative
+use Sample.zeroEntry as zeroEntry
+use Fit.cross as cross
+use Fit.loss as loss
+use Fit.gap as gap
+use Iff.mp as forward
+use Iff.mpr as backward
+use Eq.symm as reverse
+use Eq.trans as chain
+use congrArg as applyMap
+use mul_nonneg as nonnegativeProduct
+use sq_nonneg as nonnegativeSquare
+use sub_nonneg as nonnegativeDifference
+use le_of_le_of_eq as weakThenEqual
+use "div_mul_cancel₀" as cancelDenominator
+use ne_of_gt as positiveIsNonzero
+use mul_pos as positiveProduct
+use sq_pos_of_ne_zero as positiveSquare
+use sub_ne_zero as nonzeroDifference
+use sub_pos as positiveDifference
+use lt_of_lt_of_eq as strictThenEqual
+use Classical.byContradiction as contradiction
+use not_le_of_gt as excludesReverse
+use Finset.sum_eq_zero as sumOfZeros
+use MulZeroClass.zero_mul as zeroOnLeft
+use MulZeroClass.mul_zero as zeroOnRight
+use sub_eq_zero as zeroDifference
+use le_of_eq as weakEquality
+use lt_or_eq_of_le as strictOrEqual
+use Or.inl as firstCase
+use Or.inr as secondCase
+use And.intro as both
+use sub_sq_comm as exchangeSquare
+use sub_zero as subtractZero
+use sq as expandSquare
+use mul_assoc as associate
+use mul_comm as commute
+use sub_sub_cancel as undoDifference
+use sub_mul as distributeDifference
+
+define optimal
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let a : ℝ
+  type Prop
+  value ∀ t : ℝ, loss(n, x, y, a) ≤ loss(n, x, y, t)
+end
+
+theorem normalMinimum
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let a : ℝ
+  assume h : a * energy(n, x) = cross(n, x, y)
+  show optimal(n, x, y, a)
+proof
+  by t ↦ forward(nonnegativeDifference,
+    weakThenEqual(nonnegativeProduct(nonnegative(n, x), nonnegativeSquare(t - a)),
+      reverse(gap(n, x, y, t, a, h))))
+end
+
+theorem solveNormal
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  assume hs : 0 < energy(n, x)
+  show cross(n, x, y) / energy(n, x) * energy(n, x) = cross(n, x, y)
+proof
+  by cancelDenominator(cross(n, x, y), positiveIsNonzero(hs))
+end
+
+theorem bestSlope
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  assume hs : 0 < energy(n, x)
+  show optimal(n, x, y, cross(n, x, y) / energy(n, x))
+proof
+  by normalMinimum(n, x, y, cross(n, x, y) / energy(n, x), solveNormal(n, x, y, hs))
+end
+
+theorem uniqueBestSlope
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  assume hs : 0 < energy(n, x)
+  let t : ℝ
+  assume ht : t ≠ cross(n, x, y) / energy(n, x)
+  show loss(n, x, y, cross(n, x, y) / energy(n, x)) < loss(n, x, y, t)
+proof
+  by forward(positiveDifference,
+    strictThenEqual(positiveProduct(hs, positiveSquare(backward(nonzeroDifference, ht))),
+      reverse(gap(n, x, y, t, cross(n, x, y) / energy(n, x), solveNormal(n, x, y, hs)))))
+end
+
+theorem onlySlope
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  assume hs : 0 < energy(n, x)
+  let t : ℝ
+  assume ht : optimal(n, x, y, t)
+  show t = cross(n, x, y) / energy(n, x)
+proof
+  by contradiction(h ↦ excludesReverse(uniqueBestSlope(n, x, y, hs, t, h),
+    ht(cross(n, x, y) / energy(n, x))))
+end
+
+theorem crossZero
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  assume hs : energy(n, x) = 0
+  show cross(n, x, y) = 0
+proof
+  by sumOfZeros(i ↦ _ ↦ chain(applyMap(v ↦ v * y(i), zeroEntry(n, x, hs, i)),
+    zeroOnLeft(y(i))))
+end
+
+theorem normalAtZero
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  assume hs : energy(n, x) = 0
+  let a : ℝ
+  show a * energy(n, x) = cross(n, x, y)
+proof
+  calculation
+    a * energy(n, x)
+      = a * 0 by applyMap(v ↦ a * v, hs)
+      = 0 by zeroOnRight(a)
+      = cross(n, x, y) by reverse(crossZero(n, x, y, hs))
+end
+
+theorem flatLoss
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  assume hs : energy(n, x) = 0
+  let t : ℝ
+  let a : ℝ
+  show loss(n, x, y, t) = loss(n, x, y, a)
+proof
+  by forward(zeroDifference, chain(gap(n, x, y, t, a, normalAtZero(n, x, y, hs, a)),
+    chain(applyMap(v ↦ v * (t - a) ^ 2, hs), zeroOnLeft((t - a) ^ 2))))
+end
+
+theorem everySlope
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  assume hs : energy(n, x) = 0
+  let a : ℝ
+  show optimal(n, x, y, a)
+proof
+  by t ↦ weakEquality(flatLoss(n, x, y, hs, a, t))
+end
+
+theorem alternatives
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  show (0 < energy(n, x) ∧
+    optimal(n, x, y, cross(n, x, y) / energy(n, x)) ∧
+    (∀ t : ℝ, optimal(n, x, y, t) → t = cross(n, x, y) / energy(n, x))) ∨
+    (energy(n, x) = 0 ∧ (∀ a : ℝ, optimal(n, x, y, a)))
+proof
+  cases strictOrEqual(nonnegative(n, x))
+  case left hs
+    by firstCase(both(hs, both(bestSlope(n, x, y, hs), onlySlope(n, x, y, hs))))
+  case right hz
+    by secondCase(both(reverse(hz), everySlope(n, x, y, reverse(hz))))
+end
+
+theorem originGap
+  let S : ℝ
+  let a : ℝ
+  show S * (0 - a) ^ 2 = a * S * a
+proof
+  calculation
+    S * (0 - a) ^ 2
+      = S * (a - 0) ^ 2 by applyMap(v ↦ S * v, exchangeSquare(0, a))
+      = S * a ^ 2 by applyMap(v ↦ S * v ^ 2, subtractZero(a))
+      = S * (a * a) by applyMap(v ↦ S * v, expandSquare(a))
+      = S * a * a by reverse(associate(S, a, a))
+      = a * S * a by applyMap(v ↦ v * a, commute(S, a))
+end
+
+theorem fittedValue
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let a : ℝ
+  assume h : a * energy(n, x) = cross(n, x, y)
+  show loss(n, x, y, a) = loss(n, x, y, 0) - cross(n, x, y) * a
+proof
+  calculation
+    loss(n, x, y, a)
+      = loss(n, x, y, 0) - (loss(n, x, y, 0) - loss(n, x, y, a))
+        by reverse(undoDifference(loss(n, x, y, 0), loss(n, x, y, a)))
+      = loss(n, x, y, 0) - energy(n, x) * (0 - a) ^ 2
+        by applyMap(v ↦ loss(n, x, y, 0) - v, gap(n, x, y, 0, a, h))
+      = loss(n, x, y, 0) - (a * energy(n, x)) * a
+        by applyMap(v ↦ loss(n, x, y, 0) - v, originGap(energy(n, x), a))
+      = loss(n, x, y, 0) - cross(n, x, y) * a
+        by applyMap(v ↦ loss(n, x, y, 0) - v * a, h)
+end
+
+theorem scaledValue
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let a : ℝ
+  assume h : a * energy(n, x) = cross(n, x, y)
+  show loss(n, x, y, a) * energy(n, x) = loss(n, x, y, 0) * energy(n, x) - cross(n, x, y) * cross(n, x, y)
+proof
+  calculation
+    loss(n, x, y, a) * energy(n, x)
+      = (loss(n, x, y, 0) - cross(n, x, y) * a) * energy(n, x)
+        by applyMap(v ↦ v * energy(n, x), fittedValue(n, x, y, a, h))
+      = loss(n, x, y, 0) * energy(n, x) - (cross(n, x, y) * a) * energy(n, x)
+        by distributeDifference(loss(n, x, y, 0), cross(n, x, y) * a, energy(n, x))
+      = loss(n, x, y, 0) * energy(n, x) - cross(n, x, y) * (a * energy(n, x))
+        by applyMap(v ↦ loss(n, x, y, 0) * energy(n, x) - v,
+          associate(cross(n, x, y), a, energy(n, x)))
+      = loss(n, x, y, 0) * energy(n, x) - cross(n, x, y) * cross(n, x, y)
+        by applyMap(v ↦ loss(n, x, y, 0) * energy(n, x) - cross(n, x, y) * v, h)
+end
