@@ -821,12 +821,12 @@ title = "Reproduce OpenAI's seven-eighths zeta statement"
 priority = "P2"
 milestone = "FM4"
 dependencies = ["OA08"]
-status = "In Progress"
+status = "Implemented"
 acceptance = "Replace OAI.NumberTheory.DirichletL.Nonvanishing with Lath on the OpenAI pin. Check the strict real-part threshold and the Riemann zeta conclusion against QuasiRiemannHypothesis.json. Reject a non-strict bound or an extra pole exclusion on the zeta theorem."
 verify = "python3 tools/qualify.py run OA09"
 evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 292422e42f4d4fb8c0ad62b54e6782be7d2cc3ac. Pin the separate QuasiRiemannHypothesis challenge, audit its import closure and replace Nonvanishing in Lath. Keep the strict 7/8 threshold and exclude the Dirichlet pole assumption from the zeta statement. Check typed mutations and the original comparator."
+commit = "81ff469cbb5854097d4fe31b9acf26ebdfac6a00"
+issues = "Codex on work at /workspace/lath, base 292422e42f4d4fb8c0ad62b54e6782be7d2cc3ac. Run the complete fresh build of 2,924 selected modules plus the challenge. Inspect the matching strict bound, proof dependencies and both changed-statement controls before qualification."
 weight = 4
 
 [[task]]
@@ -835,12 +835,12 @@ title = "Transfer the workflow to the first zeta23 statement"
 priority = "P2"
 milestone = "FM4"
 dependencies = ["RP08"]
-status = "Implemented"
+status = "Done"
 acceptance = "On the separate zeta23 pin, reproduce two_thirds_on_critical_line in Lath with screened upstream lemma dependencies. Preserve the strict epsilon condition, threshold, interval and count coercion. Reject changing the interval to the cumulative one or reusing an ISP object."
 verify = "python3 tools/qualify.py run RP09"
-evidence = ""
+evidence = "docs/evidence/RP09.md"
 commit = "c7ca7315a15998e364315f1d3a329df1b8a57842"
-issues = "Codex on work at /workspace/lath, base f55d30f8414b442426ab2b40017636781c79423a. The first replay rejected RHLinalg.posIndex.congr_simp. The second inspects each physical occurrence and checks its type and proof against both the original and effective theorem. Recheck 120 builds and all controls."
+issues = "The interval target and typed proof matched. All 120 fresh builds and shared theorem occurrences were audited. The cumulative theorem was rejected as a substitute."
 weight = 4
 
 [[task]]
@@ -863,12 +863,12 @@ title = "Reproduce the seventeen zeta23 results and their proof dependencies"
 priority = "P2"
 milestone = "FM4"
 dependencies = ["RP09"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Enumerate the exact 17 targets from the pinned comparator. Require 17 matched top-level proofs and separately a clean rebuild of their entire project-local proof closure from Lath. Require unchanged checks, audited dependencies and no fallback. Reject a missing target, altered constant and original proof import."
 verify = "python3 tools/qualify.py run RP10"
 evidence = ""
 commit = ""
-issues = "Track cumulative, multiplicity and Dirichlet variants separately. Publish the first unsupported declaration in each dependency branch."
+issues = "Codex on work at /workspace/lath, base 81ff469cbb5854097d4fe31b9acf26ebdfac6a00. Translate all 17 ordered zeta23 targets, validate the comparator and enumerate the first uncovered declaration in each dependency branch. Require a second fresh build of the entire local closure."
 weight = 5
 
 # Feature milestones. See features.md for the demonstration in each group.

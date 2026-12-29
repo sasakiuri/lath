@@ -1,0 +1,30 @@
+  pinned headers 319 ef43e8abe2da65af97879b466513d77cff051eca051dd0fc7d1799a1f0939061
+  interval 117 upstream library modules plus ChallengeDeps ['two_thirds_on_critical_line']
+  lake build Solution Challenge
+test_cumulative_is_a_different_theorem (tests.qualification_rp09.Interval.test_cumulative_is_a_different_theorem) ...   correct cumulative proof rejected as interval a56f603e5d332c0cd4a924164fe03e2c6f40fb1ea5b40ef803c53425a7892125
+ok
+test_foreign_objects (tests.qualification_rp09.Interval.test_foreign_objects) ...   ISP pin and object rejected f5f5d6d688e9854c2e7802878c23016875f8a07f8876ecd52697e523f3c9c56c Stale object or build directory Zeta23/Final.olean
+ok
+test_import_boundary (tests.qualification_rp09.Interval.test_import_boundary) ...   forbidden import Solution
+  forbidden import Challenge
+  forbidden import Minimal.Main
+  forbidden import Zeta23.Unconditional
+ok
+test_interval (tests.qualification_rp09.Interval.test_interval) ...   lake env lean LathChallenge.lean
+  lake env lean LathAudit.lean
+  checked theorem copies 19 repeated names 4488 occurrences 4463 owned
+  interval a82c902122043dce7bda010e254255fb4c31dd136a0f17db11f68971d3dcc4b3 cumulative a56f603e5d332c0cd4a924164fe03e2c6f40fb1ea5b40ef803c53425a7892125
+  checked application Zeta23.thmA₁ Zeta23.zetaEF 8129b706d7ad35dd605181004a0cf83eef9103c7ebc6398b978ecba515236d9e
+  matching declarations 16 reachable dependencies 69799 local 2388 axioms ['Classical.choice', 'Quot.sound', 'propext']
+ok
+test_strict_positivity_threshold_and_count (tests.qualification_rp09.Interval.test_strict_positivity_threshold_and_count) ...   rejected epsilon epsilon > 0 → epsilon ≥ 0
+  rejected threshold T ≥ threshold → T > threshold
+  rejected count counted(T, 2 * T) → distinctOnLine(T, 2 * T)
+ok
+  report SHA256 6c13d760a0cac973a8758f599fca5b0f22b79438c56baf5612ff2352bf707359
+
+----------------------------------------------------------------------
+Ran 5 tests in 1303.295s
+
+OK
+Report SHA-256 5e0465aac0ed1ca895dd2a041f40b1e6c5a884fb17b0f0aa85e8e24ac6219510
