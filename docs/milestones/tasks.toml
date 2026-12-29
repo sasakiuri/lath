@@ -1203,12 +1203,12 @@ title = "Prove sum identities by induction and reindexing"
 priority = "P2"
 milestone = "v0.20"
 dependencies = ["FS01", "AR02"]
-status = "In Progress"
+status = "Done"
 acceptance = "Prove the odd-number sum through n terms equals n², including n = 0. Check splitting the last term, addition, subtraction, scalar extraction and invariance under a bijection. Reject a repeated index in a proposed permutation."
 verify = "python3 tools/qualify.py run FS02"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 94342957f5f4a272c3f20d13738590ea68610eab. Prove the first n odd numbers sum to n squared by natural induction. Check the last term, addition, subtraction, extraction and reversing three positions, with a failed noninjective map."
+evidence = "docs/evidence/FS02.md"
+commit = "747c47a8a370df4cca7f7fd2d02c0c242a92e1b3"
+issues = "All 14 terms match across three endpoints. The repeated-position control preserves both totals but violates injectivity. Natural induction is explicit in the manuscript and editor."
 weight = 4
 
 [[task]]
@@ -1217,12 +1217,12 @@ title = "Explain weak and strict inequality steps"
 priority = "P2"
 milestone = "v0.21"
 dependencies = ["AR01", "ML02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Display the factors, signs and exact premises when multiplying or combining inequalities. Preserve strictness for positive factors, reverse order for negative ones and allow only a weak conclusion for an arbitrary nonnegative factor. Reject a strict result at zero."
 verify = "python3 tools/qualify.py run IQ01"
 evidence = ""
 commit = ""
-issues = "Show unsolved sign conditions directly at the step. Keep the selected order instance in the checked application."
+issues = "Codex on work at /workspace/lath, base 747c47a8a370df4cca7f7fd2d02c0c242a92e1b3. Show the factor, order direction and sign premise at each weak or strict comparison. Reject strictness at zero and keep unsolved sign obligations local to the step."
 weight = 4
 
 [[task]]

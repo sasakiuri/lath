@@ -1,0 +1,75 @@
+test_branch_hovers (tests.qualification_fs02.SumLaws.test_branch_hovers) ...   branch induction n {'start': {'line': 81, 'character': 2}, 'end': {'line': 81, 'character': 13}} 'Natural number induction on n\nBase case and successor step'
+  branch case zero {'start': {'line': 82, 'character': 2}, 'end': {'line': 82, 'character': 11}} 'Base case\nProve the claim for n = 0'
+  branch case successor k prior {'start': {'line': 84, 'character': 2}, 'end': {'line': 84, 'character': 24}} 'Induction step\nprior assumes the claim for n = k\nProve it for n = k + 1'
+ok
+test_changed_cases (tests.qualification_fs02.SumLaws.test_changed_cases) ...   rejected case successor k k scope.duplicate [2264, 2265]
+  rejected by prior scope.unknown [2209, 2214]
+  rejected by nextSquare(n) scope.unknown [2535, 2536]
+  rejected induction nextSquare proof.induction [2188, 2198]
+  Lean rejected 'by sumThree(i ↦ 2 * position(i) + 1)' 'Fin Nat.zero'
+  Lean rejected '2 * position(i) + 2) = n * n' '2 * ↑i + 2'
+  Lean rejected '+ (2 * k) by splitLast' '+ 2 * k : Prop'
+  Lean rejected '= (∑ i < n, g(i)) - (∑ i < n, f(i))' 'SubtractionCommMonoid'
+  Lean rejected 'by reverse(multiplySum(allPositions, f, a + 1))' '(a + 1) *'
+ok
+test_checked_identities (tests.qualification_fs02.SumLaws.test_checked_identities) ...   Lath.theorem Indexed.splitLast type 0d38c2688f6cb3d3ec7856e6ec77f858f7fbbd7626ee569b8e66c135b471956c value 1fe9b37e9645f59afb499791b7125d4f3cc60de72de923a7b63d8626db504d63 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Indexed.addSums type 03db83496718eab6cd056aa8a9eca3dd7bf4c659cfa1ef5f70df6f0cca7b8871 value 82399c359d3a507af2d24dfbe5f7f77ea9ba745af8d1b3a0159bcb6994a140b0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Indexed.subtractSums type b1e5bf404cf6fe3c858bd9a1abd3f5854b6d530a628c252f05bf6926b5cf1dcd value 333e5bad8ea1cefe0fd3f95c2a863450c2fcb491802bbbc582b9d542e4ed5ad9 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Indexed.extract type d6020da2485f0c248c6641aa15e0498ef2477784dc10311db7bc65b9bf56bc75 value 9a4ffc1f7224922b8bbb022fce3e23d31a842068e29b28adb11733bdaa7d1802 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Indexed.nextSquare type a881420ffa9e256dbefff8b25c36d05777b120e7fa12660f89b09e1455f120fe value 4d2b5d1da4229a59a6f88a3a1500b5e0ffbbe287efd043a51e26b77831519275 axioms []
+  Lath.theorem Indexed.sumOdds type 877de7678d7ed3976ae3d905d8b245e6d0d6146a7a91228b6eeed3f5706179a6 value 9e1a68079289ad9435d40c7f373d6a40b752d8a2a3bcd6b0af512f07bc2fc11e axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Indexed.emptyOdds type 362899294f630512235397b5196b119d29b3c228ad3f21ff74e8bb0cadbccd11 value 8b3683c46ec84efcc621b7e1ece78cd27df0993ef216ef902f0633badcb486c4 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Indexed.rearrangement type 627dae8cc95dfa6d8809e06b9631cccebd933b725d0171b2a15bdb10708c3109 value e73b46bd5bed289159d6f05a180fcb1e5c71b5a23993b57ef60af4aa30586436 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Indexed.reverseThree type 2574bbadbe3123ebeb8a9b5c42c29e85b6f76101ea581f3d27be4b0a007ed20d value 88c612b4eb4eea42138070a0868b965f1910ea8a3b04bba69987786ebb868d5c axioms []
+  Lath.definition Indexed.xs type 1a220c74c168855f160ca126db5f3a3dfc8e1779b11bf5ecc4a4e7fd4b5fce1f value d1432974135003d65fd85eff072bbffe920d4f9262ffb13a9a6f59efbfcc3b18 axioms ['propext']
+  Lath.definition Indexed.ys type 1a220c74c168855f160ca126db5f3a3dfc8e1779b11bf5ecc4a4e7fd4b5fce1f value 1999132153cd006dfe3d14db46b9c07e54df88595785556ffd3fa0dea3ca8e71 axioms ['propext']
+  Lath.theorem Indexed.reversesPositions type 46ab5b902d7e47eb4af23c847148c75e5b059103b7ef0f1aa501f982829d5cd8 value e849f9a78df7a5521f6dcd2a1c2bc63b41aa090970af8f02909cbf277cca4b46 axioms ['propext']
+  Lath.theorem Indexed.reversedEnergy type 2fe7c283ad36516414330afa9215740cf39ad60e1a52d130c71d4f256f84a3ca value cc3b92317c4d2f2ff5bf44eb2c5752348acbe5781265a7be94cf247cbb24e9ad axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Indexed.reversedCross type f8dfd58a3f396210bbd5976262017222d16ef95078eaf293160d9f7b8231002c value 4cf1f1369cf54838065a2bd9e8b0cc731367ca3e4f96bd4009aefe4340902da4 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Indexed.splitLast type 0d38c2688f6cb3d3ec7856e6ec77f858f7fbbd7626ee569b8e66c135b471956c value 1fe9b37e9645f59afb499791b7125d4f3cc60de72de923a7b63d8626db504d63 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Indexed.addSums type 03db83496718eab6cd056aa8a9eca3dd7bf4c659cfa1ef5f70df6f0cca7b8871 value 82399c359d3a507af2d24dfbe5f7f77ea9ba745af8d1b3a0159bcb6994a140b0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Indexed.subtractSums type b1e5bf404cf6fe3c858bd9a1abd3f5854b6d530a628c252f05bf6926b5cf1dcd value 333e5bad8ea1cefe0fd3f95c2a863450c2fcb491802bbbc582b9d542e4ed5ad9 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Indexed.extract type d6020da2485f0c248c6641aa15e0498ef2477784dc10311db7bc65b9bf56bc75 value 9a4ffc1f7224922b8bbb022fce3e23d31a842068e29b28adb11733bdaa7d1802 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Indexed.nextSquare type a881420ffa9e256dbefff8b25c36d05777b120e7fa12660f89b09e1455f120fe value 4d2b5d1da4229a59a6f88a3a1500b5e0ffbbe287efd043a51e26b77831519275 axioms []
+  Lath.theorem Indexed.sumOdds type 877de7678d7ed3976ae3d905d8b245e6d0d6146a7a91228b6eeed3f5706179a6 value 9e1a68079289ad9435d40c7f373d6a40b752d8a2a3bcd6b0af512f07bc2fc11e axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Indexed.emptyOdds type 362899294f630512235397b5196b119d29b3c228ad3f21ff74e8bb0cadbccd11 value 8b3683c46ec84efcc621b7e1ece78cd27df0993ef216ef902f0633badcb486c4 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Indexed.rearrangement type 627dae8cc95dfa6d8809e06b9631cccebd933b725d0171b2a15bdb10708c3109 value e73b46bd5bed289159d6f05a180fcb1e5c71b5a23993b57ef60af4aa30586436 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Indexed.reverseThree type 2574bbadbe3123ebeb8a9b5c42c29e85b6f76101ea581f3d27be4b0a007ed20d value 88c612b4eb4eea42138070a0868b965f1910ea8a3b04bba69987786ebb868d5c axioms []
+  Lath.definition Indexed.xs type 1a220c74c168855f160ca126db5f3a3dfc8e1779b11bf5ecc4a4e7fd4b5fce1f value d1432974135003d65fd85eff072bbffe920d4f9262ffb13a9a6f59efbfcc3b18 axioms ['propext']
+  Lath.definition Indexed.ys type 1a220c74c168855f160ca126db5f3a3dfc8e1779b11bf5ecc4a4e7fd4b5fce1f value 1999132153cd006dfe3d14db46b9c07e54df88595785556ffd3fa0dea3ca8e71 axioms ['propext']
+  Lath.theorem Indexed.reversesPositions type 46ab5b902d7e47eb4af23c847148c75e5b059103b7ef0f1aa501f982829d5cd8 value e849f9a78df7a5521f6dcd2a1c2bc63b41aa090970af8f02909cbf277cca4b46 axioms ['propext']
+  Lath.theorem Indexed.reversedEnergy type 2fe7c283ad36516414330afa9215740cf39ad60e1a52d130c71d4f256f84a3ca value cc3b92317c4d2f2ff5bf44eb2c5752348acbe5781265a7be94cf247cbb24e9ad axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Indexed.reversedCross type f8dfd58a3f396210bbd5976262017222d16ef95078eaf293160d9f7b8231002c value 4cf1f1369cf54838065a2bd9e8b0cc731367ca3e4f96bd4009aefe4340902da4 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Indexed.splitLast type 0d38c2688f6cb3d3ec7856e6ec77f858f7fbbd7626ee569b8e66c135b471956c value 1fe9b37e9645f59afb499791b7125d4f3cc60de72de923a7b63d8626db504d63 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Indexed.addSums type 03db83496718eab6cd056aa8a9eca3dd7bf4c659cfa1ef5f70df6f0cca7b8871 value 82399c359d3a507af2d24dfbe5f7f77ea9ba745af8d1b3a0159bcb6994a140b0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Indexed.subtractSums type b1e5bf404cf6fe3c858bd9a1abd3f5854b6d530a628c252f05bf6926b5cf1dcd value 333e5bad8ea1cefe0fd3f95c2a863450c2fcb491802bbbc582b9d542e4ed5ad9 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Indexed.extract type d6020da2485f0c248c6641aa15e0498ef2477784dc10311db7bc65b9bf56bc75 value 9a4ffc1f7224922b8bbb022fce3e23d31a842068e29b28adb11733bdaa7d1802 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Indexed.nextSquare type a881420ffa9e256dbefff8b25c36d05777b120e7fa12660f89b09e1455f120fe value 4d2b5d1da4229a59a6f88a3a1500b5e0ffbbe287efd043a51e26b77831519275 axioms []
+  Lath.theorem Indexed.sumOdds type 877de7678d7ed3976ae3d905d8b245e6d0d6146a7a91228b6eeed3f5706179a6 value 9e1a68079289ad9435d40c7f373d6a40b752d8a2a3bcd6b0af512f07bc2fc11e axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Indexed.emptyOdds type 362899294f630512235397b5196b119d29b3c228ad3f21ff74e8bb0cadbccd11 value 8b3683c46ec84efcc621b7e1ece78cd27df0993ef216ef902f0633badcb486c4 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Indexed.rearrangement type 627dae8cc95dfa6d8809e06b9631cccebd933b725d0171b2a15bdb10708c3109 value e73b46bd5bed289159d6f05a180fcb1e5c71b5a23993b57ef60af4aa30586436 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Indexed.reverseThree type 2574bbadbe3123ebeb8a9b5c42c29e85b6f76101ea581f3d27be4b0a007ed20d value 88c612b4eb4eea42138070a0868b965f1910ea8a3b04bba69987786ebb868d5c axioms []
+  Lath.definition Indexed.xs type 1a220c74c168855f160ca126db5f3a3dfc8e1779b11bf5ecc4a4e7fd4b5fce1f value d1432974135003d65fd85eff072bbffe920d4f9262ffb13a9a6f59efbfcc3b18 axioms ['propext']
+  Lath.definition Indexed.ys type 1a220c74c168855f160ca126db5f3a3dfc8e1779b11bf5ecc4a4e7fd4b5fce1f value 1999132153cd006dfe3d14db46b9c07e54df88595785556ffd3fa0dea3ca8e71 axioms ['propext']
+  Lath.theorem Indexed.reversesPositions type 46ab5b902d7e47eb4af23c847148c75e5b059103b7ef0f1aa501f982829d5cd8 value e849f9a78df7a5521f6dcd2a1c2bc63b41aa090970af8f02909cbf277cca4b46 axioms ['propext']
+  Lath.theorem Indexed.reversedEnergy type 2fe7c283ad36516414330afa9215740cf39ad60e1a52d130c71d4f256f84a3ca value cc3b92317c4d2f2ff5bf44eb2c5752348acbe5781265a7be94cf247cbb24e9ad axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Indexed.reversedCross type f8dfd58a3f396210bbd5976262017222d16ef95078eaf293160d9f7b8231002c value 4cf1f1369cf54838065a2bd9e8b0cc731367ca3e4f96bd4009aefe4340902da4 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  induction on the length, including zero, split, add, subtract, extract and reverse
+  position order [2, 1, 0] preserves both totals at 6
+ok
+test_repeated_position (tests.qualification_fs02.SumLaws.test_repeated_position) ...   Lath.definition RepeatedIndex.xs type 1a220c74c168855f160ca126db5f3a3dfc8e1779b11bf5ecc4a4e7fd4b5fce1f value d1432974135003d65fd85eff072bbffe920d4f9262ffb13a9a6f59efbfcc3b18 axioms ['propext']
+  Lath.definition RepeatedIndex.ys type 1a220c74c168855f160ca126db5f3a3dfc8e1779b11bf5ecc4a4e7fd4b5fce1f value 1999132153cd006dfe3d14db46b9c07e54df88595785556ffd3fa0dea3ca8e71 axioms ['propext']
+  Lath.definition RepeatedIndex.repeatEnd type 2574bbadbe3123ebeb8a9b5c42c29e85b6f76101ea581f3d27be4b0a007ed20d value 17168989bd894c9d7098ae36880a9772f462b8335610b56bdae5dc4ff0e89ef1 axioms ['propext']
+  Lath.theorem RepeatedIndex.missingBijection type 2109c6c03c789a87021474b048860fc333bf76ee59c444cf4156d9e4d4c98fa2 value a9fadf1d6f7d1a4016d7e6987b5c3af5c9cc1d30e90c18853f5f0b7561a7f860 axioms ['propext']
+  Lath.theorem RepeatedIndex.sameEnergy type 5e2b794277534b6ecba2ddc3dd8e5719311273f3452da4d53e3c4bbeec72fa5c value 57a2699f7871346ea036ad4fc29015957d77afd6b6a6e6ccb1baf96fb48307dd axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem RepeatedIndex.sameCross type 79b213e9b96c4fc232f0b4833b8922d39643b8a4d11d8bffc1a40f0bfd697f03 value 9d23751edb0a3c5f6333492b42fb22c71d999a61adfe25e1ba0606a53820f92b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  [2, 1, 2] has both totals 6 but is not bijective
+  Lean rejected 'value cons(last(2), cons(includeEarlier(last(1)), cons(last(2), empty)))' 'Function.Involutive reverseThree'
+  Lean rejected 'rearrangement(3, reverseThree, reverseTwice' 'Function.Bijective reverseThree'
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 62.139s
+
+OK
+Report SHA-256 900b5dc6663ea78e0bada6699aec456b7e1ed01a5dc620437b9dcf0f1158853d
