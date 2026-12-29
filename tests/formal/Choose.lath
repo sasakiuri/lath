@@ -1,0 +1,13 @@
+module Examples.Chosen
+import Mathlib.Data.Set.Image
+namespace Examples
+
+use Set as Sets
+use Singleton.singleton as singleton
+use Eq.refl as reflexive
+
+theorem choose
+  show ∃ x ∈ (singleton(1) : Sets(ℕ)), x = 1
+proof
+  by construction 1, reflexive(1), reflexive(1)
+end

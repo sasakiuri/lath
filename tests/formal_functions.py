@@ -14,7 +14,7 @@ from tests.formal_scalars import PREVIEW, command
 from tools.formal_projects import digest, require
 
 
-def preview(source, *, accepted=True):
+def preview(source, *, accepted=True, library="Init.Data.Function"):
     proc = subprocess.run([PREVIEW, "library-proof"], input=source.encode(), capture_output=True,
                           timeout=60)
     result = json.loads(proc.stdout)
@@ -25,8 +25,9 @@ def preview(source, *, accepted=True):
         mir, out = result["mir"], result["emission"]
         require(mir["revision"] == digest(source.encode()) and mir["unit"] == out["module"]
                 and mir["verified"] is False, "Changed input")
-        require(out["imports"] == ["Init.Data.Function"] and out["code"].startswith(
-                "import «Init».«Data».«Function»\nset_option autoImplicit false\n"),
+        quoted = ".".join(f"«{part}»" for part in library.split("."))
+        require(out["imports"] == [library] and out["code"].startswith(
+                f"import {quoted}\nset_option autoImplicit false\n"),
                 "Foreign function library")
     else:
         require(proc.returncode == 2 and result["state"] == "rejected" and not result["complete"]
@@ -35,18 +36,18 @@ def preview(source, *, accepted=True):
     return result
 
 
-def recover(out):
+def recover(out, *, library="Init.Data.Function"):
     data = encode({"code": out["code"], "module": out["module"]})
     result = json.loads(command([PREVIEW, "library-import"], payload=data))
     require(result["state"] == "pending" and result["verified"] is False and not result["diagnostics"]
             and result["inputSHA256"] == digest(out["code"].encode()), "Unexpected reverse conversion")
-    replay = preview(result["source"])
+    replay = preview(result["source"], library=library)
     require(replay["emission"] == result["emission"] and replay["mir"] == result["mir"]
             and result["emission"]["code"] == out["code"], "Changed round trip")
     return result
 
 
-def inspect(code, expected, compiled):
+def inspect(code, expected, compiled, *, environment=None):
     """Check fixed test sources in a fresh environment before observing their terms."""
     require(all(re.fullmatch(r"[A-Za-z_][\w.]*", n, re.ASCII) for n in [*expected, *compiled]),
             "Unexpected inspection name")
@@ -54,7 +55,10 @@ def inspect(code, expected, compiled):
     require("version 4.19.0," in version and "commit 6caaee842e94" in version, "Wrong Lean pin")
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)
-        env = dict(os.environ, LEAN_PATH=str(path))
+        search = [str(path)]
+        if environment is not None:
+            search.extend(environment["LEAN_PATH"].split(os.pathsep))
+        env = dict(os.environ if environment is None else environment, LEAN_PATH=os.pathsep.join(search))
         (path / "Input.lean").write_text(code, encoding="utf-8")
         observer = ("import Input\n" + INSPECT.read_text()
                     + "\nrun_meta do Lath.Reference.inspectValues `Input "

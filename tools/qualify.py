@@ -1546,6 +1546,27 @@ SUITES["TY02"] = Suite(
 )
 
 
+SET_INPUTS = tuple(dict.fromkeys((
+    *FUNCTION_INPUTS, *SUITES["H02"].inputs, "tests/qualification_h02.py",
+    "tests/formal_sets.py", "docs/milestones/SetMaps.lath", "docs/milestones/SetMaps.lean",
+    "tests/formal/Choose.lath", "tests/formal/Outside.lean",
+)))
+SET_BINARIES = (*SUITES["H02"].binaries,
+                ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Data/Set/Image.olean")
+
+
+SUITES["ST01"] = Suite(
+    "tests.qualification_st01",
+    (
+        "SetMaps.test_changed_membership",
+        "SetMaps.test_checked_terms",
+        "SetMaps.test_editor_expansion",
+        "SetMaps.test_outside_witness",
+    ),
+    SET_INPUTS, binaries=SET_BINARIES, executables=("lean", "lake", "git"),
+)
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
