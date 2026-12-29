@@ -8,7 +8,7 @@ from tools import install, rebuild
 
 APPEND = {
     "src/incremental.rs": ("7c8ce732785c64b1fad8bbc673d4ddd08489b56a58b5916f351ed80617976ed5", "session.rs"),
-    "src/service.rs": ("fe8fd2086ef0631ce732da8af7a44150c7528df0eb6ef96426e562a88272355a", "units.rs"),
+    "src/service.rs": ("5c433950fe6dd63b703af9e84763e5e2504e77457920dffef3e615e040a0fe72", "units.rs"),
     "src/paper/claims.rs": ("b34f1f405deac95b201473e4e8045e239de8ee79d25b33c72fdcaca19fb2d30c", "check.rs"),
 }
 ADDITIONS = ("src/incremental/project.rs", "examples/linked_probe.rs")
