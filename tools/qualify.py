@@ -82,6 +82,7 @@ RUST_INPUTS = (
     "crates/lath/src/service/choices.rs",
     "crates/lath/src/service/cli.rs", "crates/lath/src/service/wire.rs",
     "crates/lath/src/service/diagnostics.rs", "crates/lath/src/service/select.rs",
+    "crates/lath/src/service/inequality.rs",
     "crates/lath/src/service/trial.rs", "crates/lath/src/service/compare.rs",
     "crates/lath/src/project_conversion.rs",
     "crates/lath/src/project_conversion/layout.rs",
@@ -1427,6 +1428,19 @@ SUITES["AR01"] = Suite(
         "RealDivision.test_roundtrip",
     ),
     DIVISION_INPUTS, binaries=SUITES["H02"].binaries, executables=("lean", "lake"),
+)
+
+
+SUITES["IQ01"] = Suite(
+    "tests.qualification_iq01",
+    (
+        "SignedOrder.test_display",
+        "SignedOrder.test_kernel_controls",
+        "SignedOrder.test_missing_signs",
+        "SignedOrder.test_roundtrip",
+    ),
+    (*DIVISION_INPUTS, "docs/milestones/SignedOrder.lath", "docs/milestones/SignedOrder.lean"),
+    binaries=SUITES["H02"].binaries, executables=("lean", "lake"),
 )
 
 
