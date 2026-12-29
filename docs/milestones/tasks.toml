@@ -1189,12 +1189,12 @@ title = "Index finite families and form bounded sums"
 priority = "P2"
 milestone = "v0.20"
 dependencies = ["TY01", "ST01"]
-status = "In Progress"
+status = "Done"
 acceptance = "Support Fin n and sums over 0 ≤ i < n. Retain index bounds, element types and duplicate observations. Check empty, singleton and repeated rows. Reject an out-of-range access and accidental index capture."
 verify = "python3 tools/qualify.py run FS01"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base cc332505911f817b1f3c796813970872aee5d38e. Keep the index and element types of bounded sums over Fin n. Check empty, singleton and repeated observations and reject out-of-range indices and capture."
+evidence = "docs/evidence/FS01.md"
+commit = "94342957f5f4a272c3f20d13738590ea68610eab"
+issues = "The ten typed declarations agree across three endpoints, including the empty family and repeated entries. See FS02 for sum laws and permutations."
 weight = 5
 
 [[task]]
@@ -1203,12 +1203,12 @@ title = "Prove sum identities by induction and reindexing"
 priority = "P2"
 milestone = "v0.20"
 dependencies = ["FS01", "AR02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Prove the odd-number sum through n terms equals n², including n = 0. Check splitting the last term, addition, subtraction, scalar extraction and invariance under a bijection. Reject a repeated index in a proposed permutation."
 verify = "python3 tools/qualify.py run FS02"
 evidence = ""
 commit = ""
-issues = "Use a reversed three-term family as the first reindexing example. Keep the bijection proof visible."
+issues = "Codex on work at /workspace/lath, base 94342957f5f4a272c3f20d13738590ea68610eab. Prove the first n odd numbers sum to n squared by natural induction. Check the last term, addition, subtraction, extraction and reversing three positions, with a failed noninjective map."
 weight = 4
 
 [[task]]

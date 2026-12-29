@@ -1,0 +1,62 @@
+test_bounds_and_scopes (tests.qualification_fs01.FiniteRows.test_bounds_and_scopes) ...   rejected f[0] index.proof [417, 418]
+  rejected f[k, h] scope.unknown [420, 421]
+  rejected xs[3] index.outOfRange [1045, 1046]
+  rejected xs(3) index.proof [1045, 1046]
+  rejected x[0] = 0 index.outOfRange [858, 859]
+  rejected ∑ i < i scope.unknown [509, 510]
+  rejected ∑ n < n scope.duplicate [505, 506]
+  rejected ∑ i < n, ∑ i < n scope.duplicate [516, 517]
+  rejected = x(i) scope.unknown [977, 978]
+ok
+test_changed_evidence (tests.qualification_fs01.FiniteRows.test_changed_evidence) ...   Lean rejected 'hk : k ≤ n' 'k < n : Prop'
+  Lean rejected 'value f[k + 1, hk]' 'k + 1 < n : Prop'
+  Lean rejected '∑ i < n + 1, x(i) * x(i)' 'Fin n : Type'
+  Lean rejected 'type ℕ\n  value f' 'ℕ : Type'
+  Lean rejected '= xs[1]' 'xs ⟨0, ⋯⟩ = xs ⟨1, ⋯⟩'
+  Lean rejected 'energy(3, xs) = 5' 'energy 3 xs = 5'
+  Lean rejected 'cross(3, xs, ys) = 4' 'cross 3 xs ys = 4'
+ok
+test_editor_bounds (tests.qualification_fs01.FiniteRows.test_editor_bounds) ...   hover Fin(0) {'start': {'line': 50, 'character': 10}, 'end': {'line': 50, 'character': 16}} 'Fin(0)\nNatural numbers below 0'
+  hover ∑ i < n, x(i) * y(i) {'start': {'line': 36, 'character': 8}, 'end': {'line': 36, 'character': 28}} '0 ≤ i < n\nFinset.sum over Fin(n)\nx(i) * y(i)'
+  hover f[k, hk] {'start': {'line': 21, 'character': 8}, 'end': {'line': 21, 'character': 16}} '0 ≤ k < n\nA\nby hk'
+  hover xs[2] {'start': {'line': 64, 'character': 15}, 'end': {'line': 64, 'character': 20}} '0 ≤ 2 < 3\nℕ\nby literal bound'
+ok
+test_positions (tests.qualification_fs01.FiniteRows.test_positions) ...   Lath.definition Examples.atPosition type b14aac1383ddafe2f8d61202eda8cd552591d7631d97e6511f910da897a25053 value 376193f796a49e74de108411d524814d8ce78b15431497286f0df2dc4dc591aa axioms []
+  Lath.definition Examples.energy type 89aae1f96b78275d6d65d3863979a249faa7fea9021dc2dac4551862c0e34e63 value eaf9d8dc9e48b9f165b110fef0b681e020559fa38894db7aac4e0a688d86b369 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Examples.cross type eda9b6e3610f7aaf8dbfd0d791097f939270a177889d0e577ce5f48a6525ca88 value 93556f901d34411551778cf889208e3e53df92da35e322d79f3e6a6db3b6f121 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Examples.xs type 1a220c74c168855f160ca126db5f3a3dfc8e1779b11bf5ecc4a4e7fd4b5fce1f value d1432974135003d65fd85eff072bbffe920d4f9262ffb13a9a6f59efbfcc3b18 axioms ['propext']
+  Lath.definition Examples.ys type 1a220c74c168855f160ca126db5f3a3dfc8e1779b11bf5ecc4a4e7fd4b5fce1f value 1999132153cd006dfe3d14db46b9c07e54df88595785556ffd3fa0dea3ca8e71 axioms ['propext']
+  Lath.theorem Examples.noRows type 9506f4bcc970a149d0976c7514c1c0653eee7e45f8a159c4e4cf99a0a41597bc value a299d3777fc11b7cfe826fc36db1efc83f89e64b74dabd0549706bb6ad10244b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Examples.oneValue type 74f93cea8061b921ef1d9ca36b23dcfdeb1cc9b12a080c144de731c2e4bcc6c1 value 080dcf22efe8c4b5bd9311459045e232cc74ecd86be14687fd3dca858018c239 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Examples.firstAndLast type b82a0f8e05e8d9fcadea49d5bc5c1312d0833d221c01d288917c8378986b6474 value 0f841befbdcc665ac256d4760d8164dd764adb9a684b6ac691e11cbcdb156687 axioms ['propext']
+  Lath.theorem Examples.repeatedEnergy type 48cf55a54a1dc5bf5e8ac790f01d96e320681771abf1c9e18f2e749755002ea5 value 4c599dd47f439c53f2933d05f50199fe399b6b6210b474566e9f15e0a6686625 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Examples.repeatedCross type 010ddcfed419fe3a9ebeb393d3fbd7eb27e64040db417a362107901e16658694 value 83a85ed27c71edc0ce46c82f4a87b0c16c8af7d94ded4b778a039902c00660b0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Examples.atPosition type b14aac1383ddafe2f8d61202eda8cd552591d7631d97e6511f910da897a25053 value 376193f796a49e74de108411d524814d8ce78b15431497286f0df2dc4dc591aa axioms []
+  Lath.definition Examples.energy type 89aae1f96b78275d6d65d3863979a249faa7fea9021dc2dac4551862c0e34e63 value eaf9d8dc9e48b9f165b110fef0b681e020559fa38894db7aac4e0a688d86b369 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Examples.cross type eda9b6e3610f7aaf8dbfd0d791097f939270a177889d0e577ce5f48a6525ca88 value 93556f901d34411551778cf889208e3e53df92da35e322d79f3e6a6db3b6f121 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Examples.xs type 1a220c74c168855f160ca126db5f3a3dfc8e1779b11bf5ecc4a4e7fd4b5fce1f value d1432974135003d65fd85eff072bbffe920d4f9262ffb13a9a6f59efbfcc3b18 axioms ['propext']
+  Lath.definition Examples.ys type 1a220c74c168855f160ca126db5f3a3dfc8e1779b11bf5ecc4a4e7fd4b5fce1f value 1999132153cd006dfe3d14db46b9c07e54df88595785556ffd3fa0dea3ca8e71 axioms ['propext']
+  Lath.theorem Examples.noRows type 9506f4bcc970a149d0976c7514c1c0653eee7e45f8a159c4e4cf99a0a41597bc value a299d3777fc11b7cfe826fc36db1efc83f89e64b74dabd0549706bb6ad10244b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Examples.oneValue type 74f93cea8061b921ef1d9ca36b23dcfdeb1cc9b12a080c144de731c2e4bcc6c1 value 080dcf22efe8c4b5bd9311459045e232cc74ecd86be14687fd3dca858018c239 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Examples.firstAndLast type b82a0f8e05e8d9fcadea49d5bc5c1312d0833d221c01d288917c8378986b6474 value 0f841befbdcc665ac256d4760d8164dd764adb9a684b6ac691e11cbcdb156687 axioms ['propext']
+  Lath.theorem Examples.repeatedEnergy type 48cf55a54a1dc5bf5e8ac790f01d96e320681771abf1c9e18f2e749755002ea5 value 4c599dd47f439c53f2933d05f50199fe399b6b6210b474566e9f15e0a6686625 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Examples.repeatedCross type 010ddcfed419fe3a9ebeb393d3fbd7eb27e64040db417a362107901e16658694 value 83a85ed27c71edc0ce46c82f4a87b0c16c8af7d94ded4b778a039902c00660b0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Examples.atPosition type b14aac1383ddafe2f8d61202eda8cd552591d7631d97e6511f910da897a25053 value 376193f796a49e74de108411d524814d8ce78b15431497286f0df2dc4dc591aa axioms []
+  Lath.definition Examples.energy type 89aae1f96b78275d6d65d3863979a249faa7fea9021dc2dac4551862c0e34e63 value eaf9d8dc9e48b9f165b110fef0b681e020559fa38894db7aac4e0a688d86b369 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Examples.cross type eda9b6e3610f7aaf8dbfd0d791097f939270a177889d0e577ce5f48a6525ca88 value 93556f901d34411551778cf889208e3e53df92da35e322d79f3e6a6db3b6f121 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Examples.xs type 1a220c74c168855f160ca126db5f3a3dfc8e1779b11bf5ecc4a4e7fd4b5fce1f value d1432974135003d65fd85eff072bbffe920d4f9262ffb13a9a6f59efbfcc3b18 axioms ['propext']
+  Lath.definition Examples.ys type 1a220c74c168855f160ca126db5f3a3dfc8e1779b11bf5ecc4a4e7fd4b5fce1f value 1999132153cd006dfe3d14db46b9c07e54df88595785556ffd3fa0dea3ca8e71 axioms ['propext']
+  Lath.theorem Examples.noRows type 9506f4bcc970a149d0976c7514c1c0653eee7e45f8a159c4e4cf99a0a41597bc value a299d3777fc11b7cfe826fc36db1efc83f89e64b74dabd0549706bb6ad10244b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Examples.oneValue type 74f93cea8061b921ef1d9ca36b23dcfdeb1cc9b12a080c144de731c2e4bcc6c1 value 080dcf22efe8c4b5bd9311459045e232cc74ecd86be14687fd3dca858018c239 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Examples.firstAndLast type b82a0f8e05e8d9fcadea49d5bc5c1312d0833d221c01d288917c8378986b6474 value 0f841befbdcc665ac256d4760d8164dd764adb9a684b6ac691e11cbcdb156687 axioms ['propext']
+  Lath.theorem Examples.repeatedEnergy type 48cf55a54a1dc5bf5e8ac790f01d96e320681771abf1c9e18f2e749755002ea5 value 4c599dd47f439c53f2933d05f50199fe399b6b6210b474566e9f15e0a6686625 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Examples.repeatedCross type 010ddcfed419fe3a9ebeb393d3fbd7eb27e64040db417a362107901e16658694 value 83a85ed27c71edc0ce46c82f4a87b0c16c8af7d94ded4b778a039902c00660b0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  [(1, 2), (2, 1), (1, 2)] energy 6
+  [(1, 2), (2, 1), (1, 2)] cross 6
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 48.473s
+
+OK
+Report SHA-256 71b2323d93cab92f4235b2b51f8044af43ea701b1e7811313f4c44d08e8ae27d
