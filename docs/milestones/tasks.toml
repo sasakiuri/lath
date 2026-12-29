@@ -821,12 +821,12 @@ title = "Reproduce OpenAI's seven-eighths zeta statement"
 priority = "P2"
 milestone = "FM4"
 dependencies = ["OA08"]
-status = "In Progress"
+status = "Implemented"
 acceptance = "Replace OAI.NumberTheory.DirichletL.Nonvanishing with Lath on the OpenAI pin. Check the strict real-part threshold and the Riemann zeta conclusion against QuasiRiemannHypothesis.json. Reject a non-strict bound or an extra pole exclusion on the zeta theorem."
 verify = "python3 tools/qualify.py run OA09"
 evidence = ""
-commit = "81ff469cbb5854097d4fe31b9acf26ebdfac6a00"
-issues = "Codex on work at /workspace/lath, base 843caf7d340583cec2a8483f478a8b0f9d6f515d. The 81ff469c build finished 2,925 modules and passed all three negative controls. The origin observer rejected two realizations of CenteredMomentEnergyProfiles.lower.eq_def. Reproduce the mismatch and check the proof of every alternate copy before retrying."
+commit = "b54eeada58ad884167a0a3f03368590f238479c0"
+issues = "Codex on work at /workspace/lath, base 843caf7d340583cec2a8483f478a8b0f9d6f515d. The first complete build at 81ff469c exposed two copies of lower.eq_def with different private splitter names. The pinned minimal reproduction now checks both helpers. Repeat all 2,925 modules and verify the strict threshold, helper bodies and altered claims."
 weight = 4
 
 [[task]]
