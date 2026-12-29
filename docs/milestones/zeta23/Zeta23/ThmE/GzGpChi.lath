@@ -1,0 +1,759 @@
+-- Adapted from Anthropic's zeta23/Zeta23/ThmE/GzGpChi.lean.
+-- Recovered from checked declarations at 6bb031d7ecd6f25331359cd20e5d4333f389da9b.
+-- Upstream notices follow.
+-- /-
+-- Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+-- Released under Apache 2.0 license as described in the file LICENSE.
+-- SPDX-License-Identifier: Apache-2.0
+-- -/
+-- /-
+-- Zeta23/ThmE/GzGpChi.lean — the H-EF(χ) bridge for L(s,χ).
+--
+-- [thm:E] proof (i): "Proposition [prop:EF] holds for W_χ(f,g) := Σ_ρ m_ρ h_f(γ_ρ) conj(h_g(conj γ_ρ))
+-- (zeros of L(s,χ)) with ν_X replaced by ν_{X,χ} := μ_χ + P_{X,χ} … Since ν_{X,χ} is real, G is again
+-- real symmetric."  Exactly as for ζ: instantiate the hypothesis ExplicitFormulaPaperChi κ q c Z at
+-- (f_k, f_l); the zero side is Z.Gz verbatim (Zeta23.GzGp.Gz_eq_W, density-independent), the prime side is
+-- GpChi (Zeta23/ThmE/AssemblyQ.lean) because φ̂ is real on ℝ (Zeta23.GzGp.phiHat_ofReal) and nuXc is
+-- real-valued by construction.  Consumed by the thmE gates (hGzGp).
+-- -/
+module Zeta23.ThmE.GzGpChi
+import Zeta23.Hypotheses.GzGp
+import Zeta23.ThmE.AssemblyQ
+explicit arguments
+
+use "AddCommGroup.toDivisionAddCommMonoid" as toDivisionAddCommMonoid
+use "AddCommMonoid.toAddMonoid" as toAddMonoid
+use "AddCommMonoidWithOne.toAddMonoidWithOne" as toAddMonoidWithOne
+use "AddGroup.toSubNegMonoid" as toSubNegMonoid
+use "AddGroupWithOne.toAddGroup" as toAddGroup
+use "Algebra.toModule" as toModule
+use "And" as And
+use "And.casesOn" as casesOn
+use "CommCStarAlgebra.toNormedCommRing" as toNormedCommRing
+use "CommSemiring.toSemiring" as toSemiring
+use "Complex" as Complex
+use "Complex.addCommGroup" as addCommGroup
+use "Complex.addGroupWithOne" as addGroupWithOne
+use "Complex.conj_conj" as conj_conj
+use "Complex.conj_ofReal" as conj_ofReal
+use "Complex.instAddCommMonoid" as instAddCommMonoid
+use "Complex.instCharZero" as instCharZero
+use "Complex.instCommSemiring" as instCommSemiring
+use "Complex.instField" as instField
+use "Complex.instMul" as instMul
+use "Complex.instNatCast" as instNatCast
+use "Complex.instNormedAddCommGroup" as instNormedAddCommGroup
+use "Complex.instNormedField" as instNormedField
+use "Complex.instStarRing" as instStarRing
+use "Complex.instSub" as instSub
+use "Complex.ofReal" as ofReal
+use "Complex.ofReal_mul" as ofReal_mul
+use "Complex.ofReal_sub" as ofReal_sub
+use "ContDiff" as ContDiff
+use "DFunLike.coe" as coe
+use "DenselyNormedField.toNontriviallyNormedField" as toNontriviallyNormedField
+use "Distrib.toAdd" as toAdd
+use "Distrib.toMul" as toMul
+use "DistribMulActionSemiHomClass.toAddMonoidHomClass" as toAddMonoidHomClass
+use "DivInvMonoid.toDiv" as toDiv
+use "DivisionSemiring.toNNRatAlgebra" as toNNRatAlgebra
+use "DivisionSemiring.toSemiring" as DivisionSemiring_toSemiring
+use "ENat" as ENat
+use "ENat.instNatCast" as ENat_instNatCast
+use "Eq" as Eq
+use "Eq.mpr" as mpr
+use "Eq.rec" as rec
+use "Eq.refl" as Eq_reflexivity
+use "Eq.symm" as symmetry
+use "Eq.trans" as trans
+use "Field.toSemifield" as toSemifield
+use "Fin" as Fin
+use "Fin.val" as val
+use "HAdd.hAdd" as hAdd
+use "HDiv.hDiv" as hDiv
+use "HMul.hMul" as hMul
+use "HPow.hPow" as hPow
+use "HSub.hSub" as hSub
+use "InnerProductSpace.toNormedSpace" as toNormedSpace
+use "Int" as Int
+use "LE.le" as le
+use "LT.lt" as lt
+use "Mathlib.Meta.NormNum.IsNat.of_raw" as of_raw
+use "Mathlib.Meta.NormNum.IsNat.to_raw_eq" as to_raw_eq
+use "Mathlib.Meta.NormNum.isNat_mul" as isNat_mul
+use "Mathlib.Tactic.Ring.Common.add_mul" as add_mul
+use "Mathlib.Tactic.Ring.Common.add_pf_add_zero" as add_pf_add_zero
+use "Mathlib.Tactic.Ring.Common.atom_pf" as atom_pf
+use "Mathlib.Tactic.Ring.Common.mul_add" as mul_add
+use "Mathlib.Tactic.Ring.Common.mul_congr" as mul_congr
+use "Mathlib.Tactic.Ring.Common.mul_pf_left" as mul_pf_left
+use "Mathlib.Tactic.Ring.Common.mul_pf_right" as mul_pf_right
+use "Mathlib.Tactic.Ring.Common.mul_zero" as mul_zero
+use "Mathlib.Tactic.Ring.Common.zero_mul" as zero_mul
+use "Mathlib.Tactic.Ring.of_eq" as of_eq
+use "Matrix" as Matrix
+use "Matrix.ext" as ext
+use "MeasurableSpace" as MeasurableSpace
+use "MeasureTheory.Integrable" as Integrable
+use "MeasureTheory.Measure" as Measure
+use "MeasureTheory.MeasureSpace.toMeasurableSpace" as toMeasurableSpace
+use "MeasureTheory.MeasureSpace.volume" as volume
+use "MeasureTheory.integral" as integral
+use "Membership.mem" as mem
+use "Module.toDistribMulAction" as toDistribMulAction
+use "Monoid.toNPow" as toNPow
+use "MulZeroClass.toZero" as toZero
+use "NNRat" as NNRat
+use "NNRat.instSemifield" as instSemifield
+use "NPow.toPow" as toPow
+use "Nat" as Nat
+use "Nat.cast" as cast
+use "Nat.instAtLeastTwoHAddOfNat" as instAtLeastTwoHAddOfNat
+use "Nat.instCommSemiring" as Nat_instCommSemiring
+use "Nat.instNeZeroSucc" as instNeZeroSucc
+use "Nat.rawCast" as rawCast
+use "Neg.neg" as neg
+use "NonAssocSemiring.toAddCommMonoidWithOne" as toAddCommMonoidWithOne
+use "NonUnitalSeminormedCommRing.toNonUnitalSeminormedRing" as toNonUnitalSeminormedRing
+use "NonUnitalSeminormedRing.toSeminormedAddCommGroup" as toSeminormedAddCommGroup
+use "NormedAddCommGroup" as NormedAddCommGroup
+use "NormedAddCommGroup.toSeminormedAddCommGroup" as NormedAddCommGroup_toSeminormedAddCommGroup
+use "NormedCommRing.toSeminormedCommRing" as toSeminormedCommRing
+use "NormedField.toNormedSpace" as NormedField_toNormedSpace
+use "NormedSpace" as NormedSpace
+use "NormedSpace.complexToReal" as complexToReal
+use "OfNat.ofNat" as ofNat
+use "PseudoMetricSpace.toUniformSpace" as toUniformSpace
+use "RCLike.toInnerProductSpaceReal" as toInnerProductSpaceReal
+use "Real" as Real
+use "Real.denselyNormedField" as denselyNormedField
+use "Real.exp" as exp
+use "Real.instDivInvMonoid" as instDivInvMonoid
+use "Real.instLT" as instLT
+use "Real.instMul" as Real_instMul
+use "Real.instNatCast" as Real_instNatCast
+use "Real.instNeg" as instNeg
+use "Real.instPreorder" as instPreorder
+use "Real.instRCLike" as instRCLike
+use "Real.instSub" as Real_instSub
+use "Real.instZero" as instZero
+use "Real.measurableSpace" as measurableSpace
+use "Real.measureSpace" as measureSpace
+use "Real.normedAddCommGroup" as normedAddCommGroup
+use "Real.normedField" as normedField
+use "Real.pseudoMetricSpace" as pseudoMetricSpace
+use "RingHom" as RingHom
+use "RingHom.id" as RingHom_id
+use "RingHom.instFunLike" as instFunLike
+use "RingHom.instRingHomClass" as instRingHomClass
+use "RingHomClass.toLinearMapClassNNRat" as toLinearMapClassNNRat
+use "Semifield.toDivisionSemiring" as toDivisionSemiring
+use "SemilinearMapClass.distribMulActionSemiHomClass" as distribMulActionSemiHomClass
+use "SeminormedAddCommGroup.toSeminormedAddGroup" as toSeminormedAddGroup
+use "SeminormedAddGroup.toContinuousENorm" as toContinuousENorm
+use "SeminormedCommRing.toNonUnitalSeminormedCommRing" as toNonUnitalSeminormedCommRing
+use "SeminormedCommRing.toSeminormedRing" as toSeminormedRing
+use "SeminormedRing.toPseudoMetricSpace" as toPseudoMetricSpace
+use "Semiring.toMonoid" as toMonoid
+use "Semiring.toNonAssocSemiring" as toNonAssocSemiring
+use "Set" as Set
+use "Set.Elem" as Elem
+use "Set.Icc" as Icc
+use "Set.instLE" as instLE
+use "Set.instMembership" as instMembership
+use "SubNegMonoid.toSub" as toSub
+use "SubtractionCommMonoid.toSubtractionMonoid" as toSubtractionMonoid
+use "SubtractionMonoid.toSubNegMonoid" as SubtractionMonoid_toSubNegMonoid
+use "Subtype.val" as Subtype_val
+use "Summable" as Summable
+use "Summable.congr" as congr
+use "SummationFilter.unconditional" as unconditional
+use "UniformSpace.toTopologicalSpace" as toTopologicalSpace
+use "WithTop" as WithTop
+use "WithTop.natCast" as natCast
+use "Zero.toOfNat0" as toOfNat0
+use "Zeta23.GzGp.Gz_eq_W" as Gz_eq_W
+use "Zeta23.GzGp.fk_contDiff" as fk_contDiff
+use "Zeta23.GzGp.fk_tsupport" as fk_tsupport
+use "Zeta23.GzGp.paperFT_fk" as paperFT_fk
+use "Zeta23.GzGp.phiHat_conj" as phiHat_conj
+use "Zeta23.GzGp.phiHat_ofReal" as phiHat_ofReal
+use "Zeta23.Params" as Params
+use "Zeta23.Params.L" as L
+use "Zeta23.Params.X" as X
+use "Zeta23.Params.d" as d
+use "Zeta23.Params.fk" as fk
+use "Zeta23.Params.phi" as phi
+use "Zeta23.Params.phiHat" as phiHat
+use "Zeta23.Params.phiHatR" as phiHatR
+use "Zeta23.Params.tau" as tau
+use "Zeta23.ThmE.ExplicitFormulaPaperChi" as ExplicitFormulaPaperChi
+use "Zeta23.ThmE.GentryChi" as GentryChi
+use "Zeta23.ThmE.GpChi" as GpChi
+use "Zeta23.ThmE.nuXc" as nuXc
+use "Zeta23.ZeroConfig" as ZeroConfig
+use "Zeta23.ZeroConfig.Gsummand" as Gsummand
+use "Zeta23.ZeroConfig.Gz" as Gz
+use "Zeta23.ZeroConfig.W" as W
+use "Zeta23.ZeroConfig.Wsummand" as Wsummand
+use "Zeta23.ZeroConfig.carrier" as carrier
+use "Zeta23.ZeroConfig.mult" as mult
+use "Zeta23.gammaOf" as gammaOf
+use "Zeta23.paperFT" as paperFT
+use "congrArg" as congrArg
+use "congrFun'" as congrFun_prime
+use "funext" as functionExtensionality
+use "id" as id
+use "instCommCStarAlgebraComplex" as instCommCStarAlgebraComplex
+use "instCommSemiringNNRat" as instCommSemiringNNRat
+use "instDistribOfSemiring" as instDistribOfSemiring
+use "instHAdd" as instHAdd
+use "instHDiv" as instHDiv
+use "instHMul" as instHMul
+use "instHPow" as instHPow
+use "instHSub" as instHSub
+use "instInnerProductSpaceRealComplex" as instInnerProductSpaceRealComplex
+use "instMulZeroClassOfSemiring" as instMulZeroClassOfSemiring
+use "instNatCastInt" as instNatCastInt
+use "instOfNatAtLeastTwo" as instOfNatAtLeastTwo
+use "instOfNatNat" as instOfNatNat
+use "integral_complex_ofReal" as integral_complex_ofReal
+use "map_sub" as map_sub
+use "rfl" as reflexivity
+use "starRingEnd" as starRingEnd
+use "tsupport" as tsupport
+
+-- ∀ (P : Zeta23.Params) (κ q : ℕ) (c : ℕ → ℂ) (T : ℝ) (k l : Fin (P.d T)),
+--   ∫ (τ : ℝ),
+--       Zeta23.paperFT (P.fk T ↑↑k) ↑τ * (starRingEnd ℂ) (Zeta23.paperFT (P.fk T ↑↑l) ↑τ) *
+--         ↑(Zeta23.ThmE.nuXc κ q c (Real.exp (P.L T)) τ) =
+--     Zeta23.ThmE.GpChi P κ q c T k l
+theorem EFrhs_eq_GpChi as "Zeta23.GzGpChi.EFrhs_eq_GpChi"
+  abbreviate condition_1 = ∀ (a : Nat), Complex
+  abbreviate Fin_1(P, T) = Fin(d(P, T))
+  abbreviate Fin_2(P, T) = Fin(d(P, T))
+  abbreviate Eq_1 = Eq{1}(Complex)
+  abbreviate integral_1 = integral{0, 0}(Real)
+  abbreviate integral_2 = integral_1(Complex, instNormedAddCommGroup)
+  abbreviate toNormedSpace_1 = toNormedSpace{0, 0}(Real)
+  abbreviate NormedAddCommGroup_toS_1 = NormedAddCommGroup_toSeminormedAddCommGroup{0}(Complex, instNormedAddCommGroup)
+  abbreviate toNormedSpace_2 = toNormedSpace_1(Complex, instRCLike, NormedAddCommGroup_toS_1, instInnerProductSpaceRealComplex)
+  abbreviate toMeasurableSpace_1 = toMeasurableSpace{0}(Real, measureSpace)
+  abbreviate volume_1 = volume{0}(Real, measureSpace)
+  abbreviate integral_3 = integral_2(toNormedSpace_2, toMeasurableSpace_1, volume_1)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Complex, Complex, Complex)
+  abbreviate instHMul_1 = instHMul{0}(Complex)
+  abbreviate hMul_2 = hMul_1(instHMul_1(instMul))
+  abbreviate fk_1(P, T) = fk(P, T)
+  abbreviate cast_1 = cast{0}(Int, instNatCastInt)
+  abbreviate val_1(P, T) = val(d(P, T))
+  abbreviate cast_2(P, T, k) = cast_1(val_1(P, T)(k))
+  abbreviate ofReal_1(tau_7) = ofReal(tau_7)
+  abbreviate paperFT_1(P, T, k, tau_7) = paperFT(fk_1(P, T)(cast_2(P, T, k)), ofReal_1(tau_7))
+  abbreviate toSemiring_1 = toSemiring{0}(Complex, instCommSemiring)
+  abbreviate toNonAssocSemiring_1 = toNonAssocSemiring{0}(Complex, toSemiring_1)
+  abbreviate coe_1 = coe{1, 1, 1}(RingHom{0, 0}(Complex, Complex, toNonAssocSemiring_1, toNonAssocSemiring_1), Complex, (x : Complex) ↦ Complex, instFunLike{0, 0}(Complex, Complex, toNonAssocSemiring_1, toNonAssocSemiring_1))
+  abbreviate coe_2 = coe_1(starRingEnd{0}(Complex, instCommSemiring, instStarRing))
+  abbreviate cast_3(P, T, l) = cast_1(val_1(P, T)(l))
+  abbreviate paperFT_2(P, T, l, tau_7) = paperFT(fk_1(P, T)(cast_3(P, T, l)), ofReal_1(tau_7))
+  abbreviate coe_3(P, T, l, tau_7) = coe_2(paperFT_2(P, T, l, tau_7))
+  abbreviate nuXc_1(kappa, q, c) = nuXc(kappa, q, c)
+  abbreviate nuXc_2(P, kappa, q, c, T, tau_7) = nuXc_1(kappa, q, c)(exp(L(P, T)), tau_7)
+  abbreviate ofReal_2(P, kappa, q, c, T, tau_7) = ofReal(nuXc_2(P, kappa, q, c, T, tau_7))
+  abbreviate hMul_3(P, kappa, q, c, T, k, l, tau_7) = hMul_2(hMul_2(paperFT_1(P, T, k, tau_7), coe_3(P, T, l, tau_7)), ofReal_2(P, kappa, q, c, T, tau_7))
+  abbreviate map_1(P, kappa, q, c, T, k, l) = (tau_7 as "τ" : Real) ↦ hMul_3(P, kappa, q, c, T, k, l, tau_7)
+  abbreviate Eq_2(P, kappa, q, c, T, k, l) = Eq_1(integral_3(map_1(P, kappa, q, c, T, k, l)))
+  abbreviate Eq_3(P, kappa, q, c, T, k, l) = Eq_2(P, kappa, q, c, T, k, l)(GpChi(P, kappa, q, c, T, k, l))
+  show ∀ (P : Params), ∀ (kappa as "κ" : Nat), ∀ (q : Nat), ∀ (c : condition_1), ∀ (T : Real), ∀ (k : Fin_1(P, T)), ∀ (l : Fin_2(P, T)), Eq_3(P, kappa, q, c, T, k, l)
+proof
+  abbreviate val_2(P, T) = val(d(P, T))
+  abbreviate Eq_4(P, kappa, q, c, T, k, l) = Eq_2(P, kappa, q, c, T, k, l)(ofReal(GentryChi(P, kappa, q, c, T, cast_1(val_2(P, T)(k)), cast_1(val_2(P, T)(l)))))
+  abbreviate integral_4 = integral_1(Real, normedAddCommGroup)
+  abbreviate integral_5 = integral_4(toNormedSpace_1(Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike)), toMeasurableSpace_1, volume_1)
+  abbreviate hMul_4 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul))
+  abbreviate phiHatR_1(P, T) = phiHatR(P, T)
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, Real_instSub))
+  abbreviate hSub_2(tau_7) = hSub_1(tau_7)
+  abbreviate tau_1(P, T) = tau(P, T)
+  abbreviate tau_2(P, T, k) = tau_1(P, T)(cast_2(P, T, k))
+  abbreviate hSub_3(P, T, k, tau_7) = hSub_2(tau_7)(tau_2(P, T, k))
+  abbreviate phiHatR_2(P, T, k, tau_7) = phiHatR_1(P, T)(hSub_3(P, T, k, tau_7))
+  abbreviate tau_3(P, T, l) = tau_1(P, T)(cast_3(P, T, l))
+  abbreviate hSub_4(P, T, l, tau_7) = hSub_2(tau_7)(tau_3(P, T, l))
+  abbreviate phiHatR_3(P, T, l, tau_7) = phiHatR_1(P, T)(hSub_4(P, T, l, tau_7))
+  abbreviate hMul_5(P, T, k, l, tau_7) = hMul_4(phiHatR_2(P, T, k, tau_7), phiHatR_3(P, T, l, tau_7))
+  abbreviate hMul_6(P, T, k, l, tau_7) = hMul_4(hMul_5(P, T, k, l, tau_7))
+  abbreviate Eq_5(P, kappa, q, c, T, k, l) = Eq_2(P, kappa, q, c, T, k, l)(ofReal(integral_5((tau_7 as "τ" : Real) ↦ hMul_6(P, T, k, l, tau_7)(nuXc_1(kappa, q, c)(X(P, T), tau_7)))))
+  abbreviate hMul_7(P, kappa, q, c, T, k, l, tau_7) = hMul_6(P, T, k, l, tau_7)(nuXc_2(P, kappa, q, c, T, tau_7))
+  abbreviate map_2(P, kappa, q, c, T, k, l) = (tau_7 as "τ" : Real) ↦ hMul_7(P, kappa, q, c, T, k, l, tau_7)
+  abbreviate Eq_6(P, kappa, q, c, T, k, l) = Eq_2(P, kappa, q, c, T, k, l)(ofReal(integral_5(map_2(P, kappa, q, c, T, k, l))))
+  abbreviate ofReal_3(P, kappa, q, c, T, k, l, x) = ofReal(hMul_7(P, kappa, q, c, T, k, l, x))
+  abbreviate map_3(P, kappa, q, c, T, k, l) = (x : Real) ↦ ofReal_3(P, kappa, q, c, T, k, l, x)
+  abbreviate integral_6(P, kappa, q, c, T, k, l) = integral_2(complexToReal{0}(Complex, NormedAddCommGroup_toS_1, NormedField_toNormedSpace{0}(Complex, instNormedField)), toMeasurableSpace_1, volume_1, map_3(P, kappa, q, c, T, k, l))
+  abbreviate Eq_7(P, kappa, q, c, T, k, l) = Eq_2(P, kappa, q, c, T, k, l)(integral_6(P, kappa, q, c, T, k, l))
+  abbreviate Eq_8 = Eq{1}(Prop)
+  abbreviate congrArg_1 = congrArg{1, 1}(Complex)
+  abbreviate congrArg_2 = congrArg_1(Prop)
+  abbreviate ofReal_4(P, kappa, q, c, T, k, l) = ofReal(integral_4(NormedField_toNormedSpace{0}(Real, normedField), toMeasurableSpace_1, volume_1, (x : Real) ↦ hMul_7(P, kappa, q, c, T, k, l, x)))
+  abbreviate fk_2(P, T) = fk(P, T)
+  abbreviate val_3(P, T) = val(d(P, T))
+  abbreviate cast_4(P, T, k) = cast_1(val_3(P, T)(k))
+  abbreviate cast_5(P, T, l) = cast_1(val_3(P, T)(l))
+  abbreviate paperFT_3(P, T, l) = paperFT(fk_2(P, T)(cast_5(P, T, l)))
+  abbreviate nuXc_3(P, kappa, q, c, T) = nuXc(kappa, q, c, exp(L(P, T)))
+  abbreviate integral_7(P, kappa, q, c, T, k, l) = integral_3((tau_7 as "τ" : Real) ↦ hMul_2(hMul_2(paperFT(fk_2(P, T)(cast_4(P, T, k)), ofReal_1(tau_7)), coe_2(paperFT_3(P, T, l)(ofReal_1(tau_7)))), ofReal(nuXc_3(P, kappa, q, c, T)(tau_7))))
+  abbreviate symmetry_1 = symmetry{1}(Complex)
+  abbreviate congrArg_3(P, kappa, q, c, T, k, l) = congrArg_2(ofReal_4(P, kappa, q, c, T, k, l), integral_6(P, kappa, q, c, T, k, l), (a as "_a" : Complex) ↦ Eq_1(integral_7(P, kappa, q, c, T, k, l), a), symmetry_1(integral_6(P, kappa, q, c, T, k, l), ofReal_4(P, kappa, q, c, T, k, l), integral_complex_ofReal{0}(Real, toMeasurableSpace_1, volume_1, map_2(P, kappa, q, c, T, k, l))))
+  abbreviate Measure_1(alpha, x) = Measure{0}(alpha, x)
+  abbreviate condition_2(alpha, G) = ∀ (a : alpha), G
+  abbreviate condition_3(alpha, G) = ∀ (a : alpha), G
+  abbreviate Eq_9(alpha, G) = Eq{1}(∀ (a : alpha), G)
+  abbreviate Eq_10(G) = Eq{1}(G)
+  abbreviate integral_8(alpha, G, inst, inst_2, x) = integral{0, 0}(alpha, G, inst, inst_2, x)
+  abbreviate integral_9(alpha, G, inst, inst_2, x, mu) = integral_8(alpha, G, inst, inst_2, x)(mu)
+  abbreviate map_4(alpha, G, inst, inst_2, x, mu, mu_2) = (e_mu as "e_μ" : Eq{1}(Measure{0}(alpha, x), mu, mu_2)) ↦ ∀ (f : condition_2(alpha, G)), ∀ (f_2 as "f" : condition_3(alpha, G)), ∀ (e_f : Eq_9(alpha, G)(f, f_2)), Eq_10(G)(integral_9(alpha, G, inst, inst_2, x, mu)(f), integral_8(alpha, G, inst, inst_2, x)(mu_2, f_2))
+  abbreviate rec_1(alpha, G, inst, inst_2, x, mu, f) = rec{0, 1}(condition_3(alpha, G), f, (f_2 as "f" : condition_3(alpha, G)) ↦ (e_f : Eq_9(alpha, G)(f, f_2)) ↦ Eq_10(G)(integral_9(alpha, G, inst, inst_2, x, mu)(f), integral_9(alpha, G, inst, inst_2, x, mu)(f_2)), Eq_reflexivity{1}(G, integral{0, 0}(alpha, G, inst, inst_2, x, mu, f)))
+  abbreviate rec_2(alpha, G, inst, inst_2, x, mu) = rec{0, 1}(Measure_1(alpha, x), mu, (mu_2 as "μ" : Measure_1(alpha, x)) ↦ map_4(alpha, G, inst, inst_2, x, mu, mu_2), (f : ∀ (a : alpha), G) ↦ (f_2 as "f" : ∀ (a : alpha), G) ↦ (e_f : Eq{1}(condition_2(alpha, G), f, f_2)) ↦ rec_1(alpha, G, inst, inst_2, x, mu, f)(f_2, e_f))
+  abbreviate map_5(alpha, G, inst, inst_2, x) = (mu as "μ" : Measure{0}(alpha, x)) ↦ (mu_2 as "μ" : Measure{0}(alpha, x)) ↦ (e_mu as "e_μ" : Eq{1}(Measure{0}(alpha, x), mu, mu_2)) ↦ rec_2(alpha, G, inst, inst_2, x, mu)(mu_2, e_mu)
+  abbreviate map_6 = (implicit alpha as "α" : Type) ↦ (implicit G : Type) ↦ (instance inst : NormedAddCommGroup{0}(G)) ↦ (instance inst_2 as "inst" : NormedSpace{0, 0}(Real, G, normedField, NormedAddCommGroup_toSeminormedAddCommGroup{0}(G, inst))) ↦ (implicit x : MeasurableSpace{0}(alpha)) ↦ map_5(alpha, G, inst, inst_2, x)
+  abbreviate map_7(P, kappa, q, c, T, k, l) = map_6(Real, Complex, instNormedAddCommGroup, toNormedSpace_2, toMeasurableSpace_1, volume_1, volume_1, Eq_reflexivity{1}(Measure{0}(Real, toMeasurableSpace_1), volume_1), map_1(P, kappa, q, c, T, k, l))
+  abbreviate Eq_11(P, kappa, q, c, T, k, l, tau_7) = Eq_1(hMul_3(P, kappa, q, c, T, k, l, tau_7), ofReal_3(P, kappa, q, c, T, k, l, tau_7))
+  abbreviate phiHat_1(P, T) = phiHat(P, T)
+  abbreviate hSub_5 = hSub{0, 0, 0}(Complex, Complex, Complex, instHSub{0}(Complex, instSub))
+  abbreviate hSub_6(tau_7) = hSub_5(ofReal_1(tau_7))
+  abbreviate hSub_7(P, T, k, tau_7) = hSub_6(tau_7)(ofReal(tau_2(P, T, k)))
+  abbreviate phiHat_2(P, T, k, tau_7) = phiHat_1(P, T)(hSub_7(P, T, k, tau_7))
+  abbreviate hMul_8(P, T, k, tau_7) = hMul_2(phiHat_2(P, T, k, tau_7))
+  abbreviate Eq_12(P, kappa, q, c, T, k, l, tau_7) = Eq_1(hMul_2(hMul_8(P, T, k, tau_7)(coe_3(P, T, l, tau_7)), ofReal_2(P, kappa, q, c, T, tau_7)), ofReal_3(P, kappa, q, c, T, k, l, tau_7))
+  abbreviate hMul_9(a) = hMul_2(a)
+  abbreviate ofReal_5(tau_7) = ofReal(tau_7)
+  abbreviate nuXc_4(P, kappa, q, c, T, tau_7) = nuXc_3(P, kappa, q, c, T)(tau_7)
+  abbreviate ofReal_6(P, kappa, q, c, T, tau_7) = ofReal(nuXc_4(P, kappa, q, c, T, tau_7))
+  abbreviate phiHatR_4(P, T) = phiHatR(P, T)
+  abbreviate hSub_8(tau_7) = hSub_1(tau_7)
+  abbreviate tau_4(P, T) = tau(P, T)
+  abbreviate tau_5(P, T, k) = tau_4(P, T)(cast_4(P, T, k))
+  abbreviate hSub_9(P, T, k, tau_7) = hSub_8(tau_7)(tau_5(P, T, k))
+  abbreviate phiHatR_5(P, T, k, tau_7) = phiHatR_4(P, T)(hSub_9(P, T, k, tau_7))
+  abbreviate tau_6(P, T, l) = tau_4(P, T)(cast_5(P, T, l))
+  abbreviate hSub_10(P, T, l, tau_7) = hSub_8(tau_7)(tau_6(P, T, l))
+  abbreviate phiHatR_6(P, T, l, tau_7) = phiHatR_4(P, T)(hSub_10(P, T, l, tau_7))
+  abbreviate ofReal_7(P, kappa, q, c, T, k, l, tau_7) = ofReal(hMul_4(hMul_4(phiHatR_5(P, T, k, tau_7), phiHatR_6(P, T, l, tau_7)), nuXc_4(P, kappa, q, c, T, tau_7)))
+  abbreviate congrArg_4(P, kappa, q, c, T, k, l, tau_7) = congrArg_2(paperFT_1(P, T, k, tau_7), phiHat_2(P, T, k, tau_7), (a as "_a" : Complex) ↦ Eq_1(hMul_2(hMul_9(a)(coe_2(paperFT_3(P, T, l)(ofReal_5(tau_7)))), ofReal_6(P, kappa, q, c, T, tau_7)), ofReal_7(P, kappa, q, c, T, k, l, tau_7)))
+  abbreviate paperFT_fk_1(P, T) = paperFT_fk(P, T)
+  abbreviate hSub_11(P, T, l, tau_7) = hSub_6(tau_7)(ofReal(tau_3(P, T, l)))
+  abbreviate phiHat_3(P, T, l, tau_7) = phiHat_1(P, T)(hSub_11(P, T, l, tau_7))
+  abbreviate coe_4(P, T, l, tau_7) = coe_2(phiHat_3(P, T, l, tau_7))
+  abbreviate Eq_13(P, kappa, q, c, T, k, l, tau_7) = Eq_1(hMul_2(hMul_8(P, T, k, tau_7)(coe_4(P, T, l, tau_7)), ofReal_2(P, kappa, q, c, T, tau_7)), ofReal_3(P, kappa, q, c, T, k, l, tau_7))
+  abbreviate phiHat_4(P, T) = phiHat(P, T)
+  abbreviate hSub_12(tau_7) = hSub_5(ofReal_5(tau_7))
+  abbreviate coe_5(a) = coe_2(a)
+  abbreviate Eq_14(P, kappa, q, c, T, k, l, tau_7, a) = Eq_1(hMul_2(hMul_2(phiHat_4(P, T)(hSub_12(tau_7)(ofReal(tau_5(P, T, k)))), coe_5(a)), ofReal_6(P, kappa, q, c, T, tau_7)), ofReal_7(P, kappa, q, c, T, k, l, tau_7))
+  abbreviate mpr_1(P, kappa, q, c, T, k, l, tau_7) = mpr{0}(Eq_12(P, kappa, q, c, T, k, l, tau_7), Eq_13(P, kappa, q, c, T, k, l, tau_7), id{0}(Eq_8(Eq_12(P, kappa, q, c, T, k, l, tau_7), Eq_13(P, kappa, q, c, T, k, l, tau_7)), congrArg_2(paperFT_2(P, T, l, tau_7), phiHat_3(P, T, l, tau_7), (a as "_a" : Complex) ↦ Eq_14(P, kappa, q, c, T, k, l, tau_7, a), paperFT_fk_1(P, T)(cast_3(P, T, l), ofReal_1(tau_7)))))
+  abbreviate ofReal_8(P, T, k, tau_7) = ofReal(hSub_3(P, T, k, tau_7))
+  abbreviate phiHat_5(P, T, k, tau_7) = phiHat_1(P, T)(ofReal_8(P, T, k, tau_7))
+  abbreviate hMul_10(P, T, k, tau_7) = hMul_2(phiHat_5(P, T, k, tau_7))
+  abbreviate Eq_15(P, kappa, q, c, T, k, l, tau_7) = Eq_1(hMul_2(hMul_10(P, T, k, tau_7)(coe_4(P, T, l, tau_7)), ofReal_2(P, kappa, q, c, T, tau_7)), ofReal_3(P, kappa, q, c, T, k, l, tau_7))
+  abbreviate phiHat_6(P, T, a) = phiHat_4(P, T)(a)
+  abbreviate Eq_16(P, kappa, q, c, T, k, l, tau_7, a) = Eq_1(hMul_2(hMul_2(phiHat_6(P, T, a), coe_2(phiHat_4(P, T)(hSub_12(tau_7)(ofReal(tau_6(P, T, l)))))), ofReal_6(P, kappa, q, c, T, tau_7)), ofReal_7(P, kappa, q, c, T, k, l, tau_7))
+  abbreviate ofReal_sub_1(tau_7) = ofReal_sub(tau_7)
+  abbreviate id_1(P, kappa, q, c, T, k, l, tau_7) = id{0}(Eq_8(Eq_13(P, kappa, q, c, T, k, l, tau_7), Eq_15(P, kappa, q, c, T, k, l, tau_7)), congrArg_2(hSub_7(P, T, k, tau_7), ofReal_8(P, T, k, tau_7), (a as "_a" : Complex) ↦ Eq_16(P, kappa, q, c, T, k, l, tau_7, a), symmetry_1(ofReal_8(P, T, k, tau_7), hSub_7(P, T, k, tau_7), ofReal_sub_1(tau_7)(tau_2(P, T, k)))))
+  abbreviate ofReal_9(P, T, l, tau_7) = ofReal(hSub_4(P, T, l, tau_7))
+  abbreviate phiHat_7(P, T, l, tau_7) = phiHat_1(P, T)(ofReal_9(P, T, l, tau_7))
+  abbreviate coe_6(P, T, l, tau_7) = coe_2(phiHat_7(P, T, l, tau_7))
+  abbreviate Eq_17(P, kappa, q, c, T, k, l, tau_7) = Eq_1(hMul_2(hMul_10(P, T, k, tau_7)(coe_6(P, T, l, tau_7)), ofReal_2(P, kappa, q, c, T, tau_7)), ofReal_3(P, kappa, q, c, T, k, l, tau_7))
+  abbreviate map_8(P, kappa, q, c, T, k, l, tau_7) = (a as "_a" : Complex) ↦ Eq_1(hMul_2(hMul_2(phiHat_4(P, T)(ofReal(hSub_9(P, T, k, tau_7))), coe_2(phiHat_6(P, T, a))), ofReal_6(P, kappa, q, c, T, tau_7)), ofReal_7(P, kappa, q, c, T, k, l, tau_7))
+  abbreviate mpr_2(P, kappa, q, c, T, k, l, tau_7) = mpr{0}(Eq_15(P, kappa, q, c, T, k, l, tau_7), Eq_17(P, kappa, q, c, T, k, l, tau_7), id{0}(Eq_8(Eq_15(P, kappa, q, c, T, k, l, tau_7), Eq_17(P, kappa, q, c, T, k, l, tau_7)), congrArg_2(hSub_11(P, T, l, tau_7), ofReal_9(P, T, l, tau_7), map_8(P, kappa, q, c, T, k, l, tau_7), symmetry_1(ofReal_9(P, T, l, tau_7), hSub_11(P, T, l, tau_7), ofReal_sub_1(tau_7)(tau_3(P, T, l))))))
+  abbreviate ofReal_10(P, T, k, tau_7) = ofReal(phiHatR_2(P, T, k, tau_7))
+  abbreviate hMul_11(P, T, k, tau_7) = hMul_2(ofReal_10(P, T, k, tau_7))
+  abbreviate Eq_18(P, kappa, q, c, T, k, l, tau_7) = Eq_1(hMul_2(hMul_11(P, T, k, tau_7)(coe_6(P, T, l, tau_7)), ofReal_2(P, kappa, q, c, T, tau_7)), ofReal_3(P, kappa, q, c, T, k, l, tau_7))
+  abbreviate map_9(P, kappa, q, c, T, k, l, tau_7) = (a as "_a" : Complex) ↦ Eq_1(hMul_2(hMul_9(a)(coe_2(phiHat_4(P, T)(ofReal(hSub_10(P, T, l, tau_7))))), ofReal_6(P, kappa, q, c, T, tau_7)), ofReal_7(P, kappa, q, c, T, k, l, tau_7))
+  abbreviate phiHat_ofReal_1(P, T) = phiHat_ofReal(P, T)
+  abbreviate ofReal_11(P, T, l, tau_7) = ofReal(phiHatR_3(P, T, l, tau_7))
+  abbreviate coe_7(P, T, l, tau_7) = coe_2(ofReal_11(P, T, l, tau_7))
+  abbreviate Eq_19(P, kappa, q, c, T, k, l, tau_7) = Eq_1(hMul_2(hMul_11(P, T, k, tau_7)(coe_7(P, T, l, tau_7)), ofReal_2(P, kappa, q, c, T, tau_7)), ofReal_3(P, kappa, q, c, T, k, l, tau_7))
+  abbreviate ofReal_12(P, T, k, tau_7) = ofReal(phiHatR_5(P, T, k, tau_7))
+  abbreviate hMul_12(P, T, k, tau_7) = hMul_2(ofReal_12(P, T, k, tau_7))
+  abbreviate id_2(P, kappa, q, c, T, k, l, tau_7) = id{0}(Eq_8(Eq_18(P, kappa, q, c, T, k, l, tau_7), Eq_19(P, kappa, q, c, T, k, l, tau_7)), congrArg_2(phiHat_7(P, T, l, tau_7), ofReal_11(P, T, l, tau_7), (a as "_a" : Complex) ↦ Eq_1(hMul_2(hMul_12(P, T, k, tau_7)(coe_5(a)), ofReal_6(P, kappa, q, c, T, tau_7)), ofReal_7(P, kappa, q, c, T, k, l, tau_7)), phiHat_ofReal_1(P, T)(hSub_4(P, T, l, tau_7))))
+  abbreviate hMul_13(P, T, k, l, tau_7) = hMul_11(P, T, k, tau_7)(ofReal_11(P, T, l, tau_7))
+  abbreviate hMul_14(P, T, k, l, tau_7) = hMul_2(hMul_13(P, T, k, l, tau_7))
+  abbreviate hMul_15(P, kappa, q, c, T, k, l, tau_7) = hMul_14(P, T, k, l, tau_7)(ofReal_2(P, kappa, q, c, T, tau_7))
+  abbreviate Eq_20(P, kappa, q, c, T, k, l, tau_7) = Eq_1(hMul_15(P, kappa, q, c, T, k, l, tau_7))
+  abbreviate Eq_21(P, kappa, q, c, T, k, l, tau_7) = Eq_20(P, kappa, q, c, T, k, l, tau_7)(ofReal_3(P, kappa, q, c, T, k, l, tau_7))
+  abbreviate id_3(P, kappa, q, c, T, k, l, tau_7) = id{0}(Eq_8(Eq_19(P, kappa, q, c, T, k, l, tau_7), Eq_21(P, kappa, q, c, T, k, l, tau_7)), congrArg_2(coe_7(P, T, l, tau_7), ofReal_11(P, T, l, tau_7), (a as "_a" : Complex) ↦ Eq_1(hMul_2(hMul_12(P, T, k, tau_7)(a), ofReal_6(P, kappa, q, c, T, tau_7)), ofReal_7(P, kappa, q, c, T, k, l, tau_7)), conj_ofReal(phiHatR_3(P, T, l, tau_7))))
+  abbreviate Eq_22(P, kappa, q, c, T, k, l, tau_7) = Eq_20(P, kappa, q, c, T, k, l, tau_7)(hMul_15(P, kappa, q, c, T, k, l, tau_7))
+  abbreviate ofReal_13(P, T, k, l, tau_7) = ofReal(hMul_5(P, T, k, l, tau_7))
+  abbreviate hMul_16(P, T, k, l, tau_7) = hMul_2(ofReal_13(P, T, k, l, tau_7))
+  abbreviate congrFun_prime_1(P, T, k, l, tau_7) = congrFun_prime{1, 1}(Complex, Complex, hMul_16(P, T, k, l, tau_7), hMul_14(P, T, k, l, tau_7), congrArg_1(∀ (a : Complex), Complex, ofReal_13(P, T, k, l, tau_7), hMul_13(P, T, k, l, tau_7), hMul_2, ofReal_mul(phiHatR_2(P, T, k, tau_7), phiHatR_3(P, T, l, tau_7))))
+  abbreviate congrArg_5(P, kappa, q, c, T, k, l, tau_7) = congrArg_2(ofReal_3(P, kappa, q, c, T, k, l, tau_7), hMul_15(P, kappa, q, c, T, k, l, tau_7), Eq_20(P, kappa, q, c, T, k, l, tau_7), trans{1}(Complex, ofReal_3(P, kappa, q, c, T, k, l, tau_7), hMul_16(P, T, k, l, tau_7)(ofReal_2(P, kappa, q, c, T, tau_7)), hMul_15(P, kappa, q, c, T, k, l, tau_7), ofReal_mul(hMul_5(P, T, k, l, tau_7), nuXc_2(P, kappa, q, c, T, tau_7)), congrFun_prime_1(P, T, k, l, tau_7)(ofReal_2(P, kappa, q, c, T, tau_7))))
+  abbreviate instDistribOfSemiring_1 = instDistribOfSemiring{0}(Complex, toSemiring_1)
+  abbreviate hAdd_1 = hAdd{0, 0, 0}(Complex, Complex, Complex, instHAdd{0}(Complex, toAdd{0}(Complex, instDistribOfSemiring_1)))
+  abbreviate hMul_17 = hMul_1(instHMul_1(toMul{0}(Complex, instDistribOfSemiring_1)))
+  abbreviate hPow_1 = hPow{0, 0, 0}(Complex, Nat, Complex, instHPow{0, 0}(Complex, Nat, toPow{0}(Complex, toNPow{0}(Complex, toMonoid{0}(Complex, toSemiring_1)))))
+  abbreviate rawCast_1 = rawCast{0}(Nat, toAddMonoidWithOne{0}(Nat, toAddCommMonoidWithOne{0}(Nat, toNonAssocSemiring{0}(Nat, toSemiring{0}(Nat, Nat_instCommSemiring)))), 1)
+  abbreviate hMul_18(P, T, k, tau_7) = hMul_17(hPow_1(ofReal_10(P, T, k, tau_7), rawCast_1))
+  abbreviate hMul_19(P, T, l, tau_7) = hMul_17(hPow_1(ofReal_11(P, T, l, tau_7), rawCast_1))
+  abbreviate toAddMonoidWithOne_1 = toAddMonoidWithOne{0}(Complex, toAddCommMonoidWithOne{0}(Complex, toNonAssocSemiring_1))
+  abbreviate rawCast_2 = rawCast{0}(Complex, toAddMonoidWithOne_1, 1)
+  abbreviate hMul_20(P, kappa, q, c, T, tau_7) = hMul_17(hPow_1(ofReal_2(P, kappa, q, c, T, tau_7), rawCast_1), rawCast_2)
+  abbreviate hMul_21(P, kappa, q, c, T, l, tau_7) = hMul_19(P, T, l, tau_7)(hMul_20(P, kappa, q, c, T, tau_7))
+  abbreviate hMul_22(P, kappa, q, c, T, k, l, tau_7) = hMul_18(P, T, k, tau_7)(hMul_21(P, kappa, q, c, T, l, tau_7))
+  abbreviate ofNat_1 = ofNat{0}(Complex, 0, toOfNat0{0}(Complex, toZero{0}(Complex, instMulZeroClassOfSemiring{0}(Complex, toSemiring_1))))
+  abbreviate hAdd_2(P, kappa, q, c, T, k, l, tau_7) = hAdd_1(hMul_22(P, kappa, q, c, T, k, l, tau_7), ofNat_1)
+  abbreviate mul_congr_1 = mul_congr{0}(Complex, instCommSemiring)
+  abbreviate hMul_23(P, T, l, tau_7) = hMul_19(P, T, l, tau_7)(rawCast_2)
+  abbreviate hMul_24(P, T, k, l, tau_7) = hMul_18(P, T, k, tau_7)(hMul_23(P, T, l, tau_7))
+  abbreviate hAdd_3(P, T, k, l, tau_7) = hAdd_1(hMul_24(P, T, k, l, tau_7), ofNat_1)
+  abbreviate hAdd_4(P, kappa, q, c, T, tau_7) = hAdd_1(hMul_20(P, kappa, q, c, T, tau_7), ofNat_1)
+  abbreviate hMul_25(P, T, k, tau_7) = hMul_18(P, T, k, tau_7)(rawCast_2)
+  abbreviate hAdd_5(P, T, l, tau_7) = hAdd_1(hMul_23(P, T, l, tau_7), ofNat_1)
+  abbreviate atom_pf_1 = atom_pf{0}(Complex, instCommSemiring)
+  abbreviate reflexivity_1 = reflexivity{1}(Nat, rawCast_1)
+  abbreviate Eq_23(P, T, k, tau_7) = Eq_1(hMul_25(P, T, k, tau_7), hMul_25(P, T, k, tau_7))
+  abbreviate congrArg_6 = congrArg_2(rawCast_2, rawCast_2)
+  abbreviate hMul_26(P, T, k, tau_7) = hMul_17(hPow_1(ofReal_12(P, T, k, tau_7), rawCast_1))
+  abbreviate symmetry_2 = symmetry_1(rawCast_2, rawCast_2, reflexivity{1}(Complex, rawCast_2))
+  abbreviate mpr_3(P, T, k, tau_7) = mpr{0}(Eq_23(P, T, k, tau_7), Eq_23(P, T, k, tau_7), id{0}(Eq_8(Eq_23(P, T, k, tau_7), Eq_23(P, T, k, tau_7)), congrArg_6((a as "_a" : Complex) ↦ Eq_1(hMul_26(P, T, k, tau_7)(rawCast_2), hMul_26(P, T, k, tau_7)(a)), symmetry_2)))
+  abbreviate Eq_reflexivity_1 = Eq_reflexivity{1}(Complex)
+  abbreviate mul_congr_2(P, T, k, l, tau_7) = mul_congr_1(ofReal_10(P, T, k, tau_7), hAdd_1(hMul_25(P, T, k, tau_7), ofNat_1), ofReal_11(P, T, l, tau_7), hAdd_5(P, T, l, tau_7), hAdd_3(P, T, k, l, tau_7), atom_pf_1(hMul_25(P, T, k, tau_7), ofReal_10(P, T, k, tau_7), rawCast_1, reflexivity_1, mpr_3(P, T, k, tau_7)(Eq_reflexivity_1(hMul_25(P, T, k, tau_7)))))
+  abbreviate Eq_24(P, T, l, tau_7) = Eq_1(hMul_23(P, T, l, tau_7), hMul_23(P, T, l, tau_7))
+  abbreviate hMul_27(P, T, l, tau_7) = hMul_17(hPow_1(ofReal(phiHatR_6(P, T, l, tau_7)), rawCast_1))
+  abbreviate mpr_4(P, T, l, tau_7) = mpr{0}(Eq_24(P, T, l, tau_7), Eq_24(P, T, l, tau_7), id{0}(Eq_8(Eq_24(P, T, l, tau_7), Eq_24(P, T, l, tau_7)), congrArg_6((a as "_a" : Complex) ↦ Eq_1(hMul_27(P, T, l, tau_7)(rawCast_2), hMul_27(P, T, l, tau_7)(a)), symmetry_2)))
+  abbreviate add_mul_1 = add_mul{0}(Complex, instCommSemiring)
+  abbreviate mul_add_1 = mul_add{0}(Complex, instCommSemiring)
+  abbreviate mul_pf_left_1 = mul_pf_left{0}(Complex, instCommSemiring)
+  abbreviate mul_pf_left_2 = mul_pf_left_1(rawCast_2)
+  abbreviate mul_pf_right_1 = mul_pf_right{0}(Complex, instCommSemiring, rawCast_2, rawCast_2, rawCast_2)
+  abbreviate isNat_mul_1 = isNat_mul{0}(Complex, toSemiring_1, hMul_17, rawCast_2, rawCast_2, 1, 1, 1, Eq_reflexivity{1}(∀ (term as "_" : Complex), ∀ (term_2 as "_" : Complex), Complex, hMul_17))
+  abbreviate of_raw_1 = of_raw{0}(Complex, toAddMonoidWithOne_1, 1)
+  abbreviate to_raw_eq_1 = to_raw_eq{0}(Complex, hMul_17(rawCast_2, rawCast_2), 1, toAddMonoidWithOne_1, isNat_mul_1(of_raw_1, of_raw_1, Eq_reflexivity{1}(Nat, 1)))
+  abbreviate mul_add_2(P, T, k, l, tau_7) = mul_add_1(hMul_25(P, T, k, tau_7), hMul_23(P, T, l, tau_7), ofNat_1, hMul_24(P, T, k, l, tau_7), ofNat_1, hAdd_3(P, T, k, l, tau_7), mul_pf_left_2(hMul_23(P, T, l, tau_7), hMul_23(P, T, l, tau_7), ofReal_10(P, T, k, tau_7), rawCast_1, mul_pf_right_1(ofReal_11(P, T, l, tau_7), rawCast_1, to_raw_eq_1)))
+  abbreviate mul_zero_1 = mul_zero{0}(Complex, instCommSemiring)
+  abbreviate add_pf_add_zero_1 = add_pf_add_zero{0}(Complex, instCommSemiring)
+  abbreviate add_pf_add_zero_2(P, T, k, l, tau_7) = add_pf_add_zero_1(hAdd_3(P, T, k, l, tau_7))
+  abbreviate zero_mul_1 = zero_mul{0}(Complex, instCommSemiring)
+  abbreviate add_mul_2(P, T, k, l, tau_7) = add_mul_1(hMul_25(P, T, k, tau_7), ofNat_1, hAdd_5(P, T, l, tau_7), hAdd_3(P, T, k, l, tau_7), ofNat_1, hAdd_3(P, T, k, l, tau_7), mul_add_2(P, T, k, l, tau_7)(mul_zero_1(hMul_25(P, T, k, tau_7)), add_pf_add_zero_2(P, T, k, l, tau_7)), zero_mul_1(hAdd_5(P, T, l, tau_7)), add_pf_add_zero_2(P, T, k, l, tau_7))
+  abbreviate mul_congr_3(P, kappa, q, c, T, k, l, tau_7) = mul_congr_1(hMul_13(P, T, k, l, tau_7), hAdd_3(P, T, k, l, tau_7), ofReal_2(P, kappa, q, c, T, tau_7), hAdd_4(P, kappa, q, c, T, tau_7), hAdd_2(P, kappa, q, c, T, k, l, tau_7), mul_congr_2(P, T, k, l, tau_7)(atom_pf_1(hMul_23(P, T, l, tau_7), ofReal_11(P, T, l, tau_7), rawCast_1, reflexivity_1, mpr_4(P, T, l, tau_7)(Eq_reflexivity_1(hMul_23(P, T, l, tau_7)))), add_mul_2(P, T, k, l, tau_7)))
+  abbreviate Eq_25(P, kappa, q, c, T, tau_7) = Eq_1(hMul_20(P, kappa, q, c, T, tau_7), hMul_20(P, kappa, q, c, T, tau_7))
+  abbreviate hMul_28(P, kappa, q, c, T, tau_7) = hMul_17(hPow_1(ofReal_6(P, kappa, q, c, T, tau_7), rawCast_1))
+  abbreviate mpr_5(P, kappa, q, c, T, tau_7) = mpr{0}(Eq_25(P, kappa, q, c, T, tau_7), Eq_25(P, kappa, q, c, T, tau_7), id{0}(Eq_8(Eq_25(P, kappa, q, c, T, tau_7), Eq_25(P, kappa, q, c, T, tau_7)), congrArg_6((a as "_a" : Complex) ↦ Eq_1(hMul_28(P, kappa, q, c, T, tau_7)(rawCast_2), hMul_28(P, kappa, q, c, T, tau_7)(a)), symmetry_2)))
+  abbreviate mul_pf_left_3(P, kappa, q, c, T, k, l, tau_7) = mul_pf_left_1(hMul_23(P, T, l, tau_7), hMul_20(P, kappa, q, c, T, tau_7), hMul_21(P, kappa, q, c, T, l, tau_7), ofReal_10(P, T, k, tau_7), rawCast_1, mul_pf_left_2(hMul_20(P, kappa, q, c, T, tau_7), hMul_20(P, kappa, q, c, T, tau_7), ofReal_11(P, T, l, tau_7), rawCast_1, mul_pf_right_1(ofReal_2(P, kappa, q, c, T, tau_7), rawCast_1, to_raw_eq_1)))
+  abbreviate add_pf_add_zero_3(P, kappa, q, c, T, k, l, tau_7) = add_pf_add_zero_1(hAdd_2(P, kappa, q, c, T, k, l, tau_7))
+  abbreviate mul_add_3(P, kappa, q, c, T, k, l, tau_7) = mul_add_1(hMul_24(P, T, k, l, tau_7), hMul_20(P, kappa, q, c, T, tau_7), ofNat_1, hMul_22(P, kappa, q, c, T, k, l, tau_7), ofNat_1, hAdd_2(P, kappa, q, c, T, k, l, tau_7), mul_pf_left_3(P, kappa, q, c, T, k, l, tau_7), mul_zero_1(hMul_24(P, T, k, l, tau_7)), add_pf_add_zero_3(P, kappa, q, c, T, k, l, tau_7))
+  abbreviate add_mul_3(P, kappa, q, c, T, k, l, tau_7) = add_mul_1(hMul_24(P, T, k, l, tau_7), ofNat_1, hAdd_4(P, kappa, q, c, T, tau_7), hAdd_2(P, kappa, q, c, T, k, l, tau_7), ofNat_1, hAdd_2(P, kappa, q, c, T, k, l, tau_7), mul_add_3(P, kappa, q, c, T, k, l, tau_7), zero_mul_1(hAdd_4(P, kappa, q, c, T, tau_7)), add_pf_add_zero_3(P, kappa, q, c, T, k, l, tau_7))
+  abbreviate mul_congr_4(P, kappa, q, c, T, k, l, tau_7) = mul_congr_3(P, kappa, q, c, T, k, l, tau_7)(atom_pf_1(hMul_20(P, kappa, q, c, T, tau_7), ofReal_2(P, kappa, q, c, T, tau_7), rawCast_1, reflexivity_1, mpr_5(P, kappa, q, c, T, tau_7)(Eq_reflexivity_1(hMul_20(P, kappa, q, c, T, tau_7)))), add_mul_3(P, kappa, q, c, T, k, l, tau_7))
+  abbreviate mpr_6(P, kappa, q, c, T, k, l, tau_7) = mpr{0}(Eq_21(P, kappa, q, c, T, k, l, tau_7), Eq_22(P, kappa, q, c, T, k, l, tau_7), id{0}(Eq_8(Eq_21(P, kappa, q, c, T, k, l, tau_7), Eq_22(P, kappa, q, c, T, k, l, tau_7)), congrArg_5(P, kappa, q, c, T, k, l, tau_7)), of_eq{1}(Complex, hMul_15(P, kappa, q, c, T, k, l, tau_7), hMul_15(P, kappa, q, c, T, k, l, tau_7), hAdd_2(P, kappa, q, c, T, k, l, tau_7), mul_congr_4(P, kappa, q, c, T, k, l, tau_7), mul_congr_4(P, kappa, q, c, T, k, l, tau_7)))
+  abbreviate mpr_7(P, kappa, q, c, T, k, l, tau_7) = mpr{0}(Eq_17(P, kappa, q, c, T, k, l, tau_7), Eq_18(P, kappa, q, c, T, k, l, tau_7), id{0}(Eq_8(Eq_17(P, kappa, q, c, T, k, l, tau_7), Eq_18(P, kappa, q, c, T, k, l, tau_7)), congrArg_2(phiHat_5(P, T, k, tau_7), ofReal_10(P, T, k, tau_7), map_9(P, kappa, q, c, T, k, l, tau_7), phiHat_ofReal_1(P, T)(hSub_3(P, T, k, tau_7)))), mpr{0}(Eq_18(P, kappa, q, c, T, k, l, tau_7), Eq_19(P, kappa, q, c, T, k, l, tau_7), id_2(P, kappa, q, c, T, k, l, tau_7), mpr{0}(Eq_19(P, kappa, q, c, T, k, l, tau_7), Eq_21(P, kappa, q, c, T, k, l, tau_7), id_3(P, kappa, q, c, T, k, l, tau_7), mpr_6(P, kappa, q, c, T, k, l, tau_7))))
+  abbreviate mpr_8(P, kappa, q, c, T, k, l, tau_7) = mpr{0}(Eq_11(P, kappa, q, c, T, k, l, tau_7), Eq_12(P, kappa, q, c, T, k, l, tau_7), id{0}(Eq_8(Eq_11(P, kappa, q, c, T, k, l, tau_7), Eq_12(P, kappa, q, c, T, k, l, tau_7)), congrArg_4(P, kappa, q, c, T, k, l, tau_7)(paperFT_fk_1(P, T)(cast_2(P, T, k), ofReal_1(tau_7)))), mpr_1(P, kappa, q, c, T, k, l, tau_7)(mpr{0}(Eq_13(P, kappa, q, c, T, k, l, tau_7), Eq_15(P, kappa, q, c, T, k, l, tau_7), id_1(P, kappa, q, c, T, k, l, tau_7), mpr_2(P, kappa, q, c, T, k, l, tau_7)(mpr_7(P, kappa, q, c, T, k, l, tau_7)))))
+  abbreviate mpr_9(P, kappa, q, c, T, k, l) = mpr{0}(Eq_6(P, kappa, q, c, T, k, l), Eq_7(P, kappa, q, c, T, k, l), id{0}(Eq_8(Eq_6(P, kappa, q, c, T, k, l), Eq_7(P, kappa, q, c, T, k, l)), congrArg_3(P, kappa, q, c, T, k, l)), map_7(P, kappa, q, c, T, k, l)(map_3(P, kappa, q, c, T, k, l), functionExtensionality{1, 1}(Real, (x : Real) ↦ Complex, map_1(P, kappa, q, c, T, k, l), map_3(P, kappa, q, c, T, k, l), (tau_7 as "τ" : Real) ↦ mpr_8(P, kappa, q, c, T, k, l, tau_7))))
+  abbreviate map_10(P, kappa) = (q : Nat) ↦ (c : condition_1) ↦ (T : Real) ↦ (k : Fin_1(P, T)) ↦ (l : Fin_2(P, T)) ↦ id{0}(Eq_3(P, kappa, q, c, T, k, l), id{0}(Eq_4(P, kappa, q, c, T, k, l), id{0}(Eq_5(P, kappa, q, c, T, k, l), mpr_9(P, kappa, q, c, T, k, l))))
+  by (P : Params) ↦ (kappa as "κ" : Nat) ↦ map_10(P, kappa)
+end
+
+-- ∀ (Z : Zeta23.ZeroConfig) (P : Zeta23.Params) (κ q : ℕ) (c : ℕ → ℂ) (T : ℝ),
+--   Zeta23.ThmE.ExplicitFormulaPaperChi κ q c Z →
+--     0 < P.L T →
+--       (ContDiff ℝ 2 fun u => ↑(P.phi T u)) →
+--         tsupport (P.phi T) ⊆ Set.Icc (-(P.L T / 2)) (P.L T / 2) →
+--           ∀ (k l : Fin (P.d T)), Summable fun ρ => Z.Gsummand P T ↑↑k ↑↑l ↑ρ
+theorem summable_Gsummand_chi as "Zeta23.ZeroConfig.summable_Gsummand_chi"
+  abbreviate condition_1 = ∀ (a : Nat), Complex
+  abbreviate toNormedSpace_1 = toNormedSpace{0, 0}(Real)
+  abbreviate toNormedSpace_2 = toNormedSpace_1(Complex, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Complex, instNormedAddCommGroup), instInnerProductSpaceRealComplex)
+  abbreviate cast_1 = cast{0}(Int, instNatCastInt)
+  abbreviate ExplicitFormulaPaperCh_1(Z, kappa, q, c) = ExplicitFormulaPaperChi(kappa, q, c, Z)
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate lt_1(P, T) = lt{0}(Real, instLT, ofNat_1(0, toOfNat0{0}(Real, instZero)), L(P, T))
+  abbreviate ContDiff_1 = ContDiff{0, 0, 0}(Real, toNontriviallyNormedField{0}(Real, denselyNormedField), Real, normedAddCommGroup, toNormedSpace_1(Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike)))
+  abbreviate WithTop_1 = WithTop{0}(ENat)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate instAtLeastTwoHAddOfNa_1 = instAtLeastTwoHAddOfNat(ofNat_2(1, instOfNatNat(1)), instNeZeroSucc(ofNat_2(0, instOfNatNat(0))))
+  abbreviate ContDiff_2 = ContDiff_1(Complex, instNormedAddCommGroup, toNormedSpace_2, ofNat{0}(WithTop_1, 2, instOfNatAtLeastTwo{0}(WithTop_1, 2, natCast{0}(ENat, ENat_instNatCast), instAtLeastTwoHAddOfNa_1)))
+  abbreviate phi_1(P, T) = phi(P, T)
+  abbreviate ContDiff_3(P, T) = ContDiff_2((u : Real) ↦ ofReal(phi_1(P, T)(u)))
+  abbreviate le_1(P, T) = le{0}(Set{0}(Real), instLE{0}(Real), tsupport{0, 0}(Real, Real, instZero, toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace)), phi_1(P, T)))
+  abbreviate hDiv_1(P, T) = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), L(P, T), ofNat_1(2, instOfNatAtLeastTwo{0}(Real, 2, Real_instNatCast, instAtLeastTwoHAddOfNa_1)))
+  abbreviate le_2(P, T) = le_1(P, T)(Icc{0}(Real, instPreorder, neg{0}(Real, instNeg, hDiv_1(P, T)), hDiv_1(P, T)))
+  abbreviate Fin_1(P, T) = Fin(d(P, T))
+  abbreviate Fin_2(P, T) = Fin(d(P, T))
+  abbreviate Summable_1 = Summable{0, 0}(Complex)
+  abbreviate Elem_1 = Elem{0}(Complex)
+  abbreviate Elem_2(Z) = Elem_1(carrier(Z))
+  abbreviate toSeminormedCommRing_1 = toSeminormedCommRing{0}(Complex, toNormedCommRing{0}(Complex, instCommCStarAlgebraComplex))
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Complex, toUniformSpace{0}(Complex, toPseudoMetricSpace{0}(Complex, toSeminormedRing{0}(Complex, toSeminormedCommRing_1))))
+  abbreviate Summable_2(Z) = Summable_1(Elem_2(Z), instAddCommMonoid, toTopologicalSpace_1)
+  abbreviate val_1(P, T) = val(d(P, T))
+  abbreviate cast_2(P, T, k) = cast_1(val_1(P, T)(k))
+  abbreviate cast_3(P, T, l) = cast_1(val_1(P, T)(l))
+  abbreviate Subtype_val_1 = Subtype_val{1}(Complex)
+  abbreviate mem_1 = mem{0, 0}(Complex, Set{0}(Complex), instMembership{0}(Complex))
+  abbreviate Subtype_val_2(Z, rho) = Subtype_val_1((x : Complex) ↦ mem_1(carrier(Z), x), rho)
+  abbreviate unconditional_1(Z) = unconditional{0}(Elem_2(Z))
+  abbreviate Summable_4(Z, P, T, k, l) = Summable_2(Z)((rho as "ρ" : Elem_2(Z)) ↦ Gsummand(Z, P, T, cast_2(P, T, k), cast_3(P, T, l), Subtype_val_2(Z, rho)), unconditional_1(Z))
+  abbreviate condition_2(Z, P, kappa) = ∀ (q : Nat), ∀ (c : condition_1), ∀ (T : Real), ∀ (hEF : ExplicitFormulaPaperCh_1(Z, kappa, q, c)), ∀ (hL : lt_1(P, T)), ∀ (hphiC2 as "hφC2" : ContDiff_3(P, T)), ∀ (hphisupp as "hφsupp" : le_2(P, T)), ∀ (k : Fin_1(P, T)), ∀ (l : Fin_2(P, T)), Summable_4(Z, P, T, k, l)
+  show ∀ (Z : ZeroConfig), ∀ (P : Params), ∀ (kappa as "κ" : Nat), condition_2(Z, P, kappa)
+proof
+  abbreviate Eq_1 = Eq{1}(Complex)
+  abbreviate volume_1 = volume{0}(Real, measureSpace)
+  abbreviate integral_1 = integral{0, 0}(Real, Complex, instNormedAddCommGroup, toNormedSpace_2, toMeasurableSpace{0}(Real, measureSpace), volume_1)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Complex, Complex, Complex, instHMul{0}(Complex, instMul))
+  abbreviate ofReal_1(tau_4) = ofReal(tau_4)
+  abbreviate toNonAssocSemiring_1 = toNonAssocSemiring{0}(Complex, toSemiring{0}(Complex, instCommSemiring))
+  abbreviate RingHom_1 = RingHom{0, 0}(Complex, Complex, toNonAssocSemiring_1, toNonAssocSemiring_1)
+  abbreviate instFunLike_1 = instFunLike{0, 0}(Complex, Complex, toNonAssocSemiring_1, toNonAssocSemiring_1)
+  abbreviate starRingEnd_1 = starRingEnd{0}(Complex, instCommSemiring, instStarRing)
+  abbreviate coe_1 = coe{1, 1, 1}(RingHom_1, Complex, (x : Complex) ↦ Complex, instFunLike_1, starRingEnd_1)
+  abbreviate Eq_2 = Eq{1}(Prop)
+  abbreviate congrArg_1 = congrArg{1, 1}(Complex, Prop)
+  abbreviate symmetry_1 = symmetry{1}(Complex)
+  abbreviate hSub_1 = hSub{0, 0, 0}(Complex, Complex, Complex)
+  abbreviate instHSub_1 = instHSub{0}(Complex)
+  abbreviate hSub_2 = hSub_1(instHSub_1(instSub))
+  abbreviate fk_1(P, T) = fk(P, T)
+  abbreviate fk_2(P, T, k) = fk_1(P, T)(cast_2(P, T, k))
+  abbreviate fk_3(P, T, l) = fk_1(P, T)(cast_3(P, T, l))
+  abbreviate Summable_3(Z, P, T, k, l) = Summable_2(Z)((rho as "ρ" : Elem_2(Z)) ↦ Wsummand(Z, fk_2(P, T, k), fk_3(P, T, l), Subtype_val_2(Z, rho)), unconditional_1(Z))
+  abbreviate Integrable_1 = Integrable{0, 0}(Complex, toTopologicalSpace_1, toContinuousENorm{0}(Complex, toSeminormedAddGroup{0}(Complex, toSeminormedAddCommGroup{0}(Complex, toNonUnitalSeminormedRing{0}(Complex, toNonUnitalSeminormedCommRing{0}(Complex, toSeminormedCommRing_1))))))
+  abbreviate Integrable_2 = Integrable_1(Real, measurableSpace)
+  abbreviate hMul_2(P, kappa, q, c, T, k, l, tau_4) = hMul_1(hMul_1(paperFT(fk_2(P, T, k), ofReal_1(tau_4)), coe_1(paperFT(fk_3(P, T, l), ofReal_1(tau_4)))), ofReal(nuXc(kappa, q, c, exp(L(P, T)), tau_4)))
+  abbreviate map_1(P, kappa, q, c, T, k, l) = (tau_4 as "τ" : Real) ↦ hMul_2(P, kappa, q, c, T, k, l, tau_4)
+  abbreviate fk_4(P, T) = fk(P, T)
+  abbreviate val_2(P, T) = val(d(P, T))
+  abbreviate cast_4(P, T, k) = cast_1(val_2(P, T)(k))
+  abbreviate fk_5(P, T, k) = fk_4(P, T)(cast_4(P, T, k))
+  abbreviate cast_5(P, T, l) = cast_1(val_2(P, T)(l))
+  abbreviate fk_6(P, T, l) = fk_4(P, T)(cast_5(P, T, l))
+  abbreviate And_1(Z, P, kappa, q, c, T, k, l) = And(Integrable_2(map_1(P, kappa, q, c, T, k, l), volume_1), Eq_1(W(Z, fk_5(P, T, k), fk_6(P, T, l)), integral_1(map_1(P, kappa, q, c, T, k, l))))
+  abbreviate fk_contDiff_1(P, T, hphiC2) = fk_contDiff(P, T, hphiC2)
+  abbreviate fk_tsupport_1(P, T, hphisupp) = fk_tsupport(P, T, hphisupp)
+  abbreviate term_1(P, T, hEF, hL, hphiC2, hphisupp, k, l) = hEF(L(P, T), hL, fk_5(P, T, k), fk_6(P, T, l), fk_contDiff_1(P, T, hphiC2)(cast_4(P, T, k)), fk_contDiff_1(P, T, hphiC2)(cast_5(P, T, l)), fk_tsupport_1(P, T, hphisupp)(cast_4(P, T, k)))
+  abbreviate fk_7(P, T) = fk(P, T)
+  abbreviate val_3(P, T) = val(d(P, T))
+  abbreviate cast_6(P, T, k) = cast_1(val_3(P, T)(k))
+  abbreviate fk_8(P, T, k) = fk_7(P, T)(cast_6(P, T, k))
+  abbreviate cast_7(P, T, l) = cast_1(val_3(P, T)(l))
+  abbreviate fk_9(P, T, l) = fk_7(P, T)(cast_7(P, T, l))
+  abbreviate hMul_3(P, kappa, q, c, T, k, l, tau_4) = hMul_1(hMul_1(paperFT(fk_8(P, T, k), ofReal_1(tau_4)), coe_1(paperFT(fk_9(P, T, l), ofReal_1(tau_4)))), ofReal(nuXc(kappa, q, c, exp(L(P, T)), tau_4)))
+  abbreviate map_2(P, kappa, q, c, T, k, l) = (tau_4 as "τ" : Real) ↦ hMul_3(P, kappa, q, c, T, k, l, tau_4)
+  abbreviate fk_10(P, T) = fk(P, T)
+  abbreviate val_4(P, T) = val(d(P, T))
+  abbreviate fk_11(P, T, k) = fk_10(P, T)(cast_1(val_4(P, T)(k)))
+  abbreviate fk_12(P, T, l) = fk_10(P, T)(cast_1(val_4(P, T)(l)))
+  abbreviate hMul_4(P, kappa, q, c, T, k, l, tau_4) = hMul_1(hMul_1(paperFT(fk_11(P, T, k), ofReal_1(tau_4)), coe_1(paperFT(fk_12(P, T, l), ofReal_1(tau_4)))), ofReal(nuXc(kappa, q, c, exp(L(P, T)), tau_4)))
+  abbreviate map_3(P, kappa, q, c, T, k, l) = (tau_4 as "τ" : Real) ↦ hMul_4(P, kappa, q, c, T, k, l, tau_4)
+  abbreviate Integrable_3(P, kappa, q, c, T, k, l) = Integrable_2(map_3(P, kappa, q, c, T, k, l), volume_1)
+  abbreviate Eq_3(Z, P, kappa, q, c, T, k, l) = Eq_1(W(Z, fk_8(P, T, k), fk_9(P, T, l)), integral_1(map_3(P, kappa, q, c, T, k, l)))
+  abbreviate fk_13(P, T) = fk(P, T)
+  abbreviate val_5(P, T) = val(d(P, T))
+  abbreviate cast_8(P, T, k) = cast_1(val_5(P, T)(k))
+  abbreviate cast_9(P, T, l) = cast_1(val_5(P, T)(l))
+  abbreviate hMul_5(P, kappa, q, c, T, k, l, tau_4) = hMul_1(hMul_1(paperFT(fk_13(P, T)(cast_8(P, T, k)), ofReal_1(tau_4)), coe_1(paperFT(fk_13(P, T)(cast_9(P, T, l)), ofReal_1(tau_4)))), ofReal(nuXc(kappa, q, c, exp(L(P, T)), tau_4)))
+  abbreviate fk_14(P, T) = fk(P, T)
+  abbreviate val_6(P, T) = val(d(P, T))
+  abbreviate cast_10(P, T, k) = cast_1(val_6(P, T)(k))
+  abbreviate fk_15(P, T, k) = fk_14(P, T)(cast_10(P, T, k))
+  abbreviate cast_11(P, T, l) = cast_1(val_6(P, T)(l))
+  abbreviate fk_16(P, T, l) = fk_14(P, T)(cast_11(P, T, l))
+  abbreviate Elem_3(Z) = Elem_1(carrier(Z))
+  abbreviate carrier_1(Z) = carrier(Z)
+  abbreviate Summable_5(Z, P, T, k, l) = Summable_1(Elem_3(Z), instAddCommMonoid, toTopologicalSpace_1, (rho as "ρ" : Elem_3(Z)) ↦ Gsummand(Z, P, T, cast_6(P, T, k), cast_7(P, T, l), Subtype_val_1((x : Complex) ↦ mem_1(carrier_1(Z), x), rho)))
+  abbreviate Elem_4(Z) = Elem_1(carrier_1(Z))
+  abbreviate map_4(Z, P, T, k, l) = (rho as "ρ" : Elem_4(Z)) ↦ Gsummand(Z, P, T, cast_8(P, T, k), cast_9(P, T, l), Subtype_val_1((x : Complex) ↦ mem_1(carrier(Z), x), rho))
+  abbreviate casesOn_1(Z, P, kappa, q, c, T, k, l, right) = casesOn{0}(Integrable_3(P, kappa, q, c, T, k, l), Eq_3(Z, P, kappa, q, c, T, k, l), (x : And(Integrable_3(P, kappa, q, c, T, k, l), Eq_3(Z, P, kappa, q, c, T, k, l))) ↦ Summable_1(Elem_4(Z), instAddCommMonoid, toTopologicalSpace_1, map_4(Z, P, T, k, l), unconditional{0}(Elem_4(Z))), right)
+  abbreviate Elem_5(Z) = Elem_1(carrier(Z))
+  abbreviate Subtype_val_3(Z, rho) = Subtype_val_1((x : Complex) ↦ mem_1(carrier(Z), x), rho)
+  abbreviate Wsummand_1(Z, P, T, k, l, rho) = Wsummand(Z, fk_15(P, T, k), fk_16(P, T, l), Subtype_val_3(Z, rho))
+  abbreviate Gsummand_1(Z, P, T, k, l, rho) = Gsummand(Z, P, T, cast_10(P, T, k), cast_11(P, T, l), Subtype_val_3(Z, rho))
+  abbreviate Eq_4(Z, P, T, k, l, rho) = Eq_1(Wsummand_1(Z, P, T, k, l, rho))
+  abbreviate cast_12 = cast{0}(Complex, instNatCast)
+  abbreviate hMul_6(Z, rho) = hMul_1(cast_12(mult(Z, Subtype_val_3(Z, rho))))
+  abbreviate phiHat_1(P, T) = phiHat(P, T)
+  abbreviate gammaOf_1(Z, rho) = gammaOf(Subtype_val_3(Z, rho))
+  abbreviate hSub_3(Z, rho) = hSub_2(gammaOf_1(Z, rho))
+  abbreviate tau_1(P, T) = tau(P, T)
+  abbreviate phiHat_2(Z, P, T, k, rho) = phiHat_1(P, T)(hSub_3(Z, rho)(ofReal(tau_1(P, T)(cast_10(P, T, k)))))
+  abbreviate hMul_7(Z, P, T, k, rho) = hMul_1(hMul_6(Z, rho)(phiHat_2(Z, P, T, k, rho)))
+  abbreviate tau_2(P, T, l) = tau_1(P, T)(cast_11(P, T, l))
+  abbreviate ofReal_2(P, T, l) = ofReal(tau_2(P, T, l))
+  abbreviate hMul_8(Z, P, T, k, l, rho) = hMul_7(Z, P, T, k, rho)(phiHat_1(P, T)(hSub_3(Z, rho)(ofReal_2(P, T, l))))
+  abbreviate paperFT_1(Z, P, T, k, rho) = paperFT(fk_15(P, T, k), gammaOf_1(Z, rho))
+  abbreviate coe_2(Z, rho) = coe_1(gammaOf_1(Z, rho))
+  abbreviate paperFT_2(Z, P, T, l, rho) = paperFT(fk_16(P, T, l), coe_2(Z, rho))
+  abbreviate coe_3(Z, P, T, l, rho) = coe_1(paperFT_2(Z, P, T, l, rho))
+  abbreviate Eq_5(Z, P, T, k, l, rho) = Eq_1(hMul_1(hMul_6(Z, rho)(paperFT_1(Z, P, T, k, rho)), coe_3(Z, P, T, l, rho)), hMul_8(Z, P, T, k, l, rho))
+  abbreviate Eq_6(Z, P, T, k, l, rho) = Eq_1(hMul_7(Z, P, T, k, rho)(coe_3(Z, P, T, l, rho)), hMul_8(Z, P, T, k, l, rho))
+  abbreviate Subtype_val_4(Z, rho) = Subtype_val_1((x : Complex) ↦ mem_1(carrier(Z), x), rho)
+  abbreviate hMul_9(Z, rho) = hMul_1(cast_12(mult(Z, Subtype_val_4(Z, rho))))
+  abbreviate val_7(P, T) = val(d(P, T))
+  abbreviate cast_13(P, T, l) = cast_1(val_7(P, T)(l))
+  abbreviate gammaOf_2(Z, rho) = gammaOf(Subtype_val_4(Z, rho))
+  abbreviate coe_4(Z, rho) = coe_1(gammaOf_2(Z, rho))
+  abbreviate phiHat_3(P, T) = phiHat(P, T)
+  abbreviate hSub_4(Z, rho) = hSub_2(gammaOf_2(Z, rho))
+  abbreviate tau_3(P, T) = tau(P, T)
+  abbreviate hMul_10(Z, P, T, k, rho) = hMul_1(hMul_9(Z, rho)(phiHat_3(P, T)(hSub_4(Z, rho)(ofReal(tau_3(P, T)(cast_1(val_7(P, T)(k))))))))
+  abbreviate ofReal_3(P, T, l) = ofReal(tau_3(P, T)(cast_13(P, T, l)))
+  abbreviate hMul_11(Z, P, T, k, l, rho) = hMul_10(Z, P, T, k, rho)(phiHat_3(P, T)(hSub_4(Z, rho)(ofReal_3(P, T, l))))
+  abbreviate Eq_7(Z, P, T, k, l, rho, a) = Eq_1(hMul_1(hMul_9(Z, rho)(a), coe_1(paperFT(fk(P, T, cast_13(P, T, l)), coe_4(Z, rho)))), hMul_11(Z, P, T, k, l, rho))
+  abbreviate paperFT_fk_1(P, T) = paperFT_fk(P, T)
+  abbreviate mpr_1(Z, P, T, k, l, rho) = mpr{0}(Eq_5(Z, P, T, k, l, rho), Eq_6(Z, P, T, k, l, rho), id{0}(Eq_2(Eq_5(Z, P, T, k, l, rho), Eq_6(Z, P, T, k, l, rho)), congrArg_1(paperFT_1(Z, P, T, k, rho), phiHat_2(Z, P, T, k, rho), (a as "_a" : Complex) ↦ Eq_7(Z, P, T, k, l, rho, a), paperFT_fk_1(P, T)(cast_10(P, T, k), gammaOf_1(Z, rho)))))
+  abbreviate hSub_5(Z, rho) = hSub_2(coe_2(Z, rho))
+  abbreviate phiHat_4(Z, P, T, l, rho) = phiHat_1(P, T)(hSub_5(Z, rho)(ofReal_2(P, T, l)))
+  abbreviate Eq_8(Z, P, T, k, l, rho) = Eq_1(hMul_7(Z, P, T, k, rho)(coe_1(phiHat_4(Z, P, T, l, rho))), hMul_8(Z, P, T, k, l, rho))
+  abbreviate Eq_9(Z, P, T, k, rho, a) = Eq_1(hMul_10(Z, P, T, k, rho)(coe_1(a)))
+  abbreviate mpr_2(Z, P, T, k, l, rho) = mpr{0}(Eq_6(Z, P, T, k, l, rho), Eq_8(Z, P, T, k, l, rho), id{0}(Eq_2(Eq_6(Z, P, T, k, l, rho), Eq_8(Z, P, T, k, l, rho)), congrArg_1(paperFT_2(Z, P, T, l, rho), phiHat_4(Z, P, T, l, rho), (a as "_a" : Complex) ↦ Eq_9(Z, P, T, k, rho, a)(hMul_11(Z, P, T, k, l, rho)), paperFT_fk_1(P, T)(cast_11(P, T, l), coe_2(Z, rho)))))
+  abbreviate coe_5(P, T, l) = coe_1(ofReal_2(P, T, l))
+  abbreviate hMul_12(Z, P, T, k, l, rho) = hMul_7(Z, P, T, k, rho)(phiHat_1(P, T)(hSub_3(Z, rho)(coe_5(P, T, l))))
+  abbreviate Eq_10(Z, P, T, k, l, rho) = Eq_1(hMul_7(Z, P, T, k, rho)(coe_1(phiHat_1(P, T)(hSub_5(Z, rho)(coe_5(P, T, l))))), hMul_12(Z, P, T, k, l, rho))
+  abbreviate hMul_13(Z, P, T, k, rho, a) = hMul_10(Z, P, T, k, rho)(phiHat_3(P, T)(hSub_4(Z, rho)(a)))
+  abbreviate congrArg_2(Z, P, T, k, l, rho) = congrArg_1(ofReal_2(P, T, l), coe_5(P, T, l), (a as "_a" : Complex) ↦ Eq_1(hMul_10(Z, P, T, k, rho)(coe_1(phiHat_3(P, T)(hSub_2(coe_4(Z, rho), a)))), hMul_13(Z, P, T, k, rho, a)))
+  abbreviate conj_ofReal_1(P, T, l) = conj_ofReal(tau_2(P, T, l))
+  abbreviate toSub_1 = toSub{0}(Complex)
+  abbreviate toAddGroup_1 = toAddGroup{0}(Complex, addGroupWithOne)
+  abbreviate hSub_6 = hSub_1(instHSub_1(toSub_1(toSubNegMonoid{0}(Complex, toAddGroup_1))))
+  abbreviate hSub_7(Z, P, T, l, rho) = hSub_6(gammaOf_1(Z, rho), ofReal_2(P, T, l))
+  abbreviate coe_6(Z, P, T, l, rho) = coe_1(hSub_7(Z, P, T, l, rho))
+  abbreviate phiHat_5(Z, P, T, l, rho) = phiHat_1(P, T)(coe_6(Z, P, T, l, rho))
+  abbreviate Eq_11(Z, P, T, k, l, rho) = Eq_1(hMul_7(Z, P, T, k, rho)(coe_1(phiHat_5(Z, P, T, l, rho))), hMul_12(Z, P, T, k, l, rho))
+  abbreviate toSubtractionMonoid_1 = toSubtractionMonoid{0}(Complex, toDivisionAddCommMonoid{0}(Complex, addCommGroup))
+  abbreviate hSub_8(Z, P, T, l, rho) = hSub_1(instHSub_1(toSub_1(SubtractionMonoid_toSubNegMonoid{0}(Complex, toSubtractionMonoid_1))), coe_2(Z, rho), coe_5(P, T, l))
+  abbreviate hMul_14(Z, P, T, k, l, rho) = hMul_10(Z, P, T, k, rho)(phiHat_3(P, T)(hSub_4(Z, rho)(coe_1(ofReal_3(P, T, l)))))
+  abbreviate DivisionSemiring_toSem_1 = DivisionSemiring_toSemiring{0}(NNRat, toDivisionSemiring{0}(NNRat, instSemifield))
+  abbreviate toNonAssocSemiring_2 = toNonAssocSemiring{0}(NNRat, DivisionSemiring_toSem_1)
+  abbreviate coe_7 = coe{1, 1, 1}(RingHom{0, 0}(NNRat, NNRat, toNonAssocSemiring_2, toNonAssocSemiring_2), NNRat, (x : NNRat) ↦ NNRat, instFunLike{0, 0}(NNRat, NNRat, toNonAssocSemiring_2, toNonAssocSemiring_2))
+  abbreviate RingHom_id_1 = RingHom_id{0}(NNRat, toNonAssocSemiring_2)
+  abbreviate toMonoid_1 = toMonoid{0}(NNRat, DivisionSemiring_toSem_1)
+  abbreviate toAddMonoid_1 = toAddMonoid{0}(Complex, instAddCommMonoid)
+  abbreviate toAddMonoidHomClass_1 = toAddMonoidHomClass{0, 0, 0, 0, 0}(RingHom_1, NNRat, NNRat, coe_7(RingHom_id_1), Complex, Complex, toMonoid_1, toMonoid_1, toAddMonoid_1)
+  abbreviate toDivisionSemiring_1 = toDivisionSemiring{0}(Complex, toSemifield{0}(Complex, instField))
+  abbreviate toModule_1 = toModule{0, 0}(NNRat, Complex, instCommSemiringNNRat, DivisionSemiring_toSemiring{0}(Complex, toDivisionSemiring_1), toNNRatAlgebra{0}(Complex, toDivisionSemiring_1, instCharZero))
+  abbreviate toDistribMulAction_1 = toDistribMulAction{0, 0}(NNRat, Complex, DivisionSemiring_toSem_1, instAddCommMonoid, toModule_1)
+  abbreviate distribMulActionSemiHo_1 = distribMulActionSemiHomClass{0, 0, 0, 0, 0}(NNRat, NNRat, Complex, Complex, RingHom_1, DivisionSemiring_toSem_1, DivisionSemiring_toSem_1, instAddCommMonoid, instAddCommMonoid)
+  abbreviate toLinearMapClassNNRat_1 = toLinearMapClassNNRat{0, 0, 0}(RingHom_1, Complex, Complex, toDivisionSemiring_1, instCharZero, toDivisionSemiring_1, instCharZero, instFunLike_1, instRingHomClass{0, 0}(Complex, Complex, toNonAssocSemiring_1, toNonAssocSemiring_1))
+  abbreviate map_sub_1 = map_sub{0, 0, 0}(Complex, Complex, RingHom_1, instFunLike_1, toAddGroup_1, toSubtractionMonoid_1, toAddMonoidHomClass_1(toAddMonoid_1, toDistribMulAction_1, toDistribMulAction_1, instFunLike_1, distribMulActionSemiHo_1(toModule_1, toModule_1, RingHom_id_1, instFunLike_1, toLinearMapClassNNRat_1)))
+  abbreviate congrArg_3(Z, P, T, k, l, rho) = congrArg_1(hSub_8(Z, P, T, l, rho), coe_6(Z, P, T, l, rho), (a as "_a" : Complex) ↦ Eq_1(hMul_10(Z, P, T, k, rho)(coe_1(phiHat_3(P, T)(a))), hMul_14(Z, P, T, k, l, rho)), symmetry_1(coe_6(Z, P, T, l, rho), hSub_8(Z, P, T, l, rho), map_sub_1(starRingEnd_1, gammaOf_1(Z, rho), ofReal_2(P, T, l))))
+  abbreviate phiHat_6(Z, P, T, l, rho) = phiHat_1(P, T)(hSub_7(Z, P, T, l, rho))
+  abbreviate coe_8(Z, P, T, l, rho) = coe_1(phiHat_6(Z, P, T, l, rho))
+  abbreviate coe_9(Z, P, T, l, rho) = coe_1(coe_8(Z, P, T, l, rho))
+  abbreviate Eq_12(Z, P, T, k, l, rho) = Eq_1(hMul_7(Z, P, T, k, rho)(coe_9(Z, P, T, l, rho)), hMul_12(Z, P, T, k, l, rho))
+  abbreviate id_1(Z, P, T, k, l, rho) = id{0}(Eq_2(Eq_11(Z, P, T, k, l, rho), Eq_12(Z, P, T, k, l, rho)), congrArg_1(phiHat_5(Z, P, T, l, rho), coe_8(Z, P, T, l, rho), (a as "_a" : Complex) ↦ Eq_9(Z, P, T, k, rho, a)(hMul_14(Z, P, T, k, l, rho)), phiHat_conj(P, T, hSub_7(Z, P, T, l, rho))))
+  abbreviate hMul_15(Z, P, T, k, l, rho) = hMul_7(Z, P, T, k, rho)(phiHat_6(Z, P, T, l, rho))
+  abbreviate Eq_13(Z, P, T, k, l, rho) = Eq_1(hMul_15(Z, P, T, k, l, rho))
+  abbreviate Eq_14(Z, P, T, k, l, rho) = Eq_13(Z, P, T, k, l, rho)(hMul_12(Z, P, T, k, l, rho))
+  abbreviate id_2(Z, P, T, k, l, rho) = id{0}(Eq_2(Eq_12(Z, P, T, k, l, rho), Eq_14(Z, P, T, k, l, rho)), congrArg_1(coe_9(Z, P, T, l, rho), phiHat_6(Z, P, T, l, rho), (a as "_a" : Complex) ↦ Eq_1(hMul_10(Z, P, T, k, rho)(a), hMul_14(Z, P, T, k, l, rho)), conj_conj{0}(Complex, instCommSemiring, instStarRing, phiHat_6(Z, P, T, l, rho))))
+  abbreviate Eq_15(Z, P, T, k, l, rho) = Eq_13(Z, P, T, k, l, rho)(hMul_8(Z, P, T, k, l, rho))
+  abbreviate congrArg_4(Z, P, T, k, l, rho) = congrArg_1(coe_5(P, T, l), ofReal_2(P, T, l), (a as "_a" : Complex) ↦ Eq_1(hMul_10(Z, P, T, k, rho)(phiHat_3(P, T)(hSub_6(gammaOf_2(Z, rho), ofReal_3(P, T, l)))), hMul_13(Z, P, T, k, rho, a)), conj_ofReal_1(P, T, l))
+  abbreviate mpr_3(Z, P, T, k, l, rho) = mpr{0}(Eq_12(Z, P, T, k, l, rho), Eq_14(Z, P, T, k, l, rho), id_2(Z, P, T, k, l, rho), mpr{0}(Eq_14(Z, P, T, k, l, rho), Eq_15(Z, P, T, k, l, rho), id{0}(Eq_2(Eq_14(Z, P, T, k, l, rho), Eq_15(Z, P, T, k, l, rho)), congrArg_4(Z, P, T, k, l, rho)), Eq_reflexivity{1}(Complex, hMul_15(Z, P, T, k, l, rho))))
+  abbreviate mpr_4(Z, P, T, k, l, rho) = mpr{0}(Eq_8(Z, P, T, k, l, rho), Eq_10(Z, P, T, k, l, rho), id{0}(Eq_2(Eq_8(Z, P, T, k, l, rho), Eq_10(Z, P, T, k, l, rho)), congrArg_2(Z, P, T, k, l, rho)(symmetry_1(coe_5(P, T, l), ofReal_2(P, T, l), conj_ofReal_1(P, T, l)))), mpr{0}(Eq_10(Z, P, T, k, l, rho), Eq_11(Z, P, T, k, l, rho), id{0}(Eq_2(Eq_10(Z, P, T, k, l, rho), Eq_11(Z, P, T, k, l, rho)), congrArg_3(Z, P, T, k, l, rho)), mpr{0}(Eq_11(Z, P, T, k, l, rho), Eq_12(Z, P, T, k, l, rho), id_1(Z, P, T, k, l, rho), mpr_3(Z, P, T, k, l, rho))))
+  abbreviate congr_1(Z, P, T, k, l, hS) = congr{0, 0}(Complex, Elem_5(Z), instAddCommMonoid, toTopologicalSpace_1, (rho as "ρ" : Elem_5(Z)) ↦ Wsummand_1(Z, P, T, k, l, rho), (rho as "ρ" : Elem_5(Z)) ↦ Gsummand_1(Z, P, T, k, l, rho), unconditional{0}(Elem_5(Z)), hS, (rho as "ρ" : Elem_5(Z)) ↦ id{0}(Eq_4(Z, P, T, k, l, rho)(Gsummand_1(Z, P, T, k, l, rho)), id{0}(Eq_4(Z, P, T, k, l, rho)(hMul_8(Z, P, T, k, l, rho)), mpr_1(Z, P, T, k, l, rho)(mpr_2(Z, P, T, k, l, rho)(mpr_4(Z, P, T, k, l, rho))))))
+  abbreviate map_5(Z, P, kappa, q, c, T, k, l, hS) = (right : And(Integrable_2(map_2(P, kappa, q, c, T, k, l), volume_1), Eq_1(W(Z, fk_2(P, T, k), fk_3(P, T, l)), integral_1(map_2(P, kappa, q, c, T, k, l))))) ↦ casesOn_1(Z, P, kappa, q, c, T, k, l, right)((left : Integrable_3(P, kappa, q, c, T, k, l)) ↦ (right_2 as "right" : Eq_1(W(Z, fk_11(P, T, k), fk_12(P, T, l)), integral_1((tau_4 as "τ" : Real) ↦ hMul_5(P, kappa, q, c, T, k, l, tau_4)))) ↦ congr_1(Z, P, T, k, l, hS))
+  abbreviate casesOn_2(Z, P, kappa, q, c, T, hEF, hL, hphiC2, hphisupp, k, l) = casesOn{0}(Summable_3(Z, P, T, k, l), And_1(Z, P, kappa, q, c, T, k, l), (x : And(Summable_3(Z, P, T, k, l), And_1(Z, P, kappa, q, c, T, k, l))) ↦ Summable_5(Z, P, T, k, l)(unconditional{0}(Elem_3(Z))), term_1(P, T, hEF, hL, hphiC2, hphisupp, k, l)(fk_tsupport_1(P, T, hphisupp)(cast_5(P, T, l))), (hS : Summable_3(Z, P, T, k, l)) ↦ map_5(Z, P, kappa, q, c, T, k, l, hS))
+  abbreviate map_6(Z, P, kappa) = (q : Nat) ↦ (c : condition_1) ↦ (T : Real) ↦ (hEF : ExplicitFormulaPaperCh_1(Z, kappa, q, c)) ↦ (hL : lt_1(P, T)) ↦ (hphiC2 as "hφC2" : ContDiff_3(P, T)) ↦ (hphisupp as "hφsupp" : le_2(P, T)) ↦ (k : Fin_1(P, T)) ↦ (l : Fin_2(P, T)) ↦ casesOn_2(Z, P, kappa, q, c, T, hEF, hL, hphiC2, hphisupp, k, l)
+  by (Z : ZeroConfig) ↦ (P : Params) ↦ (kappa as "κ" : Nat) ↦ map_6(Z, P, kappa)
+end
+
+-- ∀ (Z : Zeta23.ZeroConfig) (P : Zeta23.Params) (κ q : ℕ) (c : ℕ → ℂ) (T : ℝ),
+--   Zeta23.ThmE.ExplicitFormulaPaperChi κ q c Z →
+--     0 < P.L T →
+--       (ContDiff ℝ 2 fun u => ↑(P.phi T u)) →
+--         tsupport (P.phi T) ⊆ Set.Icc (-(P.L T / 2)) (P.L T / 2) →
+--           Z.Gz P T = Zeta23.ThmE.GpChi P κ q c T
+theorem Gz_eq_GpChi as "Zeta23.ZeroConfig.Gz_eq_GpChi"
+  abbreviate condition_1 = ∀ (a : Nat), Complex
+  abbreviate toNormedSpace_1 = toNormedSpace{0, 0}(Real)
+  abbreviate toNormedSpace_2 = toNormedSpace_1(Complex, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Complex, instNormedAddCommGroup), instInnerProductSpaceRealComplex)
+  abbreviate ExplicitFormulaPaperCh_1(Z, kappa, q, c) = ExplicitFormulaPaperChi(kappa, q, c, Z)
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate lt_1(P, T) = lt{0}(Real, instLT, ofNat_1(0, toOfNat0{0}(Real, instZero)), L(P, T))
+  abbreviate ContDiff_1 = ContDiff{0, 0, 0}(Real, toNontriviallyNormedField{0}(Real, denselyNormedField), Real, normedAddCommGroup, toNormedSpace_1(Real, instRCLike, NormedAddCommGroup_toSeminormedAddCommGroup{0}(Real, normedAddCommGroup), toInnerProductSpaceReal{0}(Real, instRCLike)))
+  abbreviate WithTop_1 = WithTop{0}(ENat)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate instAtLeastTwoHAddOfNa_1 = instAtLeastTwoHAddOfNat(ofNat_2(1, instOfNatNat(1)), instNeZeroSucc(ofNat_2(0, instOfNatNat(0))))
+  abbreviate ContDiff_2 = ContDiff_1(Complex, instNormedAddCommGroup, toNormedSpace_2, ofNat{0}(WithTop_1, 2, instOfNatAtLeastTwo{0}(WithTop_1, 2, natCast{0}(ENat, ENat_instNatCast), instAtLeastTwoHAddOfNa_1)))
+  abbreviate phi_1(P, T) = phi(P, T)
+  abbreviate ContDiff_3(P, T) = ContDiff_2((u : Real) ↦ ofReal(phi_1(P, T)(u)))
+  abbreviate le_1(P, T) = le{0}(Set{0}(Real), instLE{0}(Real), tsupport{0, 0}(Real, Real, instZero, toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace)), phi_1(P, T)))
+  abbreviate hDiv_1(P, T) = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), L(P, T), ofNat_1(2, instOfNatAtLeastTwo{0}(Real, 2, Real_instNatCast, instAtLeastTwoHAddOfNa_1)))
+  abbreviate le_2(P, T) = le_1(P, T)(Icc{0}(Real, instPreorder, neg{0}(Real, instNeg, hDiv_1(P, T)), hDiv_1(P, T)))
+  abbreviate Fin_1(P, T) = Fin(d(P, T))
+  abbreviate Gz_1(Z, P, T) = Gz(Z, P, T)
+  abbreviate GpChi_1(P, kappa, q, c, T) = GpChi(P, kappa, q, c, T)
+  abbreviate condition_2(Z, P, kappa, q, c, T) = ∀ (hL : lt_1(P, T)), ∀ (hphiC2 as "hφC2" : ContDiff_3(P, T)), ∀ (hphisupp as "hφsupp" : le_2(P, T)), Eq{1}(Matrix{0, 0, 0}(Fin_1(P, T), Fin_1(P, T), Complex), Gz_1(Z, P, T), GpChi_1(P, kappa, q, c, T))
+  show ∀ (Z : ZeroConfig), ∀ (P : Params), ∀ (kappa as "κ" : Nat), ∀ (q : Nat), ∀ (c : condition_1), ∀ (T : Real), ∀ (hEF : ExplicitFormulaPaperCh_1(Z, kappa, q, c)), condition_2(Z, P, kappa, q, c, T)
+proof
+  abbreviate Eq_1 = Eq{1}(Complex)
+  abbreviate volume_1 = volume{0}(Real, measureSpace)
+  abbreviate integral_1 = integral{0, 0}(Real, Complex, instNormedAddCommGroup, toNormedSpace_2, toMeasurableSpace{0}(Real, measureSpace), volume_1)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Complex, Complex, Complex, instHMul{0}(Complex, instMul))
+  abbreviate cast_1 = cast{0}(Int, instNatCastInt)
+  abbreviate ofReal_1(tau_2) = ofReal(tau_2)
+  abbreviate toNonAssocSemiring_1 = toNonAssocSemiring{0}(Complex, toSemiring{0}(Complex, instCommSemiring))
+  abbreviate coe_1 = coe{1, 1, 1}(RingHom{0, 0}(Complex, Complex, toNonAssocSemiring_1, toNonAssocSemiring_1), Complex, (x : Complex) ↦ Complex, instFunLike{0, 0}(Complex, Complex, toNonAssocSemiring_1, toNonAssocSemiring_1))
+  abbreviate coe_2 = coe_1(starRingEnd{0}(Complex, instCommSemiring, instStarRing))
+  abbreviate Eq_2 = Eq{1}(Prop)
+  abbreviate congrArg_1 = congrArg{1, 1}(Complex, Prop)
+  abbreviate Elem_1(Z) = Elem{0}(Complex, carrier(Z))
+  abbreviate toSeminormedCommRing_1 = toSeminormedCommRing{0}(Complex, toNormedCommRing{0}(Complex, instCommCStarAlgebraComplex))
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Complex, toUniformSpace{0}(Complex, toPseudoMetricSpace{0}(Complex, toSeminormedRing{0}(Complex, toSeminormedCommRing_1))))
+  abbreviate fk_1(P, T) = fk(P, T)
+  abbreviate val_1(P, T) = val(d(P, T))
+  abbreviate fk_2(P, T, k) = fk_1(P, T)(cast_1(val_1(P, T)(k)))
+  abbreviate fk_3(P, T, l) = fk_1(P, T)(cast_1(val_1(P, T)(l)))
+  abbreviate Wsummand_1(Z, P, T, k, l, rho) = Wsummand(Z, fk_2(P, T, k), fk_3(P, T, l), Subtype_val{1}(Complex, (x : Complex) ↦ mem{0, 0}(Complex, Set{0}(Complex), instMembership{0}(Complex), carrier(Z), x), rho))
+  abbreviate Summable_1(Z, P, T, k, l) = Summable{0, 0}(Complex, Elem_1(Z), instAddCommMonoid, toTopologicalSpace_1, (rho as "ρ" : Elem_1(Z)) ↦ Wsummand_1(Z, P, T, k, l, rho), unconditional{0}(Elem_1(Z)))
+  abbreviate Integrable_1 = Integrable{0, 0}(Complex, toTopologicalSpace_1, toContinuousENorm{0}(Complex, toSeminormedAddGroup{0}(Complex, toSeminormedAddCommGroup{0}(Complex, toNonUnitalSeminormedRing{0}(Complex, toNonUnitalSeminormedCommRing{0}(Complex, toSeminormedCommRing_1))))))
+  abbreviate Integrable_2 = Integrable_1(Real, measurableSpace)
+  abbreviate hMul_2(P, kappa, q, c, T, k, l, tau_2) = hMul_1(hMul_1(paperFT(fk_2(P, T, k), ofReal_1(tau_2)), coe_2(paperFT(fk_3(P, T, l), ofReal_1(tau_2)))), ofReal(nuXc(kappa, q, c, exp(L(P, T)), tau_2)))
+  abbreviate map_1(P, kappa, q, c, T, k, l) = (tau_2 as "τ" : Real) ↦ hMul_2(P, kappa, q, c, T, k, l, tau_2)
+  abbreviate fk_4(P, T) = fk(P, T)
+  abbreviate val_2(P, T) = val(d(P, T))
+  abbreviate cast_2(P, T, k) = cast_1(val_2(P, T)(k))
+  abbreviate fk_5(P, T, k) = fk_4(P, T)(cast_2(P, T, k))
+  abbreviate cast_3(P, T, l) = cast_1(val_2(P, T)(l))
+  abbreviate fk_6(P, T, l) = fk_4(P, T)(cast_3(P, T, l))
+  abbreviate And_1(Z, P, kappa, q, c, T, k, l) = And(Integrable_2(map_1(P, kappa, q, c, T, k, l), volume_1), Eq_1(W(Z, fk_5(P, T, k), fk_6(P, T, l)), integral_1(map_1(P, kappa, q, c, T, k, l))))
+  abbreviate Eq_3(Z, P, kappa, q, c, T, k, l) = Eq_1(Gz(Z, P, T, k, l), GpChi(P, kappa, q, c, T, k, l))
+  abbreviate fk_contDiff_1(P, T, hphiC2) = fk_contDiff(P, T, hphiC2)
+  abbreviate fk_tsupport_1(P, T, hphisupp) = fk_tsupport(P, T, hphisupp)
+  abbreviate term_1(P, T, hEF, hL, hphiC2, hphisupp, k, l) = hEF(L(P, T), hL, fk_5(P, T, k), fk_6(P, T, l), fk_contDiff_1(P, T, hphiC2)(cast_2(P, T, k)), fk_contDiff_1(P, T, hphiC2)(cast_3(P, T, l)), fk_tsupport_1(P, T, hphisupp)(cast_2(P, T, k)))
+  abbreviate fk_7(P, T) = fk(P, T)
+  abbreviate val_3(P, T) = val(d(P, T))
+  abbreviate fk_8(P, T, k) = fk_7(P, T)(cast_1(val_3(P, T)(k)))
+  abbreviate fk_9(P, T, l) = fk_7(P, T)(cast_1(val_3(P, T)(l)))
+  abbreviate hMul_3(P, kappa, q, c, T, k, l, tau_2) = hMul_1(hMul_1(paperFT(fk_8(P, T, k), ofReal_1(tau_2)), coe_2(paperFT(fk_9(P, T, l), ofReal_1(tau_2)))), ofReal(nuXc(kappa, q, c, exp(L(P, T)), tau_2)))
+  abbreviate map_2(P, kappa, q, c, T, k, l) = (tau_2 as "τ" : Real) ↦ hMul_3(P, kappa, q, c, T, k, l, tau_2)
+  abbreviate fk_10(P, T) = fk(P, T)
+  abbreviate val_4(P, T) = val(d(P, T))
+  abbreviate fk_11(P, T, k) = fk_10(P, T)(cast_1(val_4(P, T)(k)))
+  abbreviate fk_12(P, T, l) = fk_10(P, T)(cast_1(val_4(P, T)(l)))
+  abbreviate hMul_4(P, kappa, q, c, T, k, l, tau_2) = hMul_1(hMul_1(paperFT(fk_11(P, T, k), ofReal_1(tau_2)), coe_2(paperFT(fk_12(P, T, l), ofReal_1(tau_2)))), ofReal(nuXc(kappa, q, c, exp(L(P, T)), tau_2)))
+  abbreviate map_3(P, kappa, q, c, T, k, l) = (tau_2 as "τ" : Real) ↦ hMul_4(P, kappa, q, c, T, k, l, tau_2)
+  abbreviate Integrable_3(P, kappa, q, c, T, k, l) = Integrable_2(map_3(P, kappa, q, c, T, k, l), volume_1)
+  abbreviate Eq_4(Z, P, kappa, q, c, T, k, l) = Eq_1(W(Z, fk_8(P, T, k), fk_9(P, T, l)), integral_1(map_3(P, kappa, q, c, T, k, l)))
+  abbreviate Eq_5(Z, P, kappa, q, c, T, k, l) = Eq_1(Gz(Z, P, T, k, l), GpChi(P, kappa, q, c, T, k, l))
+  abbreviate fk_13(P, T) = fk(P, T)
+  abbreviate val_5(P, T) = val(d(P, T))
+  abbreviate fk_14(P, T, k) = fk_13(P, T)(cast_1(val_5(P, T)(k)))
+  abbreviate fk_15(P, T, l) = fk_13(P, T)(cast_1(val_5(P, T)(l)))
+  abbreviate hMul_5(P, kappa, q, c, T, k, l, tau_2) = hMul_1(hMul_1(paperFT(fk_14(P, T, k), ofReal_1(tau_2)), coe_2(paperFT(fk_15(P, T, l), ofReal_1(tau_2)))), ofReal(nuXc(kappa, q, c, exp(L(P, T)), tau_2)))
+  abbreviate Gz_2(Z, P, T, k, l) = Gz(Z, P, T, k, l)
+  abbreviate GpChi_2(P, kappa, q, c, T, k, l) = GpChi(P, kappa, q, c, T, k, l)
+  abbreviate Eq_6(Z, P, kappa, q, c, T, k, l) = Eq_1(Gz_2(Z, P, T, k, l), GpChi_2(P, kappa, q, c, T, k, l))
+  abbreviate W_1(Z, P, T, k, l) = W(Z, fk_14(P, T, k), fk_15(P, T, l))
+  abbreviate Eq_7(Z, P, kappa, q, c, T, k, l) = Eq_1(W_1(Z, P, T, k, l), GpChi_2(P, kappa, q, c, T, k, l))
+  abbreviate map_4(P, kappa, q, c, T, k, l) = (a as "_a" : Complex) ↦ Eq_1(a, GpChi(P, kappa, q, c, T, k, l))
+  abbreviate id_1(Z, P, kappa, q, c, T, k, l) = id{0}(Eq_2(Eq_6(Z, P, kappa, q, c, T, k, l), Eq_7(Z, P, kappa, q, c, T, k, l)), congrArg_1(Gz_2(Z, P, T, k, l), W_1(Z, P, T, k, l), map_4(P, kappa, q, c, T, k, l), Gz_eq_W(P, T, Z, k, l)))
+  abbreviate fk_16(P, T) = fk(P, T)
+  abbreviate val_6(P, T) = val(d(P, T))
+  abbreviate hMul_6(P, T, k, l, tau_2) = hMul_1(paperFT(fk_16(P, T)(cast_1(val_6(P, T)(k))), ofReal_1(tau_2)), coe_2(paperFT(fk_16(P, T)(cast_1(val_6(P, T)(l))), ofReal_1(tau_2))))
+  abbreviate integral_2(P, kappa, q, c, T, k, l) = integral_1((tau_2 as "τ" : Real) ↦ hMul_1(hMul_6(P, T, k, l, tau_2), ofReal(nuXc(kappa, q, c, exp(L(P, T)), tau_2))))
+  abbreviate Eq_8(P, kappa, q, c, T, k, l) = Eq_1(integral_2(P, kappa, q, c, T, k, l), GpChi_2(P, kappa, q, c, T, k, l))
+  abbreviate Eq_9(P, kappa, q, c, T, k, l) = Eq_1(GpChi_2(P, kappa, q, c, T, k, l), GpChi_2(P, kappa, q, c, T, k, l))
+  abbreviate id_2(P, kappa, q, c, T, k, l) = id{0}(Eq_2(Eq_8(P, kappa, q, c, T, k, l), Eq_9(P, kappa, q, c, T, k, l)), congrArg_1(integral_2(P, kappa, q, c, T, k, l), GpChi_2(P, kappa, q, c, T, k, l), map_4(P, kappa, q, c, T, k, l), EFrhs_eq_GpChi(P, kappa, q, c, T, k, l)))
+  abbreviate mpr_1(Z, P, kappa, q, c, T, k, l, hW) = mpr{0}(Eq_7(Z, P, kappa, q, c, T, k, l), Eq_8(P, kappa, q, c, T, k, l), id{0}(Eq_2(Eq_7(Z, P, kappa, q, c, T, k, l), Eq_8(P, kappa, q, c, T, k, l)), congrArg_1(W_1(Z, P, T, k, l), integral_2(P, kappa, q, c, T, k, l), map_4(P, kappa, q, c, T, k, l), hW)), mpr{0}(Eq_8(P, kappa, q, c, T, k, l), Eq_9(P, kappa, q, c, T, k, l), id_2(P, kappa, q, c, T, k, l), Eq_reflexivity{1}(Complex, GpChi_2(P, kappa, q, c, T, k, l))))
+  abbreviate map_5(Z, P, kappa, q, c, T, k, l) = (left : Integrable_3(P, kappa, q, c, T, k, l)) ↦ (hW : Eq_1(W(Z, fk_11(P, T, k), fk_12(P, T, l)), integral_1((tau_2 as "τ" : Real) ↦ hMul_5(P, kappa, q, c, T, k, l, tau_2)))) ↦ mpr{0}(Eq_6(Z, P, kappa, q, c, T, k, l), Eq_7(Z, P, kappa, q, c, T, k, l), id_1(Z, P, kappa, q, c, T, k, l), mpr_1(Z, P, kappa, q, c, T, k, l, hW))
+  abbreviate map_6(Z, P, kappa, q, c, T, k, l) = (right : And(Integrable_2(map_2(P, kappa, q, c, T, k, l), volume_1), Eq_1(W(Z, fk_2(P, T, k), fk_3(P, T, l)), integral_1(map_2(P, kappa, q, c, T, k, l))))) ↦ casesOn{0}(Integrable_3(P, kappa, q, c, T, k, l), Eq_4(Z, P, kappa, q, c, T, k, l), (x : And(Integrable_3(P, kappa, q, c, T, k, l), Eq_4(Z, P, kappa, q, c, T, k, l))) ↦ Eq_5(Z, P, kappa, q, c, T, k, l), right, map_5(Z, P, kappa, q, c, T, k, l))
+  abbreviate map_7(Z, P, kappa, q, c, T, hEF, hL, hphiC2, hphisupp, k) = (l : Fin(d(P, T))) ↦ casesOn{0}(Summable_1(Z, P, T, k, l), And_1(Z, P, kappa, q, c, T, k, l), (x : And(Summable_1(Z, P, T, k, l), And_1(Z, P, kappa, q, c, T, k, l))) ↦ Eq_3(Z, P, kappa, q, c, T, k, l), term_1(P, T, hEF, hL, hphiC2, hphisupp, k, l)(fk_tsupport_1(P, T, hphisupp)(cast_3(P, T, l))), (left : Summable_1(Z, P, T, k, l)) ↦ map_6(Z, P, kappa, q, c, T, k, l))
+  abbreviate map_8(Z, P, kappa, q, c, T, hEF) = (hL : lt_1(P, T)) ↦ (hphiC2 as "hφC2" : ContDiff_3(P, T)) ↦ (hphisupp as "hφsupp" : le_2(P, T)) ↦ ext{0, 0, 0}(Fin_1(P, T), Fin_1(P, T), Complex, Gz_1(Z, P, T), GpChi_1(P, kappa, q, c, T), (k : Fin_1(P, T)) ↦ map_7(Z, P, kappa, q, c, T, hEF, hL, hphiC2, hphisupp, k))
+  by (Z : ZeroConfig) ↦ (P : Params) ↦ (kappa as "κ" : Nat) ↦ (q : Nat) ↦ (c : condition_1) ↦ (T : Real) ↦ (hEF : ExplicitFormulaPaperCh_1(Z, kappa, q, c)) ↦ map_8(Z, P, kappa, q, c, T, hEF)
+end

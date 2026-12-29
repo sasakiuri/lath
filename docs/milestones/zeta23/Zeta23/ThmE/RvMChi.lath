@@ -1,0 +1,193 @@
+-- Adapted from Anthropic's zeta23/Zeta23/ThmE/RvMChi.lean.
+-- Recovered from checked declarations at 6bb031d7ecd6f25331359cd20e5d4333f389da9b.
+-- Upstream notices follow.
+-- /-
+-- Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+-- Released under Apache 2.0 license as described in the file LICENSE.
+-- SPDX-License-Identifier: Apache-2.0
+-- -/
+-- /-
+-- Zeta23/ThmE/RvMChi.lean — H-RvM(χ) for Mathlib's Dirichlet L-functions.
+-- Main statement:
+--   theorem rvmChi (hq : 1 < q) (hprim : χ.IsPrimitive) : RiemannVonMangoldtChi q (LZeros (LSeam_of hq hprim))
+-- i.e. main: |N_χ(T,2T) − (T/2π)·ell1q q T| ≤ C log T (T ≥ T₀) and the two-sided local count
+-- N_χ(t,t+1] ≤ A₀ log(|t|+3) — constants depending on q (fixed).
+-- Decomposition (mirrors the Riemann–von Mangoldt argument for ζ; each piece in its own file):
+--  • Zeta23/ThmE/LGrowth.lean : ‖L(s,χ)‖ ≤ q‖s‖/Re s on Re s > 0; σ ≥ 2 two-sided bounds.
+--  • Zeta23/ThmE/LocalCountChi.lean: localCountChi — Jensen/ZerosBound disc at 2+(t+½)i after halving by
+--    ρ ↦ 1−ρ̄ (Zeta23.ZeroConfig.N_le_two_mul_half applies verbatim to LZeros), both signs of t directly.
+--  • Zeta23/ThmE/MainTermChi.lean: mainChi — argument principle for Λ(s,χ) = completedLFunction on
+--    [−1,2]×[T₁,T₂] (Zeta23.Analytic.rectangleIntegral'_mul_logDeriv; Λ(·,χ) entire for primitive χ, q>1),
+--    fold by Λ(1−s̄,χ) = ε(χ)·conj Λ(s,χ) (ε drops out of Λ'/Λ), Γ-side = ∫μ_χ (GammaFactsChi),
+--    Backlund for L via g(z) = (L(z+iT,χ)+L(z−iT,χ̄))/2, non-ordinate perturbation.
+-- -/
+module Zeta23.ThmE.RvMChi
+import Zeta23.ThmE.LocalCountChi
+import Zeta23.ThmE.MainTermChi
+explicit arguments
+
+use "And" as And
+use "CommGroupWithZero.toCommMonoidWithZero" as toCommMonoidWithZero
+use "Complex" as Complex
+use "Complex.instField" as instField
+use "DirichletCharacter" as DirichletCharacter
+use "DirichletCharacter.IsPrimitive" as IsPrimitive
+use "DivInvMonoid.toDiv" as toDiv
+use "Eq" as Eq
+use "Eq.mpr" as mpr
+use "Eq.refl" as reflexivity
+use "Exists" as Exists
+use "Field.toSemifield" as toSemifield
+use "HAdd.hAdd" as hAdd
+use "HDiv.hDiv" as hDiv
+use "HMul.hMul" as hMul
+use "HSub.hSub" as hSub
+use "LE.le" as le
+use "LT.lt" as lt
+use "MulZeroClass.toZero" as toZero
+use "Nat" as Nat
+use "Nat.cast" as cast
+use "Nat.instAtLeastTwoHAddOfNat" as instAtLeastTwoHAddOfNat
+use "Nat.instMulZeroClass" as instMulZeroClass
+use "Nat.instNeZeroSucc" as instNeZeroSucc
+use "NeZero" as NeZero
+use "OfNat.ofNat" as ofNat
+use "One.toOfNat1" as toOfNat1
+use "Real" as Real
+use "Real.instAdd" as instAdd
+use "Real.instAddGroup" as instAddGroup
+use "Real.instDivInvMonoid" as instDivInvMonoid
+use "Real.instLE" as instLE
+use "Real.instMul" as instMul
+use "Real.instNatCast" as instNatCast
+use "Real.instOne" as instOne
+use "Real.instSub" as instSub
+use "Real.lattice" as lattice
+use "Real.log" as log
+use "Real.pi" as pi
+use "Semifield.toCommGroupWithZero" as toCommGroupWithZero
+use "Zeta23.ThmE.LSeam_of" as LSeam_of
+use "Zeta23.ThmE.LZeros" as LZeros
+use "Zeta23.ThmE.LZeros_N" as LZeros_N
+use "Zeta23.ThmE.NcountL" as NcountL
+use "Zeta23.ThmE.RiemannVonMangoldtChi" as RiemannVonMangoldtChi
+use "Zeta23.ThmE.RiemannVonMangoldtChi.mk" as mk
+use "Zeta23.ThmE.ell1q" as ell1q
+use "Zeta23.ThmE.localCountChi" as localCountChi
+use "Zeta23.ThmE.mainChi" as mainChi
+use "Zeta23.ZeroConfig.N" as N
+use "abs" as abs
+use "congrArg" as congrArg
+use "congrFun'" as congrFun_prime
+use "forall_congr" as forall_congr
+use "funext" as functionExtensionality
+use "id" as id
+use "implies_congr" as implies_congr
+use "instHAdd" as instHAdd
+use "instHDiv" as instHDiv
+use "instHMul" as instHMul
+use "instHSub" as instHSub
+use "instLTNat" as instLTNat
+use "instOfNatAtLeastTwo" as instOfNatAtLeastTwo
+use "instOfNatNat" as instOfNatNat
+
+-- ∀ {q : ℕ} [inst : NeZero q] {χ : DirichletCharacter ℂ q} (hq : 1 < q) (hprim : χ.IsPrimitive),
+--   Zeta23.ThmE.RiemannVonMangoldtChi q (Zeta23.ThmE.LZeros ⋯)
+theorem rvmChi as "Zeta23.ThmE.rvmChi"
+  abbreviate NeZero_1(q) = NeZero{0}(Nat, toZero{0}(Nat, instMulZeroClass), q)
+  abbreviate toCommMonoidWithZero_1 = toCommMonoidWithZero{0}(Complex, toCommGroupWithZero{0}(Complex, toSemifield{0}(Complex, instField)))
+  abbreviate DirichletCharacter_1(q) = DirichletCharacter{0}(Complex, toCommMonoidWithZero_1, q)
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate ofNat_2 = ofNat_1(1, instOfNatNat(1))
+  abbreviate lt_1(q) = lt{0}(Nat, instLTNat, ofNat_2, q)
+  abbreviate IsPrimitive_1(q, chi) = IsPrimitive{0}(Complex, toCommMonoidWithZero_1, q, chi)
+  abbreviate LZeros_1(q, inst, chi, hq, hprim) = LZeros(q, inst, chi, LSeam_of(q, inst, chi, hq, hprim))
+  show ∀ (implicit q : Nat), ∀ (instance inst : NeZero_1(q)), ∀ (implicit chi as "χ" : DirichletCharacter_1(q)), ∀ (hq : lt_1(q)), ∀ (hprim : IsPrimitive_1(q, chi)), RiemannVonMangoldtChi(q, LZeros_1(q, inst, chi, hq, hprim))
+proof
+  abbreviate Exists_1 = Exists{1}(Real)
+  abbreviate le_1 = le{0}(Real, instLE)
+  abbreviate le_2(T, T_2) = le_1(T, T_2)
+  abbreviate abs_1 = abs{0}(Real, lattice, instAddGroup)
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub))
+  abbreviate cast_1 = cast{0}(Real, instNatCast)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate ofNat_3 = ofNat{0}(Real)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real)
+  abbreviate hMul_2 = hMul_1(ofNat_3(2, instOfNatAtLeastTwo_1(2, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2, instNeZeroSucc(ofNat_1(0, instOfNatNat(0)))))))
+  abbreviate hMul_3(T) = hMul_2(T)
+  abbreviate N_1(q, inst, chi, hq, hprim, T) = N(LZeros(q, inst, chi, LSeam_of(q, inst, chi, hq, hprim)), T, hMul_3(T))
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)))
+  abbreviate hMul_4 = hMul_2(pi)
+  abbreviate hMul_5(q, T) = hMul_1(hDiv_1(T, hMul_4), ell1q(q, T))
+  abbreviate hMul_6(C, T) = hMul_1(C, log(T))
+  abbreviate condition_1(q, inst, chi, hq, hprim, C, T, T_2) = ∀ (a : le_2(T, T_2)), le_1(abs_1(hSub_1(cast_1(N_1(q, inst, chi, hq, hprim, T_2)), hMul_5(q, T_2))), hMul_6(C, T_2))
+  abbreviate map_1(q, inst, chi, hq, hprim, C) = (T as "T₀" : Real) ↦ ∀ (T_2 as "T" : Real), condition_1(q, inst, chi, hq, hprim, C, T, T_2)
+  abbreviate Exists_2(q, inst, chi, hq, hprim, C) = Exists_1(map_1(q, inst, chi, hq, hprim, C))
+  abbreviate map_2(q, inst, chi, hq, hprim) = (C : Real) ↦ Exists_2(q, inst, chi, hq, hprim, C)
+  abbreviate Exists_3(q, inst, chi, hq, hprim) = Exists_1(map_2(q, inst, chi, hq, hprim))
+  abbreviate abs_2(q, inst, chi, T) = abs_1(hSub_1(cast_1(NcountL(q, inst, chi, T, hMul_3(T))), hMul_5(q, T)))
+  abbreviate condition_2(q, inst, chi, C, T, T_2) = ∀ (a : le_2(T, T_2)), le_1(abs_2(q, inst, chi, T_2), hMul_6(C, T_2))
+  abbreviate map_3(q, inst, chi, C) = (T as "T₀" : Real) ↦ ∀ (T_2 as "T" : Real), condition_2(q, inst, chi, C, T, T_2)
+  abbreviate Exists_4(q, inst, chi, C) = Exists_1(map_3(q, inst, chi, C))
+  abbreviate map_4(q, inst, chi) = (C : Real) ↦ Exists_4(q, inst, chi, C)
+  abbreviate Exists_5(q, inst, chi) = Exists_1(map_4(q, inst, chi))
+  abbreviate Eq_1 = Eq{1}(Prop)
+  abbreviate functionExtensionality_1 = functionExtensionality{1, 1}(Real, (x : Real) ↦ Prop)
+  abbreviate forall_congr_1 = forall_congr{1}(Real)
+  abbreviate LSeam_of_1(q, inst, chi, hq, hprim) = LSeam_of(q, inst, chi, hq, hprim)
+  abbreviate hMul_7(T) = hMul_2(T)
+  abbreviate N_2(q, inst, chi, hq, hprim, T) = N(LZeros(q, inst, chi, LSeam_of_1(q, inst, chi, hq, hprim)), T, hMul_7(T))
+  abbreviate cast_2(q, inst, chi, hq, hprim, T) = cast_1(N_2(q, inst, chi, hq, hprim, T))
+  abbreviate hSub_2(q, inst, chi, hq, hprim, T) = hSub_1(cast_2(q, inst, chi, hq, hprim, T))
+  abbreviate hMul_8(q, T) = hMul_1(hDiv_1(T, hMul_4), ell1q(q, T))
+  abbreviate hSub_3(q, inst, chi, hq, hprim, T) = hSub_2(q, inst, chi, hq, hprim, T)(hMul_8(q, T))
+  abbreviate abs_3(q, inst, chi, hq, hprim, T) = abs_1(hSub_3(q, inst, chi, hq, hprim, T))
+  abbreviate le_3(q, inst, chi, hq, hprim, T) = le_1(abs_3(q, inst, chi, hq, hprim, T))
+  abbreviate hMul_9(C, T) = hMul_1(C, log(T))
+  abbreviate NcountL_1(q, inst, chi, T) = NcountL(q, inst, chi, T, hMul_7(T))
+  abbreviate cast_3(q, inst, chi, T) = cast_1(NcountL_1(q, inst, chi, T))
+  abbreviate hSub_4(q, inst, chi, T) = hSub_1(cast_3(q, inst, chi, T))
+  abbreviate hSub_5(q, inst, chi, T) = hSub_4(q, inst, chi, T)(hMul_8(q, T))
+  abbreviate abs_4(q, inst, chi, T) = abs_1(hSub_5(q, inst, chi, T))
+  abbreviate le_4(q, inst, chi, T) = le_1(abs_4(q, inst, chi, T))
+  abbreviate congrFun_prime_1 = congrFun_prime{1, 1}(Real)
+  abbreviate congrFun_prime_2 = congrFun_prime_1(Prop)
+  abbreviate congrArg_1 = congrArg{1, 1}(Real)
+  abbreviate congrArg_2 = congrArg_1(∀ (a : Real), Prop)
+  abbreviate congrArg_3 = congrArg{1, 1}(Nat, Real)
+  abbreviate congrArg_4(q, inst, chi, hq, hprim, T) = congrArg_1(∀ (a : Real), Real, cast_2(q, inst, chi, hq, hprim, T), cast_3(q, inst, chi, T), hSub_1, congrArg_3(N_2(q, inst, chi, hq, hprim, T), NcountL_1(q, inst, chi, T), cast_1, LZeros_N(q, inst, chi, LSeam_of_1(q, inst, chi, hq, hprim), T, hMul_7(T))))
+  abbreviate congrArg_5(q, inst, chi, hq, hprim, T) = congrArg_2(abs_3(q, inst, chi, hq, hprim, T), abs_4(q, inst, chi, T), le_1, congrArg_1(Real, hSub_3(q, inst, chi, hq, hprim, T), hSub_5(q, inst, chi, T), abs_1, congrFun_prime_1(Real, hSub_2(q, inst, chi, hq, hprim, T), hSub_4(q, inst, chi, T), congrArg_4(q, inst, chi, hq, hprim, T), hMul_8(q, T))))
+  abbreviate implies_congr_1(q, inst, chi, hq, hprim, C, T, T_2) = implies_congr{0, 0}(le_2(T, T_2), le_2(T, T_2), le_3(q, inst, chi, hq, hprim, T_2)(hMul_9(C, T_2)), le_4(q, inst, chi, T_2)(hMul_9(C, T_2)), reflexivity{1}(Prop, le_2(T, T_2)), congrFun_prime_2(le_3(q, inst, chi, hq, hprim, T_2), le_4(q, inst, chi, T_2), congrArg_5(q, inst, chi, hq, hprim, T_2), hMul_9(C, T_2)))
+  abbreviate functionExtensionality_2(q, inst, chi, hq, hprim, C) = functionExtensionality_1((x : Real) ↦ ∀ (a : Real), condition_1(q, inst, chi, hq, hprim, C, x, a), (x : Real) ↦ ∀ (a : Real), condition_2(q, inst, chi, C, x, a), (T as "T₀" : Real) ↦ forall_congr_1((a : Real) ↦ condition_1(q, inst, chi, hq, hprim, C, T, a), (a : Real) ↦ condition_2(q, inst, chi, C, T, a), (T_2 as "T" : Real) ↦ implies_congr_1(q, inst, chi, hq, hprim, C, T, T_2)))
+  abbreviate functionExtensionality_3(q, inst, chi, hq, hprim) = functionExtensionality_1((x : Real) ↦ Exists_2(q, inst, chi, hq, hprim, x), (x : Real) ↦ Exists_4(q, inst, chi, x), (C : Real) ↦ congrArg{1, 1}(∀ (T as "T₀" : Real), Prop, Prop, map_1(q, inst, chi, hq, hprim, C), map_3(q, inst, chi, C), Exists_1, functionExtensionality_2(q, inst, chi, hq, hprim, C)))
+  abbreviate mpr_1(q, inst, chi, hq, hprim) = mpr{0}(Exists_3(q, inst, chi, hq, hprim), Exists_5(q, inst, chi), id{0}(Eq_1(Exists_3(q, inst, chi, hq, hprim), Exists_5(q, inst, chi)), congrArg{1, 1}(∀ (C : Real), Prop, Prop, map_2(q, inst, chi, hq, hprim), map_4(q, inst, chi), Exists_1, functionExtensionality_3(q, inst, chi, hq, hprim))))
+  abbreviate ofNat_4 = ofNat_3(1, toOfNat1{0}(Real, instOne))
+  abbreviate And_1(A) = And(le_1(ofNat_4, A))
+  abbreviate LSeam_of_2(q, inst, chi, hq, hprim) = LSeam_of(q, inst, chi, hq, hprim)
+  abbreviate hAdd_1 = hAdd{0, 0, 0}(Real, Real, Real, instHAdd{0}(Real, instAdd))
+  abbreviate hAdd_2(t) = hAdd_1(t, ofNat_4)
+  abbreviate N_3(q, inst, chi, hq, hprim, t) = N(LZeros(q, inst, chi, LSeam_of_2(q, inst, chi, hq, hprim)), t, hAdd_2(t))
+  abbreviate cast_4(q, inst, chi, hq, hprim, t) = cast_1(N_3(q, inst, chi, hq, hprim, t))
+  abbreviate le_5(q, inst, chi, hq, hprim, t) = le_1(cast_4(q, inst, chi, hq, hprim, t))
+  abbreviate hAdd_3(t) = hAdd_1(abs_1(t), ofNat_3(3, instOfNatAtLeastTwo_1(3, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(2, instOfNatNat(2)), instNeZeroSucc(ofNat_2)))))
+  abbreviate hMul_10(A, t) = hMul_1(A, log(hAdd_3(t)))
+  abbreviate le_6(q, inst, chi, hq, hprim, A, t) = le_5(q, inst, chi, hq, hprim, t)(hMul_10(A, t))
+  abbreviate condition_3(q, inst, chi, hq, hprim, A) = ∀ (t : Real), le_6(q, inst, chi, hq, hprim, A, t)
+  abbreviate And_2(q, inst, chi, hq, hprim, A) = And_1(A)(condition_3(q, inst, chi, hq, hprim, A))
+  abbreviate map_5(q, inst, chi, hq, hprim) = (A as "A₀" : Real) ↦ And_2(q, inst, chi, hq, hprim, A)
+  abbreviate Exists_6(q, inst, chi, hq, hprim) = Exists_1(map_5(q, inst, chi, hq, hprim))
+  abbreviate NcountL_2(q, inst, chi, t) = NcountL(q, inst, chi, t, hAdd_2(t))
+  abbreviate cast_5(q, inst, chi, t) = cast_1(NcountL_2(q, inst, chi, t))
+  abbreviate le_7(q, inst, chi, t) = le_1(cast_5(q, inst, chi, t))
+  abbreviate le_8(q, inst, chi, A, t) = le_7(q, inst, chi, t)(hMul_10(A, t))
+  abbreviate condition_4(q, inst, chi, A) = ∀ (t : Real), le_8(q, inst, chi, A, t)
+  abbreviate And_3(q, inst, chi, A) = And_1(A)(condition_4(q, inst, chi, A))
+  abbreviate map_6(q, inst, chi) = (A as "A₀" : Real) ↦ And_3(q, inst, chi, A)
+  abbreviate Exists_7(q, inst, chi) = Exists_1(map_6(q, inst, chi))
+  abbreviate congrArg_6(q, inst, chi, hq, hprim, t) = congrArg_2(cast_4(q, inst, chi, hq, hprim, t), cast_5(q, inst, chi, t), le_1, congrArg_3(N_3(q, inst, chi, hq, hprim, t), NcountL_2(q, inst, chi, t), cast_1, LZeros_N(q, inst, chi, LSeam_of_2(q, inst, chi, hq, hprim), t, hAdd_2(t))))
+  abbreviate congrArg_7(q, inst, chi, hq, hprim, A) = congrArg{1, 1}(Prop, Prop, condition_3(q, inst, chi, hq, hprim, A), condition_4(q, inst, chi, A), And_1(A), forall_congr_1((a : Real) ↦ le_6(q, inst, chi, hq, hprim, A, a), (a : Real) ↦ le_8(q, inst, chi, A, a), (t : Real) ↦ congrFun_prime_2(le_5(q, inst, chi, hq, hprim, t), le_7(q, inst, chi, t), congrArg_6(q, inst, chi, hq, hprim, t), hMul_10(A, t))))
+  abbreviate congrArg_8(q, inst, chi, hq, hprim) = congrArg{1, 1}(∀ (A as "A₀" : Real), Prop, Prop, map_5(q, inst, chi, hq, hprim), map_6(q, inst, chi), Exists_1, functionExtensionality_1((x : Real) ↦ And_2(q, inst, chi, hq, hprim, x), (x : Real) ↦ And_3(q, inst, chi, x), (A as "A₀" : Real) ↦ congrArg_7(q, inst, chi, hq, hprim, A)))
+  abbreviate mpr_2(q, inst, chi, hq, hprim) = mpr{0}(Exists_6(q, inst, chi, hq, hprim), Exists_7(q, inst, chi), id{0}(Eq_1(Exists_6(q, inst, chi, hq, hprim), Exists_7(q, inst, chi)), congrArg_8(q, inst, chi, hq, hprim)), localCountChi(q, inst, chi, hq, hprim))
+  abbreviate map_7(q, inst, chi, hq) = (hprim : IsPrimitive_1(q, chi)) ↦ mk(q, LZeros_1(q, inst, chi, hq, hprim), mpr_1(q, inst, chi, hq, hprim)(mainChi(q, inst, chi, hq, hprim)), mpr_2(q, inst, chi, hq, hprim))
+  by (implicit q : Nat) ↦ (instance inst : NeZero_1(q)) ↦ (implicit chi as "χ" : DirichletCharacter_1(q)) ↦ (hq : lt_1(q)) ↦ map_7(q, inst, chi, hq)
+end
