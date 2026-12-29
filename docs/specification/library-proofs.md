@@ -216,6 +216,45 @@ The preview does not infer family shapes from arbitrary functions or
 untyped proof steps. All three expressions remain pending until the
 project checks the elaborated types and proofs.
 
+## Prove a claim by natural induction
+
+A project proof can use the same two cases as an ordinary Lath proof.
+In [SumLaws.lath](../milestones/SumLaws.lath), the zero case proves
+the empty sum. Each step splits off the last position, applies the
+hypothesis inside addition and uses the preceding identity for the next
+square. The [Lean reference](../milestones/SumLaws.lean) states the
+odd summand as a single parenthesized expression.
+
+```lath
+induction n
+case zero
+  by sumEmpty(i ↦ 2 * position(i) + 1)
+case successor k prior
+  calculation
+    (∑ i < k + 1, 2 * position(i) + 1) = (∑ i < k, 2 * position(i) + 1) + (2 * k + 1) by splitLast(k, i ↦ 2 * position(i) + 1)
+      = k * k + (2 * k + 1) by applyMap(s ↦ s + (2 * k + 1), prior)
+      = (k + 1) * (k + 1) by nextSquare(k)
+```
+
+The input must be a local variable. Lean checks its natural-number
+type and the two goals using `Nat.rec`. The original input leaves scope
+in both branches. The predecessor and the hypothesis at that predecessor
+are fresh, and belong only to the successor branch. Both deductions
+are mandatory. The reader accepts the exact generated cases and writes
+`case successor` for both spellings, including `case succ`.
+
+The `libraryInduction = 1` extension records the input, two distinct
+branch identities, predecessor, hypothesis and principle in the step's
+`induction` object. The header and both case labels have separate byte
+ranges for hover. None of them supplies a verification result.
+
+The other sum laws use named theorems from the imported library.
+Subtraction is over integers. To reindex a sum along `p`, supply evidence
+of `Bijective(p)` and form the permutation from that same function and
+evidence. Reversing an index twice proves that reversal is a bijection.
+[RepeatedIndex.lean](../../tests/formal/RepeatedIndex.lean) shows why
+agreement of both totals cannot replace this premise.
+
 ## Declare an operation and its laws
 
 [Operations.lath](../milestones/Operations.lath) and its

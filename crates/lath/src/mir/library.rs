@@ -430,6 +430,53 @@ impl Compiler<'_> {
         Ok(())
     }
 
+    fn induction(&mut self, n: usize, mut scope: Scope, id: &str, indent: usize) -> Result<()> {
+        let g = &mut self.graph;
+        let [start, var, _, case, zero, _, base, step, k, h, _, successor] = *g.children(n) else {
+            return reject(n, "proof.induction");
+        };
+        let name = text(g, var);
+        let subject = reference(g, &scope, id, var)?;
+        let input = &scope.get(&name).unwrap().0;
+        if !matches!(
+            g.row(input)["role"].as_str(),
+            Some("let" | "implicit" | "take" | "predecessor")
+        ) {
+            return reject(var, "proof.induction");
+        }
+        let first = g.record(base, "branch", json!({"case":"zero","status":"pending"}));
+        let next = g.record(
+            successor,
+            "branch",
+            json!({"case":"successor","status":"pending"}),
+        );
+        g.edge(id, "branch", &first);
+        g.edge(id, "branch", &next);
+        // Check freshness before removing the eliminated input. Neither
+        // branch may use that input, and only the second gets the hypothesis.
+        let mut nested = scope.clone();
+        let pred = bind(g, &mut nested, &next, k, "predecessor")?;
+        let prior = bind(g, &mut nested, &next, h, "inductionHypothesis")?;
+        let data = json!({"principle":"Nat.rec","input":input,"zero":first,"successor":next,
+            "predecessor":nested.get(g.text(k)).unwrap().0,
+            "hypothesis":nested.get(g.text(h)).unwrap().0,
+            "header":[g.tree[start].span[0],g.tree[var].span[1]],
+            "baseLabel":[g.tree[case].span[0],g.tree[zero].span[1]],
+            "stepLabel":[g.tree[step].span[0],g.tree[h].span[1]]});
+        g.row_mut(id)["induction"] = data;
+        scope.remove(&name);
+        nested.remove(&name);
+        self.line(
+            var,
+            indent,
+            &format!("induction {subject} using _root_.Nat.rec"),
+        );
+        self.line(zero, indent, "case zero =>");
+        self.deduction(base, scope, &first, indent + 1)?;
+        self.line(step, indent, &format!("case succ {pred} {prior} =>"));
+        self.deduction(successor, nested, &next, indent + 1)
+    }
+
     fn deduction(&mut self, n: usize, mut scope: Scope, owner: &str, indent: usize) -> Result<()> {
         let c = self.graph.children(n).to_vec();
         let mut continuing = false;
@@ -485,6 +532,7 @@ impl Compiler<'_> {
             }
             "libraryCalculation" => return self.calculation(head, &scope, &id, indent),
             "membershipProof" => return self.membership(head, scope, owner, &id, indent),
+            "libraryInduction" => return self.induction(head, scope, &id, indent),
             "separation" | "components" => {
                 let branches = g.all(head, "deduction");
                 let mut left = scope.clone();
@@ -794,6 +842,9 @@ fn lower(source: &str, lookup: bool) -> std::result::Result<Value, Error> {
             || (node.kind == "factorTail" && graph.text(node.children[0]) == "∩")
     }) {
         mir["extensions"]["setMembership"] = json!(1);
+    }
+    if graph.nodes.iter().any(|n| n.get("induction").is_some()) {
+        mir["extensions"]["libraryInduction"] = json!(1);
     }
     if graph.nodes.iter().any(|n| n.get("finite").is_some()) {
         mir["extensions"]["finiteFamilies"] = json!(1);

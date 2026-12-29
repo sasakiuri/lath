@@ -400,6 +400,30 @@ fn proof(
             input.need(":=")?;
             format!("obtain {} from {}", names.join(", "), input.expr(0)?)
         }
+        "induction" => {
+            let name = input.binder()?;
+            input.need("using")?;
+            input.need("_root_.Nat.rec")?;
+            branches.push("case successor".to_owned());
+            branches.push("case zero".to_owned());
+            format!("induction {name}")
+        }
+        "case" => {
+            let label = branches.pop()?;
+            let line = match label.as_str() {
+                "case zero" => {
+                    input.need("zero")?;
+                    label
+                }
+                "case successor" => {
+                    input.need("succ")?;
+                    format!("{label} {} {}", input.binder()?, input.binder()?)
+                }
+                _ => return None,
+            };
+            input.need("=>")?;
+            line
+        }
         "rcases" => {
             let scrutinee = input.expr(0)?;
             input.need("with")?;
@@ -485,9 +509,10 @@ impl Request {
                     | "_root_.Finset.univ"
                     | "_root_.Fin.mk"
                     | "_root_.of_decide_eq_true"
+                    | "_root_.Nat.rec"
             ) {
                 // These unquoted constants are accepted only in the exact
-                // finite-family forms parsed by expr, then re-emitted.
+                // bounded expressions and natural induction, then re-emitted.
                 continue;
             } else if let Some(global) = token.strip_prefix("_root_.") {
                 needed.insert(name(global)?);

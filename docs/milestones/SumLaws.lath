@@ -1,0 +1,142 @@
+module Indexed.SumLaws
+import Mathlib.Algebra.BigOperators.Fin
+namespace Indexed
+
+use Fin.val as position
+use Fin.castSucc as includeEarlier
+use Fin.last as last
+use Fin.sum_univ_castSucc as sumToLast
+use Fin.sum_univ_zero as sumEmpty
+use Fin.sum_univ_three as sumThree
+use Finset.sum_add_distrib as sumOfSums
+use Finset.sum_sub_distrib as sumOfDifferences
+use Finset.mul_sum as multiplySum
+use Finset.univ as allPositions
+use Nat.two_mul as twice
+use Nat.add_assoc as associate
+use Nat.mul_succ as multiplyNext
+use Nat.succ_mul as nextMultiply
+use Eq.symm as reverse
+use congrArg as applyMap
+use Function.Bijective as Bijective
+use Equiv.ofBijective as permutation
+use Equiv.sum_comp as reindex
+use Fin.rev as reversePosition
+use Fin.rev_involutive as reverseTwice
+use Function.Involutive.bijective as bijectiveFromInvolution
+use Matrix.vecCons as cons
+use Matrix.vecEmpty as empty
+
+theorem splitLast
+  let n : ℕ
+  let f : Fin(n + 1) → ℕ
+  show (∑ i < n + 1, f(i)) = (∑ j < n, f(includeEarlier(j))) + f(last(n))
+proof
+  by sumToLast(f)
+end
+
+theorem addSums
+  let n : ℕ
+  let f : Fin(n) → ℤ
+  let g : Fin(n) → ℤ
+  show (∑ i < n, f(i) + g(i)) = (∑ i < n, f(i)) + (∑ i < n, g(i))
+proof
+  by sumOfSums
+end
+
+theorem subtractSums
+  let n : ℕ
+  let f : Fin(n) → ℤ
+  let g : Fin(n) → ℤ
+  show (∑ i < n, f(i) - g(i)) = (∑ i < n, f(i)) - (∑ i < n, g(i))
+proof
+  by sumOfDifferences
+end
+
+theorem extract
+  let n : ℕ
+  let a : ℤ
+  let f : Fin(n) → ℤ
+  show (∑ i < n, a * f(i)) = a * (∑ i < n, f(i))
+proof
+  by reverse(multiplySum(allPositions, f, a))
+end
+
+theorem nextSquare
+  let n : ℕ
+  show n * n + (2 * n + 1) = (n + 1) * (n + 1)
+proof
+  calculation
+    n * n + (2 * n + 1) = n * n + (n + n + 1) by applyMap(t ↦ n * n + (t + 1), twice(n))
+      = n * n + (n + (n + 1)) by applyMap(t ↦ n * n + t, associate(n, n, 1))
+      = n * n + n + (n + 1) by reverse(associate(n * n, n, n + 1))
+      = n * (n + 1) + (n + 1) by applyMap(t ↦ t + (n + 1), reverse(multiplyNext(n, n)))
+      = (n + 1) * (n + 1) by reverse(nextMultiply(n, n + 1))
+end
+
+theorem sumOdds
+  let n : ℕ
+  show (∑ i < n, 2 * position(i) + 1) = n * n
+proof
+  induction n
+  case zero
+    by sumEmpty(i ↦ 2 * position(i) + 1)
+  case successor k prior
+    calculation
+      (∑ i < k + 1, 2 * position(i) + 1) = (∑ i < k, 2 * position(i) + 1) + (2 * k + 1) by splitLast(k, i ↦ 2 * position(i) + 1)
+        = k * k + (2 * k + 1) by applyMap(s ↦ s + (2 * k + 1), prior)
+        = (k + 1) * (k + 1) by nextSquare(k)
+end
+
+theorem emptyOdds
+  show (∑ i < 0, 2 * position(i) + 1) = 0
+proof
+  by sumOdds(0)
+end
+
+theorem rearrangement
+  let n : ℕ
+  let p : Fin(n) → Fin(n)
+  assume bijective : Bijective(p)
+  let f : Fin(n) → ℕ
+  show (∑ i < n, f(p(i))) = (∑ i < n, f(i))
+proof
+  by reindex(permutation(p, bijective), f)
+end
+
+define reverseThree
+  type Fin(3) → Fin(3)
+  value reversePosition
+end
+
+define xs
+  type Fin(3) → ℕ
+  value cons(1, cons(2, cons(1, empty)))
+end
+
+define ys
+  type Fin(3) → ℕ
+  value cons(2, cons(1, cons(2, empty)))
+end
+
+theorem reversesPositions
+  show Bijective(reverseThree)
+proof
+  by bijectiveFromInvolution(reverseTwice)
+end
+
+theorem reversedEnergy
+  show (∑ i < 3, xs(reverseThree(i)) * xs(reverseThree(i))) = 6
+proof
+  calculation
+    (∑ i < 3, xs(reverseThree(i)) * xs(reverseThree(i))) = (∑ i < 3, xs(i) * xs(i)) by rearrangement(3, reverseThree, reversesPositions, i ↦ xs(i) * xs(i))
+      = 6 by sumThree(i ↦ xs(i) * xs(i))
+end
+
+theorem reversedCross
+  show (∑ i < 3, xs(reverseThree(i)) * ys(reverseThree(i))) = 6
+proof
+  calculation
+    (∑ i < 3, xs(reverseThree(i)) * ys(reverseThree(i))) = (∑ i < 3, xs(i) * ys(i)) by rearrangement(3, reverseThree, reversesPositions, i ↦ xs(i) * ys(i))
+      = 6 by sumThree(i ↦ xs(i) * ys(i))
+end

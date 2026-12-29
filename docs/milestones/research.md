@@ -136,8 +136,11 @@ positions. [FiniteRows.lath](FiniteRows.lath) and its
 [Lean reference](FiniteRows.lean) check the empty and singleton sums
 and retain both occurrences of the row $(1,2)$. See the
 [finite family notation](../specification/library-proofs.md#sum-over-a-finite-family).
-**FS02** supports splitting off the last term, distributing sums,
-extracting constants and reindexing with a proved bijection.
+**FS02** covers splitting off the last term, distributing sums,
+extracting constants and reindexing with a proved bijection. Compare
+[SumLaws.lath](SumLaws.lath) with [SumLaws.lean](SumLaws.lean). The
+[repeated index](../../tests/formal/RepeatedIndex.lean) preserves both
+totals while missing position zero.
 
 **Demo.** Prove $\sum_{i=0}^{n-1}(2i+1)=n^2$ by induction, including
 the empty sum. Reverse the three observations in the repeated-row sample

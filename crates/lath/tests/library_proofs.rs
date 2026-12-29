@@ -403,6 +403,85 @@ fn set_expression_is_outside_the_element_scope() {
     }
 }
 
+const SUM_LAWS: &str = include_str!("../../../docs/milestones/SumLaws.lath");
+
+#[test]
+fn natural_induction_keeps_the_previous_case_local_to_the_successor() {
+    let result = mir::library::compile(SUM_LAWS).unwrap();
+    assert_eq!(result["mir"]["extensions"]["libraryInduction"], 1);
+    let nodes = result["mir"]["nodes"].as_array().unwrap();
+    let item = nodes
+        .iter()
+        .find(|n| n["form"] == "libraryInduction")
+        .unwrap();
+    let step = &item["induction"];
+    assert_eq!(step["principle"], "Nat.rec");
+    let get = |key: &str| nodes.iter().find(|n| n["id"] == step[key]).unwrap();
+    assert_eq!(get("input")["name"], "n");
+    assert_eq!(get("predecessor")["name"], "k");
+    assert_eq!(get("hypothesis")["name"], "prior");
+    assert_eq!(get("zero")["case"], "zero");
+    assert_eq!(get("successor")["case"], "successor");
+    assert_eq!(result["verified"], false);
+    let out = &result["emission"];
+    let short = SUM_LAWS.replace("case successor", "case succ");
+    assert_eq!(
+        mir::library::compile(&short).unwrap()["emission"]["code"],
+        out["code"]
+    );
+    let back = recover(json!({"module":out["module"],"code":out["code"]}));
+    assert_eq!(back["emission"]["code"], out["code"]);
+    let manuscript = back["source"].as_str().unwrap();
+    assert!(manuscript.contains("induction n\n  case zero"));
+    assert!(manuscript.contains("case successor k prior"));
+    let code = out["code"].as_str().unwrap();
+    for (from, to) in [
+        ("_root_.Nat.rec", "_root_.Nat.strongRecOn"),
+        ("case zero =>", "case succ =>"),
+        ("case succ «k» «prior» =>", "case succ «k» =>"),
+    ] {
+        let changed = code.replacen(from, to, 1);
+        assert_ne!(changed, code);
+        let bad = recover(json!({"module":out["module"],"code":changed}));
+        assert_eq!(bad["state"], "rejected");
+        assert!(bad["emission"].is_null());
+    }
+}
+
+#[test]
+fn induction_cannot_reuse_the_old_input_or_capture_another_name() {
+    for (old, new, error) in [
+        ("induction n", "induction missing", "scope.unknown"),
+        ("induction n", "induction nextSquare", "proof.induction"),
+        (
+            "case successor k prior",
+            "case successor k k",
+            "scope.duplicate",
+        ),
+        (
+            "case successor k prior",
+            "case successor k n",
+            "scope.duplicate",
+        ),
+        (
+            "case successor k prior",
+            "case successor last prior",
+            "scope.duplicate",
+        ),
+        (
+            "by sumEmpty(i ↦ 2 * position(i) + 1)",
+            "by prior",
+            "scope.unknown",
+        ),
+        ("by nextSquare(k)", "by nextSquare(n)", "scope.unknown"),
+        ("by sumOdds(0)", "by prior", "scope.unknown"),
+    ] {
+        let bad = SUM_LAWS.replacen(old, new, 1);
+        assert_ne!(bad, SUM_LAWS);
+        reject(&bad, error);
+    }
+}
+
 const FINITE_ROWS: &str = include_str!("../../../docs/milestones/FiniteRows.lath");
 
 #[test]

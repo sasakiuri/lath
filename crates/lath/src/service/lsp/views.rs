@@ -100,6 +100,7 @@ fn library_view(doc: &Document, byte: usize) -> Option<Value> {
     if !doc.source.contains("namespace")
         || !(doc.source.contains('∈')
             || doc.source.contains('∑')
+            || doc.source.contains("induction")
             || doc.source.contains('[')
             || doc.source.contains("Fin")
             || doc.source.contains("membership")
@@ -112,6 +113,7 @@ fn library_view(doc: &Document, byte: usize) -> Option<Value> {
     if mir["extensions"]["boundedQuantifiers"] != 1
         && mir["extensions"]["setMembership"] != 1
         && mir["extensions"]["finiteFamilies"] != 1
+        && mir["extensions"]["libraryInduction"] != 1
         && mir["extensions"]["libraryCalculations"] != 1
     {
         return None;
@@ -125,6 +127,13 @@ fn library_view(doc: &Document, byte: usize) -> Option<Value> {
         .filter_map(|n| {
             let [a, b] = if let Some(view) = n.get("inclusion").or_else(|| n.get("equality")) {
                 select::span(&view["span"])?
+            } else if let Some(view) = n.get("induction") {
+                ["header", "baseLabel", "stepLabel"]
+                    .iter()
+                    .find_map(|key| {
+                        let [start, end] = select::span(&view[*key])?;
+                        (start..end).contains(&byte).then_some([start, end])
+                    })?
             } else {
                 if !matches!(
                     n["form"].as_str(),
@@ -141,6 +150,24 @@ fn library_view(doc: &Document, byte: usize) -> Option<Value> {
         let &[a, b] = spans.get(origin.as_str()?)?;
         doc.source.get(a..b)
     };
+    if let Some(view) = node.get("induction") {
+        let input = select::node(&report, &view["input"])?["name"].as_str()?;
+        let text = if range == select::span(&view["baseLabel"])? {
+            format!("Base case\nProve the claim for {input} = 0")
+        } else if range == select::span(&view["stepLabel"])? {
+            let k = select::node(&report, &view["predecessor"])?["name"].as_str()?;
+            let prior = select::node(&report, &view["hypothesis"])?["name"].as_str()?;
+            format!("Induction step\n{prior} assumes the claim for {input} = {k}\nProve it for {input} = {k} + 1")
+        } else {
+            format!("Natural number induction on {input}\nBase case and successor step")
+        };
+        return Some(json!({
+            "contents":{"kind":"plaintext","value":text},
+            "range":doc.range(range)?,
+            "data":{"induction":view,"version":doc.version,"revision":doc.revision,
+                "snapshot":doc.snapshot,"verified":false}
+        }));
+    }
     if let Some(view) = node.get("finite") {
         let upper = extract(&view["upper"])?;
         let text = match node["form"].as_str()? {
@@ -428,6 +455,30 @@ mod tests {
             assert_eq!(view["data"]["verified"], false);
         }
         assert!(library_view(&doc, text.find("commonOutput").unwrap()).is_none());
+    }
+
+    #[test]
+    fn induction_labels_identify_their_own_branch() {
+        let text =
+            include_str!("../../../../../docs/milestones/SumLaws.lath").replace('\n', "\r\n");
+        let doc = Document::new("file:///SumLaws.lath", 5, 3, text.clone(), None).unwrap();
+        for (label, description) in [
+            (
+                "induction n",
+                "Natural number induction on n\nBase case and successor step",
+            ),
+            ("case zero", "Base case\nProve the claim for n = 0"),
+            (
+                "case successor k prior",
+                "Induction step\nprior assumes the claim for n = k\nProve it for n = k + 1",
+            ),
+        ] {
+            let pos = text.find(label).unwrap();
+            let view = hover(&doc, pos).unwrap();
+            assert_eq!(view["contents"]["value"], description);
+            assert_eq!(view["range"], doc.range([pos, pos + label.len()]).unwrap());
+            assert_eq!(view["data"]["verified"], false);
+        }
     }
 
     #[test]

@@ -13,6 +13,7 @@ pointwise = 1
 boundedQuantifiers = 1
 setMembership = 1
 finiteFamilies = 1
+libraryInduction = 1
 algebra = 1
 libraryCalculations = 1
 libraryQueries = 1
@@ -156,10 +157,11 @@ nextArgument = '"," NL? judgment'
 typeNote = '":" judgment'
 deduction = 'deductionStep* deductionEnd'
 deductionStep = '"pointwise" NAME NL | "take" NAME NL | "assume" NAME NL | "use" "instance" judgment NL | "let" "instance" judgment NL | "let" NAME "=" judgment NL | "obtain" NAME moreName+ "from" judgment NL | "have" NAME "by" judgment NL'
+libraryInduction = '"induction" NAME NL "case" "zero" NL deduction successor NAME NAME NL deduction'
 membershipProof = '"by" "membership" NAME NL "forward" NAME NL deduction "backward" NAME NL deduction'
 libraryCalculation = 'calculation NL quantity equalityLink+'
 equalityLink = '"=" quantity "by" judgment NL'
-deductionEnd = '"by" HOLE NL | libraryCalculation | membershipProof | "by" "contradiction" NAME NAME NL | "by" "construction" judgment nextArgument+ NL | "by" judgment NL | separation | components'
+deductionEnd = '"by" HOLE NL | libraryCalculation | libraryInduction | membershipProof | "by" "contradiction" NAME NAME NL | "by" "construction" judgment nextArgument+ NL | "by" judgment NL | separation | components'
 separation = '"cases" judgment NL "case" "left" NAME NL deduction "case" "right" NAME NL deduction'
 components = '"first" "part" NL deduction "second" "part" NL deduction'
 
@@ -254,6 +256,7 @@ nextArgument = [", Closed(M)",",, x"]
 typeNote = [": Set(H)",":"]
 deduction = ["obtain T, e from operator\nby e(T)","obtain T, e from operator"]
 deductionStep = ["obtain M, closed, stable from property(H, infinite, T)","obtain M from property"]
+libraryInduction = ["induction n\ncase zero\nby base\ncase successor k prior\nby step(k, prior)", "induction n\ncase zero\nby base"]
 membershipProof = ["by membership x\nforward h\nby h\nbackward k\nby k","by membership x\nforward h\nby h"]
 libraryCalculation = ["calculation\na * b = b * a by p.commutativity(a, b)","calculation\n= b by h"]
 equalityLink = ["= y by reverse(h)","≤ y by h"]
