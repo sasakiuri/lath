@@ -1,16 +1,17 @@
 """Offline controls against all challenge signatures saved by RP09."""
 
 from copy import deepcopy
+from dataclasses import replace
 from io import StringIO
 import json
 import unittest
 
-from tests.formal_audit import read_records
+from tests.formal_audit import check_comparator, read_records
 from tests.formal_interval import specification
 from tests.formal_reference import ROOT
 from tests.formal_results import BRIDGE, ESTIMATES, RESULTS, operands, statements
-from tools.formal_projects import digest, require
-from tools.formal_zeta import TARGETS
+from tools.formal_projects import ANTHROPIC, digest, require
+from tools.formal_zeta import TARGETS, TOOLCHAIN
 
 
 class ResultsTests(unittest.TestCase):
@@ -36,6 +37,28 @@ class ResultsTests(unittest.TestCase):
         manuscript = RESULTS.source()
         self.assertEqual([line.split()[1] for line in manuscript.splitlines()
                           if line.startswith("theorem ")], [BRIDGE, *TARGETS])
+
+    def test_comparator_protocol(self):
+        project = replace(ANTHROPIC, targets=TARGETS, toolchain=TOOLCHAIN, nanoda=True,
+                          solution="Solution", challenge="Challenge")
+        exported = ("Nat, String, String.mk, Char, Quot, Quot.mk, Quot.lift, Quot.ind, "
+                    + ", ".join(TARGETS) +
+                    ", propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, "
+                    "Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, "
+                    "Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce")
+        text = (f"Building Challenge\nExporting #[{exported}] from Challenge\n"
+                f"Building Solution\nExporting #[{exported}] from Solution\n"
+                "Running nanoda kernel on solution\nNanoda kernel accepts the solution\n"
+                "Running Lean default kernel on solution.\nLean default kernel accepts the solution\n"
+                "Your solution is okay!\n")
+        self.assertEqual(check_comparator(project, text)["targets"], TARGETS)
+        with self.assertRaisesRegex(ValueError, "changed export"):
+            check_comparator(replace(project, toolchain=ANTHROPIC.toolchain), text)
+        for old, new in [(TARGETS[-1] + ", ", ""), ("Nat, String", "String, Nat"),
+                         ("Nanoda kernel", "nanoda kernel"), ("Your solution is okay!", ""),
+                         ("Nanoda kernel", "nanoda kernel rejects\nNanoda kernel")]:
+            with self.subTest(old=old), self.assertRaisesRegex(ValueError, "export|verdict"):
+                check_comparator(project, text.replace(old, new, 1))
 
     def test_roster(self):
         for name in TARGETS:

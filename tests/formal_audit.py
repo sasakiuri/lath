@@ -1,4 +1,4 @@
-"""Cross-check the two independent Lean 4.34 project inspections."""
+"""Cross-check the two independent Lean project inspections."""
 
 from hashlib import sha256
 import json
@@ -266,16 +266,26 @@ def check_comparator(project, text):
     builtin = ("Quot", "Quot.mk", "Quot.lift", "Quot.ind")
     suffix = tuple(("propext Quot.sound Classical.choice Nat.add Nat.sub Nat.mul Nat.pow Nat.gcd "
                     "Nat.div Nat.mod Nat.beq Nat.ble Nat.land Nat.lor Nat.xor Nat.shiftLeft "
-                    "Nat.shiftRight String.ofList Char.ofNat List eagerReduce Nat String String.mk "
-                    "Char optParam autoParam semiOutParam outParam").split())
+                    "Nat.shiftRight String.ofList Char.ofNat List eagerReduce").split())
+    # zeta23 pins the older exporter. It places the four string primitives
+    # first and capitalizes the Nanoda acceptance line. Do not accept a
+    # mixture of the two protocols, or detect the protocol from the log.
+    strings = ("Nat", "String", "String.mk", "Char")
+    zeta = project.tools["comparator"] == "75c730e9b6ef5c2c3b334fad7c3d51fe20624c88"
+    if zeta:
+        require(project.nanoda, "Missing zeta23 Nanoda check")
+        builtin = strings + builtin
+    else:
+        suffix += strings + ("optParam", "autoParam", "semiOutParam", "outParam")
     for payload, module in exports:
         require(tuple(payload.split(", ")) == builtin + project.targets + suffix,
                 f"Incomplete or changed export {module}")
     expected = ["Running Lean default kernel on solution.", "Lean default kernel accepts the solution",
                 "Your solution is okay!"]
     if project.nanoda:
-        expected[:0] = ["Running nanoda kernel on solution", "nanoda kernel accepts the solution"]
+        kernel = "Nanoda" if zeta else "nanoda"
+        expected[:0] = ["Running nanoda kernel on solution", f"{kernel} kernel accepts the solution"]
     verdicts = [s for s in text.splitlines() if s.startswith(
-        ("Running ", "Lean default kernel ", "nanoda kernel ", "Your solution "))]
+        ("Running ", "Lean default kernel ", "nanoda kernel ", "Nanoda kernel ", "Your solution "))]
     require(verdicts == expected, "Missing or unexpected kernel verdict")
     return {"exports": modules, "targets": project.targets, "verdicts": verdicts}
