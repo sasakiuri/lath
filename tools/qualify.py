@@ -1660,6 +1660,25 @@ SUITES["IQ02"] = Suite(
 )
 
 
+FIT_INPUTS = (*SQUARE_INPUTS, "tests/formal_fit.py", "docs/milestones/Polynomials.lath",
+              "docs/milestones/Polynomials.lean", "docs/milestones/LeastSquares.lean",
+              "docs/milestones/LossChange.lath", "docs/milestones/LossChange.lean",
+              "docs/milestones/IndexedRows.lean")
+FIT_BINARIES = (*SQUARE_BINARIES, "target/release/examples/derive_probe")
+
+
+SUITES["LS01"] = Suite(
+    "tests.qualification_ls01",
+    (
+        "LossChange.test_calculation_views",
+        "LossChange.test_changed_data",
+        "LossChange.test_checked_identities",
+        "LossChange.test_every_list_position",
+    ),
+    FIT_INPUTS, binaries=FIT_BINARIES, executables=("lean", "lake", "git"),
+)
+
+
 SUITES["ST01"] = Suite(
     "tests.qualification_st01",
     (
