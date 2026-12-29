@@ -471,6 +471,15 @@ Check the arguments of each supporting theorem, including the primitive
 character evidence and the eight changes of constant. Run the pinned
 Comparator configuration unchanged and require both kernel verdicts.
 
+At the pinned revisions, Comparator supplies an outer `--` before the
+sandboxed command and the zeta23 wrapper also inserts it. A direct call
+stops with `unrecognized Landrun option --` before building the
+challenge. The [entry adapter](../tests/zeta-landrun.sh) recognizes the
+options emitted by that Comparator revision, removes the outer separator
+and invokes the original hash-checked wrapper. The wrapper receives
+every sandbox option, command and argument, including the inner `--`
+for the export list. Missing or unknown options fail the check.
+
 The report lists the first upstream proofs used by each result. At this
 checkpoint Lake still builds the 188 upstream library sources and the
 shared interface. A passing entry report alone cannot close RP10. The

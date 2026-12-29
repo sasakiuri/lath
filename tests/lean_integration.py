@@ -1,5 +1,6 @@
 """Run explicitly after building Mathlib.Data.Real.Basic. Requires a real Lean."""
 
+import os
 import subprocess
 import unittest
 from pathlib import Path
@@ -15,6 +16,35 @@ from tests.test_syntax import EXAMPLES
 
 
 class LeanTests(unittest.TestCase):
+    def test_full_closure_observer(self):
+        # The helper appended to Inspect.lean must use the same module table
+        # as the entry observer, including for proofs outside the target set.
+        from tests.formal_inventory import CLOSURE, INSPECT, axiom_closures, edges
+
+        prefix = subprocess.check_output(["lake", "env", "lean", "--print-prefix"],
+                                         cwd=ROOT, text=True).strip()
+        with TemporaryDirectory() as directory:
+            base = Path(directory)
+            (base / "Other.lean").write_text(
+                "theorem unusedProof (n : Nat) : n = n := Eq.refl n\n"
+            )
+            (base / "Observe.lean").write_text(
+                "import Other\n" + INSPECT.read_text() + "\n" + CLOSURE.read_text()
+                + "\nrun_meta Lath.Reference.inspectAll #[`Other] `Challenge #[]\n"
+            )
+            for args in (["-o", "Other.olean", "Other.lean"], ["Observe.lean"]):
+                process = subprocess.run([Path(prefix) / "bin/lean", *args], cwd=base,
+                                         env=dict(os.environ, LEAN_PATH=str(base)),
+                                         capture_output=True, text=True, timeout=120)
+                self.assertEqual(process.returncode, 0, process.stdout + process.stderr)
+            with (base / "LathEdges.jsonl").open() as stream:
+                graph, checked = edges(stream)
+            self.assertEqual(set(checked), {"unusedProof"})
+            self.assertEqual(graph["unusedProof"]["module"], "Other")
+            self.assertIn("Eq.refl", graph["unusedProof"]["dependencies"])
+            self.assertEqual(axiom_closures(graph, checked, "Challenge"),
+                             {"unusedProof": []})
+
     def test_roundtrips(self):
         for example in sorted(EXAMPLES.glob("*.*")):
             with self.subTest(example=example):

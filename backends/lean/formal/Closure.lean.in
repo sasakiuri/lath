@@ -17,6 +17,7 @@ def inspectAll (projects : Array Name) (challenge : Name) (retained : Array Name
         ("name", toJson n.toString), ("module", toJson m.toString),
         ("axioms", toJson ((axioms.map toString).qsort (· < ·)))]
       pending := pending.push n
+  let modules := env.header.moduleNames
   let mut visited : NameSet := {}
   repeat
     let some name := pending.back? | break
@@ -24,7 +25,7 @@ def inspectAll (projects : Array Name) (challenge : Name) (retained : Array Name
     if visited.contains name then continue
     visited := visited.insert name
     let some info := env.find? name | throwError "Missing dependency {name}"
-    let owner ← moduleOf env name
+    let owner ← moduleOf env modules name
     if info.name != name || info.isUnsafe || owner == challenge then
       throwError "Disallowed dependency {name}"
     if info.isPartial then
