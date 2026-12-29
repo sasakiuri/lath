@@ -410,7 +410,7 @@ impl Compiler<'_> {
         let fields = self.graph.children(n).to_vec();
         self.line(fields[0], indent, "calc");
         let mut left = fields[2];
-        for (i, &link) in fields[3..].iter().enumerate() {
+        for (i, link) in self.graph.all(n, "equalityLink").into_iter().enumerate() {
             let g = &mut self.graph;
             let right = g.one(link, "quantity").unwrap();
             let reason = g.one(link, "judgment").unwrap();

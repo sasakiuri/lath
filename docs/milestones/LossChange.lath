@@ -1,0 +1,135 @@
+module Fit.LossChange
+import Polynomials
+import Sample.Squares
+namespace Fit
+
+use Sample.energy as energy
+use oneRow as scalarDifference
+use Finset.univ as allPositions
+use Finset.sum_congr as sameSummands
+use Finset.sum_sub_distrib as sumOfDifferences
+use Finset.mul_sum as multiplySum
+use Eq.refl as reflexive
+use Eq.symm as reverse
+use congrArg as applyMap
+use "congrArg₂" as applyBoth
+use add_mul as distributeSum
+use sub_mul as distributeDifference
+use two_mul as twice
+use add_sub_add_right_eq_sub as cancelCommonTerm
+use mul_assoc as associate
+use mul_comm as commute
+use sq as expandSquare
+
+define cross
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  type ℝ
+  value ∑ i < n, x(i) * y(i)
+end
+
+define loss
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let t : ℝ
+  type ℝ
+  value ∑ i < n, (y(i) - t * x(i)) ^ 2
+end
+
+theorem rowDifference
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let t : ℝ
+  let a : ℝ
+  let i : Fin(n)
+  show (y(i) - t * x(i)) ^ 2 - (y(i) - a * x(i)) ^ 2 = (t - a) * ((t + a) * x(i) ^ 2 - 2 * (x(i) * y(i)))
+proof
+  by scalarDifference(x(i), y(i), t, a)
+end
+
+theorem collect
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let u : ℝ
+  let v : ℝ
+  show (∑ i < n, u * x(i) ^ 2 - v * (x(i) * y(i))) = u * energy(n, x) - v * cross(n, x, y)
+proof
+  calculation
+    (∑ i < n, u * x(i) ^ 2 - v * (x(i) * y(i)))
+      = (∑ i < n, u * x(i) ^ 2) - (∑ i < n, v * (x(i) * y(i)))
+        by sumOfDifferences
+      = u * energy(n, x) - v * cross(n, x, y)
+        by applyBoth(p ↦ q ↦ p - q,
+          reverse(multiplySum(allPositions, i ↦ x(i) ^ 2, u)),
+          reverse(multiplySum(allPositions, i ↦ x(i) * y(i), v)))
+end
+
+theorem difference
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let t : ℝ
+  let a : ℝ
+  show loss(n, x, y, t) - loss(n, x, y, a) = (t - a) * ((t + a) * energy(n, x) - 2 * cross(n, x, y))
+proof
+  calculation
+    loss(n, x, y, t) - loss(n, x, y, a)
+      = (∑ i < n, (y(i) - t * x(i)) ^ 2 - (y(i) - a * x(i)) ^ 2)
+        by reverse(sumOfDifferences)
+      = (∑ i < n, (t - a) * ((t + a) * x(i) ^ 2 - 2 * (x(i) * y(i))))
+        by sameSummands(reflexive(allPositions),
+          i ↦ _ ↦ rowDifference(n, x, y, t, a, i))
+      = (t - a) * (∑ i < n, (t + a) * x(i) ^ 2 - 2 * (x(i) * y(i)))
+        by reverse(multiplySum(allPositions,
+          i ↦ (t + a) * x(i) ^ 2 - 2 * (x(i) * y(i)), t - a))
+      = (t - a) * ((t + a) * energy(n, x) - 2 * cross(n, x, y))
+        by applyMap(v ↦ (t - a) * v, collect(n, x, y, t + a, 2))
+end
+
+theorem normalFactor
+  let S : ℝ
+  let T : ℝ
+  let t : ℝ
+  let a : ℝ
+  assume h : a * S = T
+  show (t + a) * S - 2 * T = (t - a) * S
+proof
+  calculation
+    (t + a) * S - 2 * T
+      = (t + a) * S - 2 * (a * S)
+        by applyMap(v ↦ (t + a) * S - 2 * v, reverse(h))
+      = t * S + a * S - (a * S + a * S)
+        by applyBoth(p ↦ q ↦ p - q, distributeSum(t, a, S), twice(a * S))
+      = t * S - a * S
+        by cancelCommonTerm(t * S, a * S, a * S)
+      = (t - a) * S
+        by reverse(distributeDifference(t, a, S))
+end
+
+theorem gap
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let t : ℝ
+  let a : ℝ
+  assume h : a * energy(n, x) = cross(n, x, y)
+  show loss(n, x, y, t) - loss(n, x, y, a) = energy(n, x) * (t - a) ^ 2
+proof
+  calculation
+    loss(n, x, y, t) - loss(n, x, y, a)
+      = (t - a) * ((t + a) * energy(n, x) - 2 * cross(n, x, y))
+        by difference(n, x, y, t, a)
+      = (t - a) * ((t - a) * energy(n, x))
+        by applyMap(v ↦ (t - a) * v,
+          normalFactor(energy(n, x), cross(n, x, y), t, a, h))
+      = (t - a) * (t - a) * energy(n, x)
+        by reverse(associate(t - a, t - a, energy(n, x)))
+      = energy(n, x) * ((t - a) * (t - a))
+        by commute((t - a) * (t - a), energy(n, x))
+      = energy(n, x) * (t - a) ^ 2
+        by applyMap(v ↦ energy(n, x) * v, reverse(expandSquare(t - a)))
+end

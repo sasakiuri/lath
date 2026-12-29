@@ -52,10 +52,12 @@ evidence for the published theorem.
 `lake env lean docs/milestones/LeastSquares.lean`. The
 [Lean reference](LeastSquares.lean) uses a list of observations and proves
 the loss difference, the square identity, strict optimality and constant
-loss when every input is zero. The planned Lath proof uses finite indices.
-LS01 must account for each list position, including duplicates.
-The reference supplies a target for development. Lath conversion,
-independent review and the later generalizations remain separate work.
+loss when every input is zero. The
+[indexed calculation](LossChange.lath) uses one position per observation.
+In the [list comparison](IndexedRows.lean), `List.ofFn` forms the list
+of pairs in index order. Recovering the two coordinates of `data.get i`
+at each index returns the original list. Equal pairs at different
+positions therefore remain separate summands.
 
 ## Reusable mathematics
 
@@ -169,8 +171,24 @@ sample must leave the goal open.
 
 ### v0.22 · Finish the scalar proof
 
-**LS01** sums the one-row identity and substitutes $aS=T$ to obtain
-the square gap. **LS02** splits the proof into $S>0$ and $S=0$.
+**LS01** sums the [one-row identity](Polynomials.lath) using the
+[energy definition](Squares.lath). Read the
+[calculation](LossChange.lath) alongside its
+[Lean counterpart](LossChange.lean). The first equality holds for
+every pair of slopes. The assumption $aS=T$ first enters in
+`normalFactor`, and the resulting square gap involves no division.
+
+$$
+Q(t)-Q(a)=(t-a)((t+a)S-2T).
+$$
+
+The [comparison](IndexedRows.lean) checks the row at each index and
+proves that summing any function of a row yields the same total in
+the two representations. It transports both identities from lists
+to indexed families and back, including the empty list and the
+three observations with a repeated first row.
+
+**LS02** splits the proof into $S>0$ and $S=0$.
 Only the positive branch uses division to select a unique slope.
 
 **Demo.** Prove the result for arbitrary finite data. Reproduce all four

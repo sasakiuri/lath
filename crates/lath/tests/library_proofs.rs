@@ -136,6 +136,47 @@ fn equality_links_share_endpoints_and_keep_the_law_applications() {
 }
 
 #[test]
+fn calculation_reasons_can_start_on_the_following_line() {
+    let inline = "a * (b * c) = a * b * c   by reverse(p.associativity(a, b, c))";
+    let code = |s: &str| mir::library::compile(s).unwrap()["emission"]["code"].clone();
+    let original = code(CALCULATIONS);
+    assert!(original.is_string());
+    for (before_eq, before_by) in [("\n", " "), (" ", "\n"), ("\r\n", "\r\n")] {
+        let written = format!(
+            "a * (b * c){before_eq}      = a * b * c{before_by}        by reverse(p.associativity(a, b, c))"
+        );
+        let source = CALCULATIONS.replace(inline, &written);
+        assert_ne!(source, CALCULATIONS);
+        let view = mir::library::compile(&source).unwrap();
+        let emitted = &view["emission"];
+        assert_eq!(emitted["code"], original);
+        let links: Vec<_> = view["mir"]["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|n| n.get("equality"))
+            .collect();
+        assert_eq!(links[0]["right"], links[1]["left"]);
+        let span = &links[0]["span"];
+        assert_eq!(
+            source[span[0].as_u64().unwrap() as usize..span[1].as_u64().unwrap() as usize]
+                .trim_end(),
+            written
+        );
+        let back = recover(json!({"module":emitted["module"],"code":original}));
+        assert_eq!(back["emission"]["code"], original);
+        reject(
+            &source.replace("by reverse(p.associativity(a, b, c))", "by missing"),
+            "scope.unknown",
+        );
+        reject(
+            &source.replace("by reverse(p.associativity(a, b, c))", ""),
+            "syntax.invalid",
+        );
+    }
+}
+
+#[test]
 fn exchange_requires_commutativity_even_inside_a_map() {
     for kind in ["semigroup", "monoid"] {
         reject(

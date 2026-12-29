@@ -366,8 +366,19 @@ factors under a third without assuming an identity.
 
 Here `reverse` names `Eq.symm` and `applyMap` names `congrArg`.
 Write a left operand only on the first line. Both `calculation` and
-`calc` start the block. Each following line continues from the last
-right operand. The same rule allows an equation from a hypothesis,
+`calc` start the block. The first equality sign can start on the next
+line. Write `by` on the line of the right operand or on the next line.
+Every equality still requires a reason. Each new equality continues
+from the previous right operand. For example, one link in
+[LossChange.lath](../milestones/LossChange.lath) reads
+
+```text
+    (t + a) * S - 2 * T
+      = (t + a) * S - 2 * (a * S)
+        by applyMap(v ↦ (t + a) * S - 2 * v, reverse(h))
+```
+
+The same rule allows an equation from a hypothesis,
 as in the inverse uniqueness proof in the example. Lean checks the
 instantiations, all intermediate equalities and both endpoints.
 
