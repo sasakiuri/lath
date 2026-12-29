@@ -1224,6 +1224,24 @@ SUITES["OA07"] = Suite(
 )
 
 
+SUITES["OA09"] = Suite(
+    "tests.qualification_oa09",
+    (
+        "Nonvanishing.test_entry",
+        "Nonvanishing.test_import_boundary",
+        "Nonvanishing.test_non_strict",
+        "Nonvanishing.test_pole_exclusion",
+    ),
+    (
+        *LIBRARY_INPUTS, "tools/formal_nonvanishing.py", "tests/test_formal_nonvanishing.py",
+        "tests/formal_nonvanishing.py", "tests/formal_large.py", "tests/formal_origins.py",
+        "backends/lean/formal/Imports.lean", "backends/lean/formal/Origins.lean",
+        "docs/milestones/DirichletL/Character.lath", "docs/milestones/DirichletL/Nonvanishing.lath",
+    ),
+    binaries=("target/release/lath-preview",), executables=FORMAL_TOOLS,
+)
+
+
 ZETA_INPUTS = (
     *LIBRARY_INPUTS, "tools/formal_zeta.py", "tests/test_formal_zeta.py",
     "tests/formal_interval.py", "tools/formal_declarations.py",

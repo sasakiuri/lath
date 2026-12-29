@@ -372,6 +372,42 @@ Ignore the order in which Lake finished modules and the console log
 hashes. Each run still records its own logs. Negative tests use a
 separate scratch directory or an in-memory copy.
 
+## The seven-eighths zeta result
+
+For OA09 use the OpenAI revision, Lean 4.34.1, packages and tools above.
+Include `lean/OAI/NumberTheory/DirichletL`, both QuasiRiemannHypothesis
+challenge files and the original patches in the checkout. Provision
+the additional external dependencies from `openai/lean` first.
+
+```sh
+lake build PrimeNumberTheoremAnd.Wiener RellichKondrachov.Analysis.FunctionalSpaces.Sobolev.Euclidean.Rellich
+```
+
+Return to Lath with the release preview built and the tools on PATH.
+This is a long, source-only Lake build with a 24-hour build timeout.
+The temporary directory must accommodate the full set of compiled modules.
+
+```sh
+export LATH_FORMAL_RESULTS="$(mktemp -d)"
+python3 tools/qualify.py run OA09 > "$LATH_FORMAL_RESULTS/OA09.json"
+```
+
+The suite checks all 2,926 library headers, plus the independent
+challenge, before selecting 2,924 local modules. Only Nonvanishing
+is replaced in OA09. Its two Lath manuscripts must round-trip separately.
+The build starts without a local object directory. A temporary
+`--setup` file contains a copy of the module's transitive import map.
+The suite releases each such file after Lean writes the object and Lake
+records its trace. Sources, objects, traces and the external cache stay
+available throughout the checks.
+
+The comparator configuration names one target. Inspect the challenge
+and solution with separate Lean processes. Match the complete theorem
+type and the actual application to the strict inequality. Adding a
+pole exclusion changes the type even when the new proof is valid.
+OA10 separately requires regeneration of the supporting modules and
+the original comparator.
+
 ## The zeta23 interval result
 
 RP09 has a separate compiler, Mathlib and comparison tools. Keep
@@ -405,6 +441,12 @@ up to six hours for the initial build. Inspect the challenge and solution
 in separate Lean processes. Compare the checked values of the 15 shared
 definitions and the generated helper, then the first target's complete
 type, selected proof application and transitive axioms.
+
+Lean can realize the same equation theorem in independent import
+branches. The [origin check](../backends/lean/formal/Origins.lean)
+compares each occurrence with the first module and the effective
+declaration, including its type and proof term. Reconcile the complete
+physical inventory before counting reachable declarations by owner.
 
 The cumulative proof is the positive control for the neighboring
 statement and a negative control for the interval. Changing either
