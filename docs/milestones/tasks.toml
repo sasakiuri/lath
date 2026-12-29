@@ -1119,12 +1119,12 @@ title = "Write reusable algebra proofs over a carrier"
 priority = "P2"
 milestone = "v0.17"
 dependencies = ["AL01", "W01"]
-status = "In Progress"
+status = "Done"
 acceptance = "Prove a * (b * c) = b * (a * c) and uniqueness of an inverse with the declared laws. Display the laws used. Withhold the exchange step without commutativity and reject a conversion that specializes the carrier to ℝ."
 verify = "python3 tools/qualify.py run AL02"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 17bddf92eac2eab5560092c81aa599b328d126cf. Write reusable equality calculations for exchange and inverse uniqueness with an explicit record of every law. Check the missing exchange and a real specialization."
+evidence = "docs/evidence/AL02.md"
+commit = "5f0cf5e948d073e200cda4f630c5f84a2f820987"
+issues = "Both generic calculations and all nine source views passed. The checks exclude missing exchange, a swapped hypothesis and a specialization to the reals. The live result is limited to the two public targets."
 weight = 4
 
 [[task]]
@@ -1133,12 +1133,12 @@ title = "Find pinned Mathlib declarations by type"
 priority = "P2"
 milestone = "v0.18"
 dependencies = ["AL01", "ST01", "N01", "L01"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Index the four named public targets in the research plan with fully qualified names, universe arguments, types, instances and source locations. Match by typed conclusion offline in identical order across three processes. Reject a stale library pin."
 verify = "python3 tools/qualify.py run ML01"
 evidence = ""
 commit = ""
-issues = "Restrict lookup to approved declarations from the pinned environment. Begin with Function.mt and Set.mem_of_mem_of_subset."
+issues = "Codex on work at /workspace/lath, base 5f0cf5e948d073e200cda4f630c5f84a2f820987. Index the four public declarations with the Lean pin, typed goals and source locations. Check determinism across processes and reject stale inputs."
 weight = 5
 
 [[task]]

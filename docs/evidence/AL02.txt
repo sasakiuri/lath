@@ -1,0 +1,51 @@
+test_calculations (tests.qualification_al02.Calculations.test_calculations) ...   Lath.theorem Examples.exchange type b772267155190f014750ef34900041bb8a11bb337608f7b33958bd6f3d6697b5 value b171debf2fc545c35f44742d72e3651198b2132e6139af930053e85d3138f9f3 axioms []
+  Lath.theorem Examples.inverseUnique type c3865f027899e3edec6906d65e3be4eadce87dbc899762cbca90233dcb3134a7 value db49423cb0f1b74fb19cf58b83b0fb7532a1fb364928d877d9167984ca82ee81 axioms []
+  Lath.theorem Examples.exchange type b772267155190f014750ef34900041bb8a11bb337608f7b33958bd6f3d6697b5 value d7a7f6dd182a738d232a5941edab071e9c2bb6f72b8c2ab2e0a0e9f251040cd2 axioms []
+  Lath.theorem Examples.inverseUnique type c3865f027899e3edec6906d65e3be4eadce87dbc899762cbca90233dcb3134a7 value f9237c98b708fd9401f95048d9130dfa1e34be472598d3893509178054d13bea axioms []
+  Lath.theorem Examples.exchange type b772267155190f014750ef34900041bb8a11bb337608f7b33958bd6f3d6697b5 value b171debf2fc545c35f44742d72e3651198b2132e6139af930053e85d3138f9f3 axioms []
+  Lath.theorem Examples.inverseUnique type c3865f027899e3edec6906d65e3be4eadce87dbc899762cbca90233dcb3134a7 value db49423cb0f1b74fb19cf58b83b0fb7532a1fb364928d877d9167984ca82ee81 axioms []
+  checked Examples.exchange [['Eq.symm', ['Semigroup.mul_assoc', 2, 1, 0]], ['congrArg', ['lambda', 4, ['Mul.mul', 0, 1]], ['CommSemigroup.mul_comm', 2, 1]], ['Semigroup.mul_assoc', 1, 2, 0]]
+  checked Examples.inverseUnique [['Eq.symm', ['Monoid.one_mul', 3]], ['congrArg', ['lambda', 6, ['Mul.mul', 0, 4]], ['Eq.symm', 0]], ['congrArg', ['lambda', 6, ['Mul.mul', 0, 4]], ['CommMonoid.mul_comm', 4, 2]], ['Semigroup.mul_assoc', 2, 4, 3], ['congrArg', ['lambda', 6, ['Mul.mul', 3, 0]], 1], ['Monoid.mul_one', 2]]
+  Lath.theorem Examples.exchange type b772267155190f014750ef34900041bb8a11bb337608f7b33958bd6f3d6697b5 value b171debf2fc545c35f44742d72e3651198b2132e6139af930053e85d3138f9f3 axioms []
+  Lath.theorem Examples.inverseUnique type c3865f027899e3edec6906d65e3be4eadce87dbc899762cbca90233dcb3134a7 value db49423cb0f1b74fb19cf58b83b0fb7532a1fb364928d877d9167984ca82ee81 axioms []
+  checked Examples.exchange [['Eq.symm', ['Semigroup.mul_assoc', 2, 1, 0]], ['congrArg', ['lambda', 4, ['Mul.mul', 0, 1]], ['CommSemigroup.mul_comm', 2, 1]], ['Semigroup.mul_assoc', 1, 2, 0]]
+  checked Examples.inverseUnique [['Eq.symm', ['Monoid.one_mul', 3]], ['congrArg', ['lambda', 6, ['Mul.mul', 0, 4]], ['Eq.symm', 0]], ['congrArg', ['lambda', 6, ['Mul.mul', 0, 4]], ['CommMonoid.mul_comm', 4, 2]], ['Semigroup.mul_assoc', 2, 4, 3], ['congrArg', ['lambda', 6, ['Mul.mul', 3, 0]], 1], ['Monoid.mul_one', 2]]
+ok
+test_display (tests.qualification_al02.Calculations.test_display) ...   ['a * (b * c) = a * b * c', 'by reverse(p.associativity(a, b, c))', 'p.associativity (CommSemigroup A)'] {'end': {'character': 0, 'line': 19}, 'start': {'character': 4, 'line': 18}}
+  ['a * b * c = b * a * c', 'by applyMap(t ↦ t * c, p.commutativity(a, b))', 'p.commutativity (CommSemigroup A)'] {'end': {'character': 0, 'line': 20}, 'start': {'character': 16, 'line': 19}}
+  ['b * a * c = b * (a * c)', 'by p.associativity(b, a, c)', 'p.associativity (CommSemigroup A)'] {'end': {'character': 0, 'line': 21}, 'start': {'character': 16, 'line': 20}}
+  ['y = 1 * y', 'by reverse(p.leftIdentity(y))', 'p.leftIdentity (CommMonoid A)'] {'end': {'character': 0, 'line': 35}, 'start': {'character': 4, 'line': 34}}
+  ['1 * y = x * z * y', 'by applyMap(t ↦ t * y, reverse(hz))'] {'end': {'character': 0, 'line': 36}, 'start': {'character': 6, 'line': 35}}
+  ['x * z * y = z * x * y', 'by applyMap(t ↦ t * y, p.commutativity(x, z))', 'p.commutativity (CommMonoid A)'] {'end': {'character': 0, 'line': 37}, 'start': {'character': 6, 'line': 36}}
+  ['z * x * y = z * (x * y)', 'by p.associativity(z, x, y)', 'p.associativity (CommMonoid A)'] {'end': {'character': 0, 'line': 38}, 'start': {'character': 6, 'line': 37}}
+  ['z * (x * y) = z * 1', 'by applyMap(t ↦ z * t, hy)'] {'end': {'character': 0, 'line': 39}, 'start': {'character': 6, 'line': 38}}
+  ['z * 1 = z', 'by p.rightIdentity(z)', 'p.rightIdentity (CommMonoid A)'] {'end': {'character': 0, 'line': 40}, 'start': {'character': 6, 'line': 39}}
+ok
+test_missing_law (tests.qualification_al02.Calculations.test_missing_law) ...   withheld exchange for semigroup {'code': 'algebra.commutativity', 'span': [416, 429]}
+  withheld exchange for monoid {'code': 'algebra.commutativity', 'span': [860, 873]}
+  <stdin>:8:45: error: type mismatch
+  Semigroup.mul_assoc b a c
+has type
+  b * a * c = b * (a * c) : Prop
+but is expected to have type
+  Mul.mul (Mul.mul a b) c = Mul.mul b (Mul.mul a c) : Prop
+  <stdin>:13:113: error: application type mismatch
+  Eq.symm hy
+argument
+  hy
+has type
+  Mul.mul x y = One.one : Prop
+but is expected to have type
+  Mul.mul x z = One.one : Prop
+ok
+test_real_specialization (tests.qualification_al02.Calculations.test_real_specialization) ...   Lath.theorem Examples.exchange type 699138ed2f9ae7a4f6fef193d9f550dab152e7fce11d55a5ae1975b85789a0b4 value 6c76c3f1fca38c8c37be71e75b4e2e906af2ef4b2610c5b0ac2cc93df6dfb1a0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Examples.inverseUnique type e9c8d548203776151af3a96b0216e2b5bd06dc912963436ead65b41413e9e8ee value ce58cd4e8d35285d80876b0439676ec4e7a9a07976108f75b1a8d3432738f55a axioms ['Classical.choice', 'Quot.sound', 'propext']
+  rejected Examples.exchange ∀ (a b c : ℝ), a * (b * c) = b * (a * c)
+  rejected Examples.inverseUnique ∀ {x y z : ℝ}, x * y = 1 → x * z = 1 → y = z
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 42.927s
+
+OK
+Report SHA-256 79aabea764f9500091e9f8357cdb2e677cbace533d01f63a75e5297ce5602c46
