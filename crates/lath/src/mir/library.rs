@@ -3,6 +3,7 @@
 //! This produces inert, unverified candidates. Only an external project with
 //! an approved import list and a separate statement can check the result.
 
+mod parameters;
 mod read;
 pub use read::recover;
 
@@ -17,6 +18,7 @@ struct Compiler<'s> {
     namespace: String,
     imports: Vec<String>,
     targets: Vec<String>,
+    has_definitions: bool,
     code: String,
     mapping: Vec<Value>,
 }
@@ -330,6 +332,7 @@ impl Compiler<'_> {
     fn claim(&mut self, n: usize, outer: &mut Scope) -> Result<()> {
         let g = &mut self.graph;
         let c = g.children(n);
+        let definition = g.text(c[0]) == "define";
         let name = text(g, c[1]);
         let exported = published(g, n)?;
         let full = qualified(&self.namespace, &exported);
@@ -345,7 +348,9 @@ impl Compiler<'_> {
             g.row_mut(&id)["published"] = json!({"local":name,"component":exported});
         }
         let mut scope = outer.clone();
-        let mut line = format!("theorem {}", quote(&exported));
+        let mut parameters = parameters::Parameters::default();
+        let keyword = if definition { "def" } else { "theorem" };
+        let mut line = format!("{keyword} {}", quote(&exported));
         for b in g.all(n, "libraryBinder") {
             let fields = g.children(b);
             let form = text(g, fields[0]);
@@ -354,6 +359,9 @@ impl Compiler<'_> {
             let key = g.record(b, "argument", json!({"form":form}));
             g.edge(&id, "argument", &key);
             let typ = expression(g, &scope, &key, body)?;
+            if definition {
+                g.row_mut(&key)["domain"] = json!(g.origin(body));
+            }
             if form == "instance" {
                 line.push_str(&format!(" [{typ}]"));
             } else if g.text(first) == "_" {
@@ -361,6 +369,9 @@ impl Compiler<'_> {
                 line.push_str(&format!(" (_ : {typ})"));
             } else {
                 let var = bind(g, &mut scope, &key, first, &form)?;
+                if definition {
+                    parameters.bind(g, first, body);
+                }
                 if form == "implicit" {
                     line.push_str(&format!(" {{{var} : {typ}}}"));
                 } else {
@@ -370,9 +381,20 @@ impl Compiler<'_> {
         }
         let goal = g.one(n, "judgment").unwrap();
         let target = expression(g, &scope, &id, goal)?;
-        let proof = g.one(n, "deduction").unwrap();
-        self.line(n, 0, &format!("{line} : {target} := by"));
-        self.deduction(proof, scope, &id, 1)?;
+        if definition {
+            let body = g.all(n, "judgment")[1];
+            let value = expression(g, &scope, &id, body)?;
+            parameters.check(g, goal, body)?;
+            g.row_mut(&id)["result"] = json!(g.origin(goal));
+            g.row_mut(&id)["value"] = json!(g.origin(body));
+            self.has_definitions = true;
+            self.fragment(n, &format!("{line} : {target} := "));
+            self.fragment(body, &format!("{value}\n"));
+        } else {
+            let proof = g.one(n, "deduction").unwrap();
+            self.line(n, 0, &format!("{line} : {target} := by"));
+            self.deduction(proof, scope, &id, 1)?;
+        }
         self.targets.push(full);
         outer.insert(name, (id, None));
         Ok(())
@@ -498,6 +520,7 @@ pub fn compile(source: &str) -> std::result::Result<Value, Error> {
         namespace: String::new(),
         imports: vec![],
         targets: vec![],
+        has_definitions: false,
         mapping: vec![],
         code: String::new(),
     };
@@ -513,6 +536,9 @@ pub fn compile(source: &str) -> std::result::Result<Value, Error> {
     let mut mir = json!({"format":"lath.mir","version":2,"edgeVersion":1,"grammar":1,"catalog":1,
         "unit":compiler.module,"revision":sha256(source.as_bytes()),"production":"document",
         "extensions":{"libraryProofs":1},"verified":false,"errors":[]});
+    if compiler.has_definitions {
+        mir["extensions"]["libraryDefinitions"] = json!(1);
+    }
     mir["tokens"] = Value::Array(tree.tokens.iter().map(token_row).collect());
     mir["syntax"] = Value::Array(syntax);
     mir["nodes"] = Value::Array(graph.nodes);

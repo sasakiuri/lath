@@ -180,16 +180,22 @@ fn role(hints: &mut Option<VecDeque<String>>, data: &'static str) -> Option<&'st
     }
 }
 
-fn theorem(
+fn declaration(
+    keyword: &str,
     input: &mut Line<'_>,
     hints: &mut Option<VecDeque<String>>,
     namespace: &str,
 ) -> Option<String> {
     let actual = name(input.next()?)?;
-    let mut result = if let Some(alias) = input.aliases.get(&qualified(namespace, &actual)) {
-        format!("theorem {alias} as \"{actual}\"\n")
+    let form = if keyword == "def" {
+        "define"
     } else {
-        format!("theorem {actual}\n")
+        "theorem"
+    };
+    let mut result = if let Some(alias) = input.aliases.get(&qualified(namespace, &actual)) {
+        format!("{form} {alias} as \"{actual}\"\n")
+    } else {
+        format!("{form} {actual}\n")
     };
     while !input.eat(":") {
         if input.eat("[") {
@@ -212,9 +218,14 @@ fn theorem(
         input.need(end)?;
         result.push_str(&format!("  {form} {var} : {typ}\n"));
     }
-    result.push_str(&format!("  show {}\nproof", input.expr(0)?));
+    let target = input.expr(0)?;
     input.need(":=")?;
-    input.need("by")?;
+    if keyword == "def" {
+        result.push_str(&format!("  type {target}\n  value {}", input.expr(0)?));
+    } else {
+        input.need("by")?;
+        result.push_str(&format!("  show {target}\nproof"));
+    }
     Some(result)
 }
 
@@ -300,7 +311,7 @@ impl Request {
                 namespace = Some(name(line.next()?)?);
             } else if token == "section" {
                 namespace = Some(String::new());
-            } else if token == "theorem" {
+            } else if matches!(token, "theorem" | "def") {
                 let actual = name(line.next()?)?;
                 let full = qualified(namespace.as_deref()?, &actual);
                 if !local(&actual) || self.aliases.contains_key(&full) {
@@ -353,7 +364,7 @@ impl Request {
                     input.need("autoImplicit")?;
                     input.need("false")?;
                 }
-                "theorem" => {
+                "theorem" | "def" => {
                     if !branches.is_empty() {
                         return None;
                     }
@@ -369,7 +380,7 @@ impl Request {
                         source.push_str("end\n");
                     }
                     source.push('\n');
-                    source.push_str(&theorem(&mut input, &mut self.roles, &namespace)?);
+                    source.push_str(&declaration(cmd, &mut input, &mut self.roles, &namespace)?);
                     source.push('\n');
                 }
                 "end" => {

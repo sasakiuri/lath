@@ -57,7 +57,7 @@ RUST_INPUTS = (
     "crates/lath/src/conversion/reading_tests.rs",
     "crates/lath/src/conversion.rs", "crates/lath/src/conversion/surface.rs",
     "crates/lath/src/mir/mod.rs", "crates/lath/src/mir/document.rs", "crates/lath/src/mir/library.rs",
-    "crates/lath/src/mir/library/read.rs",
+    "crates/lath/src/mir/library/read.rs", "crates/lath/src/mir/library/parameters.rs",
     "crates/lath/src/mir/explicit/mod.rs", "crates/lath/src/mir/explicit/expression.rs",
     "crates/lath/src/mir/explicit/terms.rs", "backends/lean/formal/Arguments.lean.in",
     "crates/lath/src/mir/proof.rs", "crates/lath/src/mir/expression.rs",

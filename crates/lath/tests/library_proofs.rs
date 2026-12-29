@@ -5,6 +5,81 @@ use serde_json::json;
 
 const EXAMPLE: &str = include_str!("../../../tests/formal/Alternatives.lath");
 
+const COMPOSITION: &str = include_str!("../../../docs/milestones/Composition.lath");
+
+#[test]
+fn compose_with_three_universes_round_trips_as_a_definition() {
+    let result = mir::library::compile(COMPOSITION).unwrap();
+    assert_eq!(result["diagnostics"], json!([]));
+    assert_eq!(result["mir"]["extensions"]["libraryDefinitions"], 1);
+    let output = &result["emission"];
+    let code = output["code"].as_str().unwrap();
+    assert!(code.contains("def «compose» {«A» : (Type «u»)} {«B» : (Type «v»)} {«C» : (Type «w»)}"));
+    assert!(code
+        .contains("(«f» : («A» → «B»)) («g» : («B» → «C»)) («x» : «A») : «C» := («g» («f» «x»))"));
+    let recovered = recover(json!({"module":output["module"],"code":code}));
+    assert_eq!(
+        recovered["state"], "pending",
+        "{}",
+        recovered["diagnostics"]
+    );
+    assert_eq!(recovered["emission"]["code"], code);
+    assert!(recovered["source"]
+        .as_str()
+        .unwrap()
+        .contains("value g(f(x))"));
+    let bad = recover(json!({"module":output["module"],"code":code.replace("def «", "axiom «")}));
+    assert_eq!(bad["state"], "rejected");
+}
+
+#[test]
+fn domain_mismatches_have_precise_spans_and_capture_is_rejected() {
+    for (old, new, at) in [
+        ("g : B → C", "g : A → C", "f(x)"),
+        ("f : A → B", "f : B → B", "x"),
+        ("type C", "type A", "g(f(x))"),
+        ("g(f(x))", "g(f(x), x)", "g(f(x), x)"),
+        ("g(f(x))", "g(g(f(x)))", "g(f(x))"),
+    ] {
+        let changed = COMPOSITION.replace(old, new);
+        reject(&changed, "type.mismatch");
+        let report = mir::library::compile(&changed).unwrap();
+        let span = &report["diagnostics"][0]["span"];
+        let lo = span[0].as_u64().unwrap() as usize;
+        let hi = span[1].as_u64().unwrap() as usize;
+        assert_eq!(&changed[lo..hi], at);
+    }
+    reject(
+        &COMPOSITION.replace("g(f(x))", "x ↦ g(f(x))"),
+        "scope.duplicate",
+    );
+    reject(
+        &COMPOSITION.replace("let x : A", "let f : A"),
+        "scope.duplicate",
+    );
+    reject(
+        &COMPOSITION.replace("Type(v)", "Type(missing)"),
+        "scope.universe",
+    );
+    reject(
+        &COMPOSITION.replace("g(f(x))", "compose(f, g, x)"),
+        "scope.unknown",
+    );
+}
+
+#[test]
+fn ordered_application_accepts_higher_order_arguments() {
+    let pair = COMPOSITION
+        .replace(
+            "  let x : A",
+            "  let applyBoth : (A → B) → (B → C) → A → C\n  let x : A",
+        )
+        .replace("g(f(x))", "applyBoth(f, g, x)");
+    let result = mir::library::compile(&pair).unwrap();
+    assert_eq!(result["diagnostics"], json!([]));
+    reject(&pair.replace("f, g, x", "g, f, x"), "type.mismatch");
+}
+
 #[test]
 fn unqualified_targets_preserve_the_interval_and_strict_epsilon_condition() {
     let source = include_str!("../../../docs/milestones/zeta23/Solution.lath");

@@ -23,6 +23,46 @@ Pending expressions and binders rely on the external elaboration record
 for dependent types. A consumer that only understands scalar graphs must
 decline the extension.
 
+## Define a function over abstract types
+
+[Composition.lath](../milestones/Composition.lath) and the
+[Lean example](../milestones/Composition.lean) declare composition in
+the order `f`, `g`, `x`. The types of the three domains can live at
+different universe levels.
+
+```text
+universe u
+universe v
+universe w
+
+define compose
+  implicit A : Type(u)
+  implicit B : Type(v)
+  implicit C : Type(w)
+  let f : A → B
+  let g : B → C
+  let x : A
+  type C
+  value g(f(x))
+end
+```
+
+A `define` block binds its arguments from left to right. Earlier
+parameters are in scope for later ones. Its result type and value are
+separate required expressions. The name becomes available after the
+block. A local binder cannot capture a parameter or a visible name.
+The preview checks ordinary applications over locally bound abstract
+types, including curried arrows. For example, changing `g` to take
+an `A` marks `f(x)` as a type mismatch. Imported and dependent types
+still require project elaboration. Use the same `library-proof` and
+`library-import` commands as for theorems.
+
+A module with definitions also sets `extensions.libraryDefinitions = 1`.
+Each definition carries `result` and `value` syntax identities and its
+argument nodes carry `domain` identities. Their source ranges identify
+the original expressions. The generated value has a separate mapping
+entry. The mapping and type checks leave the candidate pending.
+
 ## Recover a manuscript from generated Lean
 
 The preview command `lath-preview library-import` accepts a JSON object

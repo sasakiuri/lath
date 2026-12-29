@@ -1,0 +1,18 @@
+module Examples.Composition
+import Init.Data.Function
+namespace Examples
+
+universe u
+universe v
+universe w
+
+define compose
+  implicit A : Type(u)
+  implicit B : Type(v)
+  implicit C : Type(w)
+  let f : A → B
+  let g : B → C
+  let x : A
+  type C
+  value g(f(x))
+end
