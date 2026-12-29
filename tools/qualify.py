@@ -57,7 +57,8 @@ RUST_INPUTS = (
     "crates/lath/src/conversion/reading_tests.rs",
     "crates/lath/src/conversion.rs", "crates/lath/src/conversion/surface.rs",
     "crates/lath/src/mir/mod.rs", "crates/lath/src/mir/document.rs", "crates/lath/src/mir/library.rs",
-    "crates/lath/src/mir/library/lookup.rs", "backends/lean/Library.lean",
+    "crates/lath/src/mir/library/lookup.rs", "crates/lath/src/mir/library/citation.rs",
+    "backends/lean/Library.lean",
     "crates/lath/src/mir/library/algebra.rs", "crates/lath/src/mir/library/read.rs", "crates/lath/src/mir/library/parameters.rs",
     "crates/lath/src/mir/explicit/mod.rs", "crates/lath/src/mir/explicit/expression.rs",
     "crates/lath/src/mir/explicit/terms.rs", "backends/lean/formal/Arguments.lean.in",
@@ -1648,6 +1649,19 @@ SUITES["ML01"] = Suite(
         "Lookup.test_typed_conclusions",
     ),
     LOOKUP_INPUTS, binaries=LOOKUP_BINARIES, executables=("lean", "lake", "git"),
+)
+
+
+SUITES["ML02"] = Suite(
+    "tests.qualification_ml02",
+    (
+        "Citations.test_applications",
+        "Citations.test_duplicate_premise",
+        "Citations.test_missing_or_wrong_instance",
+        "Citations.test_stale_or_invented_selection",
+    ),
+    (*LOOKUP_INPUTS, "tests/qualification_al02.py", "tests/qualification_ml01.py"),
+    binaries=LOOKUP_BINARIES, executables=("lean", "lake", "git"),
 )
 
 
