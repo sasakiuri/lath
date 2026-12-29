@@ -1567,6 +1567,20 @@ SUITES["ST01"] = Suite(
 )
 
 
+SUITES["ST02"] = Suite(
+    "tests.qualification_st02",
+    (
+        "Intersections.test_both_directions",
+        "Intersections.test_distinct_witnesses",
+        "Intersections.test_editor_directions",
+        "Intersections.test_one_direction",
+    ),
+    (*SET_INPUTS, "tests/qualification_st01.py", "docs/milestones/Intersections.lath",
+     "docs/milestones/Intersections.lean", "tests/formal/WrongIntersection.lath"),
+    binaries=SET_BINARIES, executables=("lean", "lake", "git"),
+)
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
