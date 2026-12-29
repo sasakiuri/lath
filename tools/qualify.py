@@ -1581,6 +1581,29 @@ SUITES["ST02"] = Suite(
 )
 
 
+ALGEBRA_INPUTS = (
+    *FUNCTION_INPUTS, "tests/formal_operations.py", "docs/milestones/Operations.lath",
+    "docs/milestones/Operations.lean",
+)
+ALGEBRA_BINARIES = (
+    "target/release/lath-preview",
+    ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Algebra/Group/Basic.olean",
+    ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Algebra/Group/Defs.olean",
+)
+
+
+SUITES["AL01"] = Suite(
+    "tests.qualification_al01",
+    (
+        "Operations.test_chosen_operations",
+        "Operations.test_law_origins",
+        "Operations.test_missing_choice_and_identity",
+        "Operations.test_swapped_structure",
+    ),
+    ALGEBRA_INPUTS, binaries=ALGEBRA_BINARIES, executables=("lean", "lake", "git"),
+)
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 

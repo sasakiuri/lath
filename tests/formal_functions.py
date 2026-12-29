@@ -8,10 +8,28 @@ import subprocess
 import tempfile
 
 from tests.formal_audit import encode
-from tests.formal_proofs import summarize
-from tests.formal_reference import INSPECT, name_array
+from tests.formal_proofs import lean_env, summarize
+from tests.formal_reference import INSPECT, ROOT, name_array
 from tests.formal_scalars import PREVIEW, command
 from tools.formal_projects import digest, require
+
+
+def mathlib_environment():
+    packages = json.loads((ROOT / "lake-manifest.json").read_bytes())["packages"]
+    revisions = {item["name"]: item["rev"] for item in packages}
+    require(len(revisions) == len(packages) and
+            revisions.get("mathlib") == "c44e0c8ee63ca166450922a373c7409c5d26b00b",
+            "Changed Mathlib lock")
+    for name, revision in revisions.items():
+        root = ROOT / ".lake/packages" / name
+        require(command(["git", "-C", root, "rev-parse", "HEAD"]).decode().strip() == revision,
+                f"Wrong project dependency {name}")
+    env = lean_env(ROOT, dict(os.environ))
+    # Import only external dependencies and the pin, never an earlier example.
+    paths = env["LEAN_PATH"].split(os.pathsep)
+    paths.remove(str(ROOT / ".lake/build/lib/lean"))
+    env.update(LEAN_PATH=os.pathsep.join(paths), LEAN_NUM_THREADS="1")
+    return env
 
 
 def preview(source, *, accepted=True, library="Init.Data.Function"):
