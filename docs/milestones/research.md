@@ -63,7 +63,7 @@ independent review and the later generalizations remain separate work.
 
 **TY01** lets an author define [composition](Composition.lath) once for $f:A\to B$ and
 $g:B\to C$. The [Lean declaration](Composition.lean) fixes all three universe levels. Display each binder's domain, including the intermediate
-one. **TY02** turns an equality of functions into a proof at a fresh
+one. **TY02** turns an [equality of functions](Pointwise.lath) into a proof at a fresh
 arbitrary input and records the extensionality principle used.
 
 **Demo.** Prove $f\circ\mathrm{id}_A=f$. Specialize the result at two

@@ -237,6 +237,7 @@ fn proof(
     pad: &str,
 ) -> Option<String> {
     let line = match cmd {
+        "funext" => format!("pointwise {}", input.binder()?),
         "intro" => {
             let mut lines = vec![];
             while !input.rest.is_empty() {

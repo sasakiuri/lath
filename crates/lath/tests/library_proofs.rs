@@ -5,6 +5,71 @@ use serde_json::json;
 
 const EXAMPLE: &str = include_str!("../../../tests/formal/Alternatives.lath");
 
+const POINTWISE: &str = include_str!("../../../docs/milestones/Pointwise.lath");
+
+#[test]
+fn pointwise_proof_binds_the_arbitrary_input_until_the_end_of_the_proof() {
+    let result = mir::library::compile(POINTWISE).unwrap();
+    assert_eq!(result["diagnostics"], json!([]));
+    let mir = &result["mir"];
+    assert_eq!(mir["extensions"]["pointwise"], 1);
+    let entries = mir["pointwise"].as_array().unwrap();
+    assert_eq!(entries.len(), 1);
+    let entry = &entries[0];
+    assert_eq!(entry["input"], "x");
+    assert_eq!(entry["principle"], "funext");
+    let scope = &entry["scope"];
+    let start = scope[0].as_u64().unwrap() as usize;
+    let end = scope[1].as_u64().unwrap() as usize;
+    assert_eq!(&POINTWISE[start..end], "  by reflexive(f(x))\n");
+    let out = &result["emission"];
+    assert!(out["code"].as_str().unwrap().contains("  funext «x»\n"));
+    let back = recover(json!({"module":out["module"], "code":out["code"]}));
+    assert_eq!(back["emission"]["code"], out["code"]);
+    assert!(back["source"].as_str().unwrap().contains("pointwise x\n"));
+    reject(
+        &POINTWISE.replace("pointwise x", "pointwise f"),
+        "scope.duplicate",
+    );
+    reject(
+        &POINTWISE.replace("pointwise x", "pointwise y"),
+        "scope.unknown",
+    );
+    reject(
+        &POINTWISE.replace("by composeIdentity(negate)", "by reflexive(x)"),
+        "scope.unknown",
+    );
+}
+
+#[test]
+fn nested_pointwise_inputs_have_separate_scopes() {
+    let source = "module Example
+import Init.Data.Function
+namespace Example
+use Eq.refl as reflexive
+theorem identical
+  implicit A : Type
+  let f : A → A → A
+  show f = f
+proof
+  pointwise x
+  pointwise y
+  by reflexive(f(x, y))
+end
+";
+    let result = mir::library::compile(source).unwrap();
+    let trace = &result["mir"]["pointwise"];
+    assert_eq!(trace[0]["input"], "x");
+    assert_eq!(trace[1]["input"], "y");
+    assert_ne!(trace[0]["binder"], trace[1]["binder"]);
+    assert!(trace[0]["scope"][0].as_u64().unwrap() < trace[1]["scope"][0].as_u64().unwrap());
+    assert_eq!(trace[0]["scope"][1], trace[1]["scope"][1]);
+    reject(
+        &source.replace("pointwise y", "pointwise x"),
+        "scope.duplicate",
+    );
+}
+
 const COMPOSITION: &str = include_str!("../../../docs/milestones/Composition.lath");
 
 #[test]

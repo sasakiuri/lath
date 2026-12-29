@@ -63,6 +63,35 @@ argument nodes carry `domain` identities. Their source ranges identify
 the original expressions. The generated value has a separate mapping
 entry. The mapping and type checks leave the candidate pending.
 
+## Prove function equality at an arbitrary input
+
+[Pointwise.lath](../milestones/Pointwise.lath) defines composition and
+proves that composing with the identity on the input side leaves `f`
+unchanged. Its [Lean counterpart](../milestones/Pointwise.lean) supplies
+the extensionality argument as a term. Both instantiate the result at
+`Nat.succ` and `Bool.not`.
+
+```text
+  show compose(identity, f) = f
+proof
+  pointwise x
+  by reflexive(f(x))
+end
+```
+
+The step `pointwise x` introduces a fresh input using Lean's `funext`.
+The remaining goal compares the values of the functions at `x`. The
+binder stays in scope until the end of the current deduction. Nested
+steps introduce distinct inputs. A [fixed input](../../tests/formal/OnePoint.lean)
+cannot establish equality of the functions.
+
+The extension `pointwise = 1` adds an ordered `pointwise` trace to the
+MIR. Each entry records its owning proof, step, binder identity, input
+name, principle and half-open UTF-8 byte range of the remaining deduction.
+The reverse reader recovers this step from `funext` without a role hint.
+As with other steps, the trace is a pending claim until the project checks
+the statement, proof term, dependencies and axioms.
+
 ## Recover a manuscript from generated Lean
 
 The preview command `lath-preview library-import` accepts a JSON object

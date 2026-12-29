@@ -1,0 +1,45 @@
+module Examples.Pointwise
+import Init.Data.Function
+namespace Examples
+
+universe u
+universe v
+universe w
+
+use id as identity
+use Eq.refl as reflexive
+use Nat.succ as successor
+use Bool.not as negate
+
+define compose
+  implicit A : Type(u)
+  implicit B : Type(v)
+  implicit C : Type(w)
+  let f : A → B
+  let g : B → C
+  let x : A
+  type C
+  value g(f(x))
+end
+
+theorem composeIdentity
+  implicit A : Type(u)
+  implicit B : Type(v)
+  let f : A → B
+  show compose(identity, f) = f
+proof
+  pointwise x
+  by reflexive(f(x))
+end
+
+theorem onNaturals
+  show compose(identity, successor) = successor
+proof
+  by composeIdentity(successor)
+end
+
+theorem onBooleans
+  show compose(identity, negate) = negate
+proof
+  by composeIdentity(negate)
+end

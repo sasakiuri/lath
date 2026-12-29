@@ -19,6 +19,7 @@ struct Compiler<'s> {
     imports: Vec<String>,
     targets: Vec<String>,
     has_definitions: bool,
+    pointwise: Vec<Value>,
     code: String,
     mapping: Vec<Value>,
 }
@@ -209,13 +210,24 @@ impl Compiler<'_> {
             "span":self.graph.tree[n].span,"lean":[start,self.code.len()]}));
     }
 
-    fn step(&mut self, n: usize, scope: &mut Scope, owner: &str) -> Result<String> {
+    fn step(&mut self, n: usize, scope: &mut Scope, owner: &str, end: usize) -> Result<String> {
         let g = &mut self.graph;
         let c = g.children(n).to_vec();
         let form = text(g, c[0]);
         let id = g.record(n, "step", json!({"form":form,"status":"pending"}));
         g.edge(owner, "step", &id);
         match form.as_str() {
+            "pointwise" => {
+                let name = bind(g, scope, &id, c[1], "pointwise")?;
+                let input = g.text(c[1]);
+                let (binder, _) = scope.get(input).unwrap();
+                let extent = [g.tree[n].span[1], g.tree[end].span[1]];
+                self.pointwise.push(json!({
+                    "step":id, "owner":owner, "binder":binder, "input":input,
+                    "principle":"funext", "scope":extent
+                }));
+                Ok(format!("funext {name}"))
+            }
             "take" | "assume" => {
                 let name = bind(g, scope, &id, c[1], &form)?;
                 Ok(format!("intro {name}"))
@@ -257,7 +269,7 @@ impl Compiler<'_> {
         let mut continuing = false;
         for pair in c.windows(2) {
             let step = pair[0];
-            let code = self.step(step, &mut scope, owner)?;
+            let code = self.step(step, &mut scope, owner, *c.last().unwrap())?;
             if let Some(name) = code.strip_prefix("intro ") {
                 // Adjacent introductions form one tactic. Keep disjoint
                 // generated ranges so each binder still has its own origin.
@@ -521,6 +533,7 @@ pub fn compile(source: &str) -> std::result::Result<Value, Error> {
         imports: vec![],
         targets: vec![],
         has_definitions: false,
+        pointwise: Vec::new(),
         mapping: vec![],
         code: String::new(),
     };
@@ -538,6 +551,10 @@ pub fn compile(source: &str) -> std::result::Result<Value, Error> {
         "extensions":{"libraryProofs":1},"verified":false,"errors":[]});
     if compiler.has_definitions {
         mir["extensions"]["libraryDefinitions"] = json!(1);
+    }
+    if !compiler.pointwise.is_empty() {
+        mir["extensions"]["pointwise"] = json!(1);
+        mir["pointwise"] = Value::Array(compiler.pointwise);
     }
     mir["tokens"] = Value::Array(tree.tokens.iter().map(token_row).collect());
     mir["syntax"] = Value::Array(syntax);

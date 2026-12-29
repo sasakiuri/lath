@@ -9,6 +9,7 @@ rationalScalars = 1
 directedEquality = 1
 libraryProofs = 1
 libraryDefinitions = 1
+pointwise = 1
 explicitArguments = 1
 explicitFamilies = 2
 explicitImports = 1
@@ -139,7 +140,7 @@ arguments = '"(" judgment nextArgument* ")"'
 nextArgument = '"," NL? judgment'
 typeNote = '":" judgment'
 deduction = 'deductionStep* deductionEnd'
-deductionStep = '"take" NAME NL | "assume" NAME NL | "use" "instance" judgment NL | "let" "instance" judgment NL | "let" NAME "=" judgment NL | "obtain" NAME moreName+ "from" judgment NL | "have" NAME "by" judgment NL'
+deductionStep = '"pointwise" NAME NL | "take" NAME NL | "assume" NAME NL | "use" "instance" judgment NL | "let" "instance" judgment NL | "let" NAME "=" judgment NL | "obtain" NAME moreName+ "from" judgment NL | "have" NAME "by" judgment NL'
 deductionEnd = '"by" "contradiction" NAME NAME NL | "by" "construction" judgment nextArgument+ NL | "by" judgment NL | separation | components'
 separation = '"cases" judgment NL "case" "left" NAME NL deduction "case" "right" NAME NL deduction'
 components = '"first" "part" NL deduction "second" "part" NL deduction'
