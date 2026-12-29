@@ -1,0 +1,42 @@
+test_display (tests.qualification_ar01.RealDivision.test_display) ...   step and editor s2 ['2 / 4', '1 / 2'] ℚ → ℝ
+  step and editor s1 ['x', 'y'] ℚ → ℝ
+ok
+test_kernel_controls (tests.qualification_ar01.RealDivision.test_kernel_controls) ...   Lean rejected (T S : ℝ) : (T / S) * S = T := div_mul_cancel₀ _
+  Lean rejected (T S : ℝ) (h : T ≠ 0) : (T / S) * S = T := div_mul_cancel₀ _ h
+  Lean rejected (T S : ℝ) (h : 0 ≤ S) : (T / S) * S = T := div_mul_cancel₀ _ (ne_of_gt h)
+  Lean rejected (T : ℝ) : (T / 0) * 0 = T := mul_zero _
+  Lean rejected (x y : ℚ) (h : y = x) : (↑x : ℝ) = (↑y : ℝ) := congrArg Rat.cast h
+  Lean checked 1 / 0 * 0 ≠ 1 and distinguished two nonzero witnesses
+ok
+test_premises (tests.qualification_ar01.RealDivision.test_premises) ...   (T / S) * S = T cancelling denominator h let T, S ∈ ℝ scope.unbound
+  (T / S) * S = T cancelling denominator h   assume h : T ≠ 0 proof.scalar
+  (T / S) * S = T cancelling denominator h   assume h : S ≠ 1 proof.scalar
+  (T / S) * S = T cancelling positive denominator h   assume h : 0 ≤ S proof.scalar
+  (T / S) * T = T cancelling denominator h   assume h : S ≠ 0 proof.scalar
+  (T / S) * S = S cancelling denominator h   assume h : S ≠ 0 proof.scalar
+  (T / 0) * 0 = T cancelling denominator h   assume h : S ≠ 0 proof.scalar
+  T / 0 = T division by zero let T, S ∈ ℝ proof.scalar
+  (T / 0) * 0 = T zero factor let T, S ∈ ℝ proof.scalar
+  (↑x : ℝ) = (↑y : ℝ) casting equality h   assume h : y = x proof.scalar
+  (↑x : ℝ) = (↑y : ℝ) casting equality h   assume h : x = y proof.scalar
+  x = T reflexivity   let x ∈ ℚ type.mismatch
+  open ['≠', 'Prop', ['reference', 'ℝ', 'binder:syntax/decl:value/0/0/1/2/2/1'], ['number', 'ℝ', '0']]
+  open ['≠', 'Prop', ['number', 'ℝ', '0'], ['number', 'ℝ', '0']]
+ok
+test_roundtrip (tests.qualification_ar01.RealDivision.test_roundtrip) ...   castFraction 1c88f413fb58a7ce1888751e09fbc1899cf10b0897eb7d5debe00548c7d8ebb2 ↑(2 / 4) = ↑(1 / 2) Real.instRatCast Rat.instDiv instHDiv Rat.instOfNat Rat.instOfNat Rat.instOfNat
+  castEqual 174a8eca48b4700dfe7445976f8cbd9c8d335c3ae127d115e3fd3b09383f9307 ∀ (x y : ℚ), x = y → ↑x = ↑y Real.instRatCast
+  cancelFactor 43ac3bb49c9cbffda54fbd603becf7336130f1f8f53aaad7a17155a783f5eb7f ∀ (T S : ℝ), S ≠ 0 → T / S * S = T Real.instZero Zero.toOfNat0 Real.instMul instHMul Real.instDivInvMonoid DivInvMonoid.toDiv instHDiv
+  positiveFactor d198ec79af6ec76b85f2405672a64af5ee0541ef5429ad3b5fcc52d9365ec5bb ∀ (T S : ℝ), 0 < S → T / S * S = T Real.instLT Real.instZero Zero.toOfNat0 Real.instMul instHMul Real.instDivInvMonoid DivInvMonoid.toDiv instHDiv
+  zeroDenominator db8555ace1c6228e76d5f89f34963dd02df0427520dbf9b3ce043c5677063b1f ∀ (T : ℝ), T / 0 = 0 Real.instDivInvMonoid DivInvMonoid.toDiv instHDiv Real.instZero Zero.toOfNat0
+  zeroFactor 5c54385be31914ec2b8a8164e1d78dddcb3ddeb412d57083608b82af6a467a6c ∀ (T : ℝ), T / 0 * 0 = 0 Real.instMul instHMul Real.instDivInvMonoid DivInvMonoid.toDiv instHDiv Real.instZero Zero.toOfNat0
+  checked local uses [('castFraction', 'h', 0, 1, 'exact')]
+  RealDivision.lean cross multiplication casting equality h casting equality h cancelling denominator h cancelling positive denominator h division by zero zero factor
+  checked local uses [('castFraction', 'h', 0, 1, 'exact')]
+  RealDivision.lath cross multiplication casting equality h casting equality h cancelling denominator h cancelling positive denominator h division by zero zero factor
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 139.277s
+
+OK
+Report SHA-256 9aeb5629f5e08e0756e43603509723bf2325f224e428803bda465255c1c08e64
