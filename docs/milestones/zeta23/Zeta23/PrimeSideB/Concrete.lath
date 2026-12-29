@@ -1,0 +1,389 @@
+-- Adapted from Anthropic's zeta23/Zeta23/PrimeSideB/Concrete.lean.
+-- Recovered from checked declarations at 6bb031d7ecd6f25331359cd20e5d4333f389da9b.
+-- Upstream notices follow.
+-- /-
+-- Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+-- Released under Apache 2.0 license as described in the file LICENSE.
+-- SPDX-License-Identifier: Apache-2.0
+-- -/
+-- /-
+--   Part of the Zeta23 formalization of the paper
+--   "More than two thirds of the zeros of the Riemann zeta function lie on the critical line".
+-- -/
+module Zeta23.PrimeSideB.Concrete
+import Zeta23.PrimeSideA.Basic
+import Zeta23.PrimeSideTemp
+explicit arguments
+
+use "AddGroupWithOne.toAddMonoidWithOne" as toAddMonoidWithOne
+use "And" as And
+use "And.intro" as intro
+use "Bool" as Bool
+use "Eq" as Eq
+use "Eq.refl" as Eq_reflexivity
+use "Exists" as Exists
+use "Exists.casesOn" as casesOn
+use "Exists.intro" as Exists_intro
+use "Filter.Eventually" as Eventually
+use "Filter.atTop" as atTop
+use "Filter.eventually_atTop" as eventually_atTop
+use "HMul.hMul" as hMul
+use "Iff.mp" as mp
+use "Int" as Int
+use "IsOrderedRing.toMulPosMono" as toMulPosMono
+use "LE.le" as le
+use "LE.le.trans" as le_trans
+use "LT.lt" as lt
+use "LinearOrder.toMax" as toMax
+use "LinearOrder.toPartialOrder" as toPartialOrder
+use "Mathlib.Meta.NormNum.isNat_ofNat" as isNat_ofNat
+use "Mathlib.Meta.Positivity.pos_of_isNat" as pos_of_isNat
+use "Max.max" as max_2
+use "Nat" as Nat
+use "Nat.ble" as ble
+use "Nat.cast_one" as cast_one
+use "OfNat.ofNat" as ofNat
+use "One.toOfNat1" as toOfNat1
+use "PartialOrder.toPreorder" as toPreorder
+use "Preorder.toLE" as toLE
+use "Real" as Real
+use "Real.instAddGroup" as instAddGroup
+use "Real.instArchimedean" as instArchimedean
+use "Real.instInhabited" as instInhabited
+use "Real.instIsOrderedRing" as instIsOrderedRing
+use "Real.instLE" as instLE
+use "Real.instLT" as instLT
+use "Real.instMax" as instMax
+use "Real.instMul" as instMul
+use "Real.instNontrivial" as instNontrivial
+use "Real.instOne" as instOne
+use "Real.instPreorder" as instPreorder
+use "Real.instRing" as instRing
+use "Real.instZero" as instZero
+use "Real.lattice" as lattice
+use "Real.linearOrder" as linearOrder
+use "Real.partialOrder" as partialOrder
+use "Real.semiring" as semiring
+use "Ring.toAddGroupWithOne" as toAddGroupWithOne
+use "Trans.trans" as trans
+use "Zero.toOfNat0" as toOfNat0
+use "Zeta23.EvBound" as EvBound
+use "Zeta23.Params" as Params
+use "Zeta23.Params.Aphi" as Aphi
+use "Zeta23.Params.Gentry" as Gentry
+use "Zeta23.Params.L" as L
+use "Zeta23.Params.PhiR" as PhiR
+use "Zeta23.Params.X" as X
+use "Zeta23.Params.a" as a
+use "Zeta23.Params.b" as b
+use "Zeta23.Params.d" as d
+use "Zeta23.Params.g" as g
+use "Zeta23.Params.lam" as lam
+use "Zeta23.Params.phiHatR" as phiHatR
+use "Zeta23.Params.tau" as tau
+use "Zeta23.Params.trGtilde" as trGtilde
+use "Zeta23.Params.trGtildeSq" as trGtildeSq
+use "Zeta23.Params.w" as w
+use "Zeta23.PrimeSide.EventuallyAt" as EventuallyAt
+use "Zeta23.PrimeSide.GentryA" as GentryA
+use "Zeta23.PrimeSide.LocalFun" as LocalFun
+use "Zeta23.PrimeSide.LocalFun.Phi" as Phi
+use "Zeta23.PrimeSide.LocalFun.a" as LocalFun_a
+use "Zeta23.PrimeSide.LocalFun.b" as LocalFun_b
+use "Zeta23.PrimeSide.LocalFun.g" as LocalFun_g
+use "Zeta23.PrimeSide.LocalFun.mk" as mk
+use "Zeta23.PrimeSide.LocalFun.phiHat" as phiHat
+use "Zeta23.PrimeSide.LocalHyps" as LocalHyps
+use "Zeta23.PrimeSide.Setting" as Setting
+use "Zeta23.PrimeSide.Setting.L" as Setting_L
+use "Zeta23.PrimeSide.Setting.T" as T
+use "Zeta23.PrimeSide.Setting.X" as Setting_X
+use "Zeta23.PrimeSide.Setting.d" as Setting_d
+use "Zeta23.PrimeSide.Setting.ell1" as Setting_ell1
+use "Zeta23.PrimeSide.Setting.l" as Setting_l
+use "Zeta23.PrimeSide.Setting.lam" as Setting_lam
+use "Zeta23.PrimeSide.Setting.mk" as Setting_mk
+use "Zeta23.PrimeSide.Setting.tau" as Setting_tau
+use "Zeta23.PrimeSide.Setting.w" as Setting_w
+use "Zeta23.PrimeSide.trGt2A" as trGt2A
+use "Zeta23.PrimeSide.trGtA" as trGtA
+use "Zeta23.ell1" as ell1
+use "Zeta23.l" as l
+use "abs" as abs
+use "instHMul" as instHMul
+use "instIsDirectedOrder" as instIsDirectedOrder
+use "instNonemptyOfInhabited" as instNonemptyOfInhabited
+use "instOfNatNat" as instOfNatNat
+use "instTransLE" as instTransLE
+use "le_max_left" as le_max_left
+use "le_max_right" as le_max_right
+use "lt_max_of_lt_right" as lt_max_of_lt_right
+use "mul_le_mul_of_nonneg_right" as mul_le_mul_of_nonneg_right
+use "rfl" as reflexivity
+
+-- Zeta23.Params → ℝ → Zeta23.PrimeSide.LocalFun
+define localFun as "Zeta23.Params.localFun" unfolding 49
+  type ∀ (P : Params), ∀ (T_2 as "T" : Real), LocalFun
+  abbreviate mk_1(P, T_2) = mk(phiHatR(P, T_2), PhiR(P, T_2), Aphi(P, T_2), g(P, T_2), a(P, T_2))
+  value (P : Params) ↦ (T_2 as "T" : Real) ↦ mk_1(P, T_2)(b(P, T_2))
+end
+
+-- Zeta23.Params → ℝ → Zeta23.PrimeSide.Setting
+define toSetting as "Zeta23.Params.toSetting" unfolding 1
+  type ∀ (P : Params), ∀ (T_2 as "T" : Real), Setting
+  value (P : Params) ↦ (T_2 as "T" : Real) ↦ Setting_mk(T_2, lam(P), w(P))
+end
+
+-- ∀ (P : Zeta23.Params) (T : ℝ), (P.localFun T).Phi = P.PhiR T
+theorem localFun_Phi as "Zeta23.Params.localFun_Phi" simplify
+  abbreviate condition_1 = ∀ (a_2 as "a" : Real), Real
+  abbreviate Phi_1(P, T_2) = Phi(localFun(P, T_2))
+  show ∀ (P : Params), ∀ (T_2 as "T" : Real), Eq{1}(condition_1, Phi_1(P, T_2), PhiR(P, T_2))
+proof
+  by (P : Params) ↦ (T_2 as "T" : Real) ↦ reflexivity{1}(condition_1, Phi_1(P, T_2))
+end
+
+-- ∀ (P : Zeta23.Params) (T : ℝ), (P.localFun T).a = P.a T
+theorem localFun_a as "Zeta23.Params.localFun_a" simplify
+  abbreviate LocalFun_a_1(P, T_2) = LocalFun_a(localFun(P, T_2))
+  show ∀ (P : Params), ∀ (T_2 as "T" : Real), Eq{1}(Real, LocalFun_a_1(P, T_2), a(P, T_2))
+proof
+  by (P : Params) ↦ (T_2 as "T" : Real) ↦ reflexivity{1}(Real, LocalFun_a_1(P, T_2))
+end
+
+-- ∀ (P : Zeta23.Params) (T : ℝ), (P.localFun T).b = P.b T
+theorem localFun_b as "Zeta23.Params.localFun_b" simplify
+  abbreviate LocalFun_b_1(P, T_2) = LocalFun_b(localFun(P, T_2))
+  show ∀ (P : Params), ∀ (T_2 as "T" : Real), Eq{1}(Real, LocalFun_b_1(P, T_2), b(P, T_2))
+proof
+  by (P : Params) ↦ (T_2 as "T" : Real) ↦ reflexivity{1}(Real, LocalFun_b_1(P, T_2))
+end
+
+-- ∀ (P : Zeta23.Params) (T : ℝ), (P.localFun T).g = P.g T
+theorem localFun_g as "Zeta23.Params.localFun_g" simplify
+  abbreviate condition_1 = ∀ (a_2 as "a" : Real), Real
+  abbreviate LocalFun_g_1(P, T_2) = LocalFun_g(localFun(P, T_2))
+  show ∀ (P : Params), ∀ (T_2 as "T" : Real), Eq{1}(condition_1, LocalFun_g_1(P, T_2), g(P, T_2))
+proof
+  by (P : Params) ↦ (T_2 as "T" : Real) ↦ reflexivity{1}(condition_1, LocalFun_g_1(P, T_2))
+end
+
+-- ∀ (P : Zeta23.Params) (T : ℝ), (P.localFun T).phiHat = P.phiHatR T
+theorem localFun_phiHat as "Zeta23.Params.localFun_phiHat" simplify
+  abbreviate condition_1 = ∀ (a_2 as "a" : Real), Real
+  abbreviate phiHat_1(P, T_2) = phiHat(localFun(P, T_2))
+  show ∀ (P : Params), ∀ (T_2 as "T" : Real), Eq{1}(condition_1, phiHat_1(P, T_2), phiHatR(P, T_2))
+proof
+  by (P : Params) ↦ (T_2 as "T" : Real) ↦ reflexivity{1}(condition_1, phiHat_1(P, T_2))
+end
+
+-- ∀ (P : Zeta23.Params) (T : ℝ), (P.toSetting T).L = P.L T
+theorem toSetting_L as "Zeta23.Params.toSetting_L" simplify
+  abbreviate Setting_L_1(P, T_2) = Setting_L(toSetting(P, T_2))
+  show ∀ (P : Params), ∀ (T_2 as "T" : Real), Eq{1}(Real, Setting_L_1(P, T_2), L(P, T_2))
+proof
+  by (P : Params) ↦ (T_2 as "T" : Real) ↦ reflexivity{1}(Real, Setting_L_1(P, T_2))
+end
+
+-- ∀ (P : Zeta23.Params) (T : ℝ), (P.toSetting T).T = T
+theorem toSetting_T as "Zeta23.Params.toSetting_T" simplify
+  abbreviate T_1(P, T_2) = T(toSetting(P, T_2))
+  show ∀ (P : Params), ∀ (T_2 as "T" : Real), Eq{1}(Real, T_1(P, T_2), T_2)
+proof
+  by (P : Params) ↦ (T_2 as "T" : Real) ↦ reflexivity{1}(Real, T_1(P, T_2))
+end
+
+-- ∀ (P : Zeta23.Params) (T : ℝ), (P.toSetting T).X = P.X T
+theorem toSetting_X as "Zeta23.Params.toSetting_X" simplify
+  abbreviate Setting_X_1(P, T_2) = Setting_X(toSetting(P, T_2))
+  show ∀ (P : Params), ∀ (T_2 as "T" : Real), Eq{1}(Real, Setting_X_1(P, T_2), X(P, T_2))
+proof
+  by (P : Params) ↦ (T_2 as "T" : Real) ↦ reflexivity{1}(Real, Setting_X_1(P, T_2))
+end
+
+-- ∀ (P : Zeta23.Params) (T : ℝ), (P.toSetting T).d = P.d T
+theorem toSetting_d as "Zeta23.Params.toSetting_d" simplify
+  abbreviate Setting_d_1(P, T_2) = Setting_d(toSetting(P, T_2))
+  show ∀ (P : Params), ∀ (T_2 as "T" : Real), Eq{1}(Nat, Setting_d_1(P, T_2), d(P, T_2))
+proof
+  by (P : Params) ↦ (T_2 as "T" : Real) ↦ reflexivity{1}(Nat, Setting_d_1(P, T_2))
+end
+
+-- ∀ (P : Zeta23.Params) (T : ℝ), (P.toSetting T).ell1 = Zeta23.ell1 T
+theorem toSetting_ell1 as "Zeta23.Params.toSetting_ell1" simplify
+  abbreviate Setting_ell1_1(P, T_2) = Setting_ell1(toSetting(P, T_2))
+  show ∀ (P : Params), ∀ (T_2 as "T" : Real), Eq{1}(Real, Setting_ell1_1(P, T_2), ell1(T_2))
+proof
+  by (P : Params) ↦ (T_2 as "T" : Real) ↦ reflexivity{1}(Real, Setting_ell1_1(P, T_2))
+end
+
+-- ∀ (P : Zeta23.Params) (T : ℝ), (P.toSetting T).l = Zeta23.l T
+theorem toSetting_l as "Zeta23.Params.toSetting_l" simplify
+  abbreviate Setting_l_1(P, T_2) = Setting_l(toSetting(P, T_2))
+  show ∀ (P : Params), ∀ (T_2 as "T" : Real), Eq{1}(Real, Setting_l_1(P, T_2), l(T_2))
+proof
+  by (P : Params) ↦ (T_2 as "T" : Real) ↦ reflexivity{1}(Real, Setting_l_1(P, T_2))
+end
+
+-- ∀ (P : Zeta23.Params) (T : ℝ), (P.toSetting T).lam = P.lam
+theorem toSetting_lam as "Zeta23.Params.toSetting_lam" simplify
+  abbreviate Setting_lam_1(P, T_2) = Setting_lam(toSetting(P, T_2))
+  show ∀ (P : Params), ∀ (T_2 as "T" : Real), Eq{1}(Real, Setting_lam_1(P, T_2), lam(P))
+proof
+  by (P : Params) ↦ (T_2 as "T" : Real) ↦ reflexivity{1}(Real, Setting_lam_1(P, T_2))
+end
+
+-- ∀ (P : Zeta23.Params) (T : ℝ) (k : ℤ), (P.toSetting T).tau k = P.tau T k
+theorem toSetting_tau as "Zeta23.Params.toSetting_tau" simplify
+  abbreviate Setting_tau_1(P, T_2, k) = Setting_tau(toSetting(P, T_2), k)
+  show ∀ (P : Params), ∀ (T_2 as "T" : Real), ∀ (k : Int), Eq{1}(Real, Setting_tau_1(P, T_2, k), tau(P, T_2, k))
+proof
+  by (P : Params) ↦ (T_2 as "T" : Real) ↦ (k : Int) ↦ reflexivity{1}(Real, Setting_tau_1(P, T_2, k))
+end
+
+-- ∀ (P : Zeta23.Params) (T : ℝ), (P.toSetting T).w = P.w
+theorem toSetting_w as "Zeta23.Params.toSetting_w" simplify
+  abbreviate Setting_w_1(P, T_2) = Setting_w(toSetting(P, T_2))
+  show ∀ (P : Params), ∀ (T_2 as "T" : Real), Eq{1}(Real, Setting_w_1(P, T_2), w(P))
+proof
+  by (P : Params) ↦ (T_2 as "T" : Real) ↦ reflexivity{1}(Real, Setting_w_1(P, T_2))
+end
+
+-- ∀ (P : Zeta23.Params) (T : ℝ) (k l : ℤ),
+--   Zeta23.PrimeSide.GentryA (P.toSetting T) (P.localFun T) k l = P.Gentry T k l
+theorem GentryA_concrete as "Zeta23.PrimeSide.GentryA_concrete"
+  abbreviate GentryA_1(P, T_2, k, l_2) = GentryA(toSetting(P, T_2), localFun(P, T_2), k, l_2)
+  abbreviate condition_1 = ∀ (P : Params), ∀ (T_2 as "T" : Real), ∀ (k : Int), ∀ (l_2 as "l" : Int), Eq{1}(Real, GentryA_1(P, T_2, k, l_2), Gentry(P, T_2, k, l_2))
+  show condition_1
+proof
+  by (P : Params) ↦ (T_2 as "T" : Real) ↦ (k : Int) ↦ (l_2 as "l" : Int) ↦ reflexivity{1}(Real, GentryA_1(P, T_2, k, l_2))
+end
+
+-- ℝ → Zeta23.Params → Prop
+define LocalHypsEventually as "Zeta23.PrimeSide.LocalHypsEventually" unfolding 50
+  type ∀ (c as "cϱ" : Real), ∀ (P : Params), Prop
+  abbreviate condition_1(c, P, T_2) = ∀ (T_3 as "T" : Real), ∀ (a_2 as "a" : le{0}(Real, instLE, T_2, T_3)), LocalHyps(c, toSetting(P, T_3), localFun(P, T_3))
+  value (c as "cϱ" : Real) ↦ (P : Params) ↦ Exists{1}(Real, (T_2 as "T₀" : Real) ↦ condition_1(c, P, T_2))
+end
+
+-- ∀ (P : Zeta23.Params) (T : ℝ),
+--   Zeta23.PrimeSide.trGt2A (P.toSetting T) (P.localFun T) = P.trGtildeSq T
+theorem trGt2A_concrete as "Zeta23.PrimeSide.trGt2A_concrete"
+  abbreviate trGt2A_1(P, T_2) = trGt2A(toSetting(P, T_2), localFun(P, T_2))
+  show ∀ (P : Params), ∀ (T_2 as "T" : Real), Eq{1}(Real, trGt2A_1(P, T_2), trGtildeSq(P, T_2))
+proof
+  by (P : Params) ↦ (T_2 as "T" : Real) ↦ reflexivity{1}(Real, trGt2A_1(P, T_2))
+end
+
+-- ∀ (P : Zeta23.Params) (T : ℝ), Zeta23.PrimeSide.trGtA (P.toSetting T) (P.localFun T) = P.trGtilde T
+theorem trGtA_concrete as "Zeta23.PrimeSide.trGtA_concrete"
+  abbreviate trGtA_1(P, T_2) = trGtA(toSetting(P, T_2), localFun(P, T_2))
+  show ∀ (P : Params), ∀ (T_2 as "T" : Real), Eq{1}(Real, trGtA_1(P, T_2), trGtilde(P, T_2))
+proof
+  by (P : Params) ↦ (T_2 as "T" : Real) ↦ reflexivity{1}(Real, trGtA_1(P, T_2))
+end
+
+-- ∀ {P : Zeta23.Params} {cϱ : ℝ},
+--   Zeta23.PrimeSide.LocalHypsEventually cϱ P →
+--     ∀ {f g : Zeta23.PrimeSide.Setting → Zeta23.PrimeSide.LocalFun → ℝ},
+--       (∃ C, Zeta23.PrimeSide.EventuallyAt cϱ P.lam fun p F => |f p F| ≤ C * g p F) →
+--         (∀ᶠ (T : ℝ) in Filter.atTop, 0 ≤ g (P.toSetting T) (P.localFun T)) →
+--           Zeta23.EvBound (fun T => f (P.toSetting T) (P.localFun T)) fun T =>
+--             g (P.toSetting T) (P.localFun T)
+theorem evBound_of_eventuallyAt as "Zeta23.PrimeSide.evBound_of_eventuallyAt"
+  abbreviate Exists_1 = Exists{1}(Real)
+  abbreviate le_1 = le{0}(Real)
+  abbreviate le_2 = le_1(instLE)
+  abbreviate LocalHypsEventually_1(P, c) = LocalHypsEventually(c, P)
+  abbreviate condition_1 = ∀ (a_2 as "a" : Setting), ∀ (a_3 as "a" : LocalFun), Real
+  abbreviate abs_1 = abs{0}(Real, lattice, instAddGroup)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate hMul_2(C) = hMul_1(C)
+  abbreviate EventuallyAt_1(P, c, f, g_2, C) = EventuallyAt(c, lam(P), (p : Setting) ↦ (F : LocalFun) ↦ le_2(abs_1(f(p, F)), hMul_2(C)(g_2(p, F))))
+  abbreviate Exists_2(P, c, f, g_2) = Exists_1((C : Real) ↦ EventuallyAt_1(P, c, f, g_2, C))
+  abbreviate Eventually_1 = Eventually{0}(Real)
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate ofNat_2 = ofNat_1(0, toOfNat0{0}(Real, instZero))
+  abbreviate le_4 = le_2(ofNat_2)
+  abbreviate atTop_1 = atTop{0}(Real, instPreorder)
+  abbreviate Eventually_2(P, g_2) = Eventually_1((T_2 as "T" : Real) ↦ le_4(g_2(toSetting(P, T_2), localFun(P, T_2))), atTop_1)
+  abbreviate toSetting_1(P, T_2) = toSetting(P, T_2)
+  abbreviate localFun_1(P, T_2) = localFun(P, T_2)
+  abbreviate condition_2(P, c) = ∀ (implicit f : condition_1), ∀ (implicit g_2 as "g" : condition_1), ∀ (h : Exists_2(P, c, f, g_2)), ∀ (hg : Eventually_2(P, g_2)), EvBound((T_2 as "T" : Real) ↦ f(toSetting_1(P, T_2), localFun_1(P, T_2)), (T_2 as "T" : Real) ↦ g_2(toSetting_1(P, T_2), localFun_1(P, T_2)))
+  show ∀ (implicit P : Params), ∀ (implicit c as "cϱ" : Real), ∀ (hLoc : LocalHypsEventually_1(P, c)), condition_2(P, c)
+proof
+  abbreviate le_3(T_2, T_3) = le_2(T_2, T_3)
+  abbreviate casesOn_1 = casesOn{1}(Real)
+  abbreviate condition_3(P, c, T_2) = ∀ (T_3 as "T" : Real), ∀ (a_2 as "a" : le_3(T_2, T_3)), LocalHyps(c, toSetting(P, T_3), localFun(P, T_3))
+  abbreviate toSetting_2(P, T_2) = toSetting(P, T_2)
+  abbreviate localFun_2(P, T_2) = localFun(P, T_2)
+  abbreviate casesOn_2(P, c, f, g_2) = casesOn_1((T_2 as "T₀" : Real) ↦ condition_3(P, c, T_2), (x : LocalHypsEventually(c, P)) ↦ EvBound((T_2 as "T" : Real) ↦ f(toSetting_2(P, T_2), localFun_2(P, T_2)), (T_2 as "T" : Real) ↦ g_2(toSetting_2(P, T_2), localFun_2(P, T_2))))
+  abbreviate term_1(f, p, F) = f(p, F)
+  abbreviate EventuallyAt_2(P, c, f, g_2, C) = EventuallyAt(c, lam(P), (p : Setting) ↦ (F : LocalFun) ↦ le_2(abs_1(term_1(f, p, F)), hMul_2(C)(g_2(p, F))))
+  abbreviate map_1(P, c, f, g_2) = (C : Real) ↦ EventuallyAt_2(P, c, f, g_2, C)
+  abbreviate toSetting_3(P, T_2) = toSetting(P, T_2)
+  abbreviate localFun_3(P, T_2) = localFun(P, T_2)
+  abbreviate casesOn_3(P, c, f, g_2, h) = casesOn_1(map_1(P, c, f, g_2), (x : Exists_1(map_1(P, c, f, g_2))) ↦ EvBound((T_2 as "T" : Real) ↦ f(toSetting_3(P, T_2), localFun_3(P, T_2)), (T_2 as "T" : Real) ↦ g_2(toSetting_3(P, T_2), localFun_3(P, T_2))), h)
+  abbreviate map_2(f, g_2, C, p, F) = ((p_2 as "p" : Setting) ↦ (F_2 as "F" : LocalFun) ↦ le_2(abs_1(f(p_2, F_2)), hMul_1(C, g_2(p_2, F_2))))(p, F)
+  abbreviate condition_4(P, c, f, g_2, C, T_2, p, F) = ∀ (a_2 as "a" : Eq{1}(Real, Setting_lam(p), lam(P))), ∀ (a_3 as "a" : le_2(T_2, T(p))), ∀ (a_4 as "a" : LocalHyps(c, p, F)), map_2(f, g_2, C, p, F)
+  abbreviate condition_5(P, c, f, g_2, C, T_2) = ∀ (p : Setting), ∀ (F : LocalFun), condition_4(P, c, f, g_2, C, T_2, p, F)
+  abbreviate hMul_3(C) = hMul_1(C)
+  abbreviate toSetting_4(P, T_2) = toSetting(P, T_2)
+  abbreviate localFun_4(P, T_2) = localFun(P, T_2)
+  abbreviate map_3(P, c, f, g_2, C) = (x : EventuallyAt(c, lam(P), (p : Setting) ↦ (F : LocalFun) ↦ le_2(abs_1(f(p, F)), hMul_3(C)(term_1(g_2, p, F))))) ↦ EvBound((T_2 as "T" : Real) ↦ f(toSetting_4(P, T_2), localFun_4(P, T_2)), (T_2 as "T" : Real) ↦ g_2(toSetting_4(P, T_2), localFun_4(P, T_2)))
+  abbreviate le_5 = le_1(toLE{0}(Real, instPreorder))
+  abbreviate condition_6(P, g_2, a_2) = ∀ (b_2 as "b" : Real), ∀ (a_3 as "a" : le_5(a_2, b_2)), le_4(g_2(toSetting(P, b_2), localFun(P, b_2)))
+  abbreviate map_4(P, g_2) = (a_2 as "a" : Real) ↦ condition_6(P, g_2, a_2)
+  abbreviate Exists_3(P, g_2) = Exists_1(map_4(P, g_2))
+  abbreviate toSetting_5(P, T_2) = toSetting(P, T_2)
+  abbreviate localFun_5(P, T_2) = localFun(P, T_2)
+  abbreviate map_5(P, g_2) = (x : Real) ↦ le_4(g_2(toSetting(P, x), localFun(P, x)))
+  abbreviate mp_1(P, g_2) = mp(Eventually_1(map_5(P, g_2), atTop_1), Exists_3(P, g_2), eventually_atTop{0}(Real, instPreorder, instIsDirectedOrder{0}(Real, semiring, partialOrder, instIsOrderedRing, instArchimedean), map_5(P, g_2), instNonemptyOfInhabited{1}(Real, instInhabited)))
+  abbreviate casesOn_4(P, f, g_2, hg) = casesOn_1(map_4(P, g_2), (x : Exists_3(P, g_2)) ↦ EvBound((T_2 as "T" : Real) ↦ f(toSetting_5(P, T_2), localFun_5(P, T_2)), (T_2 as "T" : Real) ↦ g_2(toSetting_5(P, T_2), localFun_5(P, T_2))), mp_1(P, g_2)(hg))
+  abbreviate Exists_intro_1 = Exists_intro{1}(Real)
+  abbreviate lt_1 = lt{0}(Real, instLT, ofNat_2)
+  abbreviate toSetting_6(P) = toSetting(P)
+  abbreviate toSetting_7(P, T_2) = toSetting_6(P)(T_2)
+  abbreviate localFun_6(P) = localFun(P)
+  abbreviate localFun_7(P, T_2) = localFun_6(P)(T_2)
+  abbreviate condition_7(P, f, g_2, C, T_2, T_3) = ∀ (a_2 as "a" : le_3(T_2, T_3)), le_2(abs_1(((T_4 as "T" : Real) ↦ f(toSetting_7(P, T_4), localFun_7(P, T_4)))(T_3)), hMul_3(C)(((T_4 as "T" : Real) ↦ g_2(toSetting_7(P, T_4), localFun_7(P, T_4)))(T_3)))
+  abbreviate max_2_1 = max_2{0}(Real)
+  abbreviate max_2_2 = max_2_1(instMax)
+  abbreviate max_2_3(C) = max_2_2(C)
+  abbreviate ofNat_3 = ofNat_1(1, toOfNat1{0}(Real, instOne))
+  abbreviate max_2_4(C) = max_2_3(C)(ofNat_3)
+  abbreviate toSetting_8(P, T_2) = toSetting(P, T_2)
+  abbreviate localFun_8(P, T_2) = localFun(P, T_2)
+  abbreviate max_2_5(C) = max_2_2(C)
+  abbreviate le_6(P, f, g_2, C, T_2) = le_2(abs_1(((T_3 as "T" : Real) ↦ f(toSetting_8(P, T_3), localFun_8(P, T_3)))(T_2)), hMul_1(max_2_5(C)(ofNat_3), ((T_3 as "T" : Real) ↦ g_2(toSetting_8(P, T_3), localFun_8(P, T_3)))(T_2)))
+  abbreviate map_6(P, f, g_2, C) = (T_2 as "T₀" : Real) ↦ ∀ (T_3 as "T" : Real), ∀ (a_2 as "a" : le_3(T_2, T_3)), le_6(P, f, g_2, C, T_3)
+  abbreviate toAddMonoidWithOne_1 = toAddMonoidWithOne{0}(Real, toAddGroupWithOne{0}(Real, instRing))
+  abbreviate pos_of_isNat_1 = pos_of_isNat{0}(Real, ofNat_3, 1, semiring, partialOrder, instIsOrderedRing, instNontrivial, isNat_ofNat{0}(Real, toAddMonoidWithOne_1, ofNat_3, 1, cast_one{0}(Real, toAddMonoidWithOne_1)))
+  abbreviate lt_max_of_lt_right_1(C) = lt_max_of_lt_right{0}(Real, linearOrder, ofNat_2, C, ofNat_3, pos_of_isNat_1(Eq_reflexivity{1}(Bool, ble(ofNat{0}(Nat, 1, instOfNatNat(1)), 1))))
+  abbreviate le_trans_1 = le_trans{0}(Real, toPreorder{0}(Real, toPartialOrder{0}(Real, linearOrder)))
+  abbreviate max_2_6 = max_2_1(toMax{0}(Real, linearOrder))
+  abbreviate max_2_7(T_2, T_3) = max_2_3(T_2)(T_3)
+  abbreviate le_max_left_1 = le_max_left{0}(Real, linearOrder)
+  abbreviate le_trans_2(T_2) = le_trans_1(T_2)
+  abbreviate max_2_8(T_2, T_3) = max_2_6(T_2, T_3)
+  abbreviate max_2_9(T_2, T_3, T_4) = max_2_6(T_2, max_2_8(T_3, T_4))
+  abbreviate le_max_right_1 = le_max_right{0}(Real, linearOrder)
+  abbreviate le_trans_3(T_2) = le_trans_1(T_2)
+  abbreviate max_2_10(T_2, T_3) = max_2_6(T_2, T_3)
+  abbreviate max_2_11(T_2, T_3, T_4) = max_2_6(T_2, max_2_10(T_3, T_4))
+  abbreviate toSetting_9(P, T_2) = toSetting_6(P)(T_2)
+  abbreviate localFun_9(P, T_2) = localFun_6(P)(T_2)
+  abbreviate trans_1(P, f, T_2) = trans{0, 0, 0, 1, 1, 1}(Real, Real, Real, le_2, le_2, le_5, instTransLE{0}(Real, instPreorder), abs_1(f(toSetting_9(P, T_2), localFun_9(P, T_2))))
+  abbreviate term_2(P, g_2, T_2) = g_2(toSetting_9(P, T_2), localFun_9(P, T_2))
+  abbreviate max_2_12(C) = max_2_2(C, ofNat_3)
+  abbreviate trans_2(P, f, g_2, hT, C, hT_2, T_2, h0, h1) = trans_1(P, f, T_2)(hMul_1(C, term_2(P, g_2, T_2)), hMul_1(max_2_12(C), term_2(P, g_2, T_2)), hT_2(toSetting_9(P, T_2), localFun_9(P, T_2), reflexivity{1}(Real, Setting_lam(toSetting_9(P, T_2))), h1, hT(T_2, h0)))
+  abbreviate mul_le_mul_of_nonneg_r_1(P, g_2, C, T_2) = mul_le_mul_of_nonneg_right{0}(Real, instMul, instZero, instPreorder, term_2(P, g_2, T_2), C, max_2_12(C), toMulPosMono{0}(Real, semiring, partialOrder, instIsOrderedRing), le_max_left_1(C, ofNat_3))
+  abbreviate step_1(P, f, g_2, T_2, hT, C, T_3, hT_2, T_4, hT_3, T_5, hT_4, h0, h1) = have h2 : le_2(T_4, T_5) = le_trans_3(T_4)(max_2_11(T_2, T_3, T_4), T_5, le_trans_3(T_4)(max_2_10(T_3, T_4), max_2_11(T_2, T_3, T_4), le_max_right_1(T_3, T_4), le_max_right_1(T_2, max_2_10(T_3, T_4))), hT_4) in trans_2(P, f, g_2, hT, C, hT_2, T_5, h0, h1)(mul_le_mul_of_nonneg_r_1(P, g_2, C, T_5)(hT_3(T_5, h2)))
+  abbreviate step_2(P, f, g_2, T_2, hT, C, T_3, hT_2, T_4, hT_3, T_5, hT_4, h0) = have h1 : le_2(T_3, T_5) = le_trans_2(T_3)(max_2_9(T_2, T_3, T_4), T_5, le_trans_2(T_3)(max_2_8(T_3, T_4), max_2_9(T_2, T_3, T_4), le_max_left_1(T_3, T_4), le_max_right_1(T_2, max_2_8(T_3, T_4))), hT_4) in step_1(P, f, g_2, T_2, hT, C, T_3, hT_2, T_4, hT_3, T_5, hT_4, h0, h1)
+  abbreviate step_3(P, f, g_2, T_2, hT, C, T_3, hT_2, T_4, hT_3, T_5, hT_4) = have h0 : le_2(T_2, T_5) = le_trans_1(T_2, max_2_6(T_2, max_2_7(T_3, T_4)), T_5, le_max_left_1(T_2, max_2_7(T_3, T_4)), hT_4) in step_2(P, f, g_2, T_2, hT, C, T_3, hT_2, T_4, hT_3, T_5, hT_4, h0)
+  abbreviate Exists_intro_2(P, f, g_2, T_2, hT, C, T_3, hT_2, T_4, hT_3) = Exists_intro_1(map_6(P, f, g_2, C), max_2_2(T_2, max_2_2(T_3, T_4)), (T_5 as "T" : Real) ↦ (hT_4 as "hT" : le_2(max_2_5(T_2)(max_2_2(T_3, T_4)), T_5)) ↦ step_3(P, f, g_2, T_2, hT, C, T_3, hT_2, T_4, hT_3, T_5, hT_4))
+  abbreviate Exists_intro_3(P, f, g_2, T_2, hT, C, T_3, hT_2, T_4, hT_3) = Exists_intro_1((C_2 as "C" : Real) ↦ And(lt_1(C_2), Exists_1((T_5 as "T₀" : Real) ↦ ∀ (T_6 as "T" : Real), condition_7(P, f, g_2, C_2, T_5, T_6))), max_2_4(C), intro(lt_1(max_2_4(C)), Exists_1(map_6(P, f, g_2, C)), lt_max_of_lt_right_1(C), Exists_intro_2(P, f, g_2, T_2, hT, C, T_3, hT_2, T_4, hT_3)))
+  abbreviate casesOn_5(P, c, f, g_2, h, hg, T_2, hT) = casesOn_3(P, c, f, g_2, h)((C : Real) ↦ (h_2 as "h" : EventuallyAt_2(P, c, f, g_2, C)) ↦ casesOn_1((T_3 as "T₀" : Real) ↦ condition_5(P, c, f, g_2, C, T_3), map_3(P, c, f, g_2, C), h_2, (T_3 as "T₁" : Real) ↦ (hT_2 as "hT₁" : condition_5(P, c, f, g_2, C, T_3)) ↦ casesOn_4(P, f, g_2, hg)((T_4 as "T₂" : Real) ↦ (hT_3 as "hT₂" : condition_6(P, g_2, T_4)) ↦ Exists_intro_3(P, f, g_2, T_2, hT, C, T_3, hT_2, T_4, hT_3))))
+  abbreviate map_7(P) = (implicit c as "cϱ" : Real) ↦ (hLoc : LocalHypsEventually_1(P, c)) ↦ (implicit f : condition_1) ↦ (implicit g_2 as "g" : condition_1) ↦ (h : Exists_2(P, c, f, g_2)) ↦ (hg : Eventually_2(P, g_2)) ↦ casesOn_2(P, c, f, g_2)(hLoc, (T_2 as "T₀" : Real) ↦ (hT as "hT₀" : condition_3(P, c, T_2)) ↦ casesOn_5(P, c, f, g_2, h, hg, T_2, hT))
+  by (implicit P : Params) ↦ map_7(P)
+end

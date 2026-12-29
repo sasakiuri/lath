@@ -1,0 +1,946 @@
+-- Adapted from Anthropic's zeta23/Zeta23/Statement/Seam.lean.
+-- Recovered from checked declarations at 6bb031d7ecd6f25331359cd20e5d4333f389da9b.
+-- Upstream notices follow.
+-- /-
+-- Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+-- Released under Apache 2.0 license as described in the file LICENSE.
+-- SPDX-License-Identifier: Apache-2.0
+-- -/
+-- /-
+-- Zeta23/Statement/Seam.lean — discharging the ζ-seam obligations of Zeta23.ZetaSeam from Mathlib. These are classical facts about riemannZeta, not inputs of the paper:
+--   * one_le_mult   : at a nontrivial zero the analytic order of ζ is finite and ≥ 1
+--                     (ζ analytic on ℂ ∖ {1}, which is connected, and ζ(2) ≠ 0 ⇒ identity theorem);
+--   * finite_window : finitely many nontrivial zeros with T₁ < Im ρ ≤ T₂
+--                     (zeros of ζ are locally finite on ℂ ∖ {1}; near 1 there are none because of the
+--                     pole; the closed box [0,1] × [T₁,T₂] is compact).
+-- reflect_zero / mult_reflect (functional equation + conjugation) are proved elsewhere in the
+-- repository.
+-- -/
+module Zeta23.Statement.Seam
+import Zeta23.Statement
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.Complex.ReImTopology
+import Mathlib.Analysis.Normed.Module.Connected
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.NumberTheory.LSeries.Nonvanishing
+explicit arguments
+
+use "AddCommGroup.toAddCommMonoid" as toAddCommMonoid
+use "AddCommGroup.toAddGroup" as toAddGroup
+use "AddCommGroup.toDivisionAddCommMonoid" as toDivisionAddCommMonoid
+use "AddCommMonoidWithOne.toAddMonoidWithOne" as toAddMonoidWithOne
+use "AddGroup.toSubNegMonoid" as toSubNegMonoid
+use "AddGroupWithOne.toAddMonoidWithOne" as AddGroupWithOne_toAddMonoidWithOne
+use "AddMonoid.toAddZeroClass" as toAddZeroClass
+use "AddMonoidWithOne" as AddMonoidWithOne
+use "AddMonoidWithOne.toAddMonoid" as toAddMonoid
+use "AddMonoidWithOne.toNatCast" as toNatCast
+use "AddMonoidWithOne.toOne" as toOne
+use "AddZero.toZero" as toZero
+use "AddZeroClass.toAddZero" as toAddZero
+use "AnalyticAt" as AnalyticAt
+use "AnalyticAt.analyticOrderAt_eq_zero" as analyticOrderAt_eq_zero
+use "AnalyticAt.analyticOrderAt_ne_zero" as analyticOrderAt_ne_zero
+use "AnalyticOnNhd" as AnalyticOnNhd
+use "AnalyticOnNhd.analyticOrderAt_ne_top_of_isPreconnected" as analyticOrderAt_ne_top_of_isPreconnected
+use "AnalyticOnNhd.eqOn_zero_or_eventually_ne_zero_of_preconnected" as eqOn_zero_or_eventually_ne_zero_of_preconnected
+use "And" as And
+use "And.casesOn" as casesOn
+use "And.intro" as intro
+use "And.left" as left
+use "And.right" as right
+use "Bool" as Bool
+use "Bool.false" as false
+use "Bool.true" as true
+use "Cardinal" as Cardinal
+use "Cardinal.addLeftMono" as addLeftMono
+use "Cardinal.commSemiring" as commSemiring
+use "Cardinal.instCharZero" as instCharZero
+use "Cardinal.instNatCast" as instNatCast
+use "Cardinal.instOne" as instOne
+use "Cardinal.isOrderedRing" as isOrderedRing
+use "Cardinal.partialOrder" as partialOrder
+use "CharZero" as CharZero
+use "Classical.choose" as choose
+use "Classical.choose_spec" as choose_spec
+use "CommCStarAlgebra.toNonUnitalCommCStarAlgebra" as toNonUnitalCommCStarAlgebra
+use "CommCStarAlgebra.toNormedCommRing" as toNormedCommRing
+use "CommSemiring.toSemiring" as toSemiring
+use "CompactIccSpace.isCompact_Icc" as isCompact_Icc
+use "Compl.compl" as compl
+use "Complex" as Complex
+use "Complex.addCommGroup" as addCommGroup
+use "Complex.addGroupWithOne" as addGroupWithOne
+use "Complex.im" as im
+use "Complex.instAdd" as instAdd
+use "Complex.instCharZero" as Complex_instCharZero
+use "Complex.instCompleteSpace" as instCompleteSpace
+use "Complex.instDecidableEq" as instDecidableEq
+use "Complex.instDenselyNormedField" as instDenselyNormedField
+use "Complex.instField" as instField
+use "Complex.instMul" as instMul
+use "Complex.instNatCast" as Complex_instNatCast
+use "Complex.instNeg" as instNeg
+use "Complex.instNonUnitalCommRing" as instNonUnitalCommRing
+use "Complex.instNormedAddCommGroup" as instNormedAddCommGroup
+use "Complex.instNormedField" as instNormedField
+use "Complex.instOne" as Complex_instOne
+use "Complex.instSemiring" as instSemiring
+use "Complex.instSub" as instSub
+use "Complex.instZero" as instZero
+use "Complex.rank_real_complex" as rank_real_complex
+use "Complex.re" as re
+use "Complex.reProdIm" as reProdIm
+use "ConditionallyCompleteLinearOrder.toCompactIccSpace" as toCompactIccSpace
+use "Decidable.byContradiction" as byContradiction
+use "Decidable.decide" as decide
+use "Decidable.not_not._simp_1" as not_not_simp_1
+use "DenselyNormedField.toNontriviallyNormedField" as toNontriviallyNormedField
+use "DifferentiableAt.differentiableWithinAt" as differentiableWithinAt
+use "DifferentiableOn.analyticOnNhd" as analyticOnNhd
+use "DistribMulAction.toDistribSMul" as toDistribSMul
+use "DistribSMul.toSMulZeroClass" as toSMulZeroClass
+use "DivisionSemiring.toSemiring" as DivisionSemiring_toSemiring
+use "EMetricSpace.metrizableSpace" as metrizableSpace
+use "ENat" as ENat
+use "ENat.instNatCast" as ENat_instNatCast
+use "ENat.ne_top_iff_exists" as ne_top_iff_exists
+use "ENat.toNat" as toNat
+use "ENat.toNat_coe" as toNat_coe
+use "ENat.zero_ne_top" as zero_ne_top
+use "EmptyCollection.emptyCollection" as emptyCollection
+use "Eq" as Eq
+use "Eq.mp" as mp
+use "Eq.mpr" as mpr
+use "Eq.ndrec" as ndrec
+use "Eq.refl" as Eq_reflexivity
+use "Eq.symm" as symmetry
+use "Eq.trans" as trans
+use "Exists" as Exists
+use "Exists.casesOn" as Exists_casesOn
+use "Exists.intro" as Exists_intro
+use "False" as False
+use "False.elim" as elim
+use "Field.toDivisionRing" as toDivisionRing
+use "Field.toSemifield" as toSemifield
+use "Filter" as Filter
+use "Filter.Eventually" as Eventually
+use "Filter.Eventually.eq_1" as eq_1
+use "Filter.Eventually.mono" as mono
+use "Filter.Tendsto" as Tendsto
+use "Filter.Tendsto.eventually_ne" as eventually_ne
+use "Filter.codiscreteWithin" as codiscreteWithin
+use "Filter.instMembership" as instMembership
+use "Finset" as Finset
+use "Finset.finite_toSet" as finite_toSet
+use "Finset.instSetLike" as instSetLike
+use "FloorRing.toFloorSemiring" as toFloorSemiring
+use "FloorSemiring.instCharZero" as FloorSemiring_instCharZero
+use "GT.gt" as gt
+use "HAdd.hAdd" as hAdd
+use "HMul.hMul" as hMul
+use "HSub.hSub" as hSub
+use "Iff.mp" as Iff_mp
+use "Iff.mpr" as Iff_mpr
+use "InnerProductSpace.toNormedSpace" as toNormedSpace
+use "Int" as Int
+use "Int.add_one_le_of_lt" as add_one_le_of_lt
+use "Int.instAdd" as Int_instAdd
+use "Int.instLEInt" as instLEInt
+use "Int.instNegInt" as instNegInt
+use "Int.instSub" as Int_instSub
+use "Int.natCast_nonneg" as natCast_nonneg
+use "Int.sub_nonneg_of_le" as sub_nonneg_of_le
+use "Inter.inter" as inter
+use "IsBoundedSMul.continuousSMul" as continuousSMul
+use "IsCompact" as IsCompact
+use "IsCompact.elim_nhds_subcover" as elim_nhds_subcover
+use "IsCompact.reProdIm" as IsCompact_reProdIm
+use "IsConnected" as IsConnected
+use "IsConnected.isPreconnected" as isPreconnected
+use "IsOrderedAddMonoid.toAddLeftMono" as toAddLeftMono
+use "IsOrderedRing.toZeroLEOneClass" as toZeroLEOneClass
+use "IsSemitopologicalRing.toIsSemitopologicalSemiring" as toIsSemitopologicalSemiring
+use "IsSemitopologicalSemiring.toContinuousAdd" as toContinuousAdd
+use "IsTopologicalDivisionRing.toIsTopologicalRing" as toIsTopologicalRing
+use "IsTopologicalRing.toIsSemitopologicalRing" as toIsSemitopologicalRing
+use "LE.le" as le
+use "LT.lt" as lt
+use "LT.lt.le" as lt_le
+use "Lean.Omega.Coeffs.ofList" as ofList
+use "Lean.Omega.Constraint.addInequality_sat" as addInequality_sat
+use "Lean.Omega.Constraint.combine_sat'" as combine_sat_prime
+use "Lean.Omega.Constraint.isImpossible" as isImpossible
+use "Lean.Omega.Constraint.mk" as Constraint_mk
+use "Lean.Omega.Constraint.not_sat'_of_isImpossible" as not_sat_prime_of_isImpossible
+use "Lean.Omega.Int.add_congr" as add_congr
+use "Lean.Omega.Int.ofNat_lt_of_lt" as ofNat_lt_of_lt
+use "Lean.Omega.Int.sub_congr" as sub_congr
+use "Lean.Omega.LinearCombo" as LinearCombo
+use "Lean.Omega.LinearCombo.add_eval" as add_eval
+use "Lean.Omega.LinearCombo.coordinate" as coordinate
+use "Lean.Omega.LinearCombo.coordinate_eval_0" as coordinate_eval_0
+use "Lean.Omega.LinearCombo.eval" as eval
+use "Lean.Omega.LinearCombo.instAdd" as LinearCombo_instAdd
+use "Lean.Omega.LinearCombo.instSub" as LinearCombo_instSub
+use "Lean.Omega.LinearCombo.mk" as LinearCombo_mk
+use "Lean.Omega.LinearCombo.sub_eval" as sub_eval
+use "Lean.Omega.combo_sat'" as combo_sat_prime
+use "Lean.Omega.tidy_sat" as tidy_sat
+use "List.cons" as cons
+use "List.nil" as nil
+use "Mathlib.Meta.NormNum.instAtLeastTwo" as instAtLeastTwo
+use "Mathlib.Meta.NormNum.isNat_eq_false" as isNat_eq_false
+use "Mathlib.Meta.NormNum.isNat_ofNat" as isNat_ofNat
+use "Membership.mem" as mem
+use "MetricSpace.toEMetricSpace" as toEMetricSpace
+use "Module.rank" as rank
+use "Module.toDistribMulAction" as toDistribMulAction
+use "MulZeroClass.mul_zero" as mul_zero
+use "MulZeroClass.toZero" as MulZeroClass_toZero
+use "Nat" as Nat
+use "Nat.cast" as cast
+use "Nat.cast_eq_zero" as cast_eq_zero
+use "Nat.cast_one" as cast_one
+use "Nat.decLe" as decLe
+use "Nat.instAtLeastTwoHAddOfNat" as instAtLeastTwoHAddOfNat
+use "Nat.instNeZeroSucc" as instNeZeroSucc
+use "Nat.lt_of_not_le" as lt_of_not_le
+use "Nat.lt_or_gt_of_ne" as lt_or_gt_of_ne
+use "Nat.one_lt_ofNat._simp_1" as one_lt_ofNat_simp_1
+use "Ne" as Ne
+use "NeZero.charZero_one" as charZero_one
+use "Neg.neg" as neg
+use "NegZeroClass.toZero" as NegZeroClass_toZero
+use "NonAssocSemiring.toAddCommMonoidWithOne" as toAddCommMonoidWithOne
+use "NonUnitalCStarAlgebra.toNormedSpace" as NonUnitalCStarAlgebra_toNormedSpace
+use "NonUnitalCommCStarAlgebra.toNonUnitalCStarAlgebra" as toNonUnitalCStarAlgebra
+use "NonUnitalCommRing.toNonUnitalNonAssocCommRing" as toNonUnitalNonAssocCommRing
+use "NonUnitalNonAssocCommRing.toNonUnitalNonAssocRing" as toNonUnitalNonAssocRing
+use "NonUnitalNonAssocRing.toNonUnitalNonAssocSemiring" as toNonUnitalNonAssocSemiring
+use "NonUnitalSeminormedCommRing.toNonUnitalSeminormedRing" as toNonUnitalSeminormedRing
+use "NonUnitalSeminormedRing.toSeminormedAddCommGroup" as toSeminormedAddCommGroup
+use "NontriviallyNormedField.toNormedField" as toNormedField
+use "NormedAddCommGroup.toAddCommGroup" as toAddCommGroup
+use "NormedCommRing.toSeminormedCommRing" as toSeminormedCommRing
+use "NormedDivisionRing.to_isTopologicalDivisionRing" as to_isTopologicalDivisionRing
+use "NormedField.toField" as toField
+use "NormedField.toMetricSpace" as toMetricSpace
+use "NormedField.toNormedCommRing" as NormedField_toNormedCommRing
+use "NormedField.toNormedDivisionRing" as toNormedDivisionRing
+use "NormedSpace.toIsBoundedSMul" as toIsBoundedSMul
+use "NormedSpace.toModule" as toModule
+use "Not" as Not
+use "OfNat.ofNat" as ofNat
+use "One.toOfNat1" as toOfNat1
+use "Option.none" as none
+use "Option.some" as some
+use "Or" as Or
+use "Or.casesOn" as Or_casesOn
+use "Or.elim" as Or_elim
+use "PartialOrder.toPreorder" as toPreorder
+use "Pi.instZero" as Pi_instZero
+use "Preorder.toLE" as toLE
+use "Preorder.toLT" as toLT
+use "PseudoMetricSpace.toUniformSpace" as toUniformSpace
+use "Real" as Real
+use "Real.instAddCommMonoid" as instAddCommMonoid
+use "Real.instConditionallyCompleteLinearOrder" as instConditionallyCompleteLinearOrder
+use "Real.instFloorRing" as instFloorRing
+use "Real.instIsOrderedAddMonoid" as instIsOrderedAddMonoid
+use "Real.instLE" as instLE
+use "Real.instLT" as instLT
+use "Real.instMonoid" as instMonoid
+use "Real.instOne" as Real_instOne
+use "Real.instPreorder" as instPreorder
+use "Real.instRCLike" as instRCLike
+use "Real.instRing" as instRing
+use "Real.instZero" as Real_instZero
+use "Real.instZeroLEOneClass" as instZeroLEOneClass
+use "Real.linearOrder" as linearOrder
+use "Real.normedField" as normedField
+use "Real.partialOrder" as Real_partialOrder
+use "Real.pseudoMetricSpace" as pseudoMetricSpace
+use "Real.semiring" as semiring
+use "Ring.toAddGroupWithOne" as toAddGroupWithOne
+use "Ring.toSemiring" as Ring_toSemiring
+use "SDiff.sdiff" as sdiff
+use "SMulZeroClass.toSMul" as toSMul
+use "Semifield.toDivisionSemiring" as toDivisionSemiring
+use "SeminormedCommRing.toNonUnitalSeminormedCommRing" as toNonUnitalSeminormedCommRing
+use "SeminormedCommRing.toSeminormedRing" as toSeminormedRing
+use "SeminormedRing.toPseudoMetricSpace" as toPseudoMetricSpace
+use "Semiring.toModule" as Semiring_toModule
+use "Semiring.toNonAssocSemiring" as toNonAssocSemiring
+use "Set" as Set
+use "Set.EqOn" as EqOn
+use "Set.Finite" as Finite
+use "Set.Finite.biUnion" as biUnion
+use "Set.Finite.subset" as subset
+use "Set.Icc" as Icc
+use "Set.finite_empty" as finite_empty
+use "Set.iUnion" as iUnion
+use "Set.instCompl" as instCompl
+use "Set.instEmptyCollection" as instEmptyCollection
+use "Set.instInter" as instInter
+use "Set.instLE" as Set_instLE
+use "Set.instMembership" as Set_instMembership
+use "Set.instSDiff" as instSDiff
+use "Set.instSingletonSet" as instSingletonSet
+use "Set.mem_compl_iff._simp_1" as mem_compl_iff_simp_1
+use "Set.mem_iUnion₂" as mem_iUnion
+use "Set.mem_singleton_iff._simp_1" as mem_singleton_iff_simp_1
+use "Set.ofPred" as ofPred
+use "Set.preimage" as preimage
+use "SetLike.coe" as coe
+use "SetLike.instMembership" as SetLike_instMembership
+use "Singleton.singleton" as singleton
+use "SubNegMonoid.toAddMonoid" as SubNegMonoid_toAddMonoid
+use "SubNegZeroMonoid.toNegZeroClass" as toNegZeroClass
+use "SubtractionCommMonoid.toSubtractionMonoid" as toSubtractionMonoid
+use "SubtractionMonoid.toSubNegZeroMonoid" as toSubNegZeroMonoid
+use "T5Space.toT1Space" as toT1Space
+use "T6Space.toT5Space" as toT5Space
+use "Top.top" as top
+use "True" as True
+use "True.intro" as True_intro
+use "UniformSpace.toTopologicalSpace" as toTopologicalSpace
+use "Zero.toOfNat0" as toOfNat0
+use "Zeta23.IsNontrivialZero" as IsNontrivialZero
+use "Zeta23.IsNontrivialZero.not_trivial" as not_trivial
+use "Zeta23.ZetaSeam" as ZetaSeam
+use "Zeta23.ZetaSeam.mk" as mk
+use "Zeta23.reflect" as reflect
+use "Zeta23.zeroMult" as zeroMult
+use "analyticOrderAt" as analyticOrderAt
+use "codiscreteWithin_iff_locallyFiniteComplementWithin" as codiscreteWithin_iff_locallyFiniteComplementWithin
+use "congrArg" as congrArg
+use "congrFun'" as congrFun_prime
+use "differentiableAt_riemannZeta" as differentiableAt_riemannZeta
+use "dite" as dite
+use "eq_false" as eq_false
+use "eq_self" as eq_self
+use "eq_true" as eq_true
+use "eventually_nhdsWithin_iff" as eventually_nhdsWithin_iff
+use "id" as id
+use "instAddMonoidWithOneENat" as instAddMonoidWithOneENat
+use "instCharZeroENat" as instCharZeroENat
+use "instCommCStarAlgebraComplex" as instCommCStarAlgebraComplex
+use "instCommSemiringENat" as instCommSemiringENat
+use "instDecidableEqBool" as instDecidableEqBool
+use "instHAdd" as instHAdd
+use "instHMul" as instHMul
+use "instHSub" as instHSub
+use "instInnerProductSpaceRealComplex" as instInnerProductSpaceRealComplex
+use "instLENat" as instLENat
+use "instLTNat" as instLTNat
+use "instMulZeroClassOfSemiring" as instMulZeroClassOfSemiring
+use "instNatCastInt" as instNatCastInt
+use "instOfNat" as instOfNat
+use "instOfNatAtLeastTwo" as instOfNatAtLeastTwo
+use "instOfNatNat" as instOfNatNat
+use "instOrderTopologyReal" as instOrderTopologyReal
+use "instT6SpaceOfMetrizableSpace" as instT6SpaceOfMetrizableSpace
+use "instTopENat" as instTopENat
+use "isConnected_compl_singleton_of_one_lt_rank" as isConnected_compl_singleton_of_one_lt_rank
+use "isOpen_compl_singleton" as isOpen_compl_singleton
+use "le_of_le_of_eq" as le_of_le_of_eq
+use "nhds" as nhds
+use "nhdsWithin" as nhdsWithin
+use "not_false_eq_true" as not_false_eq_true
+use "of_decide_eq_true" as of_decide_eq_true
+use "of_eq_true" as of_eq_true
+use "one_ne_zero" as one_ne_zero
+use "propext" as propext
+use "rfl" as reflexivity
+use "riemannZeta" as riemannZeta
+use "riemannZeta_ne_zero_of_one_lt_re" as riemannZeta_ne_zero_of_one_lt_re
+use "riemannZeta_residue_one" as riemannZeta_residue_one
+
+-- IsConnected {1}ᶜ
+theorem isConnected_compl_one as "Zeta23.isConnected_compl_one"
+  abbreviate ofNat_1 = ofNat{0}(Complex, 1, toOfNat1{0}(Complex, Complex_instOne))
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate toSeminormedCommRing_1 = toSeminormedCommRing{0}(Complex, toNormedCommRing{0}(Complex, instCommCStarAlgebraComplex))
+  abbreviate toPseudoMetricSpace_1 = toPseudoMetricSpace{0}(Complex, toSeminormedRing{0}(Complex, toSeminormedCommRing_1))
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Complex, toUniformSpace{0}(Complex, toPseudoMetricSpace_1))
+  show IsConnected{0}(Complex, toTopologicalSpace_1, compl{0}(Set_1, instCompl{0}(Complex), singleton{0, 0}(Complex, Set_1, instSingletonSet{0}(Complex), ofNat_1)))
+proof
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate instAtLeastTwoHAddOfNa_1 = instAtLeastTwoHAddOfNat(ofNat_2(1, instOfNatNat(1)), instNeZeroSucc(ofNat_2(0, instOfNatNat(0))))
+  abbreviate toSeminormedAddCommGro_1 = toSeminormedAddCommGroup{0}(Complex, toNonUnitalSeminormedRing{0}(Complex, toNonUnitalSeminormedCommRing{0}(Complex, toSeminormedCommRing_1)))
+  abbreviate toNormedSpace_1 = toNormedSpace{0, 0}(Real, Complex, instRCLike, toSeminormedAddCommGro_1, instInnerProductSpaceRealComplex)
+  abbreviate toModule_1 = toModule{0, 0}(Real, Complex, normedField, toSeminormedAddCommGro_1, toNormedSpace_1)
+  abbreviate toNonUnitalNonAssocRin_1 = toNonUnitalNonAssocRing{0}(Complex, toNonUnitalNonAssocCommRing{0}(Complex, instNonUnitalCommRing))
+  abbreviate toIsSemitopologicalRin_1 = toIsSemitopologicalRing{0}(Complex, toTopologicalSpace_1, toNonUnitalNonAssocRin_1, toIsTopologicalRing{0}(Complex, toDivisionRing{0}(Complex, instField), toTopologicalSpace_1, to_isTopologicalDivisionRing{0}(Complex, toNormedDivisionRing{0}(Complex, instNormedField))))
+  abbreviate isConnected_compl_sing_1 = isConnected_compl_singleton_of_one_lt_rank{0}(Complex, addCommGroup, toModule_1, toTopologicalSpace_1, toContinuousAdd{0}(Complex, toTopologicalSpace_1, toNonUnitalNonAssocSemiring{0}(Complex, toNonUnitalNonAssocRin_1), toIsSemitopologicalSemiring{0}(Complex, toTopologicalSpace_1, toNonUnitalNonAssocRin_1, toIsSemitopologicalRin_1)))
+  abbreviate SubNegMonoid_toAddMono_1 = SubNegMonoid_toAddMonoid{0}(Complex, toSubNegMonoid{0}(Complex, toAddGroup{0}(Complex, addCommGroup)))
+  abbreviate toAddZeroClass_1 = toAddZeroClass{0}(Complex, SubNegMonoid_toAddMono_1)
+  abbreviate toAddCommMonoid_1 = toAddCommMonoid{0}(Complex, addCommGroup)
+  abbreviate toSMulZeroClass_1 = toSMulZeroClass{0, 0}(Real, Complex, toAddZeroClass_1, toDistribSMul{0, 0}(Real, Complex, instMonoid, SubNegMonoid_toAddMono_1, toDistribMulAction{0, 0}(Real, Complex, semiring, toAddCommMonoid_1, toModule_1)))
+  abbreviate continuousSMul_1 = continuousSMul{0, 0}(Real, Complex, pseudoMetricSpace, toPseudoMetricSpace_1, Real_instZero, instZero, toSMul{0, 0}(Real, Complex, toZero{0}(Complex, toAddZero{0}(Complex, toAddZeroClass_1)), toSMulZeroClass_1))
+  abbreviate ofNat_3 = ofNat{1}(Cardinal{0})
+  abbreviate lt_1 = lt{1}(Cardinal{0}, toLT{1}(Cardinal{0}, toPreorder{1}(Cardinal{0}, partialOrder{0})), ofNat_3(1, toOfNat1{1}(Cardinal{0}, instOne{0})))
+  abbreviate rank_1 = rank{0, 0}(Real, Complex, semiring, toAddCommMonoid_1, toModule_1)
+  abbreviate lt_2 = lt_1(rank_1)
+  abbreviate ofNat_4 = ofNat_3(2, instOfNatAtLeastTwo{1}(Cardinal{0}, 2, instNatCast{0}, instAtLeastTwoHAddOfNa_1))
+  abbreviate toSemiring_1 = toSemiring{1}(Cardinal{0}, commSemiring{0})
+  abbreviate one_lt_ofNat_simp_1_1 = one_lt_ofNat_simp_1{1}(Cardinal{0}, toAddMonoidWithOne{1}(Cardinal{0}, toAddCommMonoidWithOne{1}(Cardinal{0}, toNonAssocSemiring{1}(Cardinal{0}, toSemiring_1))), partialOrder{0}, addLeftMono{0}, toZeroLEOneClass{1}(Cardinal{0}, toSemiring_1, partialOrder{0}, isOrderedRing{0}))
+  abbreviate trans_1 = trans{1}(Prop, lt_2, lt_1(ofNat_4), True, congrArg{2, 1}(Cardinal{0}, Prop, rank_1, ofNat_4, lt_1, rank_real_complex), one_lt_ofNat_simp_1_1(instCharZero{0}, 2, instAtLeastTwoHAddOfNa_1))
+  abbreviate isConnected_compl_sing_2 = isConnected_compl_sing_1(continuousSMul_1(toIsBoundedSMul{0, 0}(Real, Complex, normedField, toSeminormedAddCommGro_1, toNormedSpace_1)), of_eq_true(lt_2, trans_1), ofNat_1)
+  by isConnected_compl_sing_2
+end
+
+-- AnalyticOnNhd ℂ riemannZeta {1}ᶜ
+theorem riemannZeta_analyticOnNhd_compl_one as "Zeta23.riemannZeta_analyticOnNhd_compl_one"
+  abbreviate ofNat_1 = ofNat{0}(Complex, 1, toOfNat1{0}(Complex, Complex_instOne))
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Complex, instDenselyNormedField)
+  abbreviate NonUnitalCStarAlgebra__1 = NonUnitalCStarAlgebra_toNormedSpace{0}(Complex, toNonUnitalCStarAlgebra{0}(Complex, toNonUnitalCommCStarAlgebra{0}(Complex, instCommCStarAlgebraComplex)))
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate compl_1 = compl{0}(Set_1, instCompl{0}(Complex), singleton{0, 0}(Complex, Set_1, instSingletonSet{0}(Complex), ofNat_1))
+  abbreviate AnalyticOnNhd_1 = AnalyticOnNhd{0, 0, 0}(Complex, Complex, Complex, toNontriviallyNormedFi_1, instNormedAddCommGroup, NonUnitalCStarAlgebra__1, instNormedAddCommGroup, NonUnitalCStarAlgebra__1, riemannZeta)
+  show AnalyticOnNhd_1(compl_1)
+proof
+  abbreviate Semiring_toModule_1 = Semiring_toModule{0}(Complex, DivisionSemiring_toSemiring{0}(Complex, toDivisionSemiring{0}(Complex, toSemifield{0}(Complex, toField{0}(Complex, toNormedField{0}(Complex, toNontriviallyNormedFi_1))))))
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Complex, toUniformSpace{0}(Complex, toPseudoMetricSpace{0}(Complex, toSeminormedRing{0}(Complex, toSeminormedCommRing{0}(Complex, NormedField_toNormedCommRing{0}(Complex, instNormedField))))))
+  abbreviate differentiableWithinAt_1 = differentiableWithinAt{0, 0, 0}(Complex, toNontriviallyNormedFi_1, Complex, addCommGroup, Semiring_toModule_1, toTopologicalSpace_1, Complex, addCommGroup, Semiring_toModule_1)
+  abbreviate map_1(s) = (hs : mem{0, 0}(Complex, Set_1, Set_instMembership{0}(Complex), compl_1, s)) ↦ differentiableWithinAt_1(toTopologicalSpace_1, riemannZeta, s, compl_1, differentiableAt_riemannZeta(s, hs))
+  abbreviate toT1Space_1 = toT1Space{0}(Complex, toTopologicalSpace_1, toT5Space{0}(Complex, toTopologicalSpace_1, instT6SpaceOfMetrizableSpace{0}(Complex, toTopologicalSpace_1, metrizableSpace{0}(Complex, toEMetricSpace{0}(Complex, toMetricSpace{0}(Complex, instNormedField))))))
+  abbreviate analyticOnNhd_1 = analyticOnNhd{0}(Complex, instNormedAddCommGroup, NonUnitalCStarAlgebra__1, instCompleteSpace, compl_1, riemannZeta, (s : Complex) ↦ map_1(s), isOpen_compl_singleton{0}(Complex, toTopologicalSpace_1, toT1Space_1, ofNat_1))
+  by analyticOnNhd_1
+end
+
+-- ∀ (n : ℕ), ¬n = 0 → ¬1 ≤ n → False
+theorem one_le_mult_holds_proof_1_2 as "Zeta23.ZetaSeam.one_le_mult_holds._proof_1_2"
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate ofNat_2 = ofNat_1(1, instOfNatNat(1))
+  abbreviate ofNat_3 = ofNat_1(0, instOfNatNat(0))
+  abbreviate Not_1(n) = Not(le{0}(Nat, instLENat, ofNat_2, n))
+  abbreviate Not_2(n) = Not(Eq{1}(Nat, n, ofNat_3))
+  show ∀ (n : Nat), ∀ (hne0 : Not_2(n)), ∀ (a : Not_1(n)), False
+proof
+  abbreviate lt_1(n) = lt{0}(Nat, instLTNat, n, ofNat_3)
+  abbreviate gt_1(n) = gt{0}(Nat, instLTNat, n, ofNat_3)
+  abbreviate some_1 = some{0}(Int)
+  abbreviate ofNat_4 = ofNat{0}(Int)
+  abbreviate ofNat_5 = ofNat_4(1, instOfNat(1))
+  abbreviate Constraint_mk_1 = Constraint_mk(some_1(ofNat_5))
+  abbreviate ofNat_6 = ofNat_4(0, instOfNat(0))
+  abbreviate some_2 = some_1(ofNat_6)
+  abbreviate Constraint_mk_2 = Constraint_mk_1(some_2)
+  abbreviate Eq_1 = Eq{1}(Bool)
+  abbreviate isImpossible_1 = isImpossible(Constraint_mk_2)
+  abbreviate Eq_2 = Eq_1(isImpossible_1, true)
+  abbreviate instDecidableEqBool_1 = instDecidableEqBool(isImpossible_1, true)
+  abbreviate not_sat_prime_of_isImp_1 = not_sat_prime_of_isImpossible(Constraint_mk_2, of_decide_eq_true(Eq_2, instDecidableEqBool_1, id{0}(Eq_1(decide(Eq_2, instDecidableEqBool_1), true), Eq_reflexivity{1}(Bool, true))))
+  abbreviate cons_1 = cons{0}(Int)
+  abbreviate nil_1 = nil{0}(Int)
+  abbreviate cons_2 = cons_1(ofNat_6, nil_1)
+  abbreviate cast_1 = cast{0}(Int, instNatCastInt)
+  abbreviate cast_2(n) = cast_1(n)
+  abbreviate ofList_1(n) = ofList(cons_1(cast_2(n), nil_1))
+  abbreviate not_sat_prime_of_isImp_2(n) = not_sat_prime_of_isImp_1(cons_2, ofList_1(n))
+  abbreviate none_1 = none{0}(Int)
+  abbreviate Constraint_mk_3 = Constraint_mk_1(none_1)
+  abbreviate tidy_sat_1(n) = tidy_sat(Constraint_mk_3, cons_2, ofList_1(n))
+  abbreviate Constraint_mk_4 = Constraint_mk(some_2)
+  abbreviate combo_sat_prime_1 = combo_sat_prime(Constraint_mk_4(some_2), Constraint_mk_3)
+  abbreviate cons_3 = cons_1(ofNat_5, nil_1)
+  abbreviate neg_1 = neg{0}(Int, instNegInt, ofNat_5)
+  abbreviate cons_4 = cons_1(neg_1, nil_1)
+  abbreviate Constraint_mk_5 = Constraint_mk_4(none_1)
+  abbreviate addInequality_sat_1 = addInequality_sat(ofNat_6)
+  abbreviate le_of_le_of_eq_1 = le_of_le_of_eq{0}(Int, ofNat_6)
+  abbreviate eval_1(n) = eval(coordinate(ofNat_3), ofList_1(n))
+  abbreviate symmetry_1 = symmetry{1}(Int)
+  abbreviate symmetry_2(n) = symmetry_1(eval_1(n), cast_2(n), coordinate_eval_0(cast_2(n), nil_1))
+  abbreviate combine_sat_prime_1(n) = combine_sat_prime(Constraint_mk_5, Constraint_mk(none_1, some_2), cons_3, ofList_1(n), addInequality_sat_1(cons_3, ofList_1(n), le_of_le_of_eq_1(cast_2(n), eval_1(n), instLEInt, natCast_nonneg(n), symmetry_2(n))))
+  abbreviate hSub_1 = hSub{0, 0, 0}(Int, Int, Int, instHSub{0}(Int, Int_instSub))
+  abbreviate cast_3 = cast_1(ofNat_2)
+  abbreviate hAdd_1 = hAdd{0, 0, 0}(Int, Int, Int, instHAdd{0}(Int, Int_instAdd))
+  abbreviate hAdd_2(n) = hAdd_1(cast_2(n), ofNat_5)
+  abbreviate hSub_2(n) = hSub_1(cast_3, hAdd_2(n))
+  abbreviate hSub_3 = hSub{0, 0, 0}(LinearCombo, LinearCombo, LinearCombo, instHSub{0}(LinearCombo, LinearCombo_instSub))
+  abbreviate LinearCombo_mk_1 = LinearCombo_mk(ofNat_5)
+  abbreviate LinearCombo_mk_2 = LinearCombo_mk_1(nil_1)
+  abbreviate LinearCombo_mk_3 = LinearCombo_mk_1(cons_3)
+  abbreviate eval_2(n) = eval(hSub_3(LinearCombo_mk_2, LinearCombo_mk_3), ofList_1(n))
+  abbreviate add_one_le_of_lt_1(n) = add_one_le_of_lt(cast_2(n))
+  abbreviate ofNat_lt_of_lt_1(n) = ofNat_lt_of_lt(n)
+  abbreviate le_of_le_of_eq_2(n, a) = le_of_le_of_eq_1(hSub_2(n), eval_2(n), instLEInt, sub_nonneg_of_le(cast_3, hAdd_2(n), add_one_le_of_lt_1(n)(cast_3, ofNat_lt_of_lt_1(n)(ofNat_2, lt_of_not_le(ofNat_2, n, a)))))
+  abbreviate trans_1 = trans{1}(Int)
+  abbreviate eval_3(n) = eval(LinearCombo_mk_2, ofList_1(n))
+  abbreviate hSub_4(n) = hSub_1(eval_3(n))
+  abbreviate LinearCombo_mk_4 = LinearCombo_mk(ofNat_6)
+  abbreviate LinearCombo_mk_5 = LinearCombo_mk_4(cons_3)
+  abbreviate eval_4(n) = eval(hAdd{0, 0, 0}(LinearCombo, LinearCombo, LinearCombo, instHAdd{0}(LinearCombo, LinearCombo_instAdd), LinearCombo_mk_5, LinearCombo_mk_2), ofList_1(n))
+  abbreviate Eq_3 = Eq{1}(Int)
+  abbreviate Eq_reflexivity_1 = Eq_reflexivity{1}(Int)
+  abbreviate trans_2(n) = trans_1(hAdd_2(n), hAdd_1(eval_1(n), eval_3(n)), eval_4(n), add_congr(cast_2(n), eval_1(n), ofNat_5, eval_3(n), symmetry_2(n), id{0}(Eq_3(ofNat_5, eval_3(n)), Eq_reflexivity_1(ofNat_5))))
+  abbreviate eval_5(n) = eval(LinearCombo_mk_5, ofList_1(n))
+  abbreviate trans_3(n) = trans_2(n)(symmetry_1(eval_4(n), hAdd_1(eval_5(n), eval_3(n)), add_eval(LinearCombo_mk_5, LinearCombo_mk_2, ofList_1(n))))
+  abbreviate trans_4(n) = trans_1(hSub_2(n), hSub_4(n)(eval_4(n)), eval_2(n), sub_congr(cast_3, eval_3(n), hAdd_2(n), eval_4(n), id{0}(Eq_3(cast_3, eval_3(n)), Eq_reflexivity_1(cast_3)), trans_3(n)))
+  abbreviate eval_6(n) = eval(LinearCombo_mk_3, ofList_1(n))
+  abbreviate tidy_sat_2(n, a) = tidy_sat(Constraint_mk_5, cons_4, ofList_1(n), addInequality_sat_1(cons_4, ofList_1(n), le_of_le_of_eq_2(n, a)(trans_4(n)(symmetry_1(eval_2(n), hSub_4(n)(eval_6(n)), sub_eval(LinearCombo_mk_2, LinearCombo_mk_3, ofList_1(n)))))))
+  abbreviate combine_sat_prime_2(n, a) = combine_sat_prime_1(n)(tidy_sat_2(n, a))
+  abbreviate addInequality_sat_2 = addInequality_sat(neg_1)
+  abbreviate cast_4 = cast_1(ofNat_3)
+  abbreviate hSub_5(n) = hSub_1(cast_4, hAdd_2(n))
+  abbreviate LinearCombo_mk_6 = LinearCombo_mk_4(nil_1)
+  abbreviate eval_7(n) = eval(hSub_3(LinearCombo_mk_6, LinearCombo_mk_3), ofList_1(n))
+  abbreviate eval_8(n) = eval(LinearCombo_mk_6, ofList_1(n))
+  abbreviate hSub_6(n) = hSub_1(eval_8(n))
+  abbreviate trans_5(n) = trans_1(hSub_5(n), hSub_6(n)(eval_4(n)), eval_7(n), sub_congr(cast_4, eval_8(n), hAdd_2(n), eval_4(n), id{0}(Eq_3(cast_4, eval_8(n)), Eq_reflexivity_1(cast_4)), trans_3(n)))
+  abbreviate le_of_le_of_eq_3(n, h) = le_of_le_of_eq_1(hSub_5(n), eval_7(n), instLEInt, sub_nonneg_of_le(cast_4, hAdd_2(n), add_one_le_of_lt_1(n)(cast_4, ofNat_lt_of_lt_1(n)(ofNat_3, h))), trans_5(n)(symmetry_1(eval_7(n), hSub_6(n)(eval_6(n)), sub_eval(LinearCombo_mk_6, LinearCombo_mk_3, ofList_1(n)))))
+  abbreviate not_sat_prime_of_isImp_3(n, a, h) = not_sat_prime_of_isImp_2(n)(tidy_sat_1(n)(combo_sat_prime_1(ofNat_5, cons_3, ofNat_5, cons_4, ofList_1(n), combine_sat_prime_2(n, a), addInequality_sat_2(cons_4, ofList_1(n), le_of_le_of_eq_3(n, h)))))
+  abbreviate hAdd_3 = hAdd_1(cast_4, ofNat_5)
+  abbreviate hSub_7(n) = hSub_1(cast_2(n), hAdd_3)
+  abbreviate eval_9(n) = eval(hSub_3(LinearCombo_mk_5, LinearCombo_mk_2), ofList_1(n))
+  abbreviate le_of_le_of_eq_4(n, h) = le_of_le_of_eq_1(hSub_7(n), eval_9(n), instLEInt, sub_nonneg_of_le(cast_2(n), hAdd_3, add_one_le_of_lt(cast_4, cast_2(n), ofNat_lt_of_lt(ofNat_3, n, h))))
+  abbreviate trans_6(n) = trans_1(hSub_7(n), hSub_1(eval_1(n), eval_3(n)), eval_9(n), sub_congr(cast_2(n), eval_1(n), hAdd_3, eval_3(n), symmetry_2(n), id{0}(Eq_3(hAdd_3, eval_3(n)), Eq_reflexivity_1(hAdd_3))))
+  abbreviate addInequality_sat_3(n, h) = addInequality_sat_2(cons_3, ofList_1(n), le_of_le_of_eq_4(n, h)(trans_6(n)(symmetry_1(eval_9(n), hSub_1(eval_5(n), eval_3(n)), sub_eval(LinearCombo_mk_5, LinearCombo_mk_2, ofList_1(n))))))
+  abbreviate not_sat_prime_of_isImp_4(n, a, h) = not_sat_prime_of_isImp_2(n)(tidy_sat_1(n)(combo_sat_prime_1(neg_1, cons_3, ofNat_5, cons_3, ofList_1(n), combine_sat_prime_2(n, a), addInequality_sat_3(n, h))))
+  abbreviate map_1(n) = (hne0 : Not_2(n)) ↦ (a : Not_1(n)) ↦ Or_elim(lt_1(n), gt_1(n), False, lt_or_gt_of_ne(n, ofNat_3, hne0), (h as "h₁" : lt_1(n)) ↦ not_sat_prime_of_isImp_3(n, a, h), (h as "h₂" : gt_1(n)) ↦ not_sat_prime_of_isImp_4(n, a, h))
+  by (n : Nat) ↦ map_1(n)
+end
+
+-- ∀ {R : Type u_1} [inst : AddMonoidWithOne R] [CharZero R] {n : ℕ}, (↑n = 0) = (n = 0)
+theorem one_le_mult_holds_simp_1_1 as "Zeta23.ZetaSeam.one_le_mult_holds._simp_1_1"{u_1}
+  abbreviate Eq_1(n) = Eq{1}(Nat, n, ofNat{0}(Nat, 0, instOfNatNat(0)))
+  abbreviate AddMonoidWithOne_1(R) = AddMonoidWithOne{u_1}(R)
+  abbreviate CharZero_1(R, inst) = CharZero{u_1}(R, inst)
+  abbreviate ofNat_1(R, inst) = ofNat{u_1}(R, 0, toOfNat0{u_1}(R, toZero{u_1}(R, toAddZero{u_1}(R, toAddZeroClass{u_1}(R, toAddMonoid{u_1}(R, inst))))))
+  abbreviate Eq_2(R, inst, n) = Eq{higher(u_1)}(R, cast{u_1}(R, toNatCast{u_1}(R, inst), n), ofNat_1(R, inst))
+  show ∀ (implicit R : Sort{higher(u_1)}), ∀ (instance inst : AddMonoidWithOne_1(R)), ∀ (instance inst_2 as "inst" : CharZero_1(R, inst)), ∀ (implicit n : Nat), Eq{1}(Prop, Eq_2(R, inst, n), Eq_1(n))
+proof
+  abbreviate map_1 = (implicit R : Sort{higher(u_1)}) ↦ (instance inst : AddMonoidWithOne_1(R)) ↦ (instance inst_2 as "inst" : CharZero_1(R, inst)) ↦ (implicit n : Nat) ↦ propext(Eq_2(R, inst, n), Eq_1(n), cast_eq_zero{u_1}(R, inst, inst_2, n))
+  by map_1
+end
+
+-- ∀ {s : ℂ}, s ≠ 1 → analyticOrderAt riemannZeta s ≠ ⊤
+theorem analyticOrderAt_riemannZeta_ne_top as "Zeta23.analyticOrderAt_riemannZeta_ne_top"
+  abbreviate Ne_1 = Ne{1}(Complex)
+  abbreviate ofNat_1 = ofNat{0}(Complex)
+  abbreviate ofNat_2 = ofNat_1(1, toOfNat1{0}(Complex, Complex_instOne))
+  abbreviate Ne_2(s) = Ne_1(s, ofNat_2)
+  abbreviate Ne_3 = Ne{1}(ENat)
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Complex, instDenselyNormedField)
+  abbreviate NonUnitalCStarAlgebra__1 = NonUnitalCStarAlgebra_toNormedSpace{0}(Complex, toNonUnitalCStarAlgebra{0}(Complex, toNonUnitalCommCStarAlgebra{0}(Complex, instCommCStarAlgebraComplex)))
+  abbreviate analyticOrderAt_1 = analyticOrderAt{0, 0}(Complex, Complex, toNontriviallyNormedFi_1, instNormedAddCommGroup, NonUnitalCStarAlgebra__1, riemannZeta)
+  abbreviate top_1 = top{0}(ENat, instTopENat)
+  show ∀ (implicit s : Complex), ∀ (hs : Ne_2(s)), Ne_3(analyticOrderAt_1(s), top_1)
+proof
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate mem_1 = mem{0, 0}(Complex, Set_1, Set_instMembership{0}(Complex))
+  abbreviate singleton_1 = singleton{0, 0}(Complex, Set_1, instSingletonSet{0}(Complex), ofNat_2)
+  abbreviate compl_1 = compl{0}(Set_1, instCompl{0}(Complex), singleton_1)
+  abbreviate ofNat_3 = ofNat_1(2)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Complex, 2)
+  abbreviate ofNat_4 = ofNat{0}(Nat)
+  abbreviate instAtLeastTwoHAddOfNa_1 = instAtLeastTwoHAddOfNat(ofNat_4(1, instOfNatNat(1)), instNeZeroSucc(ofNat_4(0, instOfNatNat(0))))
+  abbreviate ofNat_5 = ofNat_3(instOfNatAtLeastTwo_1(Complex_instNatCast, instAtLeastTwoHAddOfNa_1))
+  abbreviate mem_2 = mem_1(compl_1, ofNat_5)
+  abbreviate trans_1 = trans{1}(Prop)
+  abbreviate mem_3 = mem_1(singleton_1, ofNat_5)
+  abbreviate Not_1 = Not(mem_3)
+  abbreviate trans_2 = trans_1(Not_1)
+  abbreviate Eq_1 = Eq{1}(Complex, ofNat_5, ofNat_2)
+  abbreviate AddGroupWithOne_toAddM_1 = AddGroupWithOne_toAddMonoidWithOne{0}(Complex, addGroupWithOne)
+  abbreviate isNat_ofNat_1 = isNat_ofNat{0}(Complex, AddGroupWithOne_toAddM_1)
+  abbreviate isNat_eq_false_1 = isNat_eq_false{0}(Complex, AddGroupWithOne_toAddM_1, Complex_instCharZero, ofNat_5, ofNat_2, 2, 1, isNat_ofNat_1(ofNat_5, 2, Eq_reflexivity{1}(Complex, ofNat_3(instOfNatAtLeastTwo_1(toNatCast{0}(Complex, AddGroupWithOne_toAddM_1), instAtLeastTwo(0))))))
+  abbreviate trans_3 = trans_1(mem_3, Eq_1, False, mem_singleton_iff_simp_1{0}(Complex, ofNat_5, ofNat_2), eq_false(Eq_1, isNat_eq_false_1(isNat_ofNat_1(ofNat_2, 1, cast_one{0}(Complex, AddGroupWithOne_toAddM_1)), Eq_reflexivity{1}(Bool, false))))
+  abbreviate trans_4 = trans_2(True, True, trans_2(Not(False), True, congrArg{1, 1}(Prop, Prop, mem_3, False, Not, trans_3), not_false_eq_true))
+  abbreviate eq_true_1 = eq_true(True, True_intro)
+  abbreviate analyticOrderAt_ne_top_1(s) = analyticOrderAt_ne_top_of_isPreconnected{0, 0}(Complex, Complex, toNontriviallyNormedFi_1, instNormedAddCommGroup, NonUnitalCStarAlgebra__1, compl_1, riemannZeta, ofNat_5, s)
+  abbreviate isPreconnected_1 = isPreconnected{0}(Complex, toTopologicalSpace{0}(Complex, toUniformSpace{0}(Complex, toPseudoMetricSpace{0}(Complex, toSeminormedRing{0}(Complex, toSeminormedCommRing{0}(Complex, toNormedCommRing{0}(Complex, instCommCStarAlgebraComplex)))))))
+  abbreviate analyticOrderAt_2 = analyticOrderAt_1(ofNat_5)
+  abbreviate Ne_4 = Ne_3(analyticOrderAt_2, top_1)
+  abbreviate ofNat_6 = ofNat{0}(ENat, 0, toOfNat0{0}(ENat, MulZeroClass_toZero{0}(ENat, instMulZeroClassOfSemiring{0}(ENat, toSemiring{0}(ENat, instCommSemiringENat)))))
+  abbreviate Ne_5 = Ne_3(ofNat_6, top_1)
+  abbreviate toOfNat0_1 = toOfNat0{0}(Complex, NegZeroClass_toZero{0}(Complex, toNegZeroClass{0}(Complex, toSubNegZeroMonoid{0}(Complex, toSubtractionMonoid{0}(Complex, toDivisionAddCommMonoid{0}(Complex, toAddCommGroup{0}(Complex, instNormedAddCommGroup)))))))
+  abbreviate Iff_mpr_1(h2) = Iff_mpr(Eq{1}(ENat, analyticOrderAt_2, ofNat_6), Ne_1(riemannZeta(ofNat_5), ofNat_1(0, toOfNat0_1)), analyticOrderAt_eq_zero{0, 0}(Complex, Complex, toNontriviallyNormedFi_1, instNormedAddCommGroup, NonUnitalCStarAlgebra__1, riemannZeta, ofNat_5, riemannZeta_analyticOnNhd_compl_one(ofNat_5, h2)))
+  abbreviate ofNat_7 = ofNat{0}(Real)
+  abbreviate AddGroupWithOne_toAddM_2 = AddGroupWithOne_toAddMonoidWithOne{0}(Real, toAddGroupWithOne{0}(Real, instRing))
+  abbreviate lt_1 = lt{0}(Real, toLT{0}(Real, toPreorder{0}(Real, Real_partialOrder)), ofNat_7(1, toOfNat1{0}(Real, toOne{0}(Real, AddGroupWithOne_toAddM_2))))
+  abbreviate lt_2 = lt_1(ofNat_7(2, instOfNatAtLeastTwo{0}(Real, 2, toNatCast{0}(Real, AddGroupWithOne_toAddM_2), instAtLeastTwoHAddOfNa_1)))
+  abbreviate one_lt_ofNat_simp_1_1 = one_lt_ofNat_simp_1{0}(Real, AddGroupWithOne_toAddM_2, Real_partialOrder, toAddLeftMono{0}(Real, instAddCommMonoid, instPreorder, instIsOrderedAddMonoid), instZeroLEOneClass, FloorSemiring_instCharZero{0}(Real, Ring_toSemiring{0}(Real, instRing), Real_partialOrder, toFloorSemiring{0}(Real, instRing, linearOrder, instFloorRing)))
+  abbreviate congrArg_1(h2) = congrArg{1, 1}(ENat, Prop, analyticOrderAt_2, ofNat_6, (a as "_a" : ENat) ↦ Ne_3(a, top_1), Iff_mpr_1(h2)(riemannZeta_ne_zero_of_one_lt_re(ofNat_5, of_eq_true(lt_2, trans_1(lt_2, True, True, one_lt_ofNat_simp_1_1(2, instAtLeastTwoHAddOfNa_1), eq_true_1)))))
+  abbreviate analyticOrderAt_ne_top_2(s, hs, h2) = analyticOrderAt_ne_top_1(s)(riemannZeta_analyticOnNhd_compl_one, isPreconnected_1(compl_1, isConnected_compl_one), h2, hs, mpr{0}(Ne_4, Ne_5, id{0}(Eq{1}(Prop, Ne_4, Ne_5), congrArg_1(h2)), zero_ne_top))
+  abbreviate step_1(s, hs) = have h2 : mem_2 = of_eq_true(mem_2, trans_1(mem_2, Not_1, True, mem_compl_iff_simp_1{0}(Complex, singleton_1, ofNat_5), trans_4(eq_true_1))) in analyticOrderAt_ne_top_2(s, hs, h2)
+  by (implicit s : Complex) ↦ (hs : Ne_2(s)) ↦ step_1(s, hs)
+end
+
+-- ∀ (z : ℂ), ∃ t ∈ nhds z, (t ∩ {ρ | ρ ≠ 1 ∧ riemannZeta ρ = 0}).Finite
+theorem riemannZeta_zeros_locallyFinite as "Zeta23.riemannZeta_zeros_locallyFinite"
+  abbreviate Ne_1 = Ne{1}(Complex)
+  abbreviate ofNat_1 = ofNat{0}(Complex)
+  abbreviate ofNat_2 = ofNat_1(1, toOfNat1{0}(Complex, Complex_instOne))
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate Eq_1 = Eq{1}(Complex)
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Complex)
+  abbreviate toUniformSpace_1 = toUniformSpace{0}(Complex)
+  abbreviate toPseudoMetricSpace_1 = toPseudoMetricSpace{0}(Complex)
+  abbreviate toSeminormedRing_1 = toSeminormedRing{0}(Complex)
+  abbreviate toSeminormedCommRing_1 = toSeminormedCommRing{0}(Complex)
+  abbreviate toTopologicalSpace_2 = toTopologicalSpace_1(toUniformSpace_1(toPseudoMetricSpace_1(toSeminormedRing_1(toSeminormedCommRing_1(toNormedCommRing{0}(Complex, instCommCStarAlgebraComplex))))))
+  abbreviate ofNat_6 = ofNat_1(0)
+  abbreviate toOfNat0_1 = toOfNat0{0}(Complex)
+  abbreviate Exists_1 = Exists{1}(Set_1)
+  abbreviate mem_6 = mem{0, 0}(Set_1, Filter{0}(Complex), instMembership{0}(Complex))
+  abbreviate nhds_1 = nhds{0}(Complex)
+  abbreviate nhds_2 = nhds_1(toTopologicalSpace_2)
+  abbreviate Finite_1 = Finite{0}(Complex)
+  abbreviate inter_1 = inter{0}(Set_1, instInter{0}(Complex))
+  abbreviate inter_2(t) = inter_1(t)
+  abbreviate ofPred_1 = ofPred{0}(Complex)
+  abbreviate riemannZeta_1(rho) = riemannZeta(rho)
+  abbreviate ofNat_9 = ofNat_6(toOfNat0_1(instZero))
+  abbreviate ofPred_2 = ofPred_1((rho as "ρ" : Complex) ↦ And(Ne_1(rho, ofNat_2), Eq_1(riemannZeta_1(rho), ofNat_9)))
+  abbreviate Finite_2(t) = Finite_1(inter_2(t)(ofPred_2))
+  abbreviate Exists_2(z) = Exists_1((t : Set_1) ↦ And(mem_6(nhds_2(z), t), Finite_2(t)))
+  show ∀ (z : Complex), Exists_2(z)
+proof
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Complex, instDenselyNormedField)
+  abbreviate mem_1 = mem{0, 0}(Complex, Set_1, Set_instMembership{0}(Complex))
+  abbreviate singleton_1 = singleton{0, 0}(Complex, Set_1, instSingletonSet{0}(Complex), ofNat_2)
+  abbreviate compl_1 = compl{0}(Set_1, instCompl{0}(Complex), singleton_1)
+  abbreviate mem_2 = mem_1(compl_1)
+  abbreviate ofNat_3 = ofNat_1(2)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Complex, 2)
+  abbreviate ofNat_4 = ofNat{0}(Nat)
+  abbreviate instAtLeastTwoHAddOfNa_1 = instAtLeastTwoHAddOfNat(ofNat_4(1, instOfNatNat(1)), instNeZeroSucc(ofNat_4(0, instOfNatNat(0))))
+  abbreviate ofNat_5 = ofNat_3(instOfNatAtLeastTwo_1(Complex_instNatCast, instAtLeastTwoHAddOfNa_1))
+  abbreviate mem_3 = mem_2(ofNat_5)
+  abbreviate trans_1 = trans{1}(Prop)
+  abbreviate mem_4 = mem_1(singleton_1, ofNat_5)
+  abbreviate Not_1 = Not(mem_4)
+  abbreviate trans_2 = trans_1(Not_1)
+  abbreviate congrArg_1 = congrArg{1, 1}(Prop, Prop)
+  abbreviate Eq_2 = Eq_1(ofNat_5, ofNat_2)
+  abbreviate AddGroupWithOne_toAddM_1 = AddGroupWithOne_toAddMonoidWithOne{0}(Complex, addGroupWithOne)
+  abbreviate isNat_ofNat_1 = isNat_ofNat{0}(Complex, AddGroupWithOne_toAddM_1)
+  abbreviate isNat_eq_false_1 = isNat_eq_false{0}(Complex, AddGroupWithOne_toAddM_1, Complex_instCharZero, ofNat_5, ofNat_2, 2, 1, isNat_ofNat_1(ofNat_5, 2, Eq_reflexivity{1}(Complex, ofNat_3(instOfNatAtLeastTwo_1(toNatCast{0}(Complex, AddGroupWithOne_toAddM_1), instAtLeastTwo(0))))))
+  abbreviate trans_3 = trans_1(mem_4, Eq_2, False, mem_singleton_iff_simp_1{0}(Complex, ofNat_5, ofNat_2), eq_false(Eq_2, isNat_eq_false_1(isNat_ofNat_1(ofNat_2, 1, cast_one{0}(Complex, AddGroupWithOne_toAddM_1)), Eq_reflexivity{1}(Bool, false))))
+  abbreviate eq_true_1 = eq_true(True, True_intro)
+  abbreviate trans_4 = trans_2(True, True, trans_2(Not(False), True, congrArg_1(mem_4, False, Not, trans_3), not_false_eq_true), eq_true_1)
+  abbreviate NegZeroClass_toZero_1 = NegZeroClass_toZero{0}(Complex, toNegZeroClass{0}(Complex, toSubNegZeroMonoid{0}(Complex, toSubtractionMonoid{0}(Complex, toDivisionAddCommMonoid{0}(Complex, toAddCommGroup{0}(Complex, instNormedAddCommGroup))))))
+  abbreviate ofNat_7 = ofNat_6(toOfNat0_1(NegZeroClass_toZero_1))
+  abbreviate ofNat_8 = ofNat{0}(Real)
+  abbreviate AddGroupWithOne_toAddM_2 = AddGroupWithOne_toAddMonoidWithOne{0}(Real, toAddGroupWithOne{0}(Real, instRing))
+  abbreviate lt_1 = lt{0}(Real, toLT{0}(Real, toPreorder{0}(Real, Real_partialOrder)), ofNat_8(1, toOfNat1{0}(Real, toOne{0}(Real, AddGroupWithOne_toAddM_2))))
+  abbreviate lt_2 = lt_1(ofNat_8(2, instOfNatAtLeastTwo{0}(Real, 2, toNatCast{0}(Real, AddGroupWithOne_toAddM_2), instAtLeastTwoHAddOfNa_1)))
+  abbreviate one_lt_ofNat_simp_1_1 = one_lt_ofNat_simp_1{0}(Real, AddGroupWithOne_toAddM_2, Real_partialOrder, toAddLeftMono{0}(Real, instAddCommMonoid, instPreorder, instIsOrderedAddMonoid), instZeroLEOneClass, FloorSemiring_instCharZero{0}(Real, Ring_toSemiring{0}(Real, instRing), Real_partialOrder, toFloorSemiring{0}(Real, instRing, linearOrder, instFloorRing)))
+  abbreviate mem_5(s) = mem_2(s)
+  abbreviate NormedField_toNormedCo_1 = NormedField_toNormedCommRing{0}(Complex)
+  abbreviate toTopologicalSpace_3 = toTopologicalSpace_1(toUniformSpace_1(toPseudoMetricSpace_1(toSeminormedRing_1(toSeminormedCommRing_1(NormedField_toNormedCo_1(instNormedField))))))
+  abbreviate toT1Space_1 = toT1Space{0}(Complex)
+  abbreviate toT5Space_1 = toT5Space{0}(Complex)
+  abbreviate instT6SpaceOfMetrizabl_1 = instT6SpaceOfMetrizableSpace{0}(Complex)
+  abbreviate metrizableSpace_1 = metrizableSpace{0}(Complex, toEMetricSpace{0}(Complex, toMetricSpace{0}(Complex, instNormedField)))
+  abbreviate Eq_3(z) = Eq_1(z, ofNat_2)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Complex, Complex, Complex, instHMul{0}(Complex, instMul))
+  abbreviate hSub_1 = hSub{0, 0, 0}(Complex, Complex, Complex, instHSub{0}(Complex, instSub))
+  abbreviate hMul_2(s) = hMul_1(hSub_1(s, ofNat_2), riemannZeta_1(s))
+  abbreviate map_1 = (s : Complex) ↦ hMul_2(s)
+  abbreviate nhdsWithin_1 = nhdsWithin{0}(Complex)
+  abbreviate nhdsWithin_2 = nhdsWithin_1(toTopologicalSpace_3, ofNat_2, compl_1)
+  abbreviate Eventually_1 = Eventually{0}(Complex)
+  abbreviate Ne_2(s) = Ne_1(riemannZeta_1(s))
+  abbreviate Ne_3(s) = Ne_2(s)(ofNat_9)
+  abbreviate map_2 = (s : Complex) ↦ Ne_3(s)
+  abbreviate nhdsWithin_3 = nhdsWithin_1(toTopologicalSpace_2, ofNat_2, compl_1)
+  abbreviate Ne_4(s) = Ne_1(hMul_2(s), ofNat_9)
+  abbreviate map_3 = (s : Complex) ↦ Ne_4(s)
+  abbreviate eventually_ne_1 = eventually_ne{0, 0}(Complex, Complex, toTopologicalSpace_3, toT1Space_1(toTopologicalSpace_3, toT5Space_1(toTopologicalSpace_3, instT6SpaceOfMetrizabl_1(toTopologicalSpace_3, metrizableSpace_1))), map_1, nhdsWithin_2, ofNat_2)
+  abbreviate riemannZeta_2(s) = riemannZeta(s)
+  abbreviate hSub_2(s) = hSub_1(s, ofNat_2)
+  abbreviate hMul_3(s) = hMul_1(hSub_2(s))
+  abbreviate riemannZeta_3(s) = riemannZeta(s)
+  abbreviate hMul_4(s) = hMul_3(s)(riemannZeta_3(s))
+  abbreviate Eq_4(s) = Eq_1(hMul_4(s))
+  abbreviate Eq_5(s) = Eq_4(s)(ofNat_9)
+  abbreviate instMulZeroClassOfSemi_1 = instMulZeroClassOfSemiring{0}(Complex, instSemiring)
+  abbreviate ofNat_10 = ofNat_6(toOfNat0_1(MulZeroClass_toZero{0}(Complex, instMulZeroClassOfSemi_1)))
+  abbreviate Eq_6 = Eq_1(ofNat_10)
+  abbreviate congrArg_2 = congrArg{1, 1}(Complex)
+  abbreviate trans_5(s, h) = trans{1}(Complex, hMul_4(s), hMul_3(s)(ofNat_9), ofNat_10, congrArg_2(Complex, riemannZeta_3(s), ofNat_9, hMul_3(s), h), mul_zero{0}(Complex, instMulZeroClassOfSemi_1, hSub_2(s)))
+  abbreviate trans_6(s, h) = trans_1(Eq_5(s), Eq_6(ofNat_9), True, congrFun_prime{1, 1}(Complex, Prop, Eq_4(s), Eq_6, congrArg_2(∀ (a : Complex), Prop, hMul_4(s), ofNat_10, Eq_1, trans_5(s, h)), ofNat_9))
+  abbreviate mono_1(this) = mono{0}(Complex, map_3, map_2, nhdsWithin_3, this, (s : Complex) ↦ (hs : Ne_4(s)) ↦ (h : Eq_1(riemannZeta_2(s), ofNat_9)) ↦ hs(of_eq_true(Eq_5(s), trans_6(s, h)(eq_self{1}(Complex, ofNat_10)))))
+  abbreviate step_1(hres) = have this : Eventually_1(map_3, nhdsWithin_3) = eventually_ne_1(ofNat_9, hres, one_ne_zero{0}(Complex, instZero, Complex_instOne, charZero_one{0}(Complex, AddGroupWithOne_toAddM_1, Complex_instCharZero))) in mono_1(this)
+  abbreviate Exists_intro_1 = Exists_intro{1}(Set_1)
+  abbreviate nhds_3 = nhds_2(ofNat_2)
+  abbreviate mem_7 = mem_6(nhds_3)
+  abbreviate condition_1(s) = ∀ (a : mem_5(s)), Ne_1(riemannZeta_2(s), ofNat_9)
+  abbreviate ofPred_3 = ofPred_1((s : Complex) ↦ condition_1(s))
+  abbreviate inter_3 = inter_1(ofPred_3, ofPred_2)
+  abbreviate Eventually_2 = Eventually_1((x : Complex) ↦ Ne_3(x), nhdsWithin_3)
+  abbreviate Eventually_3 = Eventually_1((x : Complex) ↦ condition_1(x), nhds_3)
+  abbreviate map_4 = (a as "_a" : Prop) ↦ a
+  abbreviate mp_1 = mp{0}(Eventually_2, Eventually_3, congrArg_1(Eventually_2, Eventually_3, map_4, propext(Eventually_2, Eventually_3, eventually_nhdsWithin_iff{0}(Complex, toTopologicalSpace_2, ofNat_2, compl_1, map_2))))
+  abbreviate subset_1 = subset{0}(Complex)
+  abbreviate emptyCollection_1 = emptyCollection{0}(Set_1, instEmptyCollection{0}(Complex))
+  abbreviate mem_8 = mem_1(inter_3)
+  abbreviate mem_9(s) = mem_1(ofPred_3, s)
+  abbreviate mem_10 = mem_1(ofPred_2)
+  abbreviate mem_11(s) = mem_10(s)
+  abbreviate mem_12 = mem_1(emptyCollection_1)
+  abbreviate mem_13(s) = mem_10(s)
+  abbreviate Ne_5(s) = Ne_1(s, ofNat_2)
+  abbreviate casesOn_1(s) = casesOn{0}(Ne_5(s), Eq_1(riemannZeta(s), ofNat_9))
+  abbreviate mem_14(s) = mem_10(s)
+  abbreviate Eq_7(s) = Eq_1(riemannZeta(s), ofNat_9)
+  abbreviate casesOn_2(s, a) = casesOn{0}(mem_9(s), mem_11(s), (x : mem_8(s)) ↦ mem_12(s), a, (hs : mem_9(s)) ↦ (right_2 as "right" : mem_13(s)) ↦ casesOn_1(s)((x : mem_14(s)) ↦ mem_12(s), right_2, (hs1 : Ne_5(s)) ↦ (hz : Eq_7(s)) ↦ hs(hs1, hz)))
+  abbreviate intro_1(hev) = intro(mem_7(ofPred_3), Finite_1(inter_3), mp_1(hev), subset_1(emptyCollection_1, finite_empty{0}(Complex), inter_3, (strict s : Complex) ↦ (a : mem_8(s)) ↦ casesOn_2(s, a)))
+  abbreviate step_2 = have hres : Tendsto{0, 0}(Complex, Complex, map_1, nhdsWithin_2, nhds_1(toTopologicalSpace_3, ofNat_2)) = riemannZeta_residue_one in have hev : Eventually_1(map_2, nhdsWithin_3) = step_1(hres) in Exists_intro_1((t : Set_1) ↦ And(mem_7(t), Finite_2(t)), ofPred_3, intro_1(hev))
+  abbreviate dite_1(z) = dite{0}(Exists_2(z), Eq_3(z), instDecidableEq(z, ofNat_2), (hz : Eq_3(z)) ↦ ndrec{0, 1}(Complex, ofNat_2, (z_2 as "z" : Complex) ↦ Exists_2(z_2), step_2, z, symmetry{1}(Complex, z, ofNat_2, hz)))
+  abbreviate condition_2 = ∀ (a : Complex), Complex
+  abbreviate EqOn_1 = EqOn{0, 0}(Complex, Complex, riemannZeta, ofNat{0}(condition_2, 0, toOfNat0{0}(condition_2, Pi_instZero{0, 0}(Complex, (a : Complex) ↦ Complex, (i : Complex) ↦ NegZeroClass_toZero_1))))
+  abbreviate EqOn_2 = EqOn_1(compl_1)
+  abbreviate map_5 = (x : Complex) ↦ Ne_2(x)(ofNat_7)
+  abbreviate toTopologicalSpace_4 = toTopologicalSpace_1(toUniformSpace_1(toPseudoMetricSpace_1(toSeminormedRing_1(toSeminormedCommRing_1(NormedField_toNormedCo_1(toNormedField{0}(Complex, toNontriviallyNormedFi_1)))))))
+  abbreviate codiscreteWithin_1 = codiscreteWithin{0}(Complex, toTopologicalSpace_4, compl_1)
+  abbreviate Eventually_4 = Eventually_1(map_5, codiscreteWithin_1)
+  abbreviate Or_1 = Or(EqOn_2, Eventually_4)
+  abbreviate eqOn_zero_or_eventuall_1 = eqOn_zero_or_eventually_ne_zero_of_preconnected{0, 0}(Complex, toNontriviallyNormedFi_1, Complex, instNormedAddCommGroup, NonUnitalCStarAlgebra_toNormedSpace{0}(Complex, toNonUnitalCStarAlgebra{0}(Complex, toNonUnitalCommCStarAlgebra{0}(Complex, instCommCStarAlgebraComplex))), riemannZeta, compl_1)
+  abbreviate Exists_3(z) = Exists_1((t : Set_1) ↦ And(mem_6(nhds_2(z), t), Finite_2(t)))
+  abbreviate step_3(hzero) = have this : Eq_1(riemannZeta(ofNat_5), ofNat_9) = hzero(ofNat_5, of_eq_true(mem_3, trans_1(mem_3, Not_1, True, mem_compl_iff_simp_1{0}(Complex, singleton_1, ofNat_5), trans_4))) in riemannZeta_ne_zero_of_one_lt_re(ofNat_5, of_eq_true(lt_2, trans_1(lt_2, True, True, one_lt_ofNat_simp_1_1(2, instAtLeastTwoHAddOfNa_1), eq_true_1)), this)
+  abbreviate nhds_4 = nhds_1(toTopologicalSpace_4)
+  abbreviate ofPred_4 = ofPred_1(map_5)
+  abbreviate sdiff_1 = sdiff{0}(Set_1, instSDiff{0}(Complex), compl_1, ofPred_4)
+  abbreviate Finite_3(t) = Finite_1(inter_2(t)(sdiff_1))
+  abbreviate And_1(z, t) = And(mem_6(nhds_4(z), t), Finite_3(t))
+  abbreviate map_6(z) = (t : Set_1) ↦ And_1(z, t)
+  abbreviate Exists_casesOn_1(z) = Exists_casesOn{1}(Set_1, map_6(z), (x : Exists_1(map_6(z))) ↦ Exists_1((t : Set_1) ↦ And(mem_6(nhds_2(z), t), Finite_2(t))))
+  abbreviate mem_15 = mem_6(codiscreteWithin_1, ofPred_4)
+  abbreviate condition_3 = ∀ (z : Complex), ∀ (a : mem_5(z)), Exists_1((t : Set_1) ↦ And(mem_6(nhds_4(z), t), Finite_3(t)))
+  abbreviate propext_1 = propext(mem_15, condition_3, codiscreteWithin_iff_locallyFiniteComplementWithin{0}(Complex, toTopologicalSpace_4, toT1Space_1(toTopologicalSpace_4, toT5Space_1(toTopologicalSpace_4, instT6SpaceOfMetrizabl_1(toTopologicalSpace_4, metrizableSpace_1))), ofPred_4, compl_1))
+  abbreviate mp_2(hcod) = mp{0}(mem_15, condition_3, congrArg_1(mem_15, condition_3, map_4, propext_1), mp{0}(Eventually_4, mem_15, congrArg_1(Eventually_4, mem_15, map_4, eq_1{0}(Complex, map_5, codiscreteWithin_1)), hcod))
+  abbreviate mem_16(z, t) = mem_6(nhds_4(z), t)
+  abbreviate Finite_4(t) = Finite_1(inter_1(t, sdiff_1))
+  abbreviate mem_17(z) = mem_6(nhds_2(z))
+  abbreviate inter_4(t) = inter_1(t)
+  abbreviate inter_5(t) = inter_4(t)(ofPred_2)
+  abbreviate mem_18(t, s) = mem_1(t, s)
+  abbreviate casesOn_3(t, s, a) = casesOn{0}(mem_18(t, s), mem_11(s), (x : mem_1(inter_1(t, ofPred_2), s)) ↦ mem_1(inter_1(t, sdiff_1), s), a)
+  abbreviate Not_2(s) = Not(mem_1(ofPred_4, s))
+  abbreviate riemannZeta_4(s) = riemannZeta(s)
+  abbreviate Eq_8(s) = Eq_1(riemannZeta_4(s), ofNat_7)
+  abbreviate mpr_1(s, hs0) = mpr{0}(Not_2(s), Eq_8(s), id{0}(Eq{1}(Prop, Not_2(s), Eq_8(s)), not_not_simp_1(Eq_8(s), instDecidableEq(riemannZeta_4(s), ofNat_7))), hs0)
+  abbreviate intro_2(t, s, hst, hs1, hs0) = intro(mem_1(t, s), mem_1(sdiff_1, s), hst, intro(mem_2(s), Not_2(s), hs1, mpr_1(s, hs0)))
+  abbreviate map_7(t, s, hst) = (right_2 as "right" : mem_13(s)) ↦ casesOn_1(s)((x : mem_14(s)) ↦ mem_1(inter_1(t, sdiff_1), s), right_2, (hs1 : Ne_5(s)) ↦ (hs0 : Eq_7(s)) ↦ intro_2(t, s, hst, hs1, hs0))
+  abbreviate subset_2(t, hfin) = subset_1(inter_4(t)(sdiff_1), hfin, inter_5(t), (strict s : Complex) ↦ (a : mem_1(inter_1(t, ofPred_2), s)) ↦ casesOn_3(t, s, a)((hst : mem_18(t, s)) ↦ map_7(t, s, hst)))
+  abbreviate Exists_intro_2(z, t, ht, hfin) = Exists_intro_1((t_2 as "t" : Set_1) ↦ And(mem_6(nhds_2(z), t_2), Finite_2(t_2)), t, intro(mem_17(z)(t), Finite_1(inter_5(t)), ht, subset_2(t, hfin)))
+  abbreviate casesOn_4(z, t, h) = casesOn{0}(mem_16(z, t), Finite_4(t), (x : And(mem_16(z, t), Finite_4(t))) ↦ Exists_1((t_2 as "t" : Set_1) ↦ And(mem_17(z)(t_2), Finite_2(t_2))), h, (ht : mem_16(z, t)) ↦ (hfin : Finite_1(inter_1(t, sdiff_1))) ↦ Exists_intro_2(z, t, ht, hfin))
+  abbreviate Or_casesOn_1(z, hz, hcod) = Or_casesOn(EqOn_2, Eventually_4, (x : Or_1) ↦ Exists_3(z), hcod, (hzero : EqOn_2) ↦ elim{0}(Exists_3(z), step_3(hzero)), (hcod_2 as "hcod" : Eventually_4) ↦ Exists_casesOn_1(z)(mp_2(hcod_2)(z, hz), (t : Set_1) ↦ (h : And_1(z, t)) ↦ casesOn_4(z, t, h)))
+  abbreviate map_8 = (z : Complex) ↦ dite_1(z)((hz : Not(Eq_3(z))) ↦ have hcod : Or_1 = eqOn_zero_or_eventuall_1(riemannZeta_analyticOnNhd_compl_one, isPreconnected{0}(Complex, toTopologicalSpace_2, compl_1, isConnected_compl_one)) in Or_casesOn_1(z, hz, hcod))
+  by map_8
+end
+
+-- ∀ (T₁ T₂ : ℝ), ({ρ | Zeta23.IsNontrivialZero ρ} ∩ {ρ | T₁ < ρ.im ∧ ρ.im ≤ T₂}).Finite
+theorem finite_window_holds as "Zeta23.ZetaSeam.finite_window_holds"
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate Finite_1 = Finite{0}(Complex)
+  abbreviate inter_1 = inter{0}(Set_1, instInter{0}(Complex))
+  abbreviate ofPred_1 = ofPred{0}(Complex)
+  abbreviate ofPred_3 = ofPred_1((rho as "ρ" : Complex) ↦ IsNontrivialZero(rho))
+  abbreviate inter_2 = inter_1(ofPred_3)
+  abbreviate lt_1 = lt{0}(Real, instLT)
+  abbreviate im_1(rho) = im(rho)
+  abbreviate le_1 = le{0}(Real)
+  abbreviate le_2 = le_1(instLE)
+  abbreviate le_3(rho) = le_2(im_1(rho))
+  abbreviate condition_1(T) = ∀ (T_2 as "T₂" : Real), Finite_1(inter_2(ofPred_1((rho as "ρ" : Complex) ↦ And(lt_1(T, im_1(rho)), le_3(rho)(T_2)))))
+  show ∀ (T as "T₁" : Real), condition_1(T)
+proof
+  abbreviate Ne_1 = Ne{1}(Complex)
+  abbreviate ofNat_1 = ofNat{0}(Complex)
+  abbreviate ofNat_2 = ofNat_1(1, toOfNat1{0}(Complex, Complex_instOne))
+  abbreviate mem_1 = mem{0, 0}(Complex)
+  abbreviate mem_2 = mem_1(Set_1, Set_instMembership{0}(Complex))
+  abbreviate ofNat_3 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Complex, 2, Complex_instNatCast, instAtLeastTwoHAddOfNat(ofNat_3(1, instOfNatNat(1)), instNeZeroSucc(ofNat_3(0, instOfNatNat(0)))))
+  abbreviate Eq_1 = Eq{1}(Complex)
+  abbreviate toTopologicalSpace_1 = toTopologicalSpace{0}(Complex, toUniformSpace{0}(Complex, toPseudoMetricSpace{0}(Complex, toSeminormedRing{0}(Complex, toSeminormedCommRing{0}(Complex, toNormedCommRing{0}(Complex, instCommCStarAlgebraComplex))))))
+  abbreviate ofNat_4 = ofNat{0}(Real)
+  abbreviate mem_3 = mem{0, 0}(Set_1, Filter{0}(Complex), instMembership{0}(Complex))
+  abbreviate nhds_1 = nhds{0}(Complex, toTopologicalSpace_1)
+  abbreviate ofNat_5 = ofNat_1(0, toOfNat0{0}(Complex, instZero))
+  abbreviate ofPred_2 = ofPred_1((rho as "ρ" : Complex) ↦ And(Ne_1(rho, ofNat_2), Eq_1(riemannZeta(rho), ofNat_5)))
+  abbreviate map_1(z) = (t : Set_1) ↦ And(mem_3(nhds_1(z), t), Finite_1(inter_1(t, ofPred_2)))
+  abbreviate Icc_1 = Icc{0}(Real, instPreorder)
+  abbreviate ofNat_6 = ofNat_4(0, toOfNat0{0}(Real, Real_instZero))
+  abbreviate ofNat_7 = ofNat_4(1, toOfNat1{0}(Real, Real_instOne))
+  abbreviate Icc_2 = Icc_1(ofNat_6, ofNat_7)
+  abbreviate reProdIm_1 = reProdIm(Icc_2)
+  abbreviate toTopologicalSpace_2 = toTopologicalSpace{0}(Real, toUniformSpace{0}(Real, pseudoMetricSpace))
+  abbreviate isCompact_Icc_1 = isCompact_Icc{0}(Real, toTopologicalSpace_2, instPreorder, toCompactIccSpace{0}(Real, instConditionallyCompleteLinearOrder, toTopologicalSpace_2, instOrderTopologyReal))
+  abbreviate mem_4(z) = mem_3(nhds_1(z))
+  abbreviate term_1(t, z) = t(z)
+  abbreviate Finset_1 = Finset{0}(Complex)
+  abbreviate instSetLike_1 = instSetLike{0}(Complex)
+  abbreviate mem_5 = mem_1(Finset_1, SetLike_instMembership{0, 0}(Finset_1, Complex, instSetLike_1))
+  abbreviate mem_6(t, x) = mem_5(t, x)
+  abbreviate le_4 = le{0}(Set_1, Set_instLE{0}(Complex))
+  abbreviate iUnion_1 = iUnion{0, 1}(Complex, Complex)
+  abbreviate iUnion_2 = iUnion{0, 0}(Complex)
+  abbreviate And_1(K, t, t_2) = And(∀ (x : Complex), ∀ (a : mem_6(t_2, x)), mem_2(K, x), le_4(K, iUnion_1((x : Complex) ↦ iUnion_2(mem_6(t_2, x), (h : mem_6(t_2, x)) ↦ t(x)))))
+  abbreviate map_2(K, t) = (t_2 as "t" : Finset_1) ↦ And_1(K, t, t_2)
+  abbreviate map_3(T, T_2, K, t) = (x : Exists{1}(Finset_1, map_2(K, t))) ↦ Finite_1(inter_2(ofPred_1((rho as "ρ" : Complex) ↦ And(lt_1(T, im_1(rho)), le_3(rho)(T_2)))))
+  abbreviate term_2(t, z) = t(z)
+  abbreviate map_4(K, t, x, z) = (x_2 as "x" : mem_2(K, z)) ↦ ((z_2 as "z" : Complex) ↦ left(mem_4(z_2)(term_2(t, z_2)), Finite_1(inter_1(term_2(t, z_2), ofPred_2)), x(z_2)))(z)
+  abbreviate mem_7(I, x) = mem_5(I, x)
+  abbreviate condition_2(K, I) = ∀ (x : Complex), ∀ (a : mem_7(I, x)), mem_2(K, x)
+  abbreviate le_5(K, t, I) = le_4(K, iUnion_1((x : Complex) ↦ iUnion_2(mem_7(I, x), (h : mem_7(I, x)) ↦ t(x))))
+  abbreviate map_5(T, T_2, K, t, I) = (x : And(condition_2(K, I), le_5(K, t, I))) ↦ Finite_1(inter_2(ofPred_1((rho as "ρ" : Complex) ↦ And(lt_1(T, im_1(rho)), le_3(rho)(T_2)))))
+  abbreviate mem_8(I, x) = mem_5(I, x)
+  abbreviate mem_9(I, z) = mem_5(I, z)
+  abbreviate coe_1 = coe{0, 0}(Finset_1, Complex, instSetLike_1)
+  abbreviate term_3(t, z) = t(z)
+  abbreviate map_6(t, x, I, z) = (x_2 as "x" : mem_2(coe_1(I), z)) ↦ ((z_2 as "z" : Complex) ↦ right(mem_4(z_2)(term_3(t, z_2)), Finite_1(inter_1(term_3(t, z_2), ofPred_2)), x(z_2)))(z)
+  abbreviate biUnion_1(t, x, I) = biUnion{0, 0}(Complex, Complex, coe_1(I), finite_toSet{0}(Complex, I), (z : Complex) ↦ inter_1(t(z), ofPred_2), (z : Complex) ↦ map_6(t, x, I, z))
+  abbreviate mem_10(I, z) = mem_5(I, z)
+  abbreviate subset_1(t, I, hfinU) = subset{0}(Complex, iUnion_1((z : Complex) ↦ iUnion_2(mem_10(I, z), (h : mem_10(I, z)) ↦ inter_1(t(z), ofPred_2))), hfinU)
+  abbreviate mem_11(T, T_2, rho) = mem_2(inter_2(ofPred_1((rho_2 as "ρ" : Complex) ↦ And(lt_1(T, im_1(rho_2)), le_3(rho_2)(T_2)))), rho)
+  abbreviate mem_12(rho) = mem_2(ofPred_3, rho)
+  abbreviate ofPred_4(T, T_2) = ofPred_1((rho as "ρ" : Complex) ↦ And(lt_1(T, im_1(rho)), le_3(rho)(T_2)))
+  abbreviate mem_13(I, z) = mem_5(I, z)
+  abbreviate mem_14(t, I, rho) = mem_2(iUnion_1((z : Complex) ↦ iUnion_2(mem_13(I, z), (h : mem_13(I, z)) ↦ inter_1(t(z), ofPred_2))), rho)
+  abbreviate lt_2(T) = lt_1(T)
+  abbreviate im_2(rho) = im(rho)
+  abbreviate lt_3(T, rho) = lt_2(T)(im_2(rho))
+  abbreviate mem_15(I, z) = mem_5(I, z)
+  abbreviate mem_16(t, I, rho) = mem_2(iUnion_1((z : Complex) ↦ iUnion_2(mem_15(I, z), (h : mem_15(I, z)) ↦ inter_1(t(z), ofPred_2))), rho)
+  abbreviate map_7(T, T_2, t, I, rho) = (x : mem_2(ofPred_1((rho_2 as "ρ" : Complex) ↦ And(lt_1(T, im_1(rho_2)), le_3(rho_2)(T_2))), rho)) ↦ mem_16(t, I, rho)
+  abbreviate preimage_1 = preimage{0, 0}(Complex, Real)
+  abbreviate le_6 = le_1(toLE{0}(Real, instPreorder))
+  abbreviate re_1(rho) = re(rho)
+  abbreviate lt_le_1 = lt_le{0}(Real, instPreorder)
+  abbreviate lt_4 = lt_1(ofNat_6)
+  abbreviate lt_5(rho) = lt_4(re_1(rho))
+  abbreviate lt_6(rho) = lt_1(re_1(rho), ofNat_7)
+  abbreviate right_1(rho, hrho) = right(Eq_1(riemannZeta(rho), ofNat_5), And(lt_5(rho), lt_6(rho)), hrho)
+  abbreviate intro_1(rho, hrho) = intro(le_6(ofNat_6, re_1(rho)), le_6(re_1(rho), ofNat_7), lt_le_1(ofNat_6, re_1(rho), left(lt_5(rho), lt_6(rho), right_1(rho, hrho))))
+  abbreviate intro_2(T, T_2, rho, hrho) = intro(mem_2(preimage_1(re, Icc_2), rho), mem_2(preimage_1(im, Icc_1(T, T_2)), rho), intro_1(rho, hrho)(lt_le_1(re_1(rho), ofNat_7, right(lt_5(rho), lt_6(rho), right_1(rho, hrho)))))
+  abbreviate im_3(rho) = im(rho)
+  abbreviate mem_17(I, i) = mem_5(I, i)
+  abbreviate term_4(t, i) = t(i)
+  abbreviate Exists_1(t, I, rho, i) = Exists{0}(mem_17(I, i), (j : mem_17(I, i)) ↦ mem_2(term_4(t, i), rho))
+  abbreviate map_8(t, I, rho) = (i : Complex) ↦ Exists_1(t, I, rho, i)
+  abbreviate Exists_2 = Exists{1}(Complex)
+  abbreviate Exists_3(t, I, rho) = Exists_2(map_8(t, I, rho))
+  abbreviate mem_18(I) = mem_5(I)
+  abbreviate mem_19(I, z) = mem_18(I)(z)
+  abbreviate mem_20(t, I, rho) = mem_2(iUnion_1((z : Complex) ↦ iUnion_2(mem_19(I, z), (h : mem_19(I, z)) ↦ inter_1(t(z), ofPred_2))), rho)
+  abbreviate map_9(t, I, i) = (j : mem_17(I, i)) ↦ term_4(t, i)
+  abbreviate mem_iUnion_1 = mem_iUnion{0, 1, 0}(Complex, Complex)
+  abbreviate Iff_mp_1(t, I, rho) = Iff_mp(mem_2(iUnion_1((i : Complex) ↦ iUnion_2(mem_17(I, i), map_9(t, I, i))), rho), Exists_3(t, I, rho), mem_iUnion_1(mem_5(I), rho, (i : Complex) ↦ map_9(t, I, i)))
+  abbreviate mem_21(I, z) = mem_18(I)(z)
+  abbreviate mem_22(t, rho, z) = mem_2(t(z), rho)
+  abbreviate map_10(t, I, rho, z) = (j : mem_21(I, z)) ↦ mem_22(t, rho, z)
+  abbreviate mem_23(I) = mem_5(I)
+  abbreviate mem_24(I, z) = mem_23(I)(z)
+  abbreviate mem_25(t, I, rho) = mem_2(iUnion_1((z : Complex) ↦ iUnion_2(mem_24(I, z), (h : mem_24(I, z)) ↦ inter_1(t(z), ofPred_2))), rho)
+  abbreviate mem_26(I, i) = mem_5(I, i)
+  abbreviate inter_3(t, i) = inter_1(t(i), ofPred_2)
+  abbreviate map_11(t, I, rho) = (i : Complex) ↦ Exists{0}(mem_26(I, i), (j : mem_26(I, i)) ↦ mem_2(inter_3(t, i), rho))
+  abbreviate Iff_mpr_1(t, I, rho) = Iff_mpr(mem_2(iUnion_1((i : Complex) ↦ iUnion_2(mem_26(I, i), (j : mem_26(I, i)) ↦ inter_3(t, i))), rho), Exists_2(map_11(t, I, rho)), mem_iUnion_1(mem_23(I), rho, (z : Complex) ↦ (h : mem_26(I, z)) ↦ inter_3(t, z)))
+  abbreviate mem_27(I, z) = mem_23(I)(z)
+  abbreviate Ne_2(rho) = Ne_1(rho, ofNat_2)
+  abbreviate Eq_2(rho) = Eq_1(riemannZeta(rho), ofNat_5)
+  abbreviate hMul_1(n) = hMul{0, 0, 0}(Complex, Complex, Complex, instHMul{0}(Complex, instMul), neg{0}(Complex, instNeg, ofNat_1(2, instOfNatAtLeastTwo_1)), hAdd{0, 0, 0}(Complex, Complex, Complex, instHAdd{0}(Complex, instAdd), cast{0}(Complex, Complex_instNatCast, n), ofNat_2))
+  abbreviate intro_3(rho, hrho) = intro(Ne_2(rho), Eq_2(rho), right(Not(Exists{1}(Nat, (n : Nat) ↦ Eq_1(rho, hMul_1(n)))), Ne_2(rho), not_trivial(rho, hrho)))
+  abbreviate re_2(rho) = re(rho)
+  abbreviate intro_4(t, rho, hrho, z, hrhoz) = intro(mem_2(t(z), rho), mem_2(ofPred_2, rho), hrhoz, intro_3(rho, hrho)(left(Eq_2(rho), And(lt_4(re_2(rho)), lt_1(re_2(rho), ofNat_7)), hrho)))
+  abbreviate Exists_intro_1(t, I, rho, hrho, z, hzI, hrhoz) = Exists_intro{0}(mem_27(I, z), (j : mem_27(I, z)) ↦ mem_2(inter_1(t(z), ofPred_2), rho), hzI, intro_4(t, rho, hrho, z, hrhoz))
+  abbreviate Exists_casesOn_1(t, I, rho, hrho, z, h) = Exists_casesOn{0}(mem_21(I, z), map_10(t, I, rho, z), (x : Exists{0}(mem_21(I, z), map_10(t, I, rho, z))) ↦ mem_25(t, I, rho), h, (hzI : mem_21(I, z)) ↦ (hrhoz as "hρz" : mem_22(t, rho, z)) ↦ Iff_mpr_1(t, I, rho)(Exists_intro{1}(Complex, map_11(t, I, rho), z, Exists_intro_1(t, I, rho, hrho, z, hzI, hrhoz))))
+  abbreviate step_1(T, T_2, K, t, I, hcover, rho, hrho, hT, hT_2) = have hrhoK as "hρK" : mem_2(K, rho) = intro_2(T, T_2, rho, hrho)(intro(le_6(T, im_3(rho)), le_6(im_3(rho), T_2), lt_le_1(T, im_3(rho), hT), hT_2)) in Exists_casesOn{1}(Complex, map_8(t, I, rho), (x : Exists_3(t, I, rho)) ↦ mem_20(t, I, rho), Iff_mp_1(t, I, rho)(hcover(rho, hrhoK)), (z : Complex) ↦ (h : Exists_1(t, I, rho, z)) ↦ Exists_casesOn_1(t, I, rho, hrho, z, h))
+  abbreviate map_12(T, T_2, K, t, I, hcover, rho, hrho) = (right_2 as "right" : mem_2(ofPred_1((rho_2 as "ρ" : Complex) ↦ And(lt_2(T)(im_1(rho_2)), le_3(rho_2)(T_2))), rho)) ↦ casesOn{0}(lt_3(T, rho), le_2(im_2(rho), T_2), map_7(T, T_2, t, I, rho), right_2, (hT as "hT₁" : lt_3(T, rho)) ↦ (hT_2 as "hT₂" : le_2(im(rho), T_2)) ↦ step_1(T, T_2, K, t, I, hcover, rho, hrho, hT, hT_2))
+  abbreviate map_13(T, T_2, K, t, I, hcover, rho) = (a : mem_11(T, T_2, rho)) ↦ casesOn{0}(mem_12(rho), mem_2(ofPred_4(T, T_2), rho), (x : mem_2(inter_2(ofPred_4(T, T_2)), rho)) ↦ mem_14(t, I, rho), a, (hrho as "hρ" : mem_12(rho)) ↦ map_12(T, T_2, K, t, I, hcover, rho, hrho))
+  abbreviate subset_2(T, T_2, K, t, I, hcover, hfinU) = subset_1(t, I, hfinU)(inter_2(ofPred_1((rho as "ρ" : Complex) ↦ And(lt_1(T, im_1(rho)), le_3(rho)(T_2)))), (strict rho as "ρ" : Complex) ↦ map_13(T, T_2, K, t, I, hcover, rho))
+  abbreviate step_2(T, T_2, K, t, x, I, hcover) = have hfinU : Finite_1(iUnion_1((z : Complex) ↦ iUnion_2(mem_9(I, z), (h : mem_9(I, z)) ↦ inter_1(t(z), ofPred_2)))) = biUnion_1(t, x, I) in subset_2(T, T_2, K, t, I, hcover, hfinU)
+  abbreviate casesOn_1(T, T_2, K, t, x, I, h) = casesOn{0}(condition_2(K, I), le_5(K, t, I), map_5(T, T_2, K, t, I), h, (left_2 as "left" : condition_2(K, I)) ↦ (hcover : le_4(K, iUnion_1((x_2 as "x" : Complex) ↦ iUnion_2(mem_8(I, x_2), (h_2 as "h" : mem_8(I, x_2)) ↦ t(x_2))))) ↦ step_2(T, T_2, K, t, x, I, hcover))
+  abbreviate Exists_casesOn_2(T, T_2, K, hKc, t, x) = Exists_casesOn{1}(Finset_1, map_2(K, t), map_3(T, T_2, K, t), elim_nhds_subcover{0}(Complex, toTopologicalSpace_1, K, hKc, t, (z : Complex) ↦ map_4(K, t, x, z)), (I : Finset_1) ↦ (h : And_1(K, t, I)) ↦ casesOn_1(T, T_2, K, t, x, I, h))
+  abbreviate riemannZeta_zeros_loca_1(z) = riemannZeta_zeros_locallyFinite(z)
+  abbreviate map_14(T, T_2, K, hKc) = ((t : ∀ (z : Complex), Set_1) ↦ (x : ∀ (z : Complex), And(mem_4(z)(term_1(t, z)), Finite_1(inter_1(term_1(t, z), ofPred_2)))) ↦ Exists_casesOn_2(T, T_2, K, hKc, t, x))((z : Complex) ↦ choose{1}(Set_1, map_1(z), riemannZeta_zeros_loca_1(z)))
+  abbreviate step_3(T, T_2, K) = have hKc : IsCompact{0}(Complex, toTopologicalSpace_1, K) = IsCompact_reProdIm(Icc_2, Icc_1(T, T_2), isCompact_Icc_1(ofNat_6, ofNat_7), isCompact_Icc_1(T, T_2)) in map_14(T, T_2, K, hKc)((z : Complex) ↦ choose_spec{1}(Set_1, map_1(z), riemannZeta_zeros_loca_1(z)))
+  abbreviate step_4(T, T_2) = let K : Set_1 = reProdIm_1(Icc_1(T, T_2)) in have hK : Eq{1}(Set_1, K, reProdIm_1(Icc_1(T, T_2))) = reflexivity{1}(Set_1, K) in step_3(T, T_2, K)
+  by (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ step_4(T, T_2)
+end
+
+-- ∀ (ρ : ℂ), Zeta23.IsNontrivialZero ρ → 1 ≤ Zeta23.zeroMult ρ
+theorem one_le_mult_holds as "Zeta23.ZetaSeam.one_le_mult_holds"
+  abbreviate ofNat_3 = ofNat{0}(Nat)
+  abbreviate ofNat_4 = ofNat_3(1, instOfNatNat(1))
+  abbreviate IsNontrivialZero_1(rho) = IsNontrivialZero(rho)
+  abbreviate le_1 = le{0}(Nat, instLENat, ofNat_4)
+  show ∀ (rho as "ρ" : Complex), ∀ (a : IsNontrivialZero_1(rho)), le_1(zeroMult(rho))
+proof
+  abbreviate ofNat_1 = ofNat{0}(Complex)
+  abbreviate ofNat_2 = ofNat_1(1, toOfNat1{0}(Complex, Complex_instOne))
+  abbreviate Ne_1 = Ne{1}(ENat)
+  abbreviate toNontriviallyNormedFi_1 = toNontriviallyNormedField{0}(Complex, instDenselyNormedField)
+  abbreviate NonUnitalCStarAlgebra__1 = NonUnitalCStarAlgebra_toNormedSpace{0}(Complex, toNonUnitalCStarAlgebra{0}(Complex, toNonUnitalCommCStarAlgebra{0}(Complex, instCommCStarAlgebraComplex)))
+  abbreviate analyticOrderAt_1 = analyticOrderAt{0, 0}(Complex, Complex, toNontriviallyNormedFi_1, instNormedAddCommGroup, NonUnitalCStarAlgebra__1, riemannZeta)
+  abbreviate top_1 = top{0}(ENat, instTopENat)
+  abbreviate ofNat_5 = ofNat_3(0, instOfNatNat(0))
+  abbreviate Eq_1 = Eq{1}(Complex)
+  abbreviate ofNat_6 = ofNat{0}(ENat, 0, toOfNat0{0}(ENat, MulZeroClass_toZero{0}(ENat, instMulZeroClassOfSemiring{0}(ENat, toSemiring{0}(ENat, instCommSemiringENat)))))
+  abbreviate Eq_2 = Eq{1}(Prop)
+  abbreviate congrArg_1 = congrArg{1, 1}(ENat, Prop)
+  abbreviate Eq_3 = Eq{1}(ENat)
+  abbreviate ofNat_7 = ofNat_1(0)
+  abbreviate toOfNat0_1 = toOfNat0{0}(Complex)
+  abbreviate toOfNat0_2 = toOfNat0_1(NegZeroClass_toZero{0}(Complex, toNegZeroClass{0}(Complex, toSubNegZeroMonoid{0}(Complex, toSubtractionMonoid{0}(Complex, toDivisionAddCommMonoid{0}(Complex, toAddCommGroup{0}(Complex, instNormedAddCommGroup)))))))
+  abbreviate ofNat_8 = ofNat{0}(Real)
+  abbreviate Eq_4(rho) = Eq_1(riemannZeta(rho))
+  abbreviate lt_1 = lt{0}(Real, instLT)
+  abbreviate Exists_1 = Exists{1}(Nat)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Complex, Complex, Complex, instHMul{0}(Complex, instMul), neg{0}(Complex, instNeg, ofNat_1(2, instOfNatAtLeastTwo{0}(Complex, 2, Complex_instNatCast, instAtLeastTwoHAddOfNat(ofNat_4, instNeZeroSucc(ofNat_5))))))
+  abbreviate Ne_2(rho) = Ne{1}(Complex, rho, ofNat_2)
+  abbreviate Eq_5(rho, n) = Eq_1(rho, hMul_1(hAdd{0, 0, 0}(Complex, Complex, Complex, instHAdd{0}(Complex, instAdd), cast{0}(Complex, Complex_instNatCast, n), ofNat_2)))
+  abbreviate AnalyticAt_1 = AnalyticAt{0, 0, 0}(Complex, Complex, Complex, toNontriviallyNormedFi_1, instNormedAddCommGroup, NonUnitalCStarAlgebra__1, instNormedAddCommGroup, NonUnitalCStarAlgebra__1, riemannZeta)
+  abbreviate Ne_3(rho) = Ne_1(analyticOrderAt_1(rho), ofNat_6)
+  abbreviate Iff_mpr_1(rho, han) = Iff_mpr(Ne_3(rho), Eq_4(rho)(ofNat_7(toOfNat0_2)), analyticOrderAt_ne_zero{0, 0}(Complex, Complex, toNontriviallyNormedFi_1, instNormedAddCommGroup, NonUnitalCStarAlgebra__1, riemannZeta, rho, han))
+  abbreviate re_1(rho) = re(rho)
+  abbreviate And_1(rho) = And(lt_1(ofNat_8(0, toOfNat0{0}(Real, Real_instZero)), re_1(rho)), lt_1(re_1(rho), ofNat_8(1, toOfNat1{0}(Real, Real_instOne))))
+  abbreviate cast_1 = cast{0}(ENat, ENat_instNatCast)
+  abbreviate analyticOrderAt_2(rho) = analyticOrderAt_1(rho)
+  abbreviate Eq_6(rho, m) = Eq_3(cast_1(m), analyticOrderAt_2(rho))
+  abbreviate map_1(rho) = (m : Nat) ↦ Eq_6(rho, m)
+  abbreviate Exists_2(rho) = Exists_1(map_1(rho))
+  abbreviate analyticOrderAt_3(rho) = analyticOrderAt_1(rho)
+  abbreviate Exists_casesOn_1(rho, hnetop) = Exists_casesOn{1}(Nat, map_1(rho), (x : Exists_2(rho)) ↦ le_1(toNat(analyticOrderAt_2(rho))), Iff_mp(Ne_1(analyticOrderAt_3(rho), top_1), Exists_2(rho), ne_top_iff_exists(analyticOrderAt_3(rho)), hnetop))
+  abbreviate analyticOrderAt_4(rho) = analyticOrderAt_1(rho)
+  abbreviate le_2(rho) = le_1(toNat(analyticOrderAt_4(rho)))
+  abbreviate cast_2(n) = cast_1(n)
+  abbreviate toNat_1(n) = toNat(cast_2(n))
+  abbreviate le_3(n) = le_1(toNat_1(n))
+  abbreviate symmetry_1 = symmetry{1}(ENat)
+  abbreviate id_1(rho, n, hn) = id{0}(Eq_2(le_2(rho), le_3(n)), congrArg_1(analyticOrderAt_4(rho), cast_2(n), (a as "_a" : ENat) ↦ le_1(toNat(a)), symmetry_1(cast_2(n), analyticOrderAt_4(rho), hn)))
+  abbreviate le_4(n) = le_1(n)
+  abbreviate mpr_1(n) = mpr{0}(le_3(n), le_4(n), id{0}(Eq_2(le_3(n), le_4(n)), congrArg{1, 1}(Nat, Prop, toNat_1(n), n, le_1, toNat_coe(n))))
+  abbreviate cast_3(n) = cast_1(n)
+  abbreviate Ne_4(n) = Ne_1(cast_3(n), ofNat_6)
+  abbreviate Eq_7(n) = Eq{1}(Nat, n, ofNat_5)
+  abbreviate mp_1(n) = mp{0}(Ne_4(n), Not(Eq_7(n)), congrArg{1, 1}(Prop, Prop, Eq_3(cast_3(n), ofNat_6), Eq_7(n), Not, one_le_mult_holds_simp_1_1{0}(ENat, instAddMonoidWithOneENat, instCharZeroENat, n)))
+  abbreviate analyticOrderAt_5(rho) = analyticOrderAt_1(rho)
+  abbreviate mp_2(rho, n, hn) = mp{0}(Ne_1(analyticOrderAt_5(rho), ofNat_6), Ne_4(n), congrArg_1(analyticOrderAt_5(rho), cast_3(n), (a as "_a" : ENat) ↦ Ne_1(a, ofNat_6), symmetry_1(cast_3(n), analyticOrderAt_5(rho), hn)))
+  abbreviate mpr_2(rho, hne0, n, hn) = mpr_1(n)(byContradiction(le_4(n), decLe(ofNat_4, n), (a : Not(le_4(n))) ↦ one_le_mult_holds_proof_1_2(n, mp_1(n)(mp_2(rho, n, hn)(hne0)), a)))
+  abbreviate step_1(rho, hrho1, hne0) = have hnetop : Ne_1(analyticOrderAt_1(rho), top_1) = analyticOrderAt_riemannZeta_ne_top(rho, hrho1) in id{0}(le_1(zeroMult(rho)), Exists_casesOn_1(rho, hnetop)((n : Nat) ↦ (hn : Eq_6(rho, n)) ↦ mpr{0}(le_2(rho), le_3(n), id_1(rho, n, hn), mpr_2(rho, hne0, n, hn))))
+  abbreviate step_2(rho, h, hrho1) = have han : AnalyticAt_1(rho) = riemannZeta_analyticOnNhd_compl_one(rho, hrho1) in have hne0 : Ne_3(rho) = Iff_mpr_1(rho, han)(left(Eq_4(rho)(ofNat_7(toOfNat0_1(instZero))), And_1(rho), h)) in step_1(rho, hrho1, hne0)
+  abbreviate map_2 = (rho as "ρ" : Complex) ↦ (h : IsNontrivialZero_1(rho)) ↦ have hrho1 as "hρ1" : Ne_2(rho) = right(Not(Exists_1((n : Nat) ↦ Eq_5(rho, n))), Ne_2(rho), not_trivial(rho, h)) in step_2(rho, h, hrho1)
+  by map_2
+end
+
+-- (∀ (ρ : ℂ), Zeta23.IsNontrivialZero ρ → Zeta23.IsNontrivialZero (Zeta23.reflect ρ)) →
+--   (∀ (ρ : ℂ), Zeta23.IsNontrivialZero ρ → Zeta23.zeroMult (Zeta23.reflect ρ) = Zeta23.zeroMult ρ) →
+--     Zeta23.ZetaSeam
+theorem of_reflect as "Zeta23.ZetaSeam.of_reflect"
+  abbreviate IsNontrivialZero_1(rho) = IsNontrivialZero(rho)
+  abbreviate reflect_1(rho) = reflect(rho)
+  abbreviate condition_1 = ∀ (rho as "ρ" : Complex), ∀ (a : IsNontrivialZero_1(rho)), IsNontrivialZero(reflect_1(rho))
+  abbreviate condition_2 = ∀ (rho as "ρ" : Complex), ∀ (a : IsNontrivialZero_1(rho)), Eq{1}(Nat, zeroMult(reflect_1(rho)), zeroMult(rho))
+  show ∀ (h as "h₁" : condition_1), ∀ (h_2 as "h₂" : condition_2), ZetaSeam
+proof
+  by (h as "h₁" : condition_1) ↦ (h_2 as "h₂" : condition_2) ↦ mk(one_le_mult_holds, h, h_2, finite_window_holds)
+end

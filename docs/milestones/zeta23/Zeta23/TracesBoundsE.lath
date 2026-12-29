@@ -1,0 +1,342 @@
+-- Adapted from Anthropic's zeta23/Zeta23/TracesBoundsE.lean.
+-- Recovered from checked declarations at 6bb031d7ecd6f25331359cd20e5d4333f389da9b.
+-- Upstream notices follow.
+-- /-
+-- Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+-- Released under Apache 2.0 license as described in the file LICENSE.
+-- SPDX-License-Identifier: Apache-2.0
+-- -/
+-- /-
+--   Part of the Zeta23 formalization of the paper
+--   "More than two thirds of the zeros of the Riemann zeta function lie on the critical line".
+--   Bracketed labels ([prop:cross], [eq:Msplit], …) and section numbers (§5.4, …) refer to that paper.
+-- -/
+module Zeta23.TracesBoundsE
+import Zeta23.PrimeSideTemp
+explicit arguments
+
+use "DivInvMonoid.toDiv" as toDiv
+use "HAdd.hAdd" as hAdd
+use "HDiv.hDiv" as hDiv
+use "HMul.hMul" as hMul
+use "HPow.hPow" as hPow
+use "HSub.hSub" as hSub
+use "Iff" as Iff
+use "Iff.intro" as intro
+use "Monoid.toNPow" as toNPow
+use "NPow.toPow" as toPow
+use "Nat" as Nat
+use "Nat.AtLeastTwo" as AtLeastTwo
+use "Nat.cast" as cast
+use "Nat.instAtLeastTwoHAddOfNat" as instAtLeastTwoHAddOfNat
+use "Nat.instNeZeroSucc" as instNeZeroSucc
+use "OfNat.ofNat" as ofNat
+use "Real" as Real
+use "Real.instDivInvMonoid" as instDivInvMonoid
+use "Real.instMonoid" as instMonoid
+use "Real.instMul" as instMul
+use "Real.instNatCast" as instNatCast
+use "Real.instSub" as instSub
+use "Real.sqrt" as sqrt
+use "Zeta23.EvBound" as EvBound
+use "Zeta23.Ffun" as Ffun
+use "Zeta23.Params" as Params
+use "Zeta23.Params.L" as L
+use "Zeta23.Params.X" as X
+use "Zeta23.Params.a" as a
+use "Zeta23.Params.calE" as calE
+use "Zeta23.Params.lam1" as lam1
+use "Zeta23.Params.mainTr2" as mainTr2
+use "Zeta23.Params.trGtilde" as trGtilde
+use "Zeta23.Params.trGtildeSq" as trGtildeSq
+use "Zeta23.ThmTracesHyp" as ThmTracesHyp
+use "Zeta23.TracesBounds" as TracesBounds
+use "Zeta23.TracesBounds.mk" as TracesBounds_mk
+use "Zeta23.TracesBounds.ratio" as TracesBounds_ratio
+use "Zeta23.TracesBounds.tr1" as TracesBounds_tr1
+use "Zeta23.TracesBounds.tr1'" as TracesBounds_tr1_prime
+use "Zeta23.TracesBounds.tr2" as TracesBounds_tr2
+use "Zeta23.ZeroConfig" as ZeroConfig
+use "Zeta23.ZeroConfig.N" as N
+use "instAddNat" as instAddNat
+use "instHAdd" as instHAdd
+use "instHDiv" as instHDiv
+use "instHMul" as instHMul
+use "instHPow" as instHPow
+use "instHSub" as instHSub
+use "instOfNatAtLeastTwo" as instOfNatAtLeastTwo
+use "instOfNatNat" as instOfNatNat
+
+-- Zeta23.Params → (ℝ → ℝ) → (ℝ → ℝ) → (ℝ → ℝ) → (ℝ → ℝ) → (ℝ → ℝ) → Prop
+family TracesBoundsE as "Zeta23.TracesBoundsE" parameters 6
+  abbreviate condition_1 = ∀ (a_2 as "a" : Real), Real
+  type ∀ (P : Params), ∀ (Err : condition_1), ∀ (aT : condition_1), ∀ (trG : condition_1), ∀ (trG2 : condition_1), ∀ (Ncnt : condition_1), Prop
+  constructor mk
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub))
+  abbreviate term_1(Err, T) = Err(T)
+  abbreviate term_2(aT, T) = aT(T)
+  abbreviate L_1(P, T) = L(P, T)
+  abbreviate EvBound_1(P, aT, trG, Ncnt) = EvBound((T : Real) ↦ hSub_1(trG(T), hMul_1(hMul_1(term_2(aT, T), L_1(P, T)), Ncnt(T))), (T : Real) ↦ hMul_1(L_1(P, T), sqrt(X(P, T))))
+  abbreviate hSub_2(trG, T) = hSub_1(term_2(trG, T))
+  abbreviate hMul_2(P, Ncnt, T) = hMul_1(L(P, T), Ncnt(T))
+  abbreviate mainTr2_1(P, T) = mainTr2(P, T)
+  abbreviate hPow_1(trG, T) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), term_1(trG, T), ofNat{0}(Nat, 2, instOfNatNat(2)))
+  abbreviate hMul_3(P, Ncnt, T) = hMul_1(Ffun(lam1(P, T)), term_2(Ncnt, T))
+  abbreviate hSub_3(P, trG, trG2, Ncnt, T) = hSub_1(hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), hPow_1(trG, T), trG2(T)), hMul_3(P, Ncnt, T))
+  abbreviate condition_2(P, Err, aT, trG, trG2, Ncnt) = ∀ (ratio_2 as "ratio" : EvBound((T : Real) ↦ hSub_3(P, trG, trG2, Ncnt, T), (T : Real) ↦ hMul_1(Err(T), hMul_3(P, Ncnt, T)))), TracesBoundsE(P, Err, aT, trG, trG2, Ncnt)
+  abbreviate condition_3(P, Err, aT, trG, trG2, Ncnt) = ∀ (tr1_prime_2 as "tr1'" : EvBound((T : Real) ↦ hSub_2(trG, T)(hMul_2(P, Ncnt, T)), (T : Real) ↦ hMul_1(term_1(Err, T), hMul_2(P, Ncnt, T)))), ∀ (tr2_2 as "tr2" : EvBound((T : Real) ↦ hSub_2(trG2, T)(mainTr2_1(P, T)), (T : Real) ↦ hMul_1(Err(T), mainTr2_1(P, T)))), condition_2(P, Err, aT, trG, trG2, Ncnt)
+  type ∀ (implicit P : Params), ∀ (implicit Err : condition_1), ∀ (implicit aT : condition_1), ∀ (implicit trG : condition_1), ∀ (implicit trG2 : condition_1), ∀ (implicit Ncnt : condition_1), ∀ (tr1_2 as "tr1" : EvBound_1(P, aT, trG, Ncnt)), condition_3(P, Err, aT, trG, trG2, Ncnt)
+  recursor rec
+end
+
+-- (1 + 1).AtLeastTwo
+theorem ThmTracesHypE_proof_1 as "Zeta23.ThmTracesHypE._proof_1"
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate ofNat_2 = ofNat_1(1, instOfNatNat(1))
+  show AtLeastTwo(hAdd{0, 0, 0}(Nat, Nat, Nat, instHAdd{0}(Nat, instAddNat), ofNat_2, ofNat_2))
+proof
+  by instAtLeastTwoHAddOfNat(ofNat_2, instNeZeroSucc(ofNat_1(0, instOfNatNat(0))))
+end
+
+-- Zeta23.Params → (ℝ → ℝ) → Zeta23.ZeroConfig → Prop
+define ThmTracesHypE as "Zeta23.ThmTracesHypE" unfolding 51
+  abbreviate condition_1 = ∀ (a_2 as "a" : Real), Real
+  type ∀ (P : Params), ∀ (Err : condition_1), ∀ (Z : ZeroConfig), Prop
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 2, instOfNatAtLeastTwo{0}(Real, 2, instNatCast, ThmTracesHypE_proof_1)))
+  abbreviate TracesBoundsE_1(P, Err, Z) = TracesBoundsE(P, Err, a(P), trGtilde(P), trGtildeSq(P), (T : Real) ↦ cast{0}(Real, instNatCast, N(Z, T, hMul_1(T))))
+  value (P : Params) ↦ (Err : condition_1) ↦ (Z : ZeroConfig) ↦ TracesBoundsE_1(P, Err, Z)
+end
+
+-- ∀ {P : Zeta23.Params} {aT trG trG2 Ncnt : ℝ → ℝ},
+--   Zeta23.TracesBounds P aT trG trG2 Ncnt → Zeta23.TracesBoundsE P P.calE aT trG trG2 Ncnt
+theorem toE as "Zeta23.TracesBounds.toE"
+  abbreviate condition_1 = ∀ (a_2 as "a" : Real), Real
+  abbreviate TracesBounds_1(P, aT, trG, trG2, Ncnt) = TracesBounds(P, aT, trG, trG2, Ncnt)
+  abbreviate calE_1(P) = calE(P)
+  abbreviate condition_2(P, aT, trG) = ∀ (implicit trG2 : condition_1), ∀ (implicit Ncnt : condition_1), ∀ (h : TracesBounds_1(P, aT, trG, trG2, Ncnt)), TracesBoundsE(P, calE_1(P), aT, trG, trG2, Ncnt)
+  show ∀ (implicit P : Params), ∀ (implicit aT : condition_1), ∀ (implicit trG : condition_1), condition_2(P, aT, trG)
+proof
+  abbreviate mk_1(P, aT, trG, trG2, Ncnt, h) = mk(P, calE_1(P), aT, trG, trG2, Ncnt, TracesBounds_tr1(P, aT, trG, trG2, Ncnt, h))
+  abbreviate mk_2(P, aT, trG, trG2, Ncnt, h) = mk_1(P, aT, trG, trG2, Ncnt, h)(TracesBounds_tr1_prime(P, aT, trG, trG2, Ncnt, h), TracesBounds_tr2(P, aT, trG, trG2, Ncnt, h))
+  abbreviate map_1(P, aT, trG, trG2) = (implicit Ncnt : condition_1) ↦ (h : TracesBounds_1(P, aT, trG, trG2, Ncnt)) ↦ mk_2(P, aT, trG, trG2, Ncnt, h)(TracesBounds_ratio(P, aT, trG, trG2, Ncnt, h))
+  by (implicit P : Params) ↦ (implicit aT : condition_1) ↦ (implicit trG : condition_1) ↦ (implicit trG2 : condition_1) ↦ map_1(P, aT, trG, trG2)
+end
+
+-- {P : Zeta23.Params} →
+--   {Err aT trG trG2 Ncnt : ℝ → ℝ} →
+--     {motive : Zeta23.TracesBoundsE P Err aT trG trG2 Ncnt → Sort u} →
+--       (t : Zeta23.TracesBoundsE P Err aT trG trG2 Ncnt) →
+--         ((tr1 : Zeta23.EvBound (fun T => trG T - aT T * P.L T * Ncnt T) fun T => P.L T * √(P.X T)) →
+--             (tr1' :
+--                 Zeta23.EvBound (fun T => trG T - P.L T * Ncnt T) fun T =>
+--                   Err T * (P.L T * Ncnt T)) →
+--               (tr2 : Zeta23.EvBound (fun T => trG2 T - P.mainTr2 T) fun T => Err T * P.mainTr2 T) →
+--                 (ratio :
+--                     Zeta23.EvBound (fun T => trG T ^ 2 / trG2 T - Zeta23.Ffun (P.lam1 T) * Ncnt T)
+--                       fun T => Err T * (Zeta23.Ffun (P.lam1 T) * Ncnt T)) →
+--                   motive ⋯) →
+--           motive t
+define casesOn as "Zeta23.TracesBoundsE.casesOn"{u} abbreviation reduction reducible
+  abbreviate condition_1 = ∀ (a_2 as "a" : Real), Real
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate condition_2(P, Err, aT, trG, trG2, Ncnt) = ∀ (t : TracesBoundsE(P, Err, aT, trG, trG2, Ncnt)), Sort{u}
+  abbreviate TracesBoundsE_1(P, Err, aT, trG, trG2, Ncnt) = TracesBoundsE(P, Err, aT, trG, trG2, Ncnt)
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub))
+  abbreviate term_1(trG, T) = trG(T)
+  abbreviate term_2(aT, T) = aT(T)
+  abbreviate L_1(P, T) = L(P, T)
+  abbreviate EvBound_1(P, aT, trG, Ncnt) = EvBound((T : Real) ↦ hSub_1(term_1(trG, T), hMul_1(hMul_1(term_2(aT, T), L_1(P, T)), Ncnt(T))), (T : Real) ↦ hMul_1(L_1(P, T), sqrt(X(P, T))))
+  abbreviate hSub_2(trG, T) = hSub_1(term_2(trG, T))
+  abbreviate L_2(P, T) = L(P, T)
+  abbreviate hMul_2(P, T) = hMul_1(L_2(P, T))
+  abbreviate term_3(Ncnt, T) = Ncnt(T)
+  abbreviate hMul_3(P, Ncnt, T) = hMul_2(P, T)(term_3(Ncnt, T))
+  abbreviate term_4(Err, T) = Err(T)
+  abbreviate mainTr2_1(P, T) = mainTr2(P, T)
+  abbreviate term_5(Err, T) = Err(T)
+  abbreviate hMul_4(Err, T) = hMul_1(term_5(Err, T))
+  abbreviate hDiv_1 = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)))
+  abbreviate hPow_1 = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))))
+  abbreviate ofNat_1 = ofNat{0}(Nat, 2, instOfNatNat(2))
+  abbreviate term_6(trG2, T) = trG2(T)
+  abbreviate hMul_5(P, Ncnt, T) = hMul_1(Ffun(lam1(P, T)), term_2(Ncnt, T))
+  abbreviate hMul_6(Err, T) = hMul_1(Err(T))
+  abbreviate EvBound_2(P, Err, trG, trG2, Ncnt) = EvBound((T : Real) ↦ hSub_1(hDiv_1(hPow_1(term_4(trG, T), ofNat_1), term_6(trG2, T)), hMul_5(P, Ncnt, T)), (T : Real) ↦ hMul_6(Err, T)(hMul_5(P, Ncnt, T)))
+  abbreviate mk_1(P, Err, aT, trG, trG2, Ncnt, tr1_2, tr1_prime_2, tr2_2) = mk(P, Err, aT, trG, trG2, Ncnt, tr1_2, tr1_prime_2, tr2_2)
+  abbreviate condition_3(P, Err, aT, trG, trG2, Ncnt, motive, tr1_2) = ∀ (tr1_prime_2 as "tr1'" : EvBound((T : Real) ↦ hSub_2(trG, T)(hMul_3(P, Ncnt, T)), (T : Real) ↦ hMul_1(term_4(Err, T), hMul_3(P, Ncnt, T)))), ∀ (tr2_2 as "tr2" : EvBound((T : Real) ↦ hSub_2(trG2, T)(mainTr2_1(P, T)), (T : Real) ↦ hMul_4(Err, T)(mainTr2_1(P, T)))), ∀ (ratio_2 as "ratio" : EvBound_2(P, Err, trG, trG2, Ncnt)), motive(mk_1(P, Err, aT, trG, trG2, Ncnt, tr1_2, tr1_prime_2, tr2_2)(ratio_2))
+  abbreviate condition_4(P, Err, aT, trG, trG2, Ncnt, motive) = ∀ (tr1_2 as "tr1" : EvBound_1(P, aT, trG, Ncnt)), condition_3(P, Err, aT, trG, trG2, Ncnt, motive, tr1_2)
+  abbreviate condition_5(P) = ∀ (implicit Err : condition_1), ∀ (implicit aT : condition_1), ∀ (implicit trG : condition_1), ∀ (implicit trG2 : condition_1), ∀ (implicit Ncnt : condition_1), ∀ (implicit motive : condition_2(P, Err, aT, trG, trG2, Ncnt)), ∀ (t : TracesBoundsE_1(P, Err, aT, trG, trG2, Ncnt)), ∀ (mk_2 as "mk" : condition_4(P, Err, aT, trG, trG2, Ncnt, motive)), motive(t)
+  type ∀ (implicit P : Params), condition_5(P)
+  abbreviate EvBound_3(P, aT, trG, Ncnt) = EvBound((T : Real) ↦ hSub_2(trG, T)(hMul_1(hMul_1(term_6(aT, T), L_2(P, T)), term_3(Ncnt, T))), (T : Real) ↦ hMul_2(P, T)(sqrt(X(P, T))))
+  abbreviate hSub_3(trG, T) = hSub_1(term_6(trG, T))
+  abbreviate hMul_7(P, Ncnt, T) = hMul_1(L(P, T), term_1(Ncnt, T))
+  abbreviate mainTr2_2(P, T) = mainTr2(P, T)
+  abbreviate hMul_8(P, Ncnt, T) = hMul_1(Ffun(lam1(P, T)), term_6(Ncnt, T))
+  abbreviate EvBound_4(P, Err, trG, trG2, Ncnt) = EvBound((T : Real) ↦ hSub_1(hDiv_1(hPow_1(term_5(trG, T), ofNat_1), term_4(trG2, T)), hMul_8(P, Ncnt, T)), (T : Real) ↦ hMul_1(Err(T), hMul_8(P, Ncnt, T)))
+  abbreviate map_1(P, Err, trG, trG2, Ncnt, mk_2, tr1_2) = (tr1_prime_2 as "tr1'" : EvBound((T : Real) ↦ hSub_3(trG, T)(hMul_7(P, Ncnt, T)), (T : Real) ↦ hMul_4(Err, T)(hMul_7(P, Ncnt, T)))) ↦ (tr2_2 as "tr2" : EvBound((T : Real) ↦ hSub_3(trG2, T)(mainTr2_2(P, T)), (T : Real) ↦ hMul_6(Err, T)(mainTr2_2(P, T)))) ↦ (ratio_2 as "ratio" : EvBound_4(P, Err, trG, trG2, Ncnt)) ↦ mk_2(tr1_2, tr1_prime_2, tr2_2, ratio_2)
+  abbreviate rec_1(P, Err, aT, trG, trG2, Ncnt, motive, t, mk_2) = rec{u}(P, Err, aT, trG, trG2, Ncnt, motive, (tr1_2 as "tr1" : EvBound_3(P, aT, trG, Ncnt)) ↦ map_1(P, Err, trG, trG2, Ncnt, mk_2, tr1_2), t)
+  abbreviate map_2 = (implicit P : Params) ↦ (implicit Err : condition_1) ↦ (implicit aT : condition_1) ↦ (implicit trG : condition_1) ↦ (implicit trG2 : condition_1) ↦ (implicit Ncnt : condition_1) ↦ (implicit motive : condition_2(P, Err, aT, trG, trG2, Ncnt)) ↦ (t : TracesBoundsE_1(P, Err, aT, trG, trG2, Ncnt)) ↦ (mk_2 as "mk" : condition_4(P, Err, aT, trG, trG2, Ncnt, motive)) ↦ rec_1(P, Err, aT, trG, trG2, Ncnt, motive, t, mk_2)
+  value map_2
+end
+
+-- ∀ {P : Zeta23.Params} {Err aT trG trG2 Ncnt : ℝ → ℝ},
+--   Zeta23.TracesBoundsE P Err aT trG trG2 Ncnt →
+--     Zeta23.EvBound (fun T => trG T ^ 2 / trG2 T - Zeta23.Ffun (P.lam1 T) * Ncnt T) fun T =>
+--       Err T * (Zeta23.Ffun (P.lam1 T) * Ncnt T)
+theorem ratio as "Zeta23.TracesBoundsE.ratio"
+  abbreviate condition_1 = ∀ (a_2 as "a" : Real), Real
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate TracesBoundsE_1(P, Err, aT, trG, trG2, Ncnt) = TracesBoundsE(P, Err, aT, trG, trG2, Ncnt)
+  abbreviate hPow_1(trG, T) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), trG(T))
+  abbreviate hDiv_1(trG, T) = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), hPow_1(trG, T)(ofNat{0}(Nat, 2, instOfNatNat(2))))
+  abbreviate hMul_2(P, Ncnt, T) = hMul_1(Ffun(lam1(P, T)), Ncnt(T))
+  abbreviate EvBound_1(P, Err, trG, trG2, Ncnt) = EvBound((T : Real) ↦ hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), hDiv_1(trG, T)(trG2(T)), hMul_2(P, Ncnt, T)), (T : Real) ↦ hMul_1(Err(T), hMul_2(P, Ncnt, T)))
+  show ∀ (implicit P : Params), ∀ (implicit Err : condition_1), ∀ (implicit aT : condition_1), ∀ (implicit trG : condition_1), ∀ (implicit trG2 : condition_1), ∀ (implicit Ncnt : condition_1), ∀ (self : TracesBoundsE_1(P, Err, aT, trG, trG2, Ncnt)), EvBound_1(P, Err, trG, trG2, Ncnt)
+proof
+  by (P : Params) ↦ (Err : condition_1) ↦ (aT : condition_1) ↦ (trG : condition_1) ↦ (trG2 : condition_1) ↦ (Ncnt : condition_1) ↦ (self : TracesBoundsE_1(P, Err, aT, trG, trG2, Ncnt)) ↦ project(TracesBoundsE, 3, self)
+end
+
+-- {P : Zeta23.Params} →
+--   {Err aT trG trG2 Ncnt : ℝ → ℝ} →
+--     {motive : Zeta23.TracesBoundsE P Err aT trG trG2 Ncnt → Sort u} →
+--       (t : Zeta23.TracesBoundsE P Err aT trG trG2 Ncnt) →
+--         ((tr1 : Zeta23.EvBound (fun T => trG T - aT T * P.L T * Ncnt T) fun T => P.L T * √(P.X T)) →
+--             (tr1' :
+--                 Zeta23.EvBound (fun T => trG T - P.L T * Ncnt T) fun T =>
+--                   Err T * (P.L T * Ncnt T)) →
+--               (tr2 : Zeta23.EvBound (fun T => trG2 T - P.mainTr2 T) fun T => Err T * P.mainTr2 T) →
+--                 (ratio :
+--                     Zeta23.EvBound (fun T => trG T ^ 2 / trG2 T - Zeta23.Ffun (P.lam1 T) * Ncnt T)
+--                       fun T => Err T * (Zeta23.Ffun (P.lam1 T) * Ncnt T)) →
+--                   motive ⋯) →
+--           motive t
+define recOn as "Zeta23.TracesBoundsE.recOn"{u} abbreviation reduction reducible protected
+  abbreviate condition_1 = ∀ (a_2 as "a" : Real), Real
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate condition_2(P, Err, aT, trG, trG2, Ncnt) = ∀ (t : TracesBoundsE(P, Err, aT, trG, trG2, Ncnt)), Sort{u}
+  abbreviate TracesBoundsE_1(P, Err, aT, trG, trG2, Ncnt) = TracesBoundsE(P, Err, aT, trG, trG2, Ncnt)
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub))
+  abbreviate term_1(aT, T) = aT(T)
+  abbreviate L_1(P, T) = L(P, T)
+  abbreviate EvBound_1(P, aT, trG, Ncnt) = EvBound((T : Real) ↦ hSub_1(trG(T), hMul_1(hMul_1(term_1(aT, T), L_1(P, T)), Ncnt(T))), (T : Real) ↦ hMul_1(L_1(P, T), sqrt(X(P, T))))
+  abbreviate hSub_2(trG, T) = hSub_1(term_1(trG, T))
+  abbreviate hMul_2(P, Ncnt, T) = hMul_1(L(P, T), Ncnt(T))
+  abbreviate term_2(Err, T) = Err(T)
+  abbreviate mainTr2_1(P, T) = mainTr2(P, T)
+  abbreviate hPow_1(trG, T) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), term_2(trG, T), ofNat{0}(Nat, 2, instOfNatNat(2)))
+  abbreviate hMul_3(P, Ncnt, T) = hMul_1(Ffun(lam1(P, T)), term_1(Ncnt, T))
+  abbreviate hSub_3(P, trG, trG2, Ncnt, T) = hSub_1(hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), hPow_1(trG, T), trG2(T)), hMul_3(P, Ncnt, T))
+  abbreviate mk_1(P, Err, aT, trG, trG2, Ncnt, tr1_2, tr1_prime_2, tr2_2) = mk(P, Err, aT, trG, trG2, Ncnt, tr1_2, tr1_prime_2, tr2_2)
+  abbreviate condition_3(P, Err, aT, trG, trG2, Ncnt, motive, tr1_2, tr1_prime_2) = ∀ (tr2_2 as "tr2" : EvBound((T : Real) ↦ hSub_2(trG2, T)(mainTr2_1(P, T)), (T : Real) ↦ hMul_1(Err(T), mainTr2_1(P, T)))), ∀ (ratio_2 as "ratio" : EvBound((T : Real) ↦ hSub_3(P, trG, trG2, Ncnt, T), (T : Real) ↦ hMul_1(Err(T), hMul_3(P, Ncnt, T)))), motive(mk_1(P, Err, aT, trG, trG2, Ncnt, tr1_2, tr1_prime_2, tr2_2)(ratio_2))
+  abbreviate condition_4(P, Err, aT, trG, trG2, Ncnt, motive) = ∀ (tr1_2 as "tr1" : EvBound_1(P, aT, trG, Ncnt)), ∀ (tr1_prime_2 as "tr1'" : EvBound((T : Real) ↦ hSub_2(trG, T)(hMul_2(P, Ncnt, T)), (T : Real) ↦ hMul_1(term_2(Err, T), hMul_2(P, Ncnt, T)))), condition_3(P, Err, aT, trG, trG2, Ncnt, motive, tr1_2, tr1_prime_2)
+  abbreviate condition_5(P) = ∀ (implicit Err : condition_1), ∀ (implicit aT : condition_1), ∀ (implicit trG : condition_1), ∀ (implicit trG2 : condition_1), ∀ (implicit Ncnt : condition_1), ∀ (implicit motive : condition_2(P, Err, aT, trG, trG2, Ncnt)), ∀ (t : TracesBoundsE_1(P, Err, aT, trG, trG2, Ncnt)), ∀ (mk_2 as "mk" : condition_4(P, Err, aT, trG, trG2, Ncnt, motive)), motive(t)
+  type ∀ (implicit P : Params), condition_5(P)
+  abbreviate rec_1(P, Err, aT, trG, trG2, Ncnt, motive, t, mk_2) = rec{u}(P, Err, aT, trG, trG2, Ncnt, motive, mk_2, t)
+  abbreviate map_1 = (implicit P : Params) ↦ (implicit Err : condition_1) ↦ (implicit aT : condition_1) ↦ (implicit trG : condition_1) ↦ (implicit trG2 : condition_1) ↦ (implicit Ncnt : condition_1) ↦ (implicit motive : condition_2(P, Err, aT, trG, trG2, Ncnt)) ↦ (t : TracesBoundsE_1(P, Err, aT, trG, trG2, Ncnt)) ↦ (mk_2 as "mk" : condition_4(P, Err, aT, trG, trG2, Ncnt, motive)) ↦ rec_1(P, Err, aT, trG, trG2, Ncnt, motive, t, mk_2)
+  value map_1
+end
+
+-- ∀ {P : Zeta23.Params} {Err aT trG trG2 Ncnt : ℝ → ℝ},
+--   Zeta23.TracesBoundsE P Err aT trG trG2 Ncnt →
+--     Zeta23.EvBound (fun T => trG T - aT T * P.L T * Ncnt T) fun T => P.L T * √(P.X T)
+theorem tr1 as "Zeta23.TracesBoundsE.tr1"
+  abbreviate condition_1 = ∀ (a_2 as "a" : Real), Real
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate TracesBoundsE_1(P, Err, aT, trG, trG2, Ncnt) = TracesBoundsE(P, Err, aT, trG, trG2, Ncnt)
+  abbreviate L_1(P, T) = L(P, T)
+  abbreviate hSub_1(P, aT, trG, Ncnt, T) = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), trG(T), hMul_1(hMul_1(aT(T), L_1(P, T)), Ncnt(T)))
+  abbreviate condition_2(P, Err, aT, trG) = ∀ (implicit trG2 : condition_1), ∀ (implicit Ncnt : condition_1), ∀ (self : TracesBoundsE_1(P, Err, aT, trG, trG2, Ncnt)), EvBound((T : Real) ↦ hSub_1(P, aT, trG, Ncnt, T), (T : Real) ↦ hMul_1(L_1(P, T), sqrt(X(P, T))))
+  show ∀ (implicit P : Params), ∀ (implicit Err : condition_1), ∀ (implicit aT : condition_1), ∀ (implicit trG : condition_1), condition_2(P, Err, aT, trG)
+proof
+  by (P : Params) ↦ (Err : condition_1) ↦ (aT : condition_1) ↦ (trG : condition_1) ↦ (trG2 : condition_1) ↦ (Ncnt : condition_1) ↦ (self : TracesBoundsE_1(P, Err, aT, trG, trG2, Ncnt)) ↦ project(TracesBoundsE, 0, self)
+end
+
+-- ∀ {P : Zeta23.Params} {Err aT trG trG2 Ncnt : ℝ → ℝ},
+--   Zeta23.TracesBoundsE P Err aT trG trG2 Ncnt →
+--     Zeta23.EvBound (fun T => trG T - P.L T * Ncnt T) fun T => Err T * (P.L T * Ncnt T)
+theorem tr1_prime as "Zeta23.TracesBoundsE.tr1'"
+  abbreviate condition_1 = ∀ (a_2 as "a" : Real), Real
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate TracesBoundsE_1(P, Err, aT, trG, trG2, Ncnt) = TracesBoundsE(P, Err, aT, trG, trG2, Ncnt)
+  abbreviate hMul_2(P, Ncnt, T) = hMul_1(L(P, T), Ncnt(T))
+  abbreviate EvBound_1(P, Err, trG, Ncnt) = EvBound((T : Real) ↦ hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), trG(T), hMul_2(P, Ncnt, T)), (T : Real) ↦ hMul_1(Err(T), hMul_2(P, Ncnt, T)))
+  show ∀ (implicit P : Params), ∀ (implicit Err : condition_1), ∀ (implicit aT : condition_1), ∀ (implicit trG : condition_1), ∀ (implicit trG2 : condition_1), ∀ (implicit Ncnt : condition_1), ∀ (self : TracesBoundsE_1(P, Err, aT, trG, trG2, Ncnt)), EvBound_1(P, Err, trG, Ncnt)
+proof
+  by (P : Params) ↦ (Err : condition_1) ↦ (aT : condition_1) ↦ (trG : condition_1) ↦ (trG2 : condition_1) ↦ (Ncnt : condition_1) ↦ (self : TracesBoundsE_1(P, Err, aT, trG, trG2, Ncnt)) ↦ project(TracesBoundsE, 1, self)
+end
+
+-- ∀ {P : Zeta23.Params} {Err aT trG trG2 Ncnt : ℝ → ℝ},
+--   Zeta23.TracesBoundsE P Err aT trG trG2 Ncnt →
+--     Zeta23.EvBound (fun T => trG2 T - P.mainTr2 T) fun T => Err T * P.mainTr2 T
+theorem tr2 as "Zeta23.TracesBoundsE.tr2"
+  abbreviate condition_1 = ∀ (a_2 as "a" : Real), Real
+  abbreviate TracesBoundsE_1(P, Err, aT, trG, trG2, Ncnt) = TracesBoundsE(P, Err, aT, trG, trG2, Ncnt)
+  abbreviate mainTr2_1(P, T) = mainTr2(P, T)
+  abbreviate EvBound_1(P, Err, trG2) = EvBound((T : Real) ↦ hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), trG2(T), mainTr2_1(P, T)), (T : Real) ↦ hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), Err(T), mainTr2_1(P, T)))
+  show ∀ (implicit P : Params), ∀ (implicit Err : condition_1), ∀ (implicit aT : condition_1), ∀ (implicit trG : condition_1), ∀ (implicit trG2 : condition_1), ∀ (implicit Ncnt : condition_1), ∀ (self : TracesBoundsE_1(P, Err, aT, trG, trG2, Ncnt)), EvBound_1(P, Err, trG2)
+proof
+  by (P : Params) ↦ (Err : condition_1) ↦ (aT : condition_1) ↦ (trG : condition_1) ↦ (trG2 : condition_1) ↦ (Ncnt : condition_1) ↦ (self : TracesBoundsE_1(P, Err, aT, trG, trG2, Ncnt)) ↦ project(TracesBoundsE, 2, self)
+end
+
+-- ∀ {P : Zeta23.Params} {Err aT trG trG2 Ncnt : ℝ → ℝ},
+--   (Zeta23.EvBound (fun T => trG T - aT T * P.L T * Ncnt T) fun T => P.L T * √(P.X T)) →
+--     (Zeta23.EvBound (fun T => trG T - P.L T * Ncnt T) fun T => Err T * (P.L T * Ncnt T)) →
+--       (Zeta23.EvBound (fun T => trG2 T - P.mainTr2 T) fun T => Err T * P.mainTr2 T) →
+--         (Zeta23.EvBound (fun T => trG T ^ 2 / trG2 T - Zeta23.Ffun (P.lam1 T) * Ncnt T) fun T =>
+--             Err T * (Zeta23.Ffun (P.lam1 T) * Ncnt T)) →
+--           Zeta23.TracesBoundsE P Err aT trG trG2 Ncnt
+define mk_flat_ctor as "Zeta23.TracesBoundsE.mk._flat_ctor" abbreviation
+  abbreviate condition_1 = ∀ (a_2 as "a" : Real), Real
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul))
+  abbreviate hSub_1 = hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub))
+  abbreviate term_1(Err, T) = Err(T)
+  abbreviate term_2(aT, T) = aT(T)
+  abbreviate L_1(P, T) = L(P, T)
+  abbreviate EvBound_1(P, aT, trG, Ncnt) = EvBound((T : Real) ↦ hSub_1(trG(T), hMul_1(hMul_1(term_2(aT, T), L_1(P, T)), Ncnt(T))), (T : Real) ↦ hMul_1(L_1(P, T), sqrt(X(P, T))))
+  abbreviate hSub_2(trG, T) = hSub_1(term_2(trG, T))
+  abbreviate hMul_2(P, Ncnt, T) = hMul_1(L(P, T), Ncnt(T))
+  abbreviate EvBound_2(P, Err, trG, Ncnt) = EvBound((T : Real) ↦ hSub_2(trG, T)(hMul_2(P, Ncnt, T)), (T : Real) ↦ hMul_1(term_1(Err, T), hMul_2(P, Ncnt, T)))
+  abbreviate mainTr2_1(P, T) = mainTr2(P, T)
+  abbreviate EvBound_3(P, Err, trG2) = EvBound((T : Real) ↦ hSub_2(trG2, T)(mainTr2_1(P, T)), (T : Real) ↦ hMul_1(Err(T), mainTr2_1(P, T)))
+  abbreviate hPow_1(trG, T) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), term_1(trG, T), ofNat{0}(Nat, 2, instOfNatNat(2)))
+  abbreviate hMul_3(P, Ncnt, T) = hMul_1(Ffun(lam1(P, T)), term_2(Ncnt, T))
+  abbreviate hSub_3(P, trG, trG2, Ncnt, T) = hSub_1(hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), hPow_1(trG, T), trG2(T)), hMul_3(P, Ncnt, T))
+  abbreviate EvBound_4(P, Err, trG, trG2, Ncnt) = EvBound((T : Real) ↦ hSub_3(P, trG, trG2, Ncnt, T), (T : Real) ↦ hMul_1(Err(T), hMul_3(P, Ncnt, T)))
+  abbreviate condition_2(P, Err, aT, trG, trG2, Ncnt) = ∀ (tr1_prime_2 as "tr1'" : EvBound_2(P, Err, trG, Ncnt)), ∀ (tr2_2 as "tr2" : EvBound_3(P, Err, trG2)), ∀ (ratio_2 as "ratio" : EvBound_4(P, Err, trG, trG2, Ncnt)), TracesBoundsE(P, Err, aT, trG, trG2, Ncnt)
+  type ∀ (implicit P : Params), ∀ (implicit Err : condition_1), ∀ (implicit aT : condition_1), ∀ (implicit trG : condition_1), ∀ (implicit trG2 : condition_1), ∀ (implicit Ncnt : condition_1), ∀ (tr1_2 as "tr1" : EvBound_1(P, aT, trG, Ncnt)), condition_2(P, Err, aT, trG, trG2, Ncnt)
+  abbreviate mk_1(P, Err, aT, trG, trG2, Ncnt, tr1_2, tr1_prime_2, tr2_2) = mk(P, Err, aT, trG, trG2, Ncnt, tr1_2, tr1_prime_2, tr2_2)
+  abbreviate map_1(P, Err) = (aT : condition_1) ↦ (trG : condition_1) ↦ (trG2 : condition_1) ↦ (Ncnt : condition_1) ↦ (tr1_2 as "tr1" : EvBound_1(P, aT, trG, Ncnt)) ↦ (tr1_prime_2 as "tr1'" : EvBound_2(P, Err, trG, Ncnt)) ↦ (tr2_2 as "tr2" : EvBound_3(P, Err, trG2)) ↦ (ratio_2 as "ratio" : EvBound_4(P, Err, trG, trG2, Ncnt)) ↦ mk_1(P, Err, aT, trG, trG2, Ncnt, tr1_2, tr1_prime_2, tr2_2)(ratio_2)
+  value (P : Params) ↦ (Err : condition_1) ↦ map_1(P, Err)
+end
+
+-- ∀ {P : Zeta23.Params} {aT trG trG2 Ncnt : ℝ → ℝ},
+--   Zeta23.TracesBoundsE P P.calE aT trG trG2 Ncnt → Zeta23.TracesBounds P aT trG trG2 Ncnt
+theorem toTracesBounds as "Zeta23.TracesBoundsE.toTracesBounds"
+  abbreviate condition_1 = ∀ (a_2 as "a" : Real), Real
+  abbreviate TracesBoundsE_1(P, aT, trG, trG2, Ncnt) = TracesBoundsE(P, calE(P), aT, trG, trG2, Ncnt)
+  abbreviate condition_2(P, aT) = ∀ (implicit trG : condition_1), ∀ (implicit trG2 : condition_1), ∀ (implicit Ncnt : condition_1), ∀ (h : TracesBoundsE_1(P, aT, trG, trG2, Ncnt)), TracesBounds(P, aT, trG, trG2, Ncnt)
+  show ∀ (implicit P : Params), ∀ (implicit aT : condition_1), condition_2(P, aT)
+proof
+  abbreviate calE_1(P) = calE(P)
+  abbreviate TracesBounds_mk_1(P, aT, trG, trG2, Ncnt, h) = TracesBounds_mk(P, aT, trG, trG2, Ncnt, tr1(P, calE_1(P), aT, trG, trG2, Ncnt, h))
+  abbreviate TracesBounds_mk_2(P, aT, trG, trG2, Ncnt, h) = TracesBounds_mk_1(P, aT, trG, trG2, Ncnt, h)(tr1_prime(P, calE_1(P), aT, trG, trG2, Ncnt, h), tr2(P, calE_1(P), aT, trG, trG2, Ncnt, h))
+  abbreviate map_1(P, aT, trG, trG2, Ncnt) = (h : TracesBoundsE_1(P, aT, trG, trG2, Ncnt)) ↦ TracesBounds_mk_2(P, aT, trG, trG2, Ncnt, h)(ratio(P, calE_1(P), aT, trG, trG2, Ncnt, h))
+  by (implicit P : Params) ↦ (implicit aT : condition_1) ↦ (implicit trG : condition_1) ↦ (implicit trG2 : condition_1) ↦ (implicit Ncnt : condition_1) ↦ map_1(P, aT, trG, trG2, Ncnt)
+end
+
+-- ∀ (P : Zeta23.Params) (Z : Zeta23.ZeroConfig),
+--   Zeta23.ThmTracesHyp P Z ↔ Zeta23.ThmTracesHypE P P.calE Z
+theorem thmTracesHyp_iff_E as "Zeta23.thmTracesHyp_iff_E"
+  abbreviate ThmTracesHyp_1(P, Z) = ThmTracesHyp(P, Z)
+  abbreviate ThmTracesHypE_1(P, Z) = ThmTracesHypE(P, calE(P), Z)
+  show ∀ (P : Params), ∀ (Z : ZeroConfig), Iff(ThmTracesHyp_1(P, Z), ThmTracesHypE_1(P, Z))
+proof
+  abbreviate a_1(P) = a(P)
+  abbreviate trGtilde_1(P) = trGtilde(P)
+  abbreviate trGtildeSq_1(P) = trGtildeSq(P)
+  abbreviate hMul_1 = hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, instMul), ofNat{0}(Real, 2, instOfNatAtLeastTwo{0}(Real, 2, instNatCast, ThmTracesHypE_proof_1)))
+  abbreviate map_1(Z) = (T : Real) ↦ cast{0}(Real, instNatCast, N(Z, T, hMul_1(T)))
+  abbreviate intro_1(P, Z) = intro(ThmTracesHyp_1(P, Z), ThmTracesHypE_1(P, Z), (h : ThmTracesHyp_1(P, Z)) ↦ toE(P, a_1(P), trGtilde_1(P), trGtildeSq_1(P), map_1(Z), h), (h : ThmTracesHypE_1(P, Z)) ↦ toTracesBounds(P, a_1(P), trGtilde_1(P), trGtildeSq_1(P), map_1(Z), h))
+  by (P : Params) ↦ (Z : ZeroConfig) ↦ intro_1(P, Z)
+end

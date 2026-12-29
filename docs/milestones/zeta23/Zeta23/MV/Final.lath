@@ -1,0 +1,131 @@
+-- Adapted from Anthropic's zeta23/Zeta23/MV/Final.lean.
+-- Recovered from checked declarations at 6bb031d7ecd6f25331359cd20e5d4333f389da9b.
+-- Upstream notices follow.
+-- /-
+-- Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+-- Released under Apache 2.0 license as described in the file LICENSE.
+-- SPDX-License-Identifier: Apache-2.0
+-- -/
+module Zeta23.MV.Final
+import Zeta23.MV.Eigen
+import Zeta23.MV.Duality
+explicit arguments
+
+use "AddGroupWithOne.toAddMonoidWithOne" as toAddMonoidWithOne
+use "AddMonoidWithOne.toNatCast" as toNatCast
+use "And" as And
+use "Bool" as Bool
+use "Bool.false" as false
+use "Complex" as Complex
+use "Complex.I" as I
+use "Complex.instAddCommMonoid" as instAddCommMonoid
+use "Complex.instMul" as instMul
+use "Complex.instNorm" as instNorm
+use "Complex.ofReal" as ofReal
+use "DecidableEq" as DecidableEq
+use "DivInvMonoid.toDiv" as toDiv
+use "Eq" as Eq
+use "Eq.refl" as reflexivity
+use "Exists" as Exists
+use "Finset.erase" as erase
+use "Finset.sum" as sum
+use "Finset.univ" as univ
+use "Fintype" as Fintype
+use "FloorRing.toFloorSemiring" as toFloorSemiring
+use "FloorSemiring.instCharZero" as instCharZero
+use "HDiv.hDiv" as hDiv
+use "HMul.hMul" as hMul
+use "HPow.hPow" as hPow
+use "HSub.hSub" as hSub
+use "LT.lt" as lt
+use "Mathlib.Meta.NormNum.instAtLeastTwo" as instAtLeastTwo
+use "Mathlib.Meta.NormNum.isNat_lt_true" as isNat_lt_true
+use "Mathlib.Meta.NormNum.isNat_ofNat" as isNat_ofNat
+use "Monoid.toNPow" as toNPow
+use "NPow.toPow" as toPow
+use "Nat" as Nat
+use "Nat.cast_zero" as cast_zero
+use "Nat.instAtLeastTwoHAddOfNat" as instAtLeastTwoHAddOfNat
+use "Nat.instNeZeroSucc" as instNeZeroSucc
+use "Norm.norm" as norm
+use "OfNat.ofNat" as ofNat
+use "One.toOfNat1" as toOfNat1
+use "Real" as Real
+use "Real.instAddCommMonoid" as Real_instAddCommMonoid
+use "Real.instDivInvMonoid" as instDivInvMonoid
+use "Real.instFloorRing" as instFloorRing
+use "Real.instIsOrderedRing" as instIsOrderedRing
+use "Real.instLT" as instLT
+use "Real.instMonoid" as instMonoid
+use "Real.instMul" as Real_instMul
+use "Real.instNatCast" as instNatCast
+use "Real.instOne" as instOne
+use "Real.instRing" as instRing
+use "Real.instSub" as instSub
+use "Real.instZero" as instZero
+use "Real.linearOrder" as linearOrder
+use "Real.partialOrder" as partialOrder
+use "Real.semiring" as semiring
+use "Real.sqrt" as sqrt
+use "Ring.toAddGroupWithOne" as toAddGroupWithOne
+use "Ring.toSemiring" as toSemiring
+use "Zero.toOfNat0" as toOfNat0
+use "Zeta23.MV.Adm" as Adm
+use "Zeta23.MV.EigenBound" as EigenBound
+use "Zeta23.MV.eigen_bound" as eigen_bound
+use "Zeta23.MV.mvDiag_of_eigenBound" as mvDiag_of_eigenBound
+use "Zeta23.MV.mvHilbert_of_eigenBound" as mvHilbert_of_eigenBound
+use "Zeta23.MVDiag" as MVDiag
+use "Zeta23.MVHilbert" as MVHilbert
+use "instHDiv" as instHDiv
+use "instHMul" as instHMul
+use "instHPow" as instHPow
+use "instHSub" as instHSub
+use "instOfNatAtLeastTwo" as instOfNatAtLeastTwo
+use "instOfNatNat" as instOfNatNat
+
+-- Zeta23.MV.EigenBound 13
+theorem eigenBound_thirteen as "Zeta23.MV.eigenBound_thirteen"
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate ofNat_2 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 13, instNatCast, instAtLeastTwoHAddOfNat(ofNat_2(12, instOfNatNat(12)), instNeZeroSucc(ofNat_2(11, instOfNatNat(11)))))
+  show EigenBound(ofNat_1(13, instOfNatAtLeastTwo_1))
+proof
+  abbreviate hPow_1(u, n) = hPow{0, 0, 0}(Real, Nat, Real, instHPow{0, 0}(Real, Nat, toPow{0}(Real, toNPow{0}(Real, instMonoid))), norm{0}(Complex, instNorm, u(n)))
+  abbreviate Eq_1(iota, x, u) = Eq{1}(Real, sum{0, 0}(iota, Real, Real_instAddCommMonoid, univ{0}(iota, x), (n : iota) ↦ hPow_1(u, n)(ofNat_2(2, instOfNatNat(2)))))
+  abbreviate hMul_1 = hMul{0, 0, 0}(Complex, Complex, Complex, instHMul{0}(Complex, instMul))
+  abbreviate hDiv_1(delta, m, n) = hDiv{0, 0, 0}(Real, Real, Real, instHDiv{0}(Real, toDiv{0}(Real, instDivInvMonoid)), hMul{0, 0, 0}(Real, Real, Real, instHMul{0}(Real, Real_instMul), sqrt(delta(m)), sqrt(delta(n))))
+  abbreviate hMul_2(freq, delta, m, n) = hMul_1(ofReal(hDiv_1(delta, m, n)(hSub{0, 0, 0}(Real, Real, Real, instHSub{0}(Real, instSub), freq(m), freq(n)))))
+  abbreviate sum_1(iota, x, x_2, freq, delta, u, m) = sum{0, 0}(iota, Complex, instAddCommMonoid, erase{0}(iota, x_2, univ{0}(iota, x), m), (n : iota) ↦ hMul_2(freq, delta, m, n)(u(n)))
+  abbreviate eigen_bound_1(iota, x, x_2, freq, delta, h, u, hu, mu) = eigen_bound{0}(iota, x, x_2, freq, delta, h, u, hu, mu)
+  abbreviate map_1(iota, x, x_2, freq, delta, h, u, hu) = (mu as "μ" : Real) ↦ (heig : ∀ (m : iota), Eq{1}(Complex, sum_1(iota, x, x_2, freq, delta, u, m), hMul_1(hMul_1(ofReal(mu), I), u(m)))) ↦ eigen_bound_1(iota, x, x_2, freq, delta, h, u, hu, mu)(heig)
+  abbreviate map_2(iota, x, x_2, freq) = (delta as "_δ" : ∀ (a : iota), Real) ↦ (h : Adm{0}(iota, freq, delta)) ↦ (u : ∀ (a : iota), Complex) ↦ (hu : Eq_1(iota, x, u)(ofNat_1(1, toOfNat1{0}(Real, instOne)))) ↦ map_1(iota, x, x_2, freq, delta, h, u, hu)
+  by (iota as "_ι" : Type) ↦ (x : Fintype{0}(iota)) ↦ (x_2 as "x" : DecidableEq{1}(iota)) ↦ (freq as "_freq" : ∀ (a : iota), Real) ↦ map_2(iota, x, x_2, freq)
+end
+
+-- Zeta23.MVDiag 13
+theorem mvDiag_thirteen as "Zeta23.MV.mvDiag_thirteen"
+  abbreviate ofNat_1 = ofNat{0}(Nat)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 13, instNatCast, instAtLeastTwoHAddOfNat(ofNat_1(12, instOfNatNat(12)), instNeZeroSucc(ofNat_1(11, instOfNatNat(11)))))
+  abbreviate ofNat_2 = ofNat{0}(Real, 13, instOfNatAtLeastTwo_1)
+  show MVDiag(ofNat_2)
+proof
+  by mvDiag_of_eigenBound(ofNat_2, eigenBound_thirteen)
+end
+
+-- ∃ C, 0 < C ∧ Zeta23.MVHilbert C
+theorem mv_hilbert as "Zeta23.MV.mv_hilbert"
+  abbreviate ofNat_1 = ofNat{0}(Real)
+  abbreviate ofNat_5 = ofNat_1(0, toOfNat0{0}(Real, instZero))
+  show Exists{1}(Real, (C : Real) ↦ And(lt{0}(Real, instLT, ofNat_5, C), MVHilbert(C)))
+proof
+  abbreviate ofNat_2 = ofNat_1(13)
+  abbreviate instOfNatAtLeastTwo_1 = instOfNatAtLeastTwo{0}(Real, 13)
+  abbreviate ofNat_3 = ofNat{0}(Nat)
+  abbreviate ofNat_4 = ofNat_2(instOfNatAtLeastTwo_1(instNatCast, instAtLeastTwoHAddOfNat(ofNat_3(12, instOfNatNat(12)), instNeZeroSucc(ofNat_3(11, instOfNatNat(11))))))
+  abbreviate isNat_lt_true_1 = isNat_lt_true{0}(Real, semiring, partialOrder, instIsOrderedRing, instCharZero{0}(Real, toSemiring{0}(Real, instRing), partialOrder, toFloorSemiring{0}(Real, instRing, linearOrder, instFloorRing)))
+  abbreviate toAddMonoidWithOne_1 = toAddMonoidWithOne{0}(Real, toAddGroupWithOne{0}(Real, instRing))
+  abbreviate isNat_ofNat_1 = isNat_ofNat{0}(Real, toAddMonoidWithOne_1)
+  abbreviate isNat_lt_true_2 = isNat_lt_true_1(ofNat_5, ofNat_4, 0, 13, isNat_ofNat_1(ofNat_5, 0, cast_zero{0}(Real, toAddMonoidWithOne_1)), isNat_ofNat_1(ofNat_4, 13, reflexivity{1}(Real, ofNat_2(instOfNatAtLeastTwo_1(toNatCast{0}(Real, toAddMonoidWithOne_1), instAtLeastTwo(11))))))
+  by mvHilbert_of_eigenBound(ofNat_4, isNat_lt_true_2(reflexivity{1}(Bool, false)), eigenBound_thirteen)
+end

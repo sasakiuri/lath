@@ -1,0 +1,155 @@
+-- Adapted from Anthropic's zeta23/Zeta23/Statement/SeamClosed.lean.
+-- Recovered from checked declarations at 6bb031d7ecd6f25331359cd20e5d4333f389da9b.
+-- Upstream notices follow.
+-- /-
+-- Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+-- Released under Apache 2.0 license as described in the file LICENSE.
+-- SPDX-License-Identifier: Apache-2.0
+-- -/
+-- /-
+-- Zeta23/Statement/SeamClosed.lean — the ζ-seam is closed.
+-- All four fields of Zeta23.ZetaSeam are theorems of Mathlib:
+--   one_le_mult, finite_window  — Zeta23/Statement/Seam.lean ;
+--   reflect_zero, mult_reflect  — Zeta23/ZetaReflect.lean (Schwarz reflection
+--                                  riemannZeta_conj + functional equation at the analyticOrderAt level).
+-- Hence the abstract ZeroConfig of ζ's nontrivial zeros and [eq:trivialchain] are hypothesis-free.
+-- -/
+module Zeta23.Statement.SeamClosed
+import Zeta23.Statement.Seam
+import Zeta23.ZetaReflect
+explicit arguments
+
+use "And" as And
+use "Complex" as Complex
+use "Eq" as Eq
+use "Eq.mp" as mp
+use "LE.le" as le
+use "Nat" as Nat
+use "Real" as Real
+use "Set" as Set
+use "Set.Finite" as Finite
+use "Set.ofPred" as ofPred
+use "Zeta23.IsNontrivialZero" as IsNontrivialZero
+use "Zeta23.N0" as N0
+use "Zeta23.N0simple" as N0simple
+use "Zeta23.N0star" as N0star
+use "Zeta23.Ncount" as Ncount
+use "Zeta23.Ndist" as Ndist
+use "Zeta23.Nsimple" as Nsimple
+use "Zeta23.ZeroConfig" as ZeroConfig
+use "Zeta23.ZeroConfig.N" as N
+use "Zeta23.ZeroConfig.N0s" as N0s
+use "Zeta23.ZeroConfig.N0star" as ZeroConfig_N0star
+use "Zeta23.ZeroConfig.Nd" as Nd
+use "Zeta23.ZeroConfig.carrier" as carrier
+use "Zeta23.ZeroConfig.mult" as mult
+use "Zeta23.ZeroConfig.window" as window
+use "Zeta23.ZeroConfig.window_finite" as window_finite
+use "Zeta23.ZetaSeam" as ZetaSeam
+use "Zeta23.ZetaSeam.of_reflect" as of_reflect
+use "Zeta23.trivial_chain" as Zeta23_trivial_chain
+use "Zeta23.zeroMult" as zeroMult
+use "Zeta23.zerosIn" as zerosIn
+use "Zeta23.zetaZeros" as zetaZeros
+use "Zeta23.zetaZeros_N" as zetaZeros_N
+use "Zeta23.zetaZeros_N0s" as zetaZeros_N0s
+use "Zeta23.zetaZeros_N0star" as zetaZeros_N0star
+use "Zeta23.zetaZeros_Nd" as zetaZeros_Nd
+use "Zeta23.zetaZeros_window" as zetaZeros_window
+use "Zeta23.zeta_mult_reflect" as zeta_mult_reflect
+use "Zeta23.zeta_reflect_zero" as zeta_reflect_zero
+use "congrArg" as congrArg
+use "instLENat" as instLENat
+use "rfl" as reflexivity
+
+-- Zeta23.ZetaSeam
+theorem zetaSeam as "Zeta23.zetaSeam"
+  show ZetaSeam
+proof
+  by of_reflect(zeta_reflect_zero, zeta_mult_reflect)
+end
+
+-- ∀ (T₁ T₂ : ℝ),
+--   Zeta23.N0simple T₁ T₂ ≤ Zeta23.N0star T₁ T₂ ∧
+--     Zeta23.N0star T₁ T₂ ≤ Zeta23.N0 T₁ T₂ ∧
+--       Zeta23.N0 T₁ T₂ ≤ Zeta23.Ncount T₁ T₂ ∧
+--         Zeta23.N0simple T₁ T₂ ≤ Zeta23.Nsimple T₁ T₂ ∧
+--           Zeta23.Nsimple T₁ T₂ ≤ Zeta23.Ndist T₁ T₂ ∧ Zeta23.Ndist T₁ T₂ ≤ Zeta23.Ncount T₁ T₂
+theorem trivial_chain as "Zeta23.trivial_chain₀"
+  abbreviate le_1 = le{0}(Nat, instLENat)
+  abbreviate le_2(T, T_2) = le_1(N0simple(T, T_2))
+  abbreviate N0star_1(T, T_2) = N0star(T, T_2)
+  abbreviate N0_1(T, T_2) = N0(T, T_2)
+  abbreviate Ncount_1(T, T_2) = Ncount(T, T_2)
+  abbreviate Nsimple_1(T, T_2) = Nsimple(T, T_2)
+  abbreviate Ndist_1(T, T_2) = Ndist(T, T_2)
+  abbreviate And_1(T, T_2) = And(le_1(N0_1(T, T_2), Ncount_1(T, T_2)), And(le_2(T, T_2)(Nsimple_1(T, T_2)), And(le_1(Nsimple_1(T, T_2), Ndist_1(T, T_2)), le_1(Ndist_1(T, T_2), Ncount_1(T, T_2)))))
+  show ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), And(le_2(T, T_2)(N0star_1(T, T_2)), And(le_1(N0star_1(T, T_2), N0_1(T, T_2)), And_1(T, T_2)))
+proof
+  by (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ Zeta23_trivial_chain(zetaSeam, T, T_2)
+end
+
+-- ∀ (T₁ T₂ : ℝ), (Zeta23.zerosIn T₁ T₂).Finite
+theorem zerosIn_finite as "Zeta23.zerosIn_finite"
+  abbreviate Finite_1 = Finite{0}(Complex)
+  abbreviate zerosIn_1(T, T_2) = zerosIn(T, T_2)
+  abbreviate Finite_2(T, T_2) = Finite_1(zerosIn_1(T, T_2))
+  show ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Finite_2(T, T_2)
+proof
+  abbreviate zetaZeros_1 = zetaZeros(zetaSeam)
+  abbreviate window_1(T, T_2) = window(zetaZeros_1, T, T_2)
+  abbreviate mp_1(T, T_2) = mp{0}(Finite_1(window_1(T, T_2)), Finite_2(T, T_2), congrArg{1, 1}(Set{0}(Complex), Prop, window_1(T, T_2), zerosIn_1(T, T_2), Finite_1, zetaZeros_window(zetaSeam, T, T_2)))
+  by (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ mp_1(T, T_2)(window_finite(zetaZeros_1, T, T_2))
+end
+
+-- Zeta23.ZeroConfig
+define zetaZeroConfig as "Zeta23.zetaZeroConfig" unfolding 54
+  type ZeroConfig
+  value zetaZeros(zetaSeam)
+end
+
+-- ∀ (T₁ T₂ : ℝ), Zeta23.zetaZeroConfig.N T₁ T₂ = Zeta23.Ncount T₁ T₂
+theorem zetaZeroConfig_N as "Zeta23.zetaZeroConfig_N" simplify
+  show ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq{1}(Nat, N(zetaZeroConfig, T, T_2), Ncount(T, T_2))
+proof
+  by (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ zetaZeros_N(zetaSeam, T, T_2)
+end
+
+-- ∀ (T₁ T₂ : ℝ), Zeta23.zetaZeroConfig.N0s T₁ T₂ = Zeta23.N0simple T₁ T₂
+theorem zetaZeroConfig_N0s as "Zeta23.zetaZeroConfig_N0s" simplify
+  show ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq{1}(Nat, N0s(zetaZeroConfig, T, T_2), N0simple(T, T_2))
+proof
+  by (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ zetaZeros_N0s(zetaSeam, T, T_2)
+end
+
+-- ∀ (T₁ T₂ : ℝ), Zeta23.zetaZeroConfig.N0star T₁ T₂ = Zeta23.N0star T₁ T₂
+theorem zetaZeroConfig_N0star as "Zeta23.zetaZeroConfig_N0star" simplify
+  show ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq{1}(Nat, ZeroConfig_N0star(zetaZeroConfig, T, T_2), N0star(T, T_2))
+proof
+  by (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ zetaZeros_N0star(zetaSeam, T, T_2)
+end
+
+-- ∀ (T₁ T₂ : ℝ), Zeta23.zetaZeroConfig.Nd T₁ T₂ = Zeta23.Ndist T₁ T₂
+theorem zetaZeroConfig_Nd as "Zeta23.zetaZeroConfig_Nd" simplify
+  show ∀ (T as "T₁" : Real), ∀ (T_2 as "T₂" : Real), Eq{1}(Nat, Nd(zetaZeroConfig, T, T_2), Ndist(T, T_2))
+proof
+  by (T as "T₁" : Real) ↦ (T_2 as "T₂" : Real) ↦ zetaZeros_Nd(zetaSeam, T, T_2)
+end
+
+-- Zeta23.zetaZeroConfig.carrier = {ρ | Zeta23.IsNontrivialZero ρ}
+theorem zetaZeroConfig_carrier as "Zeta23.zetaZeroConfig_carrier" simplify
+  abbreviate Set_1 = Set{0}(Complex)
+  abbreviate carrier_1 = carrier(zetaZeroConfig)
+  show Eq{1}(Set_1, carrier_1, ofPred{0}(Complex, (rho as "ρ" : Complex) ↦ IsNontrivialZero(rho)))
+proof
+  by reflexivity{1}(Set_1, carrier_1)
+end
+
+-- Zeta23.zetaZeroConfig.mult = Zeta23.zeroMult
+theorem zetaZeroConfig_mult as "Zeta23.zetaZeroConfig_mult" simplify
+  abbreviate condition_1 = ∀ (a : Complex), Nat
+  abbreviate mult_1 = mult(zetaZeroConfig)
+  show Eq{1}(condition_1, mult_1, zeroMult)
+proof
+  by reflexivity{1}(condition_1, mult_1)
+end
