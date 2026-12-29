@@ -127,9 +127,11 @@ capability to execute or verify saved evidence.
    used to select the case,
    so two branches citing the same hypothesis must have separate evidence
    paths within their respective branches. Expanding a shared node into its
-   distinct occurrences consumes a work allowance of 32 × 1024 × 1024 units. Each
-   occurrence costs 96 plus its path length and any bound variable index.
-   Missing or oversized evidence prevents a reading.
+   distinct occurrences costs 96 units per occurrence plus its path length
+   and any bound variable index. Each declaration may consume up to
+   32 × 1024 × 1024 units, with at most 64 × 1024 × 1024 across the
+   manuscript. Missing or oversized evidence prevents a reading.
+   The [service frame limit](service.md) applies separately to the serialized reply.
 3. Inspect `reading.decisions` for automatically rendered reasons. Each
    decision links a declaration and zero-based layout step to its source
    form and byte range. It records the original reason, candidate phrase,

@@ -228,13 +228,29 @@ pub(crate) fn summarize(row: &Value, layout: &Value, space: &mut usize) -> Optio
         "uses":uses,"constants":constants,"branchNames":local_names}))
 }
 
+// A document may contain several substantial proofs. Each must fit on its
+// own and the combined traversal must also fit the document allowance.
+pub(crate) fn summarize_within(
+    row: &Value,
+    layout: &Value,
+    document: &mut usize,
+    limit: usize,
+) -> Option<Value> {
+    let start = limit.min(*document);
+    let mut remaining = start;
+    let result = summarize(row, layout, &mut remaining)?;
+    *document -= start - remaining;
+    Some(result)
+}
+
 pub(super) fn inspect(levels: &Value, original: &Reply, budget: u16) -> Option<Value> {
     let rows = original.result()["declarations"].as_array()?;
     let mut declarations = vec![];
-    let mut space = 32 * 1024 * 1024;
+    const PER_DECLARATION: usize = 32 * 1024 * 1024;
+    let mut space = 2 * PER_DECLARATION;
     for (i, row) in rows.iter().enumerate() {
         let d = &levels["declarations"][i];
-        let mut summary = summarize(row, &d["layout"], &mut space)?;
+        let mut summary = summarize_within(row, &d["layout"], &mut space, PER_DECLARATION)?;
         summary["span"] = d["span"].clone();
         declarations.push(summary);
     }

@@ -33,6 +33,26 @@ fn view(row: &Value, layout: &Value) -> Value {
 }
 
 #[test]
+fn evidence_limits_apply_to_each_proof_and_their_sum() {
+    use crate::conversion::natural::summarize_within;
+    let (row, layout) = fixture();
+    let mut remaining = 100_000;
+    summarize(&row, &layout, &mut remaining).unwrap();
+    let cost = 100_000 - remaining;
+    let mut document = 2 * cost;
+    assert!(summarize_within(&row, &layout, &mut document, cost - 1).is_none());
+    for expected in [cost, 0] {
+        assert_eq!(
+            summarize_within(&row, &layout, &mut document, cost).unwrap(),
+            view(&row, &layout)
+        );
+        assert_eq!(document, expected);
+    }
+    document = cost - 1;
+    assert!(summarize_within(&row, &layout, &mut document, cost).is_none());
+}
+
+#[test]
 fn scoped_applications() {
     let (mut row, layout) = fixture();
     for (offset, name, binder) in [(1, "h", 6), (0, "k", 5)] {
