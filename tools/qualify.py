@@ -57,6 +57,7 @@ RUST_INPUTS = (
     "crates/lath/src/conversion/reading_tests.rs",
     "crates/lath/src/conversion.rs", "crates/lath/src/conversion/surface.rs",
     "crates/lath/src/mir/mod.rs", "crates/lath/src/mir/document.rs", "crates/lath/src/mir/library.rs",
+    "crates/lath/src/mir/library/lookup.rs", "backends/lean/Library.lean",
     "crates/lath/src/mir/library/algebra.rs", "crates/lath/src/mir/library/read.rs", "crates/lath/src/mir/library/parameters.rs",
     "crates/lath/src/mir/explicit/mod.rs", "crates/lath/src/mir/explicit/expression.rs",
     "crates/lath/src/mir/explicit/terms.rs", "backends/lean/formal/Arguments.lean.in",
@@ -1620,6 +1621,33 @@ SUITES["AL02"] = Suite(
     ))),
     binaries=tuple(dict.fromkeys((*ALGEBRA_BINARIES, *SUITES["H02"].binaries))),
     executables=("lean", "lake", "git"),
+)
+
+
+LOOKUP_INPUTS = tuple(dict.fromkeys((
+    *ALGEBRA_INPUTS, "tests/formal_lookup.py", "docs/specification/theorem-index.md",
+    "docs/milestones/Lookup.lath", "docs/milestones/Citations.lath", "docs/milestones/Citations.lean",
+    "docs/mathlib-sample.md",
+)))
+LOOKUP_BINARIES = (
+    *ALGEBRA_BINARIES, ".lake/build/lib/lean/backends/lean/Search.olean",
+    ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Logic/Basic.olean",
+    ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Data/Set/Basic.olean",
+    ".lake/packages/mathlib/Mathlib/Logic/Basic.lean",
+    ".lake/packages/mathlib/Mathlib/Data/Set/Basic.lean",
+    ".lake/packages/mathlib/Mathlib/Algebra/Group/Basic.lean",
+)
+
+
+SUITES["ML01"] = Suite(
+    "tests.qualification_ml01",
+    (
+        "Lookup.test_catalog",
+        "Lookup.test_fresh_processes",
+        "Lookup.test_limits_and_pins",
+        "Lookup.test_typed_conclusions",
+    ),
+    LOOKUP_INPUTS, binaries=LOOKUP_BINARIES, executables=("lean", "lake", "git"),
 )
 
 
