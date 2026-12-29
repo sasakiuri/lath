@@ -54,7 +54,7 @@ pub(crate) fn signature(op: &str, args: &[&str]) -> Option<String> {
             "Prop"
         }
         ("∀" | "∃", [t, "Prop"]) if scalar(t) => "Prop",
-        ("↑", ["ℕ"]) | ("abs", ["ℝ"]) => "ℝ",
+        ("↑", ["ℕ" | "ℚ"]) | ("abs", ["ℝ"]) => "ℝ",
         ("max" | "/", ["ℝ", "ℝ"]) => "ℝ",
         ("neg", ["ℤ"]) | ("↑ℤ", ["ℕ"]) => "ℤ",
         ("neg", ["ℚ"]) | ("↑ℚ", ["ℤ"]) | ("/", ["ℚ", "ℚ"]) => "ℚ",
@@ -505,6 +505,11 @@ impl Graph<'_> {
                         }
                     }
                     let mut choices = combinations(&op, &operands, &terms);
+                    // A cast to ℝ historically reads bare numbers as naturals.
+                    // Only a uniquely rational operand introduces a Rat.cast.
+                    if op == "↑" && terms[operands[0]].outputs().len() != 1 {
+                        choices.retain(|c| c.inputs[0] == "ℕ");
+                    }
                     if let Some(ty) = default.filter(|_| choices.len() > 1) {
                         if choices.iter().any(|c| c.inputs[0] == ty) {
                             choices.retain(|c| c.inputs[0] == ty);
@@ -599,7 +604,7 @@ mod tests {
         let integers: Vec<_> = TYPES.into_iter().filter(|t| !t.contains('ℚ')).collect();
         assert_eq!(count(&preview, &integers), 102);
         preview.extend(["≠", "↑ℚ"]);
-        assert_eq!(count(&preview, &TYPES), 175);
+        assert_eq!(count(&preview, &TYPES), 176);
         assert_eq!(
             signature("apply", &["ℕ → Prop", "ℕ"]).as_deref(),
             Some("Prop")

@@ -80,6 +80,8 @@ fn scan(source: &str) -> Checked<Vec<Token<'_>>> {
             let first = rest.chars().next().unwrap();
             let width = if rest.starts_with("congrArg₂") {
                 "congrArg₂".len()
+            } else if rest.starts_with("div_mul_cancel₀") {
+                "div_mul_cancel₀".len()
             } else if first.is_ascii_alphabetic() {
                 rest.bytes()
                     .take_while(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'.'))
@@ -115,7 +117,7 @@ fn scan(source: &str) -> Checked<Vec<Token<'_>>> {
             }
             let id_part = |c: char| {
                 c.is_ascii_alphanumeric()
-                    || matches!(c, '«' | '»' | '_' | '₂' | 'ℕ' | 'ℤ' | 'ℚ' | 'ℝ')
+                    || matches!(c, '«' | '»' | '_' | '₀' | '₂' | 'ℕ' | 'ℤ' | 'ℚ' | 'ℝ')
             };
             if rest[..width].ends_with(id_part) && rest[width..].starts_with(id_part) {
                 return Err(bad(width, "Unexpected adjacent identifier fragments"));

@@ -30,6 +30,30 @@ Lean's automatic introduction of implicit lambdas in an identity proof.
 No operand receives an implicit natural-to-real cast. Division uses Lean's
 total operation. A cancellation proof still needs a nonzero denominator.
 
+## Cancelling a real denominator
+
+```lath
+lemma cancelFactor
+  let T, S ∈ ℝ
+  assume h : S ≠ 0
+  show (T / S) * S = T
+proof
+  by cancelling denominator h
+end
+```
+
+Both occurrences of `S` and the surviving `T` must match, including the
+identities of bound variables. The rule uses `div_mul_cancel₀`. With
+`h : 0 < S`, use `by cancelling positive denominator h` to supply
+`ne_of_gt h`. A lower bound `0 ≤ S` includes zero and cannot justify
+this step. Omitting the premise leaves `S ≠ 0` in the obligation's
+`required` field with diagnostic `proof.nonzero_required`.
+
+At zero, `T / 0 = 0` and `(T / 0) * 0 = 0` hold even when `T ≠ 0`.
+See the paired [Lath](../milestones/RealDivision.lath) and
+[Lean](../milestones/RealDivision.lean) proofs and the
+[exact rational embedding](rationals.md#embedding-into-the-reals).
+
 ## Evidence in facts and calculation links
 
 Letters in this table denote real terms. Each name following a reason must
@@ -48,6 +72,10 @@ annotations and binder identity are checked before emission.
 | `adding on the left h` | `x ≤ y` | `z + x ≤ z + y` |
 | `halving both sides h` | `x ≤ y` | `x / 2 ≤ y / 2` |
 | `regrouping a difference` | None | `x + (y - z) = x + y - z` |
+| `cancelling denominator h` | `y ≠ 0` | `(x / y) * y = x` |
+| `cancelling positive denominator h` | `0 < y` | `(x / y) * y = x` |
+| `division by zero` | None | `x / 0 = 0` |
+| `zero factor` | None | `x * 0 = 0` |
 | `division of a difference` | None | `(x - y) / z = x / z - y / z` |
 | `halving a double` | None | `(x + x) / 2 = x` |
 | `two divided by two` | Nonzero two from the library | `(2 : ℝ) / 2 = 1` |

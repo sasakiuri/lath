@@ -182,6 +182,28 @@ pub(super) fn holes(report: &Value) -> Vec<Value> {
         .collect()
 }
 
+// Paths index the arrays of the original typed goal, before reduction.
+// Keep repeated casts distinct, including those nested inside another cast.
+fn casts(
+    term: &Value,
+    names: &Names<'_>,
+    path: &mut Vec<usize>,
+    out: &mut Vec<Value>,
+) -> Option<()> {
+    if matches!(term[0].as_str(), Some("↑" | "↑ℤ" | "↑ℚ")) {
+        out.push(json!({"path":path,"from":term[2][1],"to":term[1],
+            "operand":term[2],"written":render(&term[2],names,false)?}));
+    }
+    for (i, child) in term.as_array()?.iter().enumerate().skip(2) {
+        if child.is_array() {
+            path.push(i);
+            casts(child, names, path, out)?;
+            path.pop();
+        }
+    }
+    Some(())
+}
+
 // Attach legacy display fields only after checking the typed inputs. The
 // original IDs, term graphs and selected proof tree remain authoritative.
 fn display_fields(candidate: &mut Value, goal: &Value, names: &Names<'_>) -> Option<()> {
@@ -658,6 +680,11 @@ pub(super) fn select(
                 replacement_view(source, report, item).ok_or_else(unavailable)?;
         }
     }
+    let mut conversions = Vec::new();
+    casts(&e["goal"], &names, &mut Vec::new(), &mut conversions).ok_or_else(unavailable)?;
+    if !conversions.is_empty() {
+        result["casts"] = json!(conversions);
+    }
     result["writtenGoal"] = result["goal"].clone();
     if let Ok(reduced) = crate::mir::reduce(&report["resolution"]["mir"], &e["goal"]) {
         if let Some(text) = render(&reduced, &names, false) {
@@ -775,6 +802,33 @@ pub(super) fn select(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn show_each_cast_with_its_written_operand_and_source_type() {
+        let source =
+            "lemma casts\nlet n ∈ ℕ\nshow (↑(↑(↑n : ℤ) : ℚ) : ℝ) = (↑2 : ℝ)\nproof\nby ?goal\nend";
+        let report = crate::completion::inspect(source, "A", 64);
+        let result = select(source, "A", &report, "casts", "s1", false, 64).unwrap();
+        let rows = result["casts"].as_array().unwrap();
+        assert_eq!(rows.len(), 4);
+        for (i, (path, from, to, written)) in [
+            (vec![2], "ℚ", "ℝ", "(↑(↑n : ℤ) : ℚ)"),
+            (vec![2, 2], "ℤ", "ℚ", "(↑n : ℤ)"),
+            (vec![2, 2, 2], "ℕ", "ℤ", "n"),
+            (vec![3], "ℕ", "ℝ", "2"),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let operand = &path
+                .iter()
+                .fold(&result["typedGoal"], |v, i: &usize| &v[*i])[2];
+            assert_eq!(
+                rows[i],
+                json!({"path":path,"from":from,"to":to,"written":written,"operand":operand})
+            );
+        }
+    }
+
     #[test]
     fn unique_local_selectors_and_open_context() {
         let source = include_str!("../../../../examples/strict_bound.lath")

@@ -161,6 +161,8 @@ def _resolve(records, root, expected, defaults):
             numeric.add(key)
         possible = [{row[-1] for row in choices[a]} for a in args]
         rows = [row for row in rows if all(t in p for t, p in zip(row[:-1], possible, strict=True))]
+        if op == "↑" and possible != [{"ℚ"}]:
+            rows = [row for row in rows if row[0] == "ℕ"]
         # A standalone numeric comparison may use the sole scalar domain.
         # An annotation, cast or typed operand takes precedence over this default.
         if op in ("=", "≠", "<", "≤") and all(a in numeric for a in args):

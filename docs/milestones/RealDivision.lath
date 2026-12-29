@@ -1,0 +1,44 @@
+lemma castFraction
+  show (↑((2 : ℚ) / 4) : ℝ) = (↑((1 : ℚ) / 2) : ℝ)
+proof
+  have h : (2 : ℚ) / 4 = 1 / 2 by cross multiplication
+  by casting equality h
+end
+
+lemma castEqual
+  let x, y ∈ ℚ
+  assume h : x = y
+  show (↑x : ℝ) = (↑y : ℝ)
+proof
+  by casting equality h
+end
+
+lemma cancelFactor
+  let T, S ∈ ℝ
+  assume h : S ≠ 0
+  show (T / S) * S = T
+proof
+  by cancelling denominator h
+end
+
+lemma positiveFactor
+  let T, S ∈ ℝ
+  assume h : 0 < S
+  show (T / S) * S = T
+proof
+  by cancelling positive denominator h
+end
+
+lemma zeroDenominator
+  let T ∈ ℝ
+  show T / 0 = 0
+proof
+  by division by zero
+end
+
+lemma zeroFactor
+  let T ∈ ℝ
+  show (T / 0) * 0 = 0
+proof
+  by zero factor
+end

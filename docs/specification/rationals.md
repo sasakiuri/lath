@@ -13,6 +13,20 @@ proof
 end
 ```
 
+## Embedding into the reals
+
+Write `(↑x : ℝ)` for a rational `x`. The operand must determine ℚ
+uniquely. For a fraction, write `(↑((2 : ℚ) / 4) : ℝ)` to divide in ℚ
+before applying `Rat.cast`. A bare numeral in `(↑2 : ℝ)` keeps its
+natural type. The typed graph distinguishes the signatures
+`["↑","ℚ","ℝ"]` and `["↑","ℕ","ℝ"]`.
+
+Given `h : x = y` over ℚ, the reason `casting equality h` proves
+`(↑x : ℝ) = (↑y : ℝ)` by `congrArg Rat.cast h`. The operands retain
+their order and identity. In [castFraction](../milestones/RealDivision.lath)
+the rational proof uses the written numerators and denominators before
+casting. Both [hover and step inspection](lsp.md) show the conversion.
+
 ## Types and fractions
 
 A rational annotation or a rational operand selects ℚ. An explicit

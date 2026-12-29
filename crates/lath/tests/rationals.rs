@@ -94,6 +94,58 @@ fn cancellation_is_tied_to_the_denominator() {
 }
 
 #[test]
+fn real_quotients_keep_the_denominator_and_cast_domain() {
+    let lath = include_str!("../../../docs/milestones/RealDivision.lath");
+    let lean = include_str!("../../../docs/milestones/RealDivision.lean");
+    let report = compile(lath, "pending");
+    let text = report["emission"]["code"].as_str().unwrap();
+    for head in [
+        "Rat.cast",
+        "div_mul_cancel₀",
+        "ne_of_gt",
+        "div_zero",
+        "mul_zero",
+    ] {
+        assert!(text.contains(head), "missing {head} in {text}");
+    }
+    assert!(text.contains("_root_.MulZeroClass.mul_zero"));
+    lean_import::inspect(lean).unwrap();
+    for invalid in [
+        lean.replace("div_mul_cancel₀ _ h", "div_mul_cancel₀ _ T h"),
+        lean.replace("ne_of_gt h", "ne_of_gt"),
+        lean.replace("congrArg Rat.cast h", "congrArg Nat.cast h"),
+        lean.replace("mul_zero _", "mul_zero _ _"),
+    ] {
+        assert!(lean_import::inspect(&invalid).is_err());
+    }
+    for changed in [
+        lath.replace("S ≠ 0", "T ≠ 0"),
+        lath.replace("0 < S", "0 ≤ S"),
+        lath.replace("* S = T", "* T = T"),
+        lath.replace("* S = T", "* S = S"),
+        lath.replace("T / 0 = 0", "T / 0 = T"),
+        lath.replace("* 0 = 0", "* 0 = T"),
+        lath.replace("h : x = y", "h : y = x"),
+        lath.replace("let x, y ∈ ℚ", "let x, y ∈ ℕ"),
+    ] {
+        compile(&changed, "rejected");
+    }
+    for phrase in ["cancelling denominator", "cancelling positive denominator"] {
+        for d in ["S", "(S + T)", "0"] {
+            let goal = format!("(T / {d}) * {d} = T");
+            let open = compile(&source("let T, S ∈ ℝ\n", &goal, phrase), "incomplete");
+            let row = &open["resolution"]["obligations"][0];
+            assert!(has(&open, "proof.nonzero_required"));
+            assert_eq!(
+                row["required"],
+                json!(["≠", "Prop", row["goal"][2][2][3], ["number", "ℝ", "0"]])
+            );
+            assert!(open["emission"].is_null());
+        }
+    }
+}
+
+#[test]
 fn closed_calculations_fail_on_false_goals_and_zero_denominators() {
     for goal in [
         "(1 : ℚ) / 0 = 0",
@@ -147,7 +199,9 @@ fn reject_mixed_operands_and_accidental_casts() {
         "x + r = x",
         "(↑n : ℚ) = x",
         "(↑x : ℚ) = x",
-        "(↑x : ℝ) = r",
+        "(↑z : ℝ) = r",
+        "(↑x : ℤ) = z",
+        "x = r",
     ] {
         let result = mir::resolve(&source(context, goal, "?reason"), "Mixed").unwrap();
         assert!(has(&result, "type.mismatch"), "{goal}");

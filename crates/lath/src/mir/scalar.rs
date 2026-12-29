@@ -27,6 +27,14 @@ pub(crate) const RULES: &[(&str, &[&str])] = &[
     ("halving a double", &["add_self_div_two", "_"]),
     ("two divided by two", &["div_self", "two_ne_zero"]),
     ("cancellation", &["div_self", "$"]),
+    ("casting equality", &["congrArg", "Rat.cast", "$"]),
+    ("cancelling denominator", &["div_mul_cancel₀", "_", "$"]),
+    (
+        "cancelling positive denominator",
+        &["div_mul_cancel₀", "_", "(", "ne_of_gt", "$", ")"],
+    ),
+    ("division by zero", &["div_zero", "_"]),
+    ("zero factor", &["mul_zero", "_"]),
     ("reversing equality", &["Eq.symm", "$"]),
     ("substitution", &["by", "rw", "[", "$", "]"]),
 ];
@@ -63,7 +71,7 @@ pub(crate) fn emit(phrase: &str, refs: &[String]) -> Option<String> {
         term.push(match *word {
             "$" => refs.next()?.to_owned(),
             "by" | "rw" | "[" | "]" | "(" | ")" | "_" => (*word).to_owned(),
-            _ => format!("_root_.{word}"),
+            _ => crate::target_mir::library(word),
         });
     }
     refs.next().is_none().then(|| term.join(" "))
@@ -123,6 +131,20 @@ fn substitution(x: &Value, y: &Value, from: &Value, to: &Value) -> bool {
         .all(|i| alpha(&x[i], &y[i]) || substitution(&x[i], &y[i], from, to))
 }
 
+/// Cancellation is directional. Both occurrences of the denominator
+/// and the surviving numerator must refer to the original terms.
+pub(super) fn required_nonzero(goal: &Value) -> Option<Value> {
+    let product = &goal[2];
+    let quotient = &product[2];
+    (goal[0] == "="
+        && product[0] == "*"
+        && product[1] == "ℝ"
+        && quotient[0] == "/"
+        && alpha(&quotient[3], &product[3])
+        && alpha(&quotient[2], &goal[3]))
+    .then(|| json!(["≠", "Prop", product[3], ["number", "ℝ", "0"]]))
+}
+
 pub(super) fn check(text: &str, goal: &Value, facts: &[Value]) -> Result<(), &'static str> {
     let (x, y) = (&goal[2], &goal[3]);
     let phrase = phrase(text, facts.len()).ok_or("proof.missing_premise")?;
@@ -137,6 +159,26 @@ pub(super) fn check(text: &str, goal: &Value, facts: &[Value]) -> Result<(), &'s
         // to have exactly the reversed endpoints, including their types.
         ("reversing equality", Some("="), [h]) => binary(h, "=", y, x),
         _ if x[1] != "ℝ" || y[1] != "ℝ" => false,
+        ("casting equality", Some("="), [h]) => {
+            x[0] == "↑"
+                && y[0] == "↑"
+                && x[2][1] == "ℚ"
+                && y[2][1] == "ℚ"
+                && binary(h, "=", &x[2], &y[2])
+        }
+        ("division by zero", Some("="), []) => x[0] == "/" && number(&x[3], "0") && number(y, "0"),
+        ("zero factor", Some("="), []) => x[0] == "*" && number(&x[3], "0") && number(y, "0"),
+        ("cancelling denominator" | "cancelling positive denominator", Some("="), [])
+            if required_nonzero(goal).is_some() =>
+        {
+            return Err(super::rational::MISSING)
+        }
+        ("cancelling denominator", Some("="), [h]) => {
+            required_nonzero(goal).is_some_and(|need| alpha(&need, h))
+        }
+        ("cancelling positive denominator", Some("="), [h]) => {
+            required_nonzero(goal).is_some_and(|need| binary(h, "<", &need[3], &need[2]))
+        }
         ("absolute value bound", Some("≤"), []) => y[0] == "abs" && alpha(x, &y[2]),
         ("comparison of squares", Some("≤"), [sq, sign]) => {
             if !(sign[0] == "≤" && number(&sign[2], "0") && alpha(&sign[3], y)) {

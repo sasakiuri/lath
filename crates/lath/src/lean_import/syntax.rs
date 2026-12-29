@@ -468,8 +468,10 @@ impl<'a> Reader<'a> {
             {
                 for word in *pattern {
                     if *word == "$" {
-                        if pattern[0] == "by" && !self.binders.contains(&self.identifier()?) {
-                            return Err(self.error("Expected a local equality"));
+                        if matches!(pattern[0], "by" | "div_self" | "div_mul_cancel₀")
+                            && !self.binders.contains(&self.identifier()?)
+                        {
+                            return Err(self.error("Expected a local premise"));
                         }
                         self.reference()?;
                     } else {
@@ -515,7 +517,10 @@ impl<'a> Reader<'a> {
             if self.directed() {
                 self.replacement()?;
             } else {
-                self.expr(true, 0, false)?;
+                if self.word() == "by" {
+                    return Err(self.error("Expected a proof term after exact"));
+                }
+                self.evidence()?;
             }
         }
         self.done()?;
@@ -665,7 +670,7 @@ impl<'a> Reader<'a> {
             return Ok(());
         }
         if !self.eat("by") {
-            self.expr(true, 0, false)?;
+            self.evidence()?;
             self.record("direct", first);
             return Ok(());
         }

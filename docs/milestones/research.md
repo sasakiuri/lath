@@ -113,8 +113,10 @@ cannot be expressed. Never silently specialize it.
 
 ### v0.19 · Show the algebra behind a calculation
 
-**AR01** tracks exact rational casts into the reals and the conditions
-needed to cancel a denominator. **AR02** turns a bounded polynomial
+**AR01** tracks [exact rational casts](../specification/rationals.md#embedding-into-the-reals)
+and [denominator conditions](../specification/real-scalars.md#cancelling-a-real-denominator).
+Compare [RealDivision.lath](RealDivision.lath) with its
+[Lean control](RealDivision.lean). **AR02** turns a bounded polynomial
 normalization into a calculation that Lean can replay.
 
 **Demo.** Derive this identity for one observation.

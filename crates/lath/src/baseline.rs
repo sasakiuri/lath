@@ -257,12 +257,19 @@ impl<'a> Interpreter<'a> {
             }
             ("cast", [_, _, value, _, target, _]) => {
                 let ty = self.domain(*target);
+                let readings = self.read(*value)?;
                 let (source, head) = match ty {
                     Rational => (Integer, "Int.cast"),
+                    Real if readings.len() == 1 && readings[0].0 == Number(Rational) => {
+                        (Rational, "Rat.cast")
+                    }
                     Integer | Real => (Natural, "Nat.cast"),
                     Natural => return Err(self.error(id, "unexpected cast destination")),
                 };
-                let arg = self.expected(*value, Number(source))?;
+                let mut inputs = readings.into_iter().filter(|(t, _)| *t == Number(source));
+                let (Some((_, arg)), None) = (inputs.next(), inputs.next()) else {
+                    return Err(self.error(id, "expected a unique cast operand"));
+                };
                 one(Number(ty), format!("(_root_.{head} {arg} : {})", ty.lean()))
             }
             ("power", [sign, value])

@@ -237,10 +237,22 @@ pub(super) fn hover(doc: &Document, byte: usize) -> Option<Value> {
     if view["writtenGoal"] != view["goal"] {
         lines.push(format!("As written: {}", view["writtenGoal"].as_str()?));
     }
+    let mut data = json!({"step":view["stepId"],"goal":view["typedGoal"],"premises":view["premises"],
+        "version":doc.version,"revision":doc.revision,"snapshot":doc.snapshot,"verified":false});
+    if let Some(casts) = view.get("casts") {
+        for cast in casts.as_array()? {
+            lines.push(format!(
+                "Cast {} ({} → {})",
+                cast["written"].as_str()?,
+                cast["from"].as_str()?,
+                cast["to"].as_str()?
+            ));
+        }
+        data["casts"] = casts.clone();
+    }
     Some(
-        json!({"contents":{"kind":"plaintext","value":lines.join("\n")},"range":doc.range([a,end])?,
-        "data":{"step":view["stepId"],"goal":view["typedGoal"],"premises":view["premises"],
-        "version":doc.version,"revision":doc.revision,"snapshot":doc.snapshot,"verified":false}}),
+        json!({"contents":{"kind":"plaintext","value":lines.join("\n")},
+        "range":doc.range([a,end])?,"data":data}),
     )
 }
 

@@ -55,6 +55,14 @@ the two views share the element and reverse the left and right sides.
 Each response identifies the selected branch and its own premise binder.
 The branch range covers the direction label and its deduction.
 
+For [explicit casts](rationals.md#embedding-into-the-reals) in a step
+goal, hover shows each operand with its domain and target, such as
+`Cast 2 / 4 (ℚ → ℝ)`. The optional `data.casts` array matches `casts` in
+step inspection. Each entry includes `written`, the typed `operand`,
+`from`, `to` and a `path` of array indices into the original typed goal.
+An outer cast precedes its nested casts. Repeated occurrences retain
+distinct paths.
+
 Hover over a [calculation](library-proofs.md#calculate-with-named-laws)
 to see the selected equality with both sides written out. The view
 includes the reason and each law with its structure and carrier.

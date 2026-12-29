@@ -487,12 +487,20 @@ pub(super) fn check(mir: &Value, obligations: &mut [Value], diagnostics: &mut Ve
                 issue["message"] = json!(super::replacement::message(code));
             }
             if row["form"] == "scalar"
-                && super::rational::reason(row["value"].as_str().unwrap_or_default())
+                && (code == super::rational::MISSING
+                    || super::rational::reason(row["value"].as_str().unwrap_or_default()))
             {
                 issue["message"] = json!(super::rational::message(code));
                 if code == super::rational::MISSING {
                     if let Ok(goal) = logic.reduce(&item["goal"]) {
-                        let required = json!(super::rational::nonzero(&goal));
+                        let required = if let Some(fact) = super::scalar::required_nonzero(&goal) {
+                            issue["message"] = json!(
+                                "Show that the real denominator is nonzero before cancellation."
+                            );
+                            fact
+                        } else {
+                            json!(super::rational::nonzero(&goal))
+                        };
                         issue["expected"] = required.clone();
                         item["required"] = required;
                     }
