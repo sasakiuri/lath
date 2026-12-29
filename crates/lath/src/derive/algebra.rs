@@ -379,7 +379,22 @@ pub(super) fn phrase(head: &str) -> Option<&'static str> {
 }
 
 pub(crate) fn identity(head: &str) -> bool {
-    LAWS.iter()
+    matches!(
+        head,
+        "sub_eq_add_neg"
+            | "neg_add"
+            | "neg_neg"
+            | "neg_zero"
+            | "neg_mul"
+            | "mul_neg"
+            | "add_neg_cancel"
+            | "neg_add_cancel"
+            | "add_neg_cancel_left"
+            | "neg_add_cancel_left"
+            | "one_add_one_eq_two"
+            | "Nat.cast_succ"
+    ) || LAWS
+        .iter()
         .any(|Law(_, name, Relation(op, _, _), _, _)| *name == head && *op == "=")
 }
 

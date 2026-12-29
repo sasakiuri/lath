@@ -3,8 +3,13 @@
 
 use super::{congruent, Attempt, Engine, Proof, LIMIT, SHAPE};
 use serde_json::{json, Value};
+use std::collections::HashSet;
 
 const MAX_STEPS: usize = 128;
+// Signed expansions distribute negation as well as multiplication. Keep
+// the earlier work and rendering limits on the original semiring fragment.
+const RING_STEPS: usize = 512;
+const RING_CHARS: usize = 24_576;
 const MAX_NODES: usize = 511;
 const MAX_CHARS: usize = 4096;
 const MAX_DEPTH: usize = 64;
@@ -13,6 +18,28 @@ type Result<T> = std::result::Result<T, &'static str>;
 
 fn binary(op: &str, a: &Value, b: &Value) -> Value {
     Value::Array(vec![json!(op), a[1].clone(), a.clone(), b.clone()])
+}
+
+fn neg(term: &Value) -> Value {
+    json!(["neg", term[1], term])
+}
+
+fn signed(term: &Value) -> bool {
+    match term[0].as_str() {
+        Some("-" | "neg") => true,
+        Some("+" | "*") => signed(&term[2]) || signed(&term[3]),
+        Some("^ 2") => signed(&term[2]),
+        _ => false,
+    }
+}
+
+fn coefficient(term: &Value) -> bool {
+    match term[0].as_str() {
+        Some("number") => !matches!(term[2].as_str(), Some("0" | "1")),
+        Some("+" | "*") => coefficient(&term[2]) || coefficient(&term[3]),
+        Some("neg") => coefficient(&term[2]),
+        _ => false,
+    }
 }
 
 fn equality(a: &Value, b: &Value) -> Value {
@@ -56,7 +83,7 @@ fn render(
     inferred: bool,
     minimum: u8,
 ) -> Result<String> {
-    if term[1] != *domain || !matches!(domain.as_str(), Some("ℕ" | "ℝ")) {
+    if term[1] != *domain || !matches!(domain.as_str(), Some("ℕ" | "ℝ" | "ℚ")) {
         return Err(SHAPE);
     }
     let (precedence, text) = match term[0].as_str() {
@@ -89,6 +116,10 @@ fn render(
 struct Normalizer<'a, 'm> {
     engine: &'a mut Engine<'m>,
     steps: usize,
+    depth: usize,
+    ring: bool,
+    expand_coefficients: bool,
+    normal_forms: HashSet<Value>,
 }
 
 impl Normalizer<'_, '_> {
@@ -117,7 +148,12 @@ impl Normalizer<'_, '_> {
     fn record(&mut self, candidate: Attempt) -> Attempt {
         let proof = candidate?.ok_or(SHAPE)?;
         self.steps += 1;
-        if self.steps > MAX_STEPS || proof.term.chars().count() > MAX_CHARS {
+        let (steps, chars) = if self.ring {
+            (RING_STEPS, RING_CHARS)
+        } else {
+            (MAX_STEPS, MAX_CHARS)
+        };
+        if self.steps > steps || proof.term.chars().count() > chars {
             return Err(LIMIT);
         }
         let mut depth = 0;
@@ -143,6 +179,9 @@ impl Normalizer<'_, '_> {
     // operations can change the elaborated Add/Mul instances. Preserve the
     // exact tree using precedence and left associativity instead.
     fn argument(&self, step: &Value, term: &Value) -> Result<String> {
+        if self.ring {
+            return self.engine.scalar(term);
+        }
         render(self.engine, term, &step[1], determines_domain(step), 4)
     }
 
@@ -215,10 +254,51 @@ impl Normalizer<'_, '_> {
         }
     }
 
+    // Expand a coefficient only when both ordered sums still differ.
+    // Every numeral above two comes from the successor law on ℕ, with
+    // addition in the requested ring. Never evaluate through a float.
+    fn numeral(&mut self, term: &Value) -> Attempt {
+        let n = term[2]
+            .as_str()
+            .ok_or(SHAPE)?
+            .parse::<u8>()
+            .map_err(|_| LIMIT)?;
+        let (rule, proof) = match n {
+            0 | 1 => return Ok(None),
+            2 => (
+                "one_add_one_eq_two",
+                "_root_.Eq.symm _root_.one_add_one_eq_two".to_owned(),
+            ),
+            3..=16 => ("Nat.cast_succ", format!("_root_.Nat.cast_succ {}", n - 1)),
+            _ => return Err(LIMIT),
+        };
+        let pred = json!(["number", term[1], (n - 1).to_string()]);
+        let one = json!(["number", term[1], "1"]);
+        let end = binary("+", &pred, &one);
+        self.check(&end)?;
+        self.step(&equality(term, &end), rule, proof, vec![])
+    }
+
+    fn negative(&mut self, term: &Value) -> Attempt {
+        let Some(child) = self.normalize(&term[2])? else {
+            return Ok(None);
+        };
+        let end = neg(&child.goal[3]);
+        self.check(&end)?;
+        self.step(
+            &equality(term, &end),
+            "congrArg",
+            format!("_root_.congrArg _root_.Neg.neg {}", child.arg()),
+            vec![child],
+        )
+    }
+
     // Sort products by their factors' written names, never by the incidental
     // order of binder IDs or the parentheses around a rendered Lean argument.
     fn key(&self, term: &Value) -> Result<String> {
         match term[0].as_str() {
+            // Adjacent opposite monomials cancel by an explicit additive law.
+            Some("neg") if self.ring => self.key(&term[2]),
             Some("*") => Ok(format!("{} * {}", self.key(&term[2])?, self.key(&term[3])?)),
             Some("number") => Ok(term[2].as_str().ok_or(SHAPE)?.to_owned()),
             Some("reference") => Ok(self
@@ -235,6 +315,27 @@ impl Normalizer<'_, '_> {
     fn rewrite(&mut self, term: &Value) -> Attempt {
         let (a, b) = (&term[2], &term[3]);
         let (op, assoc, swap, comm) = match term[0].as_str() {
+            Some("number") if self.expand_coefficients => return self.numeral(term),
+            Some("-") if self.ring => {
+                return self.law(term, binary("+", a, &neg(b)), "sub_eq_add_neg", &[a, b])
+            }
+            Some("neg") if self.ring => {
+                if a[0] == "+" {
+                    return self.law(
+                        term,
+                        binary("+", &neg(&a[2]), &neg(&a[3])),
+                        "neg_add",
+                        &[&a[2], &a[3]],
+                    );
+                }
+                if a[0] == "neg" {
+                    return self.law(term, a[2].clone(), "neg_neg", &[&a[2]]);
+                }
+                if numeral(a, "0") {
+                    return self.law(term, a.clone(), "neg_zero", &[]);
+                }
+                return Ok(None);
+            }
             Some("^ 2") => return self.law(term, binary("*", a, a), "pow_two", &[a]),
             Some("+") => ("+", "add_assoc", "add_left_comm", "add_comm"),
             Some("*") => ("*", "mul_assoc", "mul_left_comm", "mul_comm"),
@@ -246,6 +347,23 @@ impl Normalizer<'_, '_> {
             }
             if numeral(b, "0") {
                 return self.law(term, a.clone(), "add_zero", &[a]);
+            }
+            if self.ring {
+                let first = if b[0] == "+" { &b[2] } else { b };
+                let opposite = if a[0] == "neg" && a[2] == *first {
+                    Some((first, "neg_add_cancel", "neg_add_cancel_left"))
+                } else if first[0] == "neg" && first[2] == *a {
+                    Some((a, "add_neg_cancel", "add_neg_cancel_left"))
+                } else {
+                    None
+                };
+                if let Some((atom, cancel, cancel_left)) = opposite {
+                    return if b[0] == "+" {
+                        self.law(term, b[3].clone(), cancel_left, &[atom, &b[3]])
+                    } else {
+                        self.law(term, json!(["number", a[1], "0"]), cancel, &[atom])
+                    };
+                }
             }
         } else {
             if numeral(a, "0") {
@@ -259,6 +377,12 @@ impl Normalizer<'_, '_> {
             }
             if numeral(b, "1") {
                 return self.law(term, a.clone(), "mul_one", &[a]);
+            }
+            if self.ring && a[0] == "neg" {
+                return self.law(term, neg(&binary("*", &a[2], b)), "neg_mul", &[&a[2], b]);
+            }
+            if self.ring && b[0] == "neg" {
+                return self.law(term, neg(&binary("*", a, &b[2])), "mul_neg", &[a, &b[2]]);
             }
             if numeral(a, "2") {
                 return self.law(term, binary("+", b, b), "two_mul", &[b]);
@@ -293,7 +417,31 @@ impl Normalizer<'_, '_> {
         Ok(None)
     }
 
+    // Only remember fixed points. A changed input still needs a fresh
+    // proof, even if a previous subproof reached the same expression.
     fn normalize(&mut self, term: &Value) -> Attempt {
+        if self.depth >= MAX_DEPTH {
+            return Err(LIMIT);
+        }
+        if self.ring && self.normal_forms.contains(term) {
+            return Ok(None);
+        }
+        self.depth += 1;
+        let proof = self.expand(term);
+        self.depth -= 1;
+        if !self.ring {
+            return proof;
+        }
+        let result = proof?;
+        let end = endpoint(term, &result);
+        if !self.normal_forms.contains(end) {
+            self.engine.charge(end.to_string().len())?;
+            self.normal_forms.insert(end.clone());
+        }
+        Ok(result)
+    }
+
+    fn expand(&mut self, term: &Value) -> Attempt {
         let prefix = match term[0].as_str() {
             Some("+" | "*") => {
                 self.engine.spend()?;
@@ -301,6 +449,12 @@ impl Normalizer<'_, '_> {
                 let right = self.normalize(&term[3])?;
                 self.lift(term, left, right)?
             }
+            Some("neg") if self.ring => {
+                self.engine.spend()?;
+                self.negative(term)?
+            }
+            Some("number") if self.expand_coefficients => None,
+            Some("-") if self.ring => None,
             Some("^ 2") => None,
             _ => return Ok(None),
         };
@@ -318,20 +472,37 @@ pub(super) fn prove(engine: &mut Engine<'_>, goal: &Value) -> Attempt {
     let (left, right) = (&goal[2], &goal[3]);
     if goal[0] != "="
         || goal[1] != "Prop"
-        || !matches!(left[1].as_str(), Some("ℕ" | "ℝ"))
+        || !matches!(left[1].as_str(), Some("ℕ" | "ℝ" | "ℚ"))
         || left[1] != right[1]
     {
         return Ok(None);
     }
 
-    let mut derivation = Normalizer { engine, steps: 0 };
+    let mut derivation = Normalizer {
+        engine,
+        steps: 0,
+        depth: 0,
+        ring: false,
+        expand_coefficients: false,
+        normal_forms: HashSet::new(),
+    };
     derivation.check(left)?;
     derivation.check(right)?;
+    derivation.ring = left[1] == "ℚ" || (left[1] == "ℝ" && (signed(left) || signed(right)));
     if left == right {
         return derivation.step(goal, "rfl", "rfl".into(), vec![]);
     }
-    let first = derivation.normalize(left)?;
-    let second = derivation.normalize(right)?;
+    let mut first = derivation.normalize(left)?;
+    let mut second = derivation.normalize(right)?;
+    let (a, b) = (endpoint(left, &first), endpoint(right, &second));
+    if a != b && left[1] != "ℕ" && (coefficient(a) || coefficient(b)) {
+        derivation.ring = true;
+        derivation.expand_coefficients = true;
+        derivation.normal_forms.clear();
+        let (p, q) = (derivation.normalize(a)?, derivation.normalize(b)?);
+        first = derivation.chain(first, p)?;
+        second = derivation.chain(second, q)?;
+    }
     if endpoint(left, &first) != endpoint(right, &second) {
         return Ok(None);
     }
@@ -430,6 +601,10 @@ mod tests {
             let renderer = Normalizer {
                 engine: &mut engine,
                 steps: 0,
+                depth: 0,
+                ring: false,
+                expand_coefficients: false,
+                normal_forms: HashSet::new(),
             };
             for (expression, expected) in [
                 ("x * y + y * y", "(«x» * «y» + «y» * «y»)"),
@@ -508,6 +683,53 @@ mod tests {
                 assert_eq!(run(), run());
             }
         }
+    }
+
+    #[test]
+    fn polynomial_terms_and_expansion_stay_bounded() {
+        for domain in ["ℝ", "ℚ"] {
+            let compile = |goal: &str| {
+                let source=format!("lemma trial\nlet x, y ∈ {domain}\nshow {goal}\nproof\nby algebraic normalization\nend\n");
+                crate::derive::compile(&source, "Rows", 512)
+            };
+            for goal in [
+                "(x - y) * (x + y) = x ^ 2 - y ^ 2",
+                "(x - y) ^ 2 = x ^ 2 - 2 * (x * y) + y ^ 2",
+                "((x - y) - x) + y = 0",
+                "3 * (x - y) + y = 3 * x - 2 * y",
+                "x - (0 * y) = x",
+            ] {
+                let r = compile(goal);
+                assert_eq!(r["state"], "pending", "{goal} {}", r["diagnostics"]);
+            }
+            for goal in [
+                "(x - y) * (x + y) = y ^ 2 - x ^ 2",
+                "(x - y) ^ 2 = x ^ 2 - (x * y) + y ^ 2",
+                "x - y = 0",
+            ] {
+                let r = compile(goal);
+                assert_eq!(r["diagnostics"][0]["code"], "derive.unresolved", "{goal}");
+                assert!(r["emission"].is_null());
+            }
+            for goal in [
+                "17 * x - y = 16 * x + (x - y)",
+                "((((x - y) ^ 2) ^ 2) ^ 2) ^ 2 = 0",
+            ] {
+                let r = compile(goal);
+                assert!(
+                    matches!(
+                        r["diagnostics"][0]["code"].as_str(),
+                        Some("derive.limit" | "derive.exhausted")
+                    ),
+                    "{goal} {}",
+                    r["diagnostics"]
+                );
+                assert!(r["emission"].is_null());
+            }
+        }
+        let truncated=crate::derive::compile("lemma sub\nlet x, y ∈ ℕ\nshow (x - y) + y = x\nproof\nby algebraic normalization\nend\n","Rows",512);
+        assert_eq!(truncated["state"], "incomplete");
+        assert!(truncated["emission"].is_null());
     }
 
     #[test]

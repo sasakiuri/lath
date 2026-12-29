@@ -39,6 +39,8 @@ const KEYWORDS: &str =
     with_annotate_term with_weak_namespace without_expected_type";
 const IMPORT: &str = "Mathlib.Data.Real.Basic";
 const PROOFS: &str = "le_abs_self abs_le_of_sq_le_sq rfl Eq.refl Eq.symm Eq.trans congr congrArg congrFun Add.add Mul.mul
+    sub_eq_add_neg neg_add neg_neg neg_zero neg_mul mul_neg Neg.neg one_add_one_eq_two Nat.cast_succ
+    add_neg_cancel neg_add_cancel add_neg_cancel_left neg_add_cancel_left
     le_refl lt_trans le_trans lt_of_le_of_lt lt_of_lt_of_le le_of_lt le_of_eq le_antisymm
     add_comm mul_comm add_assoc mul_assoc add_left_comm add_right_comm mul_left_comm
     mul_right_comm two_mul mul_two pow_two mul_add add_mul add_zero zero_add mul_one one_mul

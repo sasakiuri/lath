@@ -116,8 +116,9 @@ cannot be expressed. Never silently specialize it.
 **AR01** tracks [exact rational casts](../specification/rationals.md#embedding-into-the-reals)
 and [denominator conditions](../specification/real-scalars.md#cancelling-a-real-denominator).
 Compare [RealDivision.lath](RealDivision.lath) with its
-[Lean control](RealDivision.lean). **AR02** turns a bounded polynomial
-normalization into a calculation that Lean can replay.
+[Lean control](RealDivision.lean). **AR02** turns [polynomial normalization](../specification/derivations.md#polynomial-identities)
+into a finite calculation. Check [Polynomials.lath](Polynomials.lath)
+against the [Lean argument](Polynomials.lean).
 
 **Demo.** Derive this identity for one observation.
 

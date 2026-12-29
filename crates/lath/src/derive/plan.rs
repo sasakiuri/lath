@@ -171,7 +171,7 @@ impl Plan {
                 // Match the reference's explicit, single-link calculation.
                 // A bare term can infer different instance arguments.
                 let comparison = match (goal[0].as_str(), goal[2][1].as_str()) {
-                    (Some(op @ ("=" | "<" | "≤")), Some("ℕ" | "ℝ")) => {
+                    (Some(op @ ("=" | "<" | "≤")), Some("ℕ" | "ℝ" | "ℚ")) => {
                         Some(normalize::comparison(&e, &goal, op)?)
                     }
                     _ => None,

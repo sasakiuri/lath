@@ -252,6 +252,64 @@ keeps its own domain annotations. When another operand already fixes that
 domain, Lean resolves the numeral within the operation. These choices
 matter for reproducible instance selection.
 
+## Polynomial identities
+
+For a difference of two squares, keep the polynomial in its original
+form. The example uses one observation in [least squares](../milestones/LeastSquares.lean).
+
+```lath
+lemma oneRow
+  let x, y, t, a ∈ ℝ
+  show (y - t * x) ^ 2 - (y - a * x) ^ 2 = (t - a) * ((t + a) * x ^ 2 - 2 * (x * y))
+proof
+  by algebraic normalization
+end
+```
+
+The [manuscript](../milestones/Polynomials.lath) includes this identity
+over both ℝ and ℚ. The [independent Lean proof](../milestones/Polynomials.lean)
+uses the difference of squares directly. Run the following commands with
+the preview on the executable path.
+
+```sh
+lath-preview verify docs/milestones/Polynomials.lath --json
+lath-preview inspect docs/milestones/Polynomials.lath oneRow s1 --json
+```
+
+The `calculation` field of inspection follows the outer equality chain
+from the original left side to the original right side. Each line gives
+`from`, `to`, the zero-based proof `link`, its `rule` and whether the link
+is traversed in `reverse`. Inspect the inputs of a congruence link to see
+the calculation inside an expression. The final chain can therefore be
+shorter than the full derivation.
+
+The method replaces subtraction by addition of the negative, distributes
+products and signs, and orders the products. Equal products with opposite
+signs cancel. For instance the two expansions both contain `y * y`.
+Those terms cancel in their difference. The two occurrences of the term
+with factors `t`, `x`, `y` each carry a minus sign. They account for the
+factor `2` on the right. The proof uses the equality laws of the scalar
+type. The rule for subtraction does not apply to truncated subtraction
+on ℕ.
+
+If ordered sums still differ, the method can expand small natural
+coefficients into sums of units using the successor law and `1 + 1 = 2`.
+The largest coefficient expanded this way is 16. Division, casts and
+function applications can be carried as fixed operands. No denominator
+is cancelled by this method.
+
+Every link needs a proof term and explicitly records its inputs. The
+normalizer remembers which typed expressions are already in normal form
+for the current pass. Reaching such an expression from a different term
+still needs its own proof. The signed and coefficient passes admit up to
+512 proof links and 24,576 characters per composed proof. Each scalar
+expression is limited to 511 nodes, 4,096 characters and depth 64.
+Recursive normalization and generated proof parentheses also have depth
+limit 64. The caller's work budget applies throughout, including the
+second pass. A resource limit leaves the goal open without an emission.
+A different coefficient can leave distinct normal forms and an unresolved
+goal. The language accepts only a square in the exponent position.
+
 ## Bounds and failures
 
 The budget is per inferred step. A `since` pair shares it. The API accepts
@@ -259,8 +317,10 @@ The budget is per inferred step. A `since` pair shares it. The API accepts
 facts, trying rules, traversing chains, normalizing and constructing proof
 steps all consume work. Recursive search stops at eight active calls and
 avoids revisiting an active goal with the same number of facts. The
-normalizer also bounds steps at 128, expression nodes at 511, depth at 64
-and rendered terms at 4096 characters. The general proof builder limits
+original semiring pass admits 128 links and proof terms up to 4,096
+characters. The [polynomial](#polynomial-identities) limits apply to
+rational expressions, signed real expressions and coefficient expansion.
+The general proof builder limits
 an individual generated term to 32,768 bytes. It charges a 4 MiB allowance
 per engine for premises and proof data. The planner limits serialized
 successful trace entries to 64 MiB in total. Resource limits apply even

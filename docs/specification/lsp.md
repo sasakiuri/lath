@@ -63,6 +63,12 @@ step inspection. Each entry includes `written`, the typed `operand`,
 An outer cast precedes its nested casts. Repeated occurrences retain
 distinct paths.
 
+For [polynomial identities](derivations.md#polynomial-identities), a
+successful local derivation displays the equality chain on hover. The
+optional `data.calculation` matches step inspection, with links back to
+the proof. An exhausted attempt has no chain. A displayed derivation
+still needs a kernel check.
+
 Hover over a [calculation](library-proofs.md#calculate-with-named-laws)
 to see the selected equality with both sides written out. The view
 includes the reason and each law with its structure and carrier.

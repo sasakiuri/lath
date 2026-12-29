@@ -377,6 +377,52 @@ fn partial_chain(indexed: &mut Value, names: &Names<'_>) -> Option<Value> {
     None
 }
 
+// Flatten only the outer equality chain. A change inside a summand
+// stays attached to its congruence proof. Index the existing trace so
+// clients can expand its inputs without copying the proof tree.
+fn calculation(trace: &Value, names: &Names<'_>) -> Option<Vec<Value>> {
+    let links = trace["links"].as_array()?;
+    let root = usize::try_from(trace["root"].as_u64()?).ok()?;
+    let mut pending = vec![(root, false)];
+    let mut current = &trace["reduced"][2];
+    let mut lines = Vec::new();
+    while let Some((i, reverse)) = pending.pop() {
+        let row = links.get(i)?;
+        let index = |v: &Value| usize::try_from(v.as_u64()?).ok().filter(|&j| j < i);
+        let goal = &row["goal"];
+        if goal[0] != "=" {
+            return None;
+        }
+        match (row["rule"].as_str()?, row["inputs"].as_array()?.as_slice()) {
+            ("Eq.trans", [left, right]) => {
+                let (a, b) = if reverse {
+                    (right, left)
+                } else {
+                    (left, right)
+                };
+                pending.push((index(b)?, reverse));
+                pending.push((index(a)?, reverse));
+            }
+            ("Eq.symm", [p]) => pending.push((index(p)?, !reverse)),
+            ("Eq.symm" | "Eq.trans", _) => return None,
+            (rule, _) => {
+                let (from, to) = if reverse {
+                    (&goal[3], &goal[2])
+                } else {
+                    (&goal[2], &goal[3])
+                };
+                if from != current {
+                    return None;
+                }
+                lines.push(json!({"link":i,"rule":rule,"reverse":reverse,
+                    "from":render(from,names,false)?,"to":render(to,names,false)?}));
+                current = to;
+            }
+        }
+    }
+    (*current == trace["reduced"][3]).then_some(lines)
+}
+
 // A selected method has already spent its budget. Project its actual
 // postorder proof tree and its exact premise IDs instead of re-running an
 // unrestricted search or guessing arguments from the written formula.
@@ -725,6 +771,13 @@ pub(super) fn select(
         } else {
             "unresolved"
         };
+        if e["name"] == "algebraic normalization" && e["term"].is_string() {
+            let trace =
+                &report["derivations"][e["trace"].as_u64().ok_or_else(unavailable)? as usize];
+            if let Some(lines) = calculation(trace, &names) {
+                result["calculation"] = json!(lines);
+            }
+        }
         result["completion"]["status"] = json!(status);
         result["completion"]["candidates"] = Value::Array(found.into_iter().collect());
         if search {
@@ -802,6 +855,56 @@ pub(super) fn select(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn polynomial_calculation_follows_the_proof_in_both_directions() {
+        let source = include_str!("../../../../docs/milestones/Polynomials.lath");
+        let report = crate::completion::inspect(source, "Rows", 512);
+        assert_eq!(report["state"], "pending", "{}", report["diagnostics"]);
+        for (i, name) in ["oneRow", "rationalRow"].into_iter().enumerate() {
+            let shown = select(source, "Rows", &report, name, "s1", false, 512).unwrap();
+            let trace = &report["derivations"][i];
+            let lines = shown["calculation"].as_array().unwrap();
+            assert!(lines.len() > 2);
+            let mut previous = &trace["goal"][2];
+            let mut reversed = false;
+            for line in lines {
+                let row = &trace["links"][line["link"].as_u64().unwrap() as usize];
+                assert_eq!(row["rule"], line["rule"]);
+                let (from, to) = if line["reverse"] == true {
+                    reversed = true;
+                    (3, 2)
+                } else {
+                    (2, 3)
+                };
+                assert_eq!(previous, &row["goal"][from]);
+                previous = &row["goal"][to];
+            }
+            assert!(reversed);
+            assert_eq!(previous, &trace["goal"][3]);
+            for pair in lines.windows(2) {
+                assert_eq!(pair[0]["to"], pair[1]["from"]);
+            }
+            assert_eq!(shown["verified"], false);
+        }
+        let budget = report["derivations"][0]["work"].as_u64().unwrap() as u16;
+        let unfinished = crate::completion::inspect(source, "Rows", budget - 1);
+        assert_eq!(unfinished["state"], "incomplete");
+        assert_eq!(unfinished["derivations"][0]["error"], "derive.exhausted");
+        assert!(unfinished["emission"].is_null());
+        let shown = select(
+            source,
+            "Rows",
+            &unfinished,
+            "oneRow",
+            "s1",
+            false,
+            budget - 1,
+        )
+        .unwrap();
+        assert!(shown.get("calculation").is_none());
+        assert_eq!(shown["completion"]["status"], "exhausted");
+    }
+
     #[test]
     fn show_each_cast_with_its_written_operand_and_source_type() {
         let source =

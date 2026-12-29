@@ -1,0 +1,13 @@
+lemma oneRow
+  let x, y, t, a ∈ ℝ
+  show (y - t * x) ^ 2 - (y - a * x) ^ 2 = (t - a) * ((t + a) * x ^ 2 - 2 * (x * y))
+proof
+  by algebraic normalization
+end
+
+lemma rationalRow
+  let x, y, t, a ∈ ℚ
+  show (y - t * x) ^ 2 - (y - a * x) ^ 2 = (t - a) * ((t + a) * x ^ 2 - 2 * (x * y))
+proof
+  by algebraic normalization
+end
