@@ -9,7 +9,7 @@ import unittest
 from tests.formal_audit import check_comparator, read_records
 from tests.formal_interval import specification
 from tests.formal_reference import ROOT
-from tests.formal_results import BRIDGE, ESTIMATES, RESULTS, operands, statements
+from tests.formal_results import BRIDGE, ESTIMATES, RESULTS, operands, proof_shape, statements
 from tools.formal_projects import ANTHROPIC, digest, require
 from tools.formal_zeta import TARGETS, TOOLCHAIN
 
@@ -37,6 +37,35 @@ class ResultsTests(unittest.TestCase):
         manuscript = RESULTS.source()
         self.assertEqual([line.split()[1] for line in manuscript.splitlines()
                           if line.startswith("theorem ")], [BRIDGE, *TARGETS])
+
+    def test_equality_transport(self):
+        self.assertEqual(proof_shape(ESTIMATES[0]), ["Zeta23.thmA₁", "Zeta23.zetaEF"])
+        for spec in ESTIMATES:
+            body = proof_shape(spec)
+            if spec.character:
+                for _ in range(5):
+                    self.assertEqual(body[0], "lambda")
+                    body = body[2]
+            if spec.coefficient in {"HD", "GD"}:
+                self.assertEqual(body[0], "Eq.mp")
+                congruence, motive, witness = body[1]
+                self.assertEqual((congruence, witness), ("congrArg", "optimumAtOne"))
+                self.assertEqual(motive[:2], ["lambda", "Real"])
+                tree = motive[2]
+                for binder in ("forall", "forall", "Exists", "lambda", "forall", "forall"):
+                    self.assertEqual(tree[0], binder)
+                    tree = tree[-1]
+                self.assertEqual(tree[0], "LE.le")
+                coefficient = tree[1][1][1]
+                if spec.coefficient == "HD":
+                    self.assertEqual(coefficient[2][2], 5)
+                else:
+                    self.assertEqual(coefficient[2][1], ["Inv.inv", 5])
+                if spec.character:
+                    self.assertEqual(tree[2][1][1], 8)
+                body = body[2]
+            if spec.character:
+                self.assertEqual(body, ["Zeta23." + spec.support, 1, 0])
 
     def test_comparator_protocol(self):
         project = replace(ANTHROPIC, targets=TARGETS, toolchain=TOOLCHAIN, nanoda=True,

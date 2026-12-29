@@ -1264,6 +1264,23 @@ SUITES["RP09"] = Suite(
 )
 
 
+# This independently replayable checkpoint retains the upstream library.
+# Only RP10 can close the full project-local reproduction.
+SUITES["RP10-entry"] = Suite(
+    "tests.qualification_zeta_entry",
+    (
+        "Entry.test_altered_bound",
+        "Entry.test_import_boundary",
+        "Entry.test_missing_target",
+        "Entry.test_targets",
+    ),
+    (*ZETA_INPUTS, "tests/formal_results.py", "tests/test_formal_results.py",
+     "docs/milestones/zeta23/Results.lath", "docs/evidence/RP09-challenge.jsonl",
+     "docs/evidence/RP09-candidate.json"),
+    binaries=("target/release/lath-preview",), executables=(*FORMAL_TOOLS, "nanoda_bin"),
+)
+
+
 SUITES["OA08"] = Suite(
     "tests.qualification_oa08",
     (

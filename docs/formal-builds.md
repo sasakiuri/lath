@@ -454,3 +454,25 @@ inequality or substituting the distinct count for the multiplicity
 count must invalidate the interval proof. RP09 covers one entry point.
 The 17-target comparison and the full Lath dependency build belong
 to RP10.
+
+## All 17 zeta23 entry points
+
+With the same pins and a new results directory, run the entry checkpoint.
+
+```sh
+export LATH_FORMAL_RESULTS="$(mktemp -d)"
+python3 tools/qualify.py run RP10-entry > "$LATH_FORMAL_RESULTS/RP10-entry.json"
+```
+
+This replaces the entire upstream `Solution.lean` with the output of
+[Results.lath](milestones/zeta23/Results.lath). Inspect both environments
+separately and compare all 17 checked types with the frozen challenge.
+Check the arguments of each supporting theorem, including the primitive
+character evidence and the eight changes of constant. Run the pinned
+Comparator configuration unchanged and require both kernel verdicts.
+
+The report lists the first upstream proofs used by each result. At this
+checkpoint Lake still builds the 188 upstream library sources and the
+shared interface. A passing entry report alone cannot close RP10. The
+full qualification needs a separate build of the local proof dependencies
+from Lath.
