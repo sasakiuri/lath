@@ -131,9 +131,71 @@ private def opts : Options :=
 private def invalid (message : String) : Json :=
   Json.mkObj [("rejected", toJson message)]
 
+-- Arrow notation generates a fresh auxiliary binder when elaborated
+-- again. Keep every written name and every binder annotation intact.
+private def stableSignature (input : Expr) : CoreM Expr :=
+  Core.transform input (post := fun e => do
+    if let .forallE n t b bi := e then
+      if n.hasMacroScopes then return .done (.forallE (.num n.eraseMacroScopes 0) t b bi)
+    return .done e)
+
+/-- Compare the entire original proposition (including binder names,
+    kinds and levels) with the exported theorem. Report the actual
+    application in terms of the original telescope indices. -/
+private def application (expected : DefinitionVal) (name : Name) : MetaM Json := do
+  let .thmInfo info ← getConstInfo name | throwError "expected a theorem"
+  let statement ← lambdaTelescope expected.value fun xs t => mkForallFVars xs t
+  unless info.levelParams == expected.levelParams &&
+      Expr.equal (← stableSignature info.type) (← stableSignature statement) do
+    return invalid "Changed theorem signature"
+  unless !info.value.hasSorry && !info.value.hasMVar do return invalid "Incomplete proof"
+  lambdaTelescope info.value fun xs term => do
+    let head := term.getAppFn
+    let some cited := head.constName? | return invalid "Expected a direct application"
+    unless catalog.contains cited do return invalid "Unknown citation"
+    let mut indices := #[]
+    for arg in term.getAppArgs do
+      let some i := xs.finIdxOf? arg | return invalid "Non-local citation argument"
+      indices := indices.push i.val
+    return Json.mkObj [("name", toJson name.toString), ("citation", toJson cited.toString),
+      ("locals", toJson indices), ("universes", toJson (head.constLevels!.map toString))]
+
+private def replay (base goals : Environment) (code : String) (names : Array String) :
+    IO Json := do
+  let ctx := Parser.mkInputContext code "<citations>"
+  let (_, parser, msgs) ← Parser.parseHeader ctx
+  let mut pos := parser
+  let mut seen := 0
+  repeat
+    let (cmd, next, messages) := Parser.parseCommand ctx {env := base, options := opts} pos {}
+    if messages.hasErrors then return invalid "Invalid citation syntax"
+    if cmd.isOfKind ``Parser.Command.eoi then break
+    if cmd.isOfKind ``Parser.Command.declaration && cmd[1].isOfKind ``Parser.Command.theorem then
+      seen := seen + 1
+    else unless #[``Parser.Command.namespace, ``Parser.Command.section, ``Parser.Command.end,
+                  ``Parser.Command.universe, ``Parser.Command.set_option].contains cmd.getKind do
+      return invalid "Unexpected citation command"
+    pos := next
+  unless seen == names.size do return invalid "Changed number of proofs"
+  let state ← IO.processCommands ctx parser (Command.mkState base msgs opts)
+  for m in state.commandState.messages.toList do
+    if m.severity == .error || m.data.kind == `hasSorry then
+      return invalid (← m.data.toString)
+  let env := state.commandState.env
+  let mut checked := #[]
+  for name in names, i in [:names.size] do
+    let some (.defnInfo query) := goals.find? (Name.str `LathQuery s!"q{i}")
+      | return invalid "Missing original goal"
+    if base.contains name.toName then return invalid "Expected a new theorem"
+    let (result, _, _) ← (application query name.toName).toIO
+      {fileName := "<citations>", fileMap := ctx.fileMap, options := opts} {env}
+    if result.getObjVal? "rejected" |>.isOk then return result
+    checked := checked.push result
+  return Json.mkObj [("replayed", toJson checked)]
+
 /-- The caller lowers only the proposition signatures. No proof holes
     are filled. Reject all commands other than universes and definitions. -/
-private def inspect (base : Environment) (code : String) (count budget : Nat) : IO Json := do
+private def inspect (base : Environment) (code : String) (count budget : Nat) (proof? : Option (String × Array String)) : IO Json := do
   let ctx := Parser.mkInputContext code "<library>"
   let (header, parser, msgs) ← Parser.parseHeader ctx
   if msgs.hasErrors || (headerToImports header).map (·.module) != #[`Init] then
@@ -155,6 +217,9 @@ private def inspect (base : Environment) (code : String) (count budget : Nat) : 
     if m.severity == .error || m.data.kind == `hasSorry then
       return invalid (← m.data.toString)
   let env := state.commandState.env
+  if let some (code, names) := proof? then
+    unless count == names.size do return invalid "Unexpected theorem count"
+    return ← replay base env code names
   let queries := (Array.range count).map fun i => Name.str `LathQuery s!"q{i}"
   let (result, _, _) ← (lookup queries budget).toIO
     {fileName := "<library>", fileMap := ctx.fileMap, options := opts} {env}
@@ -172,10 +237,18 @@ unsafe def run : IO Unit := do
   let .ok budget := req.getObjValAs? Nat "budget" | return
   initSearchPath (← findSysroot)
   enableInitializersExecution
-  let base ← importModules #[{module := `Mathlib.Logic.Basic},
-    {module := `Mathlib.Data.Set.Basic}, {module := `Mathlib.Algebra.Group.Basic}]
-    opts (trustLevel := 0) (loadExts := true)
-  let result ← inspect (base.setMainModule `LathQuery) code count budget
+  let approved := #[`Mathlib.Logic.Basic, `Mathlib.Data.Set.Basic, `Mathlib.Algebra.Group.Basic]
+  let mut imports := approved.map fun module => ({module} : Import)
+  let mut proof? := none
+  if let .ok body := req.getObjValAs? String "proof" then
+    let .ok names := req.getObjValAs? (Array String) "names" | return
+    let (header, _, msgs) ← Parser.parseHeader (Parser.mkInputContext body "<citations>")
+    imports := headerToImports header
+    if msgs.hasErrors || !imports.all (fun i => i.module == `Init || approved.contains i.module) then
+      return
+    proof? := some (body, names)
+  let base ← importModules imports opts (trustLevel := 0) (loadExts := true)
+  let result ← inspect (base.setMainModule `LathQuery) code count budget proof?
   let reply := Json.mkObj [("id", toJson id), ("version", toJson 2), ("result", result)]
   IO.println reply.compress
 

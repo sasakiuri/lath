@@ -5,9 +5,11 @@
 
 mod algebra;
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+mod citation;
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 mod lookup;
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-pub use lookup::search;
+pub use lookup::{cite, search};
 mod parameters;
 mod read;
 pub use read::recover;

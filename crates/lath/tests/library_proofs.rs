@@ -64,6 +64,22 @@ fn queries_require_the_pinned_library_and_only_direct_holes() {
     }
 }
 
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[test]
+fn a_stale_reply_cannot_rewrite_another_library_snapshot() {
+    let query = json!({"source":LOOKUP,"budget":4,
+        "mathlib":"c44e0c8ee63ca166450922a373c7409c5d26b00b"});
+    let mut request = json!({"query":query, "revision":"0".repeat(64),"choices":["old"]});
+    let reject =
+        |input: &serde_json::Value| mir::library::cite(&input.to_string()).unwrap_err().message;
+    assert!(reject(&request).contains("library.revision"));
+    request["proof"] = json!("by anotherReason");
+    assert!(reject(&request).contains("unknown field"));
+    request.as_object_mut().unwrap().remove("proof");
+    request["query"]["candidates"] = json!([]);
+    assert!(reject(&request).contains("unknown field"));
+}
+
 const CALCULATIONS: &str = include_str!("../../../docs/milestones/Calculations.lath");
 
 #[test]

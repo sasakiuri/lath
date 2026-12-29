@@ -87,6 +87,64 @@ version 1 response includes the following details.
 The limits are 32 goals, 65,536 source bytes and a budget from 0 to
 4096. The interface accepts no Lean source or caller-supplied index.
 
+## Insert a citation and replay it
+
+When every operand has a source binder and Lean finds no unresolved
+premises, a candidate can include an `offer`. Inspect its theorem,
+universe arguments, instance, substitutions and reason before selecting
+the offer ID. The ID includes the source revision, hole, budget and
+pinned environment. A partial match has no offer.
+
+To try the four public examples, run this script from the checkout.
+The example explicitly selects the intended theorem for each hole.
+The query and the selection both travel over standard input.
+
+```python
+import json
+from pathlib import Path
+from subprocess import check_output
+
+def run(command, request):
+    data = json.dumps(request).encode()
+    return json.loads(check_output(
+        ["target/release/lath-preview", command], input=data))
+
+query = {
+    "mathlib": "c44e0c8ee63ca166450922a373c7409c5d26b00b",
+    "source": Path("docs/milestones/Lookup.lath").read_text(),
+    "budget": 4,
+}
+search = run("library-search", query)
+wanted = ["Function.mt", "Set.mem_of_mem_of_subset", "mul_left_comm", "inv_unique"]
+choices = []
+for goal, name in zip(search["goals"], wanted, strict=True):
+    [match] = [c for c in goal["candidates"] if c["name"] == name]
+    choices.append(match["offer"]["id"])
+result = run("library-cite", {
+    "query": query, "revision": search["mir"]["revision"], "choices": choices,
+})
+print(result["source"])
+```
+
+`library-cite` requires one current choice per query in the submitted
+document. It recomputes the offers, adds fresh aliases, substitutes
+only the hole tokens and returns the updated text without writing any
+file. It rejects a stale revision, a duplicate choice, an unoffered
+application or any dependency that cannot be represented. In particular
+the dependent codomain of `congr_arg_heq` is outside this index.
+
+The `lath.library-cite` version 1 reply carries the original revision,
+the proposed `source`, its `mir` and Lean `emission`, the `recovered`
+manuscript and the `applied` and `replayed` applications. The reverse
+reader must reproduce the same Lean bytes. A fresh Lean environment
+checks the emitted theorems using the exact imports in the output.
+It compares each original proposition and exported theorem, including
+universe parameters and binder annotations. It erases the fresh macro
+scope on generated arrow binders. The resolved constant, universe
+arguments and indices of all local operands must match the selected
+application. This checks the proposed citations. The normal verification
+and dependency audit remain separate, and `verified` stays false.
+
 ## Pinned signatures
 
 The embedded [catalog](theorem-index.json) has format `lath.index`,

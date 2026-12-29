@@ -89,6 +89,41 @@ fn origins(mir: &Value, goals: &mut [Value]) -> Result<(), Error> {
 /// generated propositions, never the manuscript or paths supplied by a caller.
 pub fn search(input: &str) -> Result<Value, Error> {
     let req: Query = serde_json::from_str(input).map_err(|e| Error::new(0, e.to_string()))?;
+    execute(req, None)
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Selection {
+    query: Query,
+    revision: String,
+    choices: Vec<String>,
+}
+
+/// The request identifies previously offered edits. Resolve them again on
+/// the same revision and replay the resulting code in a fresh environment.
+pub fn cite(input: &str) -> Result<Value, Error> {
+    let selection: Selection =
+        serde_json::from_str(input).map_err(|e| Error::new(0, e.to_string()))?;
+    if sha256(selection.query.source.as_bytes()) != selection.revision {
+        return Err(Error::new(0, "library.revision: changed source"));
+    }
+    execute(selection.query, Some(selection.choices))
+}
+
+fn call(guard: &Attestation, request: Value) -> Result<Value, Error> {
+    guard.check()?;
+    let answer = Worker::library_query(guard, request);
+    guard.check()?;
+    answer.map_err(|e| {
+        Error::new(
+            0,
+            format!("package.environment: lookup {} {}", e.code, e.message),
+        )
+    })
+}
+
+fn execute(req: Query, choices: Option<Vec<String>>) -> Result<Value, Error> {
     let pins = package_environment::pins()?;
     if pins["mathlib"]["commit"] != req.mathlib {
         return Err(Error::new(
@@ -124,16 +159,8 @@ pub fn search(input: &str) -> Result<Value, Error> {
     for (_, path, hash) in SOURCES {
         guard.include(path, hash)?;
     }
-    guard.check()?;
-    let request = json!({"code":out["code"], "count":count, "budget":req.budget});
-    let answer = Worker::library_query(&guard, request);
-    guard.check()?;
-    let mut answer = answer.map_err(|e| {
-        Error::new(
-            0,
-            format!("package.environment: lookup {} {}", e.code, e.message),
-        )
-    })?;
+    let mut request = json!({"code":out["code"], "count":count, "budget":req.budget});
+    let mut answer = call(&guard, request.clone())?;
     if let Some(reason) = answer["rejected"].as_str() {
         return Ok(failure(
             json!([{"code":"library.type","message":reason,"span":[0,req.source.len()]}]),
@@ -171,5 +198,20 @@ pub fn search(input: &str) -> Result<Value, Error> {
     report["budget"] = json!(req.budget);
     report["index"] = answer["index"].take();
     report["goals"] = answer["goals"].take();
-    Ok(report)
+    super::citation::offer(&mut report)?;
+    let Some(choices) = choices else {
+        return Ok(report);
+    };
+    let mut result = super::citation::insert(&req.source, &report, &choices)?;
+    request["proof"] = result["emission"]["code"].clone();
+    request["names"] = result["emission"]["names"].clone();
+    let checked = call(&guard, request)?;
+    if let Some(reason) = checked["rejected"].as_str() {
+        return Ok(failure(
+            json!([{"code":"library.replay","message":reason,"span":[0,req.source.len()]}]),
+        ));
+    }
+    super::citation::check(&result["applied"], &checked["replayed"])?;
+    result["replayed"] = checked["replayed"].clone();
+    Ok(result)
 }
