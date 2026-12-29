@@ -221,10 +221,11 @@ project checks the elaborated types and proofs.
 In [Squares.lath](../milestones/Squares.lath), `x(i) ^ 2` squares one
 coordinate. Write `(∑ i < n, x(i) ^ 2) ^ 2` to square the entire
 sum. Multiplication follows the square, so `a * b ^ 2` means
-`a * (b ^ 2)`. The exponent must be the literal `2`. A repeated
-suffix without parentheses fails. Selecting an abstract semigroup
-operation supplies no power operation. Lean checks the type and
-power instance in the project's imports.
+`a * (b ^ 2)`. The exponent must be the literal `2`. A different numeral
+produces `square.exponent` at that numeral. A repeated suffix without
+parentheses produces `square.grouping` at the second suffix. Selecting
+an abstract semigroup operation supplies no power operation. Lean
+checks the type and power instance in the project's imports.
 
 ```lath
 show energy(n, x) = 0 ↔ ∀ j : Fin(n), x(j) = 0

@@ -457,9 +457,9 @@ fn squares_equivalences_and_unused_arguments_have_distinct_origins() {
 #[test]
 fn a_square_binds_one_operand_and_an_anonymous_argument_binds_no_name() {
     for (before, after, error) in [
-        ("^ 2", "^ 3", "syntax.invalid"),
-        ("^ 2", "^ 2 ^ 2", "sum.grouping"),
-        ("x(j) ^ 2", "x(j) ^ 2 ^ 2", "syntax.invalid"),
+        ("^ 2", "^ 3", "square.exponent"),
+        ("^ 2", "^ 2 ^ 2", "square.grouping"),
+        ("x(j) ^ 2", "x(j) ^ 2 ^ 2", "square.grouping"),
         ("x[0]", "x[1]", "index.outOfRange"),
         ("_ ↦ reflexive(0)", "_ ↦ reflexive(_)", "syntax.invalid"),
         ("_ ↦ reflexive(0)", "_ ↦ hidden", "scope.unknown"),

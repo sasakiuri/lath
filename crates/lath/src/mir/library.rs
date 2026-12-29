@@ -124,10 +124,15 @@ fn factor(
     let Some(suffix) = square else {
         return expression(g, scope, owner, base);
     };
-    // The summand consumes its own square. A second suffix must not
-    // silently change the base from that summand to the entire sum.
-    if g.one(base, "finiteSum").is_some() {
-        return reject(suffix, "sum.grouping");
+    // Keep all adjacent powers on the innermost operand. Otherwise a
+    // second suffix can silently change its base to an enclosing sum.
+    let powers = g.children(suffix);
+    let exponent = g.children(powers[0])[1];
+    if g.text(exponent) != "2" {
+        return reject(exponent, "square.exponent");
+    }
+    if let Some(&extra) = powers.get(1) {
+        return reject(extra, "square.grouping");
     }
     // A chosen semigroup operation does not supply a power operation.
     if algebra::selected(g, scope).is_some() {
@@ -146,7 +151,10 @@ fn factor(
 }
 
 fn factors(g: &mut Graph, scope: &Scope, owner: &str, parts: &[usize]) -> Result<String> {
-    let square = parts.get(1).copied().filter(|&n| g.kind(n) == "square");
+    let square = parts
+        .get(1)
+        .copied()
+        .filter(|&n| g.kind(n) == "librarySquare");
     let tails = &parts[1 + usize::from(square.is_some())..];
     if !tails.is_empty() && tails.iter().any(|&n| g.text(g.children(n)[0]) == "*") {
         if let Some(key) = algebra::selected(g, scope) {
