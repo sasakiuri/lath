@@ -6,6 +6,34 @@ const SOURCE: &str = include_str!("../../../tests/formal/Explicit.lath");
 const FAMILY: &str = include_str!("../../../tests/formal/Family.lath");
 
 #[test]
+fn imports_only_emits_no_extra_commands() {
+    let source = include_str!("../../../tests/formal/ImportsOnly.lath");
+    let report = accept(source);
+    assert_eq!(report["mir"]["version"], 3);
+    assert_eq!(report["mir"]["extensions"]["explicitImports"], 1);
+    for k in ["levels", "declarations", "expressions"] {
+        assert_eq!(report["mir"][k], serde_json::json!([]));
+    }
+    assert_eq!(report["emission"]["names"], serde_json::json!([]));
+    assert_eq!(
+        report["emission"]["code"],
+        include_str!("../../../tests/formal/ImportsOnly.lean")
+    );
+    assert!(parser::parse(source, "document").unwrap().complete);
+    reject(&source.replace("imports only", ""), "syntax.invalid");
+    reject(
+        &source.replace("imports only", "explicit arguments"),
+        "syntax.invalid",
+    );
+    reject(&source.replace("List.Basic", "Nat.Basic"), "module.import");
+    reject(
+        &source.replace("List.Basic", "List.Basic\nimport Examples.ImportsOnly"),
+        "module.import",
+    );
+    reject(&format!("{source}use Nat as N\n"), "syntax.invalid");
+}
+
+#[test]
 fn one_constructor_produces_three_kernel_names() {
     let r = accept(FAMILY);
     let mir = &r["mir"];

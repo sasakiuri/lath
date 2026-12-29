@@ -1,0 +1,4 @@
+module Examples.ImportsOnly
+import Init.Data.Nat.Basic
+import Init.Data.List.Basic
+imports only

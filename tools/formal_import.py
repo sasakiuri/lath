@@ -328,7 +328,7 @@ def manuscript(group, *, supplied=()):
     local = [tuple(r["name"]) for r in declarations]
     provided = {tuple(row["name"]) for row in declarations
                 if row["display"] in supplied and row["content"][0] == "theorem"}
-    require(len(provided) == len(supplied) and len(provided) < len(local),
+    require(len(provided) == len(supplied) and (not provided or len(provided) < len(local)),
             "Missing or invalid supplied theorem")
     if provided:
         declarations = [row for row in declarations if tuple(row["name"]) not in provided]
@@ -343,6 +343,8 @@ def manuscript(group, *, supplied=()):
     require(group.module not in group.imports, "Self import")
     lines = ["module " + group.module]
     lines.extend("import " + n for n in group.imports[2:])
+    if not declarations:
+        return "\n".join([*lines, "imports only", ""])
     lines.append("explicit arguments")
     if imported:
         lines.append("")

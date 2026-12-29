@@ -12,6 +12,18 @@ It is a preview extension for separately provisioned libraries.
 Ordinary scalar resolution reports `module.environment`. A complete
 syntax tree gives no verification status.
 
+## Preserve a module with only imports
+
+An umbrella module can collect dependencies without declaring any names.
+End its ordered list of imports with `imports only`, as in
+[ImportsOnly.lath](../../tests/formal/ImportsOnly.lath). A truncated
+header remains an error. This form has no aliases or declaration bodies.
+It emits only the [Lean imports](../../tests/formal/ImportsOnly.lean).
+It uses MIR v3 with `extensions.explicitImports = 1`, an origin spanning
+the entire header and empty term, level and declaration arrays. Require
+a zero declaration count in the independent module inventory. Include
+the module in the fresh build and compare its imported modules in order.
+
 ## A function that fixes every element
 
 [Explicit.lath](../../tests/formal/Explicit.lath) defines the identity

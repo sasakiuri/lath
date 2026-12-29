@@ -7,6 +7,7 @@ from tests.formal_audit import encode
 from tests.formal_candidate import PREVIEW, ROOT, emit_scalar, file_hash
 from tests.formal_inventory import audit_source
 from tools.formal_projects import ANTHROPIC, digest, require
+from tools.specification import parse
 
 
 EVIDENCE = ROOT / "docs/evidence"
@@ -55,6 +56,11 @@ def source_path(project, module):
 def roster(data, mir):
     rows = mir["declarations"]
     families = [i for i, row in enumerate(rows) if row[0] == "family"]
+    if not rows:
+        require(mir["version"] == 3 and mir.get("extensions") == {"explicitImports": 1}
+                and "families" not in mir and not mir["levels"] and not mir["expressions"],
+                "Missing explicit imports-only marker")
+        return []
     if not families:
         require(mir["version"] == 1 and "families" not in mir, "Unexpected family origins")
         return [row[1] for row in rows]
@@ -93,7 +99,8 @@ def validate(source, result, module, reference, supplied):
     for lo, hi in [mir["header"], *mir["termOrigins"], *mir["declarationOrigins"]]:
         require(0 <= lo < hi <= len(data) and data[lo:hi].decode().strip(), "Invalid source span")
     expected = {n for n, r in reference["declarations"].items() if r["module"] == module}
-    require(expected and len(out["names"]) == len(set(out["names"]))
+    require((expected or reference["modules"][module].get("count") == 0)
+            and len(out["names"]) == len(set(out["names"]))
             and set(supplied) <= expected and set(out["names"]) == expected - set(supplied)
             and out["names"] == roster(data, mir), "Wrong declaration roster")
     require(["Init", "Init", *out["imports"]] == reference["modules"][module]["imports"],
@@ -102,6 +109,17 @@ def validate(source, result, module, reference, supplied):
     # Compare every emitted byte with a separately reconstructed closed
     # template. Even whitespace after the data literal is accounted for.
     header = "".join("import «" + n.replace(".", "».«") + "»\n" for n in out["imports"])
+    if not expected:
+        # Here a missing body could otherwise look like successful recovery.
+        document = parse(source, "explicitModule")
+        require(document.children[0].kind == "module", "Expected imports-only source")
+        paths = [item.children[1] for item in document.children
+                 if item.kind in {"module", "libraryImport"}]
+        require([data[n.start:n.end].decode() for n in paths] == [module, *out["imports"]],
+                "Changed imports-only source")
+        require(not supplied and out["code"] == header and out["imports"],
+                "Unexpected command in an imports-only module")
+        return header, ""
     values = [mir[k] for k in ("levels", "expressions", "declarations")]
     literal = json.dumps(json.dumps(values, separators=(",", ":"), ensure_ascii=False),
                          ensure_ascii=False)

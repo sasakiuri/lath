@@ -245,7 +245,7 @@ impl Program {
     }
 
     fn emit(mut self, graph: &Graph, n: usize) -> Result<Value> {
-        let head = graph.one(n, "explicitHeader").unwrap();
+        let head = graph.one(n, "explicitHeader").unwrap_or(n);
         let (module, imports) = self.header(graph, head)?;
         for row in graph.all(n, "explicitDeclaration") {
             self.declaration(graph, graph.children(row)[0])?;
@@ -254,15 +254,22 @@ impl Program {
         for name in &imports {
             code.push_str(&format!("import «{}»\n", name.replace('.', "».«")));
         }
-        let data = (&self.levels, &self.terms.rows, &self.declarations);
-        let text = serde_json::to_string(&data).expect("only values from the closed term grammar");
-        let payload = serde_json::to_string(&text).expect("a string literal");
-        code.push_str(&BACKEND.replace(PAYLOAD, &payload));
+        // An explicit imports-only unit must add no Lean commands at all.
+        if !self.declarations.is_empty() {
+            let data = (&self.levels, &self.terms.rows, &self.declarations);
+            let text =
+                serde_json::to_string(&data).expect("only values from the closed term grammar");
+            let payload = serde_json::to_string(&text).expect("a string literal");
+            code.push_str(&BACKEND.replace(PAYLOAD, &payload));
+        }
         let mut mir = json!({"format":"lath.mir.explicitArguments","version":1,"grammar":1,
             "unit":module,"revision":sha256(graph.source.as_bytes()),"verified":false,
             "header":graph.tree[head].span,"declarationOrigins":self.origins,
             "termOrigins":self.terms.origins});
-        if !self.families.is_empty() {
+        if self.declarations.is_empty() {
+            mir["version"] = json!(3);
+            mir["extensions"] = json!({"explicitImports":1});
+        } else if !self.families.is_empty() {
             mir["version"] = json!(2);
             mir["extensions"] = json!({"explicitFamilies":1});
             mir["families"] = Value::Array(self.families);

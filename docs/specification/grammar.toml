@@ -10,6 +10,7 @@ directedEquality = 1
 libraryProofs = 1
 explicitArguments = 1
 explicitFamilies = 1
+explicitImports = 1
 
 [grammar]
 document = 'explicitModule | libraryModule | module? dependency* item+'
@@ -143,7 +144,7 @@ separation = '"cases" judgment NL "case" "left" NAME NL deduction "case" "right"
 components = '"first" "part" NL deduction "second" "part" NL deduction'
 
 # Library declarations with all arguments, types and witnesses supplied.
-explicitModule = 'explicitHeader explicitDeclaration+'
+explicitModule = 'explicitHeader explicitDeclaration+ | module libraryImport+ "imports" "only" NL'
 explicitHeader = 'module libraryImport+ "explicit" "arguments" NL libraryUse*'
 explicitDeclaration = 'explicitTheorem | explicitDefinition | explicitFamily'
 explicitFamily = '"family" NAME publishedName "parameters" NUM NL abbreviation* "type" explicitExpression NL familyConstructor abbreviation* "type" explicitExpression NL familyEliminator "end" NL'

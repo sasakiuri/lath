@@ -24,6 +24,30 @@ def fixture():
 
 
 class Emission(unittest.TestCase):
+    def test_empty_module_requires_independent_reference_and_source(self):
+        source = "module X\nimport Example.Core\nimports only\n"
+        _, result, reference = fixture()
+        result["mir"].update(version=3, extensions={"explicitImports": 1},
+                             revision=digest(source.encode()), header=[0, len(source)], levels=[],
+                             declarations=[], declarationOrigins=[], expressions=[], termOrigins=[])
+        header = "import «Example».«Core»\n"
+        result["emission"].update(names=[], code=header)
+        with self.assertRaisesRegex(ValueError, "roster"):
+            validate(source, result, "X", reference, [])
+        reference["declarations"] = {}
+        with self.assertRaisesRegex(ValueError, "roster"):
+            validate(source, result, "X", reference, [])
+        reference["modules"]["X"]["count"] = 0
+        self.assertEqual(validate(source, result, "X", reference, []), (header, ""))
+        changed = source.replace("Example.Core", "Other.Hidden")
+        forged = deepcopy(result)
+        forged["mir"]["revision"] = digest(changed.encode())
+        with self.assertRaisesRegex(ValueError, "Changed imports-only"):
+            validate(changed, forged, "X", reference, [])
+        result["emission"]["code"] += "axiom missing : False\n"
+        with self.assertRaisesRegex(ValueError, "Unexpected command"):
+            validate(source, result, "X", reference, [])
+
     def test_generated_names_require_distinct_source_ranges(self):
         data = b"Point pair eliminate"
         family = dict(declaration=0, names=["P", "P.mk", "P.rec"],

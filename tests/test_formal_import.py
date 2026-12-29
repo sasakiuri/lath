@@ -19,6 +19,17 @@ def fixture():
 
 
 class Manuscripts(unittest.TestCase):
+    def test_imports_only_is_explicit(self):
+        group = Inventory("Example", ["Init", "Init", "Original.A", "Original.B"], [], [])
+        source = manuscript(group)
+        self.assertEqual(source, "module Example\nimport Original.A\nimport Original.B\nimports only\n")
+        self.assertEqual(parse(source).children[0].kind, "explicitModule")
+        with self.assertRaisesRegex(ValueError, "supplied theorem"):
+            manuscript(group, supplied=["Example.missing"])
+        group.imports.append("Example")
+        with self.assertRaisesRegex(ValueError, "Self import"):
+            manuscript(group)
+
     def test_single_constructor_is_a_group(self):
         # A dependency-order fixture, without a kernel verdict. The
         # eliminator and the constructor are deliberately listed first.
