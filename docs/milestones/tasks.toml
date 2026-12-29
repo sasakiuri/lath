@@ -868,7 +868,7 @@ acceptance = "Enumerate the exact 17 targets from the pinned comparator. Require
 verify = "python3 tools/qualify.py run RP10"
 evidence = ""
 commit = ""
-issues = "Codex on work at /workspace/lath, base 843caf7d340583cec2a8483f478a8b0f9d6f515d. The upstream-library pilot matched the 17 proofs. All 188 Lath library manuscripts emitted 6,114 physical declarations. The separate observers at 8f62652 found no dependency on the 14 elaboration commands. Finish the clean entry run at fd238384 and compare a fresh all-manuscript build with both observations."
+issues = "Codex on work at /workspace/lath, base 843caf7d340583cec2a8483f478a8b0f9d6f515d. All 188 library manuscripts emit 6,114 declarations. At fd238384 the two kernels accepted all targets, but a diagnostic mismatch failed the altered bound control. See docs/evidence/RP10-entry-failure.txt. The specific coefficient check now passes on the retained pilot at 5e68ab23. Repeat the fresh entry build, then verify the full replacement."
 weight = 5
 
 # Feature milestones. See features.md for the demonstration in each group.
@@ -1244,13 +1244,13 @@ id = "LS01"
 title = "Derive the change in squared error"
 priority = "P2"
 milestone = "v0.22"
-dependencies = ["AR02", "FS02"]
+dependencies = ["AR02", "FS02", "IQ02"]
 status = "In Progress"
 acceptance = "Derive Q(t) - Q(a) = (t - a)((t + a)S - 2T) for every finite sample. Under aS = T derive the square gap. Replay both claims in Lean and compare each indexed row with the list formulation, preserving duplicates."
 verify = "python3 tools/qualify.py run LS01"
 evidence = ""
 commit = ""
-issues = "Codex on work at /workspace/lath, base 574bc7ca262e64e17944d8f5c7da49de58fdbf1f. Reuse the checked polynomial row in the indexed loss calculation. Derive both identities, compare List.ofFn and List.get in both directions and keep every repeated observation."
+issues = "Codex on work at /workspace/lath, base 574bc7ca262e64e17944d8f5c7da49de58fdbf1f. Reuse the AR02 polynomial row and import the IQ02 energy definition directly, adding its verified dependency. Compare both identities for arbitrary indexed samples with every list position, including repeated observations."
 weight = 4
 
 [[task]]
