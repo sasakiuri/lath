@@ -1,0 +1,41 @@
+test_arbitrary_input (tests.qualification_ty02.Pointwise.test_arbitrary_input) ...   Lath.definition Examples.compose type 47cb36050878c6c136c5ef7fdc34b5ac744da83726bc159ed5e3bacb2183d7fb value 54474813b276f7ae09d712f3090f5a1143bc1a6b197db5e1a9ac4adf3df870e8 axioms []
+  Lath.theorem Examples.composeIdentity type 27ca05e107e99ed2c3e552fae6313293aa92793be50e9d00efbf6c3aae606f2e value a4b03bc98181b8ec3d03e339d72aad1b1f01a706c8a5dc7afa533043b5c5d3d4 axioms ['Quot.sound']
+  Lath.theorem Examples.onNaturals type 83c77c7e3701e272201775ebfc5519ce720720d7dd4bb6503393b2a3fff83138 value 956f944e967fb611759ce25feb875bd23253f057480135ef7213363d7f300273 axioms ['Quot.sound']
+  Lath.theorem Examples.onBooleans type baf7b4dcf6644d170bebbc1af09ce74e28b6cd2553dcdd64ffce49ba11b39ed8 value db41962c3477f20cfb21da5bbec871520ed09e58d0661df66dbf4849d1fd2e60 axioms ['Quot.sound']
+  applied operands typeExpr ['Eq', ['Examples.compose', ['id'], 0], 0]
+  applied operands bodyExpr ['funext', ['lambda', 2, ['Eq.refl', [1, 0]]]]
+  Lath.definition Examples.compose type 47cb36050878c6c136c5ef7fdc34b5ac744da83726bc159ed5e3bacb2183d7fb value 54474813b276f7ae09d712f3090f5a1143bc1a6b197db5e1a9ac4adf3df870e8 axioms []
+  Lath.theorem Examples.composeIdentity type 27ca05e107e99ed2c3e552fae6313293aa92793be50e9d00efbf6c3aae606f2e value a4b03bc98181b8ec3d03e339d72aad1b1f01a706c8a5dc7afa533043b5c5d3d4 axioms ['Quot.sound']
+  Lath.theorem Examples.onNaturals type 83c77c7e3701e272201775ebfc5519ce720720d7dd4bb6503393b2a3fff83138 value 956f944e967fb611759ce25feb875bd23253f057480135ef7213363d7f300273 axioms ['Quot.sound']
+  Lath.theorem Examples.onBooleans type baf7b4dcf6644d170bebbc1af09ce74e28b6cd2553dcdd64ffce49ba11b39ed8 value db41962c3477f20cfb21da5bbec871520ed09e58d0661df66dbf4849d1fd2e60 axioms ['Quot.sound']
+  Lath.definition Examples.compose type 47cb36050878c6c136c5ef7fdc34b5ac744da83726bc159ed5e3bacb2183d7fb value 54474813b276f7ae09d712f3090f5a1143bc1a6b197db5e1a9ac4adf3df870e8 axioms []
+  Lath.theorem Examples.composeIdentity type 27ca05e107e99ed2c3e552fae6313293aa92793be50e9d00efbf6c3aae606f2e value a4b03bc98181b8ec3d03e339d72aad1b1f01a706c8a5dc7afa533043b5c5d3d4 axioms ['Quot.sound']
+  Lath.theorem Examples.onNaturals type 83c77c7e3701e272201775ebfc5519ce720720d7dd4bb6503393b2a3fff83138 value 956f944e967fb611759ce25feb875bd23253f057480135ef7213363d7f300273 axioms ['Quot.sound']
+  Lath.theorem Examples.onBooleans type baf7b4dcf6644d170bebbc1af09ce74e28b6cd2553dcdd64ffce49ba11b39ed8 value db41962c3477f20cfb21da5bbec871520ed09e58d0661df66dbf4849d1fd2e60 axioms ['Quot.sound']
+ok
+test_fresh_scope (tests.qualification_ty02.Pointwise.test_fresh_scope) ...   arbitrary input {'binder': 'binder:syntax/0/decl:composeIdentity/11/0/1', 'input': 'x', 'owner': 'declaration:syntax/0/decl:composeIdentity', 'principle': 'funext', 'scope': [502, 523], 'step': 'step:syntax/0/decl:composeIdentity/11/0'} use [519, 520]
+  arbitrary input {'binder': 'binder:syntax/0/decl:composeIdentity/11/0/1', 'input': 'x', 'owner': 'declaration:syntax/0/decl:composeIdentity', 'principle': 'funext', 'scope': [493, 510], 'step': 'step:syntax/0/decl:composeIdentity/11/0'} use [506, 507]
+  rejected pointwise f scope.duplicate [500, 501]
+  rejected pointwise y scope.unknown [519, 520]
+  rejected by reflexive(x) scope.unknown [720, 721]
+ok
+test_one_chosen_input (tests.qualification_ty02.Pointwise.test_one_chosen_input) ...   chosen input rejected <stdin>:9:2: error: type mismatch   Eq.refl (f x) has type   f x = f x : Prop but is expected to have type   compose id f = f : Prop
+  chosen input rejected <stdin>:9:2: error: type mismatch   Eq.refl (f x) has type   f x = f x : Prop but is expected to have type   compose id f = f : Prop
+  zero and identity agree at zero but disagree at one
+ok
+test_same_statement_different_evidence (tests.qualification_ty02.Pointwise.test_same_statement_different_evidence) ...   Lath.definition Examples.compose type 47cb36050878c6c136c5ef7fdc34b5ac744da83726bc159ed5e3bacb2183d7fb value 54474813b276f7ae09d712f3090f5a1143bc1a6b197db5e1a9ac4adf3df870e8 axioms []
+  Lath.theorem Examples.composeIdentity type 27ca05e107e99ed2c3e552fae6313293aa92793be50e9d00efbf6c3aae606f2e value a4b03bc98181b8ec3d03e339d72aad1b1f01a706c8a5dc7afa533043b5c5d3d4 axioms ['Quot.sound']
+  Lath.theorem Examples.onNaturals type 83c77c7e3701e272201775ebfc5519ce720720d7dd4bb6503393b2a3fff83138 value 956f944e967fb611759ce25feb875bd23253f057480135ef7213363d7f300273 axioms ['Quot.sound']
+  Lath.theorem Examples.onBooleans type baf7b4dcf6644d170bebbc1af09ce74e28b6cd2553dcdd64ffce49ba11b39ed8 value db41962c3477f20cfb21da5bbec871520ed09e58d0661df66dbf4849d1fd2e60 axioms ['Quot.sound']
+  Lath.definition Examples.compose type 47cb36050878c6c136c5ef7fdc34b5ac744da83726bc159ed5e3bacb2183d7fb value 54474813b276f7ae09d712f3090f5a1143bc1a6b197db5e1a9ac4adf3df870e8 axioms []
+  Lath.theorem Examples.composeIdentity type 27ca05e107e99ed2c3e552fae6313293aa92793be50e9d00efbf6c3aae606f2e value 0a0c6482159e508fbbf2a9db70c87f10f05d91b599d672dcb832ca10cb247fb2 axioms []
+  Lath.theorem Examples.onNaturals type 83c77c7e3701e272201775ebfc5519ce720720d7dd4bb6503393b2a3fff83138 value 956f944e967fb611759ce25feb875bd23253f057480135ef7213363d7f300273 axioms []
+  Lath.theorem Examples.onBooleans type baf7b4dcf6644d170bebbc1af09ce74e28b6cd2553dcdd64ffce49ba11b39ed8 value db41962c3477f20cfb21da5bbec871520ed09e58d0661df66dbf4849d1fd2e60 axioms []
+  definitional equality alone would drop the requested extensionality proof
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 15.474s
+
+OK
+Report SHA-256 abaf395a00bbae13a2643ad90cdf1b2c40e4503d676504a086fbc899fd6a9935

@@ -1063,12 +1063,12 @@ title = "Prove equality of functions pointwise"
 priority = "P2"
 milestone = "v0.15"
 dependencies = ["TY01", "W01"]
-status = "In Progress"
+status = "Done"
 acceptance = "Prove that composing with the identity leaves a map unchanged. Introduce a fresh argument, compare values and discharge it with function extensionality. Reject equality inferred from one chosen input. Preserve the axiom audit."
 verify = "python3 tools/qualify.py run TY02"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base d491e1694dca0a6af5f2669fbbf3a7adc3d20659. Check pointwise equality at a fresh input, including the funext dependency, scoped proof trace, both conversions and a fixed-input counterexample."
+evidence = "docs/evidence/TY02.md"
+commit = "00cb38d30e80c4a11a0c7cd4d080d98b48659bae"
+issues = "Three Lean endpoints agree on composition, extensionality and both specializations. Fixed-input reasoning fails. The proof needs Quot.sound."
 weight = 4
 
 [[task]]
@@ -1077,12 +1077,12 @@ title = "Quantify over a set and define images and preimages"
 priority = "P2"
 milestone = "v0.16"
 dependencies = ["TY01"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Lower bounded universals to implications and bounded existentials to conjunctions. Preserve the witness, membership and domain of image and preimage under import and export. Reject a witness outside its set."
 verify = "python3 tools/qualify.py run ST01"
 evidence = ""
 commit = ""
-issues = "Distinguish x in a set from x having its element type. Show the expanded statement in the editor."
+issues = "Codex on work at /workspace/lath, base 00cb38d30e80c4a11a0c7cd4d080d98b48659bae. Implement bounded quantification with explicit membership, image and preimage. Check the editor expansion, recovered witnesses and a typed input outside the set."
 weight = 4
 
 [[task]]
