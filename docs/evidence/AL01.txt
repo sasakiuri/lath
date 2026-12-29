@@ -1,0 +1,58 @@
+test_chosen_operations (tests.qualification_al01.Operations.test_chosen_operations) ...   Lath.theorem Examples.associate type 07a9944fd6122ed6eadbe82cc91655686338e2961254b748fb7973aeb427c682 value 486488483254cc76ce0a2bef5288feb8215284c39d92f66d5a02c8a715783d08 axioms []
+  Lath.theorem Examples.exchange type 838fe760828e19722ef5ae4c04b6a2d2bb1d41a8e58aa08fc7b7dfacbcca21b0 value c0f6c307f90efba175bf537817e068cd9e42c918678c20a0b212f50b1a6bdf75 axioms []
+  Lath.theorem Examples.identities type 45a13f8301688188ecb619f745946c545c989147f6e7b4d7696b93f60c4b3a23 value 76017dc21d2abf23f3fd60a806e3880ddb0242a1279b8a1abbc1be1473b62101 axioms []
+  Lath.theorem Examples.inherited type 417dc143e796a5dfe2ff6ff55a1a3deaa02b329ae722a981c95971cc156f7c9f value abba44b6500c54e73dd8ca65f46e7ff893d741184a20f84acb248dae28e9b6ba axioms []
+  Lath.theorem Examples.selectFirst type 75d45defaf89fcc89b4a86d10ecf0dc2c95797b418989dc0cdacad0d3fd1706f value 2dc3ed36d4a5098c1420c0a03fe19a2d376aadedd2fe023a09b9ee443991f541 axioms []
+  Lath.theorem Examples.selectSecond type b9203a5faa5a6935fe4295840d45f5cc7451d0b397dfd3aef77ac43d03f14094 value 747b1695a4ce6e9506ca63867a6ec0d081c48a3a4bead0a6bb8b722aa625709f axioms []
+  Lath.theorem Examples.associate type 07a9944fd6122ed6eadbe82cc91655686338e2961254b748fb7973aeb427c682 value 486488483254cc76ce0a2bef5288feb8215284c39d92f66d5a02c8a715783d08 axioms []
+  Lath.theorem Examples.exchange type 838fe760828e19722ef5ae4c04b6a2d2bb1d41a8e58aa08fc7b7dfacbcca21b0 value c0f6c307f90efba175bf537817e068cd9e42c918678c20a0b212f50b1a6bdf75 axioms []
+  Lath.theorem Examples.identities type 45a13f8301688188ecb619f745946c545c989147f6e7b4d7696b93f60c4b3a23 value 76017dc21d2abf23f3fd60a806e3880ddb0242a1279b8a1abbc1be1473b62101 axioms []
+  Lath.theorem Examples.inherited type 417dc143e796a5dfe2ff6ff55a1a3deaa02b329ae722a981c95971cc156f7c9f value abba44b6500c54e73dd8ca65f46e7ff893d741184a20f84acb248dae28e9b6ba axioms []
+  Lath.theorem Examples.selectFirst type 75d45defaf89fcc89b4a86d10ecf0dc2c95797b418989dc0cdacad0d3fd1706f value 2dc3ed36d4a5098c1420c0a03fe19a2d376aadedd2fe023a09b9ee443991f541 axioms []
+  Lath.theorem Examples.selectSecond type b9203a5faa5a6935fe4295840d45f5cc7451d0b397dfd3aef77ac43d03f14094 value 747b1695a4ce6e9506ca63867a6ec0d081c48a3a4bead0a6bb8b722aa625709f axioms []
+  two semigroups [['CommSemigroup.mul_comm', 4, 3, 1, 0], ['CommSemigroup.mul_comm', 4, 2, 1, 0]]
+  two monoids [['Monoid.one_mul', 4, ['CommMonoid.toMonoid', 4, 2], 1], ['Monoid.mul_one', 4, ['CommMonoid.toMonoid', 4, 3], 0]]
+  Lath.theorem Examples.associate type 07a9944fd6122ed6eadbe82cc91655686338e2961254b748fb7973aeb427c682 value 486488483254cc76ce0a2bef5288feb8215284c39d92f66d5a02c8a715783d08 axioms []
+  Lath.theorem Examples.exchange type 838fe760828e19722ef5ae4c04b6a2d2bb1d41a8e58aa08fc7b7dfacbcca21b0 value c0f6c307f90efba175bf537817e068cd9e42c918678c20a0b212f50b1a6bdf75 axioms []
+  Lath.theorem Examples.identities type 45a13f8301688188ecb619f745946c545c989147f6e7b4d7696b93f60c4b3a23 value 76017dc21d2abf23f3fd60a806e3880ddb0242a1279b8a1abbc1be1473b62101 axioms []
+  Lath.theorem Examples.inherited type 417dc143e796a5dfe2ff6ff55a1a3deaa02b329ae722a981c95971cc156f7c9f value abba44b6500c54e73dd8ca65f46e7ff893d741184a20f84acb248dae28e9b6ba axioms []
+  Lath.theorem Examples.selectFirst type 75d45defaf89fcc89b4a86d10ecf0dc2c95797b418989dc0cdacad0d3fd1706f value 2dc3ed36d4a5098c1420c0a03fe19a2d376aadedd2fe023a09b9ee443991f541 axioms []
+  Lath.theorem Examples.selectSecond type b9203a5faa5a6935fe4295840d45f5cc7451d0b397dfd3aef77ac43d03f14094 value 747b1695a4ce6e9506ca63867a6ec0d081c48a3a4bead0a6bb8b722aa625709f axioms []
+  two semigroups [['CommSemigroup.mul_comm', 4, 3, 1, 0], ['CommSemigroup.mul_comm', 4, 2, 1, 0]]
+  two monoids [['Monoid.one_mul', 4, ['CommMonoid.toMonoid', 4, 2], 1], ['Monoid.mul_one', 4, ['CommMonoid.toMonoid', 4, 3], 0]]
+ok
+test_law_origins (tests.qualification_al01.Operations.test_law_origins) ...   laws in order [['p', 'mul_assoc'], ['p', 'mul_comm'], ['p', 'one_mul'], ['p', 'mul_one'], ['p', 'mul_assoc'], ['p', 'mul_comm'], ['p', 'mul_comm'], ['q', 'mul_comm'], ['q', 'one_mul'], ['p', 'mul_one']]
+  laws in order [['p', 'mul_assoc'], ['p', 'mul_comm'], ['p', 'one_mul'], ['p', 'mul_one'], ['p', 'mul_assoc'], ['p', 'mul_comm'], ['p', 'mul_comm'], ['q', 'mul_comm'], ['q', 'one_mul'], ['p', 'mul_one']]
+ok
+test_missing_choice_and_identity (tests.qualification_al01.Operations.test_missing_choice_and_identity) ...   rejected algebra.ambiguous commutative semigroup p on A
+  commutative semigroup q on A
+  rejected algebra.choice A
+  rejected algebra.carrier B
+  rejected algebra.arity (a, b)
+  rejected algebra.identity 1
+  rejected algebra.identity leftIdentity
+  rejected algebra.structure commutativity
+  refused inconsistent projection [«q» : _root_.CommSemigroup «A»]
+  refused inconsistent projection «p».mul «q».one
+  refused inconsistent projection «q».mul «p».one
+ok
+test_swapped_structure (tests.qualification_al01.Operations.test_swapped_structure) ...   wrong owner <stdin>:24:4: error: type mismatch
+  CommSemigroup.mul_comm a b
+has type
+  a * b = b * a : Prop
+but is expected to have type
+  Mul.mul a b = Mul.mul b a : Prop
+  Lath.theorem Examples.associate type 07a9944fd6122ed6eadbe82cc91655686338e2961254b748fb7973aeb427c682 value 486488483254cc76ce0a2bef5288feb8215284c39d92f66d5a02c8a715783d08 axioms []
+  Lath.theorem Examples.exchange type 838fe760828e19722ef5ae4c04b6a2d2bb1d41a8e58aa08fc7b7dfacbcca21b0 value c0f6c307f90efba175bf537817e068cd9e42c918678c20a0b212f50b1a6bdf75 axioms []
+  Lath.theorem Examples.identities type 45a13f8301688188ecb619f745946c545c989147f6e7b4d7696b93f60c4b3a23 value 76017dc21d2abf23f3fd60a806e3880ddb0242a1279b8a1abbc1be1473b62101 axioms []
+  Lath.theorem Examples.inherited type 417dc143e796a5dfe2ff6ff55a1a3deaa02b329ae722a981c95971cc156f7c9f value abba44b6500c54e73dd8ca65f46e7ff893d741184a20f84acb248dae28e9b6ba axioms []
+  Lath.theorem Examples.selectFirst type f457ee3581b9852b43ea06ba53f973873656777ca97a0272d23dc1e34e1221ae value 9ee7e12dc2a04356772c0cf450301304ee55e278c3adf8120626a26bbf92efa0 axioms []
+  Lath.theorem Examples.selectSecond type b9203a5faa5a6935fe4295840d45f5cc7451d0b397dfd3aef77ac43d03f14094 value 747b1695a4ce6e9506ca63867a6ec0d081c48a3a4bead0a6bb8b722aa625709f axioms []
+  well-typed change of selected structure excluded
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 27.894s
+
+OK
+Report SHA-256 cc52483f9487f5d4816ba2125778a4b5db677b56916583ea347bcc27b8ba52f1
