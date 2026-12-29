@@ -79,14 +79,22 @@ coordinate of `pair(Natural, x, 0)` is `x`. Changing the projection from
 field 0 to field 1 leaves the expression well scoped but invalidates
 that proof.
 
-This extension supports one monomorphic family with one constructor
-per declaration. All leading binders are parameters. The constructor
-must return the declared family at those parameters. Lean checks the
-inductive declaration and generates its own elimination rule. The
-supported recursor takes one universe argument. A manuscript cannot
-supply its rule or turn off positivity checking. Projections, auxiliary
-definitions, proofs and any derived eliminators must still have bodies
-in the manuscript. This form does not install structure notation.
+Each declaration supports one family with one constructor. All leading
+binders are parameters. The constructor must return the declared family
+at those parameters. Lean checks the inductive declaration and generates
+its own elimination rule. A manuscript cannot supply its rule or turn off
+positivity checking. Projections, auxiliary definitions, proofs and any
+derived eliminators must still have bodies in the manuscript. This form
+does not install structure notation.
+
+[Box.lath](../../tests/formal/Box.lath) and its
+[Lean counterpart](../../tests/formal/Box.lean) store an element of
+`A : Type v`. Write `family Box as "Examples.Box"{v} parameters 1`.
+The universe list binds `v` in both signatures, separately from the one
+term parameter `A`. Supply the family levels in order at every use of
+`Box` and its constructor. The supported recursor takes the universe of
+the motive first and then the family levels. The observer compares the
+parameter lists again on the checked declarations.
 
 ## Reading and writing terms
 
@@ -169,8 +177,10 @@ target/release/lath-preview explicit-arguments < tests/formal/Explicit.lath
 The compiler shares the manuscript parser, lossless syntax, original byte
 ranges and MIR scope machinery. This extension has a compact, standalone
 `lath.mir.explicitArguments` v1 view for theorems and definitions. A module
-containing a family uses v2 with `extensions.explicitFamilies = 1`. Each
-family row contains the type, constructor signature and parameter count.
+containing a family uses v2 with `extensions.explicitFamilies = 1` for
+monomorphic families and `2` if any family has universe parameters. Each
+family row contains the ordered levels, type, constructor signature and
+term parameter count.
 The `families` array gives its declaration index and all three generated
 names with the corresponding byte ranges. Expand these names in order
 when checking the emitted inventory. The unit and revision identify the

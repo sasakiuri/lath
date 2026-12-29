@@ -62,6 +62,20 @@ fn number(g: &Graph, n: usize) -> Result<u32> {
     }
 }
 
+fn level_names(g: &Graph, title: usize) -> Result<Vec<String>> {
+    let mut parameters = Vec::<String>::new();
+    if let Some(levels) = g.one(title, "levelNames") {
+        for id in expression::names(g, levels) {
+            let level = g.text(id);
+            if parameters.iter().any(|p| p == level) {
+                return reject(id, "scope.duplicate");
+            }
+            parameters.push(level.to_owned());
+        }
+    }
+    Ok(parameters)
+}
+
 #[derive(Default)]
 struct Symbol {
     external: String,
@@ -169,33 +183,26 @@ impl Program {
         let c = g.children(n);
         let name = c[1];
         let path = published(g, c[2])?;
-        let count = number(g, c[4])?;
+        let parameters = level_names(g, n)?;
+        let count_node = g.one(n, "NUM").unwrap();
+        let count = number(g, count_node)?;
         if count > 256 {
-            return reject(c[4], "scope.limit");
+            return reject(count_node, "scope.limit");
         }
         let ctor = g.children(g.one(n, "familyConstructor").unwrap())[1];
         let eliminator = g.children(g.one(n, "familyEliminator").unwrap())[1];
-        let roots = expression::resolve(self, g, n, &[], Some((name, &path)))?;
+        let roots = expression::resolve(self, g, n, &parameters, Some((name, &path)))?;
         let constructor = format!("{path}.mk");
         let recursor = format!("{path}.rec");
-        self.register(g, ctor, constructor.clone(), Some(0))?;
-        self.register(g, eliminator, recursor.clone(), Some(1))?;
+        self.register(g, ctor, constructor.clone(), Some(parameters.len()))?;
+        self.register(g, eliminator, recursor.clone(), Some(parameters.len() + 1))?;
         self.families.push(json!({
             "declaration":self.declarations.len(),
             "names":[path,constructor,recursor],
             "origins":[g.tree[name].span,g.tree[ctor].span,g.tree[eliminator].span]
         }));
         self.declarations.push(json!([
-            "family",
-            path,
-            [],
-            roots[0],
-            roots[1],
-            count,
-            "default",
-            false,
-            false,
-            null
+            "family", path, parameters, roots[0], roots[1], count, "default", false, false, null
         ]));
         self.origins.push(g.tree[n].span);
         self.names.extend([path, constructor, recursor]);
@@ -215,16 +222,7 @@ impl Program {
             return reject(name, "module.reference");
         }
         let attrs = Attributes::read(g, title, kind)?;
-        let mut parameters = Vec::<String>::new();
-        if let Some(levels) = g.one(title, "levelNames") {
-            for id in expression::names(g, levels) {
-                let level = g.text(id);
-                if parameters.iter().any(|p| p == level) {
-                    return reject(id, "scope.duplicate");
-                }
-                parameters.push(level.to_owned());
-            }
-        }
+        let parameters = level_names(g, title)?;
         let roots = expression::resolve(self, g, n, &parameters, None)?;
         self.register(g, name, external.clone(), Some(parameters.len()))?;
         self.declarations.push(json!([
@@ -271,7 +269,10 @@ impl Program {
             mir["extensions"] = json!({"explicitImports":1});
         } else if !self.families.is_empty() {
             mir["version"] = json!(2);
-            mir["extensions"] = json!({"explicitFamilies":1});
+            let polymorphic = self.declarations.iter().any(|row| {
+                row[0] == "family" && row[2].as_array().is_some_and(|us| !us.is_empty())
+            });
+            mir["extensions"] = json!({"explicitFamilies":if polymorphic {2} else {1}});
             mir["families"] = Value::Array(self.families);
         }
         mir["levels"] = Value::Array(self.levels);

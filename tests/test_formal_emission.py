@@ -53,8 +53,13 @@ class Emission(unittest.TestCase):
         family = dict(declaration=0, names=["P", "P.mk", "P.rec"],
                       origins=[[0, 5], [6, 10], [11, 20]])
         mir = dict(version=2, extensions={"explicitFamilies": 1}, families=[family],
-                   declarations=[["family", "P"]], declarationOrigins=[[0, 20]])
+                   declarations=[["family", "P", []]], declarationOrigins=[[0, 20]])
         self.assertEqual(roster(data, mir), family["names"])
+        poly = dict(mir, declarations=[["family", "P", ["v"]]])
+        with self.assertRaisesRegex(ValueError, "family inventory"):
+            roster(data, poly)
+        poly["extensions"] = {"explicitFamilies": 2}
+        self.assertEqual(roster(data, poly), family["names"])
         for invalid in (dict(family, names=["P", "P.mk", "P.fake"]),
                         dict(family, origins=[[0, 5], [0, 5], [11, 20]]),
                         dict(family, declaration=1)):

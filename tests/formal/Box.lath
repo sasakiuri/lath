@@ -1,0 +1,23 @@
+module Examples.Box
+import Mathlib.Data.Nat.Basic
+explicit arguments
+use Eq as Equal
+use Eq.refl as same
+
+family Box as "Examples.Box"{v} parameters 1
+  type ∀ (A : Sort{higher(v)}), Sort{higher(v)}
+  constructor wrap
+  type ∀ (implicit A : Sort{higher(v)}), ∀ (x : A), Box{v}(A)
+  recursor eliminate
+end
+
+define content as "Examples.readBox"{v}
+  type ∀ (A : Sort{higher(v)}), ∀ (y : Box{v}(A)), A
+  value (A : Sort{higher(v)}) ↦ (y : Box{v}(A)) ↦ eliminate{higher(v), v}(A, (box : Box{v}(A)) ↦ A, (z : A) ↦ z, y)
+end
+
+theorem unpack as "Examples.unpack"{v}
+  show ∀ (A : Sort{higher(v)}), ∀ (x : A), Equal{higher(v)}(A, content{v}(A, wrap{v}(A, x)), x)
+proof
+  by (A : Sort{higher(v)}) ↦ (x : A) ↦ same{higher(v)}(A, x)
+end

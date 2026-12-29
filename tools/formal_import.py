@@ -261,10 +261,12 @@ def families(local):
             continue
         mk, rec = name + ("mk",), name + ("rec",)
         ctor, elim = local.get(mk), local.get(rec)
-        require(ctor and elim and not row["parameters"] and not ctor["parameters"]
+        params = row["parameters"]
+        require(ctor and elim and ctor["parameters"] == params
                 and row["content"][1] <= 256 and row["content"][2] == [list(mk)]
                 and ctor["content"] == ["constructor", list(name), 0]
-                and elim["content"][0] == "recursor" and elim["parameters"] == [["u"]]
+                and elim["content"][0] == "recursor" and len(elim["parameters"]) == 1 + len(params)
+                and elim["parameters"][1:] == params
                 and elim["content"][1] == [list(name)] and len(elim["content"][2]) == 1
                 and elim["content"][2][0][0] == list(mk)
                 and all(not r["unsafe"] and not r["partial"] and not attributes(r)
@@ -363,7 +365,8 @@ def manuscript(group, *, supplied=()):
         lines.extend("-- " + line.rstrip() for line in row["statement"].splitlines() if line.strip())
         if tag == "inductive":
             ctor, recursor = key + ("mk",), key + ("rec",)
-            lines.append(f"family {names[key]} as {quoted(external(key))} parameters {row['content'][1]}")
+            lines.append(f"family {names[key]} as {quoted(external(key))}{parameters} "
+                         f"parameters {row['content'][1]}")
             ty, signature = row["type"], by_name[ctor]["type"]
             rendered = Expressions(group.terms, (ty, signature), names)
             lines.extend(rendered.describe(ty, "type"))

@@ -9,7 +9,7 @@ rationalScalars = 1
 directedEquality = 1
 libraryProofs = 1
 explicitArguments = 1
-explicitFamilies = 1
+explicitFamilies = 2
 explicitImports = 1
 
 [grammar]
@@ -147,7 +147,7 @@ components = '"first" "part" NL deduction "second" "part" NL deduction'
 explicitModule = 'explicitHeader explicitDeclaration+ | module libraryImport+ "imports" "only" NL'
 explicitHeader = 'module libraryImport+ "explicit" "arguments" NL libraryUse*'
 explicitDeclaration = 'explicitTheorem | explicitDefinition | explicitFamily'
-explicitFamily = '"family" NAME publishedName "parameters" NUM NL abbreviation* "type" explicitExpression NL familyConstructor abbreviation* "type" explicitExpression NL familyEliminator "end" NL'
+explicitFamily = '"family" NAME publishedName levelNames? "parameters" NUM NL abbreviation* "type" explicitExpression NL familyConstructor abbreviation* "type" explicitExpression NL familyEliminator "end" NL'
 familyConstructor = '"constructor" NAME NL'
 familyEliminator = '"recursor" NAME NL'
 explicitTheorem = '"theorem" explicitTitle abbreviation* "show" explicitExpression NL "proof" NL abbreviation* "by" explicitExpression NL "end" NL'

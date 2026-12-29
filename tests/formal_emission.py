@@ -64,7 +64,8 @@ def roster(data, mir):
     if not families:
         require(mir["version"] == 1 and "families" not in mir, "Unexpected family origins")
         return [row[1] for row in rows]
-    require(mir["version"] == 2 and mir["extensions"] == {"explicitFamilies": 1}
+    version = 2 if any(rows[i][2] for i in families) else 1
+    require(mir["version"] == 2 and mir["extensions"] == {"explicitFamilies": version}
             and [r["declaration"] for r in mir["families"]] == families,
             "Incomplete family inventory")
     names = []

@@ -307,7 +307,8 @@ pub(super) fn resolve(
                 if ctx.abbreviations.contains_key(graph.text(id)) {
                     return reject(id, "scope.duplicate");
                 }
-                ctx.program.register(graph, id, path.to_owned(), Some(0))?;
+                ctx.program
+                    .register(graph, id, path.to_owned(), Some(levels.len()))?;
             }
             _ => {}
         }

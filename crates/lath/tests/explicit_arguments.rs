@@ -58,6 +58,27 @@ fn one_constructor_produces_three_kernel_names() {
 }
 
 #[test]
+fn family_levels_are_bound_in_both_signatures_and_checked_at_uses() {
+    let source = include_str!("../../../tests/formal/Box.lath");
+    let r = accept(source);
+    assert_eq!(r["mir"]["extensions"]["explicitFamilies"], 2);
+    assert_eq!(r["mir"]["declarations"][0][2], serde_json::json!(["v"]));
+    assert_eq!(r["mir"]["declarations"][0][5], 1);
+    for (old, new) in [
+        ("Box{v}(A)", "Box(A)"),
+        ("wrap{v}(A, x)", "wrap{0, v}(A, x)"),
+        ("eliminate{higher(v), v}", "eliminate{v}"),
+        ("higher(v)", "higher(missing)"),
+    ] {
+        reject(&source.replace(old, new), "scope.universe");
+    }
+    reject(
+        &source.replace("{v} parameters", "{v, v} parameters"),
+        "scope.duplicate",
+    );
+}
+
+#[test]
 fn no_unbound_family_or_manuscript_supplied_recursor() {
     reject(
         &FAMILY.replace("parameters 1", "parameters 257"),

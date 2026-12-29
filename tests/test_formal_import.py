@@ -53,6 +53,19 @@ class Manuscripts(unittest.TestCase):
         self.assertLess(text.index("constructor mk"), text.index("recursor rec"))
         self.assertLess(text.index("recursor rec"), text.index("define flag"))
         self.assertEqual(parse(text).children[0].kind, "explicitModule")
+        family["parameters"] = [["v"]]
+        with self.assertRaisesRegex(ValueError, "Unsupported family"):
+            manuscript(group)
+        ctor["parameters"] = [["v"]]
+        with self.assertRaisesRegex(ValueError, "Unsupported family"):
+            manuscript(group)
+        rec["parameters"] = [["v"], ["u"]]
+        with self.assertRaisesRegex(ValueError, "Unsupported family"):
+            manuscript(group)
+        rec["parameters"] = [["u"], ["v"]]
+        poly = manuscript(group)
+        self.assertIn('family Flag as "Example.Flag"{v} parameters 0', poly)
+        self.assertEqual(parse(poly).children[0].kind, "explicitModule")
         rec["content"][2][0][0] = ["Other", "mk"]
         with self.assertRaisesRegex(ValueError, "Unsupported family"):
             manuscript(group)

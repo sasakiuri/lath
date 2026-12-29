@@ -66,15 +66,16 @@ run_meta do
     if type.hasLooseBVars || value.hasLooseBVars then throwError "Unbound variable in {name}"
     if kind == "family" then
       let count ← IO.ofExcept h.getNat?
-      unless params.isEmpty && count ≤ 256 && count == type.getForallArity &&
+      unless params.eraseDups == params && count ≤ 256 && count == type.getForallArity &&
           reduction == "default" && !prot && !simp && inst == .null do
         throwError "Unsupported family signature for {name}"
       let ctor : Constructor := {name := name ++ `mk, type := value}
       let family : InductiveType := {name, type, ctors := [ctor]}
-      addDecl <| .inductDecl [] count [family] false
+      addDecl <| .inductDecl params count [family] false
       let some (.recInfo recursor) := (← getEnv).find? (name ++ `rec)
         | throwError "Missing recursor for {name}"
-      unless recursor.levelParams.length == 1 do
+      unless recursor.levelParams.length == params.length + 1 &&
+          recursor.levelParams.drop 1 == params do
         throwError "Unsupported elimination rule for {name}"
     else if kind == "theorem" then
       unless ← Meta.isProp type do throwError "Theorem {name} needs a proposition"
