@@ -4,6 +4,10 @@
 //! an approved import list and a separate statement can check the result.
 
 mod algebra;
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+mod lookup;
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+pub use lookup::search;
 mod parameters;
 mod read;
 pub use read::recover;
@@ -20,6 +24,7 @@ struct Compiler<'s> {
     imports: Vec<String>,
     targets: Vec<String>,
     has_definitions: bool,
+    lookup: bool,
     pointwise: Vec<Value>,
     code: String,
     mapping: Vec<Value>,
@@ -66,7 +71,7 @@ fn text(g: &Graph, n: usize) -> String {
 
 fn bind(g: &mut Graph, scope: &mut Scope, owner: &str, n: usize, role: &str) -> Result<String> {
     let name = text(g, n);
-    if scope.get(&name).is_some() || name == "Type" {
+    if scope.get(&name).is_some() || matches!(name.as_str(), "Type" | "Prop") {
         return reject(n, "scope.duplicate");
     }
     let key = g.bind(owner, scope, n, role, None, None);
@@ -80,7 +85,10 @@ fn published(g: &Graph, claim: usize) -> Result<String> {
     };
     let leaf = g.children(node)[1];
     let actual = serde_json::from_str::<String>(g.text(leaf)).unwrap_or_default();
-    if !valid_external(&actual) || actual.contains('.') || actual == "Type" {
+    if !valid_external(&actual)
+        || actual.contains('.')
+        || matches!(actual.as_str(), "Type" | "Prop")
+    {
         return reject(leaf, "module.name");
     }
     Ok(actual)
@@ -184,6 +192,12 @@ fn expression(g: &mut Graph, scope: &Scope, owner: &str, n: usize) -> Result<Str
             ("NUM", "1") => algebra::identity(g, scope, owner, c[0]),
             ("NUM", _) | ("domain", _) => Ok(g.words(c[0])),
             ("NAME", _) => {
+                if g.text(c[0]) == "Prop" {
+                    if c.len() != 1 {
+                        return reject(n, "scope.universe");
+                    }
+                    return Ok("Prop".to_string());
+                }
                 let is_type = g.text(c[0]) == "Type";
                 let head = if is_type {
                     "Type".to_owned()
@@ -429,6 +443,9 @@ impl Compiler<'_> {
         let g = &mut self.graph;
         let end = g.children(last).to_vec();
         let head = end[0];
+        if let Some(hole) = g.one(last, "HOLE") {
+            return reject(hole, "library.hole");
+        }
         let form = if end.len() == 1 {
             g.kind(head).to_owned()
         } else if end.len() == 3 {
@@ -489,7 +506,7 @@ impl Compiler<'_> {
         let name = text(g, c[1]);
         let exported = published(g, n)?;
         let full = qualified(&self.namespace, &exported);
-        if outer.get(&name).is_some() || name == "Type" {
+        if outer.get(&name).is_some() || matches!(name.as_str(), "Type" | "Prop") {
             return reject(n, "scope.duplicate");
         }
         let id = g.record(
@@ -503,7 +520,14 @@ impl Compiler<'_> {
         let mut scope = outer.clone();
         let mut parameters = parameters::Parameters::default();
         let keyword = if definition { "def" } else { "theorem" };
-        let mut line = format!("{keyword} {}", quote(&exported));
+        let mut line = if self.lookup {
+            if definition {
+                return reject(n, "library.query");
+            }
+            format!("def LathQuery.q{}", self.targets.len())
+        } else {
+            format!("{keyword} {}", quote(&exported))
+        };
         for b in g.all(n, "libraryBinder") {
             if let Some(block) = g.one(b, "algebraGroup") {
                 line.push_str(&algebra::group(g, &mut scope, &id, block, &parameters)?);
@@ -547,6 +571,24 @@ impl Compiler<'_> {
             self.fragment(body, &format!("{value}\n"));
         } else {
             let proof = g.one(n, "deduction").unwrap();
+            if self.lookup {
+                let steps = g.children(proof);
+                let Some(hole) = g.one(steps[0], "HOLE").filter(|_| steps.len() == 1) else {
+                    return reject(proof, "library.query");
+                };
+                let pending = g.record(
+                    hole,
+                    "hole",
+                    json!({"status":"pending","span":g.tree[hole].span}),
+                );
+                g.edge(&id, "hole", &pending);
+                g.row_mut(&id)["hole"] = json!(pending);
+                g.row_mut(&id)["goal"] = json!(g.origin(goal));
+                self.line(n, 0, &format!("{line} : Prop := {target}"));
+                self.targets.push(full);
+                // No proposition under consideration is a local theorem.
+                return Ok(());
+            }
             if let Some(sides) = membership_sides(g, goal, proof) {
                 g.row_mut(&id)["membershipSides"] = sides;
             }
@@ -589,19 +631,21 @@ impl Compiler<'_> {
             g.edge(&owner, "import", &key);
             self.imports.push(name);
         }
-        for (import, name) in self
-            .graph
-            .all(n, "libraryImport")
-            .into_iter()
-            .zip(self.imports.clone())
-        {
-            self.line(import, 0, &format!("import {}", quote(&name)));
-        }
-        self.line(ns, 0, "set_option autoImplicit false");
-        if self.namespace.is_empty() {
-            self.line(ns, 0, "section");
-        } else {
-            self.line(ns, 0, &format!("namespace {}", quote(&self.namespace)));
+        if !self.lookup {
+            for (import, name) in self
+                .graph
+                .all(n, "libraryImport")
+                .into_iter()
+                .zip(self.imports.clone())
+            {
+                self.line(import, 0, &format!("import {}", quote(&name)));
+            }
+            self.line(ns, 0, "set_option autoImplicit false");
+            if self.namespace.is_empty() {
+                self.line(ns, 0, "section");
+            } else {
+                self.line(ns, 0, &format!("namespace {}", quote(&self.namespace)));
+            }
         }
         for level in self.graph.all(n, "universe") {
             let id = self.graph.children(level)[1];
@@ -618,13 +662,21 @@ impl Compiler<'_> {
             } else {
                 g.words(original)
             };
+            if self.lookup && external != "Set" {
+                let code = if external == "congr_arg_heq" {
+                    "library.dependentResult"
+                } else {
+                    "library.external"
+                };
+                return reject(original, code);
+            }
             if !valid_external(&external)
                 || !externals.insert(external.clone())
                 || targets.contains(&external)
             {
                 return reject(original, "module.reference");
             }
-            if scope.get(&alias).is_some() || alias == "Type" {
+            if scope.get(&alias).is_some() || matches!(alias.as_str(), "Type" | "Prop") {
                 return reject(imported, "scope.duplicate");
             }
             let id = g.record(
@@ -639,6 +691,9 @@ impl Compiler<'_> {
         }
         for claim in g.all(n, "libraryClaim") {
             self.claim(claim, &mut scope)?;
+        }
+        if self.lookup {
+            return Ok(());
         }
         if self.namespace.is_empty() {
             self.line(ns, 0, "end");
@@ -657,6 +712,10 @@ fn failure(diagnostics: Value) -> Value {
 /// Compile from the shared document tree. No files are read, evaluated or written.
 /// All imported constants, inferred types and goals still require kernel evidence.
 pub fn compile(source: &str) -> std::result::Result<Value, Error> {
+    lower(source, false)
+}
+
+fn lower(source: &str, lookup: bool) -> std::result::Result<Value, Error> {
     let tree = parser::parse(source, "document")?;
     if !tree.complete {
         return Ok(failure(json!(tree.diagnostics)));
@@ -679,6 +738,7 @@ pub fn compile(source: &str) -> std::result::Result<Value, Error> {
         imports: vec![],
         targets: vec![],
         has_definitions: false,
+        lookup,
         pointwise: Vec::new(),
         mapping: vec![],
         code: String::new(),
@@ -695,6 +755,9 @@ pub fn compile(source: &str) -> std::result::Result<Value, Error> {
     let mut mir = json!({"format":"lath.mir","version":2,"edgeVersion":1,"grammar":1,"catalog":1,
         "unit":compiler.module,"revision":sha256(source.as_bytes()),"production":"document",
         "extensions":{"libraryProofs":1},"verified":false,"errors":[]});
+    if lookup {
+        mir["extensions"]["libraryQueries"] = json!(1);
+    }
     if compiler.has_definitions {
         mir["extensions"]["libraryDefinitions"] = json!(1);
     }

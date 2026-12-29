@@ -25,6 +25,68 @@ The first prerequisite points to the identity of `xy`. The second has
 null evidence and `y ≤ z` remains missing. Neither the existence of a
 candidate nor failure to find one determines the truth of `x ≤ z`.
 
+## Look up a polymorphic library goal
+
+`lath-preview library-search` takes one JSON object on standard input on
+the provisioned Linux x86-64 development checkout. Use a library
+manuscript with a direct `by ?name` in each proof. For example, search
+the four declarations in [Lookup.lath](../milestones/Lookup.lath).
+
+```sh
+python3 - <<'PY' | target/release/lath-preview library-search
+import json
+from pathlib import Path
+
+print(json.dumps({
+    "mathlib": "c44e0c8ee63ca166450922a373c7409c5d26b00b",
+    "source": Path("docs/milestones/Lookup.lath").read_text(),
+    "budget": 4
+}))
+PY
+```
+
+The budget counts index rows per goal in the order below. A zero
+budget inspects no rows. The response includes the index and a goal
+for every declaration, with `exhausted` true when the budget truncated
+the search. An empty candidate list is a valid response.
+
+| Declaration | Conclusion | Required explicit import |
+| --- | --- | --- |
+| `Function.mt` | `¬a` | `Mathlib.Logic.Basic` |
+| `Set.mem_of_mem_of_subset` | `x ∈ t` | `Mathlib.Data.Set.Basic` |
+| `inv_unique` | `y = z` | `Mathlib.Algebra.Group.Basic` |
+| `mul_left_comm` | `a * (b * c) = b * (a * c)` | `Mathlib.Algebra.Group.Basic` |
+
+The compiler admits only these imports and the local alias for `Set`
+in a search. It sends the generated propositions to a fresh
+[Lean process](../../backends/lean/Library.lean) with all three modules
+pinned. No proof from another query is in scope. The process reads
+the theorem types, binder kinds, level parameters and declaration
+ranges from the imported environment. Each source path and SHA-256
+identifies a checked Mathlib file. Locations use zero-based lines and
+UTF-16 columns. `selection` covers the name within `range`. A stale
+Mathlib revision, changed source or unapproved compiled dependency
+prevents results. No network access or Lake build is required.
+
+Lean first matches the head constant of the conclusion, then attempts
+application to the typed goal, checks the selected instances and tries
+local assumptions for proof arguments. This distinguishes membership
+from an equality interpreted as a predicate. Complete matches come
+first. Each group keeps the index order. The `lath.library-search`
+version 1 response includes the following details.
+
+- `goals` identifies each declaration and hole in the accompanying
+  MIR. Each context entry records its argument and optional binder.
+- Each candidate has universe arguments, ordered substitutions,
+  local context indices when available and the indices of unmet
+  arguments in `remaining`. All indices start at zero.
+- `metaChecked` requires a complete term with the expected type.
+  `verified` stays false. A citation still needs author selection,
+  export, Lean replay and comparison against the intended proposition.
+
+The limits are 32 goals, 65,536 source bytes and a budget from 0 to
+4096. The interface accepts no Lean source or caller-supplied index.
+
 ## Pinned signatures
 
 The embedded [catalog](theorem-index.json) has format `lath.index`,

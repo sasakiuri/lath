@@ -1,0 +1,58 @@
+module Examples.Lookup
+import Mathlib.Logic.Basic
+import Mathlib.Data.Set.Basic
+import Mathlib.Algebra.Group.Basic
+namespace Examples
+
+universe u
+use Set as Sets
+use Function.mt as contrapose
+use Set.mem_of_mem_of_subset as includeMember
+use mul_left_comm as swap
+use inv_unique as sameInverse
+
+theorem contrapositive
+  let A : Prop
+  let B : Prop
+  assume ab : A → B
+  assume deny : ¬ B
+  show ¬ A
+proof
+  by contrapose(ab, deny)
+end
+
+theorem member
+  implicit A : Type(u)
+  let x : A
+  let S : Sets(A)
+  let T : Sets(A)
+  assume hx : x ∈ S
+  assume sub : S ⊆ T
+  show x ∈ T
+proof
+  by includeMember(hx, sub)
+end
+
+theorem exchange
+  implicit A : Type(u)
+  commutative semigroup p on A
+  let a : A
+  let b : A
+  let c : A
+  show a * (b * c) = b * (a * c)
+proof
+  by swap(a, b, c)
+end
+
+theorem inverseUnique
+  implicit A : Type(u)
+  commutative monoid p on A
+  implicit x : A
+  implicit y : A
+  implicit z : A
+  assume hy : x * y = 1
+  assume hz : x * z = 1
+  show y = z
+proof
+  by sameInverse(hy, hz)
+end

@@ -150,7 +150,8 @@ impl<'a> Line<'a> {
         if let Some(path) = x.strip_prefix("_root_.") {
             return self.aliases.get(&name(path)?).cloned();
         }
-        if matches!(x, "Type" | "ℕ" | "ℤ" | "ℚ" | "ℝ") || x.bytes().all(|c| c.is_ascii_digit())
+        if matches!(x, "Type" | "Prop" | "ℕ" | "ℤ" | "ℚ" | "ℝ")
+            || x.bytes().all(|c| c.is_ascii_digit())
         {
             return Some(x.to_owned());
         }
@@ -221,7 +222,8 @@ impl<'a> Line<'a> {
             } else {
                 let mut operators = String::new();
                 while let Some(op) = [
-                    "→", "∨", "∧", "=", "≠", "<", "≤", ">", "≥", "∈", "∩", "+", "-", "*", "/", "•",
+                    "→", "∨", "∧", "=", "≠", "<", "≤", ">", "≥", "∈", "⊆", "∩", "+", "-", "*", "/",
+                    "•",
                 ]
                 .into_iter()
                 .find(|op| self.eat(op))

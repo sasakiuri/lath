@@ -260,6 +260,33 @@ Adjacent links share the syntax identity of their common endpoint.
 The reverse reader accepts the generated Lean `calc` fragment only
 when it reproduces the same code.
 
+## Search a library goal
+
+A theorem may declare a proposition with `let A : Prop` and an
+inclusion with `assume sub : S ⊆ T`. To look up a theorem before
+writing a justification, put one named hole directly under `proof`.
+For example, the first [query](../milestones/Lookup.lath) is
+
+```text
+theorem contrapositive
+  let A : Prop
+  let B : Prop
+  assume ab : A → B
+  assume deny : ¬ B
+  show ¬ A
+proof
+  by ?logic
+end
+```
+
+[Library search](theorem-index.md#look-up-a-polymorphic-library-goal)
+records `libraryQueries = 1` with the pending hole, its byte span and
+the original goal syntax. `library-proof` refuses to emit a theorem
+with such a hole. [Citations.lath](../milestones/Citations.lath)
+uses `Function.mt` on the two local assumptions and supplies the other
+three justifications. [Citations.lean](../milestones/Citations.lean)
+gives the corresponding application terms.
+
 ## Recover a manuscript from generated Lean
 
 The preview command `lath-preview library-import` accepts a JSON object

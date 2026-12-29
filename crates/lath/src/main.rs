@@ -50,6 +50,8 @@ fn run(command: &str, input: &str) -> Result<Value, Error> {
         }
         "explicit-arguments" => lath_preview::mir::explicit::compile(input),
         "library-proof" => lath_preview::mir::library::compile(input),
+        #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+        "library-search" => lath_preview::mir::library::search(input),
         "library-import" => lath_preview::mir::library::recover(input),
         "resolve" => lath_preview::mir::resolve(input, "Main"),
         "resolve-batch" => {
@@ -139,7 +141,7 @@ fn run(command: &str, input: &str) -> Result<Value, Error> {
             0,
             concat!(
                 "expected tokens, syntax, syntax-batch, resolve, resolve-batch, ",
-                "search-batch, modules, explicit-arguments, library-proof, library-import, term, batch, ",
+                "search-batch, modules, explicit-arguments, library-proof, library-import, library-search, term, batch, ",
                 "definition, request, settings, project, init or build"
             ),
         )),
@@ -155,6 +157,7 @@ fn probe(command: &str) -> bool {
             | "explicit-arguments"
             | "library-proof"
             | "library-import"
+            | "library-search"
             | "resolve"
             | "resolve-batch"
             | "search-batch"

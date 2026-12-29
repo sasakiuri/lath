@@ -97,7 +97,7 @@ $xy=1$ and $xz=1$. Preserve the abstract carrier in both directions.
 
 ### v0.18 · Find a theorem by its conclusion
 
-**ML01** searches a pinned, offline subset of Mathlib by typed goal.
+**ML01** [searches a pinned, offline subset of Mathlib](../specification/theorem-index.md#look-up-a-polymorphic-library-goal) by typed goal.
 **ML02** previews a choice with its substitutions, required instances
 and remaining premises. A citation should navigate to the declaration
 and replay in the exact environment in which it was selected.

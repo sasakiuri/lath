@@ -14,6 +14,7 @@ boundedQuantifiers = 1
 setMembership = 1
 algebra = 1
 libraryCalculations = 1
+libraryQueries = 1
 explicitArguments = 1
 explicitFamilies = 2
 explicitImports = 1
@@ -138,7 +139,7 @@ furtherCase = '"∨" NL? conditions'
 conditions = 'predicate condition*'
 condition = '"∧" NL? predicate'
 predicate = '"¬" predicate | quantity comparisonTail?'
-comparisonTail = 'order quantity | ">" quantity | "≥" quantity | "≠" quantity | "∈" quantity'
+comparisonTail = 'order quantity | ">" quantity | "≥" quantity | "≠" quantity | "∈" quantity | "⊆" quantity'
 quantity = 'factors quantityTail*'
 quantityTail = '"+" factors | "-" factors'
 factors = 'operand factorTail*'
@@ -154,7 +155,7 @@ deductionStep = '"pointwise" NAME NL | "take" NAME NL | "assume" NAME NL | "use"
 membershipProof = '"by" "membership" NAME NL "forward" NAME NL deduction "backward" NAME NL deduction'
 libraryCalculation = 'calculation NL quantity equalityLink+'
 equalityLink = '"=" quantity "by" judgment NL'
-deductionEnd = 'libraryCalculation | membershipProof | "by" "contradiction" NAME NAME NL | "by" "construction" judgment nextArgument+ NL | "by" judgment NL | separation | components'
+deductionEnd = '"by" HOLE NL | libraryCalculation | membershipProof | "by" "contradiction" NAME NAME NL | "by" "construction" judgment nextArgument+ NL | "by" judgment NL | separation | components'
 separation = '"cases" judgment NL "case" "left" NAME NL deduction "case" "right" NAME NL deduction'
 components = '"first" "part" NL deduction "second" "part" NL deduction'
 

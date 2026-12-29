@@ -317,6 +317,15 @@ impl Attestation {
         Ok(guard)
     }
 
+    /// Extend a captured environment with a compiler-owned input. An
+    /// additional service can narrow its pins without changing project locks.
+    pub(crate) fn include(&mut self, name: &'static str, expected: &str) -> Result<(), Error> {
+        let path = self.root.join(name);
+        let meta = check(&path, expected, name)?;
+        self.entries.push((path, meta, name));
+        Ok(())
+    }
+
     pub(crate) fn check(&self) -> Result<(), Error> {
         if Self::search() != self.search || installation()? != self.root {
             return Err(invalid("search path"));

@@ -195,6 +195,29 @@ impl Worker {
     }
 
     fn start_at(timeout: Duration, executable: &Path) -> Result<Self> {
+        let mut command = Self::lean_command(executable)?;
+        command.args(["--run", "backends/lean/Main.lean"]);
+        Self::launch(command, timeout)
+    }
+
+    /// A single frame on a fresh peer. Lookup cannot change the verifier's
+    /// resident environment or supply the program path or its import roots.
+    #[cfg(target_arch = "x86_64")]
+    pub(crate) fn library_query(
+        guard: &crate::package_environment::Attestation,
+        mut request: Value,
+    ) -> Result<Value> {
+        let mut command = Self::lean_command(&guard.executable())?;
+        command.args([
+            "-DwarningAsError=true",
+            "--run",
+            "backends/lean/Library.lean",
+        ]);
+        let mut peer = Self::launch(command, Duration::from_secs(120))?;
+        peer.exchange(&mut request)
+    }
+
+    fn lean_command(executable: &Path) -> Result<Command> {
         // Run Lean directly so it is our child to reap, even on cancellation.
         // Use only the locked search roots in Lake's dependency-first order.
         let root = resource_root()?;
@@ -240,11 +263,8 @@ impl Worker {
         // Use the attested absolute executable and its own sysroot throughout.
         #[cfg(all(feature = "distribution", not(test)))]
         command.env_clear().env("LEAN_SYSROOT", &root);
-        command
-            .current_dir(&root)
-            .env("LEAN_PATH", paths.join(":"))
-            .args(["--run", "backends/lean/Main.lean"]);
-        Self::launch(command, timeout)
+        command.current_dir(&root).env("LEAN_PATH", paths.join(":"));
+        Ok(command)
     }
 
     fn launch(mut command: Command, timeout: Duration) -> Result<Self> {

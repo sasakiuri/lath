@@ -7,6 +7,63 @@ const EXAMPLE: &str = include_str!("../../../tests/formal/Alternatives.lath");
 
 const OPERATIONS: &str = include_str!("../../../docs/milestones/Operations.lath");
 
+const LOOKUP: &str = include_str!("../../../docs/milestones/Lookup.lath");
+const CITATIONS: &str = include_str!("../../../docs/milestones/Citations.lath");
+
+#[test]
+fn query_holes_never_emit_proofs_and_citations_keep_their_propositions() {
+    reject(LOOKUP, "library.hole");
+    reject(
+        &CITATIONS.replace("let A : Prop", "let A : Prop(B)"),
+        "scope.universe",
+    );
+    let report = mir::library::compile(CITATIONS).unwrap();
+    let out = &report["emission"];
+    let back = recover(json!({"module":out["module"], "code":out["code"]}));
+    assert_eq!(back["emission"]["code"], out["code"]);
+    for part in ["let A : Prop", "let B : Prop", "S ⊆ T", "¬ A", "x ∈ T"] {
+        assert!(back["source"].as_str().unwrap().contains(part), "{part}");
+    }
+}
+
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[test]
+fn queries_require_the_pinned_library_and_only_direct_holes() {
+    let query = |source: &str, revision: &str| {
+        mir::library::search(&json!({"source":source,"mathlib":revision,"budget":4}).to_string())
+    };
+    let pin = "c44e0c8ee63ca166450922a373c7409c5d26b00b";
+    assert!(query(LOOKUP, "untrusted")
+        .unwrap_err()
+        .message
+        .contains("library.pin"));
+    let other = LOOKUP.replace("Mathlib.Logic.Basic", "Other.Module");
+    assert!(query(&other, pin)
+        .unwrap_err()
+        .message
+        .contains("library.import"));
+    for (old, new, reason) in [
+        ("by ?logic", "by deny", "library.query"),
+        ("by ?sets", "take a\n  by ?sets", "library.query"),
+        (
+            "use Set as Sets",
+            "use Other.Module as Sets",
+            "library.external",
+        ),
+        (
+            "use Set as Sets",
+            "use congr_arg_heq as Sets",
+            "library.dependentResult",
+        ),
+        ("show x ∈ T", "show contrapositive", "scope.unknown"),
+    ] {
+        let rejected = query(&LOOKUP.replace(old, new), pin).unwrap();
+        assert_eq!(rejected["diagnostics"][0]["code"], reason);
+        assert!(rejected["emission"].is_null());
+        assert!(rejected.get("goals").is_none());
+    }
+}
+
 const CALCULATIONS: &str = include_str!("../../../docs/milestones/Calculations.lath");
 
 #[test]
