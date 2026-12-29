@@ -214,6 +214,26 @@ fn expression(g: &mut Graph, scope: &Scope, owner: &str, n: usize) -> Result<Str
     }
 }
 
+// Only a direct proof of a written equality has two known sides here.
+// Nested branches and earlier proof steps may have changed the goal.
+fn membership_sides(g: &Graph, mut goal: usize, proof: usize) -> Option<Value> {
+    let [end] = g.children(proof) else {
+        return None;
+    };
+    g.one(*end, "membershipProof")?;
+    while let [child] = g.children(goal) {
+        goal = *child;
+    }
+    let [left, tail] = g.children(goal) else {
+        return None;
+    };
+    let [op, right] = g.children(*tail) else {
+        return None;
+    };
+    (g.kind(*tail) == "comparisonTail" && g.words(*op) == "=")
+        .then(|| json!([g.origin(*left), g.origin(*right)]))
+}
+
 impl Compiler<'_> {
     fn line(&mut self, n: usize, indent: usize, text: &str) {
         self.fragment(n, &format!("{}{text}\n", "  ".repeat(indent)));
@@ -280,6 +300,53 @@ impl Compiler<'_> {
         }
     }
 
+    fn membership(
+        &mut self,
+        n: usize,
+        mut scope: Scope,
+        owner: &str,
+        id: &str,
+        indent: usize,
+    ) -> Result<()> {
+        let [_, _, var, _, f, h, _, left, b, k, _, right] = *self.graph.children(n) else {
+            return reject(n, "proof.membership");
+        };
+        let x = bind(&mut self.graph, &mut scope, id, var, "element")?;
+        let element = &scope.get(self.graph.text(var)).unwrap().0;
+        self.graph.row_mut(id)["element"] = json!(element);
+        self.graph.row_mut(id)["principle"] = json!("Set.ext");
+        self.line(
+            n,
+            indent,
+            &format!("apply Set.ext ; intro {x} ; apply Iff.intro"),
+        );
+        for (index, [label, premise, branch]) in
+            [[f, h, left], [b, k, right]].into_iter().enumerate()
+        {
+            let direction = text(&self.graph, label);
+            let mut ctx = scope.clone();
+            let key = self.graph.record(
+                branch,
+                "branch",
+                json!({
+                    "direction":direction, "element":element, "status":"pending"
+                }),
+            );
+            self.graph.edge(id, "branch", &key);
+            let h = bind(&mut self.graph, &mut ctx, &key, premise, "membership")?;
+            let hypothesis = &ctx.get(self.graph.text(premise)).unwrap().0;
+            self.graph.row_mut(&key)["premise"] = json!(hypothesis);
+            if let Some(sides) = self.graph.row(owner).get("membershipSides") {
+                let view = json!({"from":sides[index], "to":sides[1-index],
+                    "span":[self.graph.tree[label].span[0], self.graph.tree[branch].span[1]]});
+                self.graph.row_mut(&key)["inclusion"] = view;
+            }
+            self.line(premise, indent, &format!("· intro {h}"));
+            self.deduction(branch, ctx, &key, indent + 1)?;
+        }
+        Ok(())
+    }
+
     fn deduction(&mut self, n: usize, mut scope: Scope, owner: &str, indent: usize) -> Result<()> {
         let c = self.graph.children(n).to_vec();
         let mut continuing = false;
@@ -330,6 +397,7 @@ impl Compiler<'_> {
                 }
                 format!("⟨{}⟩", fields.join(", "))
             }
+            "membershipProof" => return self.membership(head, scope, owner, &id, indent),
             "separation" | "components" => {
                 let branches = g.all(head, "deduction");
                 let mut left = scope.clone();
@@ -420,6 +488,9 @@ impl Compiler<'_> {
             self.fragment(body, &format!("{value}\n"));
         } else {
             let proof = g.one(n, "deduction").unwrap();
+            if let Some(sides) = membership_sides(g, goal, proof) {
+                g.row_mut(&id)["membershipSides"] = sides;
+            }
             self.line(n, 0, &format!("{line} : {target} := by"));
             self.deduction(proof, scope, &id, 1)?;
         }
@@ -570,6 +641,12 @@ pub fn compile(source: &str) -> std::result::Result<Value, Error> {
     }
     if graph.nodes.iter().any(|n| n.get("bounded").is_some()) {
         mir["extensions"]["boundedQuantifiers"] = json!(1);
+    }
+    if tree.syntax.iter().any(|node| {
+        node.kind == "membershipProof"
+            || (node.kind == "factorTail" && graph.text(node.children[0]) == "∩")
+    }) {
+        mir["extensions"]["setMembership"] = json!(1);
     }
     if !compiler.pointwise.is_empty() {
         mir["extensions"]["pointwise"] = json!(1);

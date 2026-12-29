@@ -94,15 +94,17 @@ pub(super) fn tokens(doc: &Document) -> Option<Value> {
     Some(json!({"resultId":format!("{}:{}",doc.version,doc.snapshot),"data":data}))
 }
 
-// The library compiler records the two sides of a bound before Lean runs.
-// Select the innermost containing expression using this document's offsets.
-fn bounded(doc: &Document, byte: usize) -> Option<Value> {
-    if !doc.source.contains('∈') || !doc.source.contains("namespace") {
+// The library compiler records written bounds and membership directions
+// before Lean runs. Select the innermost view on this document's offsets.
+fn set_view(doc: &Document, byte: usize) -> Option<Value> {
+    if !doc.source.contains("namespace")
+        || !(doc.source.contains('∈') || doc.source.contains("membership"))
+    {
         return None;
     }
     let report = crate::mir::library::compile(&doc.source).ok()?;
     let mir = &report["mir"];
-    if mir["extensions"]["boundedQuantifiers"] != 1 {
+    if mir["extensions"]["boundedQuantifiers"] != 1 && mir["extensions"]["setMembership"] != 1 {
         return None;
     }
     let spans: HashMap<_, _> = select::items(&mir["syntax"])
@@ -112,20 +114,40 @@ fn bounded(doc: &Document, byte: usize) -> Option<Value> {
     let (node, range) = select::items(&mir["nodes"])
         .iter()
         .filter_map(|n| {
-            let bound = n.get("bounded")?;
-            let &[a, b] = spans.get(n["origin"].as_str()?)?;
-            (a..b).contains(&byte).then_some((bound, [a, b]))
+            let [a, b] = if let Some(view) = n.get("inclusion") {
+                select::span(&view["span"])?
+            } else {
+                n.get("bounded")?;
+                *spans.get(n["origin"].as_str()?)?
+            };
+            (a..b).contains(&byte).then_some((n, [a, b]))
         })
         .min_by_key(|(_, [a, b])| b - a)?;
-    let extract = |field: &str| {
-        let &[a, b] = spans.get(node[field].as_str()?)?;
+    let extract = |origin: &Value| {
+        let &[a, b] = spans.get(origin.as_str()?)?;
         doc.source.get(a..b)
     };
+    if let Some(view) = node.get("inclusion") {
+        let x = select::node(&report, &node["element"])?["name"].as_str()?;
+        let h = select::node(&report, &node["premise"])?["name"].as_str()?;
+        let from = extract(&view["from"])?;
+        let to = extract(&view["to"])?;
+        let direction = node["direction"].as_str()?;
+        let expanded = format!("{direction} {h}\n{x} ∈ ({from}) → {x} ∈ ({to})");
+        return Some(json!({
+            "contents":{"kind":"plaintext","value":expanded},
+            "range":doc.range(range)?,
+            "data":{"branch":node["id"],"direction":direction,"element":node["element"],
+                "premise":node["premise"],"from":from,"to":to,
+                "version":doc.version,"revision":doc.revision,"snapshot":doc.snapshot,"verified":false}
+        }));
+    }
+    let node = node.get("bounded")?;
     let x = select::node(&report, &node["binder"])?["name"].as_str()?;
     let q = node["quantifier"].as_str()?;
     let op = node["connective"].as_str()?;
-    let set = extract("set")?;
-    let predicate = extract("predicate")?;
+    let set = extract(&node["set"])?;
+    let predicate = extract(&node["predicate"])?;
     let membership = format!("{x} ∈ {set}");
     let expanded = format!("{q} {x}, ({membership}) {op} ({predicate})");
     Some(json!({
@@ -137,7 +159,7 @@ fn bounded(doc: &Document, byte: usize) -> Option<Value> {
 }
 
 pub(super) fn hover(doc: &Document, byte: usize) -> Option<Value> {
-    if let Some(view) = bounded(doc, byte) {
+    if let Some(view) = set_view(doc, byte) {
         return Some(view);
     }
     let report = completion::inspect(&doc.source, &doc.unit, doc.budget);
@@ -285,6 +307,25 @@ mod tests {
     use super::*;
 
     #[test]
+    fn membership_hover_reverses_the_two_sides_with_the_direction() {
+        let text = include_str!("../../../../../docs/milestones/Intersections.lath");
+        let doc = Document::new("file:///Intersections.lath", 1, 1, text.into(), None).unwrap();
+        let left = "preimage(f, U ∩ V)";
+        let right = "preimage(f, U) ∩ preimage(f, V)";
+        for (step, from, to) in [("forward h", left, right), ("backward k", right, left)] {
+            let view = hover(&doc, text.find(step).unwrap()).unwrap();
+            assert_eq!(
+                view["contents"]["value"],
+                format!("{step}\nx ∈ ({from}) → x ∈ ({to})")
+            );
+            assert_eq!(view["data"]["from"], from);
+            assert_eq!(view["data"]["to"], to);
+            assert_eq!(view["data"]["verified"], false);
+        }
+        assert!(set_view(&doc, text.find("commonOutput").unwrap()).is_none());
+    }
+
+    #[test]
     fn membership_hover_selects_the_innermost_bound_in_this_revision() {
         let src = include_str!("../../../../../docs/milestones/SetMaps.lath");
         let text = format!(
@@ -310,7 +351,7 @@ mod tests {
             assert_eq!(view["data"]["revision"], doc.revision);
             assert_eq!(view["data"]["verified"], false);
         }
-        assert!(bounded(&doc, text.find("take x").unwrap()).is_none());
+        assert!(set_view(&doc, text.find("take x").unwrap()).is_none());
     }
 
     #[test]

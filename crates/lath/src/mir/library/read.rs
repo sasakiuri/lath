@@ -141,7 +141,7 @@ impl<'a> Line<'a> {
             } else {
                 let mut operators = String::new();
                 while let Some(op) = [
-                    "→", "∨", "∧", "=", "≠", "<", "≤", ">", "≥", "∈", "+", "-", "*", "/", "•",
+                    "→", "∨", "∧", "=", "≠", "<", "≤", ">", "≥", "∈", "∩", "+", "-", "*", "/", "•",
                 ]
                 .into_iter()
                 .find(|op| self.eat(op))
@@ -293,13 +293,32 @@ fn proof(
             branches.push(format!("case left {left}"));
             format!("cases {scrutinee}")
         }
+        "apply" if input.eat("Set.ext") => {
+            input.need(";")?;
+            input.need("intro")?;
+            let element = input.binder()?;
+            input.need(";")?;
+            input.need("apply")?;
+            input.need("Iff.intro")?;
+            branches.push("backward".to_owned());
+            branches.push("forward".to_owned());
+            format!("by membership {element}")
+        }
         "apply" => {
             input.need("And.intro")?;
             branches.push("second part".to_owned());
             branches.push("first part".to_owned());
             return Some(String::new());
         }
-        "·" => branches.pop()?,
+        "·" => {
+            let label = branches.pop()?;
+            if matches!(label.as_str(), "forward" | "backward") {
+                input.need("intro")?;
+                format!("{label} {}", input.binder()?)
+            } else {
+                label
+            }
+        }
         "exact" => input.conclusion()?,
         _ => return None,
     };

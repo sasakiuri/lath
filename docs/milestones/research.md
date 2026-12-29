@@ -75,7 +75,7 @@ application.
 
 **ST01** adds set-bounded quantifiers, [images and preimages](SetMaps.lath). Expand a
 bounded existential to see its witness and membership proof. **ST02**
-opens the two implications needed to prove equality by membership.
+opens the [two implications](Intersections.lath) needed to prove equality by membership.
 
 **Demo.** Prove $f^{-1}(U\cap V)=f^{-1}(U)\cap f^{-1}(V)$.
 Then try the direct-image version. For the constant map $f(x)=0$ and

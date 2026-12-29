@@ -1,0 +1,32 @@
+module Examples.WrongIntersection
+import Mathlib.Data.Set.Image
+namespace Examples
+
+universe u
+universe v
+use Set as Sets
+use Set.image as image
+use And.left as firstOf
+use And.right as secondOf
+use And.intro as pair
+
+theorem claim
+  implicit A : Type(u)
+  implicit B : Type(v)
+  let f : A → B
+  let U : Sets(A)
+  let V : Sets(A)
+  show image(f, U ∩ V) = image(f, U) ∩ image(f, V)
+proof
+  by membership y
+  forward h
+    obtain x, both, value from h
+    first part
+      by construction x, firstOf(both), value
+    second part
+      by construction x, secondOf(both), value
+  backward k
+    obtain x, inU, leftValue from firstOf(k)
+    obtain z, inV, rightValue from secondOf(k)
+    by construction x, pair(inU, inV), leftValue
+end

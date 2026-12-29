@@ -5,6 +5,87 @@ use serde_json::json;
 
 const EXAMPLE: &str = include_str!("../../../tests/formal/Alternatives.lath");
 
+const INTERSECTIONS: &str = include_str!("../../../docs/milestones/Intersections.lath");
+
+#[test]
+fn membership_has_two_separate_directions_and_one_arbitrary_element() {
+    let result = mir::library::compile(INTERSECTIONS).unwrap();
+    let mir = &result["mir"];
+    assert_eq!(mir["extensions"]["setMembership"], 1);
+    let branches: Vec<_> = mir["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|n| n.get("inclusion").is_some())
+        .collect();
+    assert_eq!(branches.len(), 2);
+    let (a, b) = (branches[0], branches[1]);
+    assert_eq!(a["direction"], "forward");
+    assert_eq!(b["direction"], "backward");
+    assert_eq!(a["element"], b["element"]);
+    assert_ne!(a["premise"], b["premise"]);
+    assert_eq!(a["inclusion"]["from"], b["inclusion"]["to"]);
+    assert_eq!(b["inclusion"]["from"], a["inclusion"]["to"]);
+    assert_ne!(a["inclusion"]["from"], b["inclusion"]["from"]);
+    let out = &result["emission"];
+    let back = recover(json!({"module":out["module"], "code":out["code"]}));
+    let source = back["source"].as_str().unwrap();
+    assert!(source.contains("by membership x\n  forward h"));
+    assert!(source.contains("\n  backward k"));
+    assert!(source.contains("U ∩ V"));
+    assert_eq!(back["emission"]["code"], out["code"]);
+    // The same spelling can be used twice. Each branch owns its own proof.
+    let reused = INTERSECTIONS
+        .replace("backward k", "backward h")
+        .replace("(k)", "(h)");
+    let a = mir::library::compile(&reused).unwrap();
+    let branches: Vec<_> = a["mir"]["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|n| n.get("premise"))
+        .collect();
+    assert_eq!(branches.len(), 2);
+    assert_ne!(branches[0], branches[1]);
+}
+
+#[test]
+fn one_direction_and_a_proof_from_the_other_direction_are_insufficient() {
+    reject(
+        &INTERSECTIONS.replace(
+            "  backward k\n    by construction firstOf(k), secondOf(k)\n",
+            "",
+        ),
+        "syntax.invalid",
+    );
+    reject(
+        &INTERSECTIONS.replace("firstOf(k)", "firstOf(h)"),
+        "scope.unknown",
+    );
+    reject(
+        &INTERSECTIONS.replace("by membership x", "by membership U"),
+        "scope.duplicate",
+    );
+    reject(
+        &INTERSECTIONS.replace("forward h", "forward x"),
+        "scope.duplicate",
+    );
+    let compiled = mir::library::compile(INTERSECTIONS).unwrap();
+    let out = &compiled["emission"];
+    let code = out["code"].as_str().unwrap();
+    for changed in [
+        code.replace("apply Iff.intro", "apply And.intro"),
+        code.replace("· intro «k»", "·"),
+        code.replace("apply Set.ext", "apply Eq.refl"),
+    ] {
+        assert_ne!(code, changed);
+        let req = json!({"module":out["module"], "code":changed});
+        let refused = mir::library::recover(&req.to_string()).unwrap();
+        assert_eq!(refused["state"], "rejected");
+        assert!(refused["emission"].is_null());
+    }
+}
+
 const SET_MAPS: &str = include_str!("../../../docs/milestones/SetMaps.lath");
 
 #[test]

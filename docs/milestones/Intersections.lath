@@ -1,0 +1,83 @@
+module Examples.Intersections
+import Mathlib.Data.Set.Image
+namespace Examples
+
+universe u
+universe v
+use Set as Sets
+use Set.preimage as preimage
+use Set.image as image
+use And.left as firstOf
+use And.right as secondOf
+use Function.const as constant
+use Singleton.singleton as singleton
+use Eq.refl as reflexive
+use Eq.symm as reverse
+use Eq.trans as transitive
+use congrArg as applyMap
+use Eq.mp as transfer
+use Nat.succ.inj as cancelSuccessors
+use Nat.zero_ne_one as distinct
+
+theorem pullIntersection
+  implicit A : Type(u)
+  implicit B : Type(v)
+  let f : A → B
+  let U : Sets(B)
+  let V : Sets(B)
+  show preimage(f, U ∩ V) = preimage(f, U) ∩ preimage(f, V)
+proof
+  by membership x
+  forward h
+    by construction firstOf(h), secondOf(h)
+  backward k
+    by construction firstOf(k), secondOf(k)
+end
+
+theorem imageInclusion
+  implicit A : Type(u)
+  implicit B : Type(v)
+  let f : A → B
+  let U : Sets(A)
+  let V : Sets(A)
+  show ∀ y ∈ image(f, U ∩ V), y ∈ image(f, U) ∩ image(f, V)
+proof
+  take y
+  assume h
+  obtain x, both, value from h
+  first part
+    by construction x, firstOf(both), value
+  second part
+    by construction x, secondOf(both), value
+end
+
+define collapse
+  type ℕ → ℕ
+  value constant(ℕ, (0 : ℕ))
+end
+
+theorem commonOutput
+  show 0 ∈ image(collapse, singleton(1)) ∩ image(collapse, singleton(2))
+proof
+  first part
+    by construction 1, reflexive(1), reflexive(0)
+  second part
+    by construction 2, reflexive(2), reflexive(0)
+end
+
+theorem noJointWitness
+  show ¬ 0 ∈ image(collapse, singleton(1) ∩ singleton(2))
+proof
+  assume member
+  obtain x, both, output from member
+  have same by transitive(reverse(firstOf(both)), secondOf(both))
+  by distinct(cancelSuccessors(same))
+end
+
+theorem unequalImages
+  show image(collapse, singleton(1) ∩ singleton(2)) ≠ image(collapse, singleton(1)) ∩ image(collapse, singleton(2))
+proof
+  assume equal
+  have lifted by applyMap(S ↦ 0 ∈ S, reverse(equal))
+  by noJointWitness(transfer(lifted, commonOutput))
+end

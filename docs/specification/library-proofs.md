@@ -131,6 +131,46 @@ and available in the predicate. The reader contracts the generated
 expansion only when the tested element is exactly the quantified binder
 and the connective matches. Explicit typed binders remain explicit.
 
+## Prove equality by membership
+
+[Intersections.lath](../milestones/Intersections.lath) proves that
+the preimage of an intersection is the intersection of the preimages.
+The [direct proof](../milestones/Intersections.lean) uses `Set.ext`
+and both directions of `Iff.intro`.
+
+```text
+  show preimage(f, U ∩ V) = preimage(f, U) ∩ preimage(f, V)
+proof
+  by membership x
+  forward h
+    by construction firstOf(h), secondOf(h)
+  backward k
+    by construction firstOf(k), secondOf(k)
+end
+```
+
+For `L = R`, the fresh element `x` is shared. The forward branch
+assumes `h : x ∈ L` and must show `x ∈ R`. The backward branch assumes
+`k : x ∈ R` and must show `x ∈ L`. Only the corresponding branch
+can use its premise. Each direction constructs both components of
+membership in the intersection. The operator `∩` has Lean's
+multiplicative precedence in library expressions.
+
+The `setMembership = 1` extension records the step, element and principle
+and two ordered branch nodes with a direction and a distinct premise
+binder. For a direct proof of a written equality, the declaration also
+records both syntax origins in `membershipSides`. Each branch then has
+an `inclusion` with the premise set, conclusion set and its source range.
+When earlier steps may have changed the goal, the two sides need an
+elaborated goal and this source annotation is absent.
+
+For a direct image, one witness for `U ∩ V` works for both images.
+The [converse attempt](../../tests/formal/WrongIntersection.lath) obtains
+`x ∈ U` and `z ∈ V`. It tries to use `z ∈ V` where it needs `x ∈ V`.
+The checked example maps every natural number to zero. The witnesses 1
+and 2 put zero in the intersection of the two images. A joint witness
+would give `1 = 2`. Thus no such witness exists.
+
 ## Recover a manuscript from generated Lean
 
 The preview command `lath-preview library-import` accepts a JSON object

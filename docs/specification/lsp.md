@@ -49,6 +49,12 @@ the binder and both syntax identities in `data.bounded`. This source
 view always reports `verified: false`. The external project still checks
 the definition, the witness and the proof.
 
+Hover on either direction of a direct [membership proof](library-proofs.md#prove-equality-by-membership)
+to inspect its premise and goal. In [Intersections.lath](../milestones/Intersections.lath)
+the two views share the element and reverse the left and right sides.
+Each response identifies the selected branch and its own premise binder.
+The branch range covers the direction label and its deduction.
+
 ### Standalone buffer identity and scope
 
 With the default launch command each URI identifies one open, standalone, in-memory Lath document.
