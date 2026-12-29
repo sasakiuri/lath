@@ -1049,12 +1049,12 @@ title = "Bind abstract types and functions of several arguments"
 priority = "P2"
 milestone = "v0.15"
 dependencies = ["S03", "T03"]
-status = "In Progress"
+status = "Done"
 acceptance = "Check a declaration with three abstract domains and an ordered pair of function parameters. Retain universe levels, argument order and result types on both Lean endpoints. Reject a swapped domain and a captured variable."
 verify = "python3 tools/qualify.py run TY01"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 18d136e4df51a32235fefc4ca1c006e2ee90d816. Bind three independent abstract types and ordered function parameters. Check universe and argument order in both conversions and reject a reversed domain."
+evidence = "docs/evidence/TY01.md"
+commit = "d491e1694dca0a6af5f2669fbbf3a7adc3d20659"
+issues = "Checked all three levels, argument and result domains, function bodies and capture controls on the local project pin. General dependent types still require project elaboration."
 weight = 5
 
 [[task]]
@@ -1063,12 +1063,12 @@ title = "Prove equality of functions pointwise"
 priority = "P2"
 milestone = "v0.15"
 dependencies = ["TY01", "W01"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Prove that composing with the identity leaves a map unchanged. Introduce a fresh argument, compare values and discharge it with function extensionality. Reject equality inferred from one chosen input. Preserve the axiom audit."
 verify = "python3 tools/qualify.py run TY02"
 evidence = ""
 commit = ""
-issues = "Render the arbitrary input and the scope of the pointwise argument in the proof trace."
+issues = "Codex on work at /workspace/lath, base d491e1694dca0a6af5f2669fbbf3a7adc3d20659. Check pointwise equality at a fresh input, including the funext dependency, scoped proof trace, both conversions and a fixed-input counterexample."
 weight = 4
 
 [[task]]

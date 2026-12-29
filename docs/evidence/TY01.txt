@@ -1,0 +1,29 @@
+test_capture_and_unbound_levels (tests.qualification_ty01.Functions.test_capture_and_unbound_levels) ...   rejected x ↦ g(f(x)) scope.duplicate [257, 258]
+  rejected let f : A scope.duplicate [234, 235]
+  rejected Type(z) scope.universe [138, 145]
+  rejected Type(A) scope.universe [161, 168]
+  rejected compose(f, g, x) scope.unknown [257, 264]
+ok
+test_composition (tests.qualification_ty01.Functions.test_composition) ...   Lath.definition Examples.compose type 47cb36050878c6c136c5ef7fdc34b5ac744da83726bc159ed5e3bacb2183d7fb value 54474813b276f7ae09d712f3090f5a1143bc1a6b197db5e1a9ac4adf3df870e8 axioms []
+  Lath.definition Examples.compose type 47cb36050878c6c136c5ef7fdc34b5ac744da83726bc159ed5e3bacb2183d7fb value 54474813b276f7ae09d712f3090f5a1143bc1a6b197db5e1a9ac4adf3df870e8 axioms []
+  Lath.definition Examples.compose type 47cb36050878c6c136c5ef7fdc34b5ac744da83726bc159ed5e3bacb2183d7fb value 54474813b276f7ae09d712f3090f5a1143bc1a6b197db5e1a9ac4adf3df870e8 axioms []
+  ordered composition {A : Type u} → {B : Type v} → {C : Type w} → (A → B) → (B → C) → A → C fun {A} {B} {C} f g x => g (f x)
+ok
+test_domains_and_origins (tests.qualification_ty01.Functions.test_domains_and_origins) ...   domains [('implicit', 'Type(u)'), ('implicit', 'Type(v)'), ('implicit', 'Type(w)'), ('let', 'A → B'), ('let', 'B → C'), ('let', 'A')] value [257, 264]
+  domains [('implicit', 'Type(u)'), ('implicit', 'Type(v)'), ('implicit', 'Type(w)'), ('let', 'A → B'), ('let', 'B → C'), ('let', 'A')] value [256, 263]
+ok
+test_reordering_and_changed_universe (tests.qualification_ty01.Functions.test_reordering_and_changed_universe) ...   Lath.definition Examples.compose type b17c0a1b1183895112d8edad9f6813376270fa6b4d506f9076a5eba3c1d1e1db value 2e13490624ac225adcf8204bf138e8d64582682be94a6d3d8dad99885b0d3b61 axioms []
+  well-typed alternative excluded {A : Type u} → {B : Type v} → {C : Type w} → (B → C) → (A → B) → A → C
+  Lath.definition Examples.compose type 28bad4d9a193cef5d452f5af5a791d7946bad1df65142ceee2ed55bd9042389e value d0629ec9c26d83731b221f5e1b58498796c711a5d3f476f04ad2d0702de5a4c3 axioms []
+  well-typed alternative excluded {A : Type u} → {B C : Type v} → (A → B) → (B → C) → A → C
+ok
+test_swapped_domain (tests.qualification_ty01.Functions.test_swapped_domain) ...   rejected g : A → C at f(x) [259, 263]
+  rejected f : C → B at x [261, 262]
+  rejected type B at g(f(x)) [257, 264]
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 22.748s
+
+OK
+Report SHA-256 7abf4417df3a1685d0d6173ae723f6f3f4ba6e41fc0a2089413783c9ec4d64aa
