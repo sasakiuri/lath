@@ -200,6 +200,12 @@ class Expressions:
             return bindings[node[1]]
         if kind == "natural":
             return node[1]
+        if kind == "string":
+            # The manuscript lexer accepts single-line data with only
+            # quoted double quotes and backslashes as escapes.
+            require(all(ord(c) >= 32 and not 0xD800 <= ord(c) <= 0xDFFF for c in node[1]),
+                    "Unsupported string literal")
+            return quoted(node[1])
         if kind == "sort":
             if node[1] == 0:
                 return "Prop"

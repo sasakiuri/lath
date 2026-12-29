@@ -145,6 +145,59 @@ fn every_body_must_be_a_complete_term() {
     }
 }
 
+#[test]
+fn quoted_term_is_data_even_when_it_contains_syntax() {
+    let source = include_str!("../../../tests/formal/Literal.lath");
+    let r = accept(source);
+    let mir = &r["mir"];
+    assert_eq!(mir["version"], 4);
+    assert_eq!(mir["extensions"], serde_json::json!({"explicitStrings":1}));
+    let strings: Vec<_> = mir["expressions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .enumerate()
+        .filter(|(_, row)| row[0] == "string")
+        .collect();
+    assert_eq!(strings.len(), 1);
+    let (i, row) = strings[0];
+    assert_eq!(row[1], "ζ₀ \"term\" \\ -- #check");
+    let span = &mir["termOrigins"][i];
+    let lo = span[0].as_u64().unwrap() as usize;
+    let hi = span[1].as_u64().unwrap() as usize;
+    assert_eq!(&source[lo..hi], serde_json::to_string(&row[1]).unwrap());
+    assert_eq!(
+        r["emission"]["names"],
+        serde_json::json!(["Examples.label", "Examples.labelValue"])
+    );
+    let quote = &source[lo..hi];
+    for invalid in ["\"\\n\"", "\"raw\nline\"", "\"missing"] {
+        reject(&source.replacen(quote, invalid, 1), "syntax.invalid");
+    }
+    for value in ["", "123", "sorry", "__LATH_ARGUMENTS__"] {
+        let data = serde_json::to_string(&value).unwrap();
+        let other = accept(&source.replace(quote, &data));
+        assert!(other["mir"]["expressions"]
+            .as_array()
+            .unwrap()
+            .contains(&serde_json::json!(["string", value])));
+    }
+    let together = FAMILY.replace(
+        "explicit arguments",
+        "explicit arguments\nuse String as Text",
+    ) + "\ndefine text as \"Examples.text\"\n  type Text\n  value \"p\"\nend\n";
+    let mixed = accept(&together);
+    assert_eq!(mixed["mir"]["version"], 4);
+    assert_eq!(
+        mixed["mir"]["extensions"],
+        serde_json::json!({"explicitFamilies":1, "explicitStrings":1})
+    );
+    assert_eq!(
+        mixed["mir"]["families"],
+        accept(together.split("\ndefine text").next().unwrap())["mir"]["families"]
+    );
+}
+
 fn accept(source: &str) -> serde_json::Value {
     let result = mir::explicit::compile(source).unwrap();
     assert_eq!(result["diagnostics"], serde_json::json!([]), "{source}");

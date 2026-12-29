@@ -18,6 +18,7 @@ libraryCalculations = 1
 libraryQueries = 1
 explicitArguments = 1
 explicitFamilies = 2
+explicitStrings = 1
 explicitImports = 1
 
 [grammar]
@@ -182,7 +183,7 @@ explicitBinder = '"(" bindingMode? localName ":" explicitExpression ")"'
 bindingMode = '"implicit" | "strict" | "instance"'
 localName = 'NAME publishedName?'
 localValue = '"let" localName ":" explicitExpression "=" explicitExpression | "have" localName ":" explicitExpression "=" explicitExpression'
-explicitHead = '"project" "(" NAME "," NUM "," explicitExpression ")" | NAME levelArguments? | NUM | "(" explicitExpression ")"'
+explicitHead = '"project" "(" NAME "," NUM "," explicitExpression ")" | NAME levelArguments? | NUM | TEXT | "(" explicitExpression ")"'
 explicitArguments = '"(" explicitExpression moreExplicit* ")"'
 moreExplicit = '"," explicitExpression'
 levelArguments = '"{" universeLevel moreLevel* "}"'

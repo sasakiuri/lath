@@ -102,6 +102,19 @@ class Manuscripts(unittest.TestCase):
                          ["  abbreviate F_1(x) = F(x)", "  type (x : Prop) ↦ F_1(x)"])
         self.assertEqual(list(exp.describe(5, "value")), ["  value (y : Prop) ↦ F_1(y)"])
 
+    def test_quoted_text_round_trips_without_becoming_an_identifier(self):
+        source = Path("tests/formal/Literal.lath").read_text()
+        self.assertEqual(parse(source).children[0].kind, "explicitModule")
+        for value, literal in [("", '""'), ("123", '"123"'), ("ζ₀", '"ζ₀"'),
+                               ('"term" \\ -- #check', r'"\"term\" \\ -- #check"')]:
+            exp = Expressions([["string", value]], (0,), {})
+            self.assertEqual(list(exp.describe(0, "value")), ["  value " + literal])
+            parse(literal, "explicitHead")
+        for value in ("raw\nline", "\t", "\0", "\ud800"):
+            exp = Expressions([["string", value]], (0,), {})
+            with self.assertRaisesRegex(ValueError, "Unsupported string literal"):
+                list(exp.describe(0, "value"))
+
     def test_abbreviations_reserved_before_binders(self):
         # The value has lower DAG indices than the type. Its local F_1
         # would shadow an abbreviation emitted earlier in the manuscript.

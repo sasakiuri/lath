@@ -72,12 +72,24 @@ def roster(data, mir):
                 and "families" not in mir and not mir["levels"] and not mir["expressions"],
                 "Missing explicit imports-only marker")
         return []
+    extensions = {}
+    version = 1
+    if families:
+        version = 2
+        extensions["explicitFamilies"] = 2 if any(rows[i][2] for i in families) else 1
+    for term, (lo, hi) in zip(mir["expressions"], mir["termOrigins"], strict=True):
+        if term[0] == "string":
+            version = 4
+            extensions["explicitStrings"] = 1
+            require(len(term) == 2 and isinstance(term[1], str)
+                    and data[lo:hi].decode() == json.dumps(term[1], ensure_ascii=False),
+                    "Changed string literal")
+    require(mir["version"] == version and mir.get("extensions", {}) == extensions,
+            "Changed explicit term grammar")
     if not families:
-        require(mir["version"] == 1 and "families" not in mir, "Unexpected family origins")
+        require("families" not in mir, "Unexpected family origins")
         return [row[1] for row in rows]
-    version = 2 if any(rows[i][2] for i in families) else 1
-    require(mir["version"] == 2 and mir["extensions"] == {"explicitFamilies": version}
-            and [r["declaration"] for r in mir["families"]] == families,
+    require([r["declaration"] for r in mir["families"]] == families,
             "Incomplete family inventory")
     names = []
     records = iter(mir["families"])

@@ -207,6 +207,12 @@ impl Context<'_, '_> {
                 return reject(n, "expression.number");
             }
             Form::Natural(name.to_owned())
+        } else if g.kind(c[0]) == "TEXT" {
+            // Text in expression position is literal data, never a name.
+            Form::StringLiteral(serde_json::from_str(name).map_err(|_| Failure {
+                node: n,
+                code: "expression.string",
+            })?)
         } else if matches!(name, "Prop" | "Type") && us.is_empty() {
             Form::Sort(self.level_id(json!(u8::from(name == "Type"))))
         } else if name == "Sort" && us.len() == 1 {

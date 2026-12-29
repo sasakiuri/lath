@@ -119,6 +119,12 @@ parameter lists again on the checked declarations.
   are naturals. Any cast or other interpretation needs its own
   explicit function. `project(Pair, 1, p)` selects the second field
   of the named structure using a zero-based index.
+* A quoted literal in expression position has type `String` in Lean.
+  The text is data, including spaces, Unicode, comment markers and names.
+  Escape a double quote with `\"` and a backslash with `\\`. The existing
+  `TEXT` grammar excludes line breaks and other ASCII control characters
+  below U+0020. A reader encountering one of those values rejects it.
+  The string `"123"` and the natural number `123` are different terms.
 * `let x : A = a in b` allows dependent use of a local definition.
   `have h : P = p in b` records a nondependent local binding. Neither
   name is available in its type or its value.
@@ -180,7 +186,12 @@ ranges and MIR scope machinery. This extension has a compact, standalone
 containing a family uses v2 with `extensions.explicitFamilies = 1` for
 monomorphic families and `2` if any family has universe parameters. Each
 family row contains the ordered levels, type, constructor signature and
-term parameter count.
+term parameter count. Imports-only units use v3. A module containing
+string data uses v4 with `extensions.explicitStrings = 1` and preserves
+the family extension when needed. Its `["string", value]` row carries
+the decoded text, with the origin on the quoted source literal. The
+adapter constructs a Lean `Literal.strVal` directly. A quoted external
+identifier in a header or binder alone does not change the version.
 The `families` array gives its declaration index and all three generated
 names with the corresponding byte ranges. Expand these names in order
 when checking the emitted inventory. The unit and revision identify the

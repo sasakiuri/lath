@@ -1,0 +1,17 @@
+module Examples.Literal
+import Mathlib.Data.Nat.Basic
+explicit arguments
+use String as Text
+use Eq as Equal
+use Eq.refl as reflexive
+
+define label as "Examples.label"
+  type Text
+  value "ζ₀ \"term\" \\ -- #check"
+end
+
+theorem labelValue as "Examples.labelValue"
+  show Equal{1}(Text, label, "ζ₀ \"term\" \\ -- #check")
+proof
+  by reflexive{1}(Text, "ζ₀ \"term\" \\ -- #check")
+end

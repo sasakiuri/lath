@@ -275,6 +275,10 @@ impl Program {
             mir["extensions"] = json!({"explicitFamilies":if polymorphic {2} else {1}});
             mir["families"] = Value::Array(self.families);
         }
+        if self.terms.rows.iter().any(|row| row[0] == "string") {
+            mir["version"] = json!(4);
+            mir["extensions"]["explicitStrings"] = json!(1);
+        }
         mir["levels"] = Value::Array(self.levels);
         mir["expressions"] = Value::Array(self.terms.rows);
         mir["declarations"] = Value::Array(self.declarations);

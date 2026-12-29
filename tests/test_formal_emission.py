@@ -63,10 +63,11 @@ class Emission(unittest.TestCase):
         family = dict(declaration=0, names=["P", "P.mk", "P.rec"],
                       origins=[[0, 5], [6, 10], [11, 20]])
         mir = dict(version=2, extensions={"explicitFamilies": 1}, families=[family],
-                   declarations=[["family", "P", []]], declarationOrigins=[[0, 20]])
+                   declarations=[["family", "P", []]], declarationOrigins=[[0, 20]],
+                   expressions=[], termOrigins=[])
         self.assertEqual(roster(data, mir), family["names"])
         poly = dict(mir, declarations=[["family", "P", ["v"]]])
-        with self.assertRaisesRegex(ValueError, "family inventory"):
+        with self.assertRaisesRegex(ValueError, "term grammar"):
             roster(data, poly)
         poly["extensions"] = {"explicitFamilies": 2}
         self.assertEqual(roster(data, poly), family["names"])
@@ -77,6 +78,19 @@ class Emission(unittest.TestCase):
                 roster(data, dict(mir, families=[invalid]))
         with self.assertRaises(ValueError):
             roster(data, dict(mir, version=1))
+
+    def test_string_origin_and_extension_are_mandatory(self):
+        value = 'ζ₀ "term" \\ -- #check'
+        data = json.dumps(value, ensure_ascii=False).encode()
+        mir = dict(version=4, extensions={"explicitStrings": 1},
+                   declarations=[["definition", "label"]], expressions=[["string", value]],
+                   termOrigins=[[0, len(data)]])
+        self.assertEqual(roster(data, mir), ["label"])
+        for changed in (dict(mir, version=1), dict(mir, extensions={}),
+                        dict(mir, expressions=[["string", "ζ"]]),
+                        dict(mir, termOrigins=[[1, len(data)]])):
+            with self.assertRaises(ValueError):
+                roster(data, changed)
 
     def test_foreign_command_or_reordered_payload(self):
         source, result, ref = fixture()

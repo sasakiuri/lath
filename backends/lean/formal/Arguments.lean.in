@@ -40,6 +40,7 @@ run_meta do
       | .arr #[.str "natural", .str s] =>
         let some n := s.toNat? | throw "Invalid natural"
         return .lit (.natVal n)
+      | .arr #[.str "string", .str s] => return .lit (.strVal s)
       | .arr #[.str "project", .str n, i, x] => return .proj (path n) (← i.getNat?) (← operand x)
       | .arr #[.str "local", .str n, .bool nd, t, v, b] =>
         return .letE (Name.mkSimple n) (← operand t) (← operand v) (← operand b) nd
