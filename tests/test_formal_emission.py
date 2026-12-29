@@ -3,9 +3,10 @@
 from copy import deepcopy
 import json
 import unittest
+from unittest.mock import patch
 
-from tests.formal_emission import BACKEND, roster, validate
-from tools.formal_projects import digest
+from tests.formal_emission import BACKEND, reference_library, roster, validate
+from tools.formal_projects import ANTHROPIC, OPENAI, digest
 
 
 def fixture():
@@ -24,6 +25,15 @@ def fixture():
 
 
 class Emission(unittest.TestCase):
+    def test_reference_and_current_observers(self):
+        for project in (ANTHROPIC, OPENAI):
+            with self.subTest(project=project.task):
+                record, _ = reference_library(project)
+                self.assertEqual(record["upstream"], project.revision)
+                with patch("tests.formal_emission.audit_source", return_value="import Other"):
+                    with self.assertRaisesRegex(ValueError, "Unmatched inventory observer"):
+                        reference_library(project)
+
     def test_empty_module_requires_independent_reference_and_source(self):
         source = "module X\nimport Example.Core\nimports only\n"
         _, result, reference = fixture()

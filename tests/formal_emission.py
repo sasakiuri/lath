@@ -18,12 +18,23 @@ BACKEND = ROOT / "backends/lean/formal/Arguments.lean.in"
 def reference_library(project):
     path = EVIDENCE / (project.task + "-library.json")
     record = json.loads(path.read_text())
-    require(file_hash(path) in (EVIDENCE / "formal-inventories.md").read_text()
-            and record["version"] == 1 and record["upstream"] == project.revision
-            and record["referenceSHA256"] == file_hash(EVIDENCE / (project.task + "-reference.json"))
-            and record["sourceSHA256"] == digest(audit_source(project, project.modules).encode()),
+    index = (EVIDENCE / "formal-inventories.md").read_text()
+    archive = file_hash(path)
+    require(archive in index and record["version"] == 1 and record["upstream"] == project.revision
+            and record["referenceSHA256"] == file_hash(EVIDENCE / (project.task + "-reference.json")),
             "Foreign typed inventory")
-    return record, file_hash(path)
+    # Bind the historical and current scripts to a second inspection of
+    # exactly the same upstream objects, including both raw streams.
+    observers = EVIDENCE / "FM3-observers.json"
+    require(file_hash(observers) in index, "Foreign observer record")
+    repeat = json.loads(observers.read_text())[project.task]
+    require(repeat["task"] == project.task and repeat["archived"] == record["lath"]
+            and repeat["revision"] in index and repeat["archive"] == archive
+            and repeat["observations"] == record["observations"]
+            and repeat["originalObserver"] == record["sourceSHA256"]
+            and repeat["observer"] == digest(audit_source(project, project.modules).encode()),
+            "Unmatched inventory observer")
+    return record, archive
 
 
 def qualification(project, task):

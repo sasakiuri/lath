@@ -38,3 +38,35 @@ Keep Unicode unescaped and include a final newline.
 
 These are comparison inputs. They contain no implementation bodies and
 do not establish that any replacement passed a build or qualification.
+
+## Rechecking the observer
+
+On `7f2b5c2c8fcc170b266e447bd1cd06fef3c63535` the inventory loader
+stopped with `Foreign typed inventory` before a candidate build. It
+compared the digest of the current script directly with the original
+one. The observer had gained an optional check of repeated theorem
+copies and now caches the module table. Both changes affect the script
+bytes.
+
+On `ea786a331c0cc9d45f97a5dc043fd1f10e393bec`, rerunning the original
+inspection with the current observer matched the 14 ISP objects and 29
+Daugavet objects against the pinned archives before and after inspection.
+The declaration and dependency streams matched byte for byte for both
+projects. All fields of the decoded inventories agreed except the Lath
+revision and the script digest.
+
+The [paired observer record](FM3-observers.json) binds the two script
+digests to each unchanged archive and both raw streams. Its SHA-256 is
+`33b8fb54ca92c32f0408cc35667aa59956a70b951c639109e516c93ee05fed1a`.
+A further change to either observer requires a new comparison. The
+original qualification reports keep their own tested revisions.
+
+To repeat this comparison on the pinned original trees, use fresh
+directories and compare the resulting JSON objects with the archives
+above, excluding only `lath` and `sourceSHA256`. Verify those two fields
+separately against the paired record.
+
+```sh
+python3 -m tests.formal_inventory RP02 "$out/isp" > "$out/isp.json"
+python3 -m tests.formal_inventory OA02 "$out/daugavet" > "$out/daugavet.json"
+```

@@ -1,0 +1,26 @@
+{
+  "OA02": {
+    "archive": "d238f8c680d89e5f6189fae03f97f373697f001e175380b47eb23166a35eef9a",
+    "archived": "ed12bcc553f6600baf6bc1d92101021cd94e7648",
+    "observations": {
+      "LathDeclarations.jsonl": "326bf99c4ecabe92f0fc9fecb451e4545e6e593762d0aafaf59bc0b5cd561257",
+      "LathEdges.jsonl": "4c7ecfd5c4397c17963814d814f45f810b5dbde06aa372df4142c38de49fdd3e"
+    },
+    "observer": "11bea0758860fe71aba04855d7dcc78dbecee7abee649778b86909f8256f9ffb",
+    "originalObserver": "73e0d0e49958db0746cac8c0d429b3c622af2ee21610f06da7718ce4361cf2de",
+    "revision": "ea786a331c0cc9d45f97a5dc043fd1f10e393bec",
+    "task": "OA02"
+  },
+  "RP02": {
+    "archive": "6bd426369369d59769e8d46ad46a66f350654836f8c1ab946b1eecada07c8978",
+    "archived": "ed12bcc553f6600baf6bc1d92101021cd94e7648",
+    "observations": {
+      "LathDeclarations.jsonl": "1916facdbf0929fe4e4a3b3aa43d84df10a855cea8d0272a3856f51476d6a3f5",
+      "LathEdges.jsonl": "ad9943a73f0135199ff58e62e6a072143e6a8182363580e766d8164dd05530f7"
+    },
+    "observer": "52da2f0409d0f186542634fe7385b3943490ad8b7744e1b0436950880e04a7c0",
+    "originalObserver": "83f7b5c3bf5923a748a4e121961500ed86bfc49a6d7be3c5a38d3e0d9eed2b59",
+    "revision": "ea786a331c0cc9d45f97a5dc043fd1f10e393bec",
+    "task": "RP02"
+  }
+}

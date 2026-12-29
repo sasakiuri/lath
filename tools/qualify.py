@@ -1110,7 +1110,8 @@ EXPLICIT_LIBRARY_INPUTS = (
     "tests/formal_inventory.py", "tests/formal_emission.py", "tests/formal_library.py",
     "tests/formal_witnesses.py", "tests/test_formal_declarations.py", "tests/test_formal_import.py",
     "tests/test_formal_inventory.py", "tests/test_formal_emission.py", "tests/test_formal_library.py",
-    "docs/evidence/formal-inventories.md", "docs/specification/explicit-arguments.md",
+    "docs/evidence/formal-inventories.md", "docs/evidence/FM3-observers.json",
+    "docs/specification/explicit-arguments.md",
     "crates/lath/tests/explicit_arguments.rs", "tests/formal/Family.lath",
 )
 
