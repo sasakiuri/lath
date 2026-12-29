@@ -8,11 +8,12 @@ from tests.formal_reference import INSPECT, name_array
 from tools.formal_projects import digest, require
 
 
-def origin_driver(project):
+def origin_driver(project, *, splitters=False):
     array = name_array(project.modules)
+    mode = " true" if splitters else ""
     code = INSPECT.with_name("Origins.lean").read_text().removeprefix("import Lean\n")
     return ("\n" + code + "\nset_option maxHeartbeats 800000000 in\nrun_meta do\n"
-            f"  Lath.Origins.inspect {array}\n")
+            f"  Lath.Origins.inspect {array}{mode}\n")
 
 
 def physical_driver(solution, modules):
@@ -53,20 +54,25 @@ def checked_occurrences(records, origins):
     return {name: digest(encode(seen[name])) for name in origins["copies"]}
 
 
-def effective_modules(raw, stream, targets, graph, *, external=("Mathlib", "Lean", "Init", "Batteries")):
+def effective_modules(raw, stream, targets, graph, *, splitters=False,
+                      external=("Mathlib", "Lean", "Init", "Batteries")):
     """Require one attested owner and account for every checked physical copy.
 
-    The separate Lean pass rejects non-theorem copies and any discrepancy in
-    levels, type, mutual group or proof term. Never infer the owner from file
-    order or drop a duplicate just because it has the same name.
+    By default all terms must be identical. For equation lemmas the caller
+    may require a report on private match splitters. Lean checks both local
+    definitions and the entire proof after substituting their names.
     """
     owners = {}
     modules = {}
     occurrences = defaultdict(list)
     copies = defaultdict(list)
+    variants = []
+    fields = {"module", "owned", "copies"}
+    if splitters:
+        fields.add("splitters")
     for line in stream:
         record = json.loads(line)
-        require(isinstance(record, dict) and set(record) == {"module", "owned", "copies"},
+        require(isinstance(record, dict) and set(record) == fields,
                 "Invalid origin record")
         m, own, pairs = record["module"], record["owned"], record["copies"]
         require(names([m]) and m in raw and m not in modules and names(own)
@@ -81,6 +87,15 @@ def effective_modules(raw, stream, targets, graph, *, external=("Mathlib", "Lean
             require(n not in seen and n not in targets and m != owner, f"Unexpected copy of {n}")
             copies[n].append((m, owner))
             seen.add(n)
+        if splitters:
+            helpers = record["splitters"]
+            require(isinstance(helpers, list), "Malformed splitter list")
+            for pair in helpers:
+                require(names(pair) and len(pair) == 2, "Malformed splitter record")
+                n, suffix = pair
+                require(n.endswith(".eq_def") and suffix.endswith(".splitter")
+                        and n in seen and n not in own, "Unexpected splitter")
+                variants.append((m, n, suffix))
         require(sorted(seen) == sorted(raw[m]["declarations"]), f"Unaccounted declarations in {m}")
         modules[m] = dict(raw[m], declarations=sorted(own))
         for n in seen:
@@ -101,7 +116,14 @@ def effective_modules(raw, stream, targets, graph, *, external=("Mathlib", "Lean
                     f"Dependency disagrees with origin of {n}")
         shared[n] = dict(owner=owner, copies=sorted(m for m, _ in entries))
     require(groups.keys() <= shared.keys(), "Undocumented repeated declaration")
+    require(len(variants) == len(set(variants)), "Repeated splitter record")
+    for m, n, suffix in variants:
+        owner = shared[n]["owner"]
+        for source in (owner, m):
+            helper = f"_private.{source}.0.{suffix}"
+            require(owners.get(helper) == source, f"Unowned private splitter {helper}")
     return modules, dict(
+        **({"splitters": sorted(variants)} if splitters else {}),
         occurrences=sum(map(len, occurrences.values())), owned=len(owners), copies=shared,
         groups=len(groups), groupsSHA256=digest(encode(groups)),
     )

@@ -101,7 +101,7 @@ def check_statement(row):
 def driver(project, challenge):
     script = inspect_source(project, challenge)
     if not challenge:
-        script += origin_driver(project)
+        script += origin_driver(project, splitters=True)
         script += (f"\n#print axioms {TARGET}\n"
                    "set_option maxHeartbeats 800000000 in\nset_option pp.proofs true in\n"
                    f"run_meta do\n  Lath.Reference.inspectProofs {name_array(CLAIMS)} "
@@ -150,7 +150,7 @@ def audit_nonvanishing(project, headers, path, actual, challenge, text):
     expected = check_statement(challenge[1][TARGET])
     observed = check_statement(claims[TARGET])
     with (path / "LathOrigins.jsonl").open(encoding="utf-8") as stream:
-        modules, origins = effective_modules(raw, stream, CLAIMS, graph,
+        modules, origins = effective_modules(raw, stream, CLAIMS, graph, splitters=True,
                                              external=("Mathlib", "Init", "Lean", "Batteries",
                                                        "PrimeNumberTheoremAnd", "RellichKondrachov"))
     result = reconcile(project, (modules, claims, graph), challenge, printed_axioms(project, text),
@@ -163,4 +163,5 @@ def audit_nonvanishing(project, headers, path, actual, challenge, text):
     print("  zeta", observed["statement"], observed["core"], flush=True)
     print("  dependencies", result["reachable"], "local", result["localReachable"],
           "axioms", entry["axioms"], "copies", len(origins["copies"]), flush=True)
+    print("  checked private splitter pairs", len(origins["splitters"]), flush=True)
     return dict(audit=result, challenge=expected, observed=observed, origins=origins, proofs=proofs)

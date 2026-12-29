@@ -1,8 +1,11 @@
 """OA09 • Check the strict seven-eighths claim on OpenAI's own Lean pin."""
 
 from contextlib import ExitStack
+import json
 import os
 from pathlib import Path
+import subprocess
+import tempfile
 import unittest
 
 from tests.formal_audit import check_build, explicit_tree
@@ -19,6 +22,52 @@ from tools.formal_projects import AXIOMS, OPENAI, digest, environment, git, modu
 
 def settings(root, upstream):
     return dict(environment(root, upstream), LEAN_NUM_THREADS="2")
+
+
+class EquationCopies(unittest.TestCase):
+    def test_private_splitters(self):
+        """Trigger Lean's independent realization of one recursive equation."""
+        root = Path(os.environ["LATH_FORMAL_MATH_ROOT"]).resolve(strict=True)
+        env = settings(root, project(root))
+        modules = {
+            "Profiles": "def lower (a b : Nat) : Nat → Nat\n"
+                        "  | 0 => a\n  | n + 1 => lower a b n / max 1 b\n",
+            "WidthInduction": "import Profiles\n"
+                              "theorem step (a b n : Nat) : lower a b (n+1) = "
+                              "lower a b n / max 1 b := by simp only [lower]\n",
+            "BackwardSourceRanges": "import Profiles\ntheorem first (a b : Nat) : "
+                                    "lower a b 0 = a := by simp only [lower]\n",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            env["LEAN_PATH"] = tmp
+
+            def check(file, *args):
+                return subprocess.run(["lean", "-DwarningAsError=true", *args, file],
+                                      cwd=base, env=env, text=True, timeout=180,
+                                      capture_output=True)
+
+            for name, code in modules.items():
+                file = name + ".lean"
+                (base / file).write_text(code)
+                built = check(file, "-o", name + ".olean")
+                self.assertEqual(built.returncode, 0, built.stdout + built.stderr)
+            observer = ("import WidthInduction\nimport BackwardSourceRanges\n" +
+                        (ROOT / "backends/lean/formal/Origins.lean").read_text())
+            command = "run_meta Lath.Origins.inspect #[`WidthInduction, `BackwardSourceRanges]"
+            (base / "Strict.lean").write_text(observer + "\n" + command + "\n")
+            strict = check("Strict.lean")
+            self.assertNotEqual(strict.returncode, 0)
+            self.assertIn("Inconsistent proof of lower.eq_def", strict.stdout)
+            controls = (ROOT / "tests/formal/Splitters.lean.in").read_text()
+            (base / "Check.lean").write_text(observer + "\n" + controls + "\n" + command + " true\n")
+            result = check("Check.lean")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            with (base / "LathOrigins.jsonl").open() as stream:
+                reports = [json.loads(line) for line in stream]
+            self.assertEqual([r["splitters"] for r in reports],
+                             [[], [["lower.eq_def", "lower.match_1.splitter"]]])
+            print("  two private splitters checked, distinct proof terms rejected", flush=True)
 
 
 class Nonvanishing(unittest.TestCase):

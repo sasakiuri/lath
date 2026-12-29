@@ -1,9 +1,12 @@
 """Public source-selection and substitution controls for the zeta entry point."""
 
+from copy import deepcopy
+import json
 from pathlib import Path
 import tempfile
 import unittest
 
+from tests.formal_origins import effective_modules
 from tests.formal_large import build_fresh, collect_setups
 from tests.formal_nonvanishing import CHARACTER, CHARACTER_NAME, IMPORTS, ZETA, combine
 from tools.formal_nonvanishing import (CHALLENGE, EXCLUDED, ROOT, SOLUTION, TARGET,
@@ -12,6 +15,31 @@ from tools.formal_projects import OPENAI, blobs, git
 
 
 class NonvanishingSources(unittest.TestCase):
+    def test_only_attested_private_equation_helpers(self):
+        name, helper = "lower.eq_def", "lower.match_1.splitter"
+        left, right = ("_private." + m + ".0." + helper for m in ("Left", "Right"))
+        original = [
+            dict(module="Left", owned=[left, name], copies=[], splitters=[]),
+            dict(module="Right", owned=[right], copies=[[name, "Left"]],
+                 splitters=[[name, helper]]),
+        ]
+        raw = {"Left": {"declarations": [name, left]}, "Right": {"declarations": [name, right]}}
+
+        def check(records, **kwargs):
+            return effective_modules(raw, map(json.dumps, records), [], {}, **kwargs)
+
+        _, report = check(original, splitters=True)
+        self.assertEqual(report["splitters"], [("Right", name, helper)])
+        with self.assertRaisesRegex(ValueError, "Invalid origin"):
+            check(original)
+        for invalid in ([[name, "lower.match_2.splitter"]], [[name, helper]] * 2,
+                        [[left, helper]], [["other.eq_def", helper]], [[name, "other"]],
+                        [[name]], None):
+            with self.subTest(helpers=invalid), self.assertRaises(ValueError):
+                records = deepcopy(original)
+                records[1]["splitters"] = invalid
+                check(records, splitters=True)
+
     def test_namespace_pair(self):
         def part(manuscript, ns, header="import A"):
             code = f"{header}\nnamespace {ns}\ntheorem t := α\nend {ns}\n"

@@ -1,0 +1,26 @@
+-- Append to the observer only in the isolated two-branch control.
+namespace Lath.Origins
+
+private def equation (env : Environment) (idx : ModuleIdx) : MetaM TheoremVal := do
+  let some (.thmInfo t) := env.header.moduleData[idx.toNat]!.constants.find?
+      (·.name == `lower.eq_def) | throwError "Missing physical equation"
+  return t
+
+run_meta do
+  let env ← getEnv
+  let some i := env.getModuleIdx? `WidthInduction | throwError "Missing owner"
+  let some j := env.getModuleIdx? `BackwardSourceRanges | throwError "Missing copy"
+  let first ← equation env i
+  let second ← equation env j
+  let some pairs := compareEquation env i j first second | throwError "Unmatched equation"
+  unless pairs == #[`lower.match_1.splitter] do throwError "Unexpected splitters"
+  let wrong := { second with value := mkApp second.value (mkNatLit 0) }
+  let changed := { second with type := mkConst `False }
+  let extra := { second with levelParams := [`u] }
+  if (compareEquation env i j first wrong).isSome ||
+      (compareEquation env i j first changed).isSome ||
+      (compareEquation env i j first extra).isSome ||
+      (compareEquation env j i first second).isSome then
+    throwError "Changed proof, type, universe or ownership accepted"
+
+end Lath.Origins

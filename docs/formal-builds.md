@@ -401,6 +401,22 @@ The suite releases each such file after Lean writes the object and Lake
 records its trace. Sources, objects, traces and the external cache stay
 available throughout the checks.
 
+The first run on `81ff469cbb5854097d4fe31b9acf26ebdfac6a00` reached
+all 2,925 objects. The strict comparison then rejected
+`OAI.SevenEighths.CenteredMomentEnergyProfiles.lower.eq_def` in
+`Energy.WidthInduction` and `Energy.BackwardSourceRanges`. A
+[two-branch control](../tests/qualification_oa09.py) reproduces
+the difference on a recursive function over the naturals.
+
+For OA09 the origin observer records each private match splitter used
+by two realizations of an equation. It checks the exact module of each
+helper, safe singleton definition, reducibility hints, level parameters,
+type and body. Only then may it replace that private name in the copy.
+The equation proofs must agree after this substitution. The active
+theorem must still equal a physical occurrence exactly. The test changes
+the proof, statement, universe and module order independently. Other
+projects and full physical exports keep exact name comparison.
+
 The comparator configuration names one target. Inspect the challenge
 and solution with separate Lean processes. Match the complete theorem
 type and the actual application to the strict inequality. Adding a
