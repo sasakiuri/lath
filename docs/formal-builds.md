@@ -501,3 +501,29 @@ checkpoint Lake still builds the 188 upstream library sources and the
 shared interface. A passing entry report alone cannot close RP10. The
 full qualification needs a separate build of the local proof dependencies
 from Lath.
+
+### Recover the zeta23 library
+
+The [one-way reader](../tools/recover_zeta.py) uses the original
+library objects with the 17-result entry solution. Export the ordered
+declaration stream using
+[physical_driver](../tests/formal_origins.py) on the complete selection
+with `Zeta23.FromPNTPlus.Tactic.AdditiveCombination` omitted from the
+observer's module list. Keep the original module in the build and
+include both `ChallengeDeps` and `Solution` in the export. Compress
+`LathDeclarations.jsonl` with gzip. From the Lath checkout run
+
+```sh
+python3 -m tools.recover_zeta "$LATH_FORMAL_MATH_ROOT" \
+  "$observations/LathDeclarations.jsonl.gz" "$new_directory"
+```
+
+The reader checks the 190-module import graph and the typed fingerprint
+of 6,148 physical declarations before writing any source. It preserves
+the upstream notices and directories. It only writes the 188 library
+manuscripts. Three library modules contributed no declarations. A
+fourth supplies elaboration tools. Its 14 declarations have no edges
+from the inspected proof terms, so its manuscript keeps exactly its two
+imports. A proof depending on any omitted declaration would invalidate
+that choice. The independent build must check all names, types, bodies,
+dependencies and allowed axioms again.

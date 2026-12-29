@@ -7,6 +7,7 @@ import unittest
 from tests.formal_origins import checked_occurrences, effective_modules, physical_driver
 from tools.formal_projects import ANTHROPIC, OPENAI, digest
 from tools.formal_zeta import TARGETS, TOOLCHAIN, closure, select
+from tools.recover_zeta import TACTIC, notice, relative
 
 
 class ZetaBoundary(unittest.TestCase):
@@ -92,6 +93,26 @@ class ZetaBoundary(unittest.TestCase):
                       "  Lath.Declarations.inspect modules copies", driver)
         with self.assertRaisesRegex(ValueError, "Invalid local roster"):
             physical_driver("Solution", ("A", "A", "Solution"))
+
+    def test_keep_project_and_port_notices_off_the_term_path(self):
+        header = ("/-\nCopyright Anthropic\n-/\n"
+                  "/-\nCopyright Example contributors\nLicense and credit\n-/\n")
+        for start in ("import Base", "module\n\npublic import Base"):
+            code = (header + start + "\ntheorem notSource : True := True.intro\n").encode()
+            for module in ("Zeta23.Test.Port", TACTIC):
+                text = notice(module, code)
+                self.assertIn("-- Copyright Anthropic\n", text)
+                self.assertIn("-- Copyright Example contributors\n-- License and credit\n", text)
+                self.assertTrue(all(line.startswith("--") for line in text.splitlines()))
+                self.assertNotIn("notSource", text)
+                self.assertNotIn("import Base", text)
+                if module == TACTIC:
+                    self.assertIn("Only the imports", text)
+                else:
+                    self.assertIn(ANTHROPIC.revision, text)
+        with self.assertRaisesRegex(ValueError, "Missing upstream notice"):
+            notice("Zeta23.Test", b"import Base\n-- Copyright\n")
+        self.assertEqual(relative("Zeta23.Test.Port").as_posix(), "Zeta23/Test/Port.lath")
 
     def test_screen_imports(self):
         graph = {"Zeta23.Final": ["Init", "Init", "Zeta23.Main", "Mathlib.Analysis.SpecialFunctions.Log.Basic"],
