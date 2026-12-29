@@ -11,7 +11,7 @@ PAIR = {"larger.lean": "311e8d706c49110e00d0ba3f1e792ea2966c356a0c06c973690ed728
         "larger.lath": "196a9d50521560e18e10dbab6c6957d887dc85955808bc8c3da10d52f76cf558"}
 MARKS = {
     "src/explicit/mod.rs": (
-        "b5e5ed55258ba635709577923110892da62671ab2e28d9438e2ebc191d38de7a",
+        "992a92ff9f8f5e5caf9b6abee51b9ad787bfb1fcaba29157e05c54c5fd0f9b89",
         (("baseline", "    let frozen = match Frozen::capture_audited(worker, source, unit) {"),
          ("emit", '    let emission = match emit(&record["resolution"]) {'),
          ("audit", '    let req = json!({"version":2,"method":"verify","params":{'),
