@@ -6,41 +6,16 @@ import os
 from pathlib import Path
 import unittest
 
-from tests.formal_audit import check_build, encode
-from tests.formal_candidate import round_trip, wrong_step
+from tests.formal_audit import check_build
+from tests.formal_candidate import wrong_step
 from tests.formal_interval import (CUMULATIVE_TYPE, INTERVAL, INTERVAL_TYPE, check_statement,
-                                   compare_interval)
+                                   compare_interval, prepare)
 from tests.formal_proofs import lean_env, observe
 from tests.formal_reference import (ROOT, command, file_hash, fresh_sources, objects,
                                     output_directory, publish, workspace)
-from tools.formal_projects import (ANTHROPIC, AXIOMS, digest, environment, git, module_file,
-                                   reject_shadows, require)
-from tools.formal_zeta import HEADERS, INTERVAL as CLOSURE_HASH, TARGETS, headers, project, select
-
-
-def prepare(upstream, sources, graph):
-    """Discard the original solution and every module outside the two import roots."""
-    selected = select(upstream, graph)
-    source = INTERVAL.source()
-    result = INTERVAL.emit(source)
-    out = result["emission"]
-    name = module_file(selected.solution)
-    paths = ["lean-toolchain", "lake-manifest.json", selected.config, *selected.extras,
-             *map(module_file, selected.import_roots)]
-    files = {p: sources[p] for p in paths if p != name}
-    files[name] = out["code"].encode()
-    require(files[name] not in sources.values(), "Original solution")
-    marker = b"open scoped BigOperators"
-    definitions = files["ChallengeDeps.lean"]
-    require(definitions.count(marker) == 1
-            and files["Challenge.lean"].count(definitions[definitions.index(marker):]) == 1,
-            "Changed challenge definitions")
-    imports = {m: graph[m] for m in selected.import_roots}
-    imports[selected.solution] = ["Init", "Init", *INTERVAL.imports]
-    generated = dict(path=INTERVAL.file, source=digest(source.encode()), original=digest(sources[name]),
-                     emission=digest(files[name]), mir=digest(encode(result["mir"])),
-                     imports=out["imports"], targets=out["names"], roundTrip=round_trip(source, out))
-    return selected, files, imports, generated
+from tools.formal_projects import (ANTHROPIC, AXIOMS, digest, environment, git, reject_shadows,
+                                   require)
+from tools.formal_zeta import HEADERS, INTERVAL as CLOSURE_HASH, TARGETS, headers, project
 
 
 def check_objects(path, files, packages, reference):
@@ -79,7 +54,7 @@ class Interval(unittest.TestCase):
         # No ISP object is permitted through a dependency search path either.
         for name in cls.pins:
             reject_shadows(cls.packages / name, ANTHROPIC.import_roots)
-        selected, cls.files, cls.imports, generated = prepare(cls.upstream, cls.inputs, graph)
+        selected, cls.files, cls.imports, generated = prepare(cls.upstream, cls.inputs, graph, INTERVAL)
         cls.project = selected
         cls.output = output_directory("RP09")
         cls.log = []

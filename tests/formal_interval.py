@@ -1,4 +1,4 @@
-"""RP09 • Inspect the independent challenge and the checked interval proof."""
+"""Prepare zeta23 entry points and inspect the independent interval challenge."""
 
 from dataclasses import replace
 import gzip
@@ -6,14 +6,14 @@ import shutil
 
 from tests.formal_audit import (encode, explicit_tree, inspect_type, printed_axioms,
                                 read_records, reconcile)
-from tests.formal_candidate import Manuscript
+from tests.formal_candidate import Manuscript, round_trip
 from tests.formal_origins import effective_modules, origin_driver
 from tests.formal_proofs import read_proofs
-from tests.formal_reference import INSPECT, command, file_hash, inspect_source
+from tests.formal_reference import INSPECT, command, file_hash, inspect_source, name_array
 from tests.qualification_explicit import core
 from tools.formal_declarations import inventories
-from tools.formal_projects import AXIOMS, digest, require
-from tools.formal_zeta import TARGETS
+from tools.formal_projects import AXIOMS, digest, module_file, require
+from tools.formal_zeta import TARGETS, select
 
 
 INTERVAL = Manuscript("zeta23/Solution.lath", "Solution", ("ChallengeDeps", "Zeta23.Final"),
@@ -28,6 +28,31 @@ DEFINITIONS = {
 SHARED = DEFINITIONS | {"N0star._proof_1"}
 HELPER = "Zeta23.thmA₀"
 PHYSICAL_GROUPS = "58489b02c1a60500a46ddc30bdba55c4009c1b63356a3625cd4930edd34ee88f"
+
+
+def prepare(upstream, sources, graph, manuscript, *, complete=False):
+    """Discard the original solution and every module outside the two import roots."""
+    selected = select(upstream, graph, complete=complete)
+    source = manuscript.source()
+    result = manuscript.emit(source)
+    out = result["emission"]
+    name = module_file(selected.solution)
+    paths = ["lean-toolchain", "lake-manifest.json", selected.config, *selected.extras,
+             *map(module_file, selected.import_roots)]
+    files = {p: sources[p] for p in paths if p != name}
+    files[name] = out["code"].encode()
+    require(files[name] not in sources.values(), "Original solution")
+    marker = b"open scoped BigOperators"
+    definitions = files["ChallengeDeps.lean"]
+    require(definitions.count(marker) == 1
+            and files["Challenge.lean"].count(definitions[definitions.index(marker):]) == 1,
+            "Changed challenge definitions")
+    imports = {m: graph[m] for m in selected.import_roots}
+    imports[selected.solution] = ["Init", "Init", *manuscript.imports]
+    generated = dict(path=manuscript.file, source=digest(source.encode()), original=digest(sources[name]),
+                     emission=digest(files[name]), mir=digest(encode(result["mir"])),
+                     imports=out["imports"], targets=out["names"], roundTrip=round_trip(source, out))
+    return selected, files, imports, generated
 
 
 def specification(*, cumulative=False):
@@ -70,7 +95,7 @@ def definitions(path, module, challenge):
     return {k: rows[k] for k in sorted(SHARED)}
 
 
-def driver(project, challenge):
+def driver(project, challenge, proofs=(TARGETS[0], HELPER)):
     """Inspect the interface values inside each of the two disjoint environments."""
     script = inspect_source(project, challenge)
     script += "\n" + INSPECT.with_name("Declarations.lean").read_text().removeprefix("import Lean\n")
@@ -79,17 +104,17 @@ def driver(project, challenge):
                f"  Lath.Declarations.inspect #[`{module}]\n")
     if not challenge:
         script += origin_driver(project)
-        script += (f"\n#print axioms {TARGETS[0]}\n"
-                   "set_option maxHeartbeats 400000000 in\nset_option pp.proofs true in\n"
-                   f"run_meta do\n  Lath.Reference.inspectProofs #[`{TARGETS[0]}, `{HELPER}] "
+        script += "\n" + "".join(f"#print axioms {name}\n" for name in project.targets)
+        script += ("set_option maxHeartbeats 400000000 in\nset_option pp.proofs true in\n"
+                   f"run_meta do\n  Lath.Reference.inspectProofs {name_array(proofs)} "
                    "#[`Challenge, `Statement, `Minimal.Main]\n")
     return script
 
 
-def capture(project, path, env, log, output, *, challenge):
+def capture(project, path, env, log, output, *, challenge, proofs=(TARGETS[0], HELPER)):
     label = "LathChallenge" if challenge else "LathAudit"
     script = path / (label + ".lean")
-    script.write_text(driver(project, challenge), encoding="utf-8")
+    script.write_text(driver(project, challenge, proofs), encoding="utf-8")
     raw = path / (label + ".jsonl")
     shared = path / "LathDeclarations.jsonl"
     observed = [raw, shared]
