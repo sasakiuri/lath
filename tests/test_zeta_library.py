@@ -7,6 +7,7 @@ import unittest
 from tests.formal_audit import encode
 from tests.formal_reference import ROOT
 from tests.formal_zeta_library import check_tactic, closures, compare_edges, observation_modules
+from tests.formal_zeta_rebuild import (compare_entry, module_report, reference, source_files)
 from tools.formal_projects import digest
 from tools.formal_zeta import COMPLETE, fingerprint
 from tools.recover_zeta import RECORDS, TACTIC, TACTIC_IMPORTS
@@ -35,6 +36,43 @@ class Inventory(unittest.TestCase):
         self.assertEqual(unique, data["axioms"].keys())
         self.assertEqual(len(unique), 6108)
         self.assertEqual(sum(len(group) for group in data["records"].values()), 6148)
+
+    def test_manuscripts(self):
+        data = self.record
+        imports = {name: value["imports"] for name, value in data["modules"].items()}
+        imports[TACTIC] = TACTIC_IMPORTS
+        names = [m for m in imports if m.startswith("Zeta23.")]
+        project = SimpleNamespace(modules=list(imports), library=names)
+        self.assertEqual(reference(project, imports), data)
+        self.assertEqual(len(source_files(project)), 188)
+        with self.assertRaisesRegex(ValueError, "Different import graph"):
+            reference(project, dict(imports, Solution=["Challenge"]))
+        names.remove(TACTIC)
+        with self.assertRaisesRegex(ValueError, "unexpected library manuscript"):
+            source_files(project)
+
+    def test_entry_comparison(self):
+        library = self.record
+        original = library["tactic"]
+        empty = dict(original, declarations=[])
+        remaining = library["origins"]
+        count = len(original["declarations"])
+        before = dict(remaining, owned=remaining["owned"] + count,
+                      occurrences=remaining["occurrences"] + count)
+        audit = dict(modules={TACTIC: module_report(original)}, localDeclarations=before["owned"],
+                     graphSHA256=library["targetSHA256"])
+        after = dict(audit, modules={TACTIC: module_report(empty)}, localDeclarations=remaining["owned"])
+        common = dict(challenge=[], observed=[], definitions={}, definitionsSHA256="ref",
+                      proofs=["one"], upstreamProofs={}, comparator={})
+        entry = dict(common, audit=audit, origins=before)
+        candidate = dict(common, audit=after, origins=remaining)
+        compare_entry(entry, candidate, library)
+        for change in (dict(origins=before), dict(audit=audit), dict(proofs=["other"]),
+                       dict(audit=dict(after, graphSHA256="other")), dict(comparator=None)):
+            with self.assertRaisesRegex(ValueError, "Different|Changed"):
+                compare_entry(entry, dict(candidate, **change), library)
+        with self.assertRaisesRegex(ValueError, "Different entry"):
+            compare_entry(dict(entry, audit=after), candidate, library)
 
     def test_elaboration_tools(self):
         original = self.record["tactic"]

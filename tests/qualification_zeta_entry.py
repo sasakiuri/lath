@@ -48,6 +48,19 @@ def compare(project, imports, path, env, log, output):
 
 class Entry(unittest.TestCase):
     task = TASK
+    build_timeout = 21600
+
+    @classmethod
+    def manuscripts(cls, files, generated):
+        return files, generated
+
+    @classmethod
+    def staging(cls, files, generated):
+        selected = cls.project
+        staged = fresh_sources(cls.path, cls.packages, {k: digest(v) for k, v in files.items()})
+        print("  entry", len(selected.targets), "targets over", len(selected.library),
+              "upstream library modules plus ChallengeDeps", flush=True)
+        return staged, [*selected.library, *selected.interfaces]
 
     @classmethod
     def setUpClass(cls):
@@ -64,16 +77,15 @@ class Entry(unittest.TestCase):
         selected, files, cls.imports, generated = prepare(cls.upstream, cls.inputs, graph,
                                                           RESULTS, complete=True)
         cls.project = selected
+        files, generated = cls.manuscripts(files, generated)
         cls.output = output_directory(cls.task)
         cls.log = []
         stack = ExitStack()
         cls.addClassCleanup(stack.close)
         cls.path = stack.enter_context(workspace(files, cls.packages))
-        staged = fresh_sources(cls.path, cls.packages, {k: digest(v) for k, v in files.items()})
         print("  pinned headers", len(graph), HEADERS, flush=True)
-        print("  entry", len(selected.targets), "targets over", len(selected.library),
-              "upstream library modules plus ChallengeDeps", flush=True)
-        build = command(cls.path, cls.env, selected.build, cls.log, cls.output, timeout=21600)
+        staged, retained = cls.staging(files, generated)
+        build = command(cls.path, cls.env, selected.build, cls.log, cls.output, timeout=cls.build_timeout)
         built = check_build(selected, build)
         cls.artifacts = objects(cls.path, selected.import_roots)
         cls.lean = lean_env(cls.path, cls.env)
@@ -84,7 +96,7 @@ class Entry(unittest.TestCase):
             packages=cls.pins, allowedAxioms=AXIOMS, headers=HEADERS, closure=COMPLETE,
             commands=cls.log, built=built, objects=cls.artifacts, staged=staged,
             inputs={k: digest(v) for k, v in cls.inputs.items()}, generated=generated,
-            retained=[*selected.library, *selected.interfaces], controls={},
+            retained=retained, controls={},
         )
 
     @classmethod

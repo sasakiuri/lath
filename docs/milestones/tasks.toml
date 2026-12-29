@@ -868,7 +868,7 @@ acceptance = "Enumerate the exact 17 targets from the pinned comparator. Require
 verify = "python3 tools/qualify.py run RP10"
 evidence = ""
 commit = ""
-issues = "Codex on work at /workspace/lath, base 843caf7d340583cec2a8483f478a8b0f9d6f515d. Both comparison kernels accepted the 17 entry proofs in the pilot. Run the clean entry qualification at fd238384 and rebuild the project-local proof dependencies separately. The physical scan reached an off-path tactic declaration in AdditiveCombination."
+issues = "Codex on work at /workspace/lath, base 843caf7d340583cec2a8483f478a8b0f9d6f515d. The upstream-library pilot matched the 17 proofs. All 188 Lath library manuscripts emitted 6,114 physical declarations. The separate observers at 8f62652 found no dependency on the 14 elaboration commands. Finish the clean entry run at fd238384 and compare a fresh all-manuscript build with both observations."
 weight = 5
 
 # Feature milestones. See features.md for the demonstration in each group.
