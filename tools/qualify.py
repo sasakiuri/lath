@@ -1796,6 +1796,29 @@ SUITES["MX01"] = Suite(
 )
 
 
+NORMAL_INPUTS = tuple(dict.fromkeys((
+    *PROJECTION_INPUTS, *MATRIX_INPUTS, "tests/qualification_mx01.py",
+    "tests/qualification_ve02.py", "docs/milestones/Criterion.lath", "docs/milestones/Criterion.lean",
+    "docs/milestones/OneColumn.lath", "docs/milestones/OneColumn.lean",
+    "docs/milestones/TwoSolutions.lath", "docs/milestones/TwoSolutions.lean",
+    "tests/formal/NormalComparison.lean",
+)))
+
+
+SUITES["MX02"] = Suite(
+    "tests.qualification_mx02",
+    (
+        "NormalSolutions.test_changed_conditions",
+        "NormalSolutions.test_mathlib_and_examples",
+        "NormalSolutions.test_normal_criterion",
+        "NormalSolutions.test_one_column",
+        "NormalSolutions.test_two_minima",
+    ),
+    NORMAL_INPUTS, binaries=tuple(dict.fromkeys((*SLOPE_BINARIES, *MATRIX_BINARIES))),
+    executables=("lean", "lake", "git"),
+)
+
+
 SUITES["ST01"] = Suite(
     "tests.qualification_st01",
     (
