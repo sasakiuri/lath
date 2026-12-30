@@ -8,8 +8,9 @@ from tests.formal_audit import encode
 from tests.formal_reference import ROOT
 from tests.formal_zeta_library import check_tactic, closures, compare_edges, observation_modules
 from tests.formal_zeta_rebuild import (compare_entry, module_report, reference, source_files)
+from tests.qualification_rp10 import same_inputs
 from tools.formal_projects import digest
-from tools.formal_zeta import COMPLETE, fingerprint
+from tools.formal_zeta import COMPLETE, TARGETS, fingerprint
 from tools.recover_zeta import RECORDS, TACTIC, TACTIC_IMPORTS
 
 
@@ -50,6 +51,24 @@ class Inventory(unittest.TestCase):
         names.remove(TACTIC)
         with self.assertRaisesRegex(ValueError, "unexpected library manuscript"):
             source_files(project)
+
+    def test_starting_sources(self):
+        project = SimpleNamespace(revision="pin", manifest="lock", library=["M"],
+                                  interfaces=["I"], import_roots=["M", "I", "Solution", "Challenge"])
+        files = {"M.lean": b"module"}
+        solution = {"source": "new", "imports": ["M"]}
+        baseline = dict(upstream="pin", lock="lock", retained=["M", "I"], generated=solution,
+                        objects=dict.fromkeys(project.import_roots, "hash"), built=project.import_roots,
+                        staged={"M.lean": digest(b"module")}, comparator={"targets": list(TARGETS)})
+        same_inputs(baseline, project, files, solution)
+        for change in (dict(lock="other"), dict(upstream="old"), dict(retained=["I"]),
+                       dict(built=[*project.import_roots, "I"]), dict(objects={"M": "hash"}),
+                       dict(comparator={"targets": list(reversed(TARGETS))}),
+                       dict(staged={"M.lean": digest(b"donor")}),
+                       dict(generated=dict(solution, imports=["Challenge"]))):
+            with self.subTest(field=list(change)):
+                with self.assertRaisesRegex(ValueError, "Different starting|Different entry"):
+                    same_inputs(dict(baseline, **change), project, files, solution)
 
     def test_entry_comparison(self):
         library = self.record
