@@ -69,7 +69,7 @@ test_repeated_position (tests.qualification_fs02.SumLaws.test_repeated_position)
 ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 39.025s
+Ran 4 tests in 46.225s
 
 OK
-Report SHA-256 4aebab7ddf21a0d11e040c37339db76646d3916bf929fa65e4a21fb80651f435
+Report SHA-256 c5d6760e050565498e2e2d2d3a9307a2e9b2add91a03008ae27b30353e6ee4a0

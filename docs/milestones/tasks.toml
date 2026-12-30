@@ -1203,12 +1203,12 @@ title = "Prove sum identities by induction and reindexing"
 priority = "P2"
 milestone = "v0.20"
 dependencies = ["FS01", "AR02"]
-status = "In Progress"
+status = "Done"
 acceptance = "Prove the odd-number sum through n terms equals n², including n = 0. Check splitting the last term, addition, subtraction, scalar extraction and invariance under a bijection. Reject a repeated index in a proposed permutation."
 verify = "python3 tools/qualify.py run FS02"
 evidence = "docs/evidence/FS02.md"
-commit = "d9de663b9cee4ee9ed30e6cc352ea6dd4b4fb75c"
-issues = "Codex on work at /workspace/lath, base 94463913a9e76246ccdda74019510f49dba27311. Repeat the FS02 checks including the negative controls after the finite-position correction."
+commit = "a0ef45868e736062a8112a22d27abf1e6dbcf810"
+issues = "Sum identities, induction, multiplicity and reindexing passed with both scoped restrictions."
 weight = 4
 
 [[task]]
@@ -1231,12 +1231,12 @@ title = "Characterize zero sums of real squares"
 priority = "P2"
 milestone = "v0.21"
 dependencies = ["IQ01", "FS02"]
-status = "Blocked"
+status = "In Progress"
 acceptance = "Prove that the sum of squares is nonnegative and equals zero exactly when every entry is zero. Check the empty family and a single nonzero coordinate. Reject strict positivity inferred only from a positive length."
 verify = "python3 tools/qualify.py run IQ02"
 evidence = "docs/evidence/IQ02.md"
 commit = "1b6dd347d481ecec83377a28656eb35f9cdd7724"
-issues = "Codex on work at /workspace/lath. Replay IQ02 after the FS01 column correction and its prerequisites. 1b6dd347d481ecec83377a28656eb35f9cdd7724 is retained only as prior evidence."
+issues = "Codex on work at /workspace/lath, base a0ef45868e736062a8112a22d27abf1e6dbcf810. Repeat the IQ02 checks including the negative controls after the finite-position correction."
 weight = 4
 
 [[task]]
