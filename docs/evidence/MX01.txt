@@ -1,0 +1,160 @@
+  module Coordinates.Vectors source 236c790971bf0cc13791bf288a5048249183b7a3922fcb8696ac7d1bd7a1aecc
+  module Coordinates.Vectors source 5113bf30508912e487284f298f56210d7aba6ac502c05fe399f1d2cdddb46761
+  module Rectangular.MatrixAction source 7bd66b2422d5c77225e66369125ffaeb4986a991206be5f76b6d4390c62349f9
+  module Rectangular.MatrixAction source d48a1f90f1454cff6e60cb78fb1e9456a13f264aa847e73c19b8e46bc47ae873
+  module MatrixArithmetic source 130855073a3d1811fe3a9e1fd7c0b671ff728c6568d69e650c38ab49e85b8259
+  module MatrixArithmetic source 9b234600117b2c0e2440408f1dbf31dd8b4f4aca8afa5e376b0e206bcc791317
+test_arithmetic (tests.qualification_mx01.Rectangular.test_arithmetic) ...   Lath.theorem firstRowValue type 7ff1b37a56d901f1f49bec552f64c49ff6f90eb7397d974d17a45724d4e2f667 value 5c22777d468e0a8e83b2f9f7271f8da26f4b72c2e41f336913ac5a7abeeaad25 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem secondRowValue type 89c9d22c00d38925f60d6e4929450ddee300dbef93e3b83277b638584becf445 value ebbe1d6aabd8b6f7203b24d4a3a4252af8945724c57356ddd73ec6c0636f4ee0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem firstColumnValue type c96e9230b52b352e6e3a3cddce37d7b9d1f982d8e4fe17850e7c60f09f950aec value 8a3df7162f3786019d632e91e9ac77d550cfc9a0749296e50947f6dd4472ad87 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem secondColumnValue type 8af7cb63070c24d8264e5a899f995dc4f8d08de76956acdf63b069a1f3a2bb3e value df177c69674cd4637d9b37f4935c0fd4dc3ab87e2f615e00f9dfbd19076f15fd axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem thirdColumnValue type b8b4d5d33bea265ea2ecd3f853747131c33720476988f9c334d99870a3ef06fb value cf1d031668367ae357e8b03f60cf13481561da60042301549d8954d3cea5e429 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem rowProduct type 21d941a2cc044a2be9d316444fcf44287b9eec94b9451c899353e2d55f828e83 value d66fec29953c8cb8b01c25332a36a823db00b0148cc48f35400e09a39caa6718 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem columnProduct type 8f519c6252a4fca69b1823be7bcf074564238eb011ac45abd30d2a14b40cd326 value e99dc5284f157a7e393997e6cf9ceb94d2cfb8b22dd91ebb2c68b0593c571920 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem firstRowValue type 7ff1b37a56d901f1f49bec552f64c49ff6f90eb7397d974d17a45724d4e2f667 value 784071f8a462650d215cd96d54ec9859e59ef643991b73e92292c2b0949d4463 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem secondRowValue type 89c9d22c00d38925f60d6e4929450ddee300dbef93e3b83277b638584becf445 value 2d4730ad6df0ffcd15066ccb4620299f7db40953cd2261d1a7cb8adb726d6dc9 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem firstColumnValue type c96e9230b52b352e6e3a3cddce37d7b9d1f982d8e4fe17850e7c60f09f950aec value bf4b3588298fbb2ab333c946072de9288f4c5f5ccc9c5ae4cdf923b3f3925d46 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem secondColumnValue type 8af7cb63070c24d8264e5a899f995dc4f8d08de76956acdf63b069a1f3a2bb3e value 4f01aac5531697d59860f75dce26da264f6536334dcbc7957f59d7038ed63579 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem thirdColumnValue type b8b4d5d33bea265ea2ecd3f853747131c33720476988f9c334d99870a3ef06fb value a24ca672e9ec170e2c1ec7ecc6fc601a42968e22df4d40ca9142d39dfee0567a axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem rowProduct type 21d941a2cc044a2be9d316444fcf44287b9eec94b9451c899353e2d55f828e83 value a771667897b54f12f2a6a4effe31c68f51370cd782440acc95bcf3783c0b39e6 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem columnProduct type 8f519c6252a4fca69b1823be7bcf074564238eb011ac45abd30d2a14b40cd326 value c7b736cb88e779760c9b293b1d49cd1656a84fd83e42ce7994486850d660bdeb axioms ['Classical.choice', 'Quot.sound', 'propext']
+  arithmetic firstRowValue 9 links 16 work
+  arithmetic secondRowValue 69 links 103 work
+  arithmetic firstColumnValue 5 links 10 work
+  arithmetic secondColumnValue 44 links 69 work
+  arithmetic thirdColumnValue 5 links 10 work
+  arithmetic rowProduct 125 links 187 work
+  arithmetic columnProduct 108 links 164 work
+ok
+test_changed_orders (tests.qualification_mx01.Rectangular.test_changed_orders) ...   Lean rejected 'value i ↦ ∑ j < n, A(i, j) + u(j)' 'act m n A u i'
+  Lean rejected 'value j ↦ i ↦ A(j, i)' 'Fin n'
+  Lean rejected 'A(i, j) * u(j) + v(i)) by exchangeSums' 'Finset.sum_comm'
+  Lean rejected 'show act(m, 0, A, u) ≠ zeros(m)' 'zeros m'
+  Lean rejected 'show byRows[1] = 1' 'byRows'
+  Lean rejected 'value transpose(2, 3, cons(lowerRow, cons(upperRow, empty)))' 'byColumns'
+  Lean rejected 'show byColumns[2] = 4' '= 4'
+  Lean rejected '1 * byColumns[1]' 'byColumns'
+  Lean rejected 'show dot(2, byRows, weights) = 7' '8 = 7'
+ok
+test_editor_orders (tests.qualification_mx01.Rectangular.test_editor_orders) ...   position i on m {'start': {'line': 114, 'character': 9}, 'end': {'line': 114, 'character': 48}}
+  position j on n {'start': {'line': 114, 'character': 18}, 'end': {'line': 114, 'character': 48}}
+  position j on n {'start': {'line': 115, 'character': 9}, 'end': {'line': 115, 'character': 48}}
+  position i on m {'start': {'line': 115, 'character': 18}, 'end': {'line': 115, 'character': 48}}
+ok
+test_exchanged_sums (tests.qualification_mx01.Rectangular.test_exchanged_sums) ...   Lath.definition Rectangular.act type 7522c4cd4bf965d14bb2e588d13c2afb6de88289b1348ab7a8030153d0f86c14 value b308a63297670e5c609de150c7b953569a168aed90987c10b4dfbba5595f8952 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.transpose type cd5b3ba075b36eeba2e64ce327cc290671481b885968953cdfb3686ad5a091c0 value 3097eaf0edcdfe8cccceda88ace0be24fb3cb803e9346eeb2c923c3d5190ecd7 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.rowDot type 6e4760932288d30530db132452bfdf8c35309c24aa0da1aaef721edfc8589a61 value 6d1b2fe086b7f346e408088e93f7f8ba6f30904988a6fc2a9a6d66a552695966 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.column type 9835415d44c4ebf98904225a435f4f96dff8f52fcc2b013f6a6fd90e44210a18 value 4b09ba56c3bb4925fc60e381224db0ecefe5254dfed65fdc5fa1eda760aa4cef axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.twice type 3fb285f874d790b1c6490d3428fd10331336e9d18a6d58428fdabf62c66f8e0b value f1d1e3cb57d07a0f757bc87d0ba3cca48775096743fe49c932998f42b3219097 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.expandRows type adf2b380dac92750757a053b8491e4dfbdd5c091d2b8277e633dc717a74d2b0c value 3581214079cf9b5afade3f023296c8ca954a5b3787ca75c29dd377601bf08798 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.rearrange type ecf37395fff02890ea44e3ccef91a0afa8db637b9f0e5fe2a058619616a1cfc8 value fb8884e37a9c524f0836e1d0e1c955e6af93d4df3fcd46f4caf67b3a0374b58f axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.collectColumns type c07ab60d73968357c4b226bf9d762116b334f75032e08a8513c2987916d381b4 value 8a06b626dd2911eaee588281c18d0b742ef1e338edeed8893fd25b841a0d892c axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.transposeDot type ea41601d15c23720648571e6813a735256eafc8c3dcb1a266782592869a77727 value 1f716b1ea377c0b229659e56ec6fc7173181f04e9b1cb69d6ac7c1b1e924e8e0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.noRows type e1240c699542de2fe11114ea1e405c524b6a01434c70e6c7a68f1d5ac016807b value 4648076f05056887e43938984e831984fd52dae41e1e9bce02c9e058f44ee16d axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.noColumns type daaa5efbb594fd9ac611641e1ef0f50c43dba5c2a7b8509d4c3f54b215dafb8c value bf3d01a34db18c8f02de63d8880a9ef7f4d915402f7748ec5477f79a717007ff axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.act type 7522c4cd4bf965d14bb2e588d13c2afb6de88289b1348ab7a8030153d0f86c14 value b308a63297670e5c609de150c7b953569a168aed90987c10b4dfbba5595f8952 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.transpose type cd5b3ba075b36eeba2e64ce327cc290671481b885968953cdfb3686ad5a091c0 value 3097eaf0edcdfe8cccceda88ace0be24fb3cb803e9346eeb2c923c3d5190ecd7 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.rowDot type 6e4760932288d30530db132452bfdf8c35309c24aa0da1aaef721edfc8589a61 value 6d1b2fe086b7f346e408088e93f7f8ba6f30904988a6fc2a9a6d66a552695966 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.column type 9835415d44c4ebf98904225a435f4f96dff8f52fcc2b013f6a6fd90e44210a18 value 4b09ba56c3bb4925fc60e381224db0ecefe5254dfed65fdc5fa1eda760aa4cef axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.twice type 3fb285f874d790b1c6490d3428fd10331336e9d18a6d58428fdabf62c66f8e0b value f1d1e3cb57d07a0f757bc87d0ba3cca48775096743fe49c932998f42b3219097 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.expandRows type adf2b380dac92750757a053b8491e4dfbdd5c091d2b8277e633dc717a74d2b0c value 3581214079cf9b5afade3f023296c8ca954a5b3787ca75c29dd377601bf08798 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.rearrange type ecf37395fff02890ea44e3ccef91a0afa8db637b9f0e5fe2a058619616a1cfc8 value fb8884e37a9c524f0836e1d0e1c955e6af93d4df3fcd46f4caf67b3a0374b58f axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.collectColumns type c07ab60d73968357c4b226bf9d762116b334f75032e08a8513c2987916d381b4 value 8a06b626dd2911eaee588281c18d0b742ef1e338edeed8893fd25b841a0d892c axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.transposeDot type ea41601d15c23720648571e6813a735256eafc8c3dcb1a266782592869a77727 value 1f716b1ea377c0b229659e56ec6fc7173181f04e9b1cb69d6ac7c1b1e924e8e0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.noRows type e1240c699542de2fe11114ea1e405c524b6a01434c70e6c7a68f1d5ac016807b value 4648076f05056887e43938984e831984fd52dae41e1e9bce02c9e058f44ee16d axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.noColumns type daaa5efbb594fd9ac611641e1ef0f50c43dba5c2a7b8509d4c3f54b215dafb8c value bf3d01a34db18c8f02de63d8880a9ef7f4d915402f7748ec5477f79a717007ff axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.act type 7522c4cd4bf965d14bb2e588d13c2afb6de88289b1348ab7a8030153d0f86c14 value b308a63297670e5c609de150c7b953569a168aed90987c10b4dfbba5595f8952 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.transpose type cd5b3ba075b36eeba2e64ce327cc290671481b885968953cdfb3686ad5a091c0 value 3097eaf0edcdfe8cccceda88ace0be24fb3cb803e9346eeb2c923c3d5190ecd7 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.rowDot type 6e4760932288d30530db132452bfdf8c35309c24aa0da1aaef721edfc8589a61 value 6d1b2fe086b7f346e408088e93f7f8ba6f30904988a6fc2a9a6d66a552695966 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.column type 9835415d44c4ebf98904225a435f4f96dff8f52fcc2b013f6a6fd90e44210a18 value 4b09ba56c3bb4925fc60e381224db0ecefe5254dfed65fdc5fa1eda760aa4cef axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.twice type 3fb285f874d790b1c6490d3428fd10331336e9d18a6d58428fdabf62c66f8e0b value f1d1e3cb57d07a0f757bc87d0ba3cca48775096743fe49c932998f42b3219097 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.expandRows type adf2b380dac92750757a053b8491e4dfbdd5c091d2b8277e633dc717a74d2b0c value 3581214079cf9b5afade3f023296c8ca954a5b3787ca75c29dd377601bf08798 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.rearrange type ecf37395fff02890ea44e3ccef91a0afa8db637b9f0e5fe2a058619616a1cfc8 value fb8884e37a9c524f0836e1d0e1c955e6af93d4df3fcd46f4caf67b3a0374b58f axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.collectColumns type c07ab60d73968357c4b226bf9d762116b334f75032e08a8513c2987916d381b4 value 8a06b626dd2911eaee588281c18d0b742ef1e338edeed8893fd25b841a0d892c axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.transposeDot type ea41601d15c23720648571e6813a735256eafc8c3dcb1a266782592869a77727 value 1f716b1ea377c0b229659e56ec6fc7173181f04e9b1cb69d6ac7c1b1e924e8e0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.noRows type e1240c699542de2fe11114ea1e405c524b6a01434c70e6c7a68f1d5ac016807b value 4648076f05056887e43938984e831984fd52dae41e1e9bce02c9e058f44ee16d axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.noColumns type daaa5efbb594fd9ac611641e1ef0f50c43dba5c2a7b8509d4c3f54b215dafb8c value bf3d01a34db18c8f02de63d8880a9ef7f4d915402f7748ec5477f79a717007ff axioms ['Classical.choice', 'Quot.sound', 'propext']
+  sum i < m then j < n, exchanged to j < n then i < m
+  transpose twice is the original matrix, empty rows and columns both checked
+ok
+test_incompatible_width (tests.qualification_mx01.Rectangular.test_incompatible_width) ...   incompatible u axis None expected 3 found 2
+  incompatible A axis 2 expected 3 found 4
+  incompatible A axis 1 expected 2 found 5
+  reverse reader and Lean both reject Fin 2 in place of Fin 3
+  reverse reader and Lean both reject Fin 2 → Fin 4 in place of Fin 2 → Fin 3
+ok
+test_library_identity (tests.qualification_mx01.Rectangular.test_library_identity) ...   Lath.theorem MatrixComparison.action type 9641b38ecbc35dfe641a30261b9cfd719dd5bb0232d7a5e341a96f865ee443e2 value 7e94d2b95d4ea89848986b787ec7412716a71bdc1f0ed4b80893873b593f2e57 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem MatrixComparison.flip type 760f155e0dbe0f708de08e43537e6e7f96e729cdc42247014bf20244a689c9f5 value bf89abb9246baaf6b14423d47a5474dc7c69e33b48d91d4dafaf72a1985245a7 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem MatrixComparison.byLibrary type bdaad0f0593bdf4aaa39308ffd190cd396d80e08a56ee80b848951a343e8cc8a value 76bab395913abc82c1987f3ff9f80c2ee5df0ec31ea13b24080b4c623a4c2512 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem MatrixComparison.byCoordinates type e3ee27d3efab58365b6ff6c811cc8d5e9622b44922f52b64a6ab79abe2a6bf1b value f5ad1bd8c5c683a9e43ad851150229ba9b93f8889cab96a21d169c252c10b3ac axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem MatrixComparison.action type 9641b38ecbc35dfe641a30261b9cfd719dd5bb0232d7a5e341a96f865ee443e2 value 7e94d2b95d4ea89848986b787ec7412716a71bdc1f0ed4b80893873b593f2e57 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem MatrixComparison.flip type 760f155e0dbe0f708de08e43537e6e7f96e729cdc42247014bf20244a689c9f5 value bf89abb9246baaf6b14423d47a5474dc7c69e33b48d91d4dafaf72a1985245a7 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem MatrixComparison.byLibrary type bdaad0f0593bdf4aaa39308ffd190cd396d80e08a56ee80b848951a343e8cc8a value 76bab395913abc82c1987f3ff9f80c2ee5df0ec31ea13b24080b4c623a4c2512 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem MatrixComparison.byCoordinates type e3ee27d3efab58365b6ff6c811cc8d5e9622b44922f52b64a6ab79abe2a6bf1b value f5ad1bd8c5c683a9e43ad851150229ba9b93f8889cab96a21d169c252c10b3ac axioms ['Classical.choice', 'Quot.sound', 'propext']
+  compared byLibrary via Matrix.dotProduct_mulVec
+  compared byCoordinates via Rectangular.transposeDot
+ok
+test_rectangular_example (tests.qualification_mx01.Rectangular.test_rectangular_example) ...   Lath.definition Rectangular.upperRow type a565581aa9e548659f8e4bfc463f2c386b7da03329f77bee6f6eb13a0b30fad6 value e63111ead8df70319e3f35a18ee0d6ad647f1d59eed9c0cf3cb1b7264e955a16 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.lowerRow type a565581aa9e548659f8e4bfc463f2c386b7da03329f77bee6f6eb13a0b30fad6 value 51460af4503d6d6e2c7c51c97d520d12b7aa61a2d8a6a07d558b23b6104f2b76 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.table type 8ffc589faa1787d858335f0dda9880f4bef626f97fc804ddfcce3d2ec1d54177 value ca843188ba5053a42b4d74a1dd3e0f9a9e706367fb8918e4ace3f95fe59fb083 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.vector type a565581aa9e548659f8e4bfc463f2c386b7da03329f77bee6f6eb13a0b30fad6 value 2172b20fc460e8ab41c8083a73c1bb5357450d426b42d20a17d04c3d90f779bd axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.weights type 1a8192d5a834787023914c5319573a4135151a11664f440113cca5213ff937fb value 1c88c849c27ff67828bfcb695b4d5ec3fe31b24140b3be5f27be916884d548b3 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.byRows type 1a8192d5a834787023914c5319573a4135151a11664f440113cca5213ff937fb value c1c8a58ef00ac5c55029d4de36c623bb4fc4b56d4659d202ffc5af439cd9483d axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.swapped type 05123a65909b96084999e2256f0c707b46745ce685235e6131fd513586ab87cb value 0eb6fd56bc673cac8896c94bee18ba1a412f58d0630535a27b0d3cebd0ac2acc axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.byColumns type a565581aa9e548659f8e4bfc463f2c386b7da03329f77bee6f6eb13a0b30fad6 value adccb5acdb34403d3e3ff0380c47ff163193d03663356b36b3f9b75fe5c14568 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.upperValue type 5e39b5204ac4b8c3c8ff825025c59ecf04b61e9f6d65dc62ca5bf60a7b8d2879 value 27ebee08f3aee95932417832b6ead186d12e68524e2f2416d97ab6cb4d09d172 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.lowerValue type 54183ad8d5b724c04f90440fd814a6eb6a62df89be5184bfe25d3d7b32db42a0 value c7789e4300926dc4bf173cef33c42482f5cfe00d095f96e7aa6d483b78de0d68 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.leftValue type ab7fdf39df269f918aad574d3214d55380306832d84ed7f8c84e9cf50058d2ba value 7fa221c4dae59ab953939bc8ac3eb750136641a07eda0b094d491ace79581ba4 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.middleValue type e95fddebfd8c1be3bc398b1093fe37ab39177bcafebc71e63ced3aa033cbda81 value c7837c3e8752f7e19d9906b8db7aba36364243b7d5e49c17adca0fb02c6d5110 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.rightValue type 63b0a7519f52add3911b7afd1cd3955a30718351807a3eccd0c69a0b9250dd5d value 06ccf0411fff5ac91ee02383ac9644ba35df146cf81546e7acf1b6376dd8573f axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.rowTotal type d95d1c3db135ce4c30778d681e0abd3e7254f4f5b5c6d35540a9f7109a2ef8c7 value 613f57a5a6b77cc5635b8a3469e953a6af00500ea0f3fa2de1988e6054abca16 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.columnTotal type dbab15dce494a6719d050791b295287217b91193f8f7c97160657cf200e6a139 value 7815ba5cb4e3680c18fdfe8ec565cb3ffa627bf218a8087f23722a87dba99f98 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.checkTranspose type c574a6cfb6832fe16541c7d78ba588251c6332b2306b8f8e90370f38bcbc6334 value fe0cffc698ab847935de7ba713d4617c718febfa0bcd7372438eea8b09e0d853 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.upperRow._proof_1 type 7ca07b92db2d94741ed890c920503291aa1e089e19f0465bd48d3f2c5d48417e value e97e13f3b333b21e1b1c8269a3d499019aa12b31a1333b299ce1e50ee746a806 axioms []
+  Lath.theorem Rectangular.lowerRow._proof_2 type 134401d7069597717527a5554a59d81e6f87297cc659db8a549b1699c339312a value e32ca15f464c8358f554f24d3e3f78822e707a9c4f145b617ea23695a9507d59 axioms []
+  Lath.definition Rectangular.upperRow type a565581aa9e548659f8e4bfc463f2c386b7da03329f77bee6f6eb13a0b30fad6 value e63111ead8df70319e3f35a18ee0d6ad647f1d59eed9c0cf3cb1b7264e955a16 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.lowerRow type a565581aa9e548659f8e4bfc463f2c386b7da03329f77bee6f6eb13a0b30fad6 value 51460af4503d6d6e2c7c51c97d520d12b7aa61a2d8a6a07d558b23b6104f2b76 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.table type 8ffc589faa1787d858335f0dda9880f4bef626f97fc804ddfcce3d2ec1d54177 value ca843188ba5053a42b4d74a1dd3e0f9a9e706367fb8918e4ace3f95fe59fb083 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.vector type a565581aa9e548659f8e4bfc463f2c386b7da03329f77bee6f6eb13a0b30fad6 value 2172b20fc460e8ab41c8083a73c1bb5357450d426b42d20a17d04c3d90f779bd axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.weights type 1a8192d5a834787023914c5319573a4135151a11664f440113cca5213ff937fb value 1c88c849c27ff67828bfcb695b4d5ec3fe31b24140b3be5f27be916884d548b3 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.byRows type 1a8192d5a834787023914c5319573a4135151a11664f440113cca5213ff937fb value c1c8a58ef00ac5c55029d4de36c623bb4fc4b56d4659d202ffc5af439cd9483d axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.swapped type 05123a65909b96084999e2256f0c707b46745ce685235e6131fd513586ab87cb value 0eb6fd56bc673cac8896c94bee18ba1a412f58d0630535a27b0d3cebd0ac2acc axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.byColumns type a565581aa9e548659f8e4bfc463f2c386b7da03329f77bee6f6eb13a0b30fad6 value adccb5acdb34403d3e3ff0380c47ff163193d03663356b36b3f9b75fe5c14568 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.upperValue type 5e39b5204ac4b8c3c8ff825025c59ecf04b61e9f6d65dc62ca5bf60a7b8d2879 value 27ebee08f3aee95932417832b6ead186d12e68524e2f2416d97ab6cb4d09d172 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.lowerValue type 54183ad8d5b724c04f90440fd814a6eb6a62df89be5184bfe25d3d7b32db42a0 value c7789e4300926dc4bf173cef33c42482f5cfe00d095f96e7aa6d483b78de0d68 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.leftValue type ab7fdf39df269f918aad574d3214d55380306832d84ed7f8c84e9cf50058d2ba value 7fa221c4dae59ab953939bc8ac3eb750136641a07eda0b094d491ace79581ba4 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.middleValue type e95fddebfd8c1be3bc398b1093fe37ab39177bcafebc71e63ced3aa033cbda81 value c7837c3e8752f7e19d9906b8db7aba36364243b7d5e49c17adca0fb02c6d5110 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.rightValue type 63b0a7519f52add3911b7afd1cd3955a30718351807a3eccd0c69a0b9250dd5d value 06ccf0411fff5ac91ee02383ac9644ba35df146cf81546e7acf1b6376dd8573f axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.rowTotal type d95d1c3db135ce4c30778d681e0abd3e7254f4f5b5c6d35540a9f7109a2ef8c7 value 613f57a5a6b77cc5635b8a3469e953a6af00500ea0f3fa2de1988e6054abca16 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.columnTotal type dbab15dce494a6719d050791b295287217b91193f8f7c97160657cf200e6a139 value 7815ba5cb4e3680c18fdfe8ec565cb3ffa627bf218a8087f23722a87dba99f98 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.checkTranspose type c574a6cfb6832fe16541c7d78ba588251c6332b2306b8f8e90370f38bcbc6334 value fe0cffc698ab847935de7ba713d4617c718febfa0bcd7372438eea8b09e0d853 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.upperRow._proof_1 type 7ca07b92db2d94741ed890c920503291aa1e089e19f0465bd48d3f2c5d48417e value e97e13f3b333b21e1b1c8269a3d499019aa12b31a1333b299ce1e50ee746a806 axioms []
+  Lath.theorem Rectangular.lowerRow._proof_2 type 134401d7069597717527a5554a59d81e6f87297cc659db8a549b1699c339312a value e32ca15f464c8358f554f24d3e3f78822e707a9c4f145b617ea23695a9507d59 axioms []
+  Lath.definition Rectangular.upperRow type a565581aa9e548659f8e4bfc463f2c386b7da03329f77bee6f6eb13a0b30fad6 value e63111ead8df70319e3f35a18ee0d6ad647f1d59eed9c0cf3cb1b7264e955a16 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.lowerRow type a565581aa9e548659f8e4bfc463f2c386b7da03329f77bee6f6eb13a0b30fad6 value 51460af4503d6d6e2c7c51c97d520d12b7aa61a2d8a6a07d558b23b6104f2b76 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.table type 8ffc589faa1787d858335f0dda9880f4bef626f97fc804ddfcce3d2ec1d54177 value ca843188ba5053a42b4d74a1dd3e0f9a9e706367fb8918e4ace3f95fe59fb083 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.vector type a565581aa9e548659f8e4bfc463f2c386b7da03329f77bee6f6eb13a0b30fad6 value 2172b20fc460e8ab41c8083a73c1bb5357450d426b42d20a17d04c3d90f779bd axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.weights type 1a8192d5a834787023914c5319573a4135151a11664f440113cca5213ff937fb value 1c88c849c27ff67828bfcb695b4d5ec3fe31b24140b3be5f27be916884d548b3 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.byRows type 1a8192d5a834787023914c5319573a4135151a11664f440113cca5213ff937fb value c1c8a58ef00ac5c55029d4de36c623bb4fc4b56d4659d202ffc5af439cd9483d axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.swapped type 05123a65909b96084999e2256f0c707b46745ce685235e6131fd513586ab87cb value 0eb6fd56bc673cac8896c94bee18ba1a412f58d0630535a27b0d3cebd0ac2acc axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Rectangular.byColumns type a565581aa9e548659f8e4bfc463f2c386b7da03329f77bee6f6eb13a0b30fad6 value adccb5acdb34403d3e3ff0380c47ff163193d03663356b36b3f9b75fe5c14568 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.upperValue type 5e39b5204ac4b8c3c8ff825025c59ecf04b61e9f6d65dc62ca5bf60a7b8d2879 value 27ebee08f3aee95932417832b6ead186d12e68524e2f2416d97ab6cb4d09d172 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.lowerValue type 54183ad8d5b724c04f90440fd814a6eb6a62df89be5184bfe25d3d7b32db42a0 value c7789e4300926dc4bf173cef33c42482f5cfe00d095f96e7aa6d483b78de0d68 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.leftValue type ab7fdf39df269f918aad574d3214d55380306832d84ed7f8c84e9cf50058d2ba value 7fa221c4dae59ab953939bc8ac3eb750136641a07eda0b094d491ace79581ba4 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.middleValue type e95fddebfd8c1be3bc398b1093fe37ab39177bcafebc71e63ced3aa033cbda81 value c7837c3e8752f7e19d9906b8db7aba36364243b7d5e49c17adca0fb02c6d5110 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.rightValue type 63b0a7519f52add3911b7afd1cd3955a30718351807a3eccd0c69a0b9250dd5d value 06ccf0411fff5ac91ee02383ac9644ba35df146cf81546e7acf1b6376dd8573f axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.rowTotal type d95d1c3db135ce4c30778d681e0abd3e7254f4f5b5c6d35540a9f7109a2ef8c7 value 613f57a5a6b77cc5635b8a3469e953a6af00500ea0f3fa2de1988e6054abca16 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.columnTotal type dbab15dce494a6719d050791b295287217b91193f8f7c97160657cf200e6a139 value 7815ba5cb4e3680c18fdfe8ec565cb3ffa627bf218a8087f23722a87dba99f98 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.checkTranspose type c574a6cfb6832fe16541c7d78ba588251c6332b2306b8f8e90370f38bcbc6334 value fe0cffc698ab847935de7ba713d4617c718febfa0bcd7372438eea8b09e0d853 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Rectangular.upperRow._proof_1 type 7ca07b92db2d94741ed890c920503291aa1e089e19f0465bd48d3f2c5d48417e value e97e13f3b333b21e1b1c8269a3d499019aa12b31a1333b299ce1e50ee746a806 axioms []
+  Lath.theorem Rectangular.lowerRow._proof_2 type 134401d7069597717527a5554a59d81e6f87297cc659db8a549b1699c339312a value e32ca15f464c8358f554f24d3e3f78822e707a9c4f145b617ea23695a9507d59 axioms []
+  checked Rectangular.byRows [1, 6]
+  checked Rectangular.byColumns [2, 5, 3]
+  the two independent products agree at 8
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 157.190s
+
+OK
+Report SHA-256 8d773bb4a7b6ee936eb68f9d0878d78fd7903f02fdae8c1382d84e258ca63e60

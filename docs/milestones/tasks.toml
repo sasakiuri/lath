@@ -1301,12 +1301,12 @@ title = "Apply rectangular matrices and their transposes"
 priority = "P2"
 milestone = "v0.24"
 dependencies = ["VE01"]
-status = "In Progress"
+status = "Done"
 acceptance = "Check matrix-vector multiplication over finite row and column types. Prove ⟨Au,v⟩ = ⟨u,Aᵀv⟩ by exchanging finite sums. Include a two-by-three matrix, its transpose and an incompatible input. Report both dimensions on failure."
 verify = "python3 tools/qualify.py run MX01"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base ce0a9828043613abc60f47d851b6f3c178807f9d. Check rectangular matrix action and the transposed inner product by swapping finite sums. Include independent coordinate values and wrong row and column sizes."
+evidence = "docs/evidence/MX01.md"
+commit = "412e7a31831e3cdd39f1608501329cc625c17655"
+issues = "Two summation orders and Mathlib agree. Both sides give 8 for the two-by-three example. Wrong row and column sizes fail at the argument."
 weight = 5
 
 [[task]]
@@ -1315,12 +1315,12 @@ title = "Prove the least squares normal equation criterion"
 priority = "P2"
 milestone = "v0.24"
 dependencies = ["MX01", "VE02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Given Aᵀ(b - Au) = 0 prove that u minimizes squared residual norm and that an injective A makes it unique. Specialize to one column. For A = [1 1] and b = 1 check the two distinct solutions (1,0) and (0,1)."
 verify = "python3 tools/qualify.py run MX02"
 evidence = ""
 commit = ""
-issues = "Start from a supplied solution. Existence and numerical solution of general systems are outside this milestone."
+issues = "Codex on work at /workspace/lath, base 412e7a31831e3cdd39f1608501329cc625c17655. Use a supplied normal solution to prove minimality, equality of fits and uniqueness under injectivity. Recover one column and check the explicit rank-deficient pair."
 weight = 5
 
 [[task]]
