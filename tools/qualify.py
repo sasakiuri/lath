@@ -1714,6 +1714,30 @@ SUITES["LS02"] = Suite(
 )
 
 
+VECTOR_INPUTS = (
+    *FINITE_INPUTS, "tests/formal_fit.py",
+    "docs/milestones/Vectors.lath", "docs/milestones/Vectors.lean",
+    "tests/formal/DotComparison.lean", "tests/formal/MixedDimensions.lath",
+)
+VECTOR_BINARIES = (
+    *FINITE_BINARIES,
+    ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Data/Matrix/Mul.olean",
+)
+
+
+SUITES["VE01"] = Suite(
+    "tests.qualification_ve01",
+    (
+        "Vectors.test_changed_coordinates",
+        "Vectors.test_coordinate_laws",
+        "Vectors.test_dimension_conflict",
+        "Vectors.test_editor_dimensions",
+        "Vectors.test_library_agreement",
+    ),
+    VECTOR_INPUTS, binaries=VECTOR_BINARIES, executables=("lean", "lake", "git"),
+)
+
+
 SUITES["ST01"] = Suite(
     "tests.qualification_st01",
     (
