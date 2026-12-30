@@ -1,11 +1,11 @@
   module Polynomials source 2e98fbbbb1609262929fc808b74e658209f4eb9fa3a1a942edda3ac4c791c5cd
   module Polynomials source 325ea109d5c8375bb7f9800ad15aea5dfdcd3b89f5ad96ecf458127df98b08da
   module Sample.Squares source 6d99287aab8a05b3c4c26ed7a21abfb2e3b2cc63f3cf2995c375d32611ade571
-  module Sample.Squares source e25d7a4c8e17170d88fafb7d848e3208ce51fc2d68cb7cde5d2f7dbeb9c7aa97
+  module Sample.Squares source 2a012103458320e1c1e7965acf628a52455f03eb22a9219521e456d4ecef6998
   module Fit.LossChange source 181b178247570a10ae6f99fefb96e54bed7dac4cab90d7932e5c29661e2d11d0
-  module Fit.LossChange source ee20b52979f85600aaaff1cd8669a34566446489a602105a83373dd32d07150e
+  module Fit.LossChange source e885721ba29bbf1bcf91fd422f65fa7d7bbb94a652dfccbb9ff95d27e3c6c8c2
   module Fit.BestSlope source 12fc8423e248bcf1cc171852f96448244692f91a8af03a96bc579f2f5345a4ef
-  module Fit.BestSlope source a5773593f0cf2f33f124dae4ca9b116ac53e7cfcbb5ce18063c6ba867375d9cd
+  module Fit.BestSlope source 6590dbc97afb836895667ad2466f7a70ded6063186f75a4d025aa5cbae5a977c
   module SampleArithmetic source 818ec5950c773fe2b2e36355806e9dc69c45cb4de5b5349259b0306abef103f2
   module SampleArithmetic source 5a8d792c722da0d90e6d8786cf7897bdf22f8aba7377c9229cdfd9e5ecc8d99d
 test_arithmetic (tests.qualification_ls02.BestSlope.test_arithmetic) ...   Lath.theorem sumTwoSquares type b8bf4d0ea75af000a869c13ad83cb17bf17f23de2f4bb07e5e56713f715b38ed value a8ce303bb8f3a5fb9b773121c4ff0222ec67f8c257067b9deeedec7bbd6d9654 axioms ['Classical.choice', 'Quot.sound', 'propext']
@@ -43,7 +43,7 @@ test_changed_hypotheses (tests.qualification_ls02.BestSlope.test_changed_hypothe
   Lean rejected '0 ≤ energy(n, x) ∧' '0 ≤ Sample.energy'
   Lean rejected 'show cross(n, x, y) = 1' 'cross n x y = 1'
   module InspectGap source 52261b99f5fe243c6cc12f06a38e0f55ebdc6f3309cb51abb9eb125d50008903
-  unresolved positive premise [2663, 2665] with the loss gap still available
+  unresolved positive premise [2693, 2695] with the loss gap still available
 ok
 test_changed_samples (tests.qualification_ls02.BestSlope.test_changed_samples) ...   Lean rejected '= 8 / 5' 'Fit.loss 2 xTwo yTwo (4 / 5) * 5 = 8'
   Lean rejected 'energy(2, xTwo) = 5 / 4' '= 5 / 4'
@@ -212,7 +212,7 @@ test_four_samples (tests.qualification_ls02.BestSlope.test_four_samples) ...   L
 ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 193.965s
+Ran 6 tests in 207.136s
 
 OK
-Report SHA-256 62cd51e3bd650f6d05b16bceb84eb00b5f7aec77833ab14bbeaf91687a47b6fa
+Report SHA-256 46d4618d8360761f9d4cfdc3e4f9907a60ea3d1c540a3ce7cfbee0210045447c
