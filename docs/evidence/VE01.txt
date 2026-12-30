@@ -1,0 +1,102 @@
+  module Coordinates.Vectors source 236c790971bf0cc13791bf288a5048249183b7a3922fcb8696ac7d1bd7a1aecc
+  module Coordinates.Vectors source c5d8437ad8581d6b2544ae647abe8edc4ac1e22dc479add290496a454bcb23f8
+test_changed_coordinates (tests.qualification_ve01.Vectors.test_changed_coordinates) ...   Lean rejected 'value ∑ i < n, x(i) * x(i)' 'x i * x i = y i * y i'
+  Lean rejected 'dot(0, x, y) = 1' 'dot 0 x y = 1'
+  Lean rejected 'dot(n, x, z) + dot(n, x, z)' 'dot n x z + dot n x z'
+  Lean rejected 'a + dot(n, x, y)' 'a + dot n x y'
+  Lean rejected '= a * d + b * c' 'a * d + b * c'
+  Lean rejected 'pair(2, 2)) = 4' 'pair 2 2'
+ok
+test_coordinate_laws (tests.qualification_ve01.Vectors.test_coordinate_laws) ...   Lath.definition Coordinates.plus type f08919a0480956a0267ef8e3956d5d39f5b983c04c8b1e429c4a3cb7b17f4b9f value ed4797a2f1e22f559b50cccc0bc710008e0b2582cc83ac320266664bc865de3d axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Coordinates.minus type f08919a0480956a0267ef8e3956d5d39f5b983c04c8b1e429c4a3cb7b17f4b9f value 6092d919e4c48e493a00be66197a75617449e8452f791d6e09faa16b26da002c axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Coordinates.scale type b71c4c052bc9642c9efbe946c4ee9ac4500772095d4318b356efa71530f04d7f value 484a1ef89fbac31ba2c8d5950a6c7c3bf3743bac700687075da4b39e97fb0beb axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Coordinates.zeros type c2f1f36db7dde867b7aed9b05813343d3abd0c4ab573884eeee7523b5b114bb8 value f3263c044831f13a0f71f174d52b91dd5bf13c97fde73de99d78c4002a01d26f axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Coordinates.dot type a6e980c0921e8969d7b1239bcaca95b729ab308dcc51c77b250a6ac6c0bc41df value ea67d26f92ab8f5e4a67dd78b1f6f6df33acb31b2e48292c5d646df8a758cfb6 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Coordinates.lengthSquared type 05310b26e13bdbc74b81851a6f5b97dd28861d121fad50fae6a862b2a37ccdfa value c121f7d0275971b85b3029949ce835b47cb4f3cc325f92b4d80d818650f252d9 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.sameEmpty type fcc25d4b6d8ad78c81d3572854521aef4093fa21b3afb021f579b61f89446d6c value 9ba04282e449db3a1325b92f954ed1c9104817cd2bd9e6f0a942c96b42b460ce axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotEmpty type 45a4d5083346844469ab3b06b2fb025333ea4dcce3fa1cd67a09f7bb5439ff31 value 5a8ee9e0adb8300d04c530e395430266d8473bcc2024df2d40f3415ce2799c4b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.scaleZero type 55fd91379d534652b1d8ebb2afbf1fd4420e953a964ba2a19961e9db7e9ff098 value 4c0572b1ba6833083fd0e719669c690453e33fec0d16435f4936e36a9efd2bc2 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotSymmetry type 7c1913136b18304ce89490bd86e611a8015a79084e1b36521bce99bb0a9f92dc value 70804bab72cc26562de865aaa3bb873ecd9fc49963acfff14382d8992b43bee7 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotSelf type fbe1cde1576efad50fbc2f7ce12f0fd629ed2948788b5ef66f1fbc35806beeff value 374743ff500c6ce66fe8321cc8eaa2ea3bc91e3cf4021d6c7e8b4c58990a90a1 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotAddLeft type b600d2da3b506ec42930ca162a37fd16ec9163ea58727bfc1efd06c2cca5f715 value 8338cf3bdbbb2c94b38c2fc199dc78ed947f8da0ee5e315ada09750d3758bfbc axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotAddRight type eeac8f1240d5e60fdc2e6286a183d34f4c89a945315d4d940613d7ccbbc4714b value 059ee23107be38fdb5a5924cd5f5da78c2eb83b376104c4b4d570925cf8e39bf axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotSubLeft type 1d1a86f987bb27242735577795617b21df1051db7f6dfd9708e61d788cdb15c9 value 1b3303c491b7e8aac8321dd68c160dcb8b2f1d247e6a7f4a2ed5a9ee6d817f3e axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotSubRight type 621fd3dc5f0d9ebbd05af3e70e598957bd0a2e9ce794a56c569d63c6a94a4a63 value 086a90e9f321e8d2a65cb2140162d2936cc6f9171fb9317ad25e32fef1eb0c5e axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotScaleLeft type e327d2949d5a1e44d214374b13f0c21566c33be000ef399500d4ba809a584b61 value f7a883b74a6454eb60bd3c51b2adf9248ac0e13663eda44047fca95551ee35fd axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotScaleRight type e073986a3b2c6299d9bf27e1782722be83371c2f762d41f5c9b547c83a61870b value c725b43be63e937af70d434e44ea521426cd390b95baf41b44332f183fcf01ee axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Coordinates.pair type d303667e5fb5f9c724864e3b4eeb7c18cdceb562dfb2a36e25579f4e2618fa4b value 1bd2848d636302af59875c64d3e099d2174bbf9183aa485c41d83d51ba9b0fb0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotPair type a1674f3fd4f2b1fb5fb71bef7331afc045a0b81b1d67644f1374e924fe1a4f3d value 572c41b0256cb3299f97a79d9a7f9e75a9884ea6c1283610b13087e380bc8638 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.swappedPair type 2db045c5ed04aa123f49636fbded9923a3cc6c96d380fa2570a85f3f7f42cf0f value a5b2854504104928ee1bb9c894267f503bb2346df9721b6efe0af02533bde405 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Coordinates.plus type f08919a0480956a0267ef8e3956d5d39f5b983c04c8b1e429c4a3cb7b17f4b9f value ed4797a2f1e22f559b50cccc0bc710008e0b2582cc83ac320266664bc865de3d axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Coordinates.minus type f08919a0480956a0267ef8e3956d5d39f5b983c04c8b1e429c4a3cb7b17f4b9f value 6092d919e4c48e493a00be66197a75617449e8452f791d6e09faa16b26da002c axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Coordinates.scale type b71c4c052bc9642c9efbe946c4ee9ac4500772095d4318b356efa71530f04d7f value 484a1ef89fbac31ba2c8d5950a6c7c3bf3743bac700687075da4b39e97fb0beb axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Coordinates.zeros type c2f1f36db7dde867b7aed9b05813343d3abd0c4ab573884eeee7523b5b114bb8 value f3263c044831f13a0f71f174d52b91dd5bf13c97fde73de99d78c4002a01d26f axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Coordinates.dot type a6e980c0921e8969d7b1239bcaca95b729ab308dcc51c77b250a6ac6c0bc41df value ea67d26f92ab8f5e4a67dd78b1f6f6df33acb31b2e48292c5d646df8a758cfb6 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Coordinates.lengthSquared type 05310b26e13bdbc74b81851a6f5b97dd28861d121fad50fae6a862b2a37ccdfa value c121f7d0275971b85b3029949ce835b47cb4f3cc325f92b4d80d818650f252d9 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.sameEmpty type fcc25d4b6d8ad78c81d3572854521aef4093fa21b3afb021f579b61f89446d6c value 9ba04282e449db3a1325b92f954ed1c9104817cd2bd9e6f0a942c96b42b460ce axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotEmpty type 45a4d5083346844469ab3b06b2fb025333ea4dcce3fa1cd67a09f7bb5439ff31 value 5a8ee9e0adb8300d04c530e395430266d8473bcc2024df2d40f3415ce2799c4b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.scaleZero type 55fd91379d534652b1d8ebb2afbf1fd4420e953a964ba2a19961e9db7e9ff098 value 4c0572b1ba6833083fd0e719669c690453e33fec0d16435f4936e36a9efd2bc2 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotSymmetry type 7c1913136b18304ce89490bd86e611a8015a79084e1b36521bce99bb0a9f92dc value 70804bab72cc26562de865aaa3bb873ecd9fc49963acfff14382d8992b43bee7 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotSelf type fbe1cde1576efad50fbc2f7ce12f0fd629ed2948788b5ef66f1fbc35806beeff value 374743ff500c6ce66fe8321cc8eaa2ea3bc91e3cf4021d6c7e8b4c58990a90a1 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotAddLeft type b600d2da3b506ec42930ca162a37fd16ec9163ea58727bfc1efd06c2cca5f715 value 8338cf3bdbbb2c94b38c2fc199dc78ed947f8da0ee5e315ada09750d3758bfbc axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotAddRight type eeac8f1240d5e60fdc2e6286a183d34f4c89a945315d4d940613d7ccbbc4714b value 059ee23107be38fdb5a5924cd5f5da78c2eb83b376104c4b4d570925cf8e39bf axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotSubLeft type 1d1a86f987bb27242735577795617b21df1051db7f6dfd9708e61d788cdb15c9 value 1b3303c491b7e8aac8321dd68c160dcb8b2f1d247e6a7f4a2ed5a9ee6d817f3e axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotSubRight type 621fd3dc5f0d9ebbd05af3e70e598957bd0a2e9ce794a56c569d63c6a94a4a63 value 086a90e9f321e8d2a65cb2140162d2936cc6f9171fb9317ad25e32fef1eb0c5e axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotScaleLeft type e327d2949d5a1e44d214374b13f0c21566c33be000ef399500d4ba809a584b61 value f7a883b74a6454eb60bd3c51b2adf9248ac0e13663eda44047fca95551ee35fd axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotScaleRight type e073986a3b2c6299d9bf27e1782722be83371c2f762d41f5c9b547c83a61870b value c725b43be63e937af70d434e44ea521426cd390b95baf41b44332f183fcf01ee axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Coordinates.pair type d303667e5fb5f9c724864e3b4eeb7c18cdceb562dfb2a36e25579f4e2618fa4b value 1bd2848d636302af59875c64d3e099d2174bbf9183aa485c41d83d51ba9b0fb0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotPair type a1674f3fd4f2b1fb5fb71bef7331afc045a0b81b1d67644f1374e924fe1a4f3d value 572c41b0256cb3299f97a79d9a7f9e75a9884ea6c1283610b13087e380bc8638 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.swappedPair type 2db045c5ed04aa123f49636fbded9923a3cc6c96d380fa2570a85f3f7f42cf0f value a5b2854504104928ee1bb9c894267f503bb2346df9721b6efe0af02533bde405 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Coordinates.plus type f08919a0480956a0267ef8e3956d5d39f5b983c04c8b1e429c4a3cb7b17f4b9f value ed4797a2f1e22f559b50cccc0bc710008e0b2582cc83ac320266664bc865de3d axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Coordinates.minus type f08919a0480956a0267ef8e3956d5d39f5b983c04c8b1e429c4a3cb7b17f4b9f value 6092d919e4c48e493a00be66197a75617449e8452f791d6e09faa16b26da002c axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Coordinates.scale type b71c4c052bc9642c9efbe946c4ee9ac4500772095d4318b356efa71530f04d7f value 484a1ef89fbac31ba2c8d5950a6c7c3bf3743bac700687075da4b39e97fb0beb axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Coordinates.zeros type c2f1f36db7dde867b7aed9b05813343d3abd0c4ab573884eeee7523b5b114bb8 value f3263c044831f13a0f71f174d52b91dd5bf13c97fde73de99d78c4002a01d26f axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Coordinates.dot type a6e980c0921e8969d7b1239bcaca95b729ab308dcc51c77b250a6ac6c0bc41df value ea67d26f92ab8f5e4a67dd78b1f6f6df33acb31b2e48292c5d646df8a758cfb6 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Coordinates.lengthSquared type 05310b26e13bdbc74b81851a6f5b97dd28861d121fad50fae6a862b2a37ccdfa value c121f7d0275971b85b3029949ce835b47cb4f3cc325f92b4d80d818650f252d9 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.sameEmpty type fcc25d4b6d8ad78c81d3572854521aef4093fa21b3afb021f579b61f89446d6c value 9ba04282e449db3a1325b92f954ed1c9104817cd2bd9e6f0a942c96b42b460ce axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotEmpty type 45a4d5083346844469ab3b06b2fb025333ea4dcce3fa1cd67a09f7bb5439ff31 value 5a8ee9e0adb8300d04c530e395430266d8473bcc2024df2d40f3415ce2799c4b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.scaleZero type 55fd91379d534652b1d8ebb2afbf1fd4420e953a964ba2a19961e9db7e9ff098 value 4c0572b1ba6833083fd0e719669c690453e33fec0d16435f4936e36a9efd2bc2 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotSymmetry type 7c1913136b18304ce89490bd86e611a8015a79084e1b36521bce99bb0a9f92dc value 70804bab72cc26562de865aaa3bb873ecd9fc49963acfff14382d8992b43bee7 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotSelf type fbe1cde1576efad50fbc2f7ce12f0fd629ed2948788b5ef66f1fbc35806beeff value 374743ff500c6ce66fe8321cc8eaa2ea3bc91e3cf4021d6c7e8b4c58990a90a1 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotAddLeft type b600d2da3b506ec42930ca162a37fd16ec9163ea58727bfc1efd06c2cca5f715 value 8338cf3bdbbb2c94b38c2fc199dc78ed947f8da0ee5e315ada09750d3758bfbc axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotAddRight type eeac8f1240d5e60fdc2e6286a183d34f4c89a945315d4d940613d7ccbbc4714b value 059ee23107be38fdb5a5924cd5f5da78c2eb83b376104c4b4d570925cf8e39bf axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotSubLeft type 1d1a86f987bb27242735577795617b21df1051db7f6dfd9708e61d788cdb15c9 value 1b3303c491b7e8aac8321dd68c160dcb8b2f1d247e6a7f4a2ed5a9ee6d817f3e axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotSubRight type 621fd3dc5f0d9ebbd05af3e70e598957bd0a2e9ce794a56c569d63c6a94a4a63 value 086a90e9f321e8d2a65cb2140162d2936cc6f9171fb9317ad25e32fef1eb0c5e axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotScaleLeft type e327d2949d5a1e44d214374b13f0c21566c33be000ef399500d4ba809a584b61 value f7a883b74a6454eb60bd3c51b2adf9248ac0e13663eda44047fca95551ee35fd axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotScaleRight type e073986a3b2c6299d9bf27e1782722be83371c2f762d41f5c9b547c83a61870b value c725b43be63e937af70d434e44ea521426cd390b95baf41b44332f183fcf01ee axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Coordinates.pair type d303667e5fb5f9c724864e3b4eeb7c18cdceb562dfb2a36e25579f4e2618fa4b value 1bd2848d636302af59875c64d3e099d2174bbf9183aa485c41d83d51ba9b0fb0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.dotPair type a1674f3fd4f2b1fb5fb71bef7331afc045a0b81b1d67644f1374e924fe1a4f3d value 572c41b0256cb3299f97a79d9a7f9e75a9884ea6c1283610b13087e380bc8638 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Coordinates.swappedPair type 2db045c5ed04aa123f49636fbded9923a3cc6c96d380fa2570a85f3f7f42cf0f value a5b2854504104928ee1bb9c894267f503bb2346df9721b6efe0af02533bde405 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  both slots Coordinates.plus add_mul Finset.sum_add_distrib
+  both slots Coordinates.minus sub_mul Finset.sum_sub_distrib
+  both slots Coordinates.scale mul_assoc Finset.mul_sum
+  empty dot product 0, (1,2) with (2,1) gives 4
+ok
+test_dimension_conflict (tests.qualification_ve01.Vectors.test_dimension_conflict) ...   both directions reject a third coordinate {'actualDimension': '3', 'code': 'family.dimension', 'expectedDimension': '2', 'message': 'Expected a family on Fin(2), found one on Fin(3).', 'span': [331, 332]}
+ok
+test_editor_dimensions (tests.qualification_ve01.Vectors.test_editor_dimensions) ...   corrected dimension clears only the argument diagnostic {'end': {'character': 19, 'line': 18}, 'start': {'character': 18, 'line': 18}}
+ok
+test_library_agreement (tests.qualification_ve01.Vectors.test_library_agreement) ...   Lath.theorem DotComparison.addition type 0f6e6a70f1c3ad9aba5616d2fdc914c9f8ffebb5d8df9a740d2f32117ca71d8d value 3b6082c5bff508626b9eaed351e5489450255e50ea89231fcd3380ecb5885e2c axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem DotComparison.subtraction type 798840bb6fbb173b3b7f95f4f7b6dee3610b582ac9c32e44b436ae5eaa1a6591 value f9efa8ca15d7003dfb7c04f4adb08fbccb525176b57a7e4b16187cf21664795a axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem DotComparison.scaling type a16ebf75c0d3146950da538dec535ed90905f0ec4343b1b08c8bbc68541ad98f value 25fafce5c2abd2073c5a45eed68f2d63c0e84bc0bcb27792eb48623e2ef5daf0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem DotComparison.product type ce4c84eb73ad91e2ac7372c17a4975ac712b3aede35b74a1ebf9cceca72cbbef value c208df7794e2912b678c3bfd28ee886aeed1f942d403f81029387cbef5c9fb2c axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem DotComparison.fromLibrary type 02f27ba7a2427c68b6fe2a3475bd68c9926bcbd4b1af6c05056c8efe4c808e8f value 3d501369d2c4f8e607c9a24fa508b5558d4fab9509e60b266afbd3ef76fbf160 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem DotComparison.toLibrary type 6b838edf5b63ced2f14023ab2221725fd063dbcdf2f8e9899d49c6d4efbf0403 value b7bf99b5c858c86531d956e2699b17364ed019c01da005c0ccef660704b8fc86 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem DotComparison.zeroDimension type 062d0f7902eb26fbd0d634ce9f1c4988750a6d962556b74bedc881ee260c1cbe value fd95317faee29f4e15558142db76a2f60b840161e3911552f344125eb8a34f4d axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem DotComparison.twoDimensions type b7f97e2dc4c1207059f963c4ee29f7a134d88b288dcde017ed3e39427a7f11b5 value 575d122ef7688c4f91e28a5eb9ebb0d74806b839fccdf50dd3fea22848ebdff5 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem DotComparison.addition type 0f6e6a70f1c3ad9aba5616d2fdc914c9f8ffebb5d8df9a740d2f32117ca71d8d value 3b6082c5bff508626b9eaed351e5489450255e50ea89231fcd3380ecb5885e2c axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem DotComparison.subtraction type 798840bb6fbb173b3b7f95f4f7b6dee3610b582ac9c32e44b436ae5eaa1a6591 value f9efa8ca15d7003dfb7c04f4adb08fbccb525176b57a7e4b16187cf21664795a axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem DotComparison.scaling type a16ebf75c0d3146950da538dec535ed90905f0ec4343b1b08c8bbc68541ad98f value 25fafce5c2abd2073c5a45eed68f2d63c0e84bc0bcb27792eb48623e2ef5daf0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem DotComparison.product type ce4c84eb73ad91e2ac7372c17a4975ac712b3aede35b74a1ebf9cceca72cbbef value c208df7794e2912b678c3bfd28ee886aeed1f942d403f81029387cbef5c9fb2c axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem DotComparison.fromLibrary type 02f27ba7a2427c68b6fe2a3475bd68c9926bcbd4b1af6c05056c8efe4c808e8f value 3d501369d2c4f8e607c9a24fa508b5558d4fab9509e60b266afbd3ef76fbf160 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem DotComparison.toLibrary type 6b838edf5b63ced2f14023ab2221725fd063dbcdf2f8e9899d49c6d4efbf0403 value b7bf99b5c858c86531d956e2699b17364ed019c01da005c0ccef660704b8fc86 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem DotComparison.zeroDimension type 062d0f7902eb26fbd0d634ce9f1c4988750a6d962556b74bedc881ee260c1cbe value fd95317faee29f4e15558142db76a2f60b840161e3911552f344125eb8a34f4d axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem DotComparison.twoDimensions type b7f97e2dc4c1207059f963c4ee29f7a134d88b288dcde017ed3e39427a7f11b5 value 575d122ef7688c4f91e28a5eb9ebb0d74806b839fccdf50dd3fea22848ebdff5 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  both directions ['add_dotProduct', 'dotProduct_add', 'dotProduct_comm', 'dotProduct_smul', 'dotProduct_sub', 'smul_dotProduct', 'sub_dotProduct'] ['Coordinates.dotAddLeft', 'Coordinates.dotAddRight', 'Coordinates.dotScaleLeft', 'Coordinates.dotScaleRight', 'Coordinates.dotSubLeft', 'Coordinates.dotSubRight', 'Coordinates.dotSymmetry']
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 69.803s
+
+OK
+Report SHA-256 19d8743bfbb6d9b355b59664b15dc8e6b49d03560d2f2f078785375fe495df63

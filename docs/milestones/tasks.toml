@@ -1273,12 +1273,12 @@ title = "Work with dimensioned real vectors and dot products"
 priority = "P2"
 milestone = "v0.23"
 dependencies = ["FS02", "TY02"]
-status = "In Progress"
+status = "Done"
 acceptance = "Represent real vectors as finite functions. Prove dot product symmetry and linearity from the coordinate sum. Check dimension zero, enforce equal dimensions and retain indices in the Lean conversion."
 verify = "python3 tools/qualify.py run VE01"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 1bbb3af400f5ac1c0b41ce4f4342030e2101db4e. The 20 declarations in 3807ec4 agree on the pilot. Recheck the guarded build, diagnose a mismatched vector at its use and compare both ways with Mathlib dotProduct."
+evidence = "docs/evidence/VE01.md"
+commit = "6437f5f87c4a339e0ba19abdb8df3ac9c8138302"
+issues = "Both arguments, the empty vector, changed coordinates and Mathlib dotProduct checked. Computed bounds and imported signatures require the project."
 weight = 4
 
 [[task]]
@@ -1287,12 +1287,12 @@ title = "Interpret the fitted vector as a projection"
 priority = "P2"
 milestone = "v0.23"
 dependencies = ["VE01", "LS02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Show that the residual y - a x is orthogonal to x exactly when aS = T. Reprove the loss gap by orthogonality and compare with LS01. Check both zero and nonzero x without dividing by a zero norm."
 verify = "python3 tools/qualify.py run VE02"
 evidence = ""
 commit = ""
-issues = "Show that a coefficient can be nonunique even when the fitted vector is unique."
+issues = "Codex on work at /workspace/lath, base 6437f5f87c4a339e0ba19abdb8df3ac9c8138302. Derive the normal equation and the same loss gap via perpendicular vectors. Compare the two arguments, then check a nonzero pair and the constant zero fit."
 weight = 4
 
 [[task]]
