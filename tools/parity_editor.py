@@ -47,6 +47,34 @@ def commands(package, sources):
     return {key: dict(handlers[key], title=title) for key, title in sorted(declared.items())}
 
 
+def placements(package, actions):
+    """Each command has one palette entry. Other menus can refer to it repeatedly."""
+    tables = package["contributes"]["menus"]
+    submenus, palette = {}, {}
+    for item in package["contributes"]["submenus"]:
+        unique(submenus, item["id"], item)
+    result = {n: [] for n in actions}
+    opened = set()
+    for name, items in tables.items():
+        for pos, item in enumerate(items):
+            if "submenu" in item:
+                group = item["submenu"]
+                if group not in submenus or "command" in item:
+                    raise ValueError(f"Invalid submenu in {name}")
+                opened.add(group)
+            else:
+                key = item["command"]
+                if key not in actions:
+                    raise ValueError(f"Unknown action {key}")
+                if name == "commandPalette":
+                    unique(palette, key, None)
+                result[key].append([name, pos])
+    reconcile("Palette", dict.fromkeys(actions), palette)
+    if opened != submenus.keys() or not opened <= tables.keys():
+        raise ValueError("Missing submenu")
+    return result
+
+
 def inventory(root):
     if git(root, "rev-parse", "HEAD") != REVISION:
         raise ValueError("Unexpected Lean client revision")
@@ -62,6 +90,12 @@ def inventory(root):
     if files != actual or not files:
         raise ValueError("Untracked or missing Lean client source")
     sources = {name: (base / name).read_text(encoding="utf-8") for name in files}
+    actions = commands(package, sources)
+    menus = placements(package, actions)
+    for name, data in actions.items():
+        data["menus"] = menus[name]
+        data["shortcuts"] = [row for row in package["contributes"]["keybindings"]
+                             if row["command"] == name]
     return {
         "url": "https://github.com/leanprover/vscode-lean4",
         "revision": REVISION,
@@ -70,5 +104,5 @@ def inventory(root):
         "engine": package["engines"]["vscode"],
         "package": PACKAGE,
         "implementation": digest(sources),
-        "commands": commands(package, sources),
+        "commands": actions,
     }

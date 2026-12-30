@@ -1,6 +1,6 @@
 import unittest
 
-from tools.parity_editor import commands
+from tools.parity_editor import commands, placements
 
 
 class EditorReadings(unittest.TestCase):
@@ -34,6 +34,24 @@ class EditorReadings(unittest.TestCase):
         self.sources.pop("src/infoview.ts")
         with self.assertRaisesRegex(ValueError, "missing"):
             commands(self.package, self.sources)
+
+    def test_menu_actions(self):
+        menus = {"commandPalette": [{"command": "lean4.view"}],
+                 "title": [{"submenu": "detail"}],
+                 "detail": [{"command": "lean4.view"}]}
+        package = {"contributes": {"menus": menus, "submenus": [{"id": "detail"}]}}
+        actions = ["lean4.view"]
+        self.assertEqual(placements(package, actions)[actions[0]],
+                         [["commandPalette", 0], ["detail", 0]])
+        with self.assertRaisesRegex(ValueError, "Palette"):
+            placements(package, [*actions, "lean4.extra"])
+        menus["detail"].append({"command": "lean4.missing"})
+        with self.assertRaisesRegex(ValueError, "Unknown action"):
+            placements(package, actions)
+        menus["detail"].pop()
+        menus["title"].clear()
+        with self.assertRaisesRegex(ValueError, "Missing submenu"):
+            placements(package, actions)
 
     def test_unregistered_shortcut(self):
         self.package["contributes"]["keybindings"].append({"command": "lean4.renamed"})
