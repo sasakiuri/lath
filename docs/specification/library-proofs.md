@@ -520,6 +520,15 @@ explicit argument even when no later step uses it. The statement begins
 with `show`. Proof steps see the binders and earlier claims, with no
 recursive access to the current claim.
 
+Hover over a named assumption or a use of it in a direct proof to see
+the statement at its binder. For example, in
+[BestSlope.lath](../milestones/BestSlope.lath) the name `hs` denotes
+`0 < energy(n, x)` in `uniqueBestSlope` and `energy(n, x) = 0` in
+`flatLoss`. The editor follows the MIR reference and binding edges in
+the current snapshot. It returns separate ranges for the occurrence,
+declaration name and statement. A calculation link retains its own
+view, including the complete reason. Hover supplies no verification.
+
 * Write application as `f(x, y)`. Each argument is a judgment. The proof
   checker infers omitted implicit arguments and instance arguments.
 * Write `x ↦ f(x)` for a function with its domain determined by the

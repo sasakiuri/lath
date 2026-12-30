@@ -188,8 +188,35 @@ the two representations. It transports both identities from lists
 to indexed families and back, including the empty list and the
 three observations with a repeated first row.
 
-**LS02** splits the proof into $S>0$ and $S=0$.
-Only the positive branch uses division to select a unique slope.
+**LS02** defines a slope $a$ to be optimal when $Q(a)≤Q(t)$ for all
+real $t$. Read the [two cases](BestSlope.lath) alongside their
+[Lean proofs](BestSlope.lean).
+
+* If $S>0$, cancellation gives $(T/S)S=T$. For $t≠T/S$ the square
+  $(t-T/S)^2$ is positive. Its product with $S$ is positive as well,
+  so $Q(T/S)<Q(t)$. In `uniqueBestSlope`, inspect the uses of `hs`
+  and `ht` to see the two premises separately.
+* If $S=0$, every $x_i$ vanishes. Each product $x_i y_i$ vanishes,
+  hence $T=0$. Now every $a$ satisfies $aS=T$. The gap is zero for
+  every pair of slopes. In `flatLoss`, `hs` refers to this equality.
+  No denominator occurs in the argument.
+
+The [four examples](FitExamples.lath) have
+[separate Lean checks](FitExamples.lean). To compute the minimum, set
+$t=0$ in the gap identity. Under $aS=T$ this gives
+
+$$
+Q(a)=Q(0)-Ta,\qquad S Q(a)=S Q(0)-T^2.
+$$
+
+For the pair, $Q(0)=S=5$ and $T=4$. The numerator factors as
+$5^2-4^2=(5+4)(5-4)=9$, so $Q(4/5)=9/5$. Keeping the repeated row
+changes the totals to $S=T=6$, the slope to $1$ and the loss to $3$.
+With two zero inputs and outputs $2,1$, the loss is $5$ at every
+slope. Slopes $0$ and $1$ give a counterexample to unconditional
+uniqueness. The empty sum gives loss zero at every slope. See the
+[arithmetic steps](SampleArithmetic.lath) and
+[independent numerical proofs](SampleArithmetic.lean).
 
 **Demo.** Prove the result for arbitrary finite data. Reproduce all four
 [examples](#the-running-example) exactly. Delete $S>0$ from the

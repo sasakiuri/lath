@@ -94,6 +94,58 @@ pub(super) fn tokens(doc: &Document) -> Option<Value> {
     Some(json!({"resultId":format!("{}:{}",doc.version,doc.snapshot),"data":data}))
 }
 
+// Resolve the precise occurrence through the same scope graph as the
+// compiler. A spelling can denote different premises in adjacent theorems.
+fn assumption_view(
+    doc: &Document,
+    report: &Value,
+    spans: &HashMap<&str, [usize; 2]>,
+    byte: usize,
+) -> Option<Value> {
+    let mir = &report["mir"];
+    let edges = select::items(&mir["edges"]);
+    let (item, range) = select::items(&mir["nodes"]).iter().find_map(|item| {
+        if !matches!(item["kind"].as_str(), Some("use" | "binder")) {
+            return None;
+        }
+        let &[a, b] = spans.get(item["origin"].as_str()?)?;
+        (a..b).contains(&byte).then_some((item, [a, b]))
+    })?;
+    let binder = if item["kind"] == "use" {
+        let reference = edges
+            .iter()
+            .find(|e| e["from"] == item["id"] && e["role"] == "refers")?;
+        select::node(report, &reference["to"])?
+    } else {
+        item
+    };
+    if binder["role"] != "assume" {
+        return None;
+    }
+    let owner = edges
+        .iter()
+        .find(|e| e["to"] == binder["id"] && e["role"] == "binds")?;
+    let argument = select::node(report, &owner["from"])?;
+    if argument["kind"] != "argument" || argument["form"] != "assume" {
+        return None;
+    }
+    let annotation = edges
+        .iter()
+        .find(|e| e["from"] == argument["id"] && e["role"] == "expression")?;
+    let expression = select::node(report, &annotation["to"])?;
+    let &[start, end] = spans.get(expression["origin"].as_str()?)?;
+    let premise = doc.source.get(start..end)?;
+    let name = binder["name"].as_str()?;
+    let origin = *spans.get(binder["origin"].as_str()?)?;
+    Some(json!({
+        "contents":{"kind":"plaintext","value":format!("Assumption  {name} : {premise}")},
+        "range":doc.range(range)?,
+        "data":{"binder":binder["id"],"declarationRange":doc.range(origin)?,
+            "statementRange":doc.range([start, end])?, "version":doc.version,
+            "revision":doc.revision,"snapshot":doc.snapshot,"verified":false}
+    }))
+}
+
 // The library compiler records written bounds, directions and calculations
 // before Lean runs. Select the innermost view on this document's offsets.
 fn library_view(doc: &Document, byte: usize) -> Option<Value> {
@@ -102,6 +154,7 @@ fn library_view(doc: &Document, byte: usize) -> Option<Value> {
             || doc.source.contains('∑')
             || doc.source.contains('^')
             || doc.source.contains('↔')
+            || doc.source.contains("assume")
             || doc.source.contains("induction")
             || doc.source.contains('[')
             || doc.source.contains("Fin")
@@ -112,21 +165,14 @@ fn library_view(doc: &Document, byte: usize) -> Option<Value> {
     }
     let report = crate::mir::library::compile(&doc.source).ok()?;
     let mir = &report["mir"];
-    if mir["extensions"]["boundedQuantifiers"] != 1
-        && mir["extensions"]["setMembership"] != 1
-        && mir["extensions"]["finiteFamilies"] != 1
-        && mir["extensions"]["libraryEquivalence"] != 1
-        && mir["extensions"]["librarySquares"] != 1
-        && mir["extensions"]["libraryInduction"] != 1
-        && mir["extensions"]["libraryCalculations"] != 1
-    {
+    if mir["extensions"]["libraryProofs"] != 1 {
         return None;
     }
     let spans: HashMap<_, _> = select::items(&mir["syntax"])
         .iter()
         .filter_map(|n| Some((n["id"].as_str()?, select::span(&n["span"])?)))
         .collect();
-    let (node, range) = select::items(&mir["nodes"])
+    let selected = select::items(&mir["nodes"])
         .iter()
         .filter_map(|n| {
             let [a, b] = if let Some(view) = n.get("inclusion").or_else(|| n.get("equality")) {
@@ -151,7 +197,10 @@ fn library_view(doc: &Document, byte: usize) -> Option<Value> {
             };
             (a..b).contains(&byte).then_some((n, [a, b]))
         })
-        .min_by_key(|(_, [a, b])| b - a)?;
+        .min_by_key(|(_, [a, b])| b - a);
+    let Some((node, range)) = selected else {
+        return assumption_view(doc, &report, &spans, byte);
+    };
     let extract = |origin: &Value| {
         let &[a, b] = spans.get(origin.as_str()?)?;
         doc.source.get(a..b)
@@ -447,6 +496,48 @@ pub(super) fn formatting(doc: &Document, reply: &Value) -> Option<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn assumptions_follow_their_binder_across_the_two_energy_cases() {
+        let source =
+            include_str!("../../../../../docs/milestones/BestSlope.lath").replace('\n', "\r\n");
+        let doc = Document::new("file:///BestSlope.lath", 4, 6, source.clone(), None).unwrap();
+        let mut ids = vec![];
+        for (name, inside, anchor, premise) in [
+            (
+                "hs",
+                "theorem uniqueBestSlope",
+                "hs, positiveSquare",
+                "0 < energy(n, x)",
+            ),
+            ("hs", "theorem flatLoss", "hs, a))", "energy(n, x) = 0"),
+            ("ht", "theorem onlySlope", "ht(cross", "optimal(n, x, y, t)"),
+        ] {
+            let start = source.find(inside).unwrap();
+            let binder = start + source[start..].find(&format!("assume {name} :")).unwrap() + 7;
+            let site = start + source[start..].find(anchor).unwrap();
+            let first = hover(&doc, binder).unwrap();
+            let use_site = hover(&doc, site).unwrap();
+            assert_eq!(
+                use_site["contents"]["value"],
+                format!("Assumption  {name} : {premise}")
+            );
+            assert_eq!(first["data"], use_site["data"]);
+            assert_eq!(first["range"], use_site["data"]["declarationRange"]);
+            assert_eq!(
+                use_site["range"],
+                doc.range([site, site + name.len()]).unwrap()
+            );
+            assert_eq!(use_site["data"]["verified"], false);
+            assert_eq!(use_site["data"]["revision"], doc.revision);
+            ids.push(use_site["data"]["binder"].clone());
+        }
+        assert_ne!(ids[0], ids[1]);
+        assert!(library_view(&doc, source.find("let n").unwrap() + 4).is_none());
+        let invalid = source.replace("hs, positiveSquare", "unknown, positiveSquare");
+        let doc = Document::new("file:///BestSlope.lath", 5, 7, invalid.clone(), None).unwrap();
+        assert!(library_view(&doc, invalid.find("unknown").unwrap()).is_none());
+    }
 
     #[test]
     fn calculation_hover_expands_the_previous_side_and_names_the_law() {
