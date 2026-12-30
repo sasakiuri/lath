@@ -1,0 +1,218 @@
+  module Polynomials source 2e98fbbbb1609262929fc808b74e658209f4eb9fa3a1a942edda3ac4c791c5cd
+  module Polynomials source 325ea109d5c8375bb7f9800ad15aea5dfdcd3b89f5ad96ecf458127df98b08da
+  module Sample.Squares source 6d99287aab8a05b3c4c26ed7a21abfb2e3b2cc63f3cf2995c375d32611ade571
+  module Sample.Squares source 2a012103458320e1c1e7965acf628a52455f03eb22a9219521e456d4ecef6998
+  module Fit.LossChange source 181b178247570a10ae6f99fefb96e54bed7dac4cab90d7932e5c29661e2d11d0
+  module Fit.LossChange source e885721ba29bbf1bcf91fd422f65fa7d7bbb94a652dfccbb9ff95d27e3c6c8c2
+  module Fit.BestSlope source 12fc8423e248bcf1cc171852f96448244692f91a8af03a96bc579f2f5345a4ef
+  module Fit.BestSlope source 6590dbc97afb836895667ad2466f7a70ded6063186f75a4d025aa5cbae5a977c
+  module SampleArithmetic source 818ec5950c773fe2b2e36355806e9dc69c45cb4de5b5349259b0306abef103f2
+  module SampleArithmetic source 5a8d792c722da0d90e6d8786cf7897bdf22f8aba7377c9229cdfd9e5ecc8d99d
+test_arithmetic (tests.qualification_ls02.BestSlope.test_arithmetic) ...   Lath.theorem sumTwoSquares type b8bf4d0ea75af000a869c13ad83cb17bf17f23de2f4bb07e5e56713f715b38ed value a8ce303bb8f3a5fb9b773121c4ff0222ec67f8c257067b9deeedec7bbd6d9654 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem sumTwoProducts type 27243fca6faf453ffd9bb3b3a1d50423dec61748878c70e7a7d3abda70b727b8 value 4b159dc6d1bdaac3b55c8921df08acd76d34cbda9c0bd0188b6b0068c9afc622 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem twoAtZero type 4fc169b2a11fe1b117fd2782a17bcdbb58ce340d0c7c06265cf6e2b4ed9cc6cb value 9dc2105e6cb17d14b83d0e8d13a9dcad6d6100594f41c096aed121b8ec3ca975 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem fivePlusFour type 9228d3564f5c43e077ed9461522d17c6b9545b9dabcc0b2e0db9cc0e5d6a5c85 value 60dd7f657a21d95f48ed5339b66cdc6624811d3a92cd4f77e860974c262b2d4c axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem sumThreeSquares type cd490b240c813ee88cef654b34a534f22b0f4db76cd2db18996de5f9526a2a6f value 3887e5b2f6ed06e565e2efa4ed1c4de1139b1744cff2a0be9b23092ccb255906 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem sumThreeProducts type 54f0d1277bc8004399484c97c452a8009bc6e8457c096b4a2d2c96ec16ab44b3 value 06f79b44a048b1d4a804083d6a9068b86a0872e93836b465832acac6b3b9a035 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem lossAtOne type f32faa174df55e2cafc800e3f3c626478b11be31ff0bb448912d0151910deccb value 2013010a61e2ebe741a39aa6ec19af787d24ad8f2b98352d2ad8978c6851d43a axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem lossWithoutInputs type 8a4d4fa13bb9affd141453474ea801e4596714ea471a5e3925ac1deb3d4e4485 value 3efe85b533f5c4e5886bbc30bf1a9fc9e2dbb5f3f77775202f0f91b812ab27d1 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem fiveMinusFour type d893a390f63a92c3a0dd5562c64121944c5e72671aa85a14810c2ed4dd42fa3f value 72ff683d0ac1461a4e14e6c7b7e3b912c5d4e503f659f932a779f7db40c7ffd1 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem sumTwoSquares type b8bf4d0ea75af000a869c13ad83cb17bf17f23de2f4bb07e5e56713f715b38ed value 3a17e65229c4a49bf22c207abda4e899623a44d48779a1275c18175fb17b19ed axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem sumTwoProducts type 27243fca6faf453ffd9bb3b3a1d50423dec61748878c70e7a7d3abda70b727b8 value a27d62710c7c4d3aac70c736b9e1a8bd889d35c398f86cdefe27b02d0be1fa0c axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem twoAtZero type 4fc169b2a11fe1b117fd2782a17bcdbb58ce340d0c7c06265cf6e2b4ed9cc6cb value 22dbbeb66f19a7a60ac4affaa8059e00fdc9d0e38b97c30ba66c00ece13bd8be axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem fivePlusFour type 9228d3564f5c43e077ed9461522d17c6b9545b9dabcc0b2e0db9cc0e5d6a5c85 value c59405c3dbdbac097bbd054f88b175e4df96aaaf725485cb6da092e2e65b6005 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem sumThreeSquares type cd490b240c813ee88cef654b34a534f22b0f4db76cd2db18996de5f9526a2a6f value e0e670ba22de36ac81b59c67a8a82664f87cbc32b08412e94bd5fbd4763f5c49 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem sumThreeProducts type 54f0d1277bc8004399484c97c452a8009bc6e8457c096b4a2d2c96ec16ab44b3 value 8c926baf03cfdc5dc4952271a2c968bf210e938bade2b0380b9a1acd7f6b5314 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem lossAtOne type f32faa174df55e2cafc800e3f3c626478b11be31ff0bb448912d0151910deccb value 3f20cbd70d33157937138aaa451e227b2bc1c6b651900a6ff4ceffad6faaefff axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem lossWithoutInputs type 8a4d4fa13bb9affd141453474ea801e4596714ea471a5e3925ac1deb3d4e4485 value f6ab16b4aecea4b14a2d856c3407d3ad78760b08dc425f610d7b399b015389c6 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem fiveMinusFour type d893a390f63a92c3a0dd5562c64121944c5e72671aa85a14810c2ed4dd42fa3f value 08c50b5615c655a14f68b6b8778537f75a41ec9cbfc6f6df0d68e6c26555c8e1 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  audited sumTwoSquares 41 links, 61 work units
+  audited sumTwoProducts 25 links, 38 work units
+  audited twoAtZero 88 links, 124 work units
+  audited fivePlusFour 151 links, 226 work units
+  audited sumThreeSquares 70 links, 108 work units
+  audited sumThreeProducts 58 links, 90 work units
+  audited lossAtOne 197 links, 303 work units
+  audited lossWithoutInputs 88 links, 124 work units
+  audited fiveMinusFour 70 links, 104 work units
+  all nine identities reconstructed and checked without retained input
+ok
+test_changed_hypotheses (tests.qualification_ls02.BestSlope.test_changed_hypotheses) ...   Lean rejected 'assume hs : 0 ≤ energy(n, x)\n  let t' '0 ≤ Sample.energy'
+  Lean rejected 'assume ht : t = cross(n, x, y) / energy(n, x)' 't = cross'
+  Lean rejected 'assume hs : energy(n, x) ≠ 0\n  let t' 'Sample.energy n x ≠ 0'
+  Lean rejected '0 ≤ energy(n, x) ∧' '0 ≤ Sample.energy'
+  Lean rejected 'show cross(n, x, y) = 1' 'cross n x y = 1'
+  module InspectGap source 52261b99f5fe243c6cc12f06a38e0f55ebdc6f3309cb51abb9eb125d50008903
+  unresolved positive premise [2693, 2695] with the loss gap still available
+ok
+test_changed_samples (tests.qualification_ls02.BestSlope.test_changed_samples) ...   Lean rejected '= 8 / 5' 'Fit.loss 2 xTwo yTwo (4 / 5) * 5 = 8'
+  Lean rejected 'energy(2, xTwo) = 5 / 4' '= 5 / 4'
+  Lean rejected 'cons(1, cons(2, cons(0, empty)))' 'xThree 2 ^ 2 = 6'
+  Lean rejected 'zeroOptimal(0)' 'optimal 2 zeros yTwo 1'
+  Lean rejected 'loss(2, zeros, yTwo, t) = 0' '(yTwo 1 - t * zeros 1) ^ 2 = 0'
+  Lean rejected 'loss(0, x, y, t) = 1' 'loss 0 x y t = 1'
+ok
+test_checked_alternatives (tests.qualification_ls02.BestSlope.test_checked_alternatives) ...   Lath.definition Fit.optimal type 35b1887bb4ad69d56408ac5d6df1785934765dd9f4ae7b9b20b763782c7858b8 value e6f8afd597ab2db83fd16871f3a5ba880c111aeb8886f9f98c13efc7adbd53c1 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.normalMinimum type e0ed1ab1856c2d8a321aea42d3d77d84dee8a97fba9c0658d6668a8e039f4af9 value 4d51b0510f908c8fb177f0143bbdba51b8a331f3c8e1c06a725a5805c114ebf2 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.solveNormal type 2db66a6ab152fc1d0ff25cb0455c1ed3b36d4f05d1e690e092e7e00cff225882 value b0840f2d44582b41afe47fb081c479c95870f8cf7424d12f8f9a44a18f33c3e2 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.bestSlope type d4694b5932e45ba1c4c7eaff9962e155928951b1b4a0317a5a49eda9c68d37a3 value 3d8e7d61d300066aeae57ea9b88536397c79caff007e3f313c4fe20d53646c25 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.uniqueBestSlope type 5d54e708f6199096d5ff5f96665550ca7617ce3e4bfdac7499c0c21a496ad097 value 46aa527a6c4c1cd2218e5a6b03bcb3a246ddcdc52eb444eee3b6dc85f3b05825 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.onlySlope type bd4867c15a6a85d48ed072dbe746e55ddb5a01a3e9b4ce5f39b34472394d60e9 value 99aafc45e41a9e1527112ebba58ec1e2e38a9ca810aaacdc3382a77c060ee5de axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.crossZero type 48fd76bc972b2e69299c0451a935124d209649e65c8633a1a7432e9886c39366 value 4f929f6c32a81be8ec9842cdc4a54f22cde756b63ad504c608163d13313b76e6 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.normalAtZero type 92f6da9ede3e2c2280962a9e1187bae68ac601ddbe82acd5d947e2b1fd350839 value ec91dcf7100c624ca38c08b06fa2c2659c98f244db9e078835a0e5f6078d8c44 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.flatLoss type 97c986cba616e150e8f96d83d62d8dea464a4783e003e380e16f2d143d3426ea value d2953db64b5c523af72e6bc8712f205683fa8b0dea25a4834b6cfdc8a9fc5dc4 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.everySlope type dcc2593dfdbadaaf7b1d22641789af79509cb3011f9e0b5782ce5e7482676e1f value e343524bd743962a0e578482fd2137764cab2c8b7d9258a6f1accf558c2d3550 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.alternatives type e67ab912d083e806657c07ed5a844fa563f41945decc6f203731807926633fba value 421e5122e96871a081520fde362a77257b22a30020c46c6286b1f384cb4daa6a axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.originGap type 8368167efed9a8d5c4b36b919189275cee7aced218dc99390b70562097152e55 value 092f1c1f766ec16264fc1db212726ec7534a233f32fcd2f8fa05fbc62f46d8a1 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.fittedValue type 121ccecdd8a851153b11fc40e64e098be3b92b83e9d0b8a659358f0395acece8 value 558edf58ddc742cea77fa0055f38421593d936c0060b7714270532f35295a795 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.scaledValue type d91b64c50c1b0faa625bb1f129db6b7bd2f2fd1bcb7132198c6c0956819ca70e value b4a11607645167e7302700553714c5300c452deca7d140782a35c627cf7ddfe8 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Fit.optimal type 35b1887bb4ad69d56408ac5d6df1785934765dd9f4ae7b9b20b763782c7858b8 value e6f8afd597ab2db83fd16871f3a5ba880c111aeb8886f9f98c13efc7adbd53c1 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.normalMinimum type e0ed1ab1856c2d8a321aea42d3d77d84dee8a97fba9c0658d6668a8e039f4af9 value 4d51b0510f908c8fb177f0143bbdba51b8a331f3c8e1c06a725a5805c114ebf2 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.solveNormal type 2db66a6ab152fc1d0ff25cb0455c1ed3b36d4f05d1e690e092e7e00cff225882 value b0840f2d44582b41afe47fb081c479c95870f8cf7424d12f8f9a44a18f33c3e2 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.bestSlope type d4694b5932e45ba1c4c7eaff9962e155928951b1b4a0317a5a49eda9c68d37a3 value 3d8e7d61d300066aeae57ea9b88536397c79caff007e3f313c4fe20d53646c25 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.uniqueBestSlope type 5d54e708f6199096d5ff5f96665550ca7617ce3e4bfdac7499c0c21a496ad097 value 46aa527a6c4c1cd2218e5a6b03bcb3a246ddcdc52eb444eee3b6dc85f3b05825 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.onlySlope type bd4867c15a6a85d48ed072dbe746e55ddb5a01a3e9b4ce5f39b34472394d60e9 value 99aafc45e41a9e1527112ebba58ec1e2e38a9ca810aaacdc3382a77c060ee5de axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.crossZero type 48fd76bc972b2e69299c0451a935124d209649e65c8633a1a7432e9886c39366 value 4f929f6c32a81be8ec9842cdc4a54f22cde756b63ad504c608163d13313b76e6 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.normalAtZero type 92f6da9ede3e2c2280962a9e1187bae68ac601ddbe82acd5d947e2b1fd350839 value ec91dcf7100c624ca38c08b06fa2c2659c98f244db9e078835a0e5f6078d8c44 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.flatLoss type 97c986cba616e150e8f96d83d62d8dea464a4783e003e380e16f2d143d3426ea value d2953db64b5c523af72e6bc8712f205683fa8b0dea25a4834b6cfdc8a9fc5dc4 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.everySlope type dcc2593dfdbadaaf7b1d22641789af79509cb3011f9e0b5782ce5e7482676e1f value e343524bd743962a0e578482fd2137764cab2c8b7d9258a6f1accf558c2d3550 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.alternatives type e67ab912d083e806657c07ed5a844fa563f41945decc6f203731807926633fba value 421e5122e96871a081520fde362a77257b22a30020c46c6286b1f384cb4daa6a axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.originGap type 8368167efed9a8d5c4b36b919189275cee7aced218dc99390b70562097152e55 value 092f1c1f766ec16264fc1db212726ec7534a233f32fcd2f8fa05fbc62f46d8a1 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.fittedValue type 121ccecdd8a851153b11fc40e64e098be3b92b83e9d0b8a659358f0395acece8 value 558edf58ddc742cea77fa0055f38421593d936c0060b7714270532f35295a795 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.scaledValue type d91b64c50c1b0faa625bb1f129db6b7bd2f2fd1bcb7132198c6c0956819ca70e value b4a11607645167e7302700553714c5300c452deca7d140782a35c627cf7ddfe8 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Fit.optimal type 35b1887bb4ad69d56408ac5d6df1785934765dd9f4ae7b9b20b763782c7858b8 value e6f8afd597ab2db83fd16871f3a5ba880c111aeb8886f9f98c13efc7adbd53c1 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.normalMinimum type e0ed1ab1856c2d8a321aea42d3d77d84dee8a97fba9c0658d6668a8e039f4af9 value 4d51b0510f908c8fb177f0143bbdba51b8a331f3c8e1c06a725a5805c114ebf2 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.solveNormal type 2db66a6ab152fc1d0ff25cb0455c1ed3b36d4f05d1e690e092e7e00cff225882 value b0840f2d44582b41afe47fb081c479c95870f8cf7424d12f8f9a44a18f33c3e2 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.bestSlope type d4694b5932e45ba1c4c7eaff9962e155928951b1b4a0317a5a49eda9c68d37a3 value 3d8e7d61d300066aeae57ea9b88536397c79caff007e3f313c4fe20d53646c25 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.uniqueBestSlope type 5d54e708f6199096d5ff5f96665550ca7617ce3e4bfdac7499c0c21a496ad097 value 46aa527a6c4c1cd2218e5a6b03bcb3a246ddcdc52eb444eee3b6dc85f3b05825 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.onlySlope type bd4867c15a6a85d48ed072dbe746e55ddb5a01a3e9b4ce5f39b34472394d60e9 value 99aafc45e41a9e1527112ebba58ec1e2e38a9ca810aaacdc3382a77c060ee5de axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.crossZero type 48fd76bc972b2e69299c0451a935124d209649e65c8633a1a7432e9886c39366 value 4f929f6c32a81be8ec9842cdc4a54f22cde756b63ad504c608163d13313b76e6 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.normalAtZero type 92f6da9ede3e2c2280962a9e1187bae68ac601ddbe82acd5d947e2b1fd350839 value ec91dcf7100c624ca38c08b06fa2c2659c98f244db9e078835a0e5f6078d8c44 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.flatLoss type 97c986cba616e150e8f96d83d62d8dea464a4783e003e380e16f2d143d3426ea value d2953db64b5c523af72e6bc8712f205683fa8b0dea25a4834b6cfdc8a9fc5dc4 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.everySlope type dcc2593dfdbadaaf7b1d22641789af79509cb3011f9e0b5782ce5e7482676e1f value e343524bd743962a0e578482fd2137764cab2c8b7d9258a6f1accf558c2d3550 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.alternatives type e67ab912d083e806657c07ed5a844fa563f41945decc6f203731807926633fba value 421e5122e96871a081520fde362a77257b22a30020c46c6286b1f384cb4daa6a axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.originGap type 8368167efed9a8d5c4b36b919189275cee7aced218dc99390b70562097152e55 value 092f1c1f766ec16264fc1db212726ec7534a233f32fcd2f8fa05fbc62f46d8a1 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.fittedValue type 121ccecdd8a851153b11fc40e64e098be3b92b83e9d0b8a659358f0395acece8 value 558edf58ddc742cea77fa0055f38421593d936c0060b7714270532f35295a795 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.scaledValue type d91b64c50c1b0faa625bb1f129db6b7bd2f2fd1bcb7132198c6c0956819ca70e value b4a11607645167e7302700553714c5300c452deca7d140782a35c627cf7ddfe8 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  cancellation only in the positive branch, zero products in the flat branch
+ok
+test_editor_premises (tests.qualification_ls02.BestSlope.test_editor_premises) ...   hover uniqueBestSlope Assumption  hs : 0 < energy(n, x) binder:syntax/0/decl:uniqueBestSlope/6/1
+  hover uniqueBestSlope Assumption  ht : t ≠ cross(n, x, y) / energy(n, x) binder:syntax/0/decl:uniqueBestSlope/8/1
+  hover flatLoss Assumption  hs : energy(n, x) = 0 binder:syntax/0/decl:flatLoss/6/1
+  hover onlySlope Assumption  ht : optimal(n, x, y, t) binder:syntax/0/decl:onlySlope/8/1
+ok
+test_four_samples (tests.qualification_ls02.BestSlope.test_four_samples) ...   Lath.theorem Observed.identified type 69ffa8ab9a06c03973623985cfac284eed4b43e86e997681bbd9964b6fb37a83 value 71160a499e71243ea4caf2b7077b1ebe301bd63f436814298fd3bdc9c0f20c8e axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Observed.xTwo type 1a8192d5a834787023914c5319573a4135151a11664f440113cca5213ff937fb value 7dd949ba2603e24e499bab4292815ebc9b30f38ea308fea8ddf2677a880eed54 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Observed.yTwo type 1a8192d5a834787023914c5319573a4135151a11664f440113cca5213ff937fb value b24cbfc6bbe079c06380b9c51f2fad3985d962e800412edc1b649203d770b268 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.energyTwo type 1ef696a5d159363c217da0e00f1ce017dc35a7c9d87b27d1d5b61b636697584f value b9b28fed0c1c0dafca18c4268879123c258f82270589b75c378e507894fe8793 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.crossTwo type b12b773c0da679435265d64bc950924389a5cd9777c414daef1f6714404a7302 value 35737474b8f2b920056ce6197fc4dbebe39b6cc4298a00c96f65469e1ed9cab5 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.pairLoss type 7e76c87b855f1b417bd60de911bada7134b4685e4a83a053b15f0734507a16ef value 77d7c35ee89c0eb8a59bbbb5e4e1db68038a5b174feea8170a766fc7a45338af axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.costAtOrigin type 2de62934d32dd5ffbd0092f48f0b94c5eba4b9dcff7ae3a95fa37dbcf72fcb89 value 9ae25e17f11358feb0540d3e74824aa4b082c96feccc3843b0c530c709c393f0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.positiveTwo type 93f58fd40fecb8d6a350614d5a0ee2ba9bc4495d118714665b88de3d7bcee02e value 279c6bc68c8e2cf0a1dec3ab7171fff306d81967bfb79ef3e98f4d5c5c8df1a7 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.slopeTwo type 1f6f16ee5b13aa919ffdcfe503bdb5dcfa44395a524e75affa92e5d00c614a95 value ea651f2236e79530d726754b98945278b1de9ca86ccf566256bb54d7e563df92 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.optimumTwo type d6e1948a747a647c069408fe3d958c4ddd5c8f550a129477a490b008c7c36f9e value 627a3502acf3c3a422559a0a9eeaf8de72427fae1aa92a51db973fafd7bbfc4b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.normalTwo type 5d3d3fb63831b8c4896ef714d4d4f5b243358e48ff60e13b2fb62b758037b3e7 value 9c116a7b451acb7c927cb2d4c0e60fb200d379de94731d33cef7de6d65bec63b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.numerator type 650836b12d26b2d76e9c5cd9a8f7a7e8df8d0c7d6ce2b95e5724311f6447876a value 622f7c59228772cb9b14be2b41c0f294e9c5d907f95d46994538b17f86649b72 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.minimumTwo type 2f80212330b358700a0f8b302b0b53be5ebd32e3970bd8fac04175c21db7c6cc value 730cb4cf9f1d853182eba96f6bb4dbfb02a20b9ad11827e6575aa661f2d19d37 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Observed.xThree type a565581aa9e548659f8e4bfc463f2c386b7da03329f77bee6f6eb13a0b30fad6 value ca455ca5e5c6e3d1b9e62276377f6078d5f3b69ece54f05a3d7b24b5cc660fd8 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Observed.yThree type a565581aa9e548659f8e4bfc463f2c386b7da03329f77bee6f6eb13a0b30fad6 value dfb96b2770967ee8a57c10c3e1b3c9fde14900fecff81b3f57216980e54752d1 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.energyThree type 8dc693bd569175016b1a2741d63287cd15a35c8b86b8d4e13bad4f82a96a025a value 13c508518ce70d8352a8e5205a918dfed8c9f34599a44af1bdf2d04cdc531163 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.crossThree type a24f18233937256ad70f2de2d71854e6c6f873ce61aa59dcce84a563e8543783 value d106129753cb02090073cbf6255c0989b5d4b9ea8d1c5c6f5a64ac7256246ae3 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.positiveThree type 2d30fd3de3bd106594e47760bd464a233d166a9ec44f94302d937b62619832ae value ddbb581a9e5250862051857a5fa0ed51c8d737a9ac87ba26c057c1b3a977c5fe axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.slopeThree type 736df7371a66b8be4aae33454232b01f1749b9c8a02cb3cae80b2afb1d939ea8 value 270776a66a4181f4a882a96f8938a3527a7f40c25b7e873feee5649136ebc1df axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.optimumThree type 7d3c26c9ec86eb16a3cb0c8506ec30957b81421e27f6347d362e5c700f206e4e value 19898c553d9f3d5e24c73d07687dab64040a570a758e150b06c5053efae0e1a5 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.tripleLoss type 147a8390f045528b7de0f1fc4fcf61601bf49d41fff6978407a5f9b96ee715fb value 84f99fcbae12235a5925627c56e87a9db53061d4544dbeca32f42486bc2fe399 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.minimumThree type 6f5575d94b9e85843d013bd9217e249f8e109ba84ebd025fc8262b9479ba2ca8 value a0ae46611d87ab67f521bd0f85cbc25d682f25ffecee0a5e61ccc756d58a68bb axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.distinctSlopes type e3a076823782ebc2f4f87a13d70c5451e7d016e6eeac7a2508d230af4a7df502 value df20ca693830ad5ddbadd549a5ee0ee41f8c336e9efebae88c801958aa24a23b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.removingRow type 893d8665726800657f057b1dfcd158df91ecee1fbf5dc59d83de63060a4bba7f value b197da193ad767df0ddc07482adc31906d3ea22cdd13e2d125bdb0e380d232be axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Observed.zeros type 1a8192d5a834787023914c5319573a4135151a11664f440113cca5213ff937fb value a97cd17bce523feec74d7b5891cc90e0613d0975a1fb85d8803fc14e97a6a4d8 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.energyZero type 70885717ed0ed85d49d07bb7accc129c2837f8437459766fb07c9247cee00a44 value d9f987d2ea247edd0d888e65d8fa0f5521be8617afc3ac5d5ae9ae464198d8ae axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.zeroProduct type cfb70c779cc6c5526b70603e66f9fc914aac5924b408f3b5ab08bfdc55c3fe8b value 0a634b54672466dc4a7562701d95fbeefe893fd2ebe937fdbc0fc3d539d6c03f axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.zeroLoss type ceb56ffe19a5ec5d9a1609931e4c5ad2c8a7621261116ea002aa222f5baea348 value 5ecc07f3e93335298c6e5ff910222fbb7aaed88854865cfee632f078c38fadb5 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.bothSlopes type 9f9f1719e0491ca41d200a92ecc92b4057012adf26eec2e159e96eda2f46bd40 value 19caa5b3a202d62ddf3b8ed46ca9158bc6ca0e7eadb5f88967d66b37ec0b08f7 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.zeroOptimal type 6fd3708b14fdf1d09d3f8043fe8dc4cafc06e8d319188b86c76033cffeaa7441 value 9781e25584a0c357cfd604cf84e0c684d4aa29c6ee6ff069e5a26c8cd3e2e4bd axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.noUnconditionalUniqueness type 2bf3da75aa29f587840d45a473cd50a03f398ae070ae99995025ee8bcc20c1b0 value fc0b8211a30800ed5f189e46655d8d3a64ed0ac60d2fcd250e2bbfaf9c76dfe8 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.emptyCross type f339e5a22a13313660bbe17e7983ea5fd78343430a408375aa4a0c68d9821878 value 5a8ee9e0adb8300d04c530e395430266d8473bcc2024df2d40f3415ce2799c4b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.emptyLoss type 66ec5a3787447b576808683a46c886d69a077c728c8680c63e781c18e8391a25 value 97a6d63637748a92f730987551d98317aa87fdd0823499c862e44b7813c41e70 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.emptyOptimal type 04a1948ebebc8cecf5d34a56ae8db02ac477f065b6ec2f3b063802faa82402e1 value 99384123feac88f0dcd4fcf8396706db275bcdd0b53f52945b2431a6a01ed448 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.xTwo._proof_1 type 7ca07b92db2d94741ed890c920503291aa1e089e19f0465bd48d3f2c5d48417e value e97e13f3b333b21e1b1c8269a3d499019aa12b31a1333b299ce1e50ee746a806 axioms []
+  Lath.theorem Observed.identified type 69ffa8ab9a06c03973623985cfac284eed4b43e86e997681bbd9964b6fb37a83 value 71160a499e71243ea4caf2b7077b1ebe301bd63f436814298fd3bdc9c0f20c8e axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Observed.xTwo type 1a8192d5a834787023914c5319573a4135151a11664f440113cca5213ff937fb value 7dd949ba2603e24e499bab4292815ebc9b30f38ea308fea8ddf2677a880eed54 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Observed.yTwo type 1a8192d5a834787023914c5319573a4135151a11664f440113cca5213ff937fb value b24cbfc6bbe079c06380b9c51f2fad3985d962e800412edc1b649203d770b268 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.energyTwo type 1ef696a5d159363c217da0e00f1ce017dc35a7c9d87b27d1d5b61b636697584f value b9b28fed0c1c0dafca18c4268879123c258f82270589b75c378e507894fe8793 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.crossTwo type b12b773c0da679435265d64bc950924389a5cd9777c414daef1f6714404a7302 value 35737474b8f2b920056ce6197fc4dbebe39b6cc4298a00c96f65469e1ed9cab5 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.pairLoss type 7e76c87b855f1b417bd60de911bada7134b4685e4a83a053b15f0734507a16ef value 77d7c35ee89c0eb8a59bbbb5e4e1db68038a5b174feea8170a766fc7a45338af axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.costAtOrigin type 2de62934d32dd5ffbd0092f48f0b94c5eba4b9dcff7ae3a95fa37dbcf72fcb89 value 9ae25e17f11358feb0540d3e74824aa4b082c96feccc3843b0c530c709c393f0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.positiveTwo type 93f58fd40fecb8d6a350614d5a0ee2ba9bc4495d118714665b88de3d7bcee02e value 279c6bc68c8e2cf0a1dec3ab7171fff306d81967bfb79ef3e98f4d5c5c8df1a7 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.slopeTwo type 1f6f16ee5b13aa919ffdcfe503bdb5dcfa44395a524e75affa92e5d00c614a95 value ea651f2236e79530d726754b98945278b1de9ca86ccf566256bb54d7e563df92 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.optimumTwo type d6e1948a747a647c069408fe3d958c4ddd5c8f550a129477a490b008c7c36f9e value 627a3502acf3c3a422559a0a9eeaf8de72427fae1aa92a51db973fafd7bbfc4b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.normalTwo type 5d3d3fb63831b8c4896ef714d4d4f5b243358e48ff60e13b2fb62b758037b3e7 value 9c116a7b451acb7c927cb2d4c0e60fb200d379de94731d33cef7de6d65bec63b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.numerator type 650836b12d26b2d76e9c5cd9a8f7a7e8df8d0c7d6ce2b95e5724311f6447876a value 622f7c59228772cb9b14be2b41c0f294e9c5d907f95d46994538b17f86649b72 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.minimumTwo type 2f80212330b358700a0f8b302b0b53be5ebd32e3970bd8fac04175c21db7c6cc value 730cb4cf9f1d853182eba96f6bb4dbfb02a20b9ad11827e6575aa661f2d19d37 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Observed.xThree type a565581aa9e548659f8e4bfc463f2c386b7da03329f77bee6f6eb13a0b30fad6 value ca455ca5e5c6e3d1b9e62276377f6078d5f3b69ece54f05a3d7b24b5cc660fd8 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Observed.yThree type a565581aa9e548659f8e4bfc463f2c386b7da03329f77bee6f6eb13a0b30fad6 value dfb96b2770967ee8a57c10c3e1b3c9fde14900fecff81b3f57216980e54752d1 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.energyThree type 8dc693bd569175016b1a2741d63287cd15a35c8b86b8d4e13bad4f82a96a025a value 13c508518ce70d8352a8e5205a918dfed8c9f34599a44af1bdf2d04cdc531163 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.crossThree type a24f18233937256ad70f2de2d71854e6c6f873ce61aa59dcce84a563e8543783 value d106129753cb02090073cbf6255c0989b5d4b9ea8d1c5c6f5a64ac7256246ae3 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.positiveThree type 2d30fd3de3bd106594e47760bd464a233d166a9ec44f94302d937b62619832ae value ddbb581a9e5250862051857a5fa0ed51c8d737a9ac87ba26c057c1b3a977c5fe axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.slopeThree type 736df7371a66b8be4aae33454232b01f1749b9c8a02cb3cae80b2afb1d939ea8 value 270776a66a4181f4a882a96f8938a3527a7f40c25b7e873feee5649136ebc1df axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.optimumThree type 7d3c26c9ec86eb16a3cb0c8506ec30957b81421e27f6347d362e5c700f206e4e value 19898c553d9f3d5e24c73d07687dab64040a570a758e150b06c5053efae0e1a5 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.tripleLoss type 147a8390f045528b7de0f1fc4fcf61601bf49d41fff6978407a5f9b96ee715fb value 84f99fcbae12235a5925627c56e87a9db53061d4544dbeca32f42486bc2fe399 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.minimumThree type 6f5575d94b9e85843d013bd9217e249f8e109ba84ebd025fc8262b9479ba2ca8 value a0ae46611d87ab67f521bd0f85cbc25d682f25ffecee0a5e61ccc756d58a68bb axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.distinctSlopes type e3a076823782ebc2f4f87a13d70c5451e7d016e6eeac7a2508d230af4a7df502 value df20ca693830ad5ddbadd549a5ee0ee41f8c336e9efebae88c801958aa24a23b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.removingRow type 893d8665726800657f057b1dfcd158df91ecee1fbf5dc59d83de63060a4bba7f value b197da193ad767df0ddc07482adc31906d3ea22cdd13e2d125bdb0e380d232be axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Observed.zeros type 1a8192d5a834787023914c5319573a4135151a11664f440113cca5213ff937fb value a97cd17bce523feec74d7b5891cc90e0613d0975a1fb85d8803fc14e97a6a4d8 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.energyZero type 70885717ed0ed85d49d07bb7accc129c2837f8437459766fb07c9247cee00a44 value d9f987d2ea247edd0d888e65d8fa0f5521be8617afc3ac5d5ae9ae464198d8ae axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.zeroProduct type cfb70c779cc6c5526b70603e66f9fc914aac5924b408f3b5ab08bfdc55c3fe8b value 0a634b54672466dc4a7562701d95fbeefe893fd2ebe937fdbc0fc3d539d6c03f axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.zeroLoss type ceb56ffe19a5ec5d9a1609931e4c5ad2c8a7621261116ea002aa222f5baea348 value 5ecc07f3e93335298c6e5ff910222fbb7aaed88854865cfee632f078c38fadb5 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.bothSlopes type 9f9f1719e0491ca41d200a92ecc92b4057012adf26eec2e159e96eda2f46bd40 value 19caa5b3a202d62ddf3b8ed46ca9158bc6ca0e7eadb5f88967d66b37ec0b08f7 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.zeroOptimal type 6fd3708b14fdf1d09d3f8043fe8dc4cafc06e8d319188b86c76033cffeaa7441 value 9781e25584a0c357cfd604cf84e0c684d4aa29c6ee6ff069e5a26c8cd3e2e4bd axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.noUnconditionalUniqueness type 2bf3da75aa29f587840d45a473cd50a03f398ae070ae99995025ee8bcc20c1b0 value fc0b8211a30800ed5f189e46655d8d3a64ed0ac60d2fcd250e2bbfaf9c76dfe8 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.emptyCross type f339e5a22a13313660bbe17e7983ea5fd78343430a408375aa4a0c68d9821878 value 5a8ee9e0adb8300d04c530e395430266d8473bcc2024df2d40f3415ce2799c4b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.emptyLoss type 66ec5a3787447b576808683a46c886d69a077c728c8680c63e781c18e8391a25 value 97a6d63637748a92f730987551d98317aa87fdd0823499c862e44b7813c41e70 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.emptyOptimal type 04a1948ebebc8cecf5d34a56ae8db02ac477f065b6ec2f3b063802faa82402e1 value 99384123feac88f0dcd4fcf8396706db275bcdd0b53f52945b2431a6a01ed448 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.xTwo._proof_1 type 7ca07b92db2d94741ed890c920503291aa1e089e19f0465bd48d3f2c5d48417e value e97e13f3b333b21e1b1c8269a3d499019aa12b31a1333b299ce1e50ee746a806 axioms []
+  Lath.theorem Observed.identified type 69ffa8ab9a06c03973623985cfac284eed4b43e86e997681bbd9964b6fb37a83 value 71160a499e71243ea4caf2b7077b1ebe301bd63f436814298fd3bdc9c0f20c8e axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Observed.xTwo type 1a8192d5a834787023914c5319573a4135151a11664f440113cca5213ff937fb value 7dd949ba2603e24e499bab4292815ebc9b30f38ea308fea8ddf2677a880eed54 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Observed.yTwo type 1a8192d5a834787023914c5319573a4135151a11664f440113cca5213ff937fb value b24cbfc6bbe079c06380b9c51f2fad3985d962e800412edc1b649203d770b268 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.energyTwo type 1ef696a5d159363c217da0e00f1ce017dc35a7c9d87b27d1d5b61b636697584f value b9b28fed0c1c0dafca18c4268879123c258f82270589b75c378e507894fe8793 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.crossTwo type b12b773c0da679435265d64bc950924389a5cd9777c414daef1f6714404a7302 value 35737474b8f2b920056ce6197fc4dbebe39b6cc4298a00c96f65469e1ed9cab5 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.pairLoss type 7e76c87b855f1b417bd60de911bada7134b4685e4a83a053b15f0734507a16ef value 77d7c35ee89c0eb8a59bbbb5e4e1db68038a5b174feea8170a766fc7a45338af axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.costAtOrigin type 2de62934d32dd5ffbd0092f48f0b94c5eba4b9dcff7ae3a95fa37dbcf72fcb89 value 9ae25e17f11358feb0540d3e74824aa4b082c96feccc3843b0c530c709c393f0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.positiveTwo type 93f58fd40fecb8d6a350614d5a0ee2ba9bc4495d118714665b88de3d7bcee02e value 279c6bc68c8e2cf0a1dec3ab7171fff306d81967bfb79ef3e98f4d5c5c8df1a7 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.slopeTwo type 1f6f16ee5b13aa919ffdcfe503bdb5dcfa44395a524e75affa92e5d00c614a95 value ea651f2236e79530d726754b98945278b1de9ca86ccf566256bb54d7e563df92 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.optimumTwo type d6e1948a747a647c069408fe3d958c4ddd5c8f550a129477a490b008c7c36f9e value 627a3502acf3c3a422559a0a9eeaf8de72427fae1aa92a51db973fafd7bbfc4b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.normalTwo type 5d3d3fb63831b8c4896ef714d4d4f5b243358e48ff60e13b2fb62b758037b3e7 value 9c116a7b451acb7c927cb2d4c0e60fb200d379de94731d33cef7de6d65bec63b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.numerator type 650836b12d26b2d76e9c5cd9a8f7a7e8df8d0c7d6ce2b95e5724311f6447876a value 622f7c59228772cb9b14be2b41c0f294e9c5d907f95d46994538b17f86649b72 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.minimumTwo type 2f80212330b358700a0f8b302b0b53be5ebd32e3970bd8fac04175c21db7c6cc value 730cb4cf9f1d853182eba96f6bb4dbfb02a20b9ad11827e6575aa661f2d19d37 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Observed.xThree type a565581aa9e548659f8e4bfc463f2c386b7da03329f77bee6f6eb13a0b30fad6 value ca455ca5e5c6e3d1b9e62276377f6078d5f3b69ece54f05a3d7b24b5cc660fd8 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Observed.yThree type a565581aa9e548659f8e4bfc463f2c386b7da03329f77bee6f6eb13a0b30fad6 value dfb96b2770967ee8a57c10c3e1b3c9fde14900fecff81b3f57216980e54752d1 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.energyThree type 8dc693bd569175016b1a2741d63287cd15a35c8b86b8d4e13bad4f82a96a025a value 13c508518ce70d8352a8e5205a918dfed8c9f34599a44af1bdf2d04cdc531163 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.crossThree type a24f18233937256ad70f2de2d71854e6c6f873ce61aa59dcce84a563e8543783 value d106129753cb02090073cbf6255c0989b5d4b9ea8d1c5c6f5a64ac7256246ae3 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.positiveThree type 2d30fd3de3bd106594e47760bd464a233d166a9ec44f94302d937b62619832ae value ddbb581a9e5250862051857a5fa0ed51c8d737a9ac87ba26c057c1b3a977c5fe axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.slopeThree type 736df7371a66b8be4aae33454232b01f1749b9c8a02cb3cae80b2afb1d939ea8 value 270776a66a4181f4a882a96f8938a3527a7f40c25b7e873feee5649136ebc1df axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.optimumThree type 7d3c26c9ec86eb16a3cb0c8506ec30957b81421e27f6347d362e5c700f206e4e value 19898c553d9f3d5e24c73d07687dab64040a570a758e150b06c5053efae0e1a5 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.tripleLoss type 147a8390f045528b7de0f1fc4fcf61601bf49d41fff6978407a5f9b96ee715fb value 84f99fcbae12235a5925627c56e87a9db53061d4544dbeca32f42486bc2fe399 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.minimumThree type 6f5575d94b9e85843d013bd9217e249f8e109ba84ebd025fc8262b9479ba2ca8 value a0ae46611d87ab67f521bd0f85cbc25d682f25ffecee0a5e61ccc756d58a68bb axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.distinctSlopes type e3a076823782ebc2f4f87a13d70c5451e7d016e6eeac7a2508d230af4a7df502 value df20ca693830ad5ddbadd549a5ee0ee41f8c336e9efebae88c801958aa24a23b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.removingRow type 893d8665726800657f057b1dfcd158df91ecee1fbf5dc59d83de63060a4bba7f value b197da193ad767df0ddc07482adc31906d3ea22cdd13e2d125bdb0e380d232be axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Observed.zeros type 1a8192d5a834787023914c5319573a4135151a11664f440113cca5213ff937fb value a97cd17bce523feec74d7b5891cc90e0613d0975a1fb85d8803fc14e97a6a4d8 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.energyZero type 70885717ed0ed85d49d07bb7accc129c2837f8437459766fb07c9247cee00a44 value d9f987d2ea247edd0d888e65d8fa0f5521be8617afc3ac5d5ae9ae464198d8ae axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.zeroProduct type cfb70c779cc6c5526b70603e66f9fc914aac5924b408f3b5ab08bfdc55c3fe8b value 0a634b54672466dc4a7562701d95fbeefe893fd2ebe937fdbc0fc3d539d6c03f axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.zeroLoss type ceb56ffe19a5ec5d9a1609931e4c5ad2c8a7621261116ea002aa222f5baea348 value 5ecc07f3e93335298c6e5ff910222fbb7aaed88854865cfee632f078c38fadb5 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.bothSlopes type 9f9f1719e0491ca41d200a92ecc92b4057012adf26eec2e159e96eda2f46bd40 value 19caa5b3a202d62ddf3b8ed46ca9158bc6ca0e7eadb5f88967d66b37ec0b08f7 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.zeroOptimal type 6fd3708b14fdf1d09d3f8043fe8dc4cafc06e8d319188b86c76033cffeaa7441 value 9781e25584a0c357cfd604cf84e0c684d4aa29c6ee6ff069e5a26c8cd3e2e4bd axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.noUnconditionalUniqueness type 2bf3da75aa29f587840d45a473cd50a03f398ae070ae99995025ee8bcc20c1b0 value fc0b8211a30800ed5f189e46655d8d3a64ed0ac60d2fcd250e2bbfaf9c76dfe8 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.emptyCross type f339e5a22a13313660bbe17e7983ea5fd78343430a408375aa4a0c68d9821878 value 5a8ee9e0adb8300d04c530e395430266d8473bcc2024df2d40f3415ce2799c4b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.emptyLoss type 66ec5a3787447b576808683a46c886d69a077c728c8680c63e781c18e8391a25 value 97a6d63637748a92f730987551d98317aa87fdd0823499c862e44b7813c41e70 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.emptyOptimal type 04a1948ebebc8cecf5d34a56ae8db02ac477f065b6ec2f3b063802faa82402e1 value 99384123feac88f0dcd4fcf8396706db275bcdd0b53f52945b2431a6a01ed448 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Observed.xTwo._proof_1 type 7ca07b92db2d94741ed890c920503291aa1e089e19f0465bd48d3f2c5d48417e value e97e13f3b333b21e1b1c8269a3d499019aa12b31a1333b299ce1e50ee746a806 axioms []
+  observations [(1, 2), (2, 1)] S 5 T 4 slope 4/5 loss 9/5
+  observations [(1, 2), (2, 1), (1, 2)] S 6 T 6 slope 1 loss 3
+  zero inputs give loss 5 for all slopes, including 0 and 1. Empty loss is 0.
+ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 207.136s
+
+OK
+Report SHA-256 46d4618d8360761f9d4cfdc3e4f9907a60ea3d1c540a3ce7cfbee0210045447c
