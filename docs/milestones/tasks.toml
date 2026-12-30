@@ -1259,12 +1259,12 @@ title = "Prove the best slope and treat degenerate data"
 priority = "P2"
 milestone = "v0.22"
 dependencies = ["LS01", "IQ02"]
-status = "In Progress"
+status = "Done"
 acceptance = "For S > 0 prove that every t distinct from T/S has larger loss. For S = 0 show that every slope has the same loss. Recover slope 4/5 and loss 9/5 on the two-row fixture. Reject unconditional uniqueness."
 verify = "python3 tools/qualify.py run LS02"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 73564e994c063a29cd65818f0bbe2b64444ac913. Separate positive and zero energy. Prove the unique quotient slope and constant loss without dividing in the zero branch. Check all four fixtures exactly and reject unconditional uniqueness."
+evidence = "docs/evidence/LS02.md"
+commit = "1bbb3af400f5ac1c0b41ce4f4342030e2101db4e"
+issues = "Strict and flat optima checked on both paths. Four exact samples, nine normalized identities, four premise hovers and eleven changed proofs checked. The zero sample refutes unconditional uniqueness."
 weight = 4
 
 [[task]]
@@ -1273,12 +1273,12 @@ title = "Work with dimensioned real vectors and dot products"
 priority = "P2"
 milestone = "v0.23"
 dependencies = ["FS02", "TY02"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Represent real vectors as finite functions. Prove dot product symmetry and linearity from the coordinate sum. Check dimension zero, enforce equal dimensions and retain indices in the Lean conversion."
 verify = "python3 tools/qualify.py run VE01"
 evidence = ""
 commit = ""
-issues = "Keep dot products separate from componentwise operations. Add a two-coordinate example."
+issues = "Codex on work at /workspace/lath, base 1bbb3af400f5ac1c0b41ce4f4342030e2101db4e. Represent vectors by Fin-indexed real functions and check bilinearity from the coordinate sum. Reject incompatible dimensions and check the empty vector through both conversion directions."
 weight = 4
 
 [[task]]
