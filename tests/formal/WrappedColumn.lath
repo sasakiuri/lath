@@ -1,0 +1,10 @@
+module Rectangular.OutOfBounds
+import Mathlib.Data.Fin.Basic
+namespace Rectangular
+
+define wrongColumn
+  let A : Fin(2) → Fin(3) → ℕ
+  let i : Fin(2)
+  type ℕ
+  value A(i, 3)
+end
