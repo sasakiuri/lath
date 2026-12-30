@@ -1,0 +1,105 @@
+module NormalEquations.TwoSolutions
+import NormalEquations.OneColumn
+import Mathlib.Algebra.BigOperators.Fin
+namespace NormalEquations
+
+use NormalEquations.single as single
+use NormalEquations.normal as normal
+use NormalEquations.minimum as minimum
+use NormalEquations.exactNormal as exactNormal
+use NormalEquations.minimizes as minimizes
+use Coordinates.pair as pair
+use Coordinates.dotPair as dotPair
+use Rectangular.act as act
+use Function.Injective as injective
+use funext as sameCoordinates
+use Eq.trans as chain
+use Eq.symm as reverse
+use "congrArg₂" as applyBoth
+use one_mul as oneTimes
+use add_zero as addZero
+use zero_add as zeroAdd
+use one_ne_zero as oneNonzero
+use congrFun as atPosition
+use Eq.refl as reflexive
+use Fin.mk as position
+use of_decide_eq_true as decided
+use Bool.true as yes
+use And.intro as both
+
+define repeatedRow
+  type Fin(1) → Fin(2) → ℝ
+  value _ ↦ pair(1, 1)
+end
+
+define targetOne
+  type Fin(1) → ℝ
+  value single(1)
+end
+
+define unitLeft
+  type Fin(2) → ℝ
+  value pair(1, 0)
+end
+
+define unitRight
+  type Fin(2) → ℝ
+  value pair(0, 1)
+end
+
+theorem leftFits
+  show act(1, 2, repeatedRow, unitLeft) = targetOne
+proof
+  by sameCoordinates(_ ↦ chain(dotPair(1, 1, 1, 0),
+    chain(applyBoth(u ↦ v ↦ u + v, oneTimes(1), oneTimes(0)), addZero(1))))
+end
+
+theorem rightFits
+  show act(1, 2, repeatedRow, unitRight) = targetOne
+proof
+  by sameCoordinates(_ ↦ chain(dotPair(1, 1, 0, 1),
+    chain(applyBoth(u ↦ v ↦ u + v, oneTimes(0), oneTimes(1)), zeroAdd(1))))
+end
+
+theorem leftNormal
+  show normal(1, 2, repeatedRow, targetOne, unitLeft)
+proof
+  by exactNormal(1, 2, repeatedRow, targetOne, unitLeft, leftFits)
+end
+
+theorem rightNormal
+  show normal(1, 2, repeatedRow, targetOne, unitRight)
+proof
+  by exactNormal(1, 2, repeatedRow, targetOne, unitRight, rightFits)
+end
+
+theorem leftMinimum
+  show minimum(1, 2, repeatedRow, targetOne, unitLeft)
+proof
+  by minimizes(1, 2, repeatedRow, targetOne, unitLeft, leftNormal)
+end
+
+theorem rightMinimum
+  show minimum(1, 2, repeatedRow, targetOne, unitRight)
+proof
+  by minimizes(1, 2, repeatedRow, targetOne, unitRight, rightNormal)
+end
+
+theorem distinct
+  show unitLeft ≠ unitRight
+proof
+  by h ↦ oneNonzero(atPosition(h, position(0, decided(reflexive(yes)))))
+end
+
+theorem notInjective
+  show ¬ injective(act(1, 2, repeatedRow))
+proof
+  by h ↦ distinct(h(chain(leftFits, reverse(rightFits))))
+end
+
+theorem twoMinima
+  show unitLeft ≠ unitRight ∧ minimum(1, 2, repeatedRow, targetOne, unitLeft) ∧
+    minimum(1, 2, repeatedRow, targetOne, unitRight)
+proof
+  by both(distinct, both(leftMinimum, rightMinimum))
+end

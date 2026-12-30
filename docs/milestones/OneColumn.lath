@@ -1,0 +1,155 @@
+module NormalEquations.OneColumn
+import NormalEquations.Criterion
+import Mathlib.Algebra.BigOperators.Fin
+namespace NormalEquations
+
+use NormalEquations.remainder as remainder
+use NormalEquations.cost as cost
+use NormalEquations.normal as normal
+use NormalEquations.minimum as minimum
+use NormalEquations.costGap as costGap
+use NormalEquations.minimizes as minimizes
+use Coordinates.dot as dot
+use Coordinates.minus as minus
+use Coordinates.zeros as zeros
+use Coordinates.scale as scale
+use Coordinates.lengthSquared as lengthSquared
+use Rectangular.act as act
+use Rectangular.transpose as transpose
+use Geometry.residual as residual
+use Geometry.lossLength as lossLength
+use Geometry.normalIff as normalIff
+use Geometry.lengthScale as lengthScale
+use Geometry.optimalNormal as optimalNormal
+use Sample.energy as energy
+use Fit.cross as cross
+use Fit.loss as loss
+use Fit.optimal as optimal
+use Fin.sum_univ_one as oneTerm
+use mul_comm as commute
+use congrArg as applyMap
+use "congrArg₂" as applyBoth
+use funext as sameCoordinates
+use congrFun as atPosition
+use Eq.trans as chain
+use Eq.symm as reverse
+use Eq.refl as reflexive
+use Fin.mk as position
+use of_decide_eq_true as decided
+use Bool.true as yes
+use Iff.intro as equivalence
+use Iff.mp as forward
+use Iff.mpr as backward
+use le_of_eq_of_le as equalThenWeak
+use le_of_le_of_eq as weakThenEqual
+
+define single
+  let a : ℝ
+  type Fin(1) → ℝ
+  value _ ↦ a
+end
+
+define oneColumn
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  type Fin(n) → Fin(1) → ℝ
+  value i ↦ _ ↦ x(i)
+end
+
+theorem columnAct
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let a : ℝ
+  show act(n, 1, oneColumn(n, x), single(a)) = scale(n, a, x)
+proof
+  by sameCoordinates(i ↦ chain(oneTerm(_ ↦ x(i) * a), commute(x(i), a)))
+end
+
+theorem columnRemainder
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let a : ℝ
+  show remainder(n, 1, oneColumn(n, x), y, single(a)) = residual(n, x, y, a)
+proof
+  by applyMap(z ↦ minus(n, y, z), columnAct(n, x, a))
+end
+
+theorem columnCost
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let a : ℝ
+  show cost(n, 1, oneColumn(n, x), y, single(a)) = loss(n, x, y, a)
+proof
+  by chain(applyMap(z ↦ lengthSquared(n, z), columnRemainder(n, x, y, a)),
+    reverse(lossLength(n, x, y, a)))
+end
+
+theorem columnProduct
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let a : ℝ
+  show act(1, n, transpose(n, 1, oneColumn(n, x)),
+    remainder(n, 1, oneColumn(n, x), y, single(a))) = single(dot(n, x, residual(n, x, y, a)))
+proof
+  by applyMap(z ↦ act(1, n, transpose(n, 1, oneColumn(n, x)), z), columnRemainder(n, x, y, a))
+end
+
+theorem singleZero
+  let c : ℝ
+  show single(c) = zeros(1) ↔ c = 0
+proof
+  by equivalence(h ↦ atPosition(h, position(0, decided(reflexive(yes)))), h ↦ applyMap(single, h))
+end
+
+theorem columnNormal
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let a : ℝ
+  show normal(n, 1, oneColumn(n, x), y, single(a)) ↔ a * energy(n, x) = cross(n, x, y)
+proof
+  by equivalence(h ↦ forward(normalIff(n, x, y, a),
+    forward(singleZero(dot(n, x, residual(n, x, y, a))), chain(reverse(columnProduct(n, x, y, a)), h))),
+    h ↦ chain(columnProduct(n, x, y, a),
+      backward(singleZero(dot(n, x, residual(n, x, y, a))), backward(normalIff(n, x, y, a), h))))
+end
+
+theorem columnMovement
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let t : ℝ
+  let a : ℝ
+  show lengthSquared(n, act(n, 1, oneColumn(n, x), minus(1, single(t), single(a)))) = energy(n, x) * (t - a) ^ 2
+proof
+  by chain(applyMap(z ↦ lengthSquared(n, z), columnAct(n, x, t - a)), lengthScale(n, x, t - a))
+end
+
+theorem columnGap
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let t : ℝ
+  let a : ℝ
+  assume h : a * energy(n, x) = cross(n, x, y)
+  show loss(n, x, y, t) - loss(n, x, y, a) = energy(n, x) * (t - a) ^ 2
+proof
+  by chain(reverse(applyBoth(c ↦ d ↦ c - d, columnCost(n, x, y, t), columnCost(n, x, y, a))),
+    chain(costGap(n, 1, oneColumn(n, x), y, single(a), backward(columnNormal(n, x, y, a), h), single(t)),
+      columnMovement(n, x, t, a)))
+end
+
+theorem columnMinimum
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let a : ℝ
+  show minimum(n, 1, oneColumn(n, x), y, single(a)) ↔ optimal(n, x, y, a)
+proof
+  by equivalence(h ↦ t ↦ equalThenWeak(reverse(columnCost(n, x, y, a)),
+    weakThenEqual(h(single(t)), columnCost(n, x, y, t))),
+    h ↦ minimizes(n, 1, oneColumn(n, x), y, single(a),
+      backward(columnNormal(n, x, y, a), optimalNormal(n, x, y, a, h))))
+end
