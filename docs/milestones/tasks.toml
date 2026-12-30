@@ -1189,12 +1189,12 @@ title = "Index finite families and form bounded sums"
 priority = "P2"
 milestone = "v0.20"
 dependencies = ["TY01", "ST01"]
-status = "In Progress"
+status = "Done"
 acceptance = "Support Fin n and sums over 0 ≤ i < n. Retain index bounds, element types and duplicate observations. Check empty, singleton and repeated rows. Reject an out-of-range access and accidental index capture."
 verify = "python3 tools/qualify.py run FS01"
 evidence = "docs/evidence/FS01.md"
-commit = "45cf7b36c915e0bb0b644b4c7d17535ecef3e897"
-issues = "Codex on work at /workspace/lath, base 27586e805dfca7fc4884afac8a8649459cedb2e2. Reopened. A(i, 3) on a two-by-three array wraps to column zero. See docs/evidence/FS01-columns.md. Protect every position and verify rows and columns in both directions."
+commit = "94463913a9e76246ccdda74019510f49dba27311"
+issues = "Checked the leading and subsequent finite positions. Both hidden natural casts and hidden numerals fail. The old programs reproduce the wrap at the 4.19 pin."
 weight = 5
 
 [[task]]
@@ -1203,12 +1203,12 @@ title = "Prove sum identities by induction and reindexing"
 priority = "P2"
 milestone = "v0.20"
 dependencies = ["FS01", "AR02"]
-status = "Blocked"
+status = "In Progress"
 acceptance = "Prove the odd-number sum through n terms equals n², including n = 0. Check splitting the last term, addition, subtraction, scalar extraction and invariance under a bijection. Reject a repeated index in a proposed permutation."
 verify = "python3 tools/qualify.py run FS02"
 evidence = "docs/evidence/FS02.md"
 commit = "d9de663b9cee4ee9ed30e6cc352ea6dd4b4fb75c"
-issues = "Codex on work at /workspace/lath. Replay FS02 after the FS01 column correction and its prerequisites. d9de663b9cee4ee9ed30e6cc352ea6dd4b4fb75c is retained only as prior evidence."
+issues = "Codex on work at /workspace/lath, base 94463913a9e76246ccdda74019510f49dba27311. Repeat the FS02 checks including the negative controls after the finite-position correction."
 weight = 4
 
 [[task]]

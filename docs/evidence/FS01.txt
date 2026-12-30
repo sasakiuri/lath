@@ -21,6 +21,13 @@ test_editor_bounds (tests.qualification_fs01.FiniteRows.test_editor_bounds) ... 
   hover f[k, hk] {'start': {'line': 21, 'character': 8}, 'end': {'line': 21, 'character': 16}} '0 ≤ k < n\nA\nby hk'
   hover xs[2] {'start': {'line': 64, 'character': 15}, 'end': {'line': 64, 'character': 20}} '0 ≤ 2 < 3\nℕ\nby literal bound'
 ok
+test_hidden_numeral (tests.qualification_fs01.FiniteRows.test_hidden_numeral) ...   blocked column id(3) in Mathlib.Data.Fin.Basic removing only the numeral guard reads 7
+  blocked column id(3) in Init removing only the numeral guard reads 7
+ok
+test_nested_positions (tests.qualification_fs01.FiniteRows.test_nested_positions) ...   rejected A(i, i) 3 2 [197, 198]
+  rejected A(j, j) 2 3 [194, 195]
+  legacy column 3 reads column 0 (7), explicit column 2 reads 9
+ok
 test_no_implicit_wrap (tests.qualification_fs01.FiniteRows.test_no_implicit_wrap) ...   rejected different direct bounds 1 2 [152, 153]
   rejected different direct bounds n + 1 n [170, 171]
   prevented implicit conversion from Fin 2 to Fin 1. Unguarded: Example.total ![7] = 14
@@ -61,7 +68,7 @@ test_positions (tests.qualification_fs01.FiniteRows.test_positions) ...   Lath.d
 ok
 
 ----------------------------------------------------------------------
-Ran 5 tests in 40.772s
+Ran 7 tests in 41.253s
 
 OK
-Report SHA-256 43f9340184340c00d7ee15791208b75d8a8e42c161a300c50d2b76f125985d75
+Report SHA-256 f7156598cd2d539640bca8d2ab492172bebdd8aab91baa15187172afd2d0195a
