@@ -1,0 +1,310 @@
+module Geometry.Projection
+import Coordinates.Vectors
+import Fit.BestSlope
+import Mathlib.Data.Fin.Basic
+namespace Geometry
+
+use Coordinates.minus as minus
+use Coordinates.scale as scale
+use Coordinates.zeros as zeros
+use Coordinates.scaleZero as scaleZero
+use Coordinates.dot as dot
+use Coordinates.dotSymmetry as dotSymmetry
+use Coordinates.dotSelf as dotSelf
+use Coordinates.dotSubLeft as dotSubLeft
+use Coordinates.dotSubRight as dotSubRight
+use Coordinates.dotScaleLeft as dotScaleLeft
+use Coordinates.dotScaleRight as dotScaleRight
+use Coordinates.lengthSquared as lengthSquared
+use Sample.energy as energy
+use Sample.nonnegative as nonnegative
+use Sample.zeroEntry as zeroEntry
+use Fit.loss as loss
+use Fit.cross as cross
+use Fit.optimal as optimal
+use Fit.normalMinimum as normalMinimum
+use Fit.onlySlope as onlySlope
+use Fit.solveNormal as solveNormal
+use Fit.normalAtZero as normalAtZero
+use Fit.everySlope as everySlope
+use Exists.intro as witness
+use False.elim as impossible
+use zero_ne_one as zeroNotOne
+use Eq.trans as chain
+use Eq.symm as reverse
+use Iff.intro as equivalence
+use Iff.mp as forward
+use Iff.mpr as backward
+use congrArg as applyMap
+use "congrArg₂" as applyBoth
+use funext as sameCoordinates
+use lt_or_eq_of_le as strictOrEqual
+use sub_eq_zero as zeroDifference
+use sub_mul as distributeDifference
+use sub_sub_sub_cancel_right as cancelOffset
+use sub_zero as subtractZero
+use sub_sub_eq_add_sub as subtractDifference
+use "sub_eq_iff_eq_add'" as differenceAsSum
+use mul_assoc as associate
+use mul_comm as commute
+use pow_two as square
+use MulZeroClass.mul_zero as timesZero
+
+define residual
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let a : ℝ
+  type Fin(n) → ℝ
+  value minus(n, y, scale(n, a, x))
+end
+
+define perpendicular
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  type Prop
+  value dot(n, x, y) = 0
+end
+
+theorem lossLength
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let a : ℝ
+  show loss(n, x, y, a) = lengthSquared(n, residual(n, x, y, a))
+proof
+  by reverse(dotSelf(n, residual(n, x, y, a)))
+end
+
+theorem dotResidual
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let a : ℝ
+  show dot(n, x, residual(n, x, y, a)) = cross(n, x, y) - a * energy(n, x)
+proof
+  calculation
+    dot(n, x, residual(n, x, y, a))
+      = dot(n, x, y) - dot(n, x, scale(n, a, x))
+        by dotSubRight(n, x, y, scale(n, a, x))
+      = dot(n, x, y) - a * dot(n, x, x)
+        by applyMap(v ↦ dot(n, x, y) - v, dotScaleRight(n, a, x, x))
+      = cross(n, x, y) - a * energy(n, x)
+        by applyMap(v ↦ cross(n, x, y) - a * v, dotSelf(n, x))
+end
+
+theorem normalIff
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let a : ℝ
+  show perpendicular(n, x, residual(n, x, y, a)) ↔ a * energy(n, x) = cross(n, x, y)
+proof
+  by equivalence(h ↦ reverse(forward(zeroDifference, chain(reverse(dotResidual(n, x, y, a)), h))),
+    h ↦ chain(dotResidual(n, x, y, a), backward(zeroDifference, reverse(h))))
+end
+
+theorem shift
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let t : ℝ
+  let a : ℝ
+  show residual(n, x, y, t) = minus(n, residual(n, x, y, a), scale(n, t - a, x))
+proof
+  by sameCoordinates(i ↦ chain(reverse(cancelOffset(y(i), t * x(i), a * x(i))),
+    applyMap(v ↦ y(i) - a * x(i) - v, reverse(distributeDifference(t, a, x(i))))))
+end
+
+theorem orthogonalDifference
+  let n : ℕ
+  let u : Fin(n) → ℝ
+  let v : Fin(n) → ℝ
+  assume h : perpendicular(n, u, v)
+  show lengthSquared(n, minus(n, u, v)) = lengthSquared(n, u) + lengthSquared(n, v)
+proof
+  calculation
+    lengthSquared(n, minus(n, u, v))
+      = dot(n, u, minus(n, u, v)) - dot(n, v, minus(n, u, v))
+        by dotSubLeft(n, u, v, minus(n, u, v))
+      = (dot(n, u, u) - dot(n, u, v)) - (dot(n, v, u) - dot(n, v, v))
+        by applyBoth(b ↦ c ↦ b - c, dotSubRight(n, u, u, v), dotSubRight(n, v, u, v))
+      = (dot(n, u, u) - 0) - (0 - dot(n, v, v))
+        by applyBoth(b ↦ c ↦ (dot(n, u, u) - b) - (c - dot(n, v, v)),
+          h, chain(dotSymmetry(n, v, u), h))
+      = dot(n, u, u) - (0 - dot(n, v, v))
+        by applyMap(b ↦ b - (0 - dot(n, v, v)), subtractZero(dot(n, u, u)))
+      = dot(n, u, u) + dot(n, v, v) - 0
+        by subtractDifference(dot(n, u, u), 0, dot(n, v, v))
+      = lengthSquared(n, u) + lengthSquared(n, v)
+        by subtractZero(dot(n, u, u) + dot(n, v, v))
+end
+
+theorem lengthScale
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let b : ℝ
+  show lengthSquared(n, scale(n, b, x)) = energy(n, x) * b ^ 2
+proof
+  calculation
+    lengthSquared(n, scale(n, b, x))
+      = b * dot(n, x, scale(n, b, x)) by dotScaleLeft(n, b, x, scale(n, b, x))
+      = b * (b * dot(n, x, x)) by applyMap(v ↦ b * v, dotScaleRight(n, b, x, x))
+      = b * b * dot(n, x, x) by reverse(associate(b, b, dot(n, x, x)))
+      = dot(n, x, x) * (b * b) by commute(b * b, dot(n, x, x))
+      = energy(n, x) * b ^ 2 by applyBoth(c ↦ d ↦ c * d, dotSelf(n, x), reverse(square(b)))
+end
+
+theorem scaledPerpendicular
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let r : Fin(n) → ℝ
+  assume h : perpendicular(n, x, r)
+  let b : ℝ
+  show perpendicular(n, r, scale(n, b, x))
+proof
+  by chain(dotSymmetry(n, r, scale(n, b, x)), chain(dotScaleLeft(n, b, x, r),
+    chain(applyMap(v ↦ b * v, h), timesZero(b))))
+end
+
+theorem lossSum
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let t : ℝ
+  let a : ℝ
+  assume h : perpendicular(n, x, residual(n, x, y, a))
+  show loss(n, x, y, t) = loss(n, x, y, a) + energy(n, x) * (t - a) ^ 2
+proof
+  calculation
+    loss(n, x, y, t)
+      = lengthSquared(n, residual(n, x, y, t)) by lossLength(n, x, y, t)
+      = lengthSquared(n, minus(n, residual(n, x, y, a), scale(n, t - a, x)))
+        by applyMap(v ↦ lengthSquared(n, v), shift(n, x, y, t, a))
+      = lengthSquared(n, residual(n, x, y, a)) + lengthSquared(n, scale(n, t - a, x))
+        by orthogonalDifference(n, residual(n, x, y, a), scale(n, t - a, x),
+          scaledPerpendicular(n, x, residual(n, x, y, a), h, t - a))
+      = loss(n, x, y, a) + energy(n, x) * (t - a) ^ 2
+        by applyBoth(b ↦ c ↦ b + c, reverse(lossLength(n, x, y, a)), lengthScale(n, x, t - a))
+end
+
+theorem geometricGap
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let t : ℝ
+  let a : ℝ
+  assume h : perpendicular(n, x, residual(n, x, y, a))
+  show loss(n, x, y, t) - loss(n, x, y, a) = energy(n, x) * (t - a) ^ 2
+proof
+  by backward(differenceAsSum, lossSum(n, x, y, t, a, h))
+end
+
+theorem optimalNormal
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let a : ℝ
+  assume ha : optimal(n, x, y, a)
+  show a * energy(n, x) = cross(n, x, y)
+proof
+  cases strictOrEqual(nonnegative(n, x))
+  case left hs
+    by chain(applyMap(v ↦ v * energy(n, x), onlySlope(n, x, y, hs, a, ha)),
+      solveNormal(n, x, y, hs))
+  case right hz
+    by normalAtZero(n, x, y, reverse(hz), a)
+end
+
+theorem optimalIff
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let a : ℝ
+  show optimal(n, x, y, a) ↔ perpendicular(n, x, residual(n, x, y, a))
+proof
+  by equivalence(ha ↦ backward(normalIff(n, x, y, a), optimalNormal(n, x, y, a, ha)),
+    h ↦ normalMinimum(n, x, y, a, forward(normalIff(n, x, y, a), h)))
+end
+
+theorem zeroFit
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  assume hs : energy(n, x) = 0
+  let a : ℝ
+  show scale(n, a, x) = zeros(n)
+proof
+  by chain(applyMap(v ↦ scale(n, a, v), sameCoordinates(zeroEntry(n, x, hs))), scaleZero(n, a))
+end
+
+theorem uniqueFit
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let a : ℝ
+  let b : ℝ
+  assume ha : optimal(n, x, y, a)
+  assume hb : optimal(n, x, y, b)
+  show scale(n, a, x) = scale(n, b, x)
+proof
+  cases strictOrEqual(nonnegative(n, x))
+  case left hs
+    by applyMap(v ↦ scale(n, v, x),
+      chain(onlySlope(n, x, y, hs, a, ha), reverse(onlySlope(n, x, y, hs, b, hb))))
+  case right hz
+    by chain(zeroFit(n, x, reverse(hz), a), reverse(zeroFit(n, x, reverse(hz), b)))
+end
+
+theorem uniqueResidual
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let a : ℝ
+  let b : ℝ
+  assume ha : optimal(n, x, y, a)
+  assume hb : optimal(n, x, y, b)
+  show residual(n, x, y, a) = residual(n, x, y, b)
+proof
+  by applyMap(v ↦ minus(n, y, v), uniqueFit(n, x, y, a, b, ha, hb))
+end
+
+theorem hasProjection
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  show ∃ a : ℝ, perpendicular(n, x, residual(n, x, y, a))
+proof
+  cases strictOrEqual(nonnegative(n, x))
+  case left hs
+    by witness(cross(n, x, y) / energy(n, x),
+      backward(normalIff(n, x, y, cross(n, x, y) / energy(n, x)), solveNormal(n, x, y, hs)))
+  case right hz
+    by witness(0, backward(normalIff(n, x, y, 0), normalAtZero(n, x, y, reverse(hz), 0)))
+end
+
+theorem positiveOfUnique
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  assume hu : ∀ a : ℝ, ∀ b : ℝ, optimal(n, x, y, a) → optimal(n, x, y, b) → a = b
+  show 0 < energy(n, x)
+proof
+  cases strictOrEqual(nonnegative(n, x))
+  case left hs
+    by hs
+  case right hz
+    by impossible(zeroNotOne(hu(0, 1, everySlope(n, x, y, reverse(hz), 0),
+      everySlope(n, x, y, reverse(hz), 1))))
+end
+
+theorem uniqueCoefficientIff
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  show (∀ a : ℝ, ∀ b : ℝ, optimal(n, x, y, a) → optimal(n, x, y, b) → a = b) ↔
+    0 < energy(n, x)
+proof
+  by equivalence(positiveOfUnique(n, x, y), hs ↦ a ↦ b ↦ ha ↦ hb ↦
+    chain(onlySlope(n, x, y, hs, a, ha), reverse(onlySlope(n, x, y, hs, b, hb))))
+end
