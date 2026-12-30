@@ -1738,6 +1738,31 @@ SUITES["VE01"] = Suite(
 )
 
 
+PROJECTION_INPUTS = tuple(dict.fromkeys((
+    *SLOPE_INPUTS, *VECTOR_INPUTS, "tests/qualification_ls01.py",
+    "tests/qualification_ls02.py", "tests/qualification_ve01.py",
+    "docs/milestones/Projection.lath", "docs/milestones/Projection.lean",
+    "docs/milestones/ProjectionArithmetic.lath", "docs/milestones/ProjectionArithmetic.lean",
+    "docs/milestones/ProjectedPair.lath", "docs/milestones/ProjectedPair.lean",
+    "tests/formal/ProjectionComparison.lean",
+)))
+
+
+SUITES["VE02"] = Suite(
+    "tests.qualification_ve02",
+    (
+        "Projection.test_arithmetic",
+        "Projection.test_changed_hypotheses",
+        "Projection.test_changed_pair",
+        "Projection.test_coordinates",
+        "Projection.test_geometric_argument",
+        "Projection.test_imported_reals",
+        "Projection.test_same_gap",
+    ),
+    PROJECTION_INPUTS, binaries=SLOPE_BINARIES, executables=("lean", "lake", "git"),
+)
+
+
 SUITES["ST01"] = Suite(
     "tests.qualification_st01",
     (
