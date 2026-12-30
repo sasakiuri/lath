@@ -1,0 +1,244 @@
+module NormalEquations.Criterion
+import Rectangular.MatrixAction
+import Geometry.Projection
+import Mathlib.Algebra.BigOperators.Fin
+namespace NormalEquations
+
+use Coordinates.dot as dot
+use Coordinates.dotSelf as dotSelf
+use Coordinates.dotSubRight as dotSubRight
+use Coordinates.dotSymmetry as dotSymmetry
+use Coordinates.minus as minus
+use Coordinates.zeros as zeros
+use Coordinates.lengthSquared as lengthSquared
+use Rectangular.act as act
+use Rectangular.transpose as transpose
+use Rectangular.transposeDot as transposeDot
+use Geometry.perpendicular as perpendicular
+use Geometry.orthogonalDifference as orthogonalDifference
+use Sample.energy as energy
+use Sample.nonnegative as nonnegative
+use Sample.zeroEntry as zeroEntry
+use Function.Injective as injective
+use Finset.sum_eq_zero as sumOfZeros
+use MulZeroClass.mul_zero as timesZero
+use Eq.symm as reverse
+use Eq.trans as chain
+use Iff.mp as forward
+use Iff.mpr as backward
+use congrArg as applyMap
+use congrFun as atPosition
+use funext as sameCoordinates
+use sub_sub_sub_cancel_right as cancelOffset
+use "sub_eq_iff_eq_add'" as differenceAsSum
+use le_of_le_of_eq as weakThenEqual
+use le_antisymm as equalFromBoth
+use sub_nonneg as nonnegativeDifference
+use sub_eq_zero as zeroDifference
+
+define remainder
+  let m : ℕ
+  let n : ℕ
+  let A : Fin(m) → Fin(n) → ℝ
+  let b : Fin(m) → ℝ
+  let u : Fin(n) → ℝ
+  type Fin(m) → ℝ
+  value minus(m, b, act(m, n, A, u))
+end
+
+define cost
+  let m : ℕ
+  let n : ℕ
+  let A : Fin(m) → Fin(n) → ℝ
+  let b : Fin(m) → ℝ
+  let u : Fin(n) → ℝ
+  type ℝ
+  value lengthSquared(m, remainder(m, n, A, b, u))
+end
+
+define normal
+  let m : ℕ
+  let n : ℕ
+  let A : Fin(m) → Fin(n) → ℝ
+  let b : Fin(m) → ℝ
+  let u : Fin(n) → ℝ
+  type Prop
+  value act(n, m, transpose(m, n, A), remainder(m, n, A, b, u)) = zeros(n)
+end
+
+define minimum
+  let m : ℕ
+  let n : ℕ
+  let A : Fin(m) → Fin(n) → ℝ
+  let b : Fin(m) → ℝ
+  let u : Fin(n) → ℝ
+  type Prop
+  value ∀ v : Fin(n) → ℝ, cost(m, n, A, b, u) ≤ cost(m, n, A, b, v)
+end
+
+theorem actSub
+  let m : ℕ
+  let n : ℕ
+  let A : Fin(m) → Fin(n) → ℝ
+  let v : Fin(n) → ℝ
+  let u : Fin(n) → ℝ
+  show act(m, n, A, minus(n, v, u)) = minus(m, act(m, n, A, v), act(m, n, A, u))
+proof
+  by sameCoordinates(i ↦ dotSubRight(n, A(i), v, u))
+end
+
+theorem shiftRemainder
+  let m : ℕ
+  let n : ℕ
+  let A : Fin(m) → Fin(n) → ℝ
+  let b : Fin(m) → ℝ
+  let v : Fin(n) → ℝ
+  let u : Fin(n) → ℝ
+  show remainder(m, n, A, b, v) = minus(m, remainder(m, n, A, b, u), act(m, n, A, minus(n, v, u)))
+proof
+  by chain(sameCoordinates(i ↦
+    reverse(cancelOffset(b(i), act(m, n, A, v, i), act(m, n, A, u, i)))),
+    applyMap(z ↦ minus(m, remainder(m, n, A, b, u), z), reverse(actSub(m, n, A, v, u))))
+end
+
+theorem againstZero
+  let n : ℕ
+  let w : Fin(n) → ℝ
+  show dot(n, w, zeros(n)) = 0
+proof
+  by sumOfZeros(j ↦ _ ↦ timesZero(w(j)))
+end
+
+theorem orthogonalImage
+  let m : ℕ
+  let n : ℕ
+  let A : Fin(m) → Fin(n) → ℝ
+  let b : Fin(m) → ℝ
+  let u : Fin(n) → ℝ
+  assume hu : normal(m, n, A, b, u)
+  let w : Fin(n) → ℝ
+  show perpendicular(m, remainder(m, n, A, b, u), act(m, n, A, w))
+proof
+  calculation
+    dot(m, remainder(m, n, A, b, u), act(m, n, A, w))
+      = dot(m, act(m, n, A, w), remainder(m, n, A, b, u))
+        by dotSymmetry(m, remainder(m, n, A, b, u), act(m, n, A, w))
+      = dot(n, w, act(n, m, transpose(m, n, A), remainder(m, n, A, b, u)))
+        by transposeDot(m, n, A, w, remainder(m, n, A, b, u))
+      = dot(n, w, zeros(n)) by applyMap(z ↦ dot(n, w, z), hu)
+      = 0 by againstZero(n, w)
+end
+
+theorem costGap
+  let m : ℕ
+  let n : ℕ
+  let A : Fin(m) → Fin(n) → ℝ
+  let b : Fin(m) → ℝ
+  let u : Fin(n) → ℝ
+  assume hu : normal(m, n, A, b, u)
+  let v : Fin(n) → ℝ
+  show cost(m, n, A, b, v) - cost(m, n, A, b, u) = lengthSquared(m, act(m, n, A, minus(n, v, u)))
+proof
+  by backward(differenceAsSum,
+    chain(applyMap(z ↦ lengthSquared(m, z), shiftRemainder(m, n, A, b, v, u)),
+      orthogonalDifference(m, remainder(m, n, A, b, u), act(m, n, A, minus(n, v, u)),
+        orthogonalImage(m, n, A, b, u, hu, minus(n, v, u)))))
+end
+
+theorem lengthNonnegative
+  let m : ℕ
+  let z : Fin(m) → ℝ
+  show 0 ≤ lengthSquared(m, z)
+proof
+  by weakThenEqual(nonnegative(m, z), reverse(dotSelf(m, z)))
+end
+
+theorem minimizes
+  let m : ℕ
+  let n : ℕ
+  let A : Fin(m) → Fin(n) → ℝ
+  let b : Fin(m) → ℝ
+  let u : Fin(n) → ℝ
+  assume hu : normal(m, n, A, b, u)
+  show minimum(m, n, A, b, u)
+proof
+  by v ↦ forward(nonnegativeDifference,
+    weakThenEqual(lengthNonnegative(m, act(m, n, A, minus(n, v, u))),
+      reverse(costGap(m, n, A, b, u, hu, v))))
+end
+
+theorem equalCost
+  let m : ℕ
+  let n : ℕ
+  let A : Fin(m) → Fin(n) → ℝ
+  let b : Fin(m) → ℝ
+  let u : Fin(n) → ℝ
+  assume hu : normal(m, n, A, b, u)
+  let v : Fin(n) → ℝ
+  assume hv : minimum(m, n, A, b, v)
+  show cost(m, n, A, b, v) = cost(m, n, A, b, u)
+proof
+  by equalFromBoth(hv(u), minimizes(m, n, A, b, u, hu, v))
+end
+
+theorem zeroMovement
+  let m : ℕ
+  let n : ℕ
+  let A : Fin(m) → Fin(n) → ℝ
+  let b : Fin(m) → ℝ
+  let u : Fin(n) → ℝ
+  assume hu : normal(m, n, A, b, u)
+  let v : Fin(n) → ℝ
+  assume hv : minimum(m, n, A, b, v)
+  show energy(m, act(m, n, A, minus(n, v, u))) = 0
+proof
+  by chain(reverse(dotSelf(m, act(m, n, A, minus(n, v, u)))),
+    chain(reverse(costGap(m, n, A, b, u, hu, v)),
+      backward(zeroDifference, equalCost(m, n, A, b, u, hu, v, hv))))
+end
+
+theorem sameFit
+  let m : ℕ
+  let n : ℕ
+  let A : Fin(m) → Fin(n) → ℝ
+  let b : Fin(m) → ℝ
+  let u : Fin(n) → ℝ
+  assume hu : normal(m, n, A, b, u)
+  let v : Fin(n) → ℝ
+  assume hv : minimum(m, n, A, b, v)
+  show act(m, n, A, v) = act(m, n, A, u)
+proof
+  by sameCoordinates(i ↦ forward(zeroDifference,
+    chain(reverse(atPosition(actSub(m, n, A, v, u), i)),
+      zeroEntry(m, act(m, n, A, minus(n, v, u)), zeroMovement(m, n, A, b, u, hu, v, hv), i))))
+end
+
+theorem unique
+  let m : ℕ
+  let n : ℕ
+  let A : Fin(m) → Fin(n) → ℝ
+  let b : Fin(m) → ℝ
+  let u : Fin(n) → ℝ
+  assume hu : normal(m, n, A, b, u)
+  assume hinj : injective(act(m, n, A))
+  let v : Fin(n) → ℝ
+  assume hv : minimum(m, n, A, b, v)
+  show v = u
+proof
+  by hinj(sameFit(m, n, A, b, u, hu, v, hv))
+end
+
+theorem exactNormal
+  let m : ℕ
+  let n : ℕ
+  let A : Fin(m) → Fin(n) → ℝ
+  let b : Fin(m) → ℝ
+  let u : Fin(n) → ℝ
+  assume heq : act(m, n, A, u) = b
+  show normal(m, n, A, b, u)
+proof
+  by sameCoordinates(j ↦
+    chain(applyMap(z ↦ dot(m, transpose(m, n, A, j), z),
+      sameCoordinates(i ↦ backward(zeroDifference, reverse(atPosition(heq, i))))),
+      againstZero(m, transpose(m, n, A, j))))
+end
