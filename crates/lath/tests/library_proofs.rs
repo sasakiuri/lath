@@ -648,9 +648,13 @@ fn sums_retain_their_bound_and_fresh_position_through_readback() {
     assert_eq!(back["emission"]["code"], out["code"]);
     let code = out["code"].as_str().unwrap();
     let guard = "attribute [-instance] _root_.Fin.instNatCast\n";
+    let numerals = "attribute [-instance] _root_.Fin.instOfNat\n";
     assert_eq!(code.matches(guard).count(), 1);
+    assert_eq!(code.matches(numerals).count(), 1);
     for (from, to) in [
         (guard, ""),
+        (numerals, ""),
+        (numerals, guard),
         ("[-instance]", "[instance]"),
         ("_root_.Fin.instNatCast", "_root_.Nat.instNatCast"),
         ("_root_.Finset.univ", "_root_.Finset.range"),
@@ -916,6 +920,10 @@ end
         .replace("Mathlib.Algebra.BigOperators.Fin", "Init")
         .replace("∑ i < 2, y(i)", "y[0]");
     let core = mir::library::compile(&core_only).unwrap();
+    assert!(core["emission"]["code"]
+        .as_str()
+        .unwrap()
+        .contains("attribute [-instance] _root_.Fin.instOfNat"));
     assert!(!core["emission"]["code"]
         .as_str()
         .unwrap()

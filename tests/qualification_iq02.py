@@ -102,7 +102,8 @@ class Squares(unittest.TestCase):
             self.assertEqual(goal(name, 0), ["Eq", [pulse, index(i)], ZERO])
         self.assertEqual(goal("pulsePositive", 0), ["LT.lt", ZERO, energy(THREE, pulse)])
         self.assertEqual(proof("pulsePositive", 0), [
-            "Sample.positiveAt", THREE, pulse, ONE, ["one_ne_zero"]])
+            "Sample.positiveAt", THREE, pulse,
+            ["Fin.mk", ONE, ["of_decide_eq_true", ["Eq.refl", "Bool.true"]]], ["one_ne_zero"]])
         row = ["Function.const", ["Fin", ONE], ZERO]
         self.assertEqual(goal("zeroRow", 0), ["Eq", energy(ONE, row), ZERO])
         universal = ["forall", "Nat", ["forall", ["LT.lt", ZERO, 0],
@@ -117,7 +118,7 @@ class Squares(unittest.TestCase):
         reject_changed(self, self.source, self.env, (
             ("0 ≤ energy(n, x)", "0 < energy(n, x)", "0 < energy n x"),
             ("assume hj : x(j) ≠ 0", "assume hj : 0 < n", "0 < n"),
-            ("positiveAt(3, pulse, 1", "positiveAt(3, pulse, 0", "pulse 0"),
+            ("positiveAt(3, pulse, position(1", "positiveAt(3, pulse, position(0", "pulse ⟨0,"),
             ("¬ i < j", "¬ j < i", "j < i"),
             ("show energy(0, x) = 0", "show 0 < energy(0, x)", "0 < energy 0 x"),
         ), library=LIBRARY)

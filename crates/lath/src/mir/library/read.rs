@@ -516,6 +516,7 @@ impl Request {
                     | "_root_.Finset.univ"
                     | "_root_.Fin.mk"
                     | "_root_.Fin.instNatCast"
+                    | "_root_.Fin.instOfNat"
                     | "_root_.of_decide_eq_true"
                     | "_root_.Nat.rec"
             ) {
@@ -575,7 +576,9 @@ impl Request {
                     input.need("[")?;
                     input.need("-instance")?;
                     input.need("]")?;
-                    input.need("_root_.Fin.instNatCast")?;
+                    if !input.eat("_root_.Fin.instNatCast") {
+                        input.need("_root_.Fin.instOfNat")?;
+                    }
                 }
                 "theorem" | "def" => {
                     if !branches.is_empty() {

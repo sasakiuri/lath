@@ -808,22 +808,25 @@ impl Compiler<'_> {
             } else {
                 self.line(ns, 0, &format!("namespace {}", quote(&self.namespace)));
             }
-            // These direct imports provide the modular NatCast (Fin n).
-            // A computed argument can hide its type until elaboration. Keep
-            // the restriction local to this section, including nested calls.
-            if self.imports.iter().any(|module| {
-                matches!(
-                    module.as_str(),
-                    "Mathlib.Data.Fin.Basic"
-                        | "Mathlib.Algebra.BigOperators.Fin"
-                        | "Mathlib.Data.Matrix.Mul"
-                        | "Mathlib"
-                )
-            }) && self.graph.tree.iter().enumerate().any(|(i, node)| {
+            // Both a natural cast and a polymorphic numeral can wrap.
+            // The former comes from Mathlib, the latter from Lean itself.
+            // Even id(3) can hide the expected index type until elaboration.
+            if self.graph.tree.iter().enumerate().any(|(i, node)| {
                 matches!(node.kind, "finiteSum" | "finiteAccess")
                     || (node.kind == "NAME" && self.graph.text(i) == "Fin")
             }) {
-                self.line(ns, 0, "attribute [-instance] _root_.Fin.instNatCast");
+                if self.imports.iter().any(|module| {
+                    matches!(
+                        module.as_str(),
+                        "Mathlib.Data.Fin.Basic"
+                            | "Mathlib.Algebra.BigOperators.Fin"
+                            | "Mathlib.Data.Matrix.Mul"
+                            | "Mathlib"
+                    )
+                }) {
+                    self.line(ns, 0, "attribute [-instance] _root_.Fin.instNatCast");
+                }
+                self.line(ns, 0, "attribute [-instance] _root_.Fin.instOfNat");
             }
         }
         for level in self.graph.all(n, "universe") {

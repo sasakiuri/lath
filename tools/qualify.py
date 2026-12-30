@@ -1625,6 +1625,7 @@ SUITES["FS01"] = Suite(
         "FiniteRows.test_bounds_and_scopes",
         "FiniteRows.test_changed_evidence",
         "FiniteRows.test_editor_bounds",
+        "FiniteRows.test_hidden_numeral",
         "FiniteRows.test_nested_positions",
         "FiniteRows.test_no_implicit_wrap",
         "FiniteRows.test_positions",

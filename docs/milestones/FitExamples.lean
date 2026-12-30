@@ -30,7 +30,8 @@ theorem pairLoss (t : ℝ) : loss 2 xTwo yTwo t = (2 - t * 1) ^ 2 + (1 - t * 2) 
 theorem costAtOrigin : loss 2 xTwo yTwo 0 = 5 :=
   Eq.trans (pairLoss 0) twoAtZero
 
-theorem positiveTwo : 0 < energy 2 xTwo := positiveAt 2 xTwo 0 one_ne_zero
+theorem positiveTwo : 0 < energy 2 xTwo :=
+  positiveAt 2 xTwo ⟨0, of_decide_eq_true (Eq.refl true)⟩ one_ne_zero
 
 theorem slopeTwo : cross 2 xTwo yTwo / energy 2 xTwo = 4 / 5 :=
   congrArg₂ (fun u v => u / v) crossTwo energyTwo
@@ -72,7 +73,8 @@ theorem energyThree : energy 3 xThree = 6 :=
 theorem crossThree : cross 3 xThree yThree = 6 :=
   Eq.trans (Fin.sum_univ_three (fun i => xThree i * yThree i)) sumThreeProducts
 
-theorem positiveThree : 0 < energy 3 xThree := positiveAt 3 xThree 0 one_ne_zero
+theorem positiveThree : 0 < energy 3 xThree :=
+  positiveAt 3 xThree ⟨0, of_decide_eq_true (Eq.refl true)⟩ one_ne_zero
 
 theorem slopeThree : cross 3 xThree yThree / energy 3 xThree = 1 :=
   Eq.trans (congrArg (fun v => v / energy 3 xThree) (Eq.trans crossThree (Eq.symm energyThree)))

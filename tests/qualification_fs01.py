@@ -42,6 +42,38 @@ class FiniteRows(unittest.TestCase):
         cls.source = EXAMPLE.read_text(encoding="utf-8")
         cls.env = mathlib_environment()
 
+    def test_hidden_numeral(self):
+        source = (ROOT / "tests/formal/WrappedColumn.lath").read_text(encoding="utf-8")
+        source = source.replace("define wrongColumn", "use id as keep\n\ndefine wrongColumn")
+        source = source.replace("A(i, 3)", "A(i, keep(3))")
+        guard = "attribute [-instance] _root_.Fin.instOfNat\n"
+        proof = "example : Rectangular.wrongColumn (fun _ j => 7 + j.val) 0 = 7 := rfl\n"
+        for module in ("Mathlib.Data.Fin.Basic", "Init"):
+            text = source.replace("Mathlib.Data.Fin.Basic", module)
+            if module == "Init":
+                # The ℕ notation comes from Mathlib. Keep the core control self-contained.
+                text = text.replace("use id", "use Nat as Natural\nuse id").replace("ℕ", "Natural")
+            out = preview(text, library=module)["emission"]
+            self.assertEqual(recover(out, library=module)["emission"]["code"], out["code"])
+            code = out["code"]
+            self.assertEqual(code.count(guard), 1)
+            self.assertEqual("Fin.instNatCast" in code, module != "Init")
+            removed = code.replace(guard, "")
+            rejected = json.loads(command([PREVIEW, "library-import"], expected=2, payload=encode({
+                "module": out["module"], "code": removed})))
+            self.assertEqual(rejected["diagnostics"][0]["code"], "library.unsupported")
+            self.assertIsNone(rejected["emission"])
+            for program, status in ((code, 1), (removed + proof, 0)):
+                check = subprocess.run(["lean", "-DwarningAsError=true", "--stdin"], input=program,
+                                       env=self.env, text=True, capture_output=True, timeout=180)
+                self.assertEqual(check.returncode, status, check.stdout + check.stderr)
+                if status:
+                    self.assertIn("failed to synthesize", check.stdout)
+                    self.assertIn("OfNat (Fin 3) 3", check.stdout)
+                else:
+                    self.assertFalse((check.stdout + check.stderr).strip())
+            print("  blocked column id(3) in", module, "removing only the numeral guard reads 7")
+
     def test_nested_positions(self):
         source = (ROOT / "tests/formal/WrappedColumn.lath").read_text(encoding="utf-8")
         offset = source.encode().rindex(b"3)")
@@ -61,7 +93,8 @@ class FiniteRows(unittest.TestCase):
         self.assertEqual(restored["code"], out["code"])
         # An OfNat literal wraps even without the Fin.instNatCast instance.
         # Reproduce the exact previous output by removing the column binder.
-        old = out["code"].replace(" («j» : (_root_.Fin 3))", "").replace("«A» «i» «j»", "«A» «i» 3")
+        old = out["code"].replace("attribute [-instance] _root_.Fin.instOfNat\n", "")
+        old = old.replace(" («j» : (_root_.Fin 3))", "").replace("«A» «i» «j»", "«A» «i» 3")
         self.assertEqual(sha256(old.encode()).hexdigest(),
                          "e000483b95610f973897d2d6a24b2a650bc99f5d375a9d382e8465af06d4fae4")
         rejected = json.loads(command([PREVIEW, "library-import"], expected=2, payload=encode({

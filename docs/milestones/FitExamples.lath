@@ -26,6 +26,9 @@ use Function.const as constant
 use Eq.trans as chain
 use Eq.symm as reverse
 use Eq.refl as reflexive
+use Fin.mk as position
+use of_decide_eq_true as decided
+use Bool.true as yes
 use Eq.mp as transport
 use Iff.mp as forward
 use Iff.mpr as backward
@@ -110,7 +113,7 @@ end
 theorem positiveTwo
   show 0 < energy(2, xTwo)
 proof
-  by positiveAt(2, xTwo, 0, oneNonzero)
+  by positiveAt(2, xTwo, position(0, decided(reflexive(yes))), oneNonzero)
 end
 
 theorem slopeTwo
@@ -185,7 +188,7 @@ end
 theorem positiveThree
   show 0 < energy(3, xThree)
 proof
-  by positiveAt(3, xThree, 0, oneNonzero)
+  by positiveAt(3, xThree, position(0, decided(reflexive(yes))), oneNonzero)
 end
 
 theorem slopeThree

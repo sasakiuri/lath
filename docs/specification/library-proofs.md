@@ -220,16 +220,23 @@ between two literal sizes of a multidimensional argument reports
 written order. The diagnostic retains the expected and actual
 sizes and points to the supplied argument.
 
-For computed arguments, Lean must also check the index type. On the
-4.19 pin, Mathlib can convert a natural number to a finite index by
-taking its remainder. It can even convert a different `Fin` index
-through `ℕ`. With finite syntax and a direct import of
+For computed arguments, Lean must also check the index type. Even
+`A(i, keep(3))` can request the first column of a three-column matrix
+when `keep` names the identity. Numeral elaboration at `Fin n` takes a
+remainder. In modules with finite syntax the writer disables
+`Fin.instOfNat` inside the generated namespace or section. Supply a
+position with its bound proof, as in [Squares.lath](../milestones/Squares.lath).
+The [column controls](../evidence/FS01-columns.md) check the two
+positions independently.
+
+On the 4.19 pin Mathlib can also convert a natural number or a different
+`Fin` index through `ℕ`. With finite syntax and a direct import of
 `Mathlib.Data.Fin.Basic`, `Mathlib.Algebra.BigOperators.Fin`,
-`Mathlib.Data.Matrix.Mul` or `Mathlib`, the writer disables
-`Fin.instNatCast` inside the generated namespace or section. The reader
-requires that exact scoped instruction. For an indirect project import,
-add `import Mathlib.Data.Fin.Basic` to request the same protection. The
-writer does not add an import to a core-only project.
+`Mathlib.Data.Matrix.Mul` or `Mathlib`, the writer also disables
+`Fin.instNatCast`. The reader checks the exact scoped instructions.
+For an indirect project import, add `import Mathlib.Data.Fin.Basic` to
+request the same protection. The writer does not add an import to a
+core-only project.
 
 The sum binds a fresh position `i` only in the quantity following the
 comma. The bound uses the surrounding scope. Parenthesize the whole

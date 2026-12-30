@@ -150,6 +150,10 @@ class BestSlope(unittest.TestCase):
             x, y = "Observed.x" + suffix, "Observed.y" + suffix
             for column, values in zip((x, y), zip(*sample), strict=True):
                 self.assertEqual(proof(rows[column]), vector(values))
+            self.assertEqual(proof(rows["Observed.positive" + suffix]), [
+                "Sample.positiveAt", n, x,
+                ["Fin.mk", ZERO, ["of_decide_eq_true", ["Eq.refl", "Bool.true"]]],
+                ["one_ne_zero"]])
             s = sum(i * i for i, _ in sample)
             t = sum(i * j for i, j in sample)
             a = Fraction(t, s)

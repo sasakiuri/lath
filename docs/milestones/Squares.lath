@@ -30,6 +30,9 @@ use not_exists as noWitness
 use Matrix.vecCons as cons
 use Matrix.vecEmpty as empty
 use Eq.refl as reflexive
+use Fin.mk as position
+use of_decide_eq_true as decided
+use Bool.true as yes
 use one_ne_zero as oneNonzero
 use zero_lt_one as onePositive
 use Function.const as constant
@@ -175,7 +178,7 @@ end
 theorem pulsePositive
   show 0 < energy(3, pulse)
 proof
-  by positiveAt(3, pulse, 1, oneNonzero)
+  by positiveAt(3, pulse, position(1, decided(reflexive(yes))), oneNonzero)
 end
 
 theorem zeroRow

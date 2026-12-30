@@ -61,7 +61,7 @@ theorem pulseStart : pulse ⟨0, of_decide_eq_true rfl⟩ = 0 := Eq.refl 0
 theorem pulseEnd : pulse ⟨2, of_decide_eq_true rfl⟩ = 0 := Eq.refl 0
 
 theorem pulsePositive : 0 < energy 3 pulse :=
-  positiveAt 3 pulse 1 one_ne_zero
+  positiveAt 3 pulse ⟨1, of_decide_eq_true (Eq.refl true)⟩ one_ne_zero
 
 theorem zeroRow : energy 1 (Function.const (Fin 1) 0) = 0 :=
   allZero 1 (Function.const (Fin 1) 0) (fun _ => Eq.refl 0)
