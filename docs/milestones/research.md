@@ -227,8 +227,29 @@ able to inspect the valid gap identity in isolation.
 
 ### v0.23 · Read the residual as a perpendicular vector
 
-**VE01** represents real vectors by functions on a finite index type and
-defines the dot product by a sum. **VE02** proves that the residual
+**VE01** treats a vector of dimension $n$ as a function from
+`Fin(n)` to $\mathbb R$. In [Vectors.lath](Vectors.lath), `plus`,
+`minus` and `scale` return functions. The inner product returns a real
+number.
+
+```lath
+define dot
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  type ℝ
+  value ∑ i < n, x(i) * y(i)
+end
+```
+
+The same $i$ selects both coordinates. Commuting the factors proves
+symmetry. Distributing a product and splitting a sum proves additivity
+on the left. Moving a common factor out of the sum proves compatibility
+with scaling. Symmetry transfers both properties to the right. The
+[Lean calculation](Vectors.lean) includes the unique empty vector,
+its empty inner product, and $(1,2)\cdot(2,1)=4$.
+
+**VE02** proves that the residual
 $r=y-ax$ is perpendicular to $x$ exactly when $aS=T$.
 
 **Demo.** For $x=(1,2)$ and $y=(2,1)$, display

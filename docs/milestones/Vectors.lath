@@ -1,0 +1,221 @@
+module Coordinates.Vectors
+import Mathlib.Data.Real.Basic
+import Mathlib.Algebra.BigOperators.Fin
+namespace Coordinates
+
+use Finset.univ as allPositions
+use Finset.sum_congr as sameTerms
+use Finset.sum_add_distrib as splitSum
+use Finset.sum_sub_distrib as splitDifference
+use Finset.mul_sum as multiplySum
+use Fin.sum_univ_zero as emptySum
+use Fin.sum_univ_two as twoTerms
+use Fin.elim0 as noPosition
+use Matrix.vecCons as cons
+use Matrix.vecEmpty as empty
+use Eq.refl as reflexive
+use Eq.trans as chain
+use Eq.symm as reverse
+use congrArg as applyMap
+use "congrArg₂" as applyBoth
+use funext as sameCoordinates
+use mul_comm as commute
+use mul_assoc as associate
+use add_mul as distributeSum
+use sub_mul as distributeDifference
+use pow_two as square
+use MulZeroClass.mul_zero as timesZero
+use one_mul as oneTimes
+use mul_one as timesOne
+use two_add_two_eq_four as doubleTwo
+
+define plus
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  type Fin(n) → ℝ
+  value i ↦ x(i) + y(i)
+end
+
+define minus
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  type Fin(n) → ℝ
+  value i ↦ x(i) - y(i)
+end
+
+define scale
+  let n : ℕ
+  let a : ℝ
+  let x : Fin(n) → ℝ
+  type Fin(n) → ℝ
+  value i ↦ a * x(i)
+end
+
+define zeros
+  let n : ℕ
+  type Fin(n) → ℝ
+  value _ ↦ 0
+end
+
+define dot
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  type ℝ
+  value ∑ i < n, x(i) * y(i)
+end
+
+define lengthSquared
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  type ℝ
+  value dot(n, x, x)
+end
+
+theorem sameEmpty
+  let x : Fin(0) → ℝ
+  let y : Fin(0) → ℝ
+  show x = y
+proof
+  by sameCoordinates(i ↦ noPosition(i))
+end
+
+theorem dotEmpty
+  let x : Fin(0) → ℝ
+  let y : Fin(0) → ℝ
+  show dot(0, x, y) = 0
+proof
+  by emptySum(i ↦ x(i) * y(i))
+end
+
+theorem scaleZero
+  let n : ℕ
+  let a : ℝ
+  show scale(n, a, zeros(n)) = zeros(n)
+proof
+  by sameCoordinates(_ ↦ timesZero(a))
+end
+
+theorem dotSymmetry
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  show dot(n, x, y) = dot(n, y, x)
+proof
+  by sameTerms(reflexive(allPositions), i ↦ _ ↦ commute(x(i), y(i)))
+end
+
+theorem dotSelf
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  show lengthSquared(n, x) = (∑ i < n, x(i) ^ 2)
+proof
+  by sameTerms(reflexive(allPositions), i ↦ _ ↦ reverse(square(x(i))))
+end
+
+theorem dotAddLeft
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let z : Fin(n) → ℝ
+  show dot(n, plus(n, x, y), z) = dot(n, x, z) + dot(n, y, z)
+proof
+  calculation
+    dot(n, plus(n, x, y), z)
+      = (∑ i < n, x(i) * z(i) + y(i) * z(i))
+        by sameTerms(reflexive(allPositions), i ↦ _ ↦ distributeSum(x(i), y(i), z(i)))
+      = dot(n, x, z) + dot(n, y, z)
+        by splitSum
+end
+
+theorem dotAddRight
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let z : Fin(n) → ℝ
+  show dot(n, x, plus(n, y, z)) = dot(n, x, y) + dot(n, x, z)
+proof
+  by chain(dotSymmetry(n, x, plus(n, y, z)), chain(dotAddLeft(n, y, z, x),
+    applyBoth(u ↦ v ↦ u + v, dotSymmetry(n, y, x), dotSymmetry(n, z, x))))
+end
+
+theorem dotSubLeft
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let z : Fin(n) → ℝ
+  show dot(n, minus(n, x, y), z) = dot(n, x, z) - dot(n, y, z)
+proof
+  calculation
+    dot(n, minus(n, x, y), z)
+      = (∑ i < n, x(i) * z(i) - y(i) * z(i))
+        by sameTerms(reflexive(allPositions), i ↦ _ ↦ distributeDifference(x(i), y(i), z(i)))
+      = dot(n, x, z) - dot(n, y, z)
+        by splitDifference
+end
+
+theorem dotSubRight
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  let z : Fin(n) → ℝ
+  show dot(n, x, minus(n, y, z)) = dot(n, x, y) - dot(n, x, z)
+proof
+  by chain(dotSymmetry(n, x, minus(n, y, z)), chain(dotSubLeft(n, y, z, x),
+    applyBoth(u ↦ v ↦ u - v, dotSymmetry(n, y, x), dotSymmetry(n, z, x))))
+end
+
+theorem dotScaleLeft
+  let n : ℕ
+  let a : ℝ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  show dot(n, scale(n, a, x), y) = a * dot(n, x, y)
+proof
+  calculation
+    dot(n, scale(n, a, x), y)
+      = (∑ i < n, a * (x(i) * y(i)))
+        by sameTerms(reflexive(allPositions), i ↦ _ ↦ associate(a, x(i), y(i)))
+      = a * dot(n, x, y)
+        by reverse(multiplySum(allPositions, i ↦ x(i) * y(i), a))
+end
+
+theorem dotScaleRight
+  let n : ℕ
+  let a : ℝ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  show dot(n, x, scale(n, a, y)) = a * dot(n, x, y)
+proof
+  by chain(dotSymmetry(n, x, scale(n, a, y)), chain(dotScaleLeft(n, a, y, x),
+    applyMap(u ↦ a * u, dotSymmetry(n, y, x))))
+end
+
+define pair
+  let a : ℝ
+  let b : ℝ
+  type Fin(2) → ℝ
+  value cons(a, cons(b, empty))
+end
+
+theorem dotPair
+  let a : ℝ
+  let b : ℝ
+  let c : ℝ
+  let d : ℝ
+  show dot(2, pair(a, b), pair(c, d)) = a * c + b * d
+proof
+  by twoTerms(i ↦ pair(a, b, i) * pair(c, d, i))
+end
+
+theorem swappedPair
+  show dot(2, pair(1, 2), pair(2, 1)) = 4
+proof
+  calculation
+    dot(2, pair(1, 2), pair(2, 1))
+      = 1 * 2 + 2 * 1 by dotPair(1, 2, 2, 1)
+      = 2 + 2 by applyBoth(u ↦ v ↦ u + v, oneTimes(2), timesOne(2))
+      = 4 by doubleTwo
+end
