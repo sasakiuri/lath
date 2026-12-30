@@ -1231,12 +1231,12 @@ title = "Characterize zero sums of real squares"
 priority = "P2"
 milestone = "v0.21"
 dependencies = ["IQ01", "FS02"]
-status = "In Progress"
+status = "Done"
 acceptance = "Prove that the sum of squares is nonnegative and equals zero exactly when every entry is zero. Check the empty family and a single nonzero coordinate. Reject strict positivity inferred only from a positive length."
 verify = "python3 tools/qualify.py run IQ02"
 evidence = "docs/evidence/IQ02.md"
-commit = "574bc7ca262e64e17944d8f5c7da49de58fdbf1f"
-issues = "Codex on work at /workspace/lath, base d9de663b9cee4ee9ed30e6cc352ea6dd4b4fb75c. Replay IQ02 after the FS01 correction. Retest both translation directions and counterexamples on the guarded binary."
+commit = "1b6dd347d481ecec83377a28656eb35f9cdd7724"
+issues = "All four checks passed for 20 declarations, including the first nonzero coordinate and a one-row counterexample to strict positivity. The independent Lean reference and both conversion endpoints agree. Replayed with finite index guards."
 weight = 4
 
 [[task]]
@@ -1245,12 +1245,12 @@ title = "Derive the change in squared error"
 priority = "P2"
 milestone = "v0.22"
 dependencies = ["AR02", "FS02", "IQ02"]
-status = "Blocked"
+status = "In Progress"
 acceptance = "Derive Q(t) - Q(a) = (t - a)((t + a)S - 2T) for every finite sample. Under aS = T derive the square gap. Replay both claims in Lean and compare each indexed row with the list formulation, preserving duplicates."
 verify = "python3 tools/qualify.py run LS01"
 evidence = "docs/evidence/LS01.md"
 commit = "73564e994c063a29cd65818f0bbe2b64444ac913"
-issues = "Blocked by FS01 index coercion at 3807ec419d6c4d818c20d298d5952b2d8281c500. Keep the earlier evidence as history and replay with guarded finite indices."
+issues = "Codex on work at /workspace/lath, base 1b6dd347d481ecec83377a28656eb35f9cdd7724. Replay LS01 after the FS01 correction. Retest both translation directions and counterexamples on the guarded binary."
 weight = 4
 
 [[task]]

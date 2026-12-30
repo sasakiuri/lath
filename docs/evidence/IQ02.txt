@@ -78,7 +78,7 @@ test_operator_hovers (tests.qualification_iq02.Squares.test_operator_hovers) ...
 ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 48.205s
+Ran 4 tests in 41.662s
 
 OK
-Report SHA-256 c1b23700082f47ac68f32f0f9f2dde11bd394ef88f20141639b1eb277270bb75
+Report SHA-256 15f7b0d15f907e1355f2b9a011144dafff7b24b80f83b9cf7c74c422e4f94147
