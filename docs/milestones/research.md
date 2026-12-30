@@ -278,8 +278,35 @@ $0$ and $1$ both minimize the loss and both fit the zero vector.
 
 ### v0.24 · Fit several columns
 
-**MX01** checks row and column types and proves the transpose identity
-by changing the order of the finite sums. **MX02** starts with any
+In [MX01](MatrixAction.lath), a matrix has type
+`Fin(m) → Fin(n) → ℝ`. Its action takes $n$ coordinates to $m$.
+[Expanding the product](MatrixAction.lean) gives
+
+$$
+\langle Au,v\rangle
+ = \sum_i \sum_j A_{ij}u_jv_i
+ = \sum_j \sum_i A_{ij}u_jv_i
+ = \langle u,A^\top v\rangle .
+$$
+
+The [library comparison](../../tests/formal/MatrixComparison.lean)
+uses both the coordinate calculation and Mathlib's multiplication law.
+For the [worked example](MatrixExample.lath), take
+
+$$
+A=\begin{pmatrix}1&2&0\\0&1&3\end{pmatrix},\qquad
+u=(1,0,2),\qquad v=(2,1).
+$$
+
+The two [independent calculations](MatrixExample.lean) use
+[seven arithmetic facts](MatrixArithmetic.lath) to obtain
+$Au=(1,6)$ and $A^\top v=(2,5,3)$. The two inner products are
+$1\cdot2+6\cdot1=8$ and $1\cdot2+0\cdot5+2\cdot3=8$.
+The [incompatible input](../../tests/formal/WrongWidth.lath)
+has two entries where three are required. A matrix of the wrong
+shape gives the axis and both sizes at the argument.
+
+**MX02** starts with any
 solution $u$ of the normal equations $A^\top(b-Au)=0$. Prove
 
 $$

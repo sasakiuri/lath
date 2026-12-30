@@ -1,0 +1,41 @@
+lemma firstRowValue
+  show (1 : ℝ) * 1 + 2 * 0 + 0 * 2 = 1
+proof
+  by algebraic normalization
+end
+
+lemma secondRowValue
+  show (0 : ℝ) * 1 + 1 * 0 + 3 * 2 = 6
+proof
+  by algebraic normalization
+end
+
+lemma firstColumnValue
+  show (1 : ℝ) * 2 + 0 * 1 = 2
+proof
+  by algebraic normalization
+end
+
+lemma secondColumnValue
+  show (2 : ℝ) * 2 + 1 * 1 = 5
+proof
+  by algebraic normalization
+end
+
+lemma thirdColumnValue
+  show (0 : ℝ) * 2 + 3 * 1 = 3
+proof
+  by algebraic normalization
+end
+
+lemma rowProduct
+  show (1 : ℝ) * 2 + 6 * 1 = 8
+proof
+  by algebraic normalization
+end
+
+lemma columnProduct
+  show (1 : ℝ) * 2 + 0 * 5 + 2 * 3 = 8
+proof
+  by algebraic normalization
+end

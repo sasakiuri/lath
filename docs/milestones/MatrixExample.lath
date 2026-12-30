@@ -1,0 +1,126 @@
+module Rectangular.MatrixExample
+import Rectangular.MatrixAction
+import MatrixArithmetic
+import Mathlib.Algebra.BigOperators.Fin
+namespace Rectangular
+
+use Rectangular.act as act
+use Rectangular.transpose as transpose
+use Rectangular.transposeDot as transposeDot
+use Coordinates.dot as dot
+use Matrix.vecCons as cons
+use Matrix.vecEmpty as empty
+use Fin.sum_univ_two as twoTerms
+use Fin.sum_univ_three as threeTerms
+use Fin.mk as position
+use of_decide_eq_true as decided
+use Bool.true as yes
+use Eq.refl as reflexive
+use Eq.trans as chain
+use "congrArg₂" as applyBoth
+use firstRowValue as firstRow
+use secondRowValue as secondRow
+use firstColumnValue as firstColumn
+use secondColumnValue as secondColumn
+use thirdColumnValue as thirdColumn
+use rowProduct as byTwo
+use columnProduct as byThree
+
+define upperRow
+  type Fin(3) → ℝ
+  value cons(1, cons(2, cons(0, empty)))
+end
+
+define lowerRow
+  type Fin(3) → ℝ
+  value cons(0, cons(1, cons(3, empty)))
+end
+
+define table
+  type Fin(2) → Fin(3) → ℝ
+  value cons(upperRow, cons(lowerRow, empty))
+end
+
+define vector
+  type Fin(3) → ℝ
+  value cons(1, cons(0, cons(2, empty)))
+end
+
+define weights
+  type Fin(2) → ℝ
+  value cons(2, cons(1, empty))
+end
+
+define byRows
+  type Fin(2) → ℝ
+  value act(2, 3, table, vector)
+end
+
+define swapped
+  type Fin(3) → Fin(2) → ℝ
+  value transpose(2, 3, table)
+end
+
+define byColumns
+  type Fin(3) → ℝ
+  value act(3, 2, swapped, weights)
+end
+
+theorem upperValue
+  show byRows[0] = 1
+proof
+  by chain(threeTerms(j ↦ upperRow(j) * vector(j)), firstRow)
+end
+
+theorem lowerValue
+  show byRows[1] = 6
+proof
+  by chain(threeTerms(j ↦ lowerRow(j) * vector(j)), secondRow)
+end
+
+theorem leftValue
+  show byColumns[0] = 2
+proof
+  by chain(twoTerms(i ↦ table(i, position(0, decided(reflexive(yes)))) * weights(i)), firstColumn)
+end
+
+theorem middleValue
+  show byColumns[1] = 5
+proof
+  by chain(twoTerms(i ↦ table(i, position(1, decided(reflexive(yes)))) * weights(i)), secondColumn)
+end
+
+theorem rightValue
+  show byColumns[2] = 3
+proof
+  by chain(twoTerms(i ↦ table(i, position(2, decided(reflexive(yes)))) * weights(i)), thirdColumn)
+end
+
+theorem rowTotal
+  show dot(2, byRows, weights) = 8
+proof
+  calculation
+    dot(2, byRows, weights)
+      = byRows[0] * 2 + byRows[1] * 1 by twoTerms(i ↦ byRows(i) * weights(i))
+      = 1 * 2 + 6 * 1 by applyBoth(a ↦ b ↦ a * 2 + b * 1, upperValue, lowerValue)
+      = 8 by byTwo
+end
+
+theorem columnTotal
+  show dot(3, vector, byColumns) = 8
+proof
+  calculation
+    dot(3, vector, byColumns)
+      = 1 * byColumns[0] + 0 * byColumns[1] + 2 * byColumns[2]
+        by threeTerms(j ↦ vector(j) * byColumns(j))
+      = 1 * 2 + 0 * 5 + 2 * 3
+        by applyBoth(a ↦ b ↦ a + 2 * b,
+          applyBoth(a ↦ b ↦ 1 * a + 0 * b, leftValue, middleValue), rightValue)
+      = 8 by byThree
+end
+
+theorem checkTranspose
+  show dot(2, byRows, weights) = dot(3, vector, byColumns)
+proof
+  by transposeDot(2, 3, table, vector, weights)
+end
