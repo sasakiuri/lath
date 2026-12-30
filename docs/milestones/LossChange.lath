@@ -1,6 +1,7 @@
 module Fit.LossChange
 import Polynomials
 import Sample.Squares
+import Mathlib.Data.Fin.Basic
 namespace Fit
 
 use Sample.energy as energy

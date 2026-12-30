@@ -15,8 +15,8 @@ from tests.qualification_st01 import after
 from tests.qualification_w01 import replay
 
 
-BEST = ("Fit.LossChange",)
-SAMPLES = ("Fit.BestSlope", "SampleArithmetic")
+BEST = ("Fit.LossChange", "Mathlib.Data.Fin.Basic")
+SAMPLES = ("Fit.BestSlope", "SampleArithmetic", "Mathlib.Data.Fin.Basic")
 NUMBERS = ("sumTwoSquares sumTwoProducts twoAtZero fivePlusFour sumThreeSquares "
            "sumThreeProducts lossAtOne lossWithoutInputs fiveMinusFour").split()
 THEORY = ("optimal normalMinimum solveNormal bestSlope uniqueBestSlope onlySlope crossZero "

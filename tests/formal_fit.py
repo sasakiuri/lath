@@ -18,7 +18,7 @@ from tools.formal_projects import require
 
 SQUARES = ("Mathlib.Data.Real.Basic", "Mathlib.Algebra.BigOperators.Fin",
            "Mathlib.Algebra.Order.BigOperators.Group.Finset")
-LOSS = ("Polynomials", "Sample.Squares")
+LOSS = ("Polynomials", "Sample.Squares", "Mathlib.Data.Fin.Basic")
 
 
 def normalized(stem, names):

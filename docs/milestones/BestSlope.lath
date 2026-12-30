@@ -1,5 +1,6 @@
 module Fit.BestSlope
 import Fit.LossChange
+import Mathlib.Data.Fin.Basic
 namespace Fit
 
 use Sample.energy as energy

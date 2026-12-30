@@ -1,6 +1,7 @@
 module Observed.FitExamples
 import Fit.BestSlope
 import SampleArithmetic
+import Mathlib.Data.Fin.Basic
 namespace Observed
 
 use Sample.energy as energy
