@@ -28,6 +28,20 @@ pub(super) fn inner(g: &Graph, mut n: usize) -> usize {
     }
 }
 
+// Follow the written codomain through function arrows. An imported
+// operation on real numbers can have no executable code, even when this
+// module contains no sum. A real input alone says nothing about the result.
+pub(super) fn real_result(g: &Graph, annotation: usize) -> bool {
+    let mut result = inner(g, annotation);
+    while let [_, tail] = *g.children(result) {
+        if g.kind(tail) != "consequence" {
+            return false;
+        }
+        result = inner(g, g.one(tail, "judgment").unwrap());
+    }
+    g.text(result) == "ℝ"
+}
+
 impl Parameters {
     pub(super) fn carrier(&self, name: &str) -> bool {
         self.types.contains(name)

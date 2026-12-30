@@ -227,7 +227,12 @@ sum to multiply or add to its result. Lean checks the typed function
 on `Fin n` and sums it over `Finset.univ`. In particular, equal values
 at different positions both contribute. Definitions in such a module
 use `noncomputable def` so their mathematical meaning is independent of
-runtime code generation. A project must supply the library operations.
+runtime code generation. A definition returning `ℝ`, including a
+function whose last result type is `ℝ`, also uses this spelling
+when there is no sum in the module. Such a definition may depend on
+a real operation defined in another module. A real input alone does
+not change the keyword. Both readers require the canonical spelling
+when re-emitting Lean. A project must supply the library operations.
 For the [paired example](../milestones/FiniteRows.lath), build
 `Mathlib.Algebra.BigOperators.Fin` at the pinned project revision.
 The [Lean reference](../milestones/FiniteRows.lean) uses vector notation

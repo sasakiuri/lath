@@ -689,6 +689,65 @@ end
 }
 
 #[test]
+fn real_outputs_can_use_imported_operations_without_a_local_sum() {
+    let source = "module Later.Functions
+import Mathlib.Data.Real.Basic
+import Mathlib.Data.Fin.Basic
+namespace Later
+
+use Prior.minus as minus
+
+define scalar
+  let a : ℝ
+  type ℝ
+  value a * a
+end
+
+define subtract
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  type Fin(n) → ℝ
+  value minus(n, x, y)
+end
+
+define table
+  type ℕ → (ℕ → ℝ)
+  value _ ↦ _ ↦ 0
+end
+
+define count
+  type ℝ → ℕ
+  value _ ↦ 0
+end
+
+define positive
+  let a : ℝ
+  type Prop
+  value 0 < a
+end
+";
+    let result = mir::library::compile(source).unwrap();
+    let out = &result["emission"];
+    let code = out["code"].as_str().unwrap();
+    for name in ["scalar", "subtract", "table"] {
+        assert!(code.contains(&format!("\nnoncomputable def «{name}»")));
+    }
+    for name in ["count", "positive"] {
+        assert!(code.contains(&format!("\ndef «{name}»")));
+    }
+    let back = recover(json!({"module":out["module"],"code":code}));
+    assert_eq!(back["emission"]["code"], code);
+    for changed in [
+        code.replacen("noncomputable def", "def", 1),
+        code.replace("def «count»", "noncomputable def «count»"),
+    ] {
+        let bad = recover(json!({"module":out["module"], "code":changed}));
+        assert_eq!(bad["state"], "rejected");
+    }
+}
+
+#[test]
 fn dimensions_follow_local_definitions_and_their_applied_arguments() {
     let source = include_str!("../../../tests/formal/MixedDimensions.lath");
     let at = source.rfind("y)").unwrap();

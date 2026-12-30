@@ -662,12 +662,13 @@ impl Compiler<'_> {
         }
         let mut scope = outer.clone();
         let mut parameters = parameters::Parameters::default();
-        // A sum may range over noncomputable elements. Keep this
-        // mathematical module independent of Lean's runtime specializers.
-        let keyword = match (definition, self.finite_sums) {
-            (false, _) => "theorem",
-            (true, true) => "noncomputable def",
-            (true, false) => "def",
+        let goal = g.one(n, "judgment").unwrap();
+        let keyword = if !definition {
+            "theorem"
+        } else if self.finite_sums || parameters::real_result(g, goal) {
+            "noncomputable def"
+        } else {
+            "def"
         };
         let mut line = if self.lookup {
             if definition {
@@ -709,7 +710,6 @@ impl Compiler<'_> {
                 }
             }
         }
-        let goal = g.one(n, "judgment").unwrap();
         let target = expression(g, &scope, &id, goal)?;
         if definition {
             let body = g.all(n, "judgment")[1];
