@@ -1766,6 +1766,36 @@ SUITES["VE02"] = Suite(
 )
 
 
+MATRIX_INPUTS = (
+    *VECTOR_INPUTS, "tests/qualification_ve01.py", "tests/formal_polynomials.py",
+    "tests/qualification_w01.py", "docs/milestones/MatrixAction.lath",
+    "docs/milestones/MatrixAction.lean", "docs/milestones/MatrixArithmetic.lath",
+    "docs/milestones/MatrixArithmetic.lean", "docs/milestones/MatrixExample.lath",
+    "docs/milestones/MatrixExample.lean", "tests/formal/MatrixComparison.lean",
+    "tests/formal/WrongWidth.lath",
+)
+MATRIX_BINARIES = (
+    *VECTOR_BINARIES, "target/release/examples/derive_probe",
+    ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Tactic/NormNum/Basic.olean",
+    ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Tactic/NormNum/Eq.olean",
+)
+
+
+SUITES["MX01"] = Suite(
+    "tests.qualification_mx01",
+    (
+        "Rectangular.test_arithmetic",
+        "Rectangular.test_changed_orders",
+        "Rectangular.test_editor_orders",
+        "Rectangular.test_exchanged_sums",
+        "Rectangular.test_incompatible_width",
+        "Rectangular.test_library_identity",
+        "Rectangular.test_rectangular_example",
+    ),
+    MATRIX_INPUTS, binaries=MATRIX_BINARIES, executables=("lean", "lake", "git"),
+)
+
+
 SUITES["ST01"] = Suite(
     "tests.qualification_st01",
     (
