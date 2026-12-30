@@ -252,13 +252,29 @@ its empty inner product, and $(1,2)\cdot(2,1)=4$. The
 all four operations agree by reduction. It then applies the seven laws
 in both directions with the two definitions of the inner product.
 
-**VE02** proves that the residual
-$r=y-ax$ is perpendicular to $x$ exactly when $aS=T$.
+[VE02](Projection.lath) writes the residual as $r=y-ax$.
+Linearity gives $x\cdot r=T-aS$. Thus $r$ is perpendicular to $x$
+exactly when $aS=T$. For any other $t$, its residual is
+$r-(t-a)x$. The two cross terms in the squared length vanish, giving
 
-**Demo.** For $x=(1,2)$ and $y=(2,1)$, display
-$r=(6/5,-3/5)$ and check $x\cdot r=0$. Recover the same gap by expanding
-$\|r-(t-a)x\|^2$. When $x=0$, the fitted vector stays zero for every
-coefficient. Show precisely which object is unique.
+$$
+L(t)-L(a)=S(t-a)^2.
+$$
+
+The [geometric proof](Projection.lean) obtains this formula without the
+row expansion. The [comparison](../../tests/formal/ProjectionComparison.lean)
+applies each proof under the other's hypothesis. A projection exists
+even in dimension zero. Any two minimizing coefficients give the same
+fitted vector and the same residual. The coefficient itself is unique
+exactly when some entry of $x$ is nonzero.
+
+**Demo.** For $x=(1,2)$ and $y=(2,1)$, the
+[coordinate calculation](ProjectedPair.lath) gives
+$r=(6/5,-3/5)$ at $a=4/5$. Its inner product with $x$ is
+$(6-6)/5=0$. The [numerator checks](ProjectionArithmetic.lath)
+need only polynomial arithmetic. The [Lean calculation](ProjectedPair.lean)
+also proves $L(t)-9/5=5(t-4/5)^2$. When $x=0$ the distinct coefficients
+$0$ and $1$ both minimize the loss and both fit the zero vector.
 
 ### v0.24 · Fit several columns
 

@@ -1,0 +1,17 @@
+lemma firstNumerator
+  show (2 : ℝ) * 5 - 4 * 1 = 6
+proof
+  by algebraic normalization
+end
+
+lemma secondNumerator
+  show (1 : ℝ) * 5 - 4 * 2 = 0 - 3
+proof
+  by algebraic normalization
+end
+
+lemma cancelNumerators
+  show (1 : ℝ) * 6 + 2 * (0 - 3) = 0
+proof
+  by algebraic normalization
+end

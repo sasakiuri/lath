@@ -1,0 +1,146 @@
+module Geometry.ProjectedPair
+import Geometry.Projection
+import Observed.FitExamples
+import ProjectionArithmetic
+import Mathlib.Data.Fin.Basic
+namespace Geometry
+
+use Geometry.residual as residual
+use Geometry.perpendicular as perpendicular
+use Geometry.zeroFit as zeroFit
+use Geometry.uniqueFit as uniqueFit
+use Geometry.optimalIff as optimalIff
+use Geometry.normalIff as normalIff
+use Geometry.geometricGap as geometricGap
+use Coordinates.scale as scale
+use Coordinates.dot as dot
+use Coordinates.zeros as zeros
+use Sample.energy as energy
+use Fit.loss as loss
+use Fit.optimal as optimal
+use Observed.xTwo as xTwo
+use Observed.yTwo as yTwo
+use Observed.positiveTwo as positiveTwo
+use Observed.energyTwo as energyTwo
+use Observed.normalTwo as normalTwo
+use Observed.minimumTwo as minimumTwo
+use Observed.zeros as zeroInput
+use Observed.energyZero as energyZero
+use Observed.zeroOptimal as zeroOptimal
+use Observed.emptyOptimal as emptyOptimal
+use firstNumerator as firstNumber
+use secondNumerator as secondNumber
+use cancelNumerators as cancellation
+use Eq.trans as chain
+use Eq.symm as reverse
+use Iff.mp as forward
+use Iff.mpr as backward
+use And.intro as both
+use congrArg as applyMap
+use "congrArg₂" as applyBoth
+use ne_of_gt as positiveIsNonzero
+use lt_of_lt_of_eq as strictThenEqual
+use div_mul_eq_mul_div as multiplyFraction
+use "sub_div'" as subtractRatio
+use "mul_div_assoc'" as multiplyRatio
+use add_div as splitNumerator
+use zero_div as zeroRatio
+use zero_ne_one as zeroNotOne
+use Fin.sum_univ_two as twoTerms
+
+theorem fiveNonzero
+  show (5 : ℝ) ≠ 0
+proof
+  by positiveIsNonzero(strictThenEqual(positiveTwo, energyTwo))
+end
+
+theorem subtractFraction
+  let x : ℝ
+  let y : ℝ
+  show y - 4 / 5 * x = (y * 5 - 4 * x) / 5
+proof
+  by chain(applyMap(v ↦ y - v, multiplyFraction(4, 5, x)), subtractRatio(fiveNonzero))
+end
+
+define remainderTwo
+  type Fin(2) → ℝ
+  value residual(2, xTwo, yTwo, 4 / 5)
+end
+
+theorem firstCoordinate
+  show remainderTwo[0] = 6 / 5
+proof
+  by chain(subtractFraction(1, 2), applyMap(v ↦ v / 5, firstNumber))
+end
+
+theorem secondCoordinate
+  show remainderTwo[1] = (0 - 3) / 5
+proof
+  by chain(subtractFraction(2, 1), applyMap(v ↦ v / 5, secondNumber))
+end
+
+theorem cancelPair
+  show dot(2, xTwo, remainderTwo) = 0
+proof
+  calculation
+    dot(2, xTwo, remainderTwo)
+      = 1 * remainderTwo[0] + 2 * remainderTwo[1]
+        by twoTerms(i ↦ xTwo(i) * remainderTwo(i))
+      = 1 * (6 / 5) + 2 * ((0 - 3) / 5)
+        by applyBoth(b ↦ c ↦ 1 * b + 2 * c, firstCoordinate, secondCoordinate)
+      = 1 * 6 / 5 + 2 * (0 - 3) / 5
+        by applyBoth(b ↦ c ↦ b + c, multiplyRatio(1, 6, 5), multiplyRatio(2, 0 - 3, 5))
+      = (1 * 6 + 2 * (0 - 3)) / 5 by reverse(splitNumerator(1 * 6, 2 * (0 - 3), 5))
+      = 0 / 5 by applyMap(v ↦ v / 5, cancellation)
+      = 0 by zeroRatio(5)
+end
+
+theorem optimalPair
+  show optimal(2, xTwo, yTwo, 4 / 5)
+proof
+  by backward(optimalIff(2, xTwo, yTwo, 4 / 5), cancelPair)
+end
+
+theorem perpendicularPair
+  show perpendicular(2, xTwo, remainderTwo)
+proof
+  by backward(normalIff(2, xTwo, yTwo, 4 / 5), normalTwo)
+end
+
+theorem pairGap
+  let t : ℝ
+  show loss(2, xTwo, yTwo, t) - 9 / 5 = 5 * (t - 4 / 5) ^ 2
+proof
+  calculation
+    loss(2, xTwo, yTwo, t) - 9 / 5
+      = loss(2, xTwo, yTwo, t) - loss(2, xTwo, yTwo, 4 / 5)
+        by applyMap(v ↦ loss(2, xTwo, yTwo, t) - v, reverse(minimumTwo))
+      = energy(2, xTwo) * (t - 4 / 5) ^ 2 by geometricGap(2, xTwo, yTwo, t, 4 / 5, cancelPair)
+      = 5 * (t - 4 / 5) ^ 2 by applyMap(v ↦ v * (t - 4 / 5) ^ 2, energyTwo)
+end
+
+theorem arbitraryCoefficient
+  let a : ℝ
+  show scale(2, a, zeroInput) = zeros(2) ∧
+    perpendicular(2, zeroInput, residual(2, zeroInput, yTwo, a))
+proof
+  by both(zeroFit(2, zeroInput, energyZero, a),
+    forward(optimalIff(2, zeroInput, yTwo, a), zeroOptimal(a)))
+end
+
+theorem differentCoefficients
+  show (0 : ℝ) ≠ 1 ∧ optimal(2, zeroInput, yTwo, 0) ∧ optimal(2, zeroInput, yTwo, 1) ∧
+    scale(2, 0, zeroInput) = scale(2, 1, zeroInput)
+proof
+  by both(zeroNotOne, both(zeroOptimal(0), both(zeroOptimal(1),
+    uniqueFit(2, zeroInput, yTwo, 0, 1, zeroOptimal(0), zeroOptimal(1)))))
+end
+
+theorem emptyResidual
+  let x : Fin(0) → ℝ
+  let y : Fin(0) → ℝ
+  let a : ℝ
+  show perpendicular(0, x, residual(0, x, y, a))
+proof
+  by forward(optimalIff(0, x, y, a), emptyOptimal(x, y, a))
+end
