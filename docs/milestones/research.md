@@ -247,7 +247,10 @@ symmetry. Distributing a product and splitting a sum proves additivity
 on the left. Moving a common factor out of the sum proves compatibility
 with scaling. Symmetry transfers both properties to the right. The
 [Lean calculation](Vectors.lean) includes the unique empty vector,
-its empty inner product, and $(1,2)\cdot(2,1)=4$.
+its empty inner product, and $(1,2)\cdot(2,1)=4$. The
+[Mathlib comparison](../../tests/formal/DotComparison.lean) proves that
+all four operations agree by reduction. It then applies the seven laws
+in both directions with the two definitions of the inner product.
 
 **VE02** proves that the residual
 $r=y-ax$ is perpendicular to $x$ exactly when $aS=T$.
