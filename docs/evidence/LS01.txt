@@ -1,9 +1,9 @@
   module Polynomials source 2e98fbbbb1609262929fc808b74e658209f4eb9fa3a1a942edda3ac4c791c5cd
   module Polynomials source 325ea109d5c8375bb7f9800ad15aea5dfdcd3b89f5ad96ecf458127df98b08da
   module Sample.Squares source 6d99287aab8a05b3c4c26ed7a21abfb2e3b2cc63f3cf2995c375d32611ade571
-  module Sample.Squares source e25d7a4c8e17170d88fafb7d848e3208ce51fc2d68cb7cde5d2f7dbeb9c7aa97
+  module Sample.Squares source 2a012103458320e1c1e7965acf628a52455f03eb22a9219521e456d4ecef6998
   module Fit.LossChange source 181b178247570a10ae6f99fefb96e54bed7dac4cab90d7932e5c29661e2d11d0
-  module Fit.LossChange source ee20b52979f85600aaaff1cd8669a34566446489a602105a83373dd32d07150e
+  module Fit.LossChange source e885721ba29bbf1bcf91fd422f65fa7d7bbb94a652dfccbb9ff95d27e3c6c8c2
   module LeastSquares source b92c41fed97999577c762db8f3415718517820987716a3fadce686ffb7f7ab4d
   module LeastSquares source b92c41fed97999577c762db8f3415718517820987716a3fadce686ffb7f7ab4d
 test_calculation_views (tests.qualification_ls01.LossChange.test_calculation_views) ...   equality 1 '(∑ i < n, u * x(i) ^ 2 - v * (x(i) * y(i))) = (∑ i < n, u * x(i) ^ 2) - (∑ i < n, v * (x(i) * y(i)))\nby sumOfDifferences'
@@ -27,7 +27,7 @@ test_changed_data (tests.qualification_ls01.LossChange.test_changed_data) ...   
   Lean rejected 'collect(n, x, y, t + a, 1)' '2 * cross'
   Lean rejected 'assume h : t * energy(n, x)' 't * Sample.energy n x = cross n x y'
   Lean rejected '= energy(n, x) * (t + a) ^ 2' '(t + a) ^ 2'
-  deleting the normal equation leaves an unresolved occurrence of h [3637, 3638]
+  deleting the normal equation leaves an unresolved occurrence of h [3667, 3668]
 ok
 test_checked_identities (tests.qualification_ls01.LossChange.test_checked_identities) ...   Lath.definition Fit.cross type a6e980c0921e8969d7b1239bcaca95b729ab308dcc51c77b250a6ac6c0bc41df value ea67d26f92ab8f5e4a67dd78b1f6f6df33acb31b2e48292c5d646df8a758cfb6 axioms ['Classical.choice', 'Quot.sound', 'propext']
   Lath.definition Fit.loss type 2f447354317240937a1a5d9a2e3388f4bfd2863a2fcd7bbf22499e1465a823bc value 6784edd2ca4a64b4c172f6c2db88de67365fbf5e2f8c6b1b3b4ba829dd4e9cbb axioms ['Classical.choice', 'Quot.sound', 'propext']
@@ -93,7 +93,7 @@ test_every_list_position (tests.qualification_ls01.LossChange.test_every_list_po
 ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 73.666s
+Ran 4 tests in 74.809s
 
 OK
-Report SHA-256 462c7b4d9a2d0084046dd3f83bfecc75ddaeade567bf9bc61a64a5cd7928af8d
+Report SHA-256 2dbc52efe8ef6fd828a4ece621d456560e2ec8db2c64cc1bda43942b2cf9eab0

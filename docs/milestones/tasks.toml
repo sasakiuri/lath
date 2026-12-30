@@ -1245,12 +1245,12 @@ title = "Derive the change in squared error"
 priority = "P2"
 milestone = "v0.22"
 dependencies = ["AR02", "FS02", "IQ02"]
-status = "In Progress"
+status = "Done"
 acceptance = "Derive Q(t) - Q(a) = (t - a)((t + a)S - 2T) for every finite sample. Under aS = T derive the square gap. Replay both claims in Lean and compare each indexed row with the list formulation, preserving duplicates."
 verify = "python3 tools/qualify.py run LS01"
 evidence = "docs/evidence/LS01.md"
-commit = "73564e994c063a29cd65818f0bbe2b64444ac913"
-issues = "Codex on work at /workspace/lath, base 1b6dd347d481ecec83377a28656eb35f9cdd7724. Replay LS01 after the FS01 correction. Retest both translation directions and counterexamples on the guarded binary."
+commit = "438bc2df704753446cb657fc82022d952cf45bb1"
+issues = "Four checks passed on the indexed gap and the comparison with lists. Both directions preserve the observation order. The editor showed all fifteen links and seven changed mathematical claims failed. Replayed with finite index guards."
 weight = 4
 
 [[task]]
@@ -1259,12 +1259,12 @@ title = "Prove the best slope and treat degenerate data"
 priority = "P2"
 milestone = "v0.22"
 dependencies = ["LS01", "IQ02"]
-status = "Blocked"
+status = "In Progress"
 acceptance = "For S > 0 prove that every t distinct from T/S has larger loss. For S = 0 show that every slope has the same loss. Recover slope 4/5 and loss 9/5 on the two-row fixture. Reject unconditional uniqueness."
 verify = "python3 tools/qualify.py run LS02"
 evidence = "docs/evidence/LS02.md"
 commit = "1bbb3af400f5ac1c0b41ce4f4342030e2101db4e"
-issues = "Blocked by FS01 index coercion at 3807ec419d6c4d818c20d298d5952b2d8281c500. Keep the earlier evidence as history and replay with guarded finite indices."
+issues = "Codex on work at /workspace/lath, base 438bc2df704753446cb657fc82022d952cf45bb1. Replay LS02 after the FS01 correction. Retest both translation directions and counterexamples on the guarded binary."
 weight = 4
 
 [[task]]
