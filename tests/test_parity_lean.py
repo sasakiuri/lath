@@ -28,9 +28,9 @@ class ParityReadings(unittest.TestCase):
             ["registered", "term", "A.sum", "A", "A", "A"],
             ["active", "tactic", "intro", "Init"],
             ["scoped", "term", "A.sum", "A", "A"],
-            ["module", "Init", "1"],
+            ["module", "Init", "1", "/lib/Init.olean"],
             ["stored", "Init", "true", "thmInfo"],
-            ["module", "A", "1", "Init"],
+            ["module", "A", "1", "/lib/A.olean", "Init"],
             ["shared", "A", "true", "Init"],
             ["loaded", "Init", "true", "thmInfo"],
             ["end"],
@@ -41,6 +41,7 @@ class ParityReadings(unittest.TestCase):
 
     def test_agree(self):
         result = self.read(self.rows)
+        self.assertEqual(result.artifacts["A"], Path("/lib/A.olean"))
         self.assertEqual(result.shared, [["A", "true", "Init"]])
         self.assertEqual(result.modules["Init"]["kinds"], {"thmInfo": 1})
         self.assertEqual(result.parsers["term", "A.sum", "A"], ("A", "A"))
@@ -56,6 +57,7 @@ class ParityReadings(unittest.TestCase):
         for index, change in ((-2, ["loaded", "A", "true", "thmInfo"]),
                               (-3, ["shared", "Init", "true", "Init"]),
                               (6, ["registered", "term", "A.sum", "A", "B", "A"]),
+                              (-4, ["module", "A", "1", "Init"]),
                               (4, ["stateful", "textDocument/hover"]),
                               (2, ["constructor", "Lean.Expr", "Lean.Expr.var"])):
             rows = self.rows.copy()

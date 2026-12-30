@@ -33,7 +33,8 @@ private def origin (env : Environment) (name : Name) : String :=
 
 private def declarations (out : IO.FS.Handle) (env : Environment) : IO Unit := do
   for m in env.header.moduleNames, data in env.header.moduleData do
-    row out ("module" :: toString m :: toString data.constants.size ::
+    let path ← findOLean m
+    row out ("module" :: toString m :: toString data.constants.size :: path.toString ::
       (data.imports.toList.map fun i => toString i.module))
     unless data.constants.size == data.constNames.size do
       throw (IO.userError s!"Inconsistent constant count in {m}")

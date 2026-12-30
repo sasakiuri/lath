@@ -77,6 +77,7 @@ class Inventory:
     methods: dict
     parsers: dict
     modules: dict
+    artifacts: dict
     shared: list
     examples: dict
 
@@ -87,7 +88,7 @@ def observations(lines, lean: Path, examples=()):
     methods = server_sources(lean)
     signatures = {k.split(".")[-1] for k, v in constructors.items() if v[0] == "Lean.ConstantInfo"}
     kinds, handlers, tables, registrations = {}, {}, {}, {}
-    modules, constants, shared, selected = {}, {}, {}, {}
+    modules, artifacts, constants, shared, selected = {}, {}, {}, {}, {}
     declarations = defaultdict(list)
     ended = False
     for index, line in enumerate(lines, 1):
@@ -107,7 +108,10 @@ def observations(lines, lean: Path, examples=()):
                 unique(tables, (category, name, ""), origin)
             case ["scoped", category, name, origin, scope] if scope:
                 unique(tables, (category, name, scope), origin)
-            case ["module", module, size, *imports] if module and size.isdecimal():
+            case ["module", module, size, path, *imports] if module and size.isdecimal():
+                if not path.endswith(".olean"):
+                    raise ValueError(f"Missing compiled artifact for {module}")
+                unique(artifacts, module, Path(path))
                 unique(modules, module, {"imports": imports, "stored": int(size)})
             case ["stored", module, name, kind] if name and kind in signatures:
                 if module not in modules:
@@ -146,5 +150,5 @@ def observations(lines, lean: Path, examples=()):
         if len(rows) + repeated[name] != entry["stored"]:
             raise ValueError(f"Wrong stored declaration count for {name}")
         entry.update(kinds=dict(Counter(k for _, k in rows)), declarations=digest(sorted(rows)))
-    return Inventory(constructors, methods, registrations, modules,
+    return Inventory(constructors, methods, registrations, modules, artifacts,
                      sorted([*key, first] for key, first in shared.items()), selected)
