@@ -1,0 +1,135 @@
+module Rectangular.MatrixAction
+import Coordinates.Vectors
+import Mathlib.Algebra.BigOperators.Fin
+namespace Rectangular
+
+use Coordinates.dot as dot
+use Coordinates.dotEmpty as dotEmpty
+use Coordinates.zeros as zeros
+use Coordinates.sameEmpty as sameEmpty
+use Finset.sum_congr as sameTerms
+use Finset.univ as allPositions
+use Finset.sum_mul as expand
+use Finset.mul_sum as factor
+use Finset.sum_comm as exchangeSums
+use mul_comm as commute
+use mul_assoc as associate
+use Eq.refl as reflexive
+use Eq.trans as chain
+use Eq.symm as reverse
+use congrArg as applyMap
+use funext as sameCoordinates
+
+define act
+  let m : ℕ
+  let n : ℕ
+  let A : Fin(m) → Fin(n) → ℝ
+  let u : Fin(n) → ℝ
+  type Fin(m) → ℝ
+  value i ↦ ∑ j < n, A(i, j) * u(j)
+end
+
+define transpose
+  let m : ℕ
+  let n : ℕ
+  let A : Fin(m) → Fin(n) → ℝ
+  type Fin(n) → Fin(m) → ℝ
+  value j ↦ i ↦ A(i, j)
+end
+
+theorem rowDot
+  let m : ℕ
+  let n : ℕ
+  let A : Fin(m) → Fin(n) → ℝ
+  let u : Fin(n) → ℝ
+  let i : Fin(m)
+  show act(m, n, A, u, i) = dot(n, A(i), u)
+proof
+  by reflexive(dot(n, A(i), u))
+end
+
+theorem column
+  let m : ℕ
+  let n : ℕ
+  let A : Fin(m) → Fin(n) → ℝ
+  let j : Fin(n)
+  let i : Fin(m)
+  show transpose(m, n, A, j, i) = A(i, j)
+proof
+  by reflexive(A(i, j))
+end
+
+theorem twice
+  let m : ℕ
+  let n : ℕ
+  let A : Fin(m) → Fin(n) → ℝ
+  show transpose(n, m, transpose(m, n, A)) = A
+proof
+  by reflexive(A)
+end
+
+theorem expandRows
+  let m : ℕ
+  let n : ℕ
+  let A : Fin(m) → Fin(n) → ℝ
+  let u : Fin(n) → ℝ
+  let v : Fin(m) → ℝ
+  show dot(m, act(m, n, A, u), v) = ∑ i < m, ∑ j < n, A(i, j) * u(j) * v(i)
+proof
+  by sameTerms(reflexive(allPositions), i ↦ _ ↦ expand(allPositions, j ↦ A(i, j) * u(j), v(i)))
+end
+
+theorem rearrange
+  let a : ℝ
+  let b : ℝ
+  let c : ℝ
+  show a * b * c = b * (a * c)
+proof
+  by chain(applyMap(d ↦ d * c, commute(a, b)), associate(b, a, c))
+end
+
+theorem collectColumns
+  let m : ℕ
+  let n : ℕ
+  let A : Fin(m) → Fin(n) → ℝ
+  let u : Fin(n) → ℝ
+  let v : Fin(m) → ℝ
+  show (∑ j < n, ∑ i < m, A(i, j) * u(j) * v(i)) = dot(n, u, act(n, m, transpose(m, n, A), v))
+proof
+  by sameTerms(reflexive(allPositions), j ↦ _ ↦
+    chain(sameTerms(reflexive(allPositions), i ↦ _ ↦ rearrange(A(i, j), u(j), v(i))),
+    reverse(factor(allPositions, i ↦ A(i, j) * v(i), u(j)))))
+end
+
+theorem transposeDot
+  let m : ℕ
+  let n : ℕ
+  let A : Fin(m) → Fin(n) → ℝ
+  let u : Fin(n) → ℝ
+  let v : Fin(m) → ℝ
+  show dot(m, act(m, n, A, u), v) = dot(n, u, act(n, m, transpose(m, n, A), v))
+proof
+  calculation
+    dot(m, act(m, n, A, u), v)
+      = (∑ i < m, ∑ j < n, A(i, j) * u(j) * v(i)) by expandRows(m, n, A, u, v)
+      = (∑ j < n, ∑ i < m, A(i, j) * u(j) * v(i)) by exchangeSums
+      = dot(n, u, act(n, m, transpose(m, n, A), v)) by collectColumns(m, n, A, u, v)
+end
+
+theorem noRows
+  let n : ℕ
+  let A : Fin(0) → Fin(n) → ℝ
+  let u : Fin(n) → ℝ
+  show act(0, n, A, u) = zeros(0)
+proof
+  by sameEmpty(act(0, n, A, u), zeros(0))
+end
+
+theorem noColumns
+  let m : ℕ
+  let A : Fin(m) → Fin(0) → ℝ
+  let u : Fin(0) → ℝ
+  show act(m, 0, A, u) = zeros(m)
+proof
+  by sameCoordinates(i ↦ dotEmpty(A(i), u))
+end
