@@ -191,6 +191,13 @@ out-of-range literal fails even with a named proof. An unproved
 symbolic bound fails. Direct family applications reject a numeral or
 arithmetic expression in the index slot because Lean numerals at
 `Fin n` can wrap. Use `x(i)` with an index already of type `Fin(n)`.
+A directly declared natural variable requires a bracketed access and
+a bound proof. A local position or sum index carries its declared
+upper bound. A different bound at a direct application gives
+`index.dimension`, with `expectedDimension` and `actualDimension`
+on the argument range. An annotation alone cannot change that bound.
+To move a position into a longer vector, apply an explicit embedding
+such as `Fin.castSucc`, as in [SumLaws.lath](../milestones/SumLaws.lath).
 
 The sum binds a fresh position `i` only in the quantity following the
 comma. The bound uses the surrounding scope. Parenthesize the whole

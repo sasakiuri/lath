@@ -34,16 +34,28 @@ struct Compiler<'s> {
     mapping: Vec<Value>,
 }
 
+// Syntax indices are local to this lowering run. They are never serialized.
+pub(super) enum Domain {
+    Natural,
+    Index(usize),
+    Family(usize),
+}
+
 #[derive(Debug)]
 struct Failure {
     node: usize,
     code: &'static str,
+    dimensions: Option<[usize; 2]>,
 }
 
 type Result<T> = std::result::Result<T, Failure>;
 
 fn reject<T>(node: usize, code: &'static str) -> Result<T> {
-    Err(Failure { node, code })
+    Err(Failure {
+        node,
+        code,
+        dimensions: None,
+    })
 }
 
 fn quote(name: &str) -> String {
@@ -883,10 +895,23 @@ fn lower(source: &str, lookup: bool) -> std::result::Result<Value, Error> {
         mapping: vec![],
         code: String::new(),
     };
-    if let Err(Failure { node, code }) = compiler.module(module) {
-        return Ok(failure(
-            json!([{"code":code,"span":tree.syntax[node].span}]),
-        ));
+    if let Err(Failure {
+        node,
+        code,
+        dimensions,
+    }) = compiler.module(module)
+    {
+        let mut issue = json!({"code":code,"span":tree.syntax[node].span});
+        if let Some([expected, actual]) = dimensions {
+            let expected = compiler.graph.words(expected);
+            let actual = compiler.graph.words(actual);
+            issue["message"] = json!(format!(
+                "Expected an index in Fin({expected}), found Fin({actual})."
+            ));
+            issue["expectedDimension"] = json!(expected);
+            issue["actualDimension"] = json!(actual);
+        }
+        return Ok(failure(json!([issue])));
     }
     let graph = compiler.graph;
     if graph.nodes.len() != graph.index.len() {

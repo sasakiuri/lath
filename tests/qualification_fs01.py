@@ -93,6 +93,7 @@ class FiniteRows(unittest.TestCase):
             ("xs[2]", "xs[3]", "index.outOfRange"),
             ("xs[2]", "xs(3)", "index.proof"),
             ("(∑ i < 0, x(i)) = 0", "x[0] = 0", "index.outOfRange"),
+            ("∑ i < n, x(i) * x(i)", "∑ i < n + 1, x(i) * x(i)", "index.dimension"),
             ("∑ i < n", "∑ i < i", "scope.unknown"),
             ("∑ i < n", "∑ n < n", "scope.duplicate"),
             ("∑ i < n", "∑ i < n, ∑ i < n", "scope.duplicate"),
@@ -117,7 +118,6 @@ class FiniteRows(unittest.TestCase):
         reject_changed(self, self.source, self.env, (
             ("hk : k < n", "hk : k ≤ n", "k < n : Prop"),
             ("value f[k, hk]", "value f[k + 1, hk]", "k + 1 < n : Prop"),
-            ("∑ i < n, x(i) * x(i)", "∑ i < n + 1, x(i) * x(i)", "Fin n : Type"),
             ("type A\n  value f", "type ℕ\n  value f", "ℕ : Type"),
             ("= xs[2]", "= xs[1]", "xs ⟨0, ⋯⟩ = xs ⟨1, ⋯⟩"),
             ("energy(3, xs) = 6", "energy(3, xs) = 5", "energy 3 xs = 5"),

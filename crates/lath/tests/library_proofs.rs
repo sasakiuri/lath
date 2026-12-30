@@ -684,6 +684,59 @@ end
 }
 
 #[test]
+fn direct_family_arguments_cannot_change_the_bound_or_reduce_a_natural_modulo_it() {
+    let source = "module Example.Indices
+import Mathlib.Algebra.BigOperators.Fin
+namespace Example
+
+define total
+  let y : Fin(1) → ℕ
+  type ℕ
+  value ∑ i < 2, y(i)
+end
+";
+    let report = mir::library::compile(source).unwrap();
+    let start = source.find("y(i)").unwrap() + 2;
+    assert_eq!(
+        report["diagnostics"],
+        json!([{"code":"index.dimension","span":[start, start + 1],
+                "expectedDimension":"1","actualDimension":"2",
+                "message":"Expected an index in Fin(1), found Fin(2)."}])
+    );
+    assert!(report["emission"].is_null());
+    let direct = source
+        .replace("  type", "  let i : Fin(2)\n  type")
+        .replace("∑ i < 2, ", "");
+    reject(&direct, "index.dimension");
+    reject(&direct.replace("Fin(2)", "ℕ"), "index.proof");
+    reject(
+        &direct
+            .replace("Fin(2)", "ℕ")
+            .replace("y(i)", "y((i : Fin(1)))"),
+        "index.proof",
+    );
+    reject(
+        &direct.replace("y(i)", "y((i : Fin(1)))"),
+        "index.dimension",
+    );
+    let variable = source
+        .replace("  let y : Fin(1)", "  let n : ℕ\n  let y : Fin(n + 1)")
+        .replace("i < 2", "i < n");
+    reject(&variable, "index.dimension");
+    for valid in [
+        direct.replace("Fin(2)", "Fin((1))"),
+        variable.replace("i < n", "i < n + 1"),
+        source.replace("i < 2", "i < 1"),
+    ] {
+        let report = mir::library::compile(&valid).unwrap();
+        assert_eq!(report["state"], "pending", "{report}");
+        let out = &report["emission"];
+        let back = recover(json!({"module":out["module"],"code":out["code"]}));
+        assert_eq!(out["code"], back["emission"]["code"]);
+    }
+}
+
+#[test]
 fn finite_indices_reject_capture_missing_bounds_and_modular_numerals() {
     for (from, to, error) in [
         ("∑ i < n", "∑ i < i", "scope.unknown"),

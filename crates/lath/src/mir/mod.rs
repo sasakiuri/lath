@@ -103,6 +103,7 @@ struct Graph<'a> {
     closed_claims: HashMap<String, String>,
     fact_shapes: HashMap<String, String>,
     argument_errors: Vec<Value>,
+    library_types: HashMap<String, library::Domain>,
     anchors: HashMap<String, Vec<String>>,
     links: Vec<(String, String)>,
 }
@@ -119,6 +120,7 @@ impl<'s> Graph<'s> {
             closed_claims: HashMap::new(),
             fact_shapes: HashMap::new(),
             argument_errors: Vec::new(),
+            library_types: HashMap::new(),
             anchors: HashMap::new(),
             links: Vec::new(),
         }
