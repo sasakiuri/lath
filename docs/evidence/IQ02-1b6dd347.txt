@@ -1,0 +1,84 @@
+test_changed_premises (tests.qualification_iq02.Squares.test_changed_premises) ...   Lean rejected '0 < energy(n, x)' '0 < energy n x'
+  Lean rejected 'assume hj : 0 < n' '0 < n'
+  Lean rejected 'positiveAt(3, pulse, 0' 'pulse 0'
+  Lean rejected '¬ j < i' 'j < i'
+  Lean rejected 'show 0 < energy(0, x)' '0 < energy 0 x'
+ok
+test_checked_characterizations (tests.qualification_iq02.Squares.test_checked_characterizations) ...   Lath.definition Sample.energy type 05310b26e13bdbc74b81851a6f5b97dd28861d121fad50fae6a862b2a37ccdfa value 21e0f189299e91e6ee96668fb48b3b65dbb497ae5276f5d251a6d8106a700ca8 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.nonnegative type 6639339591234461a278a49db4cda11f16b2f9e27c15a2044a4798ffe911ed07 value bb350c804808820623fa2e67fb76008e3981b12a63fb439fab0eba2a18cd17f1 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.squareBound type 7d57689b66ee9bb1b618a432ea18c9289f32ff45decd52c1ba1375490caccf2b value 5e38d3b1b091b67571e96ecb86363c9536b9edabfa957e7a599d47efbe4da824 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.zeroSummand type a125d3640295a7e6275d29d8af18881d622ef5a6073ae4f7956da9f258929098 value 6998f5db6a0ed5308c7656f72414d3205c8d6a0dfa50f228d24b4bfaa3208a73 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.zeroEntry type 6faf9c19aab40dfe4ff7bb42deca58852a2218935d549c735c2abee5556b5453 value a2a0d45f740240cf443d585ba01575f12951ac259a439ca59ac925c5d49a7418 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.allZero type 5dfe0c74a3d15d53c62c29d0a5eb23805a8f9776ec040d91b240d3db6e40e2f7 value fbd2fca2730508bbca91d2fabbaa8b1b4bad27561466dd9aa96a1dd3a42c4ed3 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.zeroIff type 226c66b16479e3adc8155f0bbc6e55cdc7f9f82dade8ab97ae71bcdbf44f72c9 value a9dd3f60eaeebaf9407cdf9a9a36143b6b6f4cceaa997f80e051963633e64a88 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.positiveAt type 92a08f4c50c8ce47bfcfca31f4d55d7886fe256d1dc43a94d02f1108f64801e3 value e496e638380a0c2855b00172867e37bf1e6ee76ebcb18f7d2c1be50d58c5e6e0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.firstNonzero type 3fd6b0be04aa4909dc0309835821f465ec18d0eaef3faddb5ec9beed322bdc74 value 4c6002897d5c7ad40572257d86881a830a800939b43d4433c9815e2a6a442b08 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.positiveOfSome type 0679d94e9e375d50c3f22095c5aaf890227c962aa4a2b46e3b3e76eb3a95b4cb value 1b13b008310d57cf2734f91af9b14d602b3d2745a0f1ae0dd78de7fd8cabd64d axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.someOfPositive type 49c58d7b38a6f53ec7bb9567149dc69da2296d8ef515b1244a43dbd77e4d2de0 value ca8571ea07f1d9dd0d7268c3f1d2f416e8a3717a7a8b388f971cd92ca16317bb axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.positiveIff type 32d633f0b14dac3bcaa67dda713842ac3ed24da56790821af3bd9825258dd0ae value fdff83b9301e7d5bfd718fda701da924cc1c00a0b50b065980235a013d82cfc8 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.emptyEnergy type 7c669b92cbac7f8d87d00a165c7744ffa17b267596f1c2b53ea102178413085e value 7c363346498f4ce1d24cee395275ba1686de48dc31027d075b2ef798c228ee76 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.singleton type a8e97e1487dc364c9c4e89e109fb61051052e102d451346e0c7fda8c9de7947c value a667c220f989723eb6a14051463a1619b1beb50d97d20891a885ac4baa147780 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Sample.pulse type a565581aa9e548659f8e4bfc463f2c386b7da03329f77bee6f6eb13a0b30fad6 value 80b5fa6fbaafec450bdf4e8bbcadd85a8baa5b6e2f1b1b422451324e6e5bde75 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.pulseStart type acbf93e90d1cc98fd72ef1cf6fc6523fd4df2325dbc1196fddfe1d844a3e57dc value 0594349dc44b00d8d5f3b6c96ff4b2a866ecc03acfb01e191c76a5907f914cfb axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.pulseEnd type 42f266a189e38c5bbc708a1c92808be618972b2ee3d819140675eb36e3989d1f value 0594349dc44b00d8d5f3b6c96ff4b2a866ecc03acfb01e191c76a5907f914cfb axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.pulsePositive type 237618457819d416cf0ba352744b187b1b371779e85f596590615596298dd3bd value 4a53214d0b2f43cbbd4fc546d9ecb9cad54473937ca276de2ed7e30a8febfd23 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.zeroRow type 6f817dadfaeaf27afbf5b0a76c02d0eb70eaf452fd93597b4d2002a622154b10 value e237a9564e260cf80f813f89a384feac21851f869c3c619a0be39ebf221caf1b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.lengthDoesNotSuffice type 88cdaf92b13305b60f7d849adf8dce65b74d095c58090a76330309d314e6ded0 value df6cd27182e00fe5ec164c0432f6c9f74256906823393662665ea7b7e149441a axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Sample.energy type 05310b26e13bdbc74b81851a6f5b97dd28861d121fad50fae6a862b2a37ccdfa value 21e0f189299e91e6ee96668fb48b3b65dbb497ae5276f5d251a6d8106a700ca8 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.nonnegative type 6639339591234461a278a49db4cda11f16b2f9e27c15a2044a4798ffe911ed07 value bb350c804808820623fa2e67fb76008e3981b12a63fb439fab0eba2a18cd17f1 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.squareBound type 7d57689b66ee9bb1b618a432ea18c9289f32ff45decd52c1ba1375490caccf2b value 5e38d3b1b091b67571e96ecb86363c9536b9edabfa957e7a599d47efbe4da824 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.zeroSummand type a125d3640295a7e6275d29d8af18881d622ef5a6073ae4f7956da9f258929098 value 6998f5db6a0ed5308c7656f72414d3205c8d6a0dfa50f228d24b4bfaa3208a73 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.zeroEntry type 6faf9c19aab40dfe4ff7bb42deca58852a2218935d549c735c2abee5556b5453 value a2a0d45f740240cf443d585ba01575f12951ac259a439ca59ac925c5d49a7418 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.allZero type 5dfe0c74a3d15d53c62c29d0a5eb23805a8f9776ec040d91b240d3db6e40e2f7 value fbd2fca2730508bbca91d2fabbaa8b1b4bad27561466dd9aa96a1dd3a42c4ed3 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.zeroIff type 226c66b16479e3adc8155f0bbc6e55cdc7f9f82dade8ab97ae71bcdbf44f72c9 value a9dd3f60eaeebaf9407cdf9a9a36143b6b6f4cceaa997f80e051963633e64a88 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.positiveAt type 92a08f4c50c8ce47bfcfca31f4d55d7886fe256d1dc43a94d02f1108f64801e3 value e496e638380a0c2855b00172867e37bf1e6ee76ebcb18f7d2c1be50d58c5e6e0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.firstNonzero type 3fd6b0be04aa4909dc0309835821f465ec18d0eaef3faddb5ec9beed322bdc74 value 4c6002897d5c7ad40572257d86881a830a800939b43d4433c9815e2a6a442b08 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.positiveOfSome type 0679d94e9e375d50c3f22095c5aaf890227c962aa4a2b46e3b3e76eb3a95b4cb value 1b13b008310d57cf2734f91af9b14d602b3d2745a0f1ae0dd78de7fd8cabd64d axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.someOfPositive type 49c58d7b38a6f53ec7bb9567149dc69da2296d8ef515b1244a43dbd77e4d2de0 value ca8571ea07f1d9dd0d7268c3f1d2f416e8a3717a7a8b388f971cd92ca16317bb axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.positiveIff type 32d633f0b14dac3bcaa67dda713842ac3ed24da56790821af3bd9825258dd0ae value fdff83b9301e7d5bfd718fda701da924cc1c00a0b50b065980235a013d82cfc8 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.emptyEnergy type 7c669b92cbac7f8d87d00a165c7744ffa17b267596f1c2b53ea102178413085e value 7c363346498f4ce1d24cee395275ba1686de48dc31027d075b2ef798c228ee76 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.singleton type a8e97e1487dc364c9c4e89e109fb61051052e102d451346e0c7fda8c9de7947c value a667c220f989723eb6a14051463a1619b1beb50d97d20891a885ac4baa147780 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Sample.pulse type a565581aa9e548659f8e4bfc463f2c386b7da03329f77bee6f6eb13a0b30fad6 value 80b5fa6fbaafec450bdf4e8bbcadd85a8baa5b6e2f1b1b422451324e6e5bde75 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.pulseStart type acbf93e90d1cc98fd72ef1cf6fc6523fd4df2325dbc1196fddfe1d844a3e57dc value 0594349dc44b00d8d5f3b6c96ff4b2a866ecc03acfb01e191c76a5907f914cfb axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.pulseEnd type 42f266a189e38c5bbc708a1c92808be618972b2ee3d819140675eb36e3989d1f value 0594349dc44b00d8d5f3b6c96ff4b2a866ecc03acfb01e191c76a5907f914cfb axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.pulsePositive type 237618457819d416cf0ba352744b187b1b371779e85f596590615596298dd3bd value 4a53214d0b2f43cbbd4fc546d9ecb9cad54473937ca276de2ed7e30a8febfd23 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.zeroRow type 6f817dadfaeaf27afbf5b0a76c02d0eb70eaf452fd93597b4d2002a622154b10 value e237a9564e260cf80f813f89a384feac21851f869c3c619a0be39ebf221caf1b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.lengthDoesNotSuffice type 88cdaf92b13305b60f7d849adf8dce65b74d095c58090a76330309d314e6ded0 value df6cd27182e00fe5ec164c0432f6c9f74256906823393662665ea7b7e149441a axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Sample.energy type 05310b26e13bdbc74b81851a6f5b97dd28861d121fad50fae6a862b2a37ccdfa value 21e0f189299e91e6ee96668fb48b3b65dbb497ae5276f5d251a6d8106a700ca8 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.nonnegative type 6639339591234461a278a49db4cda11f16b2f9e27c15a2044a4798ffe911ed07 value bb350c804808820623fa2e67fb76008e3981b12a63fb439fab0eba2a18cd17f1 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.squareBound type 7d57689b66ee9bb1b618a432ea18c9289f32ff45decd52c1ba1375490caccf2b value 5e38d3b1b091b67571e96ecb86363c9536b9edabfa957e7a599d47efbe4da824 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.zeroSummand type a125d3640295a7e6275d29d8af18881d622ef5a6073ae4f7956da9f258929098 value 6998f5db6a0ed5308c7656f72414d3205c8d6a0dfa50f228d24b4bfaa3208a73 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.zeroEntry type 6faf9c19aab40dfe4ff7bb42deca58852a2218935d549c735c2abee5556b5453 value a2a0d45f740240cf443d585ba01575f12951ac259a439ca59ac925c5d49a7418 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.allZero type 5dfe0c74a3d15d53c62c29d0a5eb23805a8f9776ec040d91b240d3db6e40e2f7 value fbd2fca2730508bbca91d2fabbaa8b1b4bad27561466dd9aa96a1dd3a42c4ed3 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.zeroIff type 226c66b16479e3adc8155f0bbc6e55cdc7f9f82dade8ab97ae71bcdbf44f72c9 value a9dd3f60eaeebaf9407cdf9a9a36143b6b6f4cceaa997f80e051963633e64a88 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.positiveAt type 92a08f4c50c8ce47bfcfca31f4d55d7886fe256d1dc43a94d02f1108f64801e3 value e496e638380a0c2855b00172867e37bf1e6ee76ebcb18f7d2c1be50d58c5e6e0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.firstNonzero type 3fd6b0be04aa4909dc0309835821f465ec18d0eaef3faddb5ec9beed322bdc74 value 4c6002897d5c7ad40572257d86881a830a800939b43d4433c9815e2a6a442b08 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.positiveOfSome type 0679d94e9e375d50c3f22095c5aaf890227c962aa4a2b46e3b3e76eb3a95b4cb value 1b13b008310d57cf2734f91af9b14d602b3d2745a0f1ae0dd78de7fd8cabd64d axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.someOfPositive type 49c58d7b38a6f53ec7bb9567149dc69da2296d8ef515b1244a43dbd77e4d2de0 value ca8571ea07f1d9dd0d7268c3f1d2f416e8a3717a7a8b388f971cd92ca16317bb axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.positiveIff type 32d633f0b14dac3bcaa67dda713842ac3ed24da56790821af3bd9825258dd0ae value fdff83b9301e7d5bfd718fda701da924cc1c00a0b50b065980235a013d82cfc8 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.emptyEnergy type 7c669b92cbac7f8d87d00a165c7744ffa17b267596f1c2b53ea102178413085e value 7c363346498f4ce1d24cee395275ba1686de48dc31027d075b2ef798c228ee76 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.singleton type a8e97e1487dc364c9c4e89e109fb61051052e102d451346e0c7fda8c9de7947c value a667c220f989723eb6a14051463a1619b1beb50d97d20891a885ac4baa147780 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Sample.pulse type a565581aa9e548659f8e4bfc463f2c386b7da03329f77bee6f6eb13a0b30fad6 value 80b5fa6fbaafec450bdf4e8bbcadd85a8baa5b6e2f1b1b422451324e6e5bde75 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.pulseStart type acbf93e90d1cc98fd72ef1cf6fc6523fd4df2325dbc1196fddfe1d844a3e57dc value 0594349dc44b00d8d5f3b6c96ff4b2a866ecc03acfb01e191c76a5907f914cfb axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.pulseEnd type 42f266a189e38c5bbc708a1c92808be618972b2ee3d819140675eb36e3989d1f value 0594349dc44b00d8d5f3b6c96ff4b2a866ecc03acfb01e191c76a5907f914cfb axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.pulsePositive type 237618457819d416cf0ba352744b187b1b371779e85f596590615596298dd3bd value 4a53214d0b2f43cbbd4fc546d9ecb9cad54473937ca276de2ed7e30a8febfd23 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.zeroRow type 6f817dadfaeaf27afbf5b0a76c02d0eb70eaf452fd93597b4d2002a622154b10 value e237a9564e260cf80f813f89a384feac21851f869c3c619a0be39ebf221caf1b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Sample.lengthDoesNotSuffice type 88cdaf92b13305b60f7d849adf8dce65b74d095c58090a76330309d314e6ded0 value df6cd27182e00fe5ec164c0432f6c9f74256906823393662665ea7b7e149441a axioms ['Classical.choice', 'Quot.sound', 'propext']
+  each square lies between 0 and the total, with both directions checked
+  the least nonzero coordinate gives a strictly positive lower bound
+  [] and [0] give zero, [0, 1, 0] is positive at index 1
+ok
+test_invalid_squares (tests.qualification_iq02.Squares.test_invalid_squares) ...   rejected x(i) ^ 3 square.exponent [1182, 1183]
+  rejected x(i) ^ 2 ^ 2 square.grouping [1184, 1187]
+  rejected x[1] index.outOfRange [3572, 3573]
+  rejected _ ↦ missing scope.unknown [4043, 4050]
+ok
+test_operator_hovers (tests.qualification_iq02.Squares.test_operator_hovers) ...   operator ^ 2 {'start': {'line': 41, 'character': 22}, 'end': {'line': 41, 'character': 25}} 'Square of x(i)'
+  operator ↔ {'start': {'line': 93, 'character': 24}, 'end': {'line': 93, 'character': 25}} 'Forward   (energy(n, x) = 0) → (∀ j : Fin(n), x(j) = 0)\nBackward  (∀ j : Fin(n), x(j) = 0) → (energy(n, x) = 0)'
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 41.662s
+
+OK
+Report SHA-256 15f7b0d15f907e1355f2b9a011144dafff7b24b80f83b9cf7c74c422e4f94147
