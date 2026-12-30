@@ -1,13 +1,20 @@
 //! Dimension checks for direct applications of local finite-family definitions.
 //! Import signatures and computed bounds still belong to Lean.
 
-use super::{finite::upper, parameters::inner, Domain, Failure, Graph, Result, Scope};
+use super::{finite, parameters::inner, Domain, Failure, Graph, Mismatch, Result, Scope};
 use std::collections::HashMap;
+
+type Shape = Vec<Option<Bound>>;
 
 pub(in crate::mir) struct Signature {
     arity: usize,
-    inputs: Vec<(usize, Bound)>,
-    result: Option<Bound>,
+    inputs: Vec<(usize, Input)>,
+    result: Shape,
+}
+
+enum Input {
+    Index(Option<Bound>),
+    Family(Shape),
 }
 
 enum Bound {
@@ -63,21 +70,19 @@ pub(super) fn register(g: &mut Graph, scope: &Scope, id: &str, claim: usize, res
             Some(Domain::Natural) => {
                 parameters.insert(name, position);
             }
-            Some(&Domain::Family(n)) => {
-                if let Some(size) = bound(n, &parameters) {
-                    inputs.push((position, size));
-                }
+            Some(&Domain::Index(n)) => inputs.push((position, Input::Index(bound(n, &parameters)))),
+            Some(Domain::Family(sizes)) => {
+                let shape = sizes.iter().map(|&n| bound(n, &parameters)).collect();
+                inputs.push((position, Input::Family(shape)));
             }
             _ => {}
         }
     }
-    let result = match g.children(inner(g, result)) {
-        [domain, arrow] if g.kind(*arrow) == "consequence" => {
-            upper(g, scope, id, *domain).and_then(|n| bound(n, &parameters))
-        }
-        _ => None,
-    };
-    if !inputs.is_empty() || result.is_some() {
+    let result: Vec<_> = finite::bounds(g, scope, id, result)
+        .into_iter()
+        .map(|n| bound(n, &parameters))
+        .collect();
+    if !inputs.is_empty() || !result.is_empty() {
         g.library_types.insert(
             id.to_owned(),
             Domain::Function(Signature {
@@ -89,7 +94,7 @@ pub(super) fn register(g: &mut Graph, scope: &Scope, id: &str, claim: usize, res
     }
 }
 
-fn actual(g: &Graph, scope: &Scope, value: usize) -> Option<usize> {
+fn actual(g: &Graph, scope: &Scope, value: usize, axis: usize) -> Option<usize> {
     let mut node = inner(g, value);
     while g.one(node, "typeNote").is_some() {
         node = inner(g, g.children(node)[1]);
@@ -102,32 +107,35 @@ fn actual(g: &Graph, scope: &Scope, value: usize) -> Option<usize> {
         _ => return None,
     };
     let (key, _) = scope.get(g.text(head))?;
-    match (g.library_types.get(key)?, args) {
-        (&Domain::Family(size), None) => Some(inner(g, size)),
-        (Domain::Function(signature), Some(fields)) if fields.len() == signature.arity + 2 => {
-            signature.result.as_ref()?.substitute(g, fields)
+    let supplied = args.map_or(0, |a| a.len() - 2);
+    match g.library_types.get(key)? {
+        Domain::Family(sizes) => Some(inner(g, *sizes.get(supplied + axis)?)),
+        Domain::Function(signature) => {
+            let offset = supplied.checked_sub(signature.arity)?;
+            signature
+                .result
+                .get(offset + axis)?
+                .as_ref()?
+                .substitute(g, args?)
         }
         _ => None,
     }
 }
 
-pub(super) fn check(g: &Graph, scope: &Scope, head: usize, args: &[usize]) -> Result<()> {
-    let Some((key, _)) = scope.get(g.text(head)) else {
-        return Ok(());
-    };
-    let Some(Domain::Function(signature)) = g.library_types.get(key) else {
-        return Ok(());
-    };
-    for (position, bound) in &signature.inputs {
-        let Some(node) = argument(g, args, *position) else {
+fn check_shape(
+    g: &Graph,
+    scope: &Scope,
+    node: usize,
+    args: &[usize],
+    bounds: &Shape,
+) -> Result<()> {
+    for (axis, bound) in bounds.iter().enumerate() {
+        let size = bound.as_ref().and_then(|b| b.substitute(g, args));
+        let (Some(expected), Some(actual)) = (size, actual(g, scope, node, axis)) else {
             continue;
         };
-        let (Some(expected), Some(actual)) = (bound.substitute(g, args), actual(g, scope, node))
-        else {
-            continue;
-        };
-        // Compound bounds may be definitionally equal. Elaborate those in
-        // the project. A literal conflict needs no arithmetic or search.
+        // Computed bounds may be definitionally equal. Only distinct
+        // literals give a conflict here without further elaboration.
         if g.kind(expected) == "NUM"
             && g.kind(actual) == "NUM"
             && g.text(expected).trim_start_matches('0') != g.text(actual).trim_start_matches('0')
@@ -135,9 +143,52 @@ pub(super) fn check(g: &Graph, scope: &Scope, head: usize, args: &[usize]) -> Re
             return Err(Failure {
                 node,
                 code: "family.dimension",
-                dimensions: Some([expected, actual]),
+                dimensions: Some(Mismatch {
+                    expected,
+                    actual,
+                    axis: (bounds.len() > 1).then_some(axis + 1),
+                }),
             });
         }
+    }
+    Ok(())
+}
+
+pub(super) fn check(g: &Graph, scope: &Scope, head: usize, args: &[usize]) -> Result<()> {
+    let Some((key, _)) = scope.get(g.text(head)) else {
+        return Ok(());
+    };
+    let signature = match g.library_types.get(key) {
+        Some(Domain::Family(sizes)) => {
+            for (slot, &size) in sizes.iter().enumerate() {
+                let Some(node) = argument(g, args, slot) else {
+                    break;
+                };
+                finite::check_index(g, scope, node, Some(size))?;
+            }
+            return Ok(());
+        }
+        Some(Domain::Function(signature)) => signature,
+        _ => return Ok(()),
+    };
+
+    let size = |bound: &Option<Bound>| bound.as_ref().and_then(|b| b.substitute(g, args));
+    for (slot, input) in &signature.inputs {
+        let Some(node) = argument(g, args, *slot) else {
+            break;
+        };
+        match input {
+            Input::Index(bound) => finite::check_index(g, scope, node, size(bound))?,
+            Input::Family(shape) => check_shape(g, scope, node, args, shape)?,
+        }
+    }
+    // A function returning a finite family can also be applied directly
+    // to an index, as in row(m, n, A, i, j). Do not skip that final slot.
+    for (i, bound) in signature.result.iter().enumerate() {
+        let Some(node) = argument(g, args, signature.arity + i) else {
+            break;
+        };
+        finite::check_index(g, scope, node, size(bound))?;
     }
     Ok(())
 }

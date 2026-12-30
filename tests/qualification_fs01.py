@@ -42,6 +42,47 @@ class FiniteRows(unittest.TestCase):
         cls.source = EXAMPLE.read_text(encoding="utf-8")
         cls.env = mathlib_environment()
 
+    def test_nested_positions(self):
+        source = (ROOT / "tests/formal/WrappedColumn.lath").read_text(encoding="utf-8")
+        offset = source.encode().rindex(b"3)")
+        [issue] = preview(source, accepted=False)["diagnostics"]
+        self.assertEqual((issue["code"], issue["span"]), ("index.proof", [offset, offset + 1]))
+        valid = source.replace("  type ℕ", "  let j : Fin(3)\n  type ℕ").replace("A(i, 3)", "A(i, j)")
+        for change, expected, actual in (("A(i, i)", "3", "2"), ("A(j, j)", "2", "3")):
+            bad = valid.replace("A(i, j)", change)
+            [error] = preview(bad, accepted=False)["diagnostics"]
+            self.assertEqual(error["code"], "index.dimension")
+            self.assertEqual((error["expectedDimension"], error["actualDimension"]),
+                             (expected, actual))
+            print("  rejected", change, expected, actual, error["span"])
+        lib = "Mathlib.Data.Fin.Basic"
+        out = preview(valid, library=lib)["emission"]
+        restored = recover(out, library=lib)["emission"]
+        self.assertEqual(restored["code"], out["code"])
+        # An OfNat literal wraps even without the Fin.instNatCast instance.
+        # Reproduce the exact previous output by removing the column binder.
+        old = out["code"].replace(" («j» : (_root_.Fin 3))", "").replace("«A» «i» «j»", "«A» «i» 3")
+        self.assertEqual(sha256(old.encode()).hexdigest(),
+                         "e000483b95610f973897d2d6a24b2a650bc99f5d375a9d382e8465af06d4fae4")
+        rejected = json.loads(command([PREVIEW, "library-import"], expected=2, payload=encode({
+            "module": out["module"], "code": old})))
+        self.assertEqual(rejected["diagnostics"][0]["code"], "library.unsupported")
+        self.assertIsNone(rejected["emission"])
+        examples = """example (A : Fin 2 → Fin 3 → ℕ) (i : Fin 2) :
+    Rectangular.wrongColumn A i = A i 0 := rfl
+example : Rectangular.wrongColumn (fun _ j => 7 + j.val) 0 = 7 := rfl
+"""
+        correct = """example (A : Fin 2 → Fin 3 → ℕ) (i : Fin 2) (j : Fin 3) :
+    Rectangular.wrongColumn A i j = A i j := rfl
+example : Rectangular.wrongColumn (fun _ j => 7 + j.val) 0 2 = 9 := rfl
+"""
+        for program in (old + examples, restored["code"] + correct):
+            proc = subprocess.run(["lean", "-DwarningAsError=true", "--stdin"], input=program,
+                                  env=self.env, text=True, capture_output=True, timeout=180)
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertFalse((proc.stdout + proc.stderr).strip())
+        print("  legacy column 3 reads column 0 (7), explicit column 2 reads 9")
+
     def test_no_implicit_wrap(self):
         source = """module Example.Indices
 import Mathlib.Algebra.BigOperators.Fin

@@ -1625,10 +1625,12 @@ SUITES["FS01"] = Suite(
         "FiniteRows.test_bounds_and_scopes",
         "FiniteRows.test_changed_evidence",
         "FiniteRows.test_editor_bounds",
+        "FiniteRows.test_nested_positions",
         "FiniteRows.test_no_implicit_wrap",
         "FiniteRows.test_positions",
     ),
-    FINITE_INPUTS, binaries=FINITE_BINARIES, executables=("lean", "lake", "git"),
+    (*FINITE_INPUTS, "tests/formal/WrappedColumn.lath"), binaries=FINITE_BINARIES,
+    executables=("lean", "lake", "git"),
 )
 
 

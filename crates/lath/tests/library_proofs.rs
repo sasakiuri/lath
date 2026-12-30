@@ -748,6 +748,97 @@ end
 }
 
 #[test]
+fn each_axis_keeps_its_bound_through_application_and_transpose() {
+    let source = "module Axes.Table
+import Mathlib.Algebra.BigOperators.Fin
+namespace Axes
+
+define row
+  let m : ℕ
+  let n : ℕ
+  let A : Fin(m) → Fin(n) → ℕ
+  let i : Fin(m)
+  type Fin(n) → ℕ
+  value A(i)
+end
+
+define transpose
+  let m : ℕ
+  let n : ℕ
+  let A : Fin(m) → Fin(n) → ℕ
+  type Fin(n) → Fin(m) → ℕ
+  value j ↦ i ↦ A(i, j)
+end
+
+define total
+  let n : ℕ
+  let u : Fin(n) → ℕ
+  type ℕ
+  value ∑ k < n, u(k)
+end
+
+define sample
+  let A : Fin(2) → Fin(3) → ℕ
+  let i : Fin(2)
+  let j : Fin(3)
+  type ℕ
+  value row(2, 3, A, i, j)
+end
+";
+    let sample = "row(2, 3, A, i, j)";
+    for good in [
+        sample,
+        "A(i, j)",
+        "total(3, A(i))",
+        "total(3, row(2, 3, A, i))",
+        "row(3, 2, transpose(2, 3, A), j, i)",
+    ] {
+        let doc = source.replace(sample, good);
+        let result = mir::library::compile(&doc).unwrap();
+        let out = &result["emission"];
+        assert!(out["code"].is_string(), "{good}: {}", result["diagnostics"]);
+        let back = recover(json!({"module":out["module"],"code":out["code"]}));
+        assert_eq!(back["emission"]["code"], out["code"], "{good}");
+    }
+    for bad in [
+        "A(2, j)",
+        "A(i, 3)",
+        "A(i, (3 : Fin(3)))",
+        "A(i, 1 + 2)",
+        "row(2, 3, A, 2, j)",
+        "row(2, 3, A, i, 3)",
+        "transpose(2, 3, A, j, 2)",
+    ] {
+        reject(&source.replace(sample, bad), "index.proof");
+    }
+    for bad in [
+        "A(j, i)",
+        "A(i, i)",
+        "row(2, 3, A, i, i)",
+        "transpose(2, 3, A, j, j)",
+    ] {
+        reject(&source.replace(sample, bad), "index.dimension");
+    }
+    for bad in ["total(2, A(i))", "total(2, row(2, 3, A, i))"] {
+        reject(&source.replace(sample, bad), "family.dimension");
+    }
+    for (call, axis, expected, actual) in [
+        ("row(4, 3, A, i, j)", 1, "4", "2"),
+        ("row(2, 4, A, i, j)", 2, "4", "3"),
+        ("row(3, 4, transpose(2, 3, A), j, i)", 2, "4", "2"),
+    ] {
+        let doc = source.replace(sample, call);
+        let bad = mir::library::compile(&doc).unwrap();
+        let issue = &bad["diagnostics"][0];
+        assert_eq!(issue["code"], "family.dimension", "{call}: {issue}");
+        assert_eq!(issue["dimensionAxis"], axis);
+        assert_eq!(issue["expectedDimension"], expected);
+        assert_eq!(issue["actualDimension"], actual);
+        assert!(bad["emission"].is_null());
+    }
+}
+
+#[test]
 fn dimensions_follow_local_definitions_and_their_applied_arguments() {
     let source = include_str!("../../../tests/formal/MixedDimensions.lath");
     let at = source.rfind("y)").unwrap();

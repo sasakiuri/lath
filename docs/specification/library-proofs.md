@@ -210,6 +210,16 @@ the result of a fully applied local definition. See the rejected
 The editor can report this conflict while the project is unavailable.
 Lean checks imported signatures and equalities between computed bounds.
 
+For `A : Fin(m) → Fin(n) → ℝ`, a call `A(i, j)` checks `i` against
+`m` and `j` against `n`. A partial application `A(i)` is a row on
+`Fin(n)`. These rules follow each consecutive finite domain. They
+also apply to explicit finite positions of a local definition and
+to additional arguments supplied to its finite result. A conflict
+between two literal sizes of a multidimensional argument reports
+`family.dimension` with `dimensionAxis` counting from 1 in the
+written order. The diagnostic retains the expected and actual
+sizes and points to the supplied argument.
+
 For computed arguments, Lean must also check the index type. On the
 4.19 pin, Mathlib can convert a natural number to a finite index by
 taking its remainder. It can even convert a different `Fin` index

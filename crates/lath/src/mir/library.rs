@@ -39,15 +39,22 @@ struct Compiler<'s> {
 pub(super) enum Domain {
     Natural,
     Index(usize),
-    Family(usize),
+    Family(Vec<usize>),
     Function(dimensions::Signature),
+}
+
+#[derive(Debug)]
+struct Mismatch {
+    expected: usize,
+    actual: usize,
+    axis: Option<usize>,
 }
 
 #[derive(Debug)]
 struct Failure {
     node: usize,
     code: &'static str,
-    dimensions: Option<[usize; 2]>,
+    dimensions: Option<Mismatch>,
 }
 
 type Result<T> = std::result::Result<T, Failure>;
@@ -311,7 +318,6 @@ fn expression(g: &mut Graph, scope: &Scope, owner: &str, n: usize) -> Result<Str
                         return reject(n, "scope.universe");
                     }
                 }
-                finite::check_argument(g, scope, c[0], args[1])?;
                 dimensions::check(g, scope, c[0], &args)?;
                 let mut values = vec![head, expression(g, scope, owner, args[1])?];
                 for &extra in &args[2..args.len() - 1] {
@@ -924,10 +930,18 @@ fn lower(source: &str, lookup: bool) -> std::result::Result<Value, Error> {
     }) = compiler.module(module)
     {
         let mut issue = json!({"code":code,"span":tree.syntax[node].span});
-        if let Some([expected, actual]) = dimensions {
+        if let Some(Mismatch {
+            expected,
+            actual,
+            axis,
+        }) = dimensions
+        {
             let expected = compiler.graph.words(expected);
             let actual = compiler.graph.words(actual);
-            issue["message"] = json!(if code == "family.dimension" {
+            issue["message"] = json!(if let Some(axis) = axis {
+                issue["dimensionAxis"] = json!(axis);
+                format!("Axis {axis} expects Fin({expected}), found Fin({actual}).")
+            } else if code == "family.dimension" {
                 format!("Expected a family on Fin({expected}), found one on Fin({actual}).")
             } else {
                 format!("Expected an index in Fin({expected}), found Fin({actual}).")

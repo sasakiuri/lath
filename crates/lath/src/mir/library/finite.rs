@@ -25,7 +25,7 @@ pub(super) fn domain(g: &mut Graph, scope: &Scope, owner: &str, n: usize) -> Res
     Ok(format!("(_root_.Fin {bound})"))
 }
 
-pub(super) fn upper(g: &Graph, scope: &Scope, id: &str, domain: usize) -> Option<usize> {
+fn upper(g: &Graph, scope: &Scope, id: &str, domain: usize) -> Option<usize> {
     let [head, args] = *g.children(inner(g, domain)) else {
         return None;
     };
@@ -40,6 +40,24 @@ pub(super) fn upper(g: &Graph, scope: &Scope, id: &str, domain: usize) -> Option
         return None;
     };
     Some(bound)
+}
+
+// Keep each successive finite domain in order. Applying one argument to
+// a matrix leaves its column domain, applying two leaves the entry type.
+pub(super) fn bounds(g: &Graph, scope: &Scope, id: &str, annotation: usize) -> Vec<usize> {
+    let mut result = Vec::new();
+    let mut ty = inner(g, annotation);
+    while let [domain, tail] = *g.children(ty) {
+        if g.kind(tail) != "consequence" {
+            break;
+        }
+        let Some(size) = upper(g, scope, id, domain) else {
+            break;
+        };
+        result.push(size);
+        ty = inner(g, g.one(tail, "judgment").unwrap());
+    }
+    result
 }
 
 // The annotation is resolved in the scope where it was written. Keep the
@@ -57,13 +75,12 @@ pub(super) fn family(g: &mut Graph, scope: &Scope, id: &str, annotation: usize) 
     let [domain, consequence] = *g.children(ty) else {
         return;
     };
-    if g.kind(consequence) != "consequence" {
-        return;
-    }
-    let Some(upper) = upper(g, scope, id, domain) else {
+    let dimensions = bounds(g, scope, id, ty);
+    let Some(&upper) = dimensions.first() else {
         return;
     };
-    g.library_types.insert(id.into(), Domain::Family(upper));
+    g.library_types
+        .insert(id.into(), Domain::Family(dimensions));
     let element = g.one(consequence, "judgment").unwrap();
     let top = inner(g, upper);
     let literal = (g.kind(top) == "NUM").then(|| g.text(top));
@@ -96,13 +113,12 @@ pub(super) fn sum(g: &mut Graph, scope: &Scope, owner: &str, n: usize) -> Result
     ))
 }
 
-pub(super) fn check_argument(g: &Graph, scope: &Scope, head: usize, arg: usize) -> Result<()> {
-    let Some((key, _)) = scope.get(g.text(head)) else {
-        return Ok(());
-    };
-    let Some(&Domain::Family(upper)) = g.library_types.get(key) else {
-        return Ok(());
-    };
+pub(super) fn check_index(
+    g: &Graph,
+    scope: &Scope,
+    arg: usize,
+    upper: Option<usize>,
+) -> Result<()> {
     // Do not silently elaborate x(3) as x(0) for x : Fin 3 → A.
     let mut node = inner(g, arg);
     while g.one(node, "typeNote").is_some() {
@@ -117,9 +133,9 @@ pub(super) fn check_argument(g: &Graph, scope: &Scope, head: usize, arg: usize) 
     let Some((binding, _)) = scope.get(g.text(node)) else {
         return Ok(());
     };
-    match g.library_types.get(binding) {
-        Some(Domain::Natural) => reject(arg, "index.proof"),
-        Some(&Domain::Index(bound)) => same_bound(g, arg, upper, bound),
+    match (g.library_types.get(binding), upper) {
+        (Some(Domain::Natural), _) => reject(arg, "index.proof"),
+        (Some(&Domain::Index(bound)), Some(size)) => same_bound(g, arg, size, bound),
         _ => Ok(()),
     }
 }
@@ -133,7 +149,11 @@ fn same_bound(g: &Graph, node: usize, expected: usize, actual: usize) -> Result<
     Err(Failure {
         node,
         code: "index.dimension",
-        dimensions: Some([expected, actual]),
+        dimensions: Some(super::Mismatch {
+            expected,
+            actual,
+            axis: None,
+        }),
     })
 }
 
