@@ -1,0 +1,169 @@
+  module Polynomials source 2e98fbbbb1609262929fc808b74e658209f4eb9fa3a1a942edda3ac4c791c5cd
+  module Polynomials source 325ea109d5c8375bb7f9800ad15aea5dfdcd3b89f5ad96ecf458127df98b08da
+  module Sample.Squares source 6d99287aab8a05b3c4c26ed7a21abfb2e3b2cc63f3cf2995c375d32611ade571
+  module Sample.Squares source 2a012103458320e1c1e7965acf628a52455f03eb22a9219521e456d4ecef6998
+  module Fit.LossChange source 181b178247570a10ae6f99fefb96e54bed7dac4cab90d7932e5c29661e2d11d0
+  module Fit.LossChange source e885721ba29bbf1bcf91fd422f65fa7d7bbb94a652dfccbb9ff95d27e3c6c8c2
+  module Fit.BestSlope source 12fc8423e248bcf1cc171852f96448244692f91a8af03a96bc579f2f5345a4ef
+  module Fit.BestSlope source 6590dbc97afb836895667ad2466f7a70ded6063186f75a4d025aa5cbae5a977c
+  module Coordinates.Vectors source 236c790971bf0cc13791bf288a5048249183b7a3922fcb8696ac7d1bd7a1aecc
+  module Coordinates.Vectors source c5d8437ad8581d6b2544ae647abe8edc4ac1e22dc479add290496a454bcb23f8
+  module Geometry.Projection source 18f1023de327572d94cfe016b0311bbd48d9d902d84ecb6bfd8dab08497c874b
+  module Geometry.Projection source 13f9c763c5332df4cf3465b329a61f419b5741970e80930de17f796a2448dfdf
+  module SampleArithmetic source 818ec5950c773fe2b2e36355806e9dc69c45cb4de5b5349259b0306abef103f2
+  module SampleArithmetic source 5a8d792c722da0d90e6d8786cf7897bdf22f8aba7377c9229cdfd9e5ecc8d99d
+  module Observed.FitExamples source 0a6d86a1d0ce863a4c8c381f723cab191200e15d831653adf163977855bd5d18
+  module Observed.FitExamples source 7f50e6d9dde27f711da0cae2f8b53013942b263c6fac92f1e7ab25d9785f24de
+  module ProjectionArithmetic source b47698fb51b2a32d9f26c46024563fb35adc55107b5a63ddb42e22b364f53601
+  module ProjectionArithmetic source c770c403e9389c74470eb10c926b9255567253f2181575b096ac0f699f5bbf67
+test_arithmetic (tests.qualification_ve02.Projection.test_arithmetic) ...   Lath.theorem firstNumerator type 342baaf479f9ab3256a94620674c2a42deceea3fe2a23f6869b27794c347044f value cee74e7007f5e674aee9c1994f7552f46e983435985fd026ccf7d297c7c5c873 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem secondNumerator type c4856c35abdfaab0406da5ff43c29b1269dfbe816d829ae75ab66e62c3ba3731 value ea9db1a4d307182266a000aa2c0b575e6527a882d904491d8d4b00859eca0147 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem cancelNumerators type a49790e868f3d3f66b747f69612eed61401c071e4fa062c09d8906be12f55cce value 70d2968ad98a23c6f3cf6e339065d220aec2bbbf7964228a171e8aa5ac8645f2 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem firstNumerator type 342baaf479f9ab3256a94620674c2a42deceea3fe2a23f6869b27794c347044f value c0b9ee24519aa0fbad7474852d1378da7c867a49d9c13d1d462657f5fe0f3aca axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem secondNumerator type c4856c35abdfaab0406da5ff43c29b1269dfbe816d829ae75ab66e62c3ba3731 value cf3ec4574473f487f2ca3863647ef9c93b185ce5c36c7efd3dec99e6a593b76e axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem cancelNumerators type a49790e868f3d3f66b747f69612eed61401c071e4fa062c09d8906be12f55cce value d4f10d3519c128c2b7942048b1b922775f87638ea11cefb9056a25b56dfa74be axioms ['Classical.choice', 'Quot.sound', 'propext']
+  numerator firstNumerator 158 links 232 work
+  numerator secondNumerator 135 links 198 work
+  numerator cancelNumerators 108 links 160 work
+ok
+test_changed_hypotheses (tests.qualification_ve02.Projection.test_changed_hypotheses) ...   Lean rejected 'value minus(n, x, scale(n, a, y))' 'Coordinates.lengthSquared n (residual n x y a) = Fit.loss n x y a'
+  Lean rejected '↔ a * energy(n, x) = cross(n, y, y)' 'a * Sample.energy n x = Fit.cross n y y'
+  Lean rejected 'scale(n, t + a, x)' 't + a'
+  Lean rejected 'assume h : perpendicular(n, u, u)' 'perpendicular n u u'
+  Lean rejected 'show loss(n, x, y, t) - loss(n, x, y, a) = energy(n, y) * (t - a) ^ 2' 'Sample.energy n y * (t - a) ^ 2'
+  Lean rejected 'show a = b' 'a = b : Prop'
+ok
+test_changed_pair (tests.qualification_ve02.Projection.test_changed_pair) ...   Lean rejected 'show remainderTwo[1] = 6 / 5' '6 / 5'
+  Lean rejected 'show remainderTwo[1] = 3 / 5' '= 3 / 5'
+  Lean rejected 'value residual(2, xTwo, yTwo, 5 / 4)' 'remainderTwo ⟨0,'
+  Lean rejected 'show dot(2, yTwo, remainderTwo) = 0' 'Coordinates.dot 2 Observed.yTwo remainderTwo'
+  Lean rejected 'scale(2, a, xTwo) = zeros(2)' 'Coordinates.scale 2 a Observed.xTwo = Coordinates.zeros 2'
+ok
+test_coordinates (tests.qualification_ve02.Projection.test_coordinates) ...   Lath.theorem Geometry.fiveNonzero type e165e95176b93e8ee9190df18e132342327b9e6f87897b4418b879c37eb8fa33 value b75c85f06ec7f698a114ceb38de7e58f50f42c51f7e12922999552364edf8394 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.subtractFraction type 0567dd5034f0bf1603f0c559cebd8b91e317d270711a948b9c9aa203b7138fd8 value 8d595fca9ca7ed3ca00d2b6c1cf6f26c9e1d52982ca0a6557cac70436647614b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Geometry.remainderTwo type 1a8192d5a834787023914c5319573a4135151a11664f440113cca5213ff937fb value ca78369ac31b45f11f13b2fb4f330c56b904d021b4430f0bee521f3e0b0bd498 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.firstCoordinate type b946c0b834258aa07c81f23bbec3b799ff20915927ac5ed8951aca012dfdf13c value acd883ad03fd789d4badc95747595d809257b1fcb83a1f9832a9e19e3c768270 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.secondCoordinate type ec602f281e1163e2c4b6c8f018878b394efd8a62a75dfd62c4f52fd6da54d837 value b202b8703fa34e0b43b8feb18fe1036ba3a065e664dcf86f6931543bd469ed57 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.cancelPair type bc7e03b6c77124ff8ae4cbc952637d654b10b1ecc1f69c3905962cc7ebe0e423 value accfbb075711549b31fad64de433e3f40373b27c381149438c8bcd23f20f6301 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.optimalPair type 0532dc4ae7760f1a564476bfc9b27cccb7e9948a3b90889103a7e07e42ad17d8 value 856ed4f8679a4b948026cadb04de16cbbe754081d62d59eb57cc68bc60a0f7d4 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.perpendicularPair type 1acc11f3a949162807ffabd9dd63029e8dc438c671fddb21ac0d960c96567466 value 89dcf24af7bdcd9da71564324e156f3abdf867266cdb71f7b272b62ac2037c60 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.pairGap type 1ccbee1639e5d0080b0e81dafbec23cdaa0503b1d6cb81c220630ec10a6d9e84 value c84c0faca317d037a48aa3d363a71ef672fc486e707d3aba194a47a114a2c89e axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.arbitraryCoefficient type e538a3a7176a9efb9ade4527918f9fb8cd1bd740ff516a257c1beac509e73587 value d1810d11192be311cf1b616fef8543620e1820220a533459cfa41bfa4ba42bef axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.differentCoefficients type 0348cf5238f5766bfa50c21716adcf7646ef4016de7f6161b3a1debbbf95836f value 7d70c6a596224446079aaec71809fcbfe0fc7d340342ccbf16f0e87ae80ac556 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.emptyResidual type 275dfd66718841fc0c05be8bb2029e2c6285269a8283c7aa788ba8a8d742117b value 5107faceccb740d312e1a2168c9a7b6309bbc9a78105662442613bd73d197eae axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.remainderTwo._proof_1 type ab05e7aa85c54f13f458dbffaf9449288e529246621d1f263ca137fbc0271b02 value 65a68b01ac1351d576f18f21d69ad02e3d01f025de386cc3cb4ee734ad59e9ad axioms []
+  Lath.theorem Geometry.remainderTwo._proof_2 type ae852aa2860323299e0cf6e142f1933ba840fb38c22bf212797fe0747a8687c0 value 80743e2c25e577b72330c70a667be399590d4457dfde7e2e3a5e55e926e0ec2f axioms []
+  Lath.theorem Geometry.fiveNonzero type e165e95176b93e8ee9190df18e132342327b9e6f87897b4418b879c37eb8fa33 value b75c85f06ec7f698a114ceb38de7e58f50f42c51f7e12922999552364edf8394 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.subtractFraction type 0567dd5034f0bf1603f0c559cebd8b91e317d270711a948b9c9aa203b7138fd8 value 8d595fca9ca7ed3ca00d2b6c1cf6f26c9e1d52982ca0a6557cac70436647614b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Geometry.remainderTwo type 1a8192d5a834787023914c5319573a4135151a11664f440113cca5213ff937fb value ca78369ac31b45f11f13b2fb4f330c56b904d021b4430f0bee521f3e0b0bd498 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.firstCoordinate type b946c0b834258aa07c81f23bbec3b799ff20915927ac5ed8951aca012dfdf13c value acd883ad03fd789d4badc95747595d809257b1fcb83a1f9832a9e19e3c768270 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.secondCoordinate type ec602f281e1163e2c4b6c8f018878b394efd8a62a75dfd62c4f52fd6da54d837 value b202b8703fa34e0b43b8feb18fe1036ba3a065e664dcf86f6931543bd469ed57 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.cancelPair type bc7e03b6c77124ff8ae4cbc952637d654b10b1ecc1f69c3905962cc7ebe0e423 value accfbb075711549b31fad64de433e3f40373b27c381149438c8bcd23f20f6301 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.optimalPair type 0532dc4ae7760f1a564476bfc9b27cccb7e9948a3b90889103a7e07e42ad17d8 value 856ed4f8679a4b948026cadb04de16cbbe754081d62d59eb57cc68bc60a0f7d4 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.perpendicularPair type 1acc11f3a949162807ffabd9dd63029e8dc438c671fddb21ac0d960c96567466 value 89dcf24af7bdcd9da71564324e156f3abdf867266cdb71f7b272b62ac2037c60 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.pairGap type 1ccbee1639e5d0080b0e81dafbec23cdaa0503b1d6cb81c220630ec10a6d9e84 value c84c0faca317d037a48aa3d363a71ef672fc486e707d3aba194a47a114a2c89e axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.arbitraryCoefficient type e538a3a7176a9efb9ade4527918f9fb8cd1bd740ff516a257c1beac509e73587 value d1810d11192be311cf1b616fef8543620e1820220a533459cfa41bfa4ba42bef axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.differentCoefficients type 0348cf5238f5766bfa50c21716adcf7646ef4016de7f6161b3a1debbbf95836f value 7d70c6a596224446079aaec71809fcbfe0fc7d340342ccbf16f0e87ae80ac556 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.emptyResidual type 275dfd66718841fc0c05be8bb2029e2c6285269a8283c7aa788ba8a8d742117b value 5107faceccb740d312e1a2168c9a7b6309bbc9a78105662442613bd73d197eae axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.remainderTwo._proof_1 type ab05e7aa85c54f13f458dbffaf9449288e529246621d1f263ca137fbc0271b02 value 65a68b01ac1351d576f18f21d69ad02e3d01f025de386cc3cb4ee734ad59e9ad axioms []
+  Lath.theorem Geometry.remainderTwo._proof_2 type ae852aa2860323299e0cf6e142f1933ba840fb38c22bf212797fe0747a8687c0 value 80743e2c25e577b72330c70a667be399590d4457dfde7e2e3a5e55e926e0ec2f axioms []
+  Lath.theorem Geometry.fiveNonzero type e165e95176b93e8ee9190df18e132342327b9e6f87897b4418b879c37eb8fa33 value b75c85f06ec7f698a114ceb38de7e58f50f42c51f7e12922999552364edf8394 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.subtractFraction type 0567dd5034f0bf1603f0c559cebd8b91e317d270711a948b9c9aa203b7138fd8 value 8d595fca9ca7ed3ca00d2b6c1cf6f26c9e1d52982ca0a6557cac70436647614b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Geometry.remainderTwo type 1a8192d5a834787023914c5319573a4135151a11664f440113cca5213ff937fb value ca78369ac31b45f11f13b2fb4f330c56b904d021b4430f0bee521f3e0b0bd498 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.firstCoordinate type b946c0b834258aa07c81f23bbec3b799ff20915927ac5ed8951aca012dfdf13c value acd883ad03fd789d4badc95747595d809257b1fcb83a1f9832a9e19e3c768270 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.secondCoordinate type ec602f281e1163e2c4b6c8f018878b394efd8a62a75dfd62c4f52fd6da54d837 value b202b8703fa34e0b43b8feb18fe1036ba3a065e664dcf86f6931543bd469ed57 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.cancelPair type bc7e03b6c77124ff8ae4cbc952637d654b10b1ecc1f69c3905962cc7ebe0e423 value accfbb075711549b31fad64de433e3f40373b27c381149438c8bcd23f20f6301 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.optimalPair type 0532dc4ae7760f1a564476bfc9b27cccb7e9948a3b90889103a7e07e42ad17d8 value 856ed4f8679a4b948026cadb04de16cbbe754081d62d59eb57cc68bc60a0f7d4 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.perpendicularPair type 1acc11f3a949162807ffabd9dd63029e8dc438c671fddb21ac0d960c96567466 value 89dcf24af7bdcd9da71564324e156f3abdf867266cdb71f7b272b62ac2037c60 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.pairGap type 1ccbee1639e5d0080b0e81dafbec23cdaa0503b1d6cb81c220630ec10a6d9e84 value c84c0faca317d037a48aa3d363a71ef672fc486e707d3aba194a47a114a2c89e axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.arbitraryCoefficient type e538a3a7176a9efb9ade4527918f9fb8cd1bd740ff516a257c1beac509e73587 value d1810d11192be311cf1b616fef8543620e1820220a533459cfa41bfa4ba42bef axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.differentCoefficients type 0348cf5238f5766bfa50c21716adcf7646ef4016de7f6161b3a1debbbf95836f value 7d70c6a596224446079aaec71809fcbfe0fc7d340342ccbf16f0e87ae80ac556 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.emptyResidual type 275dfd66718841fc0c05be8bb2029e2c6285269a8283c7aa788ba8a8d742117b value 5107faceccb740d312e1a2168c9a7b6309bbc9a78105662442613bd73d197eae axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.remainderTwo._proof_1 type ab05e7aa85c54f13f458dbffaf9449288e529246621d1f263ca137fbc0271b02 value 65a68b01ac1351d576f18f21d69ad02e3d01f025de386cc3cb4ee734ad59e9ad axioms []
+  Lath.theorem Geometry.remainderTwo._proof_2 type ae852aa2860323299e0cf6e142f1933ba840fb38c22bf212797fe0747a8687c0 value 80743e2c25e577b72330c70a667be399590d4457dfde7e2e3a5e55e926e0ec2f axioms []
+  (6/5, -3/5) cancels against (1, 2) term by term, minimum 9/5
+  0 and 1 give the same zero fit, every empty residual is orthogonal
+ok
+test_geometric_argument (tests.qualification_ve02.Projection.test_geometric_argument) ...   Lath.definition Geometry.residual type 3f102c047582f9041c4d6072cb0ffab548c258a506dcff73d88ee338aa384fd9 value 57969f4e8abd5a5acbe03621d460dd3180d10fd912b0a12b4cd446c5bac50f40 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Geometry.perpendicular type 8aa5fbb3c5baa591ea18b9f1ed2fc3fc37943b304641259f879ae016c541f532 value 4964ddd7aa5ce531d70f89ed2c1e09d7eff44f2107f0b37459d5f204585fd4e4 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.lossLength type 78e40270f94f5443c7ff9c4df1aacd21b5e0125768f5cd79ec91cbce585daad5 value 37c605cfa5755ed16361d78828dc9641bdefeb77915075235b20d838ca7f4998 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.dotResidual type 1879486ff7635c6a5d1ce73fdec2763d2b42ec32bc0832dbfb99cfc8adac0622 value c684c68f6e342bf40890e7c973480b9761f249e1ea9edd046cf12e8d38ac13ad axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.normalIff type 5f8d73e410dba5e8adb5d25fcc63c610e1061b18b25e49600201a53f0ccfa0c0 value b8c9b6ff23b36669ceea484be4faa4e415cf88b61d0124a9b5d430ca7fd11adf axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.shift type b3c3f49041f9a0a2187040d31a3e7ca200a228c95c336ffa148713f2c683febc value 75c5396aadddd2b5d8e5d8e9c13e2b85c2c1e60e04080ab575c1951d6009c55b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.orthogonalDifference type 40579f89ae90c9b5b4bf6323ce42702f0808126bd3ce30257f851eb96beea8b6 value 0c7fdef01fe46a13face91835f6fec75c94e48bfd67d459c55e54adfbeed8dd8 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.lengthScale type 7dce827c61044c77100424e188578c9e37e209918f6fabbe7e231eff49d7bf97 value 5be9eba065e4f411a03e62f05d5e2eeed92268d58b105529ae8f20cb8af47eac axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.scaledPerpendicular type 42ef519cb0a753cdaddc436de81cbe2e2cf24c8164b9995ede74a08633d0d8e1 value 6ee29fcdf263ff9be435951c67d51724dfa0c79b9651043be8978d722126fd47 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.lossSum type a687c381d723372ebae6e0093abff72a4f37ef0347d4f6ad484f02c77390a66e value 8dc32d9b38baf6e4f24f191473ef5a57054c94bdaaf392c3883336e7224dfdd9 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.geometricGap type 76e108b61928b0d4e9a678c23d05af5a7a09d28147ec0fef2b83c66d7dd467bb value 221e3057bf91c57fa9dacaefcaaf7fc5bd2df77ad4b2eebf83626787fc744267 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.optimalNormal type 733f6432802e57a581fd23ef23492bd560d31d1e92bc4881b46db729d7043032 value f9ff090616171eb45c424b09a8dcea68efdc34a0573c8b39dcc8a4b0952d4ce3 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.optimalIff type 9f495597e793c04d6fd91b203ea146cccd281af8138bd4abe827f2211e73b483 value 9eac5a131847fbda80a51ad88324fcd562cf5e10d6c551a97acaa5dbdcc879c0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.zeroFit type ad2523b3332e6f6da927ff8dceb97f15c43e7e2d8d5be458dead021fbd9f06d8 value 3218c87081641cb63b4d5a3cb6a7818f0f8177f561371ef2e72172f010efb1c6 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.uniqueFit type 41220c7ea0d76f45485bf3d70a3b54336f5e8d7422c717d87e9e02d5d41e5cd1 value 896b39ceb50547913980efaf582c998c87bc00a44b3059fc141c47b538c89f14 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.uniqueResidual type 597389720d5193d03b0c13272f5f70ff2cadff5397c7fa1a0d895c2b7fc64d36 value 6c091cf027dfa24aa2ac1040ea78f9a917f54c61d59852eaae6e6eb5d0cebf0d axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.hasProjection type b5078f6f31cd70af41abab18ac8912aa340957085ee949de073258703f8940fd value 78dd5e66e50ce69a98f580b5c4707ea39fea26800c7f8251c06e6540729bd669 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.positiveOfUnique type 0ab026b1ba492cdf3d1089e22e91352caf1d57bfe17735b1bd02ce64bdc7c27b value 78e5b89a17faf0eec87bd7518b1f04b2c8a8367f17c64f1b22500ceb131206d6 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.uniqueCoefficientIff type 80cab517e9642d90b20f69c2b0fe827c9a2151e40fd62d759889e0c652b603ab value 2861b792f24549a68144b65b9c56badf909eb308c30133a0aba8726470d8f4f9 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Geometry.residual type 3f102c047582f9041c4d6072cb0ffab548c258a506dcff73d88ee338aa384fd9 value 57969f4e8abd5a5acbe03621d460dd3180d10fd912b0a12b4cd446c5bac50f40 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Geometry.perpendicular type 8aa5fbb3c5baa591ea18b9f1ed2fc3fc37943b304641259f879ae016c541f532 value 4964ddd7aa5ce531d70f89ed2c1e09d7eff44f2107f0b37459d5f204585fd4e4 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.lossLength type 78e40270f94f5443c7ff9c4df1aacd21b5e0125768f5cd79ec91cbce585daad5 value 37c605cfa5755ed16361d78828dc9641bdefeb77915075235b20d838ca7f4998 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.dotResidual type 1879486ff7635c6a5d1ce73fdec2763d2b42ec32bc0832dbfb99cfc8adac0622 value c684c68f6e342bf40890e7c973480b9761f249e1ea9edd046cf12e8d38ac13ad axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.normalIff type 5f8d73e410dba5e8adb5d25fcc63c610e1061b18b25e49600201a53f0ccfa0c0 value b8c9b6ff23b36669ceea484be4faa4e415cf88b61d0124a9b5d430ca7fd11adf axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.shift type b3c3f49041f9a0a2187040d31a3e7ca200a228c95c336ffa148713f2c683febc value 75c5396aadddd2b5d8e5d8e9c13e2b85c2c1e60e04080ab575c1951d6009c55b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.orthogonalDifference type 40579f89ae90c9b5b4bf6323ce42702f0808126bd3ce30257f851eb96beea8b6 value 0c7fdef01fe46a13face91835f6fec75c94e48bfd67d459c55e54adfbeed8dd8 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.lengthScale type 7dce827c61044c77100424e188578c9e37e209918f6fabbe7e231eff49d7bf97 value 5be9eba065e4f411a03e62f05d5e2eeed92268d58b105529ae8f20cb8af47eac axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.scaledPerpendicular type 42ef519cb0a753cdaddc436de81cbe2e2cf24c8164b9995ede74a08633d0d8e1 value 6ee29fcdf263ff9be435951c67d51724dfa0c79b9651043be8978d722126fd47 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.lossSum type a687c381d723372ebae6e0093abff72a4f37ef0347d4f6ad484f02c77390a66e value 8dc32d9b38baf6e4f24f191473ef5a57054c94bdaaf392c3883336e7224dfdd9 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.geometricGap type 76e108b61928b0d4e9a678c23d05af5a7a09d28147ec0fef2b83c66d7dd467bb value 221e3057bf91c57fa9dacaefcaaf7fc5bd2df77ad4b2eebf83626787fc744267 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.optimalNormal type 733f6432802e57a581fd23ef23492bd560d31d1e92bc4881b46db729d7043032 value f9ff090616171eb45c424b09a8dcea68efdc34a0573c8b39dcc8a4b0952d4ce3 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.optimalIff type 9f495597e793c04d6fd91b203ea146cccd281af8138bd4abe827f2211e73b483 value 9eac5a131847fbda80a51ad88324fcd562cf5e10d6c551a97acaa5dbdcc879c0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.zeroFit type ad2523b3332e6f6da927ff8dceb97f15c43e7e2d8d5be458dead021fbd9f06d8 value 3218c87081641cb63b4d5a3cb6a7818f0f8177f561371ef2e72172f010efb1c6 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.uniqueFit type 41220c7ea0d76f45485bf3d70a3b54336f5e8d7422c717d87e9e02d5d41e5cd1 value 896b39ceb50547913980efaf582c998c87bc00a44b3059fc141c47b538c89f14 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.uniqueResidual type 597389720d5193d03b0c13272f5f70ff2cadff5397c7fa1a0d895c2b7fc64d36 value 6c091cf027dfa24aa2ac1040ea78f9a917f54c61d59852eaae6e6eb5d0cebf0d axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.hasProjection type b5078f6f31cd70af41abab18ac8912aa340957085ee949de073258703f8940fd value 78dd5e66e50ce69a98f580b5c4707ea39fea26800c7f8251c06e6540729bd669 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.positiveOfUnique type 0ab026b1ba492cdf3d1089e22e91352caf1d57bfe17735b1bd02ce64bdc7c27b value 78e5b89a17faf0eec87bd7518b1f04b2c8a8367f17c64f1b22500ceb131206d6 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.uniqueCoefficientIff type 80cab517e9642d90b20f69c2b0fe827c9a2151e40fd62d759889e0c652b603ab value 2861b792f24549a68144b65b9c56badf909eb308c30133a0aba8726470d8f4f9 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Geometry.residual type 3f102c047582f9041c4d6072cb0ffab548c258a506dcff73d88ee338aa384fd9 value 57969f4e8abd5a5acbe03621d460dd3180d10fd912b0a12b4cd446c5bac50f40 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Geometry.perpendicular type 8aa5fbb3c5baa591ea18b9f1ed2fc3fc37943b304641259f879ae016c541f532 value 4964ddd7aa5ce531d70f89ed2c1e09d7eff44f2107f0b37459d5f204585fd4e4 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.lossLength type 78e40270f94f5443c7ff9c4df1aacd21b5e0125768f5cd79ec91cbce585daad5 value 37c605cfa5755ed16361d78828dc9641bdefeb77915075235b20d838ca7f4998 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.dotResidual type 1879486ff7635c6a5d1ce73fdec2763d2b42ec32bc0832dbfb99cfc8adac0622 value c684c68f6e342bf40890e7c973480b9761f249e1ea9edd046cf12e8d38ac13ad axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.normalIff type 5f8d73e410dba5e8adb5d25fcc63c610e1061b18b25e49600201a53f0ccfa0c0 value b8c9b6ff23b36669ceea484be4faa4e415cf88b61d0124a9b5d430ca7fd11adf axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.shift type b3c3f49041f9a0a2187040d31a3e7ca200a228c95c336ffa148713f2c683febc value 75c5396aadddd2b5d8e5d8e9c13e2b85c2c1e60e04080ab575c1951d6009c55b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.orthogonalDifference type 40579f89ae90c9b5b4bf6323ce42702f0808126bd3ce30257f851eb96beea8b6 value 0c7fdef01fe46a13face91835f6fec75c94e48bfd67d459c55e54adfbeed8dd8 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.lengthScale type 7dce827c61044c77100424e188578c9e37e209918f6fabbe7e231eff49d7bf97 value 5be9eba065e4f411a03e62f05d5e2eeed92268d58b105529ae8f20cb8af47eac axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.scaledPerpendicular type 42ef519cb0a753cdaddc436de81cbe2e2cf24c8164b9995ede74a08633d0d8e1 value 6ee29fcdf263ff9be435951c67d51724dfa0c79b9651043be8978d722126fd47 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.lossSum type a687c381d723372ebae6e0093abff72a4f37ef0347d4f6ad484f02c77390a66e value 8dc32d9b38baf6e4f24f191473ef5a57054c94bdaaf392c3883336e7224dfdd9 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.geometricGap type 76e108b61928b0d4e9a678c23d05af5a7a09d28147ec0fef2b83c66d7dd467bb value 221e3057bf91c57fa9dacaefcaaf7fc5bd2df77ad4b2eebf83626787fc744267 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.optimalNormal type 733f6432802e57a581fd23ef23492bd560d31d1e92bc4881b46db729d7043032 value f9ff090616171eb45c424b09a8dcea68efdc34a0573c8b39dcc8a4b0952d4ce3 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.optimalIff type 9f495597e793c04d6fd91b203ea146cccd281af8138bd4abe827f2211e73b483 value 9eac5a131847fbda80a51ad88324fcd562cf5e10d6c551a97acaa5dbdcc879c0 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.zeroFit type ad2523b3332e6f6da927ff8dceb97f15c43e7e2d8d5be458dead021fbd9f06d8 value 3218c87081641cb63b4d5a3cb6a7818f0f8177f561371ef2e72172f010efb1c6 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.uniqueFit type 41220c7ea0d76f45485bf3d70a3b54336f5e8d7422c717d87e9e02d5d41e5cd1 value 896b39ceb50547913980efaf582c998c87bc00a44b3059fc141c47b538c89f14 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.uniqueResidual type 597389720d5193d03b0c13272f5f70ff2cadff5397c7fa1a0d895c2b7fc64d36 value 6c091cf027dfa24aa2ac1040ea78f9a917f54c61d59852eaae6e6eb5d0cebf0d axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.hasProjection type b5078f6f31cd70af41abab18ac8912aa340957085ee949de073258703f8940fd value 78dd5e66e50ce69a98f580b5c4707ea39fea26800c7f8251c06e6540729bd669 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.positiveOfUnique type 0ab026b1ba492cdf3d1089e22e91352caf1d57bfe17735b1bd02ce64bdc7c27b value 78e5b89a17faf0eec87bd7518b1f04b2c8a8367f17c64f1b22500ceb131206d6 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Geometry.uniqueCoefficientIff type 80cab517e9642d90b20f69c2b0fe827c9a2151e40fd62d759889e0c652b603ab value 2861b792f24549a68144b65b9c56badf909eb308c30133a0aba8726470d8f4f9 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  geometric gap uses ['Geometry.geometricGap', 'Geometry.lengthScale', 'Geometry.lossLength', 'Geometry.lossSum', 'Geometry.orthogonalDifference', 'Geometry.perpendicular', 'Geometry.residual', 'Geometry.scaledPerpendicular', 'Geometry.shift'] without division or a row expansion
+  the zero branch uses coefficient zero and no quotient, only positive energy determines the coefficient uniquely
+ok
+test_imported_reals (tests.qualification_ve02.Projection.test_imported_reals) ...   unmarked real family rejected on readback and by Lean <stdin>:7:4: error: failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Coordinates.minus', and it does not have executable code
+ok
+test_same_gap (tests.qualification_ve02.Projection.test_same_gap) ...   Lath.theorem ProjectionComparison.byGeometry type 3b53f2f561b620ae9a3365178e23feec774b766a1edf9e5a512d421ff4eb6753 value 608abbabc661d47ecd1769f96b273ce1a95254401070ebe2d5f138e40dbf6f23 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem ProjectionComparison.byRows type 76e108b61928b0d4e9a678c23d05af5a7a09d28147ec0fef2b83c66d7dd467bb value 417946efdc2262b8821298c871b7661344cd9b555a33383bd688d9e5ddf19b31 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem ProjectionComparison.uniqueIffNonzero type f1fe590ff3b7ec362eb40fcc7ff6043c94ceafa38b007f55c42c285ae8ad9fd8 value 4767c07361a4d93d8bc519b15e160722b128bed64d05af6637a5219827f71925 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem ProjectionComparison.byGeometry type 3b53f2f561b620ae9a3365178e23feec774b766a1edf9e5a512d421ff4eb6753 value 608abbabc661d47ecd1769f96b273ce1a95254401070ebe2d5f138e40dbf6f23 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem ProjectionComparison.byRows type 76e108b61928b0d4e9a678c23d05af5a7a09d28147ec0fef2b83c66d7dd467bb value 417946efdc2262b8821298c871b7661344cd9b555a33383bd688d9e5ddf19b31 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem ProjectionComparison.uniqueIffNonzero type f1fe590ff3b7ec362eb40fcc7ff6043c94ceafa38b007f55c42c285ae8ad9fd8 value 4767c07361a4d93d8bc519b15e160722b128bed64d05af6637a5219827f71925 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Fit.cross type a6e980c0921e8969d7b1239bcaca95b729ab308dcc51c77b250a6ac6c0bc41df value ea67d26f92ab8f5e4a67dd78b1f6f6df33acb31b2e48292c5d646df8a758cfb6 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Fit.loss type 2f447354317240937a1a5d9a2e3388f4bfd2863a2fcd7bbf22499e1465a823bc value 6784edd2ca4a64b4c172f6c2db88de67365fbf5e2f8c6b1b3b4ba829dd4e9cbb axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.rowDifference type c8dd98b74bb4662544249eb248fb5e585b83be102669bf01937bc24698b691fd value 263d134aafd2676c87493ca32d5d635456fc06560aae7065dacd3257cdf3e1f4 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.collect type e6059b6ac779dac661e3195377ce56740b6c4b69bd301a5a668ca6f3f3c4f44e value e6b81ba6a7638c89b8c4cb2b997315b8f0113afe4be82b3830942ac55ee9c356 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.difference type 755da33a6fe5ec8a0e52599ee5cf19179a7e33312f416767b324fbea06136581 value ba3f642cc3f5014ee15c804e38b63daa2ff6b9301bceea0dda5a30531e128e2c axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.normalFactor type a168cb2aa6c53337f1ddb8ea13de56cb58a548621eecb39e457f0945dd7275cb value fab2ec430919f33d756c5f04d9fd8c1e73e8ca6bafb57bb4456d66a590b3e8fc axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.gap type 3b53f2f561b620ae9a3365178e23feec774b766a1edf9e5a512d421ff4eb6753 value 0b981aad70776d1f557eb1eeb937872a14178a0d10dbe3c1ae3b24287cb91e19 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  LS01 and VE02 agree under both hypotheses, using distinct proofs of the same type
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 212.896s
+
+OK
+Report SHA-256 15eeb9c50b748d2918a2afeb2b6e9a32c567d019cee5b194b52d23445b83453a

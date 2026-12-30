@@ -1,19 +1,19 @@
   module Polynomials source 2e98fbbbb1609262929fc808b74e658209f4eb9fa3a1a942edda3ac4c791c5cd
   module Polynomials source 325ea109d5c8375bb7f9800ad15aea5dfdcd3b89f5ad96ecf458127df98b08da
-  module Sample.Squares source 6d99287aab8a05b3c4c26ed7a21abfb2e3b2cc63f3cf2995c375d32611ade571
-  module Sample.Squares source 2a012103458320e1c1e7965acf628a52455f03eb22a9219521e456d4ecef6998
+  module Sample.Squares source 86618f2a5c989dfbf8af7c4c663cd7326a3e8ef013d744672b83b4330bc0cb35
+  module Sample.Squares source a75dcdf475e85e7e5d9072b236a941c00f2df2d6beef582f32aef805a4b00791
   module Fit.LossChange source 181b178247570a10ae6f99fefb96e54bed7dac4cab90d7932e5c29661e2d11d0
-  module Fit.LossChange source e885721ba29bbf1bcf91fd422f65fa7d7bbb94a652dfccbb9ff95d27e3c6c8c2
+  module Fit.LossChange source e3afe9a2d6def9e0af6e2bed006765e7c0d45c1a5c01272b5bcac07250208e80
   module Fit.BestSlope source 12fc8423e248bcf1cc171852f96448244692f91a8af03a96bc579f2f5345a4ef
-  module Fit.BestSlope source 6590dbc97afb836895667ad2466f7a70ded6063186f75a4d025aa5cbae5a977c
+  module Fit.BestSlope source 6664fb3bbf9a5221b583da4625efd4f068001b40d76da38f895f890ea7e8e4bc
   module Coordinates.Vectors source 236c790971bf0cc13791bf288a5048249183b7a3922fcb8696ac7d1bd7a1aecc
-  module Coordinates.Vectors source c5d8437ad8581d6b2544ae647abe8edc4ac1e22dc479add290496a454bcb23f8
+  module Coordinates.Vectors source 5113bf30508912e487284f298f56210d7aba6ac502c05fe399f1d2cdddb46761
   module Geometry.Projection source 18f1023de327572d94cfe016b0311bbd48d9d902d84ecb6bfd8dab08497c874b
-  module Geometry.Projection source 13f9c763c5332df4cf3465b329a61f419b5741970e80930de17f796a2448dfdf
+  module Geometry.Projection source 0fc24721961a736d5d007be0246763bf38da7cd8b19505431044f2f33621d5d4
   module SampleArithmetic source 818ec5950c773fe2b2e36355806e9dc69c45cb4de5b5349259b0306abef103f2
   module SampleArithmetic source 5a8d792c722da0d90e6d8786cf7897bdf22f8aba7377c9229cdfd9e5ecc8d99d
-  module Observed.FitExamples source 0a6d86a1d0ce863a4c8c381f723cab191200e15d831653adf163977855bd5d18
-  module Observed.FitExamples source 7f50e6d9dde27f711da0cae2f8b53013942b263c6fac92f1e7ab25d9785f24de
+  module Observed.FitExamples source 0c3051d1442b3a591342a35fd994e010e636d50f70a7b1974b3bf0f09935a3ad
+  module Observed.FitExamples source dfbae8c6dff4ed1a516c4fc0c9ed387c3401d3184de6d8ed2e414458bb287a5b
   module ProjectionArithmetic source b47698fb51b2a32d9f26c46024563fb35adc55107b5a63ddb42e22b364f53601
   module ProjectionArithmetic source c770c403e9389c74470eb10c926b9255567253f2181575b096ac0f699f5bbf67
 test_arithmetic (tests.qualification_ve02.Projection.test_arithmetic) ...   Lath.theorem firstNumerator type 342baaf479f9ab3256a94620674c2a42deceea3fe2a23f6869b27794c347044f value cee74e7007f5e674aee9c1994f7552f46e983435985fd026ccf7d297c7c5c873 axioms ['Classical.choice', 'Quot.sound', 'propext']
@@ -144,7 +144,7 @@ test_geometric_argument (tests.qualification_ve02.Projection.test_geometric_argu
   geometric gap uses ['Geometry.geometricGap', 'Geometry.lengthScale', 'Geometry.lossLength', 'Geometry.lossSum', 'Geometry.orthogonalDifference', 'Geometry.perpendicular', 'Geometry.residual', 'Geometry.scaledPerpendicular', 'Geometry.shift'] without division or a row expansion
   the zero branch uses coefficient zero and no quotient, only positive energy determines the coefficient uniquely
 ok
-test_imported_reals (tests.qualification_ve02.Projection.test_imported_reals) ...   unmarked real family rejected on readback and by Lean <stdin>:7:4: error: failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Coordinates.minus', and it does not have executable code
+test_imported_reals (tests.qualification_ve02.Projection.test_imported_reals) ...   unmarked real family rejected on readback and by Lean <stdin>:8:4: error: failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Coordinates.minus', and it does not have executable code
 ok
 test_same_gap (tests.qualification_ve02.Projection.test_same_gap) ...   Lath.theorem ProjectionComparison.byGeometry type 3b53f2f561b620ae9a3365178e23feec774b766a1edf9e5a512d421ff4eb6753 value 608abbabc661d47ecd1769f96b273ce1a95254401070ebe2d5f138e40dbf6f23 axioms ['Classical.choice', 'Quot.sound', 'propext']
   Lath.theorem ProjectionComparison.byRows type 76e108b61928b0d4e9a678c23d05af5a7a09d28147ec0fef2b83c66d7dd467bb value 417946efdc2262b8821298c871b7661344cd9b555a33383bd688d9e5ddf19b31 axioms ['Classical.choice', 'Quot.sound', 'propext']
@@ -163,7 +163,7 @@ test_same_gap (tests.qualification_ve02.Projection.test_same_gap) ...   Lath.the
 ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 212.896s
+Ran 7 tests in 221.016s
 
 OK
-Report SHA-256 15eeb9c50b748d2918a2afeb2b6e9a32c567d019cee5b194b52d23445b83453a
+Report SHA-256 870448438f0bb21d003b7afd16df3729a668106ca3a46e4f8a062cd72c12d783

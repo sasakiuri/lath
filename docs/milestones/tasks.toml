@@ -1287,12 +1287,12 @@ title = "Interpret the fitted vector as a projection"
 priority = "P2"
 milestone = "v0.23"
 dependencies = ["VE01", "LS02"]
-status = "In Progress"
+status = "Done"
 acceptance = "Show that the residual y - a x is orthogonal to x exactly when aS = T. Reprove the loss gap by orthogonality and compare with LS01. Check both zero and nonzero x without dividing by a zero norm."
 verify = "python3 tools/qualify.py run VE02"
 evidence = "docs/evidence/VE02.md"
-commit = "27586e805dfca7fc4884afac8a8649459cedb2e2"
-issues = "Codex on work at /workspace/lath, base 8a7aa20899422b537304385f9aaa7f259091f309. Repeat the VE02 checks including the negative controls after the finite-position correction."
+commit = "ce0a9828043613abc60f47d851b6f3c178807f9d"
+issues = "Projection exists for all finite inputs. The fitted vector and residual are unique, the coefficient exactly for positive energy. The two gap proofs agree."
 weight = 4
 
 [[task]]
@@ -1301,12 +1301,12 @@ title = "Apply rectangular matrices and their transposes"
 priority = "P2"
 milestone = "v0.24"
 dependencies = ["VE01"]
-status = "Pending"
+status = "In Progress"
 acceptance = "Check matrix-vector multiplication over finite row and column types. Prove ⟨Au,v⟩ = ⟨u,Aᵀv⟩ by exchanging finite sums. Include a two-by-three matrix, its transpose and an incompatible input. Report both dimensions on failure."
 verify = "python3 tools/qualify.py run MX01"
 evidence = ""
 commit = ""
-issues = "Use distinct row and column binders and expose the two summation orders in the derivation."
+issues = "Codex on work at /workspace/lath, base ce0a9828043613abc60f47d851b6f3c178807f9d. Check rectangular matrix action and the transposed inner product by swapping finite sums. Include independent coordinate values and wrong row and column sizes."
 weight = 5
 
 [[task]]
