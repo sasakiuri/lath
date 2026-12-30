@@ -1,4 +1,4 @@
-"""Independent signed polynomials for the one-observation identity."""
+"""Independent checks of signed polynomial rewrites and the one-observation identity."""
 
 from collections import Counter
 
@@ -45,7 +45,7 @@ def polynomial(term, domain, names):
     return p
 
 
-def audit(test, trace, domain, names):
+def audit_links(test, trace, domain, names):
     """Check both sides of each rewrite and every structural edge."""
     test.assertEqual(trace["name"], "algebraic normalization")
     test.assertEqual(trace["goal"], trace["reduced"])
@@ -84,8 +84,26 @@ def audit(test, trace, domain, names):
                 test.assertEqual(left[:-1], right[:-1])
         else:
             test.assertEqual(inputs, [])
-            test.assertTrue(link["term"].startswith("_root_." + rule + " "))
+            zero, one, two = (["number", domain, n] for n in "012")
+            if rule == "neg_zero":
+                test.assertEqual([left, right], [["neg", domain, zero], zero])
+                test.assertEqual(link["term"], "_root_.neg_zero")
+            elif rule == "one_add_one_eq_two":
+                test.assertEqual([left, right], [two, ["+", domain, one, one]])
+                test.assertEqual(link["term"], "_root_.Eq.symm _root_.one_add_one_eq_two")
+            elif rule in ("zero_mul", "mul_zero"):
+                test.assertEqual(left[:2], ["*", domain])
+                test.assertEqual(left[2 if rule == "zero_mul" else 3], zero)
+                test.assertEqual(right, zero)
+                test.assertTrue(link["term"].startswith("_root_.MulZeroClass." + rule + " "))
+            else:
+                test.assertTrue(link["term"].startswith("_root_." + rule + " "))
     test.assertEqual(stack, [trace["root"]])
+
+
+def audit(test, trace, domain, names):
+    audit_links(test, trace, domain, names)
+    links = trace["links"]
     [first, last] = links[-1]["inputs"]
     test.assertEqual(links[last]["rule"], "Eq.symm")
     ordered = links[first]["goal"][3]

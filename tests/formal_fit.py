@@ -21,19 +21,19 @@ SQUARES = ("Mathlib.Data.Real.Basic", "Mathlib.Algebra.BigOperators.Fin",
 LOSS = ("Polynomials", "Sample.Squares")
 
 
-def polynomial():
-    """Compile the AR02 row from the manuscript, without importing its Lean reference."""
-    path = EXAMPLES / "Polynomials.lath"
+def normalized(stem, names):
+    """Compile the given polynomial identities without importing their Lean reference."""
+    path = EXAMPLES / (stem + ".lath")
     request = [dict(unit=path.name, source=path.read_text(encoding="utf-8"), budget=512)]
     [result] = json.loads(command([PROBE, "compile"], payload=json.dumps(request).encode()),
                           object_pairs_hook=unique)
     output = result["emission"]
     require(result["state"] == "pending" and result["verified"] is False
-            and not result["diagnostics"] and output["names"] == ["oneRow", "rationalRow"]
-            and len(result["derivations"]) == 2
+            and not result["diagnostics"] and output["names"] == list(names)
+            and len(result["derivations"]) == len(names)
             and output["code"].startswith("import Mathlib.Data.Real.Basic\n"),
-            "Unexpected polynomial row")
-    return output["code"]
+            f"Unexpected polynomial statements in {stem}")
+    return result
 
 
 @dataclass(frozen=True)
@@ -86,7 +86,8 @@ def projects(cls, *manuscripts):
     reference, generated = (Project(cls.enterClassContext(tempfile.TemporaryDirectory()), env)
                             for _ in range(2))
     reference.build("Polynomials", (EXAMPLES / "Polynomials.lean").read_text(encoding="utf-8"))
-    generated.build("Polynomials", polynomial())
+    rows = normalized("Polynomials", ("oneRow", "rationalRow"))
+    generated.build("Polynomials", rows["emission"]["code"])
     for m in manuscripts:
         require(m.emitted == m.recovered, f"Changed round trip for {m.name}")
         reference.build(m.name, m.reference)

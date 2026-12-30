@@ -1679,6 +1679,36 @@ SUITES["LS01"] = Suite(
 )
 
 
+SLOPE_INPUTS = (
+    *FIT_INPUTS, "tests/formal_polynomials.py", "tests/qualification_w01.py",
+    "docs/milestones/BestSlope.lath", "docs/milestones/BestSlope.lean",
+    "docs/milestones/SampleArithmetic.lath", "docs/milestones/SampleArithmetic.lean",
+    "docs/milestones/FitExamples.lath", "docs/milestones/FitExamples.lean",
+)
+SLOPE_BINARIES = (
+    *FIT_BINARIES,
+    ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Tactic/NormNum/Basic.olean",
+    ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Tactic/NormNum/Pow.olean",
+    ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Tactic/NormNum/Eq.olean",
+    ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Tactic/NormNum/Inv.olean",
+    ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Data/Rat/Cast/CharZero.olean",
+)
+
+
+SUITES["LS02"] = Suite(
+    "tests.qualification_ls02",
+    (
+        "BestSlope.test_arithmetic",
+        "BestSlope.test_changed_hypotheses",
+        "BestSlope.test_changed_samples",
+        "BestSlope.test_checked_alternatives",
+        "BestSlope.test_editor_premises",
+        "BestSlope.test_four_samples",
+    ),
+    SLOPE_INPUTS, binaries=SLOPE_BINARIES, executables=("lean", "lake", "git"),
+)
+
+
 SUITES["ST01"] = Suite(
     "tests.qualification_st01",
     (
