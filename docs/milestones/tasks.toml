@@ -1315,12 +1315,12 @@ title = "Prove the least squares normal equation criterion"
 priority = "P2"
 milestone = "v0.24"
 dependencies = ["MX01", "VE02"]
-status = "In Progress"
+status = "Done"
 acceptance = "Given Aᵀ(b - Au) = 0 prove that u minimizes squared residual norm and that an injective A makes it unique. Specialize to one column. For A = [1 1] and b = 1 check the two distinct solutions (1,0) and (0,1)."
 verify = "python3 tools/qualify.py run MX02"
-evidence = ""
-commit = ""
-issues = "Codex on work at /workspace/lath, base 412e7a31831e3cdd39f1608501329cc625c17655. Use a supplied normal solution to prove minimality, equality of fits and uniqueness under injectivity. Recover one column and check the explicit rank-deficient pair."
+evidence = "docs/evidence/MX02.md"
+commit = "ca6de433eea639f7d826953e9c6daf8c0b7aadc8"
+issues = "A supplied normal solution minimizes the cost. Minima share a fit, and injectivity gives a unique coefficient. One column, positive loss and a non-injective example checked. Existence and solution algorithms are out of scope."
 weight = 5
 
 [[task]]
