@@ -1189,12 +1189,12 @@ title = "Index finite families and form bounded sums"
 priority = "P2"
 milestone = "v0.20"
 dependencies = ["TY01", "ST01"]
-status = "In Progress"
+status = "Done"
 acceptance = "Support Fin n and sums over 0 ≤ i < n. Retain index bounds, element types and duplicate observations. Check empty, singleton and repeated rows. Reject an out-of-range access and accidental index capture."
 verify = "python3 tools/qualify.py run FS01"
 evidence = "docs/evidence/FS01.md"
-commit = "94342957f5f4a272c3f20d13738590ea68610eab"
-issues = "Codex on work at /workspace/lath, base 3807ec419d6c4d818c20d298d5952b2d8281c500. Reopened after Lean silently wrapped index 1 into Fin 1 and counted 7 twice. See docs/evidence/FS01-index-coercion.md. Reject mismatched direct indices and natural variables without bound evidence on both conversion paths."
+commit = "45cf7b36c915e0bb0b644b4c7d17535ecef3e897"
+issues = "Direct and hidden index conversions rejected. Both unguarded controls reproduce the old values. All ten typed declarations agree on all three paths."
 weight = 5
 
 [[task]]
@@ -1203,12 +1203,12 @@ title = "Prove sum identities by induction and reindexing"
 priority = "P2"
 milestone = "v0.20"
 dependencies = ["FS01", "AR02"]
-status = "Blocked"
+status = "In Progress"
 acceptance = "Prove the odd-number sum through n terms equals n², including n = 0. Check splitting the last term, addition, subtraction, scalar extraction and invariance under a bijection. Reject a repeated index in a proposed permutation."
 verify = "python3 tools/qualify.py run FS02"
 evidence = "docs/evidence/FS02.md"
 commit = "747c47a8a370df4cca7f7fd2d02c0c242a92e1b3"
-issues = "Blocked by FS01 index coercion at 3807ec419d6c4d818c20d298d5952b2d8281c500. Keep the earlier evidence as history and replay with guarded finite indices."
+issues = "Codex on work at /workspace/lath, base 45cf7b36c915e0bb0b644b4c7d17535ecef3e897. Replay FS02 after the FS01 correction. Retest both translation directions and counterexamples on the guarded binary."
 weight = 4
 
 [[task]]
