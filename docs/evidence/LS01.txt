@@ -1,9 +1,9 @@
   module Polynomials source 2e98fbbbb1609262929fc808b74e658209f4eb9fa3a1a942edda3ac4c791c5cd
   module Polynomials source 325ea109d5c8375bb7f9800ad15aea5dfdcd3b89f5ad96ecf458127df98b08da
-  module Sample.Squares source 6d99287aab8a05b3c4c26ed7a21abfb2e3b2cc63f3cf2995c375d32611ade571
-  module Sample.Squares source 2a012103458320e1c1e7965acf628a52455f03eb22a9219521e456d4ecef6998
+  module Sample.Squares source 86618f2a5c989dfbf8af7c4c663cd7326a3e8ef013d744672b83b4330bc0cb35
+  module Sample.Squares source a75dcdf475e85e7e5d9072b236a941c00f2df2d6beef582f32aef805a4b00791
   module Fit.LossChange source 181b178247570a10ae6f99fefb96e54bed7dac4cab90d7932e5c29661e2d11d0
-  module Fit.LossChange source e885721ba29bbf1bcf91fd422f65fa7d7bbb94a652dfccbb9ff95d27e3c6c8c2
+  module Fit.LossChange source e3afe9a2d6def9e0af6e2bed006765e7c0d45c1a5c01272b5bcac07250208e80
   module LeastSquares source b92c41fed97999577c762db8f3415718517820987716a3fadce686ffb7f7ab4d
   module LeastSquares source b92c41fed97999577c762db8f3415718517820987716a3fadce686ffb7f7ab4d
 test_calculation_views (tests.qualification_ls01.LossChange.test_calculation_views) ...   equality 1 '(∑ i < n, u * x(i) ^ 2 - v * (x(i) * y(i))) = (∑ i < n, u * x(i) ^ 2) - (∑ i < n, v * (x(i) * y(i)))\nby sumOfDifferences'
@@ -93,7 +93,7 @@ test_every_list_position (tests.qualification_ls01.LossChange.test_every_list_po
 ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 74.809s
+Ran 4 tests in 81.459s
 
 OK
-Report SHA-256 2dbc52efe8ef6fd828a4ece621d456560e2ec8db2c64cc1bda43942b2cf9eab0
+Report SHA-256 afd96d3ddc2643efa86f0849c4eb3f7547efc4d468571ea937fba89014f247dd

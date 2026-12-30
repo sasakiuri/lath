@@ -1,0 +1,99 @@
+  module Polynomials source 2e98fbbbb1609262929fc808b74e658209f4eb9fa3a1a942edda3ac4c791c5cd
+  module Polynomials source 325ea109d5c8375bb7f9800ad15aea5dfdcd3b89f5ad96ecf458127df98b08da
+  module Sample.Squares source 6d99287aab8a05b3c4c26ed7a21abfb2e3b2cc63f3cf2995c375d32611ade571
+  module Sample.Squares source 2a012103458320e1c1e7965acf628a52455f03eb22a9219521e456d4ecef6998
+  module Fit.LossChange source 181b178247570a10ae6f99fefb96e54bed7dac4cab90d7932e5c29661e2d11d0
+  module Fit.LossChange source e885721ba29bbf1bcf91fd422f65fa7d7bbb94a652dfccbb9ff95d27e3c6c8c2
+  module LeastSquares source b92c41fed97999577c762db8f3415718517820987716a3fadce686ffb7f7ab4d
+  module LeastSquares source b92c41fed97999577c762db8f3415718517820987716a3fadce686ffb7f7ab4d
+test_calculation_views (tests.qualification_ls01.LossChange.test_calculation_views) ...   equality 1 '(∑ i < n, u * x(i) ^ 2 - v * (x(i) * y(i))) = (∑ i < n, u * x(i) ^ 2) - (∑ i < n, v * (x(i) * y(i)))\nby sumOfDifferences'
+  equality 2 '(∑ i < n, u * x(i) ^ 2) - (∑ i < n, v * (x(i) * y(i))) = u * energy(n, x) - v * cross(n, x, y)\nby applyBoth(p ↦ q ↦ p - q,\r\n          reverse(multiplySum(allPositions, i ↦ x(i) ^ 2, u)),\r\n          reverse(multiplySum(allPositions, i ↦ x(i) * y(i), v)))'
+  equality 1 'loss(n, x, y, t) - loss(n, x, y, a) = (∑ i < n, (y(i) - t * x(i)) ^ 2 - (y(i) - a * x(i)) ^ 2)\nby reverse(sumOfDifferences)'
+  equality 2 '(∑ i < n, (y(i) - t * x(i)) ^ 2 - (y(i) - a * x(i)) ^ 2) = (∑ i < n, (t - a) * ((t + a) * x(i) ^ 2 - 2 * (x(i) * y(i))))\nby sameSummands(reflexive(allPositions),\r\n          i ↦ _ ↦ rowDifference(n, x, y, t, a, i))'
+  equality 3 '(∑ i < n, (t - a) * ((t + a) * x(i) ^ 2 - 2 * (x(i) * y(i)))) = (t - a) * (∑ i < n, (t + a) * x(i) ^ 2 - 2 * (x(i) * y(i)))\nby reverse(multiplySum(allPositions,\r\n          i ↦ (t + a) * x(i) ^ 2 - 2 * (x(i) * y(i)), t - a))'
+  equality 4 '(t - a) * (∑ i < n, (t + a) * x(i) ^ 2 - 2 * (x(i) * y(i))) = (t - a) * ((t + a) * energy(n, x) - 2 * cross(n, x, y))\nby applyMap(v ↦ (t - a) * v, collect(n, x, y, t + a, 2))'
+  equality 1 '(t + a) * S - 2 * T = (t + a) * S - 2 * (a * S)\nby applyMap(v ↦ (t + a) * S - 2 * v, reverse(h))'
+  equality 2 '(t + a) * S - 2 * (a * S) = t * S + a * S - (a * S + a * S)\nby applyBoth(p ↦ q ↦ p - q, distributeSum(t, a, S), twice(a * S))'
+  equality 3 't * S + a * S - (a * S + a * S) = t * S - a * S\nby cancelCommonTerm(t * S, a * S, a * S)'
+  equality 4 't * S - a * S = (t - a) * S\nby reverse(distributeDifference(t, a, S))'
+  equality 1 'loss(n, x, y, t) - loss(n, x, y, a) = (t - a) * ((t + a) * energy(n, x) - 2 * cross(n, x, y))\nby difference(n, x, y, t, a)'
+  equality 2 '(t - a) * ((t + a) * energy(n, x) - 2 * cross(n, x, y)) = (t - a) * ((t - a) * energy(n, x))\nby applyMap(v ↦ (t - a) * v,\r\n          normalFactor(energy(n, x), cross(n, x, y), t, a, h))'
+  equality 3 '(t - a) * ((t - a) * energy(n, x)) = (t - a) * (t - a) * energy(n, x)\nby reverse(associate(t - a, t - a, energy(n, x)))'
+  equality 4 '(t - a) * (t - a) * energy(n, x) = energy(n, x) * ((t - a) * (t - a))\nby commute((t - a) * (t - a), energy(n, x))'
+  equality 5 'energy(n, x) * ((t - a) * (t - a)) = energy(n, x) * (t - a) ^ 2\nby applyMap(v ↦ energy(n, x) * v, reverse(expandSquare(t - a)))'
+ok
+test_changed_data (tests.qualification_ls01.LossChange.test_changed_data) ...   Lean rejected 'scalarDifference(x(i), x(i), t, a)' 'y i - t * x i'
+  Lean rejected 'value ∑ i < n, x(i) * x(i)' 'v * cross n x y'
+  Lean rejected 'collect(n, x, y, t + a, 1)' '2 * cross'
+  Lean rejected 'assume h : t * energy(n, x)' 't * Sample.energy n x = cross n x y'
+  Lean rejected '= energy(n, x) * (t + a) ^ 2' '(t + a) ^ 2'
+  deleting the normal equation leaves an unresolved occurrence of h [3667, 3668]
+ok
+test_checked_identities (tests.qualification_ls01.LossChange.test_checked_identities) ...   Lath.definition Fit.cross type a6e980c0921e8969d7b1239bcaca95b729ab308dcc51c77b250a6ac6c0bc41df value ea67d26f92ab8f5e4a67dd78b1f6f6df33acb31b2e48292c5d646df8a758cfb6 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Fit.loss type 2f447354317240937a1a5d9a2e3388f4bfd2863a2fcd7bbf22499e1465a823bc value 6784edd2ca4a64b4c172f6c2db88de67365fbf5e2f8c6b1b3b4ba829dd4e9cbb axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.rowDifference type c8dd98b74bb4662544249eb248fb5e585b83be102669bf01937bc24698b691fd value 263d134aafd2676c87493ca32d5d635456fc06560aae7065dacd3257cdf3e1f4 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.collect type e6059b6ac779dac661e3195377ce56740b6c4b69bd301a5a668ca6f3f3c4f44e value e6b81ba6a7638c89b8c4cb2b997315b8f0113afe4be82b3830942ac55ee9c356 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.difference type 755da33a6fe5ec8a0e52599ee5cf19179a7e33312f416767b324fbea06136581 value ba3f642cc3f5014ee15c804e38b63daa2ff6b9301bceea0dda5a30531e128e2c axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.normalFactor type a168cb2aa6c53337f1ddb8ea13de56cb58a548621eecb39e457f0945dd7275cb value fab2ec430919f33d756c5f04d9fd8c1e73e8ca6bafb57bb4456d66a590b3e8fc axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.gap type 3b53f2f561b620ae9a3365178e23feec774b766a1edf9e5a512d421ff4eb6753 value 0b981aad70776d1f557eb1eeb937872a14178a0d10dbe3c1ae3b24287cb91e19 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Fit.cross type a6e980c0921e8969d7b1239bcaca95b729ab308dcc51c77b250a6ac6c0bc41df value ea67d26f92ab8f5e4a67dd78b1f6f6df33acb31b2e48292c5d646df8a758cfb6 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Fit.loss type 2f447354317240937a1a5d9a2e3388f4bfd2863a2fcd7bbf22499e1465a823bc value 6784edd2ca4a64b4c172f6c2db88de67365fbf5e2f8c6b1b3b4ba829dd4e9cbb axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.rowDifference type c8dd98b74bb4662544249eb248fb5e585b83be102669bf01937bc24698b691fd value 263d134aafd2676c87493ca32d5d635456fc06560aae7065dacd3257cdf3e1f4 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.collect type e6059b6ac779dac661e3195377ce56740b6c4b69bd301a5a668ca6f3f3c4f44e value e6b81ba6a7638c89b8c4cb2b997315b8f0113afe4be82b3830942ac55ee9c356 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.difference type 755da33a6fe5ec8a0e52599ee5cf19179a7e33312f416767b324fbea06136581 value ba3f642cc3f5014ee15c804e38b63daa2ff6b9301bceea0dda5a30531e128e2c axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.normalFactor type a168cb2aa6c53337f1ddb8ea13de56cb58a548621eecb39e457f0945dd7275cb value fab2ec430919f33d756c5f04d9fd8c1e73e8ca6bafb57bb4456d66a590b3e8fc axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.gap type 3b53f2f561b620ae9a3365178e23feec774b766a1edf9e5a512d421ff4eb6753 value 0b981aad70776d1f557eb1eeb937872a14178a0d10dbe3c1ae3b24287cb91e19 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Fit.cross type a6e980c0921e8969d7b1239bcaca95b729ab308dcc51c77b250a6ac6c0bc41df value ea67d26f92ab8f5e4a67dd78b1f6f6df33acb31b2e48292c5d646df8a758cfb6 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition Fit.loss type 2f447354317240937a1a5d9a2e3388f4bfd2863a2fcd7bbf22499e1465a823bc value 6784edd2ca4a64b4c172f6c2db88de67365fbf5e2f8c6b1b3b4ba829dd4e9cbb axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.rowDifference type c8dd98b74bb4662544249eb248fb5e585b83be102669bf01937bc24698b691fd value 263d134aafd2676c87493ca32d5d635456fc06560aae7065dacd3257cdf3e1f4 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.collect type e6059b6ac779dac661e3195377ce56740b6c4b69bd301a5a668ca6f3f3c4f44e value e6b81ba6a7638c89b8c4cb2b997315b8f0113afe4be82b3830942ac55ee9c356 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.difference type 755da33a6fe5ec8a0e52599ee5cf19179a7e33312f416767b324fbea06136581 value ba3f642cc3f5014ee15c804e38b63daa2ff6b9301bceea0dda5a30531e128e2c axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.normalFactor type a168cb2aa6c53337f1ddb8ea13de56cb58a548621eecb39e457f0945dd7275cb value fab2ec430919f33d756c5f04d9fd8c1e73e8ca6bafb57bb4456d66a590b3e8fc axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem Fit.gap type 3b53f2f561b620ae9a3365178e23feec774b766a1edf9e5a512d421ff4eb6753 value 0b981aad70776d1f557eb1eeb937872a14178a0d10dbe3c1ae3b24287cb91e19 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  one polynomial identity at each index and a common outer factor
+  only the gap needs the normal equation, no division and no sign premise
+ok
+test_every_list_position (tests.qualification_ls01.LossChange.test_every_list_position) ...   Lath.definition IndexedRows.rows type 009a143de38e33fcf0be15676b3588c65073da5254169e9de55695ec4c557cab value 75cada442d8dc31ff2040efb0b00bf370404a76cbb92e916e312a669b5185377 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.rowCount type af1dfa6ca7188fec1022927039673687b64a2230f69dea2852dddff40cbe3619 value 497842e390cbd9ef27e0b4fb716ffdf8ace4c7eed63f2d172251533f28257e5d axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.atPosition type 643f1823d8c110ba7f735df39b0e3fb3698202b02b0b2a680929033042e7477c value 765171f7058532dbf97b91ebdb0eb02850b34105ac0e3c44f4f472dbd5b60fd9 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition IndexedRows.inputs type 8692df546c7462ca82e5ab85d88a1bc55196ad797c43764287bf20841e40dcee value 917bea4c3a5c344e9315d8b4b794e788c71531003f62d624844e627c2aaa445e axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition IndexedRows.outputs type 8692df546c7462ca82e5ab85d88a1bc55196ad797c43764287bf20841e40dcee value c9a429928392b93932b3900b7a73763e91560cd951ffa008b3957416010aabdf axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.everyList type 946c9db2cbf09713643ec20d0859c59d6d3d1deec48639ffa9609e43e22e95d1 value 86c1b3e6a10abed586fa5bbfb15eb4875fc5fe573d036ef5fdb9bd43101e1688 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.totalMap type ae8a3995c501298926d3d081bbc056a9713ab70a93af27dd2515771d68bd25d7 value 911bd8af1de76f2481866e70a39d4c7f69ef08564a47efabc1f129f05dbd161b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.total type 990d7175376a4f897e4f7c548cef90694fafe019229879ce3134ffd15219156a value cb8b2c45ceb9a7690b98c2093a4c70dd626d0c36e1edf99f2db096cd41d4150c axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.energy type da3721432c1ce5a417cc8a3e4905f14c4ed477c1e0ed8cb90af987ca76021be8 value 2894b9476a6740b5a32b693fe45b1e08fa1f7b339b92f4f4cabe9fadb302bf63 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.cross type f012de8438b032018698a3886305b9720e2851f14bc4b091619a828dca54764b value c2004d56660ecd631179a6f2787ff974d15b476aa1885a097438350ec0fd5d63 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.loss type 33189c4e84add9f7471b807a01d2c3d79771c8c258f1f46bac84b23244266bf7 value 6f2250940316337bafc0a046482d5452d0613452e198e3c56d537509a69f6304 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.fromList type 755da33a6fe5ec8a0e52599ee5cf19179a7e33312f416767b324fbea06136581 value 33a48461b2a2218c2ccec85f26267a683bb32bc17b1ea615fa7baea247f82d8d axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.fromListGap type 3b53f2f561b620ae9a3365178e23feec774b766a1edf9e5a512d421ff4eb6753 value 5cb6e5d15503ca9aa732fa9d3e4a0b06eca6142094870f0987dd579e60c69de8 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.toList type 6e83c68813497692bc914fcf0f6db3aa8b1fba1c20a7a36ae42e318049fed860 value 2d49977381df105c36784f82095987a228f3d6d837886b58982baa4db9f22740 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.toListGap type ff98d6b7f076d6998d04bf84162598dc6dfc55adde637168f4968967fff99684 value b45e954ba80db82de68df10fd8f5d9447c840f068c2a4cd07fa8e602b4b5711f axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.repeated type 4253b3fc8eeb1c758910535f33d4212682cc53f06f4b29ee2072c15c40071619 value a6f698bcb1b46c63df4dff0dbe6ac4db2fe7c3684617d9e1892008a056301678 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.empty type 1ba39df2e5ec8cd433643f662abce20257771fb220920ff27808df91b2750270 value a53ac262da08ad2478725cc5548f2fa4425d4aa795b9b9d306bf6b22493da372 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition IndexedRows.rows type 009a143de38e33fcf0be15676b3588c65073da5254169e9de55695ec4c557cab value 75cada442d8dc31ff2040efb0b00bf370404a76cbb92e916e312a669b5185377 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.rowCount type af1dfa6ca7188fec1022927039673687b64a2230f69dea2852dddff40cbe3619 value 497842e390cbd9ef27e0b4fb716ffdf8ace4c7eed63f2d172251533f28257e5d axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.atPosition type 643f1823d8c110ba7f735df39b0e3fb3698202b02b0b2a680929033042e7477c value 765171f7058532dbf97b91ebdb0eb02850b34105ac0e3c44f4f472dbd5b60fd9 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition IndexedRows.inputs type 8692df546c7462ca82e5ab85d88a1bc55196ad797c43764287bf20841e40dcee value 917bea4c3a5c344e9315d8b4b794e788c71531003f62d624844e627c2aaa445e axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.definition IndexedRows.outputs type 8692df546c7462ca82e5ab85d88a1bc55196ad797c43764287bf20841e40dcee value c9a429928392b93932b3900b7a73763e91560cd951ffa008b3957416010aabdf axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.everyList type 946c9db2cbf09713643ec20d0859c59d6d3d1deec48639ffa9609e43e22e95d1 value 86c1b3e6a10abed586fa5bbfb15eb4875fc5fe573d036ef5fdb9bd43101e1688 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.totalMap type ae8a3995c501298926d3d081bbc056a9713ab70a93af27dd2515771d68bd25d7 value 911bd8af1de76f2481866e70a39d4c7f69ef08564a47efabc1f129f05dbd161b axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.total type 990d7175376a4f897e4f7c548cef90694fafe019229879ce3134ffd15219156a value cb8b2c45ceb9a7690b98c2093a4c70dd626d0c36e1edf99f2db096cd41d4150c axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.energy type da3721432c1ce5a417cc8a3e4905f14c4ed477c1e0ed8cb90af987ca76021be8 value 2894b9476a6740b5a32b693fe45b1e08fa1f7b339b92f4f4cabe9fadb302bf63 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.cross type f012de8438b032018698a3886305b9720e2851f14bc4b091619a828dca54764b value c2004d56660ecd631179a6f2787ff974d15b476aa1885a097438350ec0fd5d63 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.loss type 33189c4e84add9f7471b807a01d2c3d79771c8c258f1f46bac84b23244266bf7 value 6f2250940316337bafc0a046482d5452d0613452e198e3c56d537509a69f6304 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.fromList type 755da33a6fe5ec8a0e52599ee5cf19179a7e33312f416767b324fbea06136581 value 33a48461b2a2218c2ccec85f26267a683bb32bc17b1ea615fa7baea247f82d8d axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.fromListGap type 3b53f2f561b620ae9a3365178e23feec774b766a1edf9e5a512d421ff4eb6753 value 5cb6e5d15503ca9aa732fa9d3e4a0b06eca6142094870f0987dd579e60c69de8 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.toList type 6e83c68813497692bc914fcf0f6db3aa8b1fba1c20a7a36ae42e318049fed860 value 2d49977381df105c36784f82095987a228f3d6d837886b58982baa4db9f22740 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.toListGap type ff98d6b7f076d6998d04bf84162598dc6dfc55adde637168f4968967fff99684 value b45e954ba80db82de68df10fd8f5d9447c840f068c2a4cd07fa8e602b4b5711f axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.repeated type 4253b3fc8eeb1c758910535f33d4212682cc53f06f4b29ee2072c15c40071619 value a6f698bcb1b46c63df4dff0dbe6ac4db2fe7c3684617d9e1892008a056301678 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  Lath.theorem IndexedRows.empty type 1ba39df2e5ec8cd433643f662abce20257771fb220920ff27808df91b2750270 value a53ac262da08ad2478725cc5548f2fa4425d4aa795b9b9d306bf6b22493da372 axioms ['Classical.choice', 'Quot.sound', 'propext']
+  17 checked declarations transport both identities in both directions
+  rejected dropping or moving the repeated observation [(1, 2), (2, 1)]
+  rejected dropping or moving the repeated observation [(1, 2), (1, 2), (2, 1)]
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 74.809s
+
+OK
+Report SHA-256 2dbc52efe8ef6fd828a4ece621d456560e2ec8db2c64cc1bda43942b2cf9eab0
