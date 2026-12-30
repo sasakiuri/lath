@@ -60,6 +60,7 @@ RUST_INPUTS = (
     "crates/lath/src/mir/library/lookup.rs", "crates/lath/src/mir/library/citation.rs",
     "backends/lean/Library.lean",
     "crates/lath/src/mir/library/algebra.rs", "crates/lath/src/mir/library/finite.rs",
+    "crates/lath/src/mir/library/dimensions.rs",
     "crates/lath/src/mir/library/read.rs", "crates/lath/src/mir/library/parameters.rs",
     "crates/lath/src/mir/explicit/mod.rs", "crates/lath/src/mir/explicit/expression.rs",
     "crates/lath/src/mir/explicit/terms.rs", "backends/lean/formal/Arguments.lean.in",

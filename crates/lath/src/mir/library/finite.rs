@@ -25,7 +25,7 @@ pub(super) fn domain(g: &mut Graph, scope: &Scope, owner: &str, n: usize) -> Res
     Ok(format!("(_root_.Fin {bound})"))
 }
 
-fn upper(g: &Graph, scope: &Scope, id: &str, domain: usize) -> Option<usize> {
+pub(super) fn upper(g: &Graph, scope: &Scope, id: &str, domain: usize) -> Option<usize> {
     let [head, args] = *g.children(inner(g, domain)) else {
         return None;
     };

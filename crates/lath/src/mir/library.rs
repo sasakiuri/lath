@@ -6,6 +6,7 @@
 mod algebra;
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 mod citation;
+mod dimensions;
 mod finite;
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 mod lookup;
@@ -39,6 +40,7 @@ pub(super) enum Domain {
     Natural,
     Index(usize),
     Family(usize),
+    Function(dimensions::Signature),
 }
 
 #[derive(Debug)]
@@ -310,6 +312,7 @@ fn expression(g: &mut Graph, scope: &Scope, owner: &str, n: usize) -> Result<Str
                     }
                 }
                 finite::check_argument(g, scope, c[0], args[1])?;
+                dimensions::check(g, scope, c[0], &args)?;
                 let mut values = vec![head, expression(g, scope, owner, args[1])?];
                 for &extra in &args[2..args.len() - 1] {
                     let arg = *g.children(extra).last().unwrap();
@@ -716,6 +719,8 @@ impl Compiler<'_> {
             g.row_mut(&id)["value"] = json!(g.origin(body));
             if g.all(n, "libraryBinder").is_empty() {
                 finite::family(g, &scope, &id, goal);
+            } else {
+                dimensions::register(g, &scope, &id, n, goal);
             }
             self.has_definitions = true;
             self.fragment(n, &format!("{line} : {target} := "));
@@ -922,9 +927,11 @@ fn lower(source: &str, lookup: bool) -> std::result::Result<Value, Error> {
         if let Some([expected, actual]) = dimensions {
             let expected = compiler.graph.words(expected);
             let actual = compiler.graph.words(actual);
-            issue["message"] = json!(format!(
-                "Expected an index in Fin({expected}), found Fin({actual})."
-            ));
+            issue["message"] = json!(if code == "family.dimension" {
+                format!("Expected a family on Fin({expected}), found one on Fin({actual}).")
+            } else {
+                format!("Expected an index in Fin({expected}), found Fin({actual}).")
+            });
             issue["expectedDimension"] = json!(expected);
             issue["actualDimension"] = json!(actual);
         }

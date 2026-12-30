@@ -1,0 +1,19 @@
+module Example.Dimension
+import Mathlib.Data.Real.Basic
+import Mathlib.Algebra.BigOperators.Fin
+namespace Example
+
+define dot
+  let n : ℕ
+  let x : Fin(n) → ℝ
+  let y : Fin(n) → ℝ
+  type ℝ
+  value ∑ i < n, x(i) * y(i)
+end
+
+define pairing
+  let x : Fin(2) → ℝ
+  let y : Fin(3) → ℝ
+  type ℝ
+  value dot(2, x, y)
+end

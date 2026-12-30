@@ -455,6 +455,24 @@ pub(super) fn diagnostics(doc: &Document, reply: &Value) -> Value {
         .iter()
         .map(|entry| diagnostic(doc, entry))
         .collect::<Vec<_>>();
+    // A library document still needs a project. The local reader can
+    // identify a dimension error even when that project is unavailable.
+    if state == "rejected"
+        && entries.len() == 1
+        && entries[0]["code"] == "module.environment"
+        && doc.source.contains("Fin")
+    {
+        if let Ok(local) = crate::mir::library::compile(&doc.source) {
+            for issue in select::items(&local["diagnostics"]) {
+                if matches!(
+                    issue["code"].as_str(),
+                    Some("index.dimension" | "family.dimension")
+                ) {
+                    entries.insert(0, diagnostic(doc, issue));
+                }
+            }
+        }
+    }
     if state != "verified" && entries.is_empty() {
         entries.push(diagnostic(doc, &json!({"code":"evidence.missing","message":"Verification did not return complete evidence","span":null})));
     }

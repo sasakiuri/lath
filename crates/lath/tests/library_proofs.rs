@@ -689,6 +689,68 @@ end
 }
 
 #[test]
+fn dimensions_follow_local_definitions_and_their_applied_arguments() {
+    let source = include_str!("../../../tests/formal/MixedDimensions.lath");
+    let at = source.rfind("y)").unwrap();
+    let bad = mir::library::compile(source).unwrap();
+    assert_eq!(
+        bad["diagnostics"],
+        json!([{"code":"family.dimension","span":[at,at+1],
+            "expectedDimension":"2","actualDimension":"3",
+            "message":"Expected a family on Fin(2), found one on Fin(3)."}])
+    );
+    assert!(bad["emission"].is_null());
+    let renamed = source.replace("dot", "product");
+    reject(&renamed, "family.dimension");
+    reject(
+        &source.replace("dot(2, x, y)", "dot(2, (y), x)"),
+        "family.dimension",
+    );
+    reject(
+        &source.replace("dot(2, x, y)", "dot(3, x, y)"),
+        "family.dimension",
+    );
+    let nested = source
+        .replace(
+            "define pairing",
+            "define copy
+  let n : ℕ
+  let z : Fin(n) → ℝ
+  type Fin(n) → ℝ
+  value z
+end
+
+define pairing",
+        )
+        .replace("dot(2, x, y)", "dot(2, x, copy(3, y))");
+    reject(&nested, "family.dimension");
+    let literal = source
+        .replace(
+            "define pairing",
+            "define three
+  type Fin(3) → ℝ
+  value _ ↦ 0
+end
+
+define pairing",
+        )
+        .replace("dot(2, x, y)", "dot(2, x, three)");
+    reject(&literal, "family.dimension");
+    for valid in [
+        source.replace("Fin(3)", "Fin(2)"),
+        source.replace("dot(2, x, y)", "dot(2, x, x)"),
+        source.replace("dot(2, x, y)", "dot(3, y, y)"),
+        nested.replace("copy(3, y)", "copy(2, x)"),
+    ] {
+        let report = mir::library::compile(&valid).unwrap();
+        assert_eq!(report["state"], "pending", "{report}");
+        let out = &report["emission"];
+        let back = recover(json!({"module":out["module"],"code":out["code"]}));
+        assert_eq!(out["code"], back["emission"]["code"]);
+    }
+}
+
+#[test]
 fn direct_family_arguments_cannot_change_the_bound_or_reduce_a_natural_modulo_it() {
     let source = "module Example.Indices
 import Mathlib.Algebra.BigOperators.Fin

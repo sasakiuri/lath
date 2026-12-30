@@ -199,6 +199,17 @@ on the argument range. An annotation alone cannot change that bound.
 To move a position into a longer vector, apply an explicit embedding
 such as `Fin.castSucc`, as in [SumLaws.lath](../milestones/SumLaws.lath).
 
+For a local definition with explicit parameters, the reader tracks
+literal dimensions and dimensions passed through a natural parameter.
+For example, the two vectors passed to `dot(2, x, y)` in
+[Vectors.lath](../milestones/Vectors.lath) must each have two entries.
+A conflicting literal on either argument gives `family.dimension`,
+with the two dimensions on the argument range. This also works for
+the result of a fully applied local definition. See the rejected
+[three-entry argument](../../tests/formal/MixedDimensions.lath).
+The editor can report this conflict while the project is unavailable.
+Lean checks imported signatures and equalities between computed bounds.
+
 For computed arguments, Lean must also check the index type. On the
 4.19 pin, Mathlib can convert a natural number to a finite index by
 taking its remainder. It can even convert a different `Fin` index
