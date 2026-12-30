@@ -515,6 +515,7 @@ impl Request {
                     | "_root_.Finset.sum"
                     | "_root_.Finset.univ"
                     | "_root_.Fin.mk"
+                    | "_root_.Fin.instNatCast"
                     | "_root_.of_decide_eq_true"
                     | "_root_.Nat.rec"
             ) {
@@ -569,6 +570,12 @@ impl Request {
                 "set_option" => {
                     input.need("autoImplicit")?;
                     input.need("false")?;
+                }
+                "attribute" => {
+                    input.need("[")?;
+                    input.need("-instance")?;
+                    input.need("]")?;
+                    input.need("_root_.Fin.instNatCast")?;
                 }
                 "theorem" | "def" => {
                     if !branches.is_empty() {

@@ -2,11 +2,12 @@
 
 from hashlib import sha256
 import json
+import subprocess
 import unittest
 
 from tests.formal_audit import encode, explicit_tree
 from tests.formal_finite import LIBRARY, endpoints, family, numeral, reject_changed, total
-from tests.formal_functions import mathlib_environment, preview
+from tests.formal_functions import mathlib_environment, preview, recover
 from tests.formal_reference import ROOT
 from tests.formal_scalars import PREVIEW, command
 from tests.qualification_editor import channel
@@ -40,6 +41,63 @@ class FiniteRows(unittest.TestCase):
     def setUpClass(cls):
         cls.source = EXAMPLE.read_text(encoding="utf-8")
         cls.env = mathlib_environment()
+
+    def test_no_implicit_wrap(self):
+        source = """module Example.Indices
+import Mathlib.Algebra.BigOperators.Fin
+namespace Example
+
+define total
+  let y : Fin(1) → ℕ
+  type ℕ
+  value ∑ i < 2, y(i)
+end
+"""
+        variable = source.replace("let y : Fin(1)", "let n : ℕ\n  let y : Fin(n + 1)").replace(
+            "i < 2", "i < n")
+        for text, expected, actual in ((source, "1", "2"), (variable, "n + 1", "n")):
+            [issue] = preview(text, accepted=False)["diagnostics"]
+            start = text.encode().index(b"y(i)") + 2
+            self.assertEqual(issue["span"], [start, start + 1])
+            self.assertEqual(issue["code"], "index.dimension")
+            self.assertEqual((issue["expectedDimension"], issue["actualDimension"]),
+                             (expected, actual))
+            print("  rejected different direct bounds", expected, actual, issue["span"])
+        natural = source.replace("  type", "  let k : ℕ\n  type").replace("∑ i < 2, y(i)", "y(k)")
+        for text in (natural, natural.replace("y(k)", "y((k : Fin(1)))")):
+            [issue] = preview(text, accepted=False)["diagnostics"]
+            self.assertEqual(issue["code"], "index.proof")
+        guard = "attribute [-instance] _root_.Fin.instNatCast\n"
+        # An imported function can hide the index domain until elaboration.
+        # Both emitted programs must still reject the change. Removing the
+        # guard must reproduce the old result on the same Lean pin.
+        for text, position, found, evaluation in [
+            (source, "i", "Fin 2", "Example.total ![7] = 14"),
+            (natural, "k", "ℕ", "Example.total ![7] 200 = 7"),
+        ]:
+            wrapped = text.replace("define total", "use id as keep\n\ndefine total")
+            wrapped = wrapped.replace(f"y({position})", f"y(keep({position}))")
+            out = preview(wrapped, library=LIBRARY)["emission"]
+            back = recover(out, library=LIBRARY)["emission"]
+            code = out["code"]
+            self.assertEqual(code, back["code"])
+            self.assertEqual(code.count(guard), 1)
+            unguarded = code.replace(guard, "")
+            for body, status in [(code, 1), (unguarded + f"example : {evaluation} := by decide\n", 0)]:
+                proc = subprocess.run(["lean", "-DwarningAsError=true", "--stdin"], input=body,
+                                      capture_output=True, text=True, env=self.env, timeout=180)
+                self.assertEqual(proc.returncode, status, proc.stdout + proc.stderr)
+                if status:
+                    self.assertIn("error: application type mismatch", proc.stdout)
+                    self.assertIn(f"has type\n  {found} : Type", proc.stdout)
+                    self.assertIn("expected to have type\n  Fin 1 : Type", proc.stdout)
+                else:
+                    self.assertFalse((proc.stdout + proc.stderr).strip())
+            payload = encode({"module": out["module"], "code": unguarded})
+            reply = json.loads(command([PREVIEW, "library-import"], expected=2, payload=payload))
+            self.assertEqual(reply["diagnostics"][0]["code"], "library.unsupported")
+            self.assertIsNone(reply["emission"])
+            print("  prevented implicit conversion from", found, "to Fin 1. Unguarded:", evaluation)
 
     def test_positions(self):
         reference = EXAMPLE.with_suffix(".lean").read_text(encoding="utf-8")

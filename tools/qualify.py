@@ -1611,8 +1611,11 @@ SET_BINARIES = (*SUITES["H02"].binaries,
 
 FINITE_INPUTS = (*SET_INPUTS, "tests/qualification_st01.py", "tests/formal_finite.py",
                  "docs/milestones/FiniteRows.lath", "docs/milestones/FiniteRows.lean")
-FINITE_BINARIES = (*SUITES["H02"].binaries,
-                   ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Algebra/BigOperators/Fin.olean")
+FINITE_BINARIES = (
+    *SUITES["H02"].binaries,
+    ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Algebra/BigOperators/Fin.olean",
+    ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Data/Fin/Basic.olean",
+)
 
 
 SUITES["FS01"] = Suite(
@@ -1621,6 +1624,7 @@ SUITES["FS01"] = Suite(
         "FiniteRows.test_bounds_and_scopes",
         "FiniteRows.test_changed_evidence",
         "FiniteRows.test_editor_bounds",
+        "FiniteRows.test_no_implicit_wrap",
         "FiniteRows.test_positions",
     ),
     FINITE_INPUTS, binaries=FINITE_BINARIES, executables=("lean", "lake", "git"),

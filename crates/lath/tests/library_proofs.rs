@@ -647,7 +647,12 @@ fn sums_retain_their_bound_and_fresh_position_through_readback() {
     }
     assert_eq!(back["emission"]["code"], out["code"]);
     let code = out["code"].as_str().unwrap();
+    let guard = "attribute [-instance] _root_.Fin.instNatCast\n";
+    assert_eq!(code.matches(guard).count(), 1);
     for (from, to) in [
+        (guard, ""),
+        ("[-instance]", "[instance]"),
+        ("_root_.Fin.instNatCast", "_root_.Nat.instNatCast"),
         ("_root_.Finset.univ", "_root_.Finset.range"),
         ("_root_.Fin.mk 2", "_root_.Fin.mk 3"),
         ("_root_.of_decide_eq_true rfl", "by decide"),
@@ -695,6 +700,14 @@ define total
   value ∑ i < 2, y(i)
 end
 ";
+    let core_only = source
+        .replace("Mathlib.Algebra.BigOperators.Fin", "Init")
+        .replace("∑ i < 2, y(i)", "y[0]");
+    let core = mir::library::compile(&core_only).unwrap();
+    assert!(!core["emission"]["code"]
+        .as_str()
+        .unwrap()
+        .contains("instNatCast"));
     let report = mir::library::compile(source).unwrap();
     let start = source.find("y(i)").unwrap() + 2;
     assert_eq!(

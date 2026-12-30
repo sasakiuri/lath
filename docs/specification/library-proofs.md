@@ -199,6 +199,17 @@ on the argument range. An annotation alone cannot change that bound.
 To move a position into a longer vector, apply an explicit embedding
 such as `Fin.castSucc`, as in [SumLaws.lath](../milestones/SumLaws.lath).
 
+For computed arguments, Lean must also check the index type. On the
+4.19 pin, Mathlib can convert a natural number to a finite index by
+taking its remainder. It can even convert a different `Fin` index
+through `ℕ`. With finite syntax and a direct import of
+`Mathlib.Data.Fin.Basic`, `Mathlib.Algebra.BigOperators.Fin`,
+`Mathlib.Data.Matrix.Mul` or `Mathlib`, the writer disables
+`Fin.instNatCast` inside the generated namespace or section. The reader
+requires that exact scoped instruction. For an indirect project import,
+add `import Mathlib.Data.Fin.Basic` to request the same protection. The
+writer does not add an import to a core-only project.
+
 The sum binds a fresh position `i` only in the quantity following the
 comma. The bound uses the surrounding scope. Parenthesize the whole
 sum to multiply or add to its result. Lean checks the typed function
